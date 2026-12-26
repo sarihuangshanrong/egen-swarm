@@ -171,6 +171,24 @@ matching charges, a supported v2 and requester acceptance. Report missed wakes a
 wakes separately. A route with no verified answer has undefined cost per answer. These are
 correlated trials with a deterministic adapter. They cannot establish learning or Jev savings.
 
+### Can a reconnect retire an old observer?
+
+Compare the current observer with a replacement bound to the latest connection for the
+same membership. Run the same four synthetic releases before and after the change. Use
+two SQLite connections and two sandboxed OpenClaw processes per release. Replace the
+connection just before the original request or while it is pending. Swap members with
+equal grants and different owners and reverse timing order in the second pair.
+
+Predict that reconnecting before a request prevents an unnecessary exchange. A request
+already sent still counts. Require exactly one usable wake from the new connection.
+Record any additional wake separately, even if both choices would lead to the same work.
+Only the new connection's answer feeds the regular volunteer protocol. Score delivery
+separately from attention quality. Require acceptance of the supported v2 after a challenge,
+two dispatches, two completions and two charges to the volunteer. Include failed exchanges
+and both process lifetimes in the 30-second deadline, excluding profile provisioning.
+There is no retry, escalation or model inference. Check independent members, revocation
+and abrupt host exit separately. Never equate exchanges with model cost.
+
 ## Follow the group across releases
 
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.

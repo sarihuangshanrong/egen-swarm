@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { openStore } from "./database.ts";
 import { Sandbox, type ReceiverState } from "./sandbox.ts";
@@ -10,6 +11,8 @@ interface Identity {
   requester: string;
   policy?: SpacePolicy;
 }
+
+export class ObserverReplaced extends Error {}
 
 interface Checkpoint {
   format: 1;
@@ -61,6 +64,10 @@ export class DurableRoom {
         CREATE TABLE IF NOT EXISTS replies (
           room TEXT NOT NULL, member TEXT NOT NULL, version INTEGER NOT NULL, id TEXT NOT NULL,
           command TEXT NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY(room, member, version, id)
+        );
+        CREATE TABLE IF NOT EXISTS clean_observers (
+          room TEXT NOT NULL, member TEXT NOT NULL, connection TEXT NOT NULL,
+          PRIMARY KEY(room, member)
         );
       `);
       this.#transaction(() => {}, true, identity);
@@ -156,6 +163,27 @@ export class DurableRoom {
     return {
       version, invalidated: binding.controller.signal,
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
+      // The host replaces only this member's clean-check observer. No decision,
+      // private note or pending work is stored, and a crash leaves no lock to expire.
+      connectObserver: () => {
+        const connection = randomUUID();
+        this.#transaction(({ room }) => {
+          bound(room).read();
+          this.#db.prepare(`INSERT INTO clean_observers(room,member,connection) VALUES (?,?,?)
+            ON CONFLICT(room,member) DO UPDATE SET connection=excluded.connection`).run(this.#key, name, connection);
+        });
+        return {
+          version, invalidated: binding.controller.signal,
+          read: () => this.#transaction(({ room }) => {
+            const view = bound(room).read();
+            const row = this.#db.prepare("SELECT connection FROM clean_observers WHERE room=? AND member=?")
+              .get(this.#key, name);
+            if (!row) throw new Error("Missing observer connection");
+            if (row.connection !== connection) throw new ObserverReplaced();
+            return view;
+          }, false),
+        };
+      },
       send: (id: string, command: Command) => this.#transaction(({ room }) => {
         identifier(id);
         const member = bound(room);

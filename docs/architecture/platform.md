@@ -98,6 +98,15 @@ version and prevents stale access. An idle observer closes after at most 30 seco
 An interrupted turn fails without automatic replay. The host checks the original grant
 again before spawning a replacement. There is no personal account binding.
 
+For this clean-check adapter the trusted host opens one current observer per member and
+thread. A new session rechecks the original grant and replaces a private connection ID
+in SQLite in the same transaction. Each request and reply checks the ID against the
+same snapshot as the public facts. Replacing an observer leaves the membership, other
+threads, command replies, public history and approvals unchanged. A crashed host leaves
+no lease to wait out. A request already sent may still consume resources. Its reply
+cannot be used after replacement. This check covers the reusable observer session only.
+It supplies neither authentication nor cancellation of a remote provider call.
+
 ## A decision in the Inner World
 
 A low-value update needs no model. For a question about first use, a member can follow one of

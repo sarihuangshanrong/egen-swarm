@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { charges, compare, compareRelease, summarize, usage, type Delivery } from "../scripts/metrics.ts";
+import { charges, compare, compareRelease, replacementLimits, summarize, usage, type Delivery } from "../scripts/metrics.ts";
 import { transfer } from "../scripts/transfer.ts";
 import { offlineEngine, simulate } from "../src/simulation.ts";
 import type { Receipt } from "../src/inner-world.ts";
@@ -25,6 +25,7 @@ test("Cost includes failed delivery and fallback. Empty and unpriced groups have
 
 test("No savings claims on missing cases, lost quality, duplicate work, route failure or unknown cost", () => {
   assert.equal(compare([trial], [gated]).estimatedModelSavingsPct, 20);
+  assert.equal(compare([trial], [{ ...gated, estimatedModelUsd: 0 }]).estimatedModelSavingsPct, null);
   assert.ok(compare([trial], [{ ...gated, estimatedModelUsd: 0.012 }]).estimatedModelSavingsPct! < 0);
   for (const candidate of [[], [{ ...gated, caseId: "other" }], [gated, gated], [{ ...gated, incomplete: 1 }],
     [{ ...gated, jevCalls: 0 }], [{ ...gated, executions: 3 }], [{ ...gated, estimatedModelUsd: null }]]) {
@@ -107,8 +108,20 @@ test("Matching early results cannot price the full release matrix", () => {
   const pi = ids.map(caseId => ({ ...trial, caseId }));
   const hybrid = ids.map(caseId => ({ ...gated, caseId }));
   const rules = pi.map(row => ({ ...row, piCalls: 0, piTokens: 0, estimatedModelUsd: 0 }));
-  assert.ok(compareRelease(rules, pi, hybrid).estimatedModelSavingsPct! > 0);
-  assert.equal(compareRelease(rules.slice(0, 2), pi.slice(0, 2), hybrid.slice(0, 2)).estimatedModelSavingsPct, null);
-  assert.equal(compareRelease(rules, pi, hybrid.map(row => ({ ...row, wallMs: 30_001 }))).estimatedModelSavingsPct, null);
-  assert.equal(compareRelease(pi, pi, hybrid).estimatedModelSavingsPct, null);
+  const tariff = 0.003;
+  assert.ok(compareRelease(rules, pi, hybrid, tariff).estimatedModelSavingsPct! > 0);
+  assert.equal(compareRelease(rules.slice(0, 2), pi.slice(0, 2), hybrid.slice(0, 2), tariff).estimatedModelSavingsPct, null);
+  assert.equal(compareRelease(rules, pi, hybrid.map(row => ({ ...row, wallMs: 30_001 })), tariff).estimatedModelSavingsPct, null);
+  assert.equal(compareRelease(pi, pi, hybrid, tariff).estimatedModelSavingsPct, null);
+  for (const bad of [undefined, null, 0, -1, Infinity, 0.004, 0.005]) {
+    assert.equal(compareRelease(rules, pi, hybrid, bad).estimatedModelSavingsPct, null);
+  }
+  const noFallback = hybrid.map(row => ({ ...row, piCalls: 0, piTokens: 0 }));
+  assert.equal(compareRelease(rules, pi, noFallback, tariff).estimatedModelSavingsPct, null);
+  assert.ok(compareRelease(rules, pi, noFallback, 0.004).estimatedModelSavingsPct! > 0);
+  assert.equal(replacementLimits(pi.slice(1)), null);
+  assert.equal(replacementLimits(pi.map(row => ({ ...row, estimatedModelUsd: null }))), null);
+  assert.equal(replacementLimits(pi.map(row => ({ ...row, verified: false }))), null);
+  pi[0]!.piCalls = 4;
+  assert.deepEqual(replacementLimits(pi), { pooled: 0.06 / 14, lowest: 0.0025, highest: 0.005 });
 });

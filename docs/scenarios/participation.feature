@@ -13,6 +13,16 @@ Feature: Joining a space and deciding when to participate
     And no private reason for waiting appears in the thread
 
   @ES-03 @ES-19
+  Scenario: The same member reconnects while privately considering first use
+    Given a member has a pending observer request
+    And another owner's member has the same capabilities
+    When the host reconnects only the first member's observer for this thread
+    Then the old observer cannot start a new exchange or supply a late answer
+    And the new observer must check the current membership and shared evidence
+    And the other member can still decide independently
+    And no observer gains permission to claim or perform a check
+
+  @ES-03 @ES-19
   Scenario: A slow judgment cannot consume a second reservation for an identical read
     Given a member is privately considering an open first-use check
     When the same member sees the unchanged check again before a reply

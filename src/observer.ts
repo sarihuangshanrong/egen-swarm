@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { DurableRoom } from "./durable-room.ts";
+import { ObserverReplaced, type DurableRoom } from "./durable-room.ts";
 import type { Decision } from "./inner-world.ts";
 
 type ReadPort = Pick<ReturnType<DurableRoom["member"]>, "read" | "version">;
@@ -47,14 +47,17 @@ interface Transport {
 const claimed = new WeakSet<Transport>();
 
 /** Bind one transport for its lifetime. Neither the caller nor the process can choose another member. */
-export function observerSession(port: ReadPort & { invalidated: AbortSignal }, transport: Transport, timeoutMs = 30_000,
+export function observerSession(member: Pick<ReturnType<DurableRoom["member"]>, "connectObserver">,
+  transport: Transport, timeoutMs = 30_000,
   idleMs = 30_000) {
   if (claimed.has(transport)) throw new Error("Observer transport already bound");
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30_000) throw new Error("Invalid timeout");
   if (!Number.isSafeInteger(idleMs) || idleMs < 1 || idleMs > 30_000) throw new Error("Invalid idle limit");
   claimed.add(transport);
+  const port = member.connectObserver();
   let closed = false;
   let busy = false;
+  let requests = 0;
   let idle = setTimeout(close, idleMs);
   idle.unref();
   function close() {
@@ -77,6 +80,7 @@ export function observerSession(port: ReadPort & { invalidated: AbortSignal }, t
       const timeout = new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("Observer timeout")), timeoutMs);
       });
+      requests++;
       const reply = await Promise.race([transport.exchange(observation.input), timeout]);
       if (closed) return;
       const decision = observation.settle(reply);
@@ -85,8 +89,9 @@ export function observerSession(port: ReadPort & { invalidated: AbortSignal }, t
         try { port.read(); } catch { close(); }
       }
       return decision;
-    } catch {
+    } catch (error) {
       close();
+      if (error instanceof ObserverReplaced && timer === undefined) return;
       throw new Error("Observation failed");
     } finally {
       clearTimeout(timer);
@@ -98,5 +103,5 @@ export function observerSession(port: ReadPort & { invalidated: AbortSignal }, t
     }
   }
 
-  return { ask, close, get closed() { return closed; } };
+  return { ask, close, get closed() { return closed; }, get requests() { return requests; } };
 }

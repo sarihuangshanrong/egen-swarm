@@ -81,7 +81,7 @@ async function delivery() {
   return {
     deadlineMs, jevUsdPerRequest: jevUsd ?? null, rules: summarize(group("rules")),
     magpie: summarize(group("magpie")), hybrid: group("jev").length ? summarize(group("jev")) : null,
-    comparison: compareRelease(group("rules"), group("magpie"), group("jev")), trials,
+    comparison: compareRelease(group("rules"), group("magpie"), group("jev"), jevUsd), trials,
   };
 }
 

@@ -83,6 +83,7 @@ export function compare(pi: Delivery[], hybrid: Delivery[]) {
     reasons.push("Missing or unmatched cases");
   }
   if (pi.some(r => r.piCalls < 1 || r.jevCalls) || hybrid.some(r => !r.jevCalls)) reasons.push("Route not exercised");
+  if ([...pi, ...hybrid].some(r => r.estimatedModelUsd === 0)) reasons.push("Unpriced live request");
   if (pi.some(r => r.verified && !matched.get(r.caseId)?.verified)) reasons.push("Lost verified delivery");
   if ([...pi, ...hybrid].some(r => r.incomplete || r.executions > 2)) reasons.push("Incomplete calls or duplicate work");
   const a = baseline.usdPerVerified;
@@ -94,12 +95,26 @@ export function compare(pi: Delivery[], hybrid: Delivery[]) {
   };
 }
 
+const releaseCases = ["single", "open", "reminders"].flatMap(s => [s + "-forward", s + "-reverse"]);
+const complete = (rows: Delivery[]) => rows.length === releaseCases.length
+  && releaseCases.every(id => rows.some(row => row.caseId === id));
+
+// Hypothetical one-for-one replacement of every Pi call, with no fallback.
+// These are limits on a candidate flat rate, never measured Jev costs.
+export function replacementLimits(pi: Delivery[]) {
+  if (!complete(pi) || pi.some(r => !r.verified || r.executions !== 2 || r.wallMs > 30_000
+    || r.incomplete || r.jevCalls || !Number.isSafeInteger(r.piCalls) || r.piCalls < 1
+    || !r.estimatedModelUsd || r.estimatedModelUsd < 0)) return null;
+  const { estimatedModelUsd, piCalls } = summarize(pi);
+  if (!estimatedModelUsd || !piCalls) return null;
+  const limits = pi.map(r => r.estimatedModelUsd! / r.piCalls);
+  return { pooled: estimatedModelUsd / piCalls, lowest: Math.min(...limits), highest: Math.max(...limits) };
+}
+
 // Matching prefixes after an interruption are not a complete release experiment.
 export function releaseGaps(rules: Delivery[], pi: Delivery[], hybrid: Delivery[]) {
-  const cases = ["single", "open", "reminders"].flatMap(s => [s + "-forward", s + "-reverse"]);
   const reasons: string[] = [];
-  if (![rules, pi, hybrid].every(group => group.length === cases.length
-    && cases.every(id => group.some(row => row.caseId === id)))) reasons.push("Incomplete release matrix");
+  if (![rules, pi, hybrid].every(complete)) reasons.push("Incomplete release matrix");
   if (rules.some(r => r.piCalls || r.jevCalls || r.incomplete || r.estimatedModelUsd !== 0)) {
     reasons.push("Invalid rules control");
   }
@@ -109,10 +124,17 @@ export function releaseGaps(rules: Delivery[], pi: Delivery[], hybrid: Delivery[
   return reasons;
 }
 
-export function compareRelease(rules: Delivery[], pi: Delivery[], hybrid: Delivery[]) {
+export function compareRelease(rules: Delivery[], pi: Delivery[], hybrid: Delivery[], jevUsd?: number | null) {
   const comparison = compare(pi, hybrid);
   if (!hybrid.length) return comparison;
   const reasons = [...comparison.reasons, ...releaseGaps(rules, pi, hybrid)];
+  if (jevUsd == null || !Number.isFinite(jevUsd) || jevUsd <= 0) {
+    reasons.push("Missing positive Jev tariff");
+  } else if (hybrid.some(r => {
+    const minimum = Number((jevUsd * r.jevCalls).toPrecision(12));
+    if (r.estimatedModelUsd === null) return false; // Already unpriced in compare().
+    return r.piCalls ? r.estimatedModelUsd <= minimum : r.estimatedModelUsd !== minimum;
+  })) reasons.push("Total inconsistent with Jev tariff or Pi escalation");
   return { reasons, estimatedModelSavingsPct: reasons.length ? null : comparison.estimatedModelSavingsPct };
 }
 

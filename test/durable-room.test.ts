@@ -100,7 +100,7 @@ test("Fail closed on a damaged public history and reject unknown grant fields", 
   assert.throws(() => new DurableRoom(file, key), /Inconsistent event sequence/);
 });
 
-test("ES-07, ES-19: overlapping connections can repeat observation but settle the same work once", async t => {
+test("ES-07, ES-19: replacing an idle observer suppresses its request without retiring the member", async t => {
   const { observerSession } = await import("../src/observer.ts");
   const { assess } = await import("../adapters/openclaw/index.ts");
   for (const overlap of [false, true]) {
@@ -117,8 +117,8 @@ test("ES-07, ES-19: overlapping connections can repeat observation but settle th
       }));
       const answers = await Promise.all(sessions.map(session => session.ask()));
       sessions.forEach(s => s.close());
-      assert.equal(requests, overlap ? 2 : 1);
-      assert.deepEqual(answers, overlap ? ["wake", "wake"] : ["wake"]);
+      assert.equal(requests, 1);
+      assert.deepEqual(answers, overlap ? [undefined, "wake"] : ["wake"]);
       const accepted = a.send("offer", claim);
       if (overlap) {
         assert.deepEqual(b.send("offer", claim), accepted);

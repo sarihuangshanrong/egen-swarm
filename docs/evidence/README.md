@@ -34,6 +34,19 @@ replaced all 16 calls one for one with equal quality and no escalation, the brea
 rate would be USD 0.00002075 per decision. The actual Jev rate is unknown.
 Any retained GLM spend reduces that allowance.
 
+`npm run progress` now recalculates that hypothetical threshold from the six GLM
+rows. Dividing each row's estimated spend by its call count gives a range of
+USD 0.00001650 to 0.00003150. A rate below the pooled threshold could still increase
+cost on some deliveries. These figures assume equal quality, one replacement for every
+call and no escalation. They say nothing about the price or accuracy of Jev.
+
+An [accounting counterexample](../../test/metrics.test.ts) supplied a synthetic zero
+total for a hybrid route with calls to both backends. The comparison mistakenly
+reported 100% savings. No published trial used that input. The release comparison now
+requires a positive flat rate, reconciles classifier-only totals to the rate and requires
+additional cost for Pi escalation. Missing prices and inconsistent totals leave savings
+unknown. Even a consistent estimate still requires provider records to verify the bill.
+
 ## Can the same policy stay quiet when the evidence suffices?
 
 [Offline rows](2026-12-26-mixed-rules.json) · [Protocol](../product/evaluation.md#mixed-attention-protocol-v1) · [Runner](../../scripts/mixed.ts)
@@ -262,6 +275,36 @@ events. Different IDs could not repeat the work. Both cases produced one verifie
 one dispatch and one simulated charge. This protects execution, but independent connections
 can still duplicate the observation. The control used one host process and no inference.
 
+## What if the same member reconnects?
+
+[Baseline](2026-12-26-reconnect-baseline.json) · [Retest](2026-12-26-reconnect-retest.json)
+· [Protocol](../product/evaluation.md#can-a-reconnect-retire-an-old-observer)
+· [Runner](../../scripts/measure-reconnect.ts)
+
+Two connections saw the same open check before either could claim it. We expected only
+the replacement to return a usable wake. One trusted host used separate SQLite connections
+and two sandboxed OpenClaw 2026.3.12 processes per release. The four cases varied member
+order and whether the first request had already left. Only the new answer could drive
+the volunteer protocol. The old answer was measured privately.
+
+| Connection policy | Verified within 30 s | Extra wakes | Missed wakes | Requests per verified release | ms per verified release |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original membership check | 4/4 | 4 | 0 | 2 | 1,535.25 |
+| Check current observer too | 4/4 | 0 | 0 | 1.5 | 1,381.25 |
+
+The original grant remained valid on both connections. Each returned a wake on all
+four releases despite a single handoff. With the new check, replacing an idle observer
+prevented two requests. Replacing a busy observer discarded both late replies, while
+the two requests still counted. Every case had one challenge, two completed executions,
+two simulated charges to the volunteer and acceptance of v2. No retries or model calls
+occurred. The first baseline case took 2,047 ms and the retest was slower in one pending
+case. This small, correlated sample cannot establish a latency benefit or Jev savings.
+
+A [host crash](../../test/e2e/recovery.test.ts) after sending an observation allowed a
+replacement without a new grant. [Separate members and threads](../../test/observer.test.ts)
+kept their own connections. A stale grant could not displace the current observer.
+The connection check does not undo any expense already incurred by a pending request.
+
 ## Does a member get better on a new task?
 
 [Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)
@@ -306,6 +349,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |
 | `npm run measure:openclaw` | Optional macOS comparison of one process per turn and one per membership, with a trusted installed CLI and no inference. |
 | `npm run measure -- --approvals` | Ten matched macOS trials per route comparing host answers with separate local approval clients. Offline. |

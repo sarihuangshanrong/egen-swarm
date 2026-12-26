@@ -47,7 +47,9 @@ examples and 40 trace steps. These runs used synthetic data and no live provider
 ## Restart and recovery
 
 Run `npm run test:recovery`. The test creates its own temporary SQLite database. It forcibly
-stops a dedicated child process at seven points and reopens the same room between checks.
+stops a dedicated child process at seven delivery points and reopens the same room between checks.
+A separate process exits mid-observation. Its replacement must answer on the original grant
+without waiting for an expiry, changing the thread or incurring a model charge.
 
 | Interruption | Recovery expectation |
 | --- | --- |
@@ -195,6 +197,11 @@ Expect two supported revisions per route except for the deliberately stale wait,
 should miss both handoffs. Inspect the individual deadlines, charges and outcomes in
 `.local/` before sharing a report. Run `node --test test/handoff.test.ts` for offline
 controls including the decision cache and transport failure.
+
+Run `npm run measure:reconnect` for the [overlap experiment](evidence/README.md#what-if-the-same-member-reconnects).
+The host starts two isolated CLI processes per case. Both must exit cleanly. Inspect
+the four rows in `.local/`. Expect four verified releases, no missed or redundant wakes
+and six requests including the two superseded turns already sent.
 
 ## Optional live Pi check
 

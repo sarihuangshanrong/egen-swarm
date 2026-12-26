@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { writeSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { DurableRoom } from "../../../src/durable-room.ts";
+import { observerSession } from "../../../src/observer.ts";
 import { actions } from "../../../src/security.ts";
 import { qualified } from "../../../src/space.ts";
 
@@ -19,6 +20,18 @@ function interrupt() {
 }
 
 switch (point) {
+  case "observing": {
+    const observer = observerSession(room.member("Mira"), {
+      async exchange() {
+        writeSync(1, "sent");
+        interrupt();
+        throw new Error("Missed interruption");
+      },
+      close() {},
+    });
+    await observer.ask();
+    throw new Error("Missed exchange");
+  }
   case "pending": {
     room.join("Mira", "Bo", grant);
     room.join("Jules", "Ada", { ...grant, execution: "allow" });

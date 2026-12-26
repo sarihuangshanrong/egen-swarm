@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { accuracy, compareRelease, releaseGaps, summarize, type Delivery, type Judgment } from "./metrics.ts";
+import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery, type Judgment } from "./metrics.ts";
 import { observerDeadline, observerResults } from "./observer-metrics.ts";
 import { handoffDeadline, handoffResults } from "./handoff-metrics.ts";
+import { reconnectDeadline, reconnectResults } from "./reconnect-metrics.ts";
 import { limitMs, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
@@ -21,6 +22,16 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "observer-reconnect") {
+      assert.equal(data.deadlineMs, reconnectDeadline);
+      assert.equal(data.model, null);
+      assert.ok(typeof data.cliVersion === "string" && data.cliVersion.length > 0);
+      const summary = reconnectResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      console.log(file, summary.verified + "/" + summary.cases, "verified ·", summary.extraWakes,
+        "extra wakes ·", summary.missed, "missed ·", summary.requestsPerVerified ?? "unknown", "requests per delivery");
+      continue;
+    }
     if (data.experiment === "handoff") {
       assert.equal(data.deadlineMs, handoffDeadline);
       assert.equal(data.model, null);
@@ -100,15 +111,20 @@ export function evidence(root: string, roadmap: string) {
     assert.deepEqual(summarize(arm("rules")), data.rules);
     assert.deepEqual(summarize(arm("magpie")), data.magpie);
     assert.deepEqual(arm("jev").length ? summarize(arm("jev")) : null, data.hybrid);
-    assert.deepEqual(compareRelease(arm("rules"), arm("magpie"), arm("jev")), data.comparison);
+    assert.equal(data.deadlineMs, 30_000);
+    assert.deepEqual(compareRelease(arm("rules"), arm("magpie"), arm("jev"), data.jevUsdPerRequest), data.comparison);
     if (matched && data.experiment === "paired" && data.jevUsdPerRequest > 0
       && rows.every(r => !r.incomplete && r.estimatedModelUsd !== null)
       && data.magpie.usdPerVerified > 0 && data.hybrid?.usdPerVerified > 0
+      && data.comparison.reasons.every((reason: string) => reason === "Lost verified delivery")
       && arm("jev").every(r => r.jevCalls > 0) && arm("magpie").every(r => r.piCalls > 0)) paired = true;
     const rate = data.comparison.estimatedModelSavingsPct;
     console.log(file, "Pi verified", data.magpie.verified + "/" + data.magpie.attempted,
       "· estimated model USD per verified delivery", data.magpie.usdPerVerified?.toPrecision(4) ?? "unknown",
       "· Jev savings", rate == null ? "unknown" : rate.toFixed(2) + "%");
+    const limits = replacementLimits(arm("magpie"));
+    if (limits) console.log("Hypothetical one-for-one break-even USD per request without fallback · pooled",
+      limits.pooled.toPrecision(4), "· case range", limits.lowest.toPrecision(4), "to", limits.highest.toPrecision(4));
   }
   if (/^\| 6 · [^|]+\| Verified /m.test(roadmap)) {
     assert.ok(paired, "Missing priced, matched Jev and Pi evidence");

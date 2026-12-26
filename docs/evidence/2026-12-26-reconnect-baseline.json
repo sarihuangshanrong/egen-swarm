@@ -1,0 +1,78 @@
+{
+  "started": "2026-12-26T20:16:48.720Z",
+  "experiment": "observer-reconnect",
+  "cliVersion": "2026.3.12",
+  "deadlineMs": 30000,
+  "scope": "Two SQLite connections and sandboxed CLI processes. One synthetic release family. No inference.",
+  "model": null,
+  "summary": {
+    "cases": 4,
+    "verified": 4,
+    "failed": 0,
+    "cleanDeliveries": 0,
+    "extraWakes": 4,
+    "missed": 0,
+    "requests": 8,
+    "requestsPerVerified": 2,
+    "wallMs": 6141,
+    "msPerVerified": 1535.25
+  },
+  "trials": [
+    {
+      "pair": 1,
+      "timing": "before",
+      "original": "wake",
+      "replacement": "wake",
+      "originalRequests": 1,
+      "replacementRequests": 1,
+      "wallMs": 2047,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "pair": 1,
+      "timing": "pending",
+      "original": "wake",
+      "replacement": "wake",
+      "originalRequests": 1,
+      "replacementRequests": 1,
+      "wallMs": 1401,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "pair": 2,
+      "timing": "pending",
+      "original": "wake",
+      "replacement": "wake",
+      "originalRequests": 1,
+      "replacementRequests": 1,
+      "wallMs": 1328,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "pair": 2,
+      "timing": "before",
+      "original": "wake",
+      "replacement": "wake",
+      "originalRequests": 1,
+      "replacementRequests": 1,
+      "wallMs": 1365,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    }
+  ]
+}

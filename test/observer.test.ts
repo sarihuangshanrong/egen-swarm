@@ -184,3 +184,46 @@ test("The idle limit runs between turns and never replaces the response deadline
   await assert.rejects(session.ask(), /unavailable/);
   assert.throws(() => observerSession(member, transport().pipe, 1000, 0), /idle/);
 });
+
+test("Only the replaced observation loses its pending reply across SQLite connections", async t => {
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "egen-observer-"));
+  const file = join(dir, "room.db");
+  const identity = { space: "release", thread: "offline", requester: "Ada" };
+  const first = new DurableRoom(file, identity), second = new DurableRoom(file, identity);
+  const parallel = new DurableRoom(file, { ...identity, thread: "other" });
+  t.after(() => {
+    first.close(); second.close(); parallel.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  first.join("Ren", "Bo", grant);
+  first.join("Mira", "Ada", grant);
+  parallel.join("Ren", "Bo", grant);
+  const before = first.view();
+  const oldPort = first.member("Ren");
+  const oldPipe = transport();
+  const old = observerSession(oldPort, oldPipe.pipe);
+  const pending = old.ask();
+  const pipe = () => ({ async exchange(input: CleanObservation) { return assess(input); }, close() {} });
+  const otherMember = observerSession(first.member("Mira"), pipe());
+  const otherThread = observerSession(parallel.member("Ren"), pipe());
+  const replacement = observerSession(second.member("Ren", oldPort.version), pipe());
+  oldPipe.reply(assess(oldPipe.inputs[0]!));
+  assert.equal(await pending, undefined);
+  assert.equal(oldPipe.closes(), 1);
+  assert.equal(old.requests, 1);
+  await assert.rejects(old.ask(), /unavailable/);
+  for (const active of [replacement, otherMember, otherThread]) assert.equal(await active.ask(), "wake");
+  assert.deepEqual(first.view(), before);
+  first.owner("Ren", "Bo").revise(grant);
+  const next = observerSession(first.member("Ren"), pipe());
+  assert.throws(() => observerSession(oldPort, pipe()), /Stale/);
+  await assert.rejects(replacement.ask(), /failed/);
+  assert.equal(replacement.requests, 1);
+  assert.equal(await next.ask(), "wake");
+  assert.equal(await otherMember.ask(), "wake");
+  assert.equal(await otherThread.ask(), "wake");
+  assert.deepEqual(first.view(), before);
+});

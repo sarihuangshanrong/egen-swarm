@@ -5,8 +5,32 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { DurableRoom } from "../../src/durable-room.ts";
+import { observerSession } from "../../src/observer.ts";
+import { assess } from "../../adapters/openclaw/index.ts";
 
 const identity = { space: "release", thread: "offline", requester: "Ada" };
+
+test("ES-03, ES-07: a host crash mid-observation needs no expiry or new member grant", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "egen-observer-"));
+  const file = join(dir, "room.sqlite");
+  const room = new DurableRoom(file, identity);
+  t.after(() => { room.close(); rmSync(dir, { recursive: true, force: true }); });
+  room.join("Mira", "Bo", { actions: [], runs: 0, modelCalls: 0, backends: [] });
+  const port = room.member("Mira");
+  const before = port.read();
+  const child = spawnSync(process.execPath, [resolve(import.meta.dirname, "fixtures/interrupt.ts"), file, "observing"], {
+    timeout: 10_000, encoding: "utf8", env: { PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT },
+  });
+  assert.ifError(child.error);
+  assert.equal(child.signal, "SIGKILL", child.stderr);
+  assert.equal(child.stdout, "sent");
+  const next = observerSession(port, { async exchange(input) { return assess(input); }, close() {} });
+  assert.equal(await next.ask(), "wake");
+  assert.equal(next.requests, 1);
+  next.close();
+  assert.deepEqual(port.read(), before);
+  assert.deepEqual(room.owner("Mira", "Bo").usage(), { spent: 0, reserved: 0, calls: 0 });
+});
 
 test("ES-06/07/09/20: seven abrupt exits preserve the slot, approval, payer and final version", t => {
   const dir = mkdtempSync(join(tmpdir(), "egen-recovery-"));

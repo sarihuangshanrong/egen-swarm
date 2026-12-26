@@ -14,6 +14,8 @@ import type { Handoff } from "./handoff-metrics.ts";
 type Port = ReturnType<DurableRoom["member"]>;
 type Observer = { session: ReturnType<typeof observerSession>; exited: Promise<boolean> };
 const grant = { actions, execution: "allow", runs: 2, modelCalls: 0, backends: [] } as const;
+const owners = { Mira: "Ada", Ren: "Bo" };
+type Name = keyof typeof owners;
 const topic = "clean-coverage";
 
 export async function handoffTrial(plan: Pick<Handoff, "ending" | "route">, connect: (port: Port) => Observer) {
@@ -24,7 +26,6 @@ export async function handoffTrial(plan: Pick<Handoff, "ending" | "route">, conn
   const room = new DurableRoom(":memory:", identity);
   const dir = mkdtempSync(join(tmpdir(), "egen-handoff-"));
   const [a, b] = plan.ending === "release" ? ["Ren", "Mira"] as const : ["Mira", "Ren"] as const;
-  const owners = { Mira: "Ada", Ren: "Bo" };
   const notebook = () => new AgentMemory(join(dir, "private.sqlite"), {
     owner: owners[b], agent: b, space: identity.space, membership: "first",
   });
@@ -80,41 +81,50 @@ export async function handoffTrial(plan: Pick<Handoff, "ending" | "route">, conn
     assert.equal(reader.read().work.clean.phase, "open");
     row.decisions.push(await observe());
 
-    for (let i = 0; i < 8; i++) {
-      const cmd = await releaseProposal(b, reader.read(), true, async () => row.decisions[3] === "wake");
-      if (!cmd) break;
-      reader.send("offer-" + i, cmd);
-      if (cmd.type === "dispatch") {
-        const operation = reader.read().work[cmd.scope].operation!;
-        room.resolve(operation, "completed");
-        room.reconcile(operation);
-      }
-    }
-    const revision = await releaseProposal(a, writer.read(), true, async () => false);
-    if (revision?.type === "draft") {
-      writer.send("revision", revision);
-      room.accept(identity.requester, 2);
-    }
+    await finishRelease(room, writer, reader, a, b, row.decisions[3] === "wake");
   } catch {
     row.failed = true;
   } finally {
     child?.session.close();
     if (child && !await child.exited) row.failed = true;
-    const view = room.view();
-    const payer = room.owner(b, owners[b]).usage();
-    const other = room.owner(a, owners[a]).usage();
-    row.executions = room.executions;
-    row.charges = payer.spent + other.spent;
-    row.challenges = view.events.filter(e => e.type === "draft.challenged").length;
-    row.supportedV2 = view.accepted === 2 && view.draft?.version === 2 && view.draft.text === qualified
-      && view.draft.sources.join(",") === "run/42,run/43" && payer.spent === 2 && other.spent === 0
-      && view.events.filter(e => e.type === "sandbox.dispatched").length === 2;
-    if (payer.calls || other.calls || payer.reserved || other.reserved
-      || JSON.stringify(view).includes("Private wait")) row.failed = true;
+    recordRelease(row, room, a, b);
     memory.close();
     room.close();
     rmSync(dir, { recursive: true, force: true });
     row.wallMs = Math.ceil(performance.now() - start);
   }
   return row;
+}
+
+export async function finishRelease(room: DurableRoom, writer: Port, reader: Port, a: Name, b: Name, wake: boolean) {
+  for (let i = 0; i < 8; i++) {
+    const cmd = await releaseProposal(b, reader.read(), true, async () => wake);
+    if (!cmd) break;
+    reader.send("offer-" + i, cmd);
+    if (cmd.type === "dispatch") {
+      const operation = reader.read().work[cmd.scope].operation!;
+      room.resolve(operation, "completed");
+      room.reconcile(operation);
+    }
+  }
+  const revision = await releaseProposal(a, writer.read(), true, async () => false);
+  if (revision?.type === "draft") {
+    writer.send("revision", revision);
+    room.accept("Ada", 2);
+  }
+}
+
+export function recordRelease(row: Pick<Handoff, "executions" | "charges" | "challenges" | "supportedV2" | "failed">,
+  room: DurableRoom, a: Name, b: Name) {
+  const view = room.view();
+  const payer = room.owner(b, owners[b]).usage();
+  const other = room.owner(a, owners[a]).usage();
+  row.executions = room.executions;
+  row.charges = payer.spent + other.spent;
+  row.challenges = view.events.filter(e => e.type === "draft.challenged").length;
+  row.supportedV2 = view.accepted === 2 && view.draft?.version === 2 && view.draft.text === qualified
+    && view.draft.sources.join(",") === "run/42,run/43" && payer.spent === 2 && other.spent === 0
+    && view.events.filter(e => e.type === "sandbox.dispatched").length === 2;
+  if (payer.calls || other.calls || payer.reserved || other.reserved
+    || JSON.stringify(view).includes("Private wait")) row.failed = true;
 }
