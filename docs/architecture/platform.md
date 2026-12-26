@@ -1,9 +1,10 @@
 # Platform implementation
 
-**Stage 4 · Local TypeScript sandbox and acceptance tests.** Run `npm ci --ignore-scripts`, then
+**Local TypeScript sandbox and acceptance tests.** Run `npm ci --ignore-scripts`, then
 `npm run demo -- reminders`. One trusted Node.js process hosts a release discussion, five
 independent membership contexts, and a synthetic test environment. A personal agent can have a
-persistent notebook. The shared room and its pending operations live only in memory.
+persistent notebook. The default demo starts with an empty room. A separate SQLite host
+supports [restart and recovery](#restarting-a-local-room).
 
 [Product boundaries](../product/requirements.md) · [Protocol draft](protocol.md) · [Acceptance](../acceptance.md) · [Source](../../src/)
 
@@ -46,6 +47,7 @@ selecting a worker.
 | --- | --- | --- |
 | Host and adapters | [simulation.ts](../../src/simulation.ts), [demo.ts](../../src/demo.ts) | Bind synthetic owners, deliver batches, inject a receipt failure, and simulate requester review. |
 | Shared state | [space.ts](../../src/space.ts) | Maintain the public event sequence, verify grants, arbitrate conflicting writes, and expose a copy of current facts. |
+| Durable host | [durable-room.ts](../../src/durable-room.ts) | Commit the public event sequence, private checkpoint, synthetic receiver and command acknowledgements together. |
 | Member security | [security.ts](../../src/security.ts) | Enforce permissions, manage one-time approvals, filter excerpts and bound repeated posts. |
 | Personal agent | [peer.ts](../../src/peer.ts) | Apply the same fixture policy regardless of name. Prepare its own offer or objection from current observations. |
 | Inner World | [inner-world.ts](../../src/inner-world.ts) | Build private input, bound model calls, validate a decision, and discard stale output. |
@@ -64,8 +66,7 @@ leaves the grant unchanged. The host is trusted to bind each handle correctly.
 A prepared command captures the membership version and a copy of the request. The synchronous
 write checks the version again. Repeating the same prepared function returns the recorded result
 while the binding is valid. A separate offer must match the current generation. After a handoff,
-even a resumed former holder cannot dispatch the successor's operation. There is no network command
-log or crash recovery yet.
+even a resumed former holder cannot dispatch the successor's operation.
 
 The room exposes an event sequence and current commitments as the first slice of God's View.
 A public mention directs attention without excluding anyone. The fixture makes the uncovered
@@ -164,9 +165,35 @@ aggregate counts. The sandbox controls which members get CPU time first, so repl
 how the protocol handles those interleavings. It cannot establish that a model discovers a
 missing check in an unfamiliar task.
 
-## Beyond one process
+## Restarting a local room
 
-A live adapter will need a durable command log and atomic reservation plus dispatch, independent
+`DurableRoom` wraps the same room transitions for one synthetic goal per space and thread.
+The trusted host keeps the file and control handles. Members receive one versioned port.
+The caller must supply a stable command ID on retries. Open an existing file with the same
+space, thread and requester. A different policy cannot replace the saved one during startup.
+
+Each write starts a SQLite immediate transaction. The host reconstructs the public view
+from the ordered events and materialized projection, restores bindings and reservations,
+and checks the current membership before consulting a cached reply. An identical retry
+returns its original event. A changed payload fails. A successful write commits new events,
+the reply and a checkpoint in the same transaction. A pending approval is a meaningful
+private change even when the dispatch itself is refused.
+
+The checkpoint contains goal revision 1, the draft version, virtual minute, member grant
+versions, per-member usage, owner decisions, bounded audit and the simulated receiver.
+Only a terminal receipt can release a reservation or settle its original payer. Restoring
+the receiver never calls dispatch. Its state lives in the same database, so this experiment
+cannot demonstrate exactly-once delivery to a remote tool.
+
+The public event table alone cannot restore private control state. Keep this plaintext file
+under host control and outside the repository. The host validates sequence length and event
+IDs on load. It assumes trusted storage and reads the full thread per transaction. The virtual
+clock advances only through explicit review. Personal notebooks and model sessions stay out
+of the checkpoint. See the [interruption tests](../acceptance.md#restart-and-recovery).
+
+## Beyond the local receiver
+
+A live adapter will need an independent receiver with durable operation IDs, external
 receipt verification, a privacy boundary around each owner, a real grant and budget service, and
 an authorized transport. The relational Space Profile, long-term consensus, collective mood,
 Gatherings, and continuity of purpose still belong to later work. The [roadmap](../../ROADMAP.md)

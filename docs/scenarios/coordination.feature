@@ -126,3 +126,22 @@ Feature: Finding work and keeping commitments without a lead
     Then the original operation is settled once against its reserved budget
     And no replacement run starts
     And Mira's access remains revoked
+
+  @ES-06 @ES-07 @ES-09
+  Scenario: A host stops after dispatch and before settlement
+    Given the host reserved one clean check against Mira's grant and recorded the operation
+    When the host stops before receiving an acknowledgement
+    And Mira's owner revokes access after the restart
+    Then a lookup without a receipt keeps the original slot and payer
+    And Jules cannot dispatch a replacement on another grant
+    When the receiver later reports completion and the host restarts again
+    Then settlement and a repeated lookup charge the original grant exactly once
+    And the accepted draft survives another restart with the same event IDs
+
+  @ES-06 @ES-19
+  Scenario: A committed claim is retried after a crash
+    Given a member lost the reply to a claim in one room
+    When the same membership retries the same command ID and payload after restart
+    Then it gets the original public event without a second claim
+    And changing the payload under the same ID fails
+    And a stale membership cannot use replay to restore access

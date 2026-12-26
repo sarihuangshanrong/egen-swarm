@@ -21,7 +21,7 @@ no model account or external service.
 | Command | Boundary | Pass condition |
 | --- | --- | --- |
 | `npm run check` | TypeScript, unit and integration tests, documentation and CLI | Types and examples agree with the repository structure. Protocol, permission, memory and process assertions pass. |
-| `npm run test:e2e` | [CLI subprocesses](../test/e2e/cli.test.ts) | Each of six cases runs with two delivery orders and two decision paths. Approval and malformed commands run separately. |
+| `npm run test:e2e` | [CLI subprocesses](../test/e2e/cli.test.ts) and [recovery](../test/e2e/recovery.test.ts) | Each of six cases runs with two delivery orders and two decision paths. Approval, malformed commands and process interruptions run separately. |
 | `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence on desktop and mobile layouts without network access. |
 | `npm run accept` | Entire offline suite | All of the above exit successfully. A missing browser is a failure. |
 
@@ -29,13 +29,33 @@ The documentation checker parses scenario examples for structure and coverage. E
 tests implement a subset of those examples. See the [evaluation plan](product/evaluation.md)
 for the comparisons needed to evaluate autonomous behavior.
 
-### Offline results on 2026-12-26
+### Stage 4 baseline on 2026-12-26
 
 The suite passed on macOS with Node.js 22.19.0 and 24.24.0 in fresh directories containing
 only the files selected for commit, and with 26.15.0 in the working tree. Each run passed
 44 unit and integration tests, 10 CLI tests and 2 browser tests. The CLI matrix covered
 24 coordination runs. Chrome used desktop and mobile viewports of 1280 × 900 and 390 × 844.
 The documentation check covered 21 requirements, 53 scenario examples and 40 trace steps.
+
+## Restart and recovery
+
+Run `npm run test:recovery`. The test creates its own temporary SQLite database. It forcibly
+stops a dedicated child process at seven points and reopens the same room between checks.
+
+| Interruption | Recovery expectation |
+| --- | --- |
+| Approval pending | The same request ID, owner and original deadline survive. A repeat claim returns the same event. |
+| Approval granted | No operation starts automatically. |
+| Immediately before SQLite commit | The transaction rolls back. The approval remains usable and no reservation survives. |
+| Dispatch committed | Redelivery returns the recorded reply. Revocation blocks the old handle and a missing receipt prevents substitution. |
+| Receiver completed | One execution is known to the receiver. The room still has an outstanding reservation. |
+| Settlement committed | A second lookup cannot charge the payer again or create another observation. |
+| Draft accepted | The final public history matches the earlier version and contains no approval ID. |
+
+[Additional tests](../test/durable-room.test.ts) cover competing connections, thread isolation,
+generation changes, permanent cancellation, grant updates, expiry and incomplete history.
+The simulated receiver and room share a transaction boundary. Remote tools require their own
+evidence of completion or irreversible cancellation.
 
 ## Six CLI cases
 

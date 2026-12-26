@@ -43,11 +43,13 @@ const isCheck = (value: unknown): value is Check => value === "clean" || value =
 
 export function validateGrant(input: Grant): Grant {
   const g = structuredClone(input);
-  if (!g || ![g.runs, g.modelCalls].every(n => Number.isSafeInteger(n) && n >= 0)
+  if (!g || Object.keys(g).some(k => !["actions", "execution", "runs", "modelCalls", "backends", "reminder"].includes(k))
+    || ![g.runs, g.modelCalls].every(n => Number.isSafeInteger(n) && n >= 0)
     || !Array.isArray(g.actions) || !g.actions.every(a => actions.includes(a))
     || !Array.isArray(g.backends) || !g.backends.every(isBackend)
     || (g.execution !== undefined && g.execution !== "ask" && g.execution !== "allow")
-    || (g.reminder !== undefined && (!isCheck(g.reminder?.check) || !Number.isSafeInteger(g.reminder.until)))) {
+    || (g.reminder !== undefined && (!isCheck(g.reminder?.check) || !Number.isSafeInteger(g.reminder.until)
+      || Object.keys(g.reminder).some(k => !["check", "until"].includes(k))))) {
     throw new Error("Invalid grant");
   }
   return g;
@@ -110,6 +112,13 @@ interface Audit {
   reason: SecurityReason;
 }
 
+export interface SecurityState {
+  requests: Request[];
+  audit: Audit[];
+  minute: number;
+  posts: number;
+}
+
 /** One instance per binding. It cannot select a worker, edit a grant or call a tool. */
 export class MemberSecurity {
   readonly #policy: SpacePolicy;
@@ -118,8 +127,19 @@ export class MemberSecurity {
   #minute = -1;
   #posts = 0;
 
-  constructor(policy: SpacePolicy) {
+  constructor(policy: SpacePolicy, saved?: SecurityState) {
     this.#policy = validatePolicy(policy);
+    if (!saved) return;
+    for (const request of saved.requests) this.#requests.set(request.check, { ...request });
+    this.#audit.push(...structuredClone(saved.audit));
+    this.#minute = saved.minute;
+    this.#posts = saved.posts;
+  }
+
+  checkpoint(): SecurityState {
+    return structuredClone({
+      requests: [...this.#requests.values()], audit: this.#audit, minute: this.#minute, posts: this.#posts,
+    });
   }
 
   audit(): Audit[] {

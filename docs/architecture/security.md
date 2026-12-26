@@ -66,8 +66,9 @@ Compare the short private audit with what appears in the shared thread.
   this limit. Releasing work and dispatching an already held operation are outside this counter.
   Dispatch has separate budget and slot checks. Ordinary demos preauthorize the synthetic runs.
 - The owner can inspect the last 64 security events for its binding. Each contains the virtual
-  minute, a fixed action name and a reason code. This volatile audit is unsuitable for incident
-  retention or forensic records.
+  minute, a fixed action name and a reason code. The SQLite host preserves this bounded audit
+  with the grant and pending approvals. Keep its plaintext database private. The default demo
+  discards the audit on exit. Neither configuration provides forensic retention.
 - The excerpt filter catches a few common credential formats. It cannot establish that arbitrary
   text is safe to disclose. A trusted adapter must classify source data, identify the provider,
   set the local or remote designation and keep credentials outside model inputs.

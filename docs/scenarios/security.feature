@@ -63,3 +63,12 @@ Feature: A member's authority stays with its owner
     Then Ada's approved excerpt may be sent without any private notebook entries
     And Bo's observation stays with Bo
     And an unavailable model cannot be replaced with a different model
+
+  @ES-20 @ES-21
+  Scenario: A restart preserves the scope and deadline of a pending decision
+    Given Mira's owner has one pending approval for a specific check
+    When the room restarts before the owner replies
+    Then only that owner can answer the original request with the original deadline
+    And no request ID or owner decision appears in the public thread
+    When the owner approves and the process stops before dispatch
+    Then a restart permits only one dispatch for that generation

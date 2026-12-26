@@ -1,6 +1,11 @@
 export type Check = "clean" | "workaround";
 export type Receipt = "pending" | "completed" | "cancelled";
 
+export interface ReceiverState {
+  operations: [string, { check: Check; status: Receipt }][];
+  slot?: string;
+}
+
 export const runs = {
   clean: { ref: "run/42", observation: "First use with an empty cache failed offline." },
   workaround: { ref: "run/43", observation: "Offline use succeeded after initial online setup." },
@@ -10,6 +15,16 @@ export const runs = {
 export class Sandbox {
   readonly #operations = new Map<string, { check: Check; status: Receipt }>();
   #slot?: string;
+
+  constructor(saved?: ReceiverState) {
+    if (!saved) return;
+    for (const [id, op] of saved.operations) this.#operations.set(id, { ...op });
+    this.#slot = saved.slot;
+  }
+
+  checkpoint(): ReceiverState {
+    return structuredClone({ operations: [...this.#operations], slot: this.#slot });
+  }
 
   dispatch(id: string, check: Check): void {
     if (this.#operations.has(id)) throw new Error("Operation ID already used");

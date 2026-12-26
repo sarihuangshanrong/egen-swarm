@@ -91,17 +91,25 @@ Next Terminate a host with an outstanding approval and verify that its replaceme
 
 Question Can a crash turn an approval, a claim or a missing receipt into a second effect?
 
-Observed [Space](../src/space.ts) keeps member bindings, outstanding operations and approved versions in memory.
+Observed The original room lost all control state on exit. [Seven forced exits](../test/e2e/recovery.test.ts) now preserve the initial request, slot, payer and exact final history.
 
-Gap A new process can forget the payer and the exclusive slot.
+Gap A refused dispatch can create a valid approval request. Rolling back every refusal would erase it. The local receiver cannot prove a remote effect.
 
-Decision Persist a trusted local room and exercise restarts around approval, dispatch and settlement.
+Decision Persist the private approval alongside the existing room state. Roll back incomplete dispatch and fence a committed operation until its original receipt arrives.
 
-Next Interrupt the owner approval path in a subprocess and compare request IDs across restarts.
+Retest `npm run test:recovery` and `npm run accept` passed. [Further checks](../test/durable-room.test.ts) verified expiry, cancellation, two hosts and stale grants.
+
+Next Exercise the same command surface through separate owner processes.
 
 ## Stage 6 · Live collaboration
 
 Question Can one owner impersonate another member or read its private context across a real process boundary?
+
+Observed The [durable host](../src/durable-room.ts) checks each owner mapping and grant version but trusts the caller that binds the handle.
+
+Gap A name alone is insufficient proof of identity. A second SQLite connection still shares the host's privileges.
+
+Decision Start with separate member channels. Keep all owner controls and storage inside the trusted host during this experiment.
 
 Next Give two separate processes the same public facts and separate owner identities. Reject an attempted cross-owner command before any room change.
 

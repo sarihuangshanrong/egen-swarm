@@ -47,6 +47,8 @@ member take the first commitment. The replay embeds twelve public timelines and 
 | `npm run demo -- reminders` | Two standing permissions yield one attributed automatic reminder. |
 | `npm run demo -- unknown --json` | The group leaves an unresolved operation blocked. |
 | `npm run demo -- single --rules` | Run the same case with no model calls. |
+| `npm run test:recovery` | Stop seven child processes at different points and check the recovered room, payer and draft. |
+| `npm run progress` | Inspect the current experiment, evidence gap and next step from the [stage reviews](docs/progress.md). |
 | `npm run demo:security -- --allow-once` | A single owner approval covers one operation. Compare `--deny` and `--expire`. |
 | `npm run accept` | Run offline checks, CLI cases and browser tests with installed Chrome. |
 
@@ -71,7 +73,8 @@ All default commands use scripted responses or rules.
 
 **Scope today.** Five simulated peers run the same policy in a single trusted process.
 A sandbox supplies the observations and the requester checks a fixed sentence. The optional
-model judges attention only. Durable recovery, separately authenticated owners, live Hermes
+model judges attention only. A separate SQLite host recovers the simulated room after a crash.
+Separately authenticated owners, live Hermes
 and OpenClaw adapters, and long-term group learning are [future work](ROADMAP.md).
 
 ## Explore the project

@@ -1,6 +1,6 @@
 import type { AttentionPermit } from "./inner-world.ts";
 import { Sandbox, runs, type Check } from "./sandbox.ts";
-import { MemberSecurity, validateGrant, validatePolicy, validCommand, type Grant, type SpacePolicy } from "./security.ts";
+import { MemberSecurity, validateGrant, validatePolicy, validCommand, type Grant, type SecurityState, type SpacePolicy } from "./security.ts";
 
 export type { Grant } from "./security.ts";
 
@@ -71,6 +71,14 @@ interface Binding {
   security: MemberSecurity;
 }
 
+/** Trusted host state only. Public events are kept separately in sequence order. */
+export interface RoomState {
+  projection: Omit<View, "events">;
+  members: (Omit<Binding, "security"> & { security: SecurityState })[];
+  pending: { operation: string; check: Check; payer: string }[];
+  minute: number;
+}
+
 const open = (generation = 0): Work => ({ phase: "open", generation });
 const expected = {
   draft: "draft one sentence",
@@ -98,6 +106,35 @@ export class Space {
     this.#record(requester, "goal.opened", goal, { sources: ["run/41"] });
   }
 
+  checkpoint(): RoomState {
+    const { work, draft, accepted } = this.#state;
+    return structuredClone({
+      projection: { work, draft, accepted }, minute: this.#minute,
+      members: [...this.#members.values()].map(b => ({ ...b, security: b.security.checkpoint() })),
+      pending: [...this.#pending].map(([operation, task]) => ({
+        operation, check: task.check, payer: task.payer.name,
+      })),
+    });
+  }
+
+  static recover(requester: string, receiver: Sandbox, policy: SpacePolicy, saved: RoomState, events: PublicEvent[]) {
+    const room = new Space(requester, receiver, policy);
+    Object.assign(room.#state, structuredClone(saved.projection), { events: structuredClone(events) });
+    room.#minute = saved.minute;
+    for (const entry of saved.members) {
+      room.#members.set(entry.name, { ...entry, grant: validateGrant(entry.grant),
+        security: new MemberSecurity(policy, entry.security) });
+    }
+    for (const { operation, check, payer } of saved.pending) {
+      const binding = room.#members.get(payer);
+      if (!binding || binding.reserved < 1 || room.#state.work[check].operation !== operation) {
+        throw new Error("Inconsistent reservation");
+      }
+      room.#pending.set(operation, { check, payer: binding });
+    }
+    return room;
+  }
+
   view(): View {
     return structuredClone(this.#state);
   }
@@ -119,6 +156,14 @@ export class Space {
       name, active: "joined", version: 1, grant: validateGrant(grant), spent: 0, reserved: 0, calls: 0, security,
     };
     this.#members.set(name, binding);
+    return this.handles(name);
+  }
+
+  /** Only the trusted host can reissue handles after restoring a binding. */
+  handles(name: string) {
+    const binding = this.#members.get(name);
+    if (!binding) throw new Error("Unknown membership");
+    const { security } = binding;
     const valid = (version: number) => binding.active === "joined" && binding.version === version;
     const requireLive = (version: number) => {
       if (!valid(version)) {
@@ -220,7 +265,7 @@ export class Space {
       audit: () => security.audit(),
       usage: () => ({ spent: binding.spent, reserved: binding.reserved, calls: binding.calls }),
     };
-    return { member, owner };
+    return { member, owner, version: binding.version };
   }
 
   #release(scope: Scope) {
