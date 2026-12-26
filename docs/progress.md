@@ -105,15 +105,15 @@ Next Exercise the same command surface through separate owner processes.
 
 Question What does one verified problem cost under rules, Pi and Jev with Pi escalation at equal quality?
 
-Observed [Six variants of one task](evidence/README.md) passed under rules and Pi. Pi used 1,767 tokens in 16 calls at an estimated USD 0.00005533 per verified delivery. Two [child processes](../test/e2e/channel.test.ts) rejected cross-owner messages and stale replies.
+Observed [Six variants of one task](evidence/README.md) passed under rules and Pi. Pi used 1,767 tokens in 16 calls at an estimated USD 0.00005533 per verified delivery. Two [child processes](../test/e2e/channel.test.ts) rejected cross-owner messages and stale replies. One uninterrupted dispatch and one lost-reply retry each produced one verified check and one simulated charge to the original payer.
 
-Gap Jev access and comparative pricing are missing. All six variants require the same wake. Both member processes share an OS account. Independent authentication remains untested.
+Gap Jev access and comparative pricing are missing. All six variants require the same wake. A replacement process used a fresh IPC pipe but still shared an OS account with the host. Independent authentication and isolation remain untested.
 
-Decision Keep structured checks local. Require matched outcome and pricing evidence before claiming Jev savings. Keep independent adapters and authenticated ownership in scope.
+Decision Keep structured checks local. Require matched outcome and pricing evidence before claiming Jev savings. Bind reconnect tickets to the original local port so a revised grant cannot be adopted silently. Keep independent adapters and authenticated ownership in scope.
 
-Retest The [mixed attention controls](evidence/2026-12-26-mixed-rules.json) exposed four unnecessary wakes for always waking and four misses for matching fields across receipts. Matching one whole receipt passed 8/8 within 15 seconds without inference. The [accounting checks](../test/metrics.test.ts) now reject matching partial cohorts. No live mixed decisions or Jev savings have been measured.
+Retest The [mixed attention controls](evidence/2026-12-26-mixed-rules.json) exposed four unnecessary wakes for always waking and four misses for matching fields across receipts. Matching one whole receipt passed 8/8 within 15 seconds without inference. The [accounting checks](../test/metrics.test.ts) now reject matching partial cohorts. In two [reconnect cases](acceptance.md#separate-member-channels) revision and revocation each blocked a cached reply and the unused ticket. No live mixed decisions or Jev savings have been measured.
 
-Next Verify revocation on adapter reconnect. Run matched delivery and mixed attention measurements when Jev access and a live budget are available.
+Next Exercise the reconnect protocol from two independently isolated clients and verify that neither can read the other owner’s state. Run matched delivery and mixed attention measurements when Jev access and a live budget are available.
 
 ## Stage 7 · Continuity
 

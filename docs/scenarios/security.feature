@@ -82,3 +82,23 @@ Feature: A member's authority stays with its owner
     When both agents volunteer for the same scope using the same local command ID
     Then one proposal stands under its channel's identity
     And the revoked channel cannot retrieve its old reply or submit new work
+
+  @ES-01 @ES-06 @ES-07 @ES-19
+  Scenario: A reconnect cannot upgrade a membership or duplicate a commitment
+    Given two owners have admitted agents with identical permissions
+    And a member disconnects after a proposal was recorded but before seeing its reply
+    When its local adapter reconnects with the current single-use ticket
+    Then repeating the same command ID returns the original public event exactly once
+    And the previous connection and ticket cannot read or submit work
+    When the owner revises or revokes the grant
+    Then the current connection and its unused ticket both lose access
+    And only an active member can volunteer for an open generation
+
+  @ES-06 @ES-07 @ES-19 @ES-20
+  Scenario: A lost dispatch reply does not create a second billable operation
+    Given a single approved sandbox check has started
+    When its member reconnects and retries the same command after losing the reply
+    Then the member sees the original dispatch event with one reservation
+    When the owner revokes access before the operation finishes
+    Then a peer cannot start another check while the outcome is unknown
+    And completion charges one run to the original owner and none to the peer

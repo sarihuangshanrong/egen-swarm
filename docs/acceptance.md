@@ -73,6 +73,19 @@ test reverses delivery order, rejects impersonation and attempts to inspect appr
 revokes the winner before a retry. Neither the revoked channel nor an old generation can
 start new work. The only accepted message types are a public read and a scoped command.
 
+The [local reconnect adapter](../src/local-adapter.ts) keeps the original member port and
+rotates a single-use ticket on each connection. The child uses its private IPC pipe to
+simulate a lost reply and a new logical session. A retry must return the recorded event.
+A wrong adapter, spent ticket or replaced session must give no access. Repeat with an
+owner grant revision and revocation. Neither the connected session nor its unused ticket
+may retrieve the earlier reply. After revocation a peer may claim newly open work.
+
+The dispatch control repeats a clean check with and without losing the first receipt.
+In the loss case the harness kills the synthetic child after recording the dispatch, before
+sending the reply. The trusted host gives the replacement process the unused ticket on a
+new IPC pipe. Compare execution counts, reservations and both owners' charges. Revoking after dispatch
+must leave the slot occupied until the receiver confirms the outcome.
+
 The test establishes a local message boundary. The parent chooses the initial binding and
 both children run on the same machine. It does not establish independent authentication,
 OS isolation, real personal agent interoperability or model quality.

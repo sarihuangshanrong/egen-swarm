@@ -57,6 +57,28 @@ decisions on synthetic inputs, so the counts cannot establish interruptions avoi
 Pi and Jev have no measurements here yet. A valid comparison must retain the wait cases and
 failed calls. An interrupted prefix of the release matrix also cannot support unit savings.
 
+## What happens to a charge when a reply is lost?
+
+[Local adapter experiment](../../test/e2e/channel.test.ts) · [Procedure](../acceptance.md#separate-member-channels)
+
+A synthetic owner authorized one clean check. The comparison used one uninterrupted run
+and one run with a lost dispatch reply, each with a 10-second test timeout. Both owners
+granted the same permissions. The original owner revoked access after dispatch in both
+conditions. Neither peer could take over an unresolved check. Both checks reached verified
+status within the limit. Each produced one dispatch, one execution and exactly one simulated
+run charged to the original owner. The peer paid zero. In the second run the host killed the
+client process immediately after recording the dispatch. A fresh process received the next
+private ticket and retried the same command. The retry returned the earlier event.
+There were no model calls and no monetary charge data. This is one matched pair inside the
+local sandbox. A remote provider could still repeat the effect if it cannot deduplicate it.
+
+In two separate lost-proposal trials a child reconnected over the same private IPC pipe.
+A revision in one trial and a revocation in the other blocked both a subsequent retry and
+reconnection. The two owners still share a host. The initial dispatch test harness incorrectly
+compared all IPC callback arguments to a single value. Both cases timed out before sending
+a dispatch. We fixed the harness to check the message payload and detect early client exits.
+The completed pair above is the retest. Independent client isolation remains unverified.
+
 ## Does a member get better on a new task?
 
 [Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)
