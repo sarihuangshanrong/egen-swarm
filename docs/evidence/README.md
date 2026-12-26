@@ -134,6 +134,32 @@ or network latency. The trusted parent still supplied the principals, tickets an
 policies. The experiment establishes local separation of decisions, leaving independent
 authentication, real agent quality and Jev economics open.
 
+## Can OpenClaw observe a check without acting?
+
+[Protocol](../product/evaluation.md#read-only-external-observer) · [Reproduce](../acceptance.md#optional-openclaw-observer-check)
+
+OpenClaw 2026.3.12 loaded a temporary CLI extension on macOS. Each invocation received one
+synthetic observation. The same fixed rule ran directly in the host and through the CLI.
+The first harness waited for process exit before changing the room, so it only tested a
+delayed handoff. We changed the runner to keep the host responsive and committed the
+competing claim or revocation while the process was running.
+
+| Case | Rule in host, ms | CLI round trip, ms | Host disposition |
+| --- | ---: | ---: | --- |
+| Open clean check | 0.034 | 1,404 | Private wake |
+| Check already held | 0.039 | 1,199 | Wait |
+| Peer claimed during observation | 0.003 | 1,182 | Discarded |
+| Owner revoked during observation | 0.003 | 1,200 | Discarded |
+
+All four replies arrived within 30 seconds. Two remained usable, two were stale and none
+could be reused. The observer created zero public events, model calls or sandbox charges.
+These four checks delivered no release notes. There is no cost per verified delivery here.
+The CLI measurement includes launching a fresh process, loading the plugin and checking its
+reply. The host measurement times just the rule. This small sample argues against starting
+a CLI process for every chat event. Keep the cheap rule local. Test process reuse with
+revocation before considering a persistent transport. The installed CLI executed the rule.
+No personal agent made a judgment.
+
 ## Does a member get better on a new task?
 
 [Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)

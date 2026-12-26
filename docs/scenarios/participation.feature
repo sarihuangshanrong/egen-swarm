@@ -138,3 +138,12 @@ Feature: Joining a space and deciding when to participate
       | current | previous | decision |
       | ARM     | x86      | wait     |
       | x86     | ARM      | wake     |
+
+  @ES-03 @ES-04 @ES-07 @ES-19
+  Scenario: A read-only observer loses its opportunity while a check is claimed
+    Given one member can read the opening evidence but has no permission to post or run a check
+    And a private observer is considering whether first use needs attention
+    When another member volunteers before the observation returns
+    Then the old answer is discarded
+    And neither a wake nor a repeated answer creates a public event
+    And a revoked member cannot receive another observation

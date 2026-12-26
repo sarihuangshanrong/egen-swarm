@@ -106,6 +106,15 @@ the comparison. Report the count of verified releases, negative controls, model 
 simulated charges and elapsed time for each route. Preserve partial trials and stop on a
 boundary violation. These measurements exclude human decision time and remote authentication.
 
+### Read-only external observer
+
+Start with one synthetic question about a clean offline launch. In four independent CLI
+invocations compare an open check, an already held check, a competing claim during review
+and a revoked membership during review. Expect a private wake, a wait and two discarded
+answers respectively within 30 seconds each. Require zero additional events, model calls,
+tool runs and charges. Use a fixed rule on both sides of the integration check. A successful
+round trip tests plugin loading and freshness checks only. It cannot establish model quality.
+
 ## Follow the group across releases
 
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.

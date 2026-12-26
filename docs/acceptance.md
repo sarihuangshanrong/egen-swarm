@@ -160,6 +160,25 @@ must exclude owner records, prompts, notebook entries and private decisions befo
 4. Select **Latest** in **Unresolved**. There is still only one source. The room cannot
    approve a version. **Play** restarts at the first event.
 
+## Optional OpenClaw observer check
+
+On macOS with an existing trusted OpenClaw installation, run `npm run test:openclaw`.
+The default CLI path is `/opt/homebrew/bin/openclaw`. Set `OPENCLAW_CLI` to the package's
+JavaScript entry point if it differs. The tested version was 2026.3.12. This optional
+command uses the [CLI registration hook](https://docs.openclaw.ai/plugins/sdk-overview/cli-and-discovery).
+It never installs an extension into a personal profile.
+
+The [harness](../scripts/verify-openclaw.ts) gives each invocation a fresh temporary home,
+state directory, log and configuration with the [observer](../adapters/openclaw/index.ts)
+as its only allowed plugin. A macOS profile denies network and user home access. No gateway,
+agent session, account, tools or model are required. Other OS operations are outside this
+check. Use only the synthetic fixture and a trusted installation outside the home directory.
+
+One invocation reads one bounded JSON object from standard input. Its four fields are
+`type`, `turn`, `phase` and `cachedLaunch`. Only a matching turn and a single attention
+choice can return. Test an open check, a held check and two in-flight changes. Check the
+[observed timings and limits](evidence/README.md#can-openclaw-observe-a-check-without-acting).
+
 ## Optional live Pi check
 
 The opt-in [Magpie adapter](../src/magpie.ts) uses Pi's OpenAI-compatible streaming transport.

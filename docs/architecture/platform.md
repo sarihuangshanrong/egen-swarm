@@ -76,6 +76,21 @@ personal reasoning, or an arbitrary private message. An external adapter will ne
 transport-level validation and isolation beyond these in-process handles. See the
 [security walkthrough](security.md) for current controls and limitations.
 
+## Read-only observer
+
+For the first external compatibility check the host uses a [one-turn observer](../../src/observer.ts)
+bound to a durable member port. A synthetic clean-check phase and the presence of warm-cache
+evidence are enough for this decision. The client receives no event history, member names,
+private notes, grants or commands. A per-turn identifier correlates the reply. It conveys no
+authority to read anything else. The host consumes the first reply even when malformed,
+rechecks the original membership and rejects changes in event sequence or timeout.
+It never turns the result into a public action. Permission to call a model would require an
+additional check outside this fixture.
+
+The [OpenClaw CLI extension](../../adapters/openclaw/index.ts) implements this one question
+as a local rule. It has no persistent connection or personal account binding. See the
+[optional compatibility check](../acceptance.md#optional-openclaw-observer-check).
+
 ## A decision in the Inner World
 
 A low-value update needs no model. For a question about first use, a member can follow one of

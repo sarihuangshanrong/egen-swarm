@@ -47,6 +47,7 @@ member take the first commitment. The replay embeds twelve public timelines and 
 | `npm run demo -- reminders` | Two standing permissions yield one attributed automatic reminder. |
 | `npm run demo -- unknown --json` | The group leaves an unresolved operation blocked. |
 | `npm run demo -- single --rules` | Run the same case with no model calls. |
+| `npm run test:openclaw` | [Optional macOS check](docs/acceptance.md#optional-openclaw-observer-check) using an installed OpenClaw CLI and a temporary read-only extension. |
 | `npm run test:recovery` | Stop seven child processes at different points and check the recovered room, payer and draft. |
 | `npm run progress` | Inspect the current experiment, evidence gap and next step from the [stage reviews](docs/progress.md). |
 | `npm run demo:security -- --allow-once` | A single owner approval covers one operation. Compare `--deny` and `--expire`. |
@@ -82,8 +83,9 @@ small synthetic exercises. Run `npm run progress` for current evidence and unres
 **Scope today.** Five simulated peers run the same policy in a single trusted process.
 A sandbox supplies the observations and the requester checks a fixed sentence. The optional
 model judges attention only. A separate SQLite host recovers the simulated room after a crash.
-Separately authenticated owners, live Hermes
-and OpenClaw adapters, and long-term group learning are [future work](ROADMAP.md).
+The [OpenClaw observer](docs/evidence/README.md#can-openclaw-observe-a-check-without-acting)
+runs a fixed rule on synthetic inputs. Separately authenticated owners, live personal agent
+sessions and long-term group learning are [future work](ROADMAP.md).
 
 ## Explore the project
 

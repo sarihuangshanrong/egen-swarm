@@ -47,9 +47,9 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 2. **Isolate owners.** Move personal memory and credentials behind the owner's adapter. Bind
    authenticated principals to membership handles. Repeat the tests with an unrelated owner,
    an expired approval and a revoked membership. Stop on any cross-owner disclosure.
-3. **Connect real agents.** Select the first adapter by its ability to expose a narrow decision
-   interface and enforce limits. Hermes and OpenClaw are candidates. Require a second independent
-   runtime before claiming interoperability. Start with read-only synthetic work.
+3. **Connect real agents.** The [OpenClaw CLI check](docs/acceptance.md#optional-openclaw-observer-check)
+   exercises a read-only extension. Verify private session binding and member decisions separately.
+   Evaluate Hermes as a second independent runtime before claiming interoperability.
 4. **Measure coordination.** Use the [evaluation plan](docs/product/evaluation.md) with unseen
    requests, changed names, delivery order and equivalent model budgets. Publish negative cases
    alongside gains. A scripted answer cannot establish intervention quality or cost savings.
