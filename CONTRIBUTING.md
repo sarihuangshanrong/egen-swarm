@@ -71,3 +71,7 @@ member's private step. It checks the declared inputs only. Review the wording of
 separately. The check does not run an agent, send messages, or establish product behavior.
 For a pull request, explain the motivating case, the observable change, and what you verified.
 Identify any new policy choice explicitly so reviewers can consider it on its own.
+
+For ongoing roadmap work, run `npm run progress` to find the current experiment. Include
+the original counterexample and the rerun in the [stage review](docs/progress.md). Use
+`npm run accept` and any stage-specific checks before changing a stage to Verified.

@@ -8,18 +8,22 @@ Each stage has a reproducible exit check. [Local acceptance](docs/acceptance.md)
 the synthetic fixture and a separate Pi model check. The live portion of M1 still needs
 independent agents and authenticated owners.
 
+Run `npm run progress` to see the current experiment, the exit check and any blockers.
+Read the [stage reviews](docs/progress.md) for evidence and decisions. Verified applies only
+to the scope in the row. A stage boundary triggers a review and immediate follow-through.
+
 ## Delivery plan
 
 | Stage | State | What a contributor can verify | Evidence required to advance |
 | --- | --- | --- | --- |
-| 1 · Product boundaries | Complete | One owner or several can bring peers with overlapping abilities. Agent judgment, owner authority and shared facts have distinct boundaries. | Each [requirement](docs/product/requirements.md) has a tagged example. Run `npm run docs:check`. |
-| 2 · Protocol | Complete for the fixture | Follow a goal from a group message to a reviewed draft. Follow the same goal when a grant disappears. | [Paired traces](docs/architecture/traces.md) account for visibility, consent, missing receipts and contested evidence. |
-| 3 · Offline prototype | Built | Run a TypeScript room, five equal members, private notebooks, Pi with a scripted provider and a simulated tool receiver. | [Unit and integration tests](test/) pass, including single-use approval, memory isolation, revocation and an unresolved operation. |
-| 4 · End-to-end acceptance | Passed locally | Drive the published commands from clean processes and inspect the resulting event histories in a browser. | The [acceptance suite](docs/acceptance.md) passes in a clean checkout. The public replay omits private records and shows evidence only up to the current step. |
-| 5 · Durable operations | Next | Restart the host with a pending approval or a missing receipt. | A process restart preserves the single holder, original payer, unresolved slot, and final decision. No operation or charge repeats. |
-| 6 · Live collaboration · M1 | Planned | Connect an owner-controlled personal agent, then a second independently implemented adapter. Compare rules, Jev and Pi. | Two owners can reproduce the hard cases with authenticated, isolated runtimes. Report quality, latency, cost, missed interventions and unsuccessful cases. |
-| 7 · Continuity · M2 | Planned | Let the group evolve across goals. Keep dissent, voluntary Gatherings and the founding purpose observable. | Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including selective forgetting and departure of the founder. |
-| 8 · Release | Planned | Reproduce the supported configurations, upgrade an earlier installation and recover from a failed upgrade. | Publish supported versions, deployment boundaries, migration and rollback evidence, known limitations, private reporting instructions and release notes. |
+| 1 · Product boundaries | Verified | One owner or several can bring peers with overlapping abilities. Agent judgment, owner authority and shared facts have distinct boundaries. | Each [requirement](docs/product/requirements.md) has a tagged example. Run `npm run docs:check`. |
+| 2 · Protocol | Verified | Follow a goal from a group message to a reviewed draft. Follow the same goal when a grant disappears. | [Paired traces](docs/architecture/traces.md) account for visibility, consent, missing receipts and contested evidence. |
+| 3 · Offline prototype | Verified | Run a TypeScript room, five equal members, private notebooks, Pi with a scripted provider and a simulated tool receiver. | [Unit and integration tests](test/) pass, including single-use approval, memory isolation, revocation and an unresolved operation. |
+| 4 · End-to-end acceptance | Verified | Drive the published commands from clean processes and inspect the resulting event histories in a browser. | The [acceptance suite](docs/acceptance.md) passes in a clean checkout. The public replay omits private records and shows evidence only up to the current step. |
+| 5 · Durable operations | Active | Restart the host with a pending approval or a missing receipt. | A process restart preserves the single holder, original payer, unresolved slot, and final decision. No operation or charge repeats. |
+| 6 · Live collaboration · M1 | Queued | Connect an owner-controlled personal agent, then a second independently implemented adapter. Compare rules, Jev and Pi. | Two owners can reproduce the hard cases with authenticated, isolated runtimes. Report quality, latency, cost, missed interventions and unsuccessful cases. |
+| 7 · Continuity · M2 | Queued | Let the group evolve across goals. Keep dissent, voluntary Gatherings and the founding purpose observable. | Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including selective forgetting and departure of the founder. |
+| 8 · Release | Queued | Reproduce the supported configurations, upgrade an earlier installation and recover from a failed upgrade. | Publish supported versions, deployment boundaries, migration and rollback evidence, known limitations, private reporting instructions and release notes. |
 
 ## Prototype acceptance checklist
 

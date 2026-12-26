@@ -23,3 +23,13 @@ capabilities and different owners.
 
 The [contributing guide](CONTRIBUTING.md) explains the review process. Run `npm run check` for
 types, offline tests, and documentation. Use `npm run docs:check` for documentation alone.
+
+## Continuous development
+
+For ongoing roadmap work, inspect the working tree and run `npm run progress`. Follow the
+[review procedure](docs/progress.md) and [roadmap](ROADMAP.md). Compare evidence with the
+expected outcome at every stage. Record a counterexample, correction, retest and next case.
+Fix discrepancies and repeat the checks. Once verified, immediately start the next actionable
+case without waiting for a routine stage approval. Carry unresolved dependencies forward
+explicitly and continue independent work. Preserve user changes and avoid duplicate work.
+Do not turn engineering checkpoints into authority over swarm members.
