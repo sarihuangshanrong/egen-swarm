@@ -42,6 +42,7 @@ export class DurableRoom {
   readonly #db: DatabaseSync;
   readonly #key: string;
   readonly #requester: string;
+  readonly #bindings = new Map<string, { version: number; controller: AbortController }>();
 
   constructor(file: string, identity: Identity) {
     this.#key = JSON.stringify([identifier(identity.space), identifier(identity.thread)]);
@@ -129,16 +130,31 @@ export class DurableRoom {
     });
   }
 
+  // Close local observers only after the change commits. Handles still check the
+  // persisted version on each read because another host may also change the grant.
+  #changeBinding(name: string, change: (session: Session) => void) {
+    this.#transaction(change);
+    const old = this.#bindings.get(name);
+    this.#bindings.delete(name);
+    old?.controller.abort();
+  }
+
   member(name: string, expectedVersion?: number) {
     const version = this.#transaction(({ room }) => room.handles(name).version, false);
     if (expectedVersion !== undefined && version !== expectedVersion) throw new Error("Stale membership");
+    const previous = this.#bindings.get(name);
+    const binding = previous?.version === version ? previous : { version, controller: new AbortController() };
+    if (previous !== binding) {
+      this.#bindings.set(name, binding);
+      previous?.controller.abort();
+    }
     const bound = (room: Space) => {
       const value = room.handles(name);
       if (value.version !== version) throw new Error("Stale membership");
       return value.member;
     };
     return {
-      version,
+      version, invalidated: binding.controller.signal,
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
       send: (id: string, command: Command) => this.#transaction(({ room }) => {
         identifier(id);
@@ -157,9 +173,9 @@ export class DurableRoom {
           .run(this.#key, name, version, id, body, Number(event.id.slice(1)));
         return event;
       }),
-      pause: () => this.#transaction(({ room }) => bound(room).pause()),
-      resume: () => this.#transaction(({ room }) => bound(room).resume()),
-      leave: () => this.#transaction(({ room }) => bound(room).leave()),
+      pause: () => this.#changeBinding(name, ({ room }) => bound(room).pause()),
+      resume: () => this.#changeBinding(name, ({ room }) => bound(room).resume()),
+      leave: () => this.#changeBinding(name, ({ room }) => bound(room).leave()),
     };
   }
 
@@ -194,8 +210,8 @@ export class DurableRoom {
       usage: () => this.#transaction(s => bound(s).usage(), false),
       audit: () => this.#transaction(s => bound(s).audit(), false),
       decide: (id: string, answer: "allow-once" | "deny") => this.#transaction(s => bound(s).decide(id, answer)),
-      revise: (grant: Grant) => this.#transaction(s => bound(s).revise(grant)),
-      revoke: () => this.#transaction(s => bound(s).revoke()),
+      revise: (grant: Grant) => this.#changeBinding(name, s => bound(s).revise(grant)),
+      revoke: () => this.#changeBinding(name, s => bound(s).revoke()),
     };
   }
 
@@ -209,5 +225,9 @@ export class DurableRoom {
   }
   reconcile(id: string) { this.#transaction(({ room }) => room.reconcile(id)); }
   get executions() { return this.#transaction(({ receiver }) => receiver.executions, false); }
-  close() { this.#db.close(); }
+  close() {
+    this.#db.close();
+    for (const { controller } of this.#bindings.values()) controller.abort();
+    this.#bindings.clear();
+  }
 }

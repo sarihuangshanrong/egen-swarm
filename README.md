@@ -47,6 +47,7 @@ member take the first commitment. The replay embeds twelve public timelines and 
 | `npm run demo -- reminders` | Two standing permissions yield one attributed automatic reminder. |
 | `npm run demo -- unknown --json` | The group leaves an unresolved operation blocked. |
 | `npm run demo -- single --rules` | Run the same case with no model calls. |
+| `npm run measure:openclaw` | [Compare fresh and reused OpenClaw processes](docs/evidence/README.md#does-keeping-an-observer-open-help) on synthetic observations. Requires macOS and a local CLI. |
 | `npm run test:openclaw` | [Optional macOS check](docs/acceptance.md#optional-openclaw-observer-check) using an installed OpenClaw CLI and a temporary read-only extension. |
 | `npm run test:recovery` | Stop seven child processes at different points and check the recovered room, payer and draft. |
 | `npm run progress` | Inspect the current experiment, evidence gap and next step from the [stage reviews](docs/progress.md). |

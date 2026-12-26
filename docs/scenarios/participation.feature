@@ -147,3 +147,13 @@ Feature: Joining a space and deciding when to participate
     Then the old answer is discarded
     And neither a wake nor a repeated answer creates a public event
     And a revoked member cannot receive another observation
+
+  @ES-02 @ES-03 @ES-04 @ES-07 @ES-19
+  Scenario: A reused observer belongs to one live membership
+    Given two owners have granted their members the same capabilities
+    And each member has a dedicated read-only observer
+    When a reply from the first observer arrives on the second connection
+    Then the second member receives no usable decision
+    When one owner revokes membership during an observation
+    Then its pending decision is discarded and its connection closes
+    And the other member may continue observing without posting or accepting work

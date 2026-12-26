@@ -88,8 +88,13 @@ It never turns the result into a public action. Permission to call a model would
 additional check outside this fixture.
 
 The [OpenClaw CLI extension](../../adapters/openclaw/index.ts) implements this one question
-as a local rule. It has no persistent connection or personal account binding. See the
-[optional compatibility check](../acceptance.md#optional-openclaw-observer-check).
+as a local rule. The optional [process comparison](../acceptance.md#optional-openclaw-observer-check)
+keeps one pipe open for a sequence of observations by a single membership. The host binds
+the transport once and generates every input from that member's own read port. A competing
+claim invalidates one answer. A committed local pause, departure, grant change, revocation
+or room shutdown closes the session and ends input to the process. A separate host does
+not send an immediate close notification. The next read or reply checks the persisted
+version and prevents stale access. There is no personal account binding.
 
 ## A decision in the Inner World
 

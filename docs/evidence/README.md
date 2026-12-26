@@ -160,6 +160,33 @@ a CLI process for every chat event. Keep the cheap rule local. Test process reus
 revocation before considering a persistent transport. The installed CLI executed the rule.
 No personal agent made a judgment.
 
+## Does keeping an observer open help?
+
+[Redacted timings](2026-12-26-openclaw-reuse.json) · [Protocol](../product/evaluation.md#openclaw-process-reuse) · [Runner](../../scripts/measure-observer.ts)
+
+We ran the installed OpenClaw 2026.3.12 CLI on macOS with two synthetic owner assignments.
+Each route saw two six-turn sequences. The second pair reversed route order. Each sequence
+had a separate temporary profile. The 30-second deadline applied to each turn. First and
+later latencies measure time to a usable reply. Total time includes all launches, discarded
+turns and process shutdown. Divide that total by eight usable replies per route.
+
+| Route | Launches | Usable | Correctly discarded | First mean ms | Later mean ms | Total ms | ms per usable reply |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh CLI each turn | 12 | 8/8 | 4/4 | 1,117.586 | 638.886 | 9,561.304 | 1,195.163 |
+| One CLI per membership | 2 | 8/8 | 4/4 | 871.395 | 0.392 | 2,472.975 | 309.122 |
+
+Elapsed time per usable reply fell **74.1%** in this sample. Both pairs improved overall.
+The first reply in the second pair was slower with reuse (890 ms versus 869 ms). The
+benefit came from later turns. Neither route missed a required wake, produced a false
+wake or exceeded the deadline. Each discarded two replies after competing claims and
+two after revocation. All sessions closed. The observer posted nothing and incurred zero
+model calls or sandbox charges.
+
+This compares transport overhead for the same fixed rule. It measures neither inference
+nor the cost of solving a problem. The rule remains local by default. Two sequences per
+route cannot predict a typical workload. A reused observer needs interruption tests and
+a bound on idle lifetime before use with real sessions.
+
 ## Does a member get better on a new task?
 
 [Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)
@@ -204,6 +231,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure:openclaw` | Optional macOS comparison of one process per turn and one per membership, with a trusted installed CLI and no inference. |
 | `npm run measure -- --approvals` | Ten matched macOS trials per route comparing host answers with separate local approval clients. Offline. |
 | `npm run measure -- --owners` | Offline macOS client isolation and retry matrix. Two orders, four conditions. |
 | `npm run measure -- --baseline` | The structured rule and Pi in both delivery orders. Up to 24 GLM requests. |

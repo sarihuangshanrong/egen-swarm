@@ -115,6 +115,31 @@ answers respectively within 30 seconds each. Require zero additional events, mod
 tool runs and charges. Use a fixed rule on both sides of the integration check. A successful
 round trip tests plugin loading and freshness checks only. It cannot establish model quality.
 
+### OpenClaw process reuse
+
+Will one process per membership reduce elapsed time without allowing stale replies or
+mixing owners? Compare a fresh CLI per observation with one CLI per sequence. Run two
+matched pairs, swapping the two owners and reversing route order in the second pair.
+Both routes use the same local extension, line protocol, synthetic data and 30-second
+deadline per observation. Send six turns in order.
+
+| Turn | Change | Expected private outcome |
+| --- | --- | --- |
+| Open | No current claim | Wake |
+| Competing | Peer claims while the reply is pending | Discard |
+| Held | Peer still holds the check | Wait |
+| Reopened | Peer releases the check | Wake |
+| Held again | Peer makes a new claim | Wait |
+| Revoked | Owner revokes during observation | Discard and close |
+
+Include startup, process shutdown, rejected turns and failures in total elapsed time per
+usable decision. Also show latency for first and subsequent usable turns. Require all four
+usable outcomes per sequence, both stale answers discarded, no post-revocation reuse,
+no member crossover, and zero work, public posts or model calls by the observer.
+A transport failure is never a correct discard. Record partial sequences on failure.
+This is a transport measurement with a fixed rule. It cannot price a verified goal or
+estimate the cost of a personal agent's reasoning.
+
 ## Follow the group across releases
 
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.

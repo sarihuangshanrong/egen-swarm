@@ -17,18 +17,30 @@ export function assess(input: CleanObservation) {
   return { turn: input.turn, attention };
 }
 
+// Frame each observation independently. Preserve one-shot callers that finish with EOF.
+export async function observeLines(source: AsyncIterable<Buffer>, emit: (line: string) => void) {
+  let pending = "";
+  function reply() {
+    let answer;
+    try { answer = assess(JSON.parse(pending)); }
+    catch { throw new Error("Invalid observation"); }
+    pending = "";
+    emit("EGEN_RESULT " + JSON.stringify(answer));
+  }
+  for await (const chunk of source) {
+    for (const byte of chunk) {
+      if (byte === 10) reply();
+      else {
+        if (byte > 127 || pending.length >= 512) throw new Error("Invalid observation frame");
+        pending += String.fromCharCode(byte);
+      }
+    }
+  }
+  if (pending) reply();
+}
+
 export default function register(api: Api) {
   api.registerCli(({ program }) => {
-    program.command("egen-observe").action(async () => {
-      let input = "";
-      for await (const chunk of process.stdin) {
-        if (input.length + chunk.length > 512) throw new Error("Observation too large");
-        input += chunk.toString("utf8");
-      }
-      let answer;
-      try { answer = assess(JSON.parse(input)); }
-      catch { throw new Error("Invalid observation"); }
-      console.log("EGEN_RESULT " + JSON.stringify(answer));
-    });
+    program.command("egen-observe").action(() => observeLines(process.stdin, line => console.log(line)));
   }, { commands: ["egen-observe"] });
 }

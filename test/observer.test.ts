@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
-import { assess } from "../adapters/openclaw/index.ts";
+import { assess, observeLines } from "../adapters/openclaw/index.ts";
 import { DurableRoom } from "../src/durable-room.ts";
-import { observeCleanCheck } from "../src/observer.ts";
+import { observeCleanCheck, observerSession, type CleanObservation } from "../src/observer.ts";
 
 const grant = { actions: ["claim", "release"], runs: 0, modelCalls: 0, backends: [] } as const;
 const claim = { type: "claim", scope: "clean", generation: 0 } as const;
@@ -59,3 +59,113 @@ for (const change of ["claim", "reopen", "revised", "revoked", "timeout"]) {
     }
   });
 }
+
+test("Bounded observation frames survive fragmented and coalesced input and a final EOF", async t => {
+  const { member } = setup(t);
+  const first = observeCleanCheck(member).input;
+  const second = observeCleanCheck(member).input;
+  const input = JSON.stringify(first) + "\n" + JSON.stringify(second);
+  async function* chunks(raw: string) {
+    yield Buffer.from(raw.slice(0, 20));
+    yield Buffer.from(raw.slice(20));
+  }
+  const output: string[] = [];
+  await observeLines(chunks(input), line => output.push(line));
+  assert.deepEqual(output, [first, second].map(value => "EGEN_RESULT " + JSON.stringify(assess(value))));
+  for (const invalid of ["\n", "x".repeat(513), '{"unrecognized": true}', "ø"]) {
+    await assert.rejects(observeLines(chunks(invalid), () => assert.fail()), /Invalid/);
+  }
+});
+
+function transport() {
+  const inputs: CleanObservation[] = [];
+  let count = 0;
+  let reply!: (answer: unknown) => void;
+  const pipe = {
+    exchange(input: CleanObservation) {
+      inputs.push(input);
+      return new Promise<unknown>(resolve => { reply = resolve; });
+    },
+    close() { count++; },
+  };
+  return { inputs, pipe, reply: (value: unknown) => reply(value), closes: () => count };
+}
+
+test("Equal grants never allow rebinding, cross-member answers or overlapping requests", async t => {
+  const { member, peer, owner, room } = setup(t);
+  const a = transport(), b = transport();
+  const left = observerSession(member, a.pipe);
+  const right = observerSession(peer, b.pipe);
+  assert.throws(() => observerSession(peer, a.pipe), /already bound/);
+  const pending = left.ask();
+  await assert.rejects(left.ask(), /unavailable/);
+  const crossed = right.ask();
+  b.reply(assess(a.inputs[0]!));
+  assert.equal(await crossed, undefined);
+  assert.throws(() => room.owner("Ren", "Ada").revoke(), /Wrong owner/);
+  assert.equal(a.closes(), 0);
+  owner.revoke();
+  assert.equal(a.closes(), 1);
+  a.reply(assess(a.inputs[0]!));
+  assert.equal(await pending, undefined);
+  await assert.rejects(left.ask(), /unavailable/);
+  assert.throws(() => observerSession(peer, a.pipe), /already bound/);
+  const live = right.ask();
+  b.reply(assess(b.inputs[1]!));
+  assert.equal(await live, "wake");
+  assert.equal(b.closes(), 0);
+  assert.equal(a.inputs.length, 1);
+  assert.equal(room.executions, 0);
+});
+
+for (const action of ["pause", "leave", "revise", "revoke"] as const) {
+  test("An idle observer closes exactly once on " + action, async t => {
+    const { member, owner } = setup(t);
+    const link = transport();
+    const session = observerSession(member, link.pipe);
+    if (action === "revise") owner.revise(grant);
+    else if (action === "revoke") owner.revoke();
+    else member[action]();
+    assert.equal(session.closed, true);
+    session.close();
+    assert.equal(link.closes(), 1);
+    await assert.rejects(session.ask(), /unavailable/);
+    assert.equal(link.inputs.length, 0);
+  });
+}
+
+test("A hung or failed process cannot report a correct stale discard", async t => {
+  const { member } = setup(t);
+  const link = transport();
+  const session = observerSession(member, link.pipe, 10);
+  await assert.rejects(session.ask(), /failed/);
+  assert.equal(link.closes(), 1);
+  const broken = observerSession(member, {
+    async exchange() { throw new Error("synthetic private failure"); }, close() {},
+  });
+  await assert.rejects(broken.ask(), { message: "Observation failed" });
+  assert.ok(broken.closed);
+});
+
+test("A second host's grant revision fences a reply even without local invalidation", async t => {
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "egen-observer-"));
+  const file = join(dir, "room.db");
+  const identity = { space: "release", thread: "offline", requester: "Ada" };
+  const reader = new DurableRoom(file, identity);
+  const writer = new DurableRoom(file, identity);
+  t.after(() => { reader.close(); writer.close(); rmSync(dir, { recursive: true, force: true }); });
+  reader.join("Ren", "Bo", grant);
+  const link = transport();
+  const session = observerSession(reader.member("Ren"), link.pipe);
+  const answer = session.ask();
+  writer.owner("Ren", "Bo").revise(grant);
+  link.reply(assess(link.inputs[0]!));
+  assert.equal(await answer, undefined);
+  assert.ok(session.closed);
+  await assert.rejects(session.ask(), /unavailable/);
+  assert.equal(link.closes(), 1);
+  assert.equal(link.inputs.length, 1);
+});

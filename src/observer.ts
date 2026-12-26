@@ -38,3 +38,55 @@ export function observeCleanCheck(port: ReadPort, timeoutMs = 30_000) {
 }
 
 export type CleanObservation = ReturnType<typeof observeCleanCheck>["input"];
+
+interface Transport {
+  exchange(input: CleanObservation): Promise<unknown>;
+  close(): void;
+}
+
+const claimed = new WeakSet<Transport>();
+
+/** Bind one transport for its lifetime. Neither the caller nor the process can choose another member. */
+export function observerSession(port: ReadPort & { invalidated: AbortSignal }, transport: Transport, timeoutMs = 30_000) {
+  if (claimed.has(transport)) throw new Error("Observer transport already bound");
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30_000) throw new Error("Invalid timeout");
+  claimed.add(transport);
+  let closed = false;
+  let busy = false;
+  function close() {
+    if (closed) return;
+    closed = true;
+    port.invalidated.removeEventListener("abort", close);
+    transport.close();
+  }
+  if (port.invalidated.aborted) close();
+  else port.invalidated.addEventListener("abort", close, { once: true });
+
+  async function ask(): Promise<Decision | undefined> {
+    if (closed || busy) throw new Error("Observer unavailable");
+    busy = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const observation = observeCleanCheck(port, timeoutMs);
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Observer timeout")), timeoutMs);
+      });
+      const reply = await Promise.race([transport.exchange(observation.input), timeout]);
+      if (closed) return;
+      const decision = observation.settle(reply);
+      if (decision === undefined) {
+        // A competing claim invalidates a turn. A stale grant invalidates the process.
+        try { port.read(); } catch { close(); }
+      }
+      return decision;
+    } catch {
+      close();
+      throw new Error("Observation failed");
+    } finally {
+      clearTimeout(timer);
+      busy = false;
+    }
+  }
+
+  return { ask, close, get closed() { return closed; } };
+}

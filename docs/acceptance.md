@@ -174,10 +174,16 @@ as its only allowed plugin. A macOS profile denies network and user home access.
 agent session, account, tools or model are required. Other OS operations are outside this
 check. Use only the synthetic fixture and a trusted installation outside the home directory.
 
-One invocation reads one bounded JSON object from standard input. Its four fields are
+The single-turn check reads one bounded JSON object from standard input. Its four fields are
 `type`, `turn`, `phase` and `cachedLaunch`. Only a matching turn and a single attention
 choice can return. Test an open check, a held check and two in-flight changes. Check the
 [observed timings and limits](evidence/README.md#can-openclaw-observe-a-check-without-acting).
+
+Run `npm run measure:openclaw` separately for the [paired process comparison](evidence/README.md#does-keeping-an-observer-open-help).
+Both routes use the same newline-delimited JSON protocol. Each frame is limited to 512 ASCII
+bytes. Only one request is outstanding. Each sequence gets a new temporary profile. Reusing a
+process across unrelated members is prohibited. The command writes redacted timings under
+`.local/`. The default acceptance suite tests framing, invalidation and accounting offline.
 
 ## Optional live Pi check
 

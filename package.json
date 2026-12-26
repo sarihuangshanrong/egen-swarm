@@ -21,6 +21,7 @@
     "test:browser": "npm run replay && node --test test/e2e/browser.test.ts",
     "accept": "npm run check && npm run test:browser",
     "test:openclaw": "node scripts/verify-openclaw.ts",
+    "measure:openclaw": "node scripts/measure-observer.ts",
     "test:magpie": "node --test scripts/verify-magpie.ts",
     "progress": "node scripts/progress.ts",
     "test:recovery": "node --test test/e2e/recovery.test.ts",

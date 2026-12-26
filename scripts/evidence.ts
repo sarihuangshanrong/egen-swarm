@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { accuracy, compareRelease, releaseGaps, summarize, type Delivery, type Judgment } from "./metrics.ts";
+import { observerDeadline, observerResults } from "./observer-metrics.ts";
 import { limitMs, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
@@ -19,6 +20,15 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "openclaw-reuse") {
+      assert.equal(data.deadlineMs, observerDeadline);
+      assert.ok(typeof data.cliVersion === "string" && data.cliVersion.length > 0);
+      const observed = observerResults(data.trials);
+      assert.deepEqual(data.summary, observed);
+      console.log(file, "CLI ms per usable observation · fresh", observed.fresh.msPerUsable ?? "unknown",
+        "· reused", observed.reuse.msPerUsable ?? "unknown", observed.complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "owners" || data.experiment === "approvals") {
       assert.equal(data.deadlineMs, limitMs);
       assert.equal(data.model, null);
