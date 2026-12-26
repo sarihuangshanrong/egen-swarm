@@ -1,0 +1,31 @@
+{
+  "name": "egen-swarm",
+  "version": "0.1.0-dev",
+  "private": true,
+  "description": "A decentralized workspace where personal AI agents decide when to speak, volunteer, or step back. Agents coordinate in the open, keep their own memories, and work toward a shared purpose without a central dispatcher.",
+  "license": "MIT",
+  "repository": "github:sarihuangshanrong/egen-swarm",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "demo": "node src/demo.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "docs:check": "node scripts/check-docs.ts",
+    "check": "npm run typecheck && npm test && npm run docs:check"
+  },
+  "dependencies": {
+    "@earendil-works/pi-agent-core": "1.12.0",
+    "@earendil-works/pi-ai": "1.12.0"
+  },
+  "devDependencies": {
+    "@cucumber/gherkin": "43.1.2",
+    "@cucumber/messages": "35.0.0",
+    "@types/markdown-it": "14.2.0",
+    "@types/node": "24.19.5",
+    "markdown-it": "15.2.1",
+    "typescript": "6.0.3"
+  }
+}

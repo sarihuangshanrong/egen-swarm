@@ -1,9 +1,9 @@
 # Egen Swarm roadmap
 
-**Current stage · Architecture and protocol review.** The product direction is set.
-[RFC 0001](docs/architecture/0001-member-coordination.md) proposes a design for M1.
-The proposal and milestone split are open for review. Implementation, adapter compatibility,
-and performance are still unverified.
+**Current stage · Stage 3, offline prototype.** The [TypeScript sandbox](docs/architecture/platform.md)
+implements a first slice of [RFC 0001](docs/architecture/0001-member-coordination.md).
+Its deterministic runs exercise the protocol. Live interoperability, model quality, cost,
+and real-world performance remain unverified.
 
 ## Development sequence
 
@@ -31,9 +31,9 @@ perspective at a time. The [two traces](docs/architecture/traces.md) use the sam
 | What happens when offers race or a holder leaves? | Use one current generation and reconcile missing receipts before reuse. | A06–A07, B06–B17 |
 | Can peers explain an intervention? | Disclose the scope, evidence, and disputed claim. Preserve private beliefs and owner limits. | A11–A13, B07–B14 |
 
-Before prototyping, review how to identify duplicate requests, prove an operation never started,
-and describe uncovered work after a refusal. The first prototype can then replay both traces
-and the reminder variation with synthetic owners and a sandbox that can lose a receipt.
+The prototype identifies a duplicate by its request and commitment IDs. Only a permanent
+cancellation at the receiver permits a fresh run. A refusal exposes the remaining scope.
+These decisions apply to the structured sandbox. Review them again before connecting a real tool.
 
 ## Proposed milestones
 
@@ -41,8 +41,9 @@ and the reminder variation with synthetic owners and a sandbox that can lose a r
 
 Start with invitations and equal capabilities. Exercise [participation](docs/scenarios/participation.feature)
 and [coordination](docs/scenarios/coordination.feature) under one owner and multiple owners.
-Try the rules-only version before measuring the incremental effect of Jev. Use simulated
-members before making claims about Hermes or OpenClaw.
+Compare `npm run demo -- single --rules` with `npm run demo -- single`. The latter exercises Pi
+with synthetic answers. Next, test an owner-controlled adapter, durable command handling and a
+bounded model comparison before making claims about Jev, Hermes or OpenClaw.
 
 ### M2 — A group that remembers
 

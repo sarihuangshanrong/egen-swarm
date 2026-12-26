@@ -1,7 +1,8 @@
 # RFC 0001 — How a member decides to act
 
 **Proposed for review · M1 · ES-01 through ES-09, ES-14 and ES-15.** This is the first architecture proposal.
-No implementation, transport, deployment topology, or model integration has been selected.
+The [local implementation](platform.md) runs in TypeScript with Pi Agent. Production transport,
+deployment topology, and owner-side adapters remain open.
 
 [Behavior contract](protocol.md) · [Two annotated traces](traces.md) · [Requirements](../product/requirements.md)
 
@@ -179,7 +180,8 @@ even if access ends abruptly. One option is to store memories with the personal 
 An exit-only export would fail after immediate revocation. The adapter still needs a way to forget
 selected memories without rewriting the shared record or reloading them from stale copies.
 
-Before a prototype, review three choices against the [paired traces](traces.md).
+The [paired traces](traces.md) illustrate three choices made for the sandbox. Review their
+assumptions again when moving to a live adapter.
 
 - What identifies the same conflict when members describe it differently? The proposed
   [reminder example](traces.md) uses shared request and commitment identities. Free text alone

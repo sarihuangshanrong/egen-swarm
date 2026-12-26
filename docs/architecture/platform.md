@@ -1,0 +1,153 @@
+# Platform implementation
+
+**Stage 3 · Local TypeScript sandbox.** Run `npm ci --ignore-scripts`, then
+`npm run demo -- reminders`. One trusted Node.js process hosts a release discussion, five
+independent membership contexts, and a synthetic test environment. A personal agent can have a
+persistent notebook. The shared room and its pending operations live only in memory.
+
+[Product boundaries](../product/requirements.md) · [Protocol draft](protocol.md) · [Source](../../src/)
+
+## Control and data flow
+
+```mermaid
+flowchart TD
+    Host["Simulation host"] -->|owner controls| Space["Space"]
+    Space -->|shared facts| Port["Bound member port"]
+    subgraph Member["One membership"]
+        Port --> Peer["Personal agent fixture"]
+        Peer -->|evidence gap| Inner["Inner World"]
+        Inner -->|approved excerpt| Jev["Optional Jev classification"]
+        Inner -->|one bounded turn| Pi["Pi Agent"]
+        Memory["Private SQLite notebook"] -->|local snapshot| Inner
+        Peer -->|selected experience| Memory
+        Inner -->|wait, wake, uncertain| Peer
+    end
+    Peer -->|confirmed command| Space
+    Port -->|standing reminder| Space
+    Space -->|one reservation| Tool["Sandbox"]
+    Tool -->|receipt lookup| Space
+```
+
+The diagram shows who calls whom. The host creates bindings and controls the timing of events.
+A member receives a port, its own private memory handle, and a model binding. No participant sees
+a roster of private judgments. The room serializes writes to shared facts. It has no function for
+selecting a worker.
+
+| Boundary | Code | Responsibility |
+| --- | --- | --- |
+| Host and adapters | [simulation.ts](../../src/simulation.ts), [demo.ts](../../src/demo.ts) | Bind synthetic owners, deliver batches, inject a receipt failure, and simulate requester review. |
+| Shared state | [space.ts](../../src/space.ts) | Maintain the public event sequence, verify grants, arbitrate conflicting writes, and expose a copy of current facts. |
+| Personal agent | [peer.ts](../../src/peer.ts) | Apply the same fixture policy regardless of name. Prepare its own offer or objection from current observations. |
+| Inner World | [inner-world.ts](../../src/inner-world.ts) | Build private input, bound model calls, validate a decision, and discard stale output. |
+| Agent memory | [memory.ts](../../src/memory.ts) | Store individual observations, recall by topic, bound model context, and handle selective forgetting. |
+| Tool receiver | [sandbox.ts](../../src/sandbox.ts) | Keep one exclusive slot and distinguish a cancellation from a completed run whose receipt was lost. |
+
+### Who can change what
+
+`Space.join` returns two handles. The host keeps the owner handle with the appropriate synthetic
+owner. It can revise the grant, revoke it, and inspect usage. The member handle supports reading,
+preparing an action, issuing a narrow reminder, pausing, resuming, and leaving. Declining work
+leaves the grant unchanged. The host is trusted to bind each handle correctly.
+
+A prepared command captures the membership version and a copy of the request. The synchronous
+write checks the version again. Repeating the same prepared function returns the recorded result
+while the binding is valid. A separate offer must match the current generation. After a handoff,
+even a resumed former holder cannot dispatch the successor's operation. There is no network command
+log or crash recovery yet.
+
+The room exposes an event sequence and current commitments as the first slice of God's View.
+A public mention directs attention without excluding anyone. The fixture makes the uncovered
+scope visible after a counteroffer. There is no field for the owner's remaining budget,
+personal reasoning, or an arbitrary private message. An external adapter will need authentication,
+runtime input validation and isolation beyond these in-process handles.
+
+## A decision in the Inner World
+
+A low-value update needs no model. For a question about first use, a member can follow one of
+three paths.
+
+1. **Rules.** `--rules` recognizes that run 41 used a warm cache. The fixture tests the
+   coordination protocol with zero model calls.
+2. **Jev.** A host may explicitly supply `jevClassifier(apiKey)` and authorize the `jev` backend.
+   The [Pi classifier API](https://github.com/earendil-works/pi/blob/v1.12.0/packages/ai/README.md)
+   sends a single approved observation and a typed choice question to TypeSafe. A clear answer
+   avoids a chat turn. The CLI never enables external inference.
+3. **Pi Agent.** A permitted model can assess the observation directly or after an uncertain
+   classification. A fresh [Pi Agent](https://github.com/earendil-works/pi/blob/v1.12.0/packages/agent/README.md)
+   runs one turn with no tools. Only a local model receives a bounded memory snapshot.
+   Remote processing also requires the excerpt to be shareable.
+
+A host supplies a `PiEngine` containing a model, its Pi stream function, and its execution
+location. The host must know where that stream actually runs. The sample binds Pi's in-memory
+Faux provider to a scripted response. A real personal agent still chooses whether to act.
+The model has no command port. The only accepted answers are `wake`, `wait`, and `uncertain`.
+
+Each permitted provider attempt consumes one synthetic call unit. A timeout, invalid response,
+withdrawn grant, or changed private snapshot cannot produce a positive wake from that turn.
+The fixture revisits unanswered questions at review. Call counts do not estimate a real invoice.
+Revoking permission cannot recall input a provider has already received.
+
+### The automatic reminder is a separate path
+
+The Inner World can flag a repeated request under a standing owner instruction without waking
+the main model. The member's bound reminder method rechecks the grant, time, scope, and current
+holder. The pair of request and commitment event IDs identifies one conflict. The room appends
+one attributed notice and rejects competing duplicates. A notice can neither start a tool nor
+become the trigger for another notice. In the fixture, changing the scope requires a new request.
+Free-form similarity and amendments to existing requests remain outside this prototype.
+
+## Memory across sessions
+
+The reference was [NousResearch Hermes Agent at 1d72dad](https://github.com/NousResearch/hermes-agent/tree/1d72dad181d9413455b90e8fa876a21a63c9d4ae).
+Only the design ideas below informed this implementation. Egen has its own storage schema and
+does not load Hermes code, inspect a personal Hermes home, or import conversation archives.
+
+| Reference | What Egen uses |
+| --- | --- |
+| [Bounded memory and snapshots](https://github.com/NousResearch/hermes-agent/blob/1d72dad181d9413455b90e8fa876a21a63c9d4ae/tools/memory_tool_store.py) | Freeze a small selection for a single turn. Leave older notes intact when they do not fit. |
+| [History retrieval](https://github.com/NousResearch/hermes-agent/blob/1d72dad181d9413455b90e8fa876a21a63c9d4ae/tools/session_search_tool.py) | Query relevant experience on demand. The prototype uses exact topic and optional substring matching. |
+| [Memory provider lifecycle](https://github.com/NousResearch/hermes-agent/blob/1d72dad181d9413455b90e8fa876a21a63c9d4ae/agent/memory_provider.py) | Separate reading a snapshot, recording an observation and closing the agent-side store. |
+
+`AgentMemory` binds a partition to the owner, personal agent, space, and membership. A note
+contains an opaque ID, one of the [seven categories](../product/vision.md), a topic, and text.
+The member writes chosen observations as they occur. No exit transfer is needed if the owner
+disconnects suddenly. The host should provide a fresh membership ID on rejoining and keep any
+earlier notebook under the personal agent's control.
+
+The default snapshot considers the latest 16 matching notes and uses a budget of 1,200 UTF-16
+code units, including JSON framing. This is a size bound, not a token estimate. A model receives
+only category and text. The shared history, other notebooks, and owner policy stay outside it.
+
+Forgetting clears the topic, category and text and leaves the opaque ID to suppress replay.
+The member must use stable, non-sensitive IDs. This is logical forgetting. It cannot erase
+backups, force a model provider to forget, or prevent the same fact being learned from new
+evidence. A local database is not an isolation boundary against its host. The CLI uses
+`:memory:` so repeated runs are reproducible. [Disk tests](../../test/memory.test.ts) close and
+reopen the notebook after revocation.
+
+## An operation whose outcome is unknown
+
+The room reserves one synthetic run against the initiating grant when dispatch succeeds.
+The receiver maps the operation ID to a fixed experiment. When the holder leaves, the original
+reservation survives. Only the trusted receiver can establish a terminal outcome.
+
+| Command | Observable result |
+| --- | --- |
+| `npm run demo -- single` | Competing volunteers, one clean check, an objection to draft 1, then acceptance of draft 2. |
+| `npm run demo -- reminders` | Two members prepare a warning. One public automatic notice appears. |
+| `npm run demo -- cancelled` | The receiver permanently cancels the first operation before execution. A new volunteer can use a new generation. |
+| `npm run demo -- completed` | The original receipt arrives late. Settle it once, skip the replacement, and check the workaround. |
+| `npm run demo -- unknown` | The original reservation remains outstanding. No repeat run or draft acceptance occurs. |
+
+Use `--reverse` to change the delivery order or `--json` to inspect the shared timeline and
+aggregate counts. The sandbox controls which members get CPU time first, so replay measures
+how the protocol handles those interleavings. It cannot establish that a model discovers a
+missing check in an unfamiliar task.
+
+## Beyond one process
+
+A live adapter will need a durable command log and atomic reservation plus dispatch, independent
+receipt verification, a privacy boundary around each owner, a real grant and budget service, and
+an authorized transport. The relational Space Profile, long-term consensus, collective mood,
+Gatherings, and continuity of purpose still belong to later work. The [roadmap](../../ROADMAP.md)
+separates those experiments from the offline prototype.

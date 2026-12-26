@@ -1,0 +1,135 @@
+import { createModels, fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-ai";
+import { InnerWorld, type PiEngine } from "./inner-world.ts";
+import { AgentMemory } from "./memory.ts";
+import { Peer } from "./peer.ts";
+import { Sandbox } from "./sandbox.ts";
+import { Space, type Grant } from "./space.ts";
+
+export const scenarios = ["single", "reminders", "cancelled", "completed", "unknown"] as const;
+export type Scenario = typeof scenarios[number];
+
+export function offlineEngine(): PiEngine {
+  const models = createModels();
+  const faux = fauxProvider({ tokensPerSecond: 100_000 });
+  models.setProvider(faux.provider);
+  return {
+    location: "local",
+    model: faux.getModel(),
+    streamFn: (model, context, options) => {
+      faux.appendResponses([fauxAssistantMessage("wake")]);
+      return models.streamSimple(model, context, options);
+    },
+  };
+}
+
+export interface Options {
+  scenario: Scenario;
+  mode?: "pi" | "rules";
+  /** Delivery order is controlled by the test fixture, never by the platform. */
+  order?: string[];
+}
+
+export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", "Jules", "Ren", "Sol"] }: Options) {
+  if (order.length !== 5 || new Set(order).size !== 5) throw new Error("Expected five peers");
+  const twoOwners = scenario !== "single" && scenario !== "reminders";
+  const bench = new Sandbox();
+  const space = new Space("Ada", bench);
+  const grant: Grant = { runs: 2, modelCalls: 4, backends: ["local"] };
+  const slots = order.map((name, index) => {
+    const ownerId = twoOwners && index === 1 ? "Bo" : "Ada";
+    const { member, owner } = space.join(name, { ...grant, runs: ownerId === "Bo" ? 1 : 2 });
+    const memory = new AgentMemory(":memory:", { owner: ownerId, agent: name, space: "release", membership: name });
+    const inner = new InnerWorld(memory, mode === "pi" ? { pi: offlineEngine() } : {});
+    return { member, owner, memory, peer: new Peer(member, memory, inner, mode === "rules"), active: true };
+  });
+  let conflicts = 0;
+  const advance = async (ready: typeof slots) => {
+    // All members in this delivery batch see the same snapshot before any offer arrives.
+    const proposals = await Promise.all(ready.filter(s => s.active).map(s => s.peer.propose()));
+    for (const send of proposals) {
+      try {
+        send?.();
+      } catch (error) {
+        if (!(error instanceof Error) || !["Occupied or stale", "No new contradiction", "Already asked"].includes(error.message)) {
+          throw error;
+        }
+        conflicts++;
+      }
+    }
+  };
+
+  try {
+    for (const { peer } of slots) peer.observe();
+    await advance(slots.slice(0, 1));
+    const second = slots[1]!;
+    if (twoOwners) {
+      // A public invitation neither reserves the slot nor selects who may respond.
+      slots[0]!.member.send({ type: "invite", peer: second.member.name });
+      await advance([second]);
+      await advance([second]);
+    } else {
+      await advance(slots.slice(1, 3));
+    }
+
+    if (scenario === "reminders") {
+      const idle = [slots[2]!, slots[4]!];
+      for (const { owner } of idle) owner.revise({ ...grant, reminder: { check: "clean", until: 5 } });
+      slots[0]!.member.send({ type: "request", scope: "clean" });
+      for (const send of idle.map(s => s.peer.considerReminder())) {
+        try {
+          send?.();
+        } catch (error) {
+          if (!(error instanceof Error) || error.message !== "Already reminded") throw error;
+          conflicts++;
+        }
+      }
+    }
+
+    // The harness controls transport faults, receipt delivery and requester review only.
+    let faultInjected = false;
+    for (let turn = 0; turn < 12; turn++) {
+      const cursor = space.view().events.length;
+      const offset = turn % slots.length;
+      await advance([...slots.slice(offset), ...slots.slice(0, offset)]);
+      const { work, draft } = space.view();
+      if (draft && work.clean.phase === "verified" && work.workaround.phase === "verified"
+        && !draft.disputed && draft.sources.includes("run/43")) {
+        space.accept("Ada", draft.version);
+        break;
+      }
+      for (const check of ["clean", "workaround"] as const) {
+        const item = work[check];
+        const id = item.operation;
+        if (!id || item.phase !== "in-flight") continue;
+        if (twoOwners && !faultInjected) {
+          faultInjected = true;
+          if (scenario === "completed") bench.resolve(id, "completed");
+          const departing = slots.find(s => s.member.name === item.holder)!;
+          departing.owner.revoke();
+          departing.active = false;
+          space.review(5);
+          await advance([...slots].reverse());
+          if (scenario === "cancelled") bench.resolve(id, "cancelled");
+        } else {
+          bench.resolve(id, "completed");
+        }
+        space.reconcile(id);
+      }
+      if (cursor === space.view().events.length) break;
+    }
+    for (const slot of slots) if (slot.active) slot.peer.observe();
+    const view = space.view();
+    return {
+      scenario, mode, events: view.events, accepted: view.accepted ?? null,
+      status: view.accepted ? "accepted" : workStatus(view.work.clean.phase),
+      executions: bench.executions, conflicts,
+      piCalls: slots.reduce((total, s) => total + s.owner.usage().calls, 0),
+    };
+  } finally {
+    for (const { memory } of slots) memory.close();
+  }
+}
+
+function workStatus(phase: string) {
+  return phase === "unknown" ? "blocked" : "open";
+}

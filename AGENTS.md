@@ -16,9 +16,10 @@ product is described in the [vision](docs/product/vision.md).
 ## Changing a behavior
 
 Start with the [requirements](docs/product/requirements.md) and the relevant milestone in the
-[roadmap](ROADMAP.md). Preserve requirement identifiers and update matching examples in
+[roadmap](ROADMAP.md). Use TypeScript for the runtime, tests, and repository scripts.
+Preserve requirement identifiers and update matching examples in
 [docs/scenarios](docs/scenarios/). Consider how a change affects two members with identical
 capabilities and different owners.
 
-The [contributing guide](CONTRIBUTING.md) explains the review process. To check documentation,
-run `uv run --no-project scripts/check_docs.py`.
+The [contributing guide](CONTRIBUTING.md) explains the review process. Run `npm run check` for
+types, offline tests, and documentation. Use `npm run docs:check` for documentation alone.

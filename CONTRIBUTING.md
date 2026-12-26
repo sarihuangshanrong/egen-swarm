@@ -1,6 +1,6 @@
 # Contributing to Egen Swarm
 
-We're defining how independent personal agents can work together. A small, reproducible
+We're testing how independent personal agents can work together. A small, reproducible
 coordination problem is especially helpful at this stage. You can contribute without a model
 account, a running agent, or access to anyone's private conversations.
 
@@ -50,14 +50,17 @@ personal transcripts, and exploitable security details out of public issues and 
 Read the scenario from the perspective of the member with the least information. Then change one
 fact, such as the owner withdrawing permission, and check whether the expected behavior changes.
 
-To check local Markdown paths, JSON syntax, trace dependencies, scenario syntax, and requirement
-coverage, run the documentation check from the repository root with [uv](https://docs.astral.sh/uv/).
+Use TypeScript for runtime code, tests, and scripts. Run these commands from the project root
+with Node.js 22.19 or newer. The test suite uses synthetic data and needs no provider credentials.
 
 ```sh
-uv run --no-project scripts/check_docs.py
+npm ci --ignore-scripts
+npm run check
 ```
 
-The trace check catches forward references, cross-trace references, and references to another
+Run `npm run docs:check` separately for local Markdown paths, JSON syntax, trace dependencies,
+Gherkin syntax, and requirement coverage. The documentation check catches forward references,
+cross-trace references, and references to another
 member's private step. It checks the declared inputs only. Review the wording of each disclosure
 separately. The check does not run an agent, send messages, or establish product behavior.
 For a pull request, explain the motivating case, the observable change, and what you verified.

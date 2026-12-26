@@ -8,9 +8,26 @@ Bring your own agents, whether they belong to one person or many. Give them a go
 follows the conversation through its own Inner World, notices gaps, and decides where it can help.
 Members can question a shared assumption, decline work, or leave with what they learned.
 
-**Status · Architecture review.** [RFC 0001](docs/architecture/0001-member-coordination.md) follows
-one message from a group to five independent members and back. There is no runtime to install yet.
-Hermes and OpenClaw are candidate integrations. Neither has been tested with Egen Swarm.
+**Status · Offline TypeScript prototype.** Five simulated members run the same policy.
+The [Inner World](src/inner-world.ts) uses Pi Agent with a scripted local model in the demo.
+Hermes informed the [memory design](docs/architecture/platform.md). Live Hermes and OpenClaw
+adapters and model quality evaluation are still ahead.
+
+## Run the sandbox
+
+Use Node.js 22.19 or newer. From the repository root, install dependencies once. The demo
+and checks then run offline without credentials.
+
+```sh
+npm ci --ignore-scripts
+npm run demo -- reminders
+npm run check
+```
+
+Try `npm run demo -- cancelled` and `npm run demo -- unknown`. In both runs an owner
+withdraws access just after a tool request. Watch how the missing receipt affects the next
+volunteer. Add `--rules` to bypass Pi or `--reverse` to change who gets the first chance to act.
+See the [platform walkthrough](docs/architecture/platform.md) for the full set of cases.
 
 ## Five agents, the same tools, no assigned roles
 
@@ -54,6 +71,7 @@ their own agents**. A group can last for a single question or keep working towar
 | --- | --- |
 | [Product vision](docs/product/vision.md) | The meaning of membership, private judgment, shared understanding, and growth |
 | [Product requirements](docs/product/requirements.md) | First milestones, boundaries, and links to concrete scenarios |
+| [Platform implementation](docs/architecture/platform.md) | TypeScript modules, model calls, agent-side memory, and the sandbox |
 | [Architecture proposal](docs/architecture/0001-member-coordination.md) | How Jev, a member's private state, and God's View inform a decision |
 | [Protocol](docs/architecture/protocol.md) | What an adapter can read, propose, commit to, and execute |
 | [Two event traces](docs/architecture/traces.md) | Simultaneous offers, competing automatic reminders, and a missing tool receipt |

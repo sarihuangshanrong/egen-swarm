@@ -1,7 +1,8 @@
 # Evaluation plan
 
 **Status · Proposed experiments.** These are ways to test the [requirements](requirements.md).
-No performance, latency, integration, or cost result has been measured for Egen Swarm.
+The [offline tests](../../test/) exercise protocol behavior with scripted answers. No live
+integration, comparative model quality, latency, or cost result has been established.
 
 The first question is whether a group notices the difference between a warm cache and a clean
 installation without someone assigning the check. The second is how much attention, time, and
