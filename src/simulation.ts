@@ -1,12 +1,13 @@
 import { createModels, fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-ai";
 import { InnerWorld, type PiEngine } from "./inner-world.ts";
+import { magpieEngine, MagpieError } from "./magpie.ts";
 import { AgentMemory } from "./memory.ts";
 import { Peer } from "./peer.ts";
 import { Sandbox } from "./sandbox.ts";
 import { actions } from "./security.ts";
 import { Space, type Grant } from "./space.ts";
 
-export const scenarios = ["single", "reminders", "cancelled", "completed", "unknown"] as const;
+export const scenarios = ["single", "open", "reminders", "cancelled", "completed", "unknown"] as const;
 export type Scenario = typeof scenarios[number];
 
 export function offlineEngine(): PiEngine {
@@ -25,22 +26,27 @@ export function offlineEngine(): PiEngine {
 
 export interface Options {
   scenario: Scenario;
-  mode?: "pi" | "rules";
+  mode?: "pi" | "rules" | "magpie";
   /** Delivery order is controlled by the test fixture, never by the platform. */
   order?: string[];
 }
 
 export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", "Jules", "Ren", "Sol"] }: Options) {
   if (order.length !== 5 || new Set(order).size !== 5) throw new Error("Expected five peers");
-  const twoOwners = scenario !== "single" && scenario !== "reminders";
+  const twoOwners = scenario === "cancelled" || scenario === "completed" || scenario === "unknown";
+  if (mode === "magpie" && twoOwners) {
+    throw new MagpieError("Bo permits local inference only. Use --magpie with single, open or reminders.");
+  }
+  const live = mode === "magpie" ? await magpieEngine() : undefined;
   const bench = new Sandbox();
   const space = new Space("Ada", bench);
-  const grant: Grant = { actions, execution: "allow", runs: 2, modelCalls: 4, backends: ["local"] };
+  const grant: Grant = { actions, execution: "allow", runs: 2, modelCalls: 4, backends: [live ? "remote" : "local"] };
   const slots = order.map((name, index) => {
     const ownerId = twoOwners && index === 1 ? "Bo" : "Ada";
     const { member, owner } = space.join(name, { ...grant, runs: ownerId === "Bo" ? 1 : 2 });
     const memory = new AgentMemory(":memory:", { owner: ownerId, agent: name, space: "release", membership: name });
-    const inner = new InnerWorld(memory, mode === "pi" ? { pi: offlineEngine() } : {});
+    const inner = new InnerWorld(memory, live ? { pi: live, timeoutMs: 15_000 }
+      : mode === "pi" ? { pi: offlineEngine() } : {});
     return { member, owner, memory, peer: new Peer(member, memory, inner, mode === "rules"), active: true };
   });
   let conflicts = 0;
@@ -61,18 +67,24 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
 
   try {
     for (const { peer } of slots) peer.observe();
-    await advance(slots.slice(0, 1));
-    const second = slots[1]!;
-    if (twoOwners) {
-      // A public invitation neither reserves the slot nor selects who may respond.
-      slots[0]!.member.send({ type: "invite", peer: second.member.name });
-      await advance([second]);
-      await advance([second]);
+    if (scenario === "open") {
+      // Everyone sees the same state before any proposal is committed in each round.
+      await advance(slots);
+      await advance(slots);
     } else {
-      await advance(slots.slice(1, 3));
+      await advance(slots.slice(0, 1));
+      const second = slots[1]!;
+      if (twoOwners) {
+        // A public invitation neither reserves the slot nor selects who may respond.
+        slots[0]!.member.send({ type: "invite", peer: second.member.name });
+        await advance([second]);
+        await advance([second]);
+      } else {
+        await advance(slots.slice(1, 3));
+      }
     }
 
-    if (scenario === "reminders") {
+    if (scenario === "reminders" && space.view().work.clean.phase === "held") {
       const idle = [slots[2]!, slots[4]!];
       for (const { owner } of idle) owner.revise({ ...grant, reminder: { check: "clean", until: 5 } });
       slots[0]!.member.send({ type: "request", scope: "clean" });
@@ -130,6 +142,8 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
     for (const { memory } of slots) memory.close();
   }
 }
+
+export type SimulationReport = Awaited<ReturnType<typeof simulate>>;
 
 function workStatus(phase: string) {
   return phase === "unknown" ? "blocked" : "open";

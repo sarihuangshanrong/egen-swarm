@@ -71,10 +71,14 @@ Compare the short private audit with what appears in the shared thread.
 - The excerpt filter catches a few common credential formats. It cannot establish that arbitrary
   text is safe to disclose. A trusted adapter must classify source data, identify the provider,
   set the local or remote designation and keep credentials outside model inputs.
+- The [optional Magpie adapter](../../src/magpie.ts) uses remote disclosure rules even on a
+  loopback connection. The client checks the advertised model ID and refuses HTTP redirects.
+  The gateway is trusted to route requests as configured. A proxy can log or relay data.
+  A local-only grant cannot authorize this path. The live demo uses synthetic observations.
 - The receiver simulates a resource. It cannot run shell commands, handle arbitrary URLs, or
   publish anything. It provides no OS-level containment. SQLite data is local plaintext.
 
-## Before a live connection
+## Before connecting an independent agent
 
 OpenClaw's [gateway trust model](https://docs.openclaw.ai/gateway/security) and the
 [Hermes security guide](https://hermesagent.com/docs/user-guide/security) highlight the roles of

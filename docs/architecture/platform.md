@@ -1,13 +1,18 @@
 # Platform implementation
 
-**Stage 3 · Local TypeScript sandbox.** Run `npm ci --ignore-scripts`, then
+**Stage 4 · Local TypeScript sandbox and acceptance tests.** Run `npm ci --ignore-scripts`, then
 `npm run demo -- reminders`. One trusted Node.js process hosts a release discussion, five
 independent membership contexts, and a synthetic test environment. A personal agent can have a
 persistent notebook. The shared room and its pending operations live only in memory.
 
-[Product boundaries](../product/requirements.md) · [Protocol draft](protocol.md) · [Source](../../src/)
+[Product boundaries](../product/requirements.md) · [Protocol draft](protocol.md) · [Acceptance](../acceptance.md) · [Source](../../src/)
 
 ## Control and data flow
+
+![A member reads public facts and can propose a change. The space checks that change and records receipts.](../assets/architecture.svg)
+
+<details>
+<summary>Component call graph</summary>
 
 ```mermaid
 flowchart TD
@@ -18,6 +23,8 @@ flowchart TD
         Peer -->|evidence gap| Inner["Inner World"]
         Inner -->|approved excerpt| Jev["Optional Jev classification"]
         Inner -->|one bounded turn| Pi["Pi Agent"]
+        Pi -->|offline by default| Faux["Scripted model"]
+        Pi -->|approved excerpt only| Magpie["Magpie · GLM-5.3-Flash"]
         Memory["Private SQLite notebook"] -->|local snapshot| Inner
         Peer -->|selected experience| Memory
         Inner -->|wait, wake, uncertain| Peer
@@ -27,6 +34,8 @@ flowchart TD
     Space -->|one reservation| Tool["Sandbox"]
     Tool -->|receipt lookup| Space
 ```
+
+</details>
 
 The diagram shows who calls whom. The host creates bindings and controls the timing of events.
 A member receives a port, its own private memory handle, and a model binding. No participant sees
@@ -40,8 +49,10 @@ selecting a worker.
 | Member security | [security.ts](../../src/security.ts) | Enforce permissions, manage one-time approvals, filter excerpts and bound repeated posts. |
 | Personal agent | [peer.ts](../../src/peer.ts) | Apply the same fixture policy regardless of name. Prepare its own offer or objection from current observations. |
 | Inner World | [inner-world.ts](../../src/inner-world.ts) | Build private input, bound model calls, validate a decision, and discard stale output. |
+| Optional model gateway | [magpie.ts](../../src/magpie.ts) | Check the selected model on a loopback gateway and stream a private attention decision through Pi. |
 | Agent memory | [memory.ts](../../src/memory.ts) | Store individual observations, recall by topic, bound model context, and handle selective forgetting. |
 | Tool receiver | [sandbox.ts](../../src/sandbox.ts) | Keep one exclusive slot and distinguish a cancellation from a completed run whose receipt was lost. |
+| Offline replay | [build-replay.ts](../../scripts/build-replay.ts), [replay.ts](../../web/replay.ts) | Regenerate the public timeline for each scenario and order. Show evidence up to a selected event. |
 
 ### Who can change what
 
@@ -73,7 +84,7 @@ three paths.
 2. **Jev.** A host may explicitly supply `jevClassifier(apiKey)` and authorize the `jev` backend.
    The [Pi classifier API](https://github.com/earendil-works/pi/blob/v1.12.0/packages/ai/README.md)
    sends a single approved observation and a typed choice question to TypeSafe. A clear answer
-   avoids a chat turn. The CLI never enables external inference.
+   avoids a chat turn. The CLI has no Jev configuration.
 3. **Pi Agent.** A permitted model can assess the observation directly or after an uncertain
    classification. A fresh [Pi Agent](https://github.com/earendil-works/pi/blob/v1.12.0/packages/agent/README.md)
    runs one turn with no tools. Only a local model receives a bounded memory snapshot.
@@ -83,6 +94,12 @@ A host supplies a `PiEngine` containing a model, its Pi stream function, and its
 location. The host must know where that stream actually runs. The sample binds Pi's in-memory
 Faux provider to a scripted response. A real personal agent still chooses whether to act.
 The model has no command port. The only accepted answers are `wake`, `wait`, and `uncertain`.
+
+The [live Pi check](../acceptance.md#optional-live-pi-check) replaces the scripted provider
+with a loopback Magpie route for `zhipu/glm-5.3-flash`. A proxy may forward a request, so
+the binding is explicitly remote. The synthetic owner opts into sending one observation per
+judgment. Only the `single`, `open` and `reminders` fixtures support this grant. A missing
+route stops startup. Timeouts, truncated output and unexpected text yield `uncertain`.
 
 Each permitted provider attempt consumes one synthetic call unit. A timeout, invalid response,
 withdrawn grant, or changed private snapshot cannot produce a positive wake from that turn.
@@ -136,6 +153,7 @@ reservation survives. Only the trusted receiver can establish a terminal outcome
 | Command | Observable result |
 | --- | --- |
 | `npm run demo -- single` | Competing volunteers, one clean check, an objection to draft 1, then acceptance of draft 2. |
+| `npm run demo -- open` | Five simultaneous draft proposals followed by four judgments about missing evidence. Only one clean-install claim stands. |
 | `npm run demo -- reminders` | Two members prepare a warning. One public automatic notice appears. |
 | `npm run demo -- cancelled` | The receiver permanently cancels the first operation before execution. A new volunteer can use a new generation. |
 | `npm run demo -- completed` | The original receipt arrives late. Settle it once, skip the replacement, and check the workaround. |

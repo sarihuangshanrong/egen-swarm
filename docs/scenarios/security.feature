@@ -54,3 +54,12 @@ Feature: A member's authority stays with its owner
     Then no invitation appears
     And Jules can still participate under a separate grant
     And Mira can still release its existing work
+
+  @ES-03 @ES-21
+  Scenario: A loopback model gateway can forward a request
+    Given Ada permits external assessment of the cached-install observation
+    And Bo permits only local inference
+    When Pi uses a local proxy for a remote model
+    Then Ada's approved excerpt may be sent without any private notebook entries
+    And Bo's observation stays with Bo
+    And an unavailable model cannot be replaced with a different model

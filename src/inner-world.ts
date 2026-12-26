@@ -12,6 +12,8 @@ export interface PiEngine {
   location: "local" | "remote";
   model: Model<string>;
   streamFn: StreamFn;
+  /** Some providers count reasoning against the same limit as the decision. */
+  completionLimit?: 16 | 128;
 }
 
 export interface AttentionPermit {
@@ -32,7 +34,7 @@ function decision(value: unknown): Decision {
   return value === "wait" || value === "wake" ? value : "uncertain";
 }
 
-/** Called explicitly by a host opting into TypeSafe. No credentials are read by the demo. */
+/** Called explicitly by a host opting into TypeSafe. */
 export function jevClassifier(apiKey: string): Classifier {
   if (!apiKey.trim()) throw new Error("Missing Jev credentials");
   const models = createModels();
@@ -72,7 +74,7 @@ async function consider(engine: PiEngine, prompt: string, permit: AttentionPermi
     initialState: { model: engine.model, systemPrompt: instructions, tools: [] },
     streamFn: (model, context, options) => {
       if (!permit.valid() || signal.aborted) throw new Error("Stale request");
-      return engine.streamFn(model, context, { ...options, maxRetries: 0, maxTokens: 16 });
+      return engine.streamFn(model, context, { ...options, maxRetries: 0, maxTokens: engine.completionLimit ?? 16 });
     },
     finishTurn: () => ({ action: "end" }),
   });
@@ -82,8 +84,9 @@ async function consider(engine: PiEngine, prompt: string, permit: AttentionPermi
     await agent.prompt(prompt);
     const last = agent.state.messages.at(-1);
     if (last?.role !== "assistant" || last.stopReason !== "stop") return "uncertain";
-    const [part] = last.content;
-    if (last.content.length !== 1 || part?.type !== "text") return "uncertain";
+    // Ignore private reasoning. A completed turn must have exactly one final text block.
+    const [part, extra] = last.content.filter(block => block.type !== "thinking");
+    if (extra || part?.type !== "text") return "uncertain";
     return decision(part.text.trim());
   } finally {
     signal.removeEventListener("abort", stop);

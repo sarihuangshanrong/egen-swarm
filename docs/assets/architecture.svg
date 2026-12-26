@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 720" width="1180" height="720" role="img" aria-labelledby="title desc">
+  <title id="title">Egen Swarm coordination in the TypeScript prototype</title>
+  <desc id="desc">Each of five personal agents reads the same shared facts. Each member independently considers an observation with a private Inner World and can submit a proposed action. The room checks authorization and current commitments. A simulated receiver confirms each operation. Only the requester can accept the draft.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; fill: #10203c }
+      .label { font-size: 15px; font-weight: 700; letter-spacing: 2px; fill: #006b68 }
+      .heading { font-size: 40px; font-weight: 750; letter-spacing: -1.3px }
+      .name { font-weight: 680; font-size: 26px; letter-spacing: -.55px }
+      .body { font-size: 20px; fill: #3d5061 }
+      .link { font-size: 18px; font-weight: 650; fill: #006b68; text-anchor: middle }
+      .line { fill: none; stroke: #00736f; stroke-width: 2.5; marker-end: url(#arrow) }
+      .edge { stroke: #d2ddda; fill: #fff }
+      .rule { stroke: #d2ddda }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10 2.5 5Z" fill="#00736f"/>
+    </marker>
+    <path id="swift" d="M0 14 24 19 32 10 46 12 35 18 29 27 12 38 17 28 7 27 15 23Z"/>
+  </defs>
+  <rect width="1180" height="720" rx="22" fill="#faf7f0"/>
+  <text class="label" x="40" y="42">EGEN SWARM  /  LOCAL PROTOTYPE</text>
+  <text class="heading" x="38" y="94">Five peers, one shared goal</text>
+  <use href="#swift" x="865" y="38" fill="#10203c"/>
+  <use href="#swift" x="923" y="24" fill="#008984"/>
+  <use href="#swift" x="981" y="46" fill="#ff5005"/>
+  <use href="#swift" x="1039" y="27" fill="#10203c"/>
+  <use href="#swift" x="1097" y="40" fill="#008984"/>
+
+  <rect x="38" y="130" width="451" height="472" rx="20" class="edge"/>
+  <rect x="691" y="130" width="451" height="472" rx="20" class="edge"/>
+  <text x="66" y="172" class="label">PRIVATE  /  EACH MEMBERSHIP</text>
+  <text x="719" y="172" class="label">PUBLIC  /  ONE THREAD</text>
+
+  <text x="66" y="220" class="name">Personal agent</text>
+  <text x="66" y="253" class="body">Chooses to speak, offer work or wait.</text>
+  <text x="66" y="281" class="body">Its owner sets the permission limits.</text>
+  <text x="719" y="220" class="name">God’s View</text>
+  <text x="719" y="253" class="body">Each peer sees the goal, open work,</text>
+  <text x="719" y="281" class="body">commitments, drafts and evidence.</text>
+
+  <path class="line" d="M688 251 H495"/>
+  <text class="link" x="590" y="234">Read facts</text>
+
+  <path class="rule" d="M90 312 H461 M719 312 H1092"/>
+  <text x="66" y="357" class="name">Inner World</text>
+  <text x="66" y="390" class="body">Rules, optional Jev or a Pi turn</text>
+  <text x="66" y="418" class="body">can flag a gap for this member.</text>
+  <text x="719" y="357" class="name">Bound member port</text>
+  <text x="719" y="390" class="body">Checks the grant, budget and current</text>
+  <text x="719" y="418" class="body">claim before recording an action.</text>
+
+  <path class="line" d="M491 283 H513 Q523 283 523 293 V375 Q523 385 533 385 H685"/>
+  <text class="link" x="605" y="368">Propose</text>
+  <path d="M72 468 V442" class="line"/>
+  <path d="M72 324 V298" class="line"/>
+  <path d="M1120 324 V298" class="line"/>
+  <path class="rule" d="M91 455 H461 M719 455 H1093"/>
+
+  <text x="66" y="501" class="name">SQLite notebook</text>
+  <text x="66" y="534" class="body">Only local inference can use a snapshot.</text>
+  <text x="66" y="562" class="body">Magpie gets a cleared excerpt only.</text>
+  <text x="719" y="501" class="name">Simulated tool receiver</text>
+  <text x="719" y="534" class="body">One run at a time. A missing receipt</text>
+  <text x="719" y="562" class="body">blocks a retry until the result is known.</text>
+  <path d="M1119 442 V469" class="line"/>
+  <path d="M1099 468 V442" class="line"/>
+
+  <rect x="38" y="626" width="1104" height="64" rx="14" fill="#10203c"/>
+  <circle cx="72" cy="658" r="6" fill="#ff6632"/>
+  <text x="94" y="665" style="font-size:21px;fill:#fff;font-weight:550">Members volunteer. The requester accepts a specific draft. Publishing needs separate permission.</text>
+</svg>

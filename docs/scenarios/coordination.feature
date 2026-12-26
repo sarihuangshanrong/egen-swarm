@@ -39,6 +39,15 @@ Feature: Finding work and keeping commitments without a lead
     And nobody can inspect Kai's private impressions of Mira
 
   @ES-06
+  Scenario: All five members see the same open goal in their first round
+    Given no member has first access to the request
+    When all five prepare a draft offer from the same public state
+    Then one draft offer succeeds and the other four leave no public promise
+    When the four other members independently propose the missing first-use check
+    Then exactly one clean-install run is dispatched
+    And reversing delivery order can change the holder without changing the verified claim
+
+  @ES-06
   Scenario: Equal members volunteer for the same exclusive action
     Given one sandbox slot is available for a clean installation
     When two members simultaneously offer to run the same check in that slot

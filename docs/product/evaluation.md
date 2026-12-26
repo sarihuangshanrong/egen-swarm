@@ -1,8 +1,10 @@
 # Evaluation plan
 
-**Status · Proposed experiments.** These are ways to test the [requirements](requirements.md).
-The [offline tests](../../test/) exercise protocol behavior with scripted answers. No live
-integration, comparative model quality, latency, or cost result has been established.
+**Status · Proposed comparative experiments.** These are ways to test the [requirements](requirements.md).
+The [local acceptance checks](../acceptance.md) exercise protocol behavior with scripted answers
+and rules. A separate live check reached acceptance through Pi and Magpie with GLM-5.3-Flash.
+The model only classified a synthetic observation. No comparative quality, latency or cost
+result has been established.
 
 The first question is whether a group notices the difference between a warm cache and a clean
 installation without someone assigning the check. The second is how much attention, time, and

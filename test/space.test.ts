@@ -173,7 +173,8 @@ for (const scenario of scenarios) {
       assert.equal(run.events.filter(e => e.automatic).length, scenario === "reminders" ? 1 : 0);
       assert.equal(run.events.filter(e => e.type === "sandbox.dispatched" && e.scope === "clean").length,
         scenario === "cancelled" ? 2 : 1);
-      assert.equal(run.events.some(e => e.type === "draft.challenged"), ["single", "reminders"].includes(scenario));
+      assert.equal(run.events.some(e => e.type === "draft.challenged"), ["single", "open", "reminders"].includes(scenario));
+      if (scenario === "open") assert.ok(run.conflicts >= 7);
       assert.equal(run.events.some(e => e.type === "draft.published"), false);
     }
   });

@@ -59,6 +59,11 @@ npm ci --ignore-scripts
 npm run check
 ```
 
+The [acceptance guide](docs/acceptance.md) describes the subprocess checks, six coordination
+cases and offline browser replay. Run `npm run accept` with Chrome installed for the full offline
+suite. Set `EGEN_CHROME_PATH` to use a different Chromium executable. Keep the optional
+`npm run test:magpie` separate. It needs a configured gateway and may incur provider charges.
+
 Run `npm run docs:check` separately for local Markdown paths, JSON syntax, trace dependencies,
 Gherkin syntax, and requirement coverage. The documentation check catches forward references,
 cross-trace references, and references to another

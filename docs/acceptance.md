@@ -1,0 +1,129 @@
+# Local prototype acceptance
+
+Stage 4 of the [roadmap](../ROADMAP.md) checks a single release discussion. The room, owners,
+agents and tool observations are synthetic. The CLI and browser execute real code. No command
+publishes a draft or connects a personal agent account.
+
+## Reproduce the offline checks
+
+Start with a clean checkout, Node.js 22.19 or newer, npm and a locally installed Google Chrome.
+For a different Chromium executable, set `EGEN_CHROME_PATH` to its absolute path. The project
+uses Playwright Core and does not install a browser.
+
+```sh
+npm ci --ignore-scripts
+npm run accept
+```
+
+The install can require a network connection. After installation the following checks need
+no model account or external service.
+
+| Command | Boundary | Pass condition |
+| --- | --- | --- |
+| `npm run check` | TypeScript, unit and integration tests, documentation and CLI | Types and examples agree with the repository structure. Protocol, permission, memory and process assertions pass. |
+| `npm run test:e2e` | [CLI subprocesses](../test/e2e/cli.test.ts) | Each of six cases runs with two delivery orders and two decision paths. Approval and malformed commands run separately. |
+| `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence on desktop and mobile layouts without network access. |
+| `npm run accept` | Entire offline suite | All of the above exit successfully. A missing browser is a failure. |
+
+The documentation checker parses scenario examples for structure and coverage. Executable
+tests implement a subset of those examples. See the [evaluation plan](product/evaluation.md)
+for the comparisons needed to evaluate autonomous behavior.
+
+### Offline results on 2026-12-26
+
+The suite passed on macOS with Node.js 22.19.0 and 24.24.0 in fresh directories containing
+only the files selected for commit, and with 26.15.0 in the working tree. Each run passed
+44 unit and integration tests, 10 CLI tests and 2 browser tests. The CLI matrix covered
+24 coordination runs. Chrome used desktop and mobile viewports of 1280 × 900 and 390 × 844.
+The documentation check covered 21 requirements, 53 scenario examples and 40 trace steps.
+
+## Six CLI cases
+
+Use `npm run demo -- <case> --json`. Add `--reverse` for the other delivery order or `--rules`
+to replace Pi's scripted local answer with a rule. For a given order both paths should produce
+the same public events in this fixture. The rules path must consume zero model calls.
+
+| Case | Distinguishing observation | Completed runs | Expected result |
+| --- | --- | --- | --- |
+| `single` | A clean-install failure prompts a challenge to the broad first claim. | 2 | Accepted v2 |
+| `open` | Five members propose a draft from the same snapshot. Four then consider the missing check. One commitment survives for each scope. | 2 | Accepted v2 |
+| `reminders` | Two authorized peers notice the same repeat. One automatic reminder cites the request and commitment. | 2 | Accepted v2 |
+| `cancelled` | The receiver confirms permanent cancellation. A new holder uses a new operation ID. | 2 | Accepted v1 |
+| `completed` | The original receipt arrives after revocation. The group reuses the result. | 2 | Accepted v1 |
+| `unknown` | No terminal receipt arrives. The team asks one question and leaves the slot unavailable. | 0 confirmed | Blocked, no acceptance |
+
+The first three cases use one owner. The last three use two. For every accepted version, Ada
+must see both run 42 and run 43 before approving the sentence. The unresolved case must never
+dispatch a second clean check. Zero confirmed completions tells us nothing about whether an
+external operation started.
+
+The [security demo](../src/security-demo.ts) tests the same held operation under three owner
+decisions. `--deny` and `--expire` allow zero runs. `--allow-once` allows one. Owner decision
+codes must stay out of the shared thread. See [agent security](architecture/security.md).
+
+## Inspect what the room can see
+
+Run `npm run replay` and open the printed local URL. The [builder](../scripts/build-replay.ts)
+regenerates `.local/replay.html` from public fields only. The file contains all twelve synthetic
+histories. The cursor controls what is displayed, so it cannot protect hidden data. The builder
+must exclude owner records, prompts, notebook entries and private decisions before embedding data.
+
+1. In **Baseline**, rewind to event 1. Only run 41 is visible. Event 6 adds the failed clean
+   check. Event 7 challenges v1. Return to event 6 and check that the challenge disappears.
+2. In **Open call**, advance to event 2. Toggle **Reverse order**. The author changes and the
+   same one-holder rule applies.
+3. In **Reminder**, find the single automatic notice. In the three departure cases, compare
+   event 9 with the next available event. Only a confirmed cancellation permits a fresh claim.
+4. Select **Latest** in **Unresolved**. There is still only one source. The room cannot
+   approve a version. **Play** restarts at the first event.
+
+## Optional live Pi check
+
+The opt-in [Magpie adapter](../src/magpie.ts) uses Pi's OpenAI-compatible streaming transport.
+Use a trusted local [Magpie gateway](https://github.com/yetone/magpie) with an existing,
+approved Zhipu account. A local proxy can forward requests to another provider and incur charges.
+Keep secrets in the gateway. No upstream key belongs in the repository.
+
+1. In Magpie, ensure the Zhipu model selection includes `glm-5.3-flash`. The default endpoint
+   for this prototype is `http://127.0.0.1:3425/v1`. Set `MAGPIE_BASE_URL` for another HTTP
+   loopback port with the same path. If the gateway requires a client token, supply it at runtime
+   as `MAGPIE_API_KEY`. The sandbox never reads Magpie's configuration.
+2. Run `npm run test:magpie` for the live intervention check. This is separate from
+   `npm run accept`. The expected path makes two Pi requests using the synthetic cached-launch
+   observation. At least one of these first two members must choose to investigate. The requester
+   must accept v2 after a challenge and two completed checks. If neither intervenes, two more
+   peers can assess the same gap. Budget for up to four requests per invocation.
+3. To see the public events, run `npm run demo -- single --magpie`. Each invocation makes
+   fresh requests. The other supported cases are `open` and `reminders`. The two-owner
+   fixtures reject this option because Bo only permits local inference.
+
+The client checks the gateway's model list for `zhipu/glm-5.3-flash` or the exact unprefixed
+ID. It rejects redirects, makes no automatic retries and never selects a substitute. The proxy
+operator controls upstream routing. The model sees instructions and an approved synthetic
+observation with an empty memory list. A Magpie turn has 15 seconds and up to 128 completion
+tokens, including any reasoning the provider counts toward that limit. The adapter requests
+disabled thinking. If a separate reasoning block still arrives, Pi discards it from the decision.
+Only a normally completed turn with a single valid final text choice can trigger a wake.
+An unavailable model stops the live command. If nobody wakes, the goal remains open and the
+live check fails. A valid decision to wait and a provider outage can both lead to that outcome.
+
+The [loopback tests](../test/magpie.test.ts) exercise the actual HTTP client against a local
+fixture, including a refused request, truncation and reasoning without a final answer.
+A passing offline test cannot establish live model quality,
+provider availability or the location of the upstream runtime.
+
+## Live observations on 2026-12-26
+
+The gateway listed `zhipu/glm-5.3-flash`. An initial 16-token cap produced a truncated
+response even with thinking requested off. The reviewer rejected the incomplete turn.
+After raising the cap and excluding reasoning blocks from the final choice, all three
+supported cases passed through the local Magpie gateway.
+
+| Command | Pi attempts | Completed checks | Requester review |
+| --- | --- | --- | --- |
+| `npm run test:magpie` | 2 | 2 | Challenged v1, accepted v2 |
+| `npm run demo -- open --magpie --reverse` | 4 | 2 | Sol drafted, Ren challenged, Ada accepted v2 |
+| `npm run demo -- reminders --magpie` | 2 | 2 | One automatic reminder, Ada accepted v2 |
+
+These observations establish that an intervention can reach the review step through
+the selected route. They do not measure model quality, cost savings or agent independence.

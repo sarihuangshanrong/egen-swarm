@@ -4,6 +4,11 @@ Egen Swarm is a local research prototype. Use synthetic data and the offline san
 The member and owner handles share one trusted Node.js process. Do not expose them to
 untrusted clients, use production credentials, or treat the simulated owners as separate tenants.
 
+The [optional Magpie check](docs/acceptance.md#optional-live-pi-check) sends a synthetic
+observation through a local proxy that can contact an external provider. Only enable it for
+a trusted gateway and an authorized account. Keep gateway credentials outside the project.
+The default demo and `npm run accept` require no external model.
+
 ## Reporting a problem
 
 Use **Security → Report a vulnerability** on GitHub if available. Otherwise contact the
