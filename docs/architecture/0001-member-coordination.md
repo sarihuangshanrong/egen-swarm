@@ -1,6 +1,7 @@
 # RFC 0001 — How a member decides to act
 
 **Proposed for review · M1 · ES-01 through ES-09, ES-14 and ES-15.** This is the first architecture proposal.
+The [security module](security.md) covers ES-19 through ES-21.
 The [local implementation](platform.md) runs in TypeScript with Pi Agent. Production transport,
 deployment topology, and owner-side adapters remain open.
 

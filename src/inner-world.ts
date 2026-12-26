@@ -2,6 +2,7 @@ import { Agent, type StreamFn } from "@earendil-works/pi-agent-core";
 import { createModels, type Model } from "@earendil-works/pi-ai";
 import { typesafeProvider } from "@earendil-works/pi-ai/providers/typesafe";
 import type { AgentMemory } from "./memory.ts";
+import { canExport } from "./security.ts";
 
 export type Decision = "wait" | "wake" | "uncertain";
 export type Backend = "local" | "remote" | "jev";
@@ -17,6 +18,7 @@ export interface AttentionPermit {
   /** The host checks both grant version and membership at the provider boundary. */
   valid(): boolean;
   reserve(backend: Backend): boolean;
+  blocked(): void;
 }
 
 export interface Observation {
@@ -101,8 +103,12 @@ export class InnerWorld {
     this.#timeout = options.timeoutMs ?? 5000;
   }
 
-  async assess(input: Observation, permit: AttentionPermit): Promise<Decision> {
-    if (!permit.valid() || !input.excerpt.trim() || input.excerpt.length > 600) return "uncertain";
+  async assess(observation: Observation, permit: AttentionPermit): Promise<Decision> {
+    const input = { ...observation };
+    if (!permit.valid() || typeof input.excerpt !== "string" || !input.excerpt.trim()
+      || input.excerpt.length > 600) return "uncertain";
+    const shareable = input.shareable === true && canExport(input.excerpt);
+    if (!shareable && (this.#jev || this.#pi?.location === "remote")) permit.blocked();
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const deadline = new Promise<Decision>(resolve => {
@@ -113,14 +119,14 @@ export class InnerWorld {
     });
 
     const evaluate = async (): Promise<Decision> => {
-      if (this.#jev && input.shareable && permit.reserve("jev")) {
+      if (this.#jev && shareable && permit.reserve("jev")) {
         const answer = decision(await this.#jev(input.excerpt, controller.signal));
         if (answer !== "uncertain") return answer;
       }
 
       const engine = this.#pi;
       if (!engine || controller.signal.aborted || !permit.valid()) return "uncertain";
-      if (engine.location !== "local" && !input.shareable) return "uncertain";
+      if (engine.location !== "local" && !shareable) return "uncertain";
       if (!permit.reserve(engine.location)) return "uncertain";
       const snapshot = engine.location === "local" ? this.#memory.snapshot(input.topic) : "[]";
       const prompt = JSON.stringify({ observation: input.excerpt, memories: JSON.parse(snapshot) });

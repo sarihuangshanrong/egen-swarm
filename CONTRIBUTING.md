@@ -44,6 +44,7 @@ Separate the owner's permission from the agent's willingness. A private thought 
 
 Use fictional names, synthetic inputs, and redacted event traces. Keep secrets, customer records,
 personal transcripts, and exploitable security details out of public issues and pull requests.
+Use the [security policy](SECURITY.md) for private reports.
 
 ## Check your changes
 

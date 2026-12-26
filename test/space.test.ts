@@ -3,8 +3,9 @@ import test from "node:test";
 import { Sandbox } from "../src/sandbox.ts";
 import { broad, qualified, Space, type Grant } from "../src/space.ts";
 import { scenarios, simulate } from "../src/simulation.ts";
+import { actions } from "../src/security.ts";
 
-const grant: Grant = { runs: 1, modelCalls: 2, backends: ["local"] };
+const grant: Grant = { actions, execution: "allow", runs: 1, modelCalls: 2, backends: ["local"] };
 const allowed: Grant = { ...grant, reminder: { check: "clean", until: 5 } };
 const claim = { type: "claim", scope: "clean", generation: 0 } as const;
 const start = { type: "dispatch", scope: "clean", generation: 1 } as const;

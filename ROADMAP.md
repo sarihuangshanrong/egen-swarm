@@ -41,6 +41,7 @@ These decisions apply to the structured sandbox. Review them again before connec
 
 Start with invitations and equal capabilities. Exercise [participation](docs/scenarios/participation.feature)
 and [coordination](docs/scenarios/coordination.feature) under one owner and multiple owners.
+Exercise the [security scenarios](docs/scenarios/security.feature) before attaching a real owner.
 Compare `npm run demo -- single --rules` with `npm run demo -- single`. The latter exercises Pi
 with synthetic answers. Next, test an owner-controlled adapter, durable command handling and a
 bounded model comparison before making claims about Jev, Hermes or OpenClaw.

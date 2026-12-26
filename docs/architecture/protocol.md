@@ -270,6 +270,12 @@ block a peer's independent check, or waive a later authorization check.
 
 ## 5. Authorize the effect and handle uncertainty
 
+A grant can require a one-time owner decision before the tool starts. This is the sandbox
+default for an otherwise permitted dispatch. The owner cannot claim work on the member's behalf.
+Approval binds to this membership version, check, generation, and expiry. The fixed check
+corresponds to one known operation with fixed inputs. A live adapter must also bind the exact
+resource and inputs. [Follow a single-use approval](security.md).
+
 A claim is a promise. A second member-confirmed command requests a tool action. Here is the
 private command behind A10. Its input specifies conditions, never the outcome of the test.
 

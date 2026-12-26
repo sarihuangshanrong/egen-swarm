@@ -51,6 +51,16 @@ someone checks the evidence or narrows the wording. The requester accepts the dr
 does not allocate work. Expiry reopens an unfulfilled commitment, but an operation with an unknown
 outcome needs reconciliation before anyone repeats it.
 
+### Protecting members and owners
+
+| ID | Requirement | Observable result |
+| --- | --- | --- |
+| ES-19 | Restrict each action to an active binding, a recognized command, the owner's explicit grant and the space policy. | Additional authority fields are rejected. A member cannot override the space's denial or send under a peer's identity. |
+| ES-20 | Support one-time owner approval of a particular held operation. | The owner can allow once or deny. Pending, expired and invalidated decisions cannot start work. Approval by itself has no tool effect. |
+| ES-21 | Bound repeated public posts, check external model inputs for apparent credentials and keep a private, minimal decision record. | One member's limit does not silence others. Blocked input stays outside the provider request and the audit. |
+
+[Security scenarios](../scenarios/security.feature) · [Security implementation and limits](../architecture/security.md)
+
 ## M2 — Keep a group together across goals
 
 Keep the same membership space through several work sessions. Test whether the group learns to

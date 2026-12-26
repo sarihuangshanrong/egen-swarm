@@ -20,6 +20,7 @@ export class Sandbox {
 
   /** Completion and a permanent cancellation exclude each other, even after a lost receipt. */
   resolve(id: string, outcome: Exclude<Receipt, "pending">): void {
+    if (outcome !== "completed" && outcome !== "cancelled") throw new Error("Invalid receipt");
     const op = this.#operations.get(id);
     if (!op) throw new Error("Unknown operation");
     if (op.status === outcome) return;

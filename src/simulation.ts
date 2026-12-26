@@ -3,6 +3,7 @@ import { InnerWorld, type PiEngine } from "./inner-world.ts";
 import { AgentMemory } from "./memory.ts";
 import { Peer } from "./peer.ts";
 import { Sandbox } from "./sandbox.ts";
+import { actions } from "./security.ts";
 import { Space, type Grant } from "./space.ts";
 
 export const scenarios = ["single", "reminders", "cancelled", "completed", "unknown"] as const;
@@ -34,7 +35,7 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
   const twoOwners = scenario !== "single" && scenario !== "reminders";
   const bench = new Sandbox();
   const space = new Space("Ada", bench);
-  const grant: Grant = { runs: 2, modelCalls: 4, backends: ["local"] };
+  const grant: Grant = { actions, execution: "allow", runs: 2, modelCalls: 4, backends: ["local"] };
   const slots = order.map((name, index) => {
     const ownerId = twoOwners && index === 1 ? "Bo" : "Ada";
     const { member, owner } = space.join(name, { ...grant, runs: ownerId === "Bo" ? 1 : 2 });

@@ -31,7 +31,7 @@ test("ES-17: memory outlives revocation, a restart and selective forgetting", t 
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const path = join(root, "agent.sqlite");
   const space = new Space("Ada", new Sandbox());
-  const { member, owner } = space.join("Ren", { runs: 1, modelCalls: 0, backends: [] });
+  const { member, owner } = space.join("Ren", { actions: [], runs: 1, modelCalls: 0, backends: [] });
   const original = space.view();
   const book = new AgentMemory(path, identity);
   const notes = kinds.map((kind, index) => ({ id: String(index), kind, topic: "offline", text: "Learned " + kind }));

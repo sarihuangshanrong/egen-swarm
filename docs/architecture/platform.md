@@ -37,6 +37,7 @@ selecting a worker.
 | --- | --- | --- |
 | Host and adapters | [simulation.ts](../../src/simulation.ts), [demo.ts](../../src/demo.ts) | Bind synthetic owners, deliver batches, inject a receipt failure, and simulate requester review. |
 | Shared state | [space.ts](../../src/space.ts) | Maintain the public event sequence, verify grants, arbitrate conflicting writes, and expose a copy of current facts. |
+| Member security | [security.ts](../../src/security.ts) | Enforce permissions, manage one-time approvals, filter excerpts and bound repeated posts. |
 | Personal agent | [peer.ts](../../src/peer.ts) | Apply the same fixture policy regardless of name. Prepare its own offer or objection from current observations. |
 | Inner World | [inner-world.ts](../../src/inner-world.ts) | Build private input, bound model calls, validate a decision, and discard stale output. |
 | Agent memory | [memory.ts](../../src/memory.ts) | Store individual observations, recall by topic, bound model context, and handle selective forgetting. |
@@ -59,7 +60,8 @@ The room exposes an event sequence and current commitments as the first slice of
 A public mention directs attention without excluding anyone. The fixture makes the uncovered
 scope visible after a counteroffer. There is no field for the owner's remaining budget,
 personal reasoning, or an arbitrary private message. An external adapter will need authentication,
-runtime input validation and isolation beyond these in-process handles.
+transport-level validation and isolation beyond these in-process handles. See the
+[security walkthrough](security.md) for current controls and limitations.
 
 ## A decision in the Inner World
 
@@ -115,7 +117,7 @@ disconnects suddenly. The host should provide a fresh membership ID on rejoining
 earlier notebook under the personal agent's control.
 
 The default snapshot considers the latest 16 matching notes and uses a budget of 1,200 UTF-16
-code units, including JSON framing. This is a size bound, not a token estimate. A model receives
+code units, including JSON framing. Token usage depends on the model. Each selected note contributes
 only category and text. The shared history, other notebooks, and owner policy stay outside it.
 
 Forgetting clears the topic, category and text and leaves the opaque ID to suppress replay.

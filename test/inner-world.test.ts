@@ -10,7 +10,7 @@ const input = { topic: "offline", excerpt: "Cached install succeeded.", shareabl
 
 function fixture(backends: Backend[], response = "wake") {
   const space = new Space("Ada", new Sandbox());
-  const { owner, member } = space.join("Ren", { runs: 1, modelCalls: 2, backends });
+  const { owner, member } = space.join("Ren", { actions: [], runs: 1, modelCalls: 2, backends });
   const memory = new AgentMemory(":memory:", { owner: "Bo", agent: "Ren", space: "release", membership: "m1" });
   memory.remember({ id: "1", topic: "offline", kind: "method", text: "PRIVATE-XYZ" });
   const models = createModels();

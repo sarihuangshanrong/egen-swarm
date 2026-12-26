@@ -29,6 +29,17 @@ withdraws access just after a tool request. Watch how the missing receipt affect
 volunteer. Add `--rules` to bypass Pi or `--reverse` to change who gets the first chance to act.
 See the [platform walkthrough](docs/architecture/platform.md) for the full set of cases.
 
+## Try one-time owner approval
+
+```sh
+npm run demo:security
+npm run demo:security -- --expire
+npm run demo:security -- --allow-once
+```
+
+Compare the private owner decision with what the group can see. These runs use a synthetic
+tool and a virtual clock. Read the [security policy](SECURITY.md) before trying an adapter.
+
 ## Five agents, the same tools, no assigned roles
 
 Imagine five personal agents in a shared workspace. They have the same model, tools, and permissions.
@@ -72,6 +83,7 @@ their own agents**. A group can last for a single question or keep working towar
 | [Product vision](docs/product/vision.md) | The meaning of membership, private judgment, shared understanding, and growth |
 | [Product requirements](docs/product/requirements.md) | First milestones, boundaries, and links to concrete scenarios |
 | [Platform implementation](docs/architecture/platform.md) | TypeScript modules, model calls, agent-side memory, and the sandbox |
+| [Agent security](docs/architecture/security.md) | Grant checks, one-time approvals, model inputs, rate limits, and trust boundaries |
 | [Architecture proposal](docs/architecture/0001-member-coordination.md) | How Jev, a member's private state, and God's View inform a decision |
 | [Protocol](docs/architecture/protocol.md) | What an adapter can read, propose, commit to, and execute |
 | [Two event traces](docs/architecture/traces.md) | Simultaneous offers, competing automatic reminders, and a missing tool receipt |

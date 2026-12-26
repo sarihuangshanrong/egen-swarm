@@ -1,5 +1,8 @@
-import type { AttentionPermit, Backend } from "./inner-world.ts";
+import type { AttentionPermit } from "./inner-world.ts";
 import { Sandbox, runs, type Check } from "./sandbox.ts";
+import { MemberSecurity, validateGrant, validatePolicy, validCommand, type Grant, type SpacePolicy } from "./security.ts";
+
+export type { Grant } from "./security.ts";
 
 export type Scope = "draft" | Check;
 type Phase = "open" | "held" | "in-flight" | "unknown" | "verified";
@@ -15,13 +18,6 @@ interface Work {
 export const goal = "Can we say the app works offline? Draft one sentence. Don't publish it.";
 export const qualified = "After the initial online setup, you can use the app offline.";
 export const broad = "The app works offline.";
-
-export interface Grant {
-  runs: number;
-  modelCalls: number;
-  backends: readonly Backend[];
-  reminder?: { check: Check; until: number };
-}
 
 export interface PublicEvent {
   id: string;
@@ -72,6 +68,7 @@ interface Binding {
   spent: number;
   reserved: number;
   calls: number;
+  security: MemberSecurity;
 }
 
 const open = (generation = 0): Work => ({ phase: "open", generation });
@@ -80,13 +77,6 @@ const expected = {
   clean: "check first use with an empty cache",
   workaround: "check offline use after online setup",
 };
-
-function checkGrant(grant: Grant): Grant {
-  if (![grant.runs, grant.modelCalls].every(n => Number.isSafeInteger(n) && n >= 0)) {
-    throw new Error("Invalid limits");
-  }
-  return structuredClone(grant);
-}
 
 /**
  * Single writer for one synthetic goal. Transitions never await external calls.
@@ -98,9 +88,11 @@ export class Space {
   readonly #pending = new Map<string, { check: Check; payer: Binding }>();
   readonly #sandbox: Sandbox;
   readonly #requester: string;
+  readonly #policy: SpacePolicy;
   #minute = 0;
 
-  constructor(requester: string, sandbox: Sandbox) {
+  constructor(requester: string, sandbox: Sandbox, policy: SpacePolicy = {}) {
+    this.#policy = validatePolicy(policy);
     this.#requester = requester;
     this.#sandbox = sandbox;
     this.#record(requester, "goal.opened", goal, { sources: ["run/41"] });
@@ -117,21 +109,28 @@ export class Space {
   }
 
   join(name: string, grant: Grant) {
-    if (!name.trim() || this.#members.has(name) || [this.#requester, "Journal", "Timer", "Sandbox"].includes(name)) {
+    if (!/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,47}$/u.test(name)
+      || [this.#requester, "Journal", "Timer", "Sandbox", ...this.#members.keys()]
+        .some(id => id.normalize("NFKC").toLowerCase() === name.normalize("NFKC").toLowerCase())) {
       throw new Error("Invalid or duplicate member");
     }
+    const security = new MemberSecurity(this.#policy);
     const binding: Binding = {
-      name, active: "joined", version: 1, grant: checkGrant(grant), spent: 0, reserved: 0, calls: 0,
+      name, active: "joined", version: 1, grant: validateGrant(grant), spent: 0, reserved: 0, calls: 0, security,
     };
     this.#members.set(name, binding);
     const valid = (version: number) => binding.active === "joined" && binding.version === version;
     const requireLive = (version: number) => {
-      if (!valid(version)) throw new Error("Inactive or stale membership");
+      if (!valid(version)) {
+        security.record(this.#minute, "binding", "stale_binding");
+        throw new Error("Inactive or stale membership");
+      }
     };
     const suspend = (state: "paused" | "left") => {
       if (binding.active === "left") throw new Error("Membership ended");
       binding.active = state;
       binding.version++;
+      security.invalidate(this.#minute);
       for (const scope of Object.keys(this.#state.work) as Scope[]) {
         if (this.#state.work[scope].holder === name) this.#release(scope);
       }
@@ -141,10 +140,15 @@ export class Space {
       const version = binding.version;
       requireLive(version);
       const copy = structuredClone(command);
+      if (!validCommand(copy)) security.block(this.#minute, "input", "malformed");
       let result: PublicEvent | undefined;
       return () => {
         requireLive(version);
-        result ??= this.#apply(binding, copy);
+        if (!result) {
+          security.authorize(copy.type, binding.grant, this.#minute);
+          result = this.#apply(binding, copy);
+          security.posted(copy.type);
+        }
         return structuredClone(result);
       };
     };
@@ -161,6 +165,7 @@ export class Space {
         const claim = this.#state.work[check].claim;
         return () => {
           requireLive(version);
+          security.authorize("remind", binding.grant, this.#minute);
           const rule = binding.grant.reminder;
           const held = this.#state.work[check];
           if (!rule || rule.check !== check || !(rule.until > this.#minute)) throw new Error("Reminder denied");
@@ -168,6 +173,7 @@ export class Space {
             || Number(claim.slice(1)) >= Number(id.slice(1))) throw new Error("Conflict expired");
           if (this.#state.events.some(e => e.type === "thread.reminded"
             && e.sources?.[0] === id && e.sources[1] === claim)) throw new Error("Already reminded");
+          security.posted("remind");
           return this.#record(name, "thread.reminded",
             `${held.holder} already holds the ${check} check. Review at minute ${held.due}.`,
             { scope: check, sources: [id, claim], automatic: true });
@@ -177,9 +183,16 @@ export class Space {
         const version = binding.version;
         return {
           valid: () => valid(version),
+          blocked: () => security.record(this.#minute, "model", "disclosure_blocked"),
           reserve: backend => {
-            if (!valid(version) || !binding.grant.backends.includes(backend)
-              || binding.calls >= binding.grant.modelCalls) return false;
+            if (!valid(version) || !security.backendAllowed(backend, binding.grant)) {
+              security.record(this.#minute, "model", "backend_denied");
+              return false;
+            }
+            if (binding.calls >= binding.grant.modelCalls) {
+              security.record(this.#minute, "model", "budget_denied");
+              return false;
+            }
             binding.calls++;
             return true;
           },
@@ -197,10 +210,14 @@ export class Space {
     const owner = {
       revise: (next: Grant) => {
         if (binding.active === "left") throw new Error("Membership ended");
-        binding.grant = checkGrant(next);
+        binding.grant = validateGrant(next);
+        security.invalidate(this.#minute);
         binding.version++;
       },
       revoke: () => suspend("left"),
+      pending: () => security.pending(this.#minute),
+      decide: (id: string, answer: "allow-once" | "deny") => security.decide(id, answer, this.#minute),
+      audit: () => security.audit(),
       usage: () => ({ spent: binding.spent, reserved: binding.reserved, calls: binding.calls }),
     };
     return { member, owner };
@@ -208,6 +225,9 @@ export class Space {
 
   #release(scope: Scope) {
     const work = this.#state.work[scope];
+    if (scope !== "draft" && work.holder) {
+      this.#members.get(work.holder)?.security.invalidate(this.#minute, scope);
+    }
     if (work.operation) {
       work.phase = "unknown";
       delete work.holder;
@@ -243,10 +263,17 @@ export class Space {
           this.#release(scope);
           return structuredClone(events.at(-1)!);
         }
-        if (member.spent + member.reserved >= member.grant.runs) throw new Error("Run limit");
+        if (member.spent + member.reserved >= member.grant.runs) {
+          member.security.record(this.#minute, "dispatch", "budget_denied");
+          throw new Error("Run limit");
+        }
         const check = cmd.scope;
+        if (member.grant.execution !== "allow") {
+          member.security.checkDispatch(check, item.generation, member.version, this.#minute, item.due!);
+        }
         const id = (check === "clean" ? "c" : "w") + item.generation;
         this.#sandbox.dispatch(id, check);
+        member.security.consumed(check, this.#minute);
         this.#pending.set(id, { check, payer: member });
         member.reserved++;
         item.operation = id;
