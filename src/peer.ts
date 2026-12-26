@@ -1,4 +1,4 @@
-import { InnerWorld } from "./inner-world.ts";
+import { InnerWorld, type Receipt } from "./inner-world.ts";
 import { AgentMemory } from "./memory.ts";
 import { broad, qualified, type MemberPort, type Command, type View } from "./space.ts";
 
@@ -36,7 +36,7 @@ export class Peer {
     return view;
   }
 
-  async propose(): Promise<(() => void) | undefined> {
+  async propose(receipts?: Receipt[]): Promise<(() => void) | undefined> {
     const view = this.observe();
     const { work, draft, events } = view;
     const name = this.#port.name;
@@ -67,7 +67,7 @@ export class Peer {
         // The rules baseline can recognize this fixture's structured warm-cache evidence.
         this.#gap = this.#rulesOnly
           ? events[0]?.sources?.includes("run/41") === true
-          : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, this.#port.permit()) === "wake";
+          : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, this.#port.permit(), receipts) === "wake";
       }
       if (this.#gap) return prepare({ type: "claim", scope: "clean", generation: work.clean.generation });
       return;

@@ -1,0 +1,107 @@
+# What changed for a user?
+
+**2026-12-26 · Preliminary observations.** The rules-only policy solved every instance of
+the current release exercise without inference. A model was useful for studying judgment
+on unfamiliar labels. No result here establishes that adding Jev saves money or that an
+agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
+elapsed times and Magpie usage records are real.
+
+## Cost of one verified release note
+
+[Trial rows](2026-12-26-baseline.json) · [Runner](../../scripts/measure.ts) · [Definitions](../../scripts/metrics.ts)
+
+One problem was repeated under three coordination conditions, each in both delivery orders.
+These six runs are correlated. They are **one problem family**. Each has five members, two
+required checks, a 30-second deadline and the same reviewer. A delivery needs both receipts,
+one challenge, acceptance of version 2 by Ada, exactly two dispatches and the expected
+number of automatic reminders. The model only assesses attention. The draft, tool and
+review logic are scripted.
+
+| Route | Verified | Inference calls | Tokens | Mean wall time | Model estimate, USD | USD per verified delivery |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Structured rule | 6/6 | 0 | 0 | 4 ms | 0 | 0 |
+| Pi through Magpie, GLM-5.3-Flash | 6/6 | 16 | 1,767 | 1,323 ms | 0.000332 | 0.00005533 |
+| Jev with Pi escalation | Unmeasured | Unknown | Unknown | Unknown | Unknown | Unknown |
+
+The GLM baseline included model discovery, coordination and review in elapsed time. The
+gateway's estimated cost was matched by response ID for all 16 calls. Local infrastructure,
+human time and a real receiver bill are outside this measurement. The zero in the rules
+row means zero model spend. There was no TypeSafe credential in the evaluation environment.
+
+**Decision.** Use a local rule when the relevant condition is explicitly structured. Measure
+Jev on ambiguous cases before deploying it as a default. For this exact baseline, if Jev
+replaced all 16 calls one for one with equal quality and no escalation, the break-even
+rate would be USD 0.00002075 per decision. The actual Jev rate is unknown.
+Any retained GLM spend reduces that allowance.
+
+## Does a member get better on a new task?
+
+[Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)
+
+A product claims offline startup on both fresh and configured machines. Each new product
+cites an opaque test lane. Three lanes omit the fresh-machine check and three cover it.
+A reviewer knows the lane definitions. A model without a source may legitimately abstain.
+We measure agreement with the fully informed action and also show abstentions. A missing
+wake on an incomplete lane counts as a miss, including an abstention. The columns overlap.
+
+| Condition | Correct action | Missed gap | Unnecessary wake | Uncertain | Incomplete calls | Model estimate, USD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh notebook | 2/6 | 1 | 3 | 1 | 0 | 0.000131 |
+| Prior public references retained | 6/6 | 0 | 0 | 0 | 0 | 0.000178 |
+| References selectively forgotten | 1/6 | 2 | 3 | 2 | 1 | 0.000190 |
+| Direct public lookup, fresh notebook | 6/6 | 0 | 0 | 0 | 0 | 0.000149 |
+
+The fixture writes reference IDs into separate SQLite notebooks, closes them and reopens
+them for the new cases. A match selects an approved definition from the public catalog.
+No private note text leaves the host. The order rotates between cases. Retention and direct
+lookup supply identical evidence. Fresh and forgotten supply the same limited evidence.
+Differences between identical inputs illustrate run-to-run variation. The incomplete call
+remains in the denominator and its matched charge is included.
+
+**Reflection.** The pilot scored 1/6 fresh, 6/6 retained and 3/6 forgotten. Three incomplete
+calls prevented full cost attribution in that pilot. A follow-up added direct lookup and
+preserved matched charges for incomplete streams. Direct lookup tied retained memory, with
+a lower estimate in this small sample. Current evidence supports access to relevant facts.
+The experiment supplied the references and retrieval policy. It cannot show autonomous
+learning. Both experiments retained incomplete calls and exited nonzero.
+
+**Next test.** Let the member discover and select a method during work, then change the
+application, terminology and one prior assumption. Compare fresh, learned, forgotten and
+direct-lookup conditions with equal access to evidence. Predeclare new cases before running.
+Measure transfer, retained mistakes, recovery from stale advice, help requests and total cost
+including the initial learning session. Keep results at task-family level.
+
+## Reproduce and challenge
+
+Run from a trusted host with the local [Magpie setup](../acceptance.md#optional-live-pi-check).
+These commands use real providers and may incur charges. They are separate from offline checks.
+
+| Command | What runs |
+| --- | --- |
+| `npm run measure -- --baseline` | The structured rule and Pi in both delivery orders. Up to 24 GLM requests. |
+| `npm run measure -- --paired` | A new matched comparison of rules, Pi and Jev with Pi escalation. Up to 24 Jev and 48 GLM requests. |
+| `npm run measure -- --growth` | Six labeled judgments under four conditions. 24 GLM requests. |
+| `npm run progress` | Recalculate published outcomes and inspect gaps offline. |
+
+The paired run requires an authorized `TYPESAFE_API_KEY` in the runtime environment.
+For a verified flat per-request tariff only, set `JEV_USD_PER_REQUEST` to the positive USD
+rate your account pays. Leave it unset for unknown, token-based or variable pricing. In
+that case request counts remain useful and savings stay unknown. The classifier is
+`jev-latest`. Both live routes use the same per-member four-call limit, 15-second attention
+deadline and approved observation. A clear classification bypasses chat. Uncertainty can
+invoke Pi. Classifier failures invalidate a savings claim. If an entire case has no complete
+Jev responses the runner stops the comparison early and retains the partial results.
+
+The runner reads recent model usage from the local Magpie CLI. Set `MAGPIE_CLI` to its
+executable if necessary. It accepts a unique response ID, matching Zhipu model, successful
+HTTP status, no substitution and a positive estimate. Missing or ambiguous attribution stays
+unknown. Response IDs, raw gateway records, account details, credentials and model text stay
+out of the reports. Store only reviewed, redacted JSON from `.local/` here. Record the tariff
+basis, task family, observed failures, changes to the protocol and resulting decision.
+
+For each route, divide total model spend across **all** trials, including failures and
+escalations, by on-time verified deliveries. With no deliveries or incomplete pricing, the
+unit cost is undefined. The signed percentage change is 100 × (Pi unit cost − hybrid unit
+cost) / Pi unit cost. Report it only on matched cases with positive baseline, no lost
+delivery, no duplicate execution and complete calls and prices. A negative result means the
+hybrid costs more. Report latency separately. Stop on unauthorized action or disclosure.

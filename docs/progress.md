@@ -103,23 +103,29 @@ Next Exercise the same command surface through separate owner processes.
 
 ## Stage 6 · Live collaboration
 
-Question Can one owner impersonate another member or read its private context across a real process boundary?
+Question What does one verified problem cost under rules, Pi and Jev with Pi escalation at equal quality?
 
-Observed Two [child processes](../test/e2e/channel.test.ts) read the same initial facts. A forged actor, extra member field and owner query were all refused. Only one claim stood. Revocation blocked even the previously successful reply.
+Observed [Six variants of one task](evidence/README.md) passed under rules and Pi. Pi used 1,767 tokens in 16 calls at an estimated USD 0.00005533 per verified delivery. Two [child processes](../test/e2e/channel.test.ts) rejected cross-owner messages and stale replies.
 
-Gap The initial experiment always delivered Mira's proposal first. Both processes also ran under the same OS account. Neither the host's identity mapping nor a real owner runtime has been independently authenticated.
+Gap Jev access and comparative pricing are missing. All six variants require the same wake. Both member processes share an OS account. Independent authentication remains untested.
 
-Decision Repeat with the other owner first. Keep owner controls off the member connection. Maintain the stage as Active until independent adapters and comparative evaluation are demonstrated.
+Decision Keep structured checks local. Require matched outcome and pricing evidence before claiming Jev savings. Keep independent adapters and authenticated ownership in scope.
 
-Retest `node --test test/e2e/channel.test.ts` exercises both orders. The first valid offer wins in each. Both channels lose access to a stale generation.
+Retest Both delivery orders passed. The [accounting checks](../test/metrics.test.ts) reject lost quality, unmatched costs and missing routes. A live Jev comparison is pending.
 
-Next Connect the first independent adapter to synthetic observations using an isolated test profile. Verify the identity binding, revocation on reconnect and absence of owner files in its inputs. Compare with the local channel tests.
+Next Predeclare mixed wake and wait cases with unfamiliar evidence and run the paired comparison when authorized. Independently connect the first isolated adapter and verify revocation on reconnect.
 
 ## Stage 7 · Continuity
 
-Question Does the founding purpose survive departure without turning silence into consent or a practice into a permanent role?
+Question Does prior experience improve decisions on a new problem beyond what a fresh member can achieve with direct evidence?
 
-Next Replay a disputed practice across sessions, with a member skipping a Gathering and the founder leaving.
+Observed The [four-condition probe](evidence/README.md) found 6/6 correct with retention and 6/6 with direct lookup. Fresh and forgotten results varied. One response was incomplete.
+
+Gap The fixture supplied the references. Independent skill acquisition and stale-evidence recovery are unproven.
+
+Decision Evaluate method selection with equal source access. Maintain the broader continuity and consent checks.
+
+Next Change a previously reliable assumption on a new task and measure whether remembered guidance delays correction. Replay a disputed practice after founder departure.
 
 ## Stage 8 · Release
 

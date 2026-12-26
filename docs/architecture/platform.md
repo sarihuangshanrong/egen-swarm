@@ -86,7 +86,9 @@ three paths.
 2. **Jev.** A host may explicitly supply `jevClassifier(apiKey)` and authorize the `jev` backend.
    The [Pi classifier API](https://github.com/earendil-works/pi/blob/v1.12.0/packages/ai/README.md)
    sends a single approved observation and a typed choice question to TypeSafe. A clear answer
-   avoids a chat turn. The CLI has no Jev configuration.
+   avoids a chat turn. With `TYPESAFE_API_KEY` set, `npm run demo -- single --jev`
+   enables this path and prepares Magpie for uncertain results. Both backends require
+   authorization. [Paired measurements](../evidence/README.md) count each side separately.
 3. **Pi Agent.** A permitted model can assess the observation directly or after an uncertain
    classification. A fresh [Pi Agent](https://github.com/earendil-works/pi/blob/v1.12.0/packages/agent/README.md)
    runs one turn with no tools. Only a local model receives a bounded memory snapshot.

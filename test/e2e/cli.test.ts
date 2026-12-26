@@ -118,5 +118,7 @@ test("Invalid command lines produce no trace or approval", () => {
   assert.equal(cli("demo.ts", ["absent", "--json"], 1), "");
   assert.equal(cli("demo.ts", ["single", "single"], 1), "");
   assert.equal(cli("demo.ts", ["--magpie", "--rules"], 1), "");
+  assert.equal(cli("demo.ts", ["--jev", "--magpie"], 1), "");
+  assert.equal(cli("demo.ts", ["--jev"], 1), "");
   assert.equal(cli("security-demo.ts", ["--always"], 1), "");
 });

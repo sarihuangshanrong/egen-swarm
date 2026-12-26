@@ -145,3 +145,11 @@ Feature: Finding work and keeping commitments without a lead
     Then it gets the original public event without a second claim
     And changing the payload under the same ID fails
     And a stale membership cannot use replay to restore access
+
+  @ES-03 @ES-09
+  Scenario: A cheaper attention route misses an important check
+    Given both routes receive the same cases with the same deadlines and owners
+    When a Jev decision leaves one material gap unanswered
+    Then the unanswered case remains in the attempted set and its costs stay in the numerator
+    And lower spend alone cannot establish a saving at equal quality
+    And a missing charge or a zero delivery count leaves the unit cost unknown

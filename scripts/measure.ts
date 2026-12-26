@@ -1,0 +1,103 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { simulate, type SimulationReport } from "../src/simulation.ts";
+import type { Receipt } from "../src/inner-world.ts";
+import { MagpieError } from "../src/magpie.ts";
+import { accuracy, charges, compare, summarize, usage } from "./metrics.ts";
+import { conditions, transfer } from "./transfer.ts";
+
+const option = process.argv[2];
+if (!option || !["--baseline", "--paired", "--growth"].includes(option) || process.argv.length !== 3) {
+  console.error("Choose --baseline, --paired or --growth. Each uses live models.");
+  process.exit(1);
+}
+if (option === "--paired" && !process.env.TYPESAFE_API_KEY?.trim()) {
+  console.error("No TYPESAFE_API_KEY. No paired trial or savings claim can be made.");
+  process.exit(1);
+}
+const rate = process.env.JEV_USD_PER_REQUEST;
+const jevUsd = option === "--paired" && rate?.trim() ? Number(rate) : undefined;
+if (jevUsd !== undefined && (!Number.isFinite(jevUsd) || jevUsd <= 0)) throw new Error("Invalid Jev request rate");
+
+function reconcile(attempts: Receipt[]) {
+  try {
+    const binary = process.env.MAGPIE_CLI ?? (process.platform === "darwin"
+      ? "/Applications/magpie.app/Contents/MacOS/magpie" : "magpie");
+    const csv = execFileSync(binary, ["usage", "--csv", "--model", "glm-5.3-flash", "--last", "30m"],
+      { encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "ignore"],
+        env: { PATH: process.env.PATH, HOME: process.env.HOME, SYSTEMROOT: process.env.SYSTEMROOT } });
+    return charges(csv, attempts);
+  } catch {
+    console.error("No matched Magpie usage data. Model cost is unknown.");
+    return new Map<Receipt, number>();
+  }
+}
+
+const started = new Date().toISOString();
+const deadlineMs = 30_000;
+async function delivery() {
+  const rows = [];
+  matrix: for (const scenario of ["single", "open", "reminders"] as const) {
+    for (const reverse of [false, true]) {
+      const routes = option === "--paired" ? (["magpie", "jev"] as const) : (["magpie"] as const);
+      const modes = ["rules", ...routes] as const;
+      for (const mode of reverse ? [...modes].reverse() : modes) {
+        const caseId = scenario + (reverse ? "-reverse" : "-forward");
+        const receipts: Receipt[] = [];
+        const order = reverse ? ["Sol", "Ren", "Jules", "Mira", "Kai"] : undefined;
+        const start = performance.now();
+        let result: SimulationReport;
+        try {
+          result = await simulate({ scenario, mode, receipts, order });
+        } catch (error) {
+          if (!(error instanceof MagpieError)) throw error;
+          console.error(error.message);
+          // Keep earlier trials and actual attempts if the gateway disappears mid-matrix.
+          rows.push({ caseId, mode, verified: false, wallMs: Math.ceil(performance.now() - start),
+            executions: 0, receipts, interrupted: true });
+          break matrix;
+        }
+        const wallMs = Math.ceil(performance.now() - start);
+        const events = result.events;
+        const last = events.at(-1);
+        const verified = result.accepted === 2 && result.executions === 2 && last?.type === "draft.accepted"
+          && last.actor === "Ada" && last.sources?.join(",") === "run/42,run/43" && wallMs <= deadlineMs
+          && events.filter(e => e.type === "sandbox.dispatched").length === 2
+          && events.filter(e => e.type === "draft.challenged").length === 1
+          && events.filter(e => e.automatic).length === (scenario === "reminders" ? 1 : 0);
+        rows.push({ caseId, mode, verified, wallMs, executions: result.executions, receipts });
+        if (mode === "jev" && !receipts.some(r => r.backend === "jev" && r.completed)) break matrix;
+      }
+    }
+  }
+  const prices = reconcile(rows.flatMap(r => r.receipts));
+  const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
+  const group = (mode: string) => trials.filter(r => r.mode === mode);
+  return {
+    deadlineMs, jevUsdPerRequest: jevUsd ?? null, rules: summarize(group("rules")),
+    magpie: summarize(group("magpie")), hybrid: group("jev").length ? summarize(group("jev")) : null,
+    comparison: compare(group("magpie"), group("jev")), trials,
+  };
+}
+
+async function growth() {
+  const rows = await transfer();
+  const prices = reconcile(rows.flatMap(r => r.receipts));
+  const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices) }));
+  const summary = Object.fromEntries(conditions.map(condition => {
+    const group = trials.filter(r => r.condition === condition);
+    return [condition, { ...accuracy(group), ...usage(rows.filter(r => r.condition === condition).flatMap(r => r.receipts), prices) }];
+  }));
+  return { summary, trials };
+}
+
+const result = option === "--growth" ? await growth() : await delivery();
+const report = { started, experiment: option.slice(2), model: "zhipu/glm-5.3-flash",
+  scope: "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };
+mkdirSync(".local", { recursive: true });
+const path = ".local/" + report.experiment + "-" + started.replaceAll(":", "-") + ".json";
+writeFileSync(path, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
+const { trials, ...summary } = report;
+console.log(summary, path);
+if (trials.some(r => r.incomplete || ("interrupted" in r && r.interrupted)) || ("comparison" in report && option === "--paired"
+  && report.comparison.reasons.length)) process.exitCode = 1;

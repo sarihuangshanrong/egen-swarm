@@ -22,7 +22,8 @@
     "accept": "npm run check && npm run test:browser",
     "test:magpie": "node --test scripts/verify-magpie.ts",
     "progress": "node scripts/progress.ts",
-    "test:recovery": "node --test test/e2e/recovery.test.ts"
+    "test:recovery": "node --test test/e2e/recovery.test.ts",
+    "measure": "node scripts/measure.ts"
   },
   "dependencies": {
     "@earendil-works/pi-agent-core": "1.12.0",
@@ -33,6 +34,7 @@
     "@cucumber/messages": "35.0.0",
     "@types/markdown-it": "14.2.0",
     "@types/node": "24.19.5",
+    "csv-parse": "6.1.0",
     "markdown-it": "15.2.1",
     "playwright-core": "1.58.2",
     "typescript": "6.0.3"

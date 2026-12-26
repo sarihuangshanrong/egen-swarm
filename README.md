@@ -58,6 +58,14 @@ Pi sends a synthetic observation to the local gateway, which may forward it to a
 Read the [setup and disclosure boundary](docs/acceptance.md#optional-live-pi-check) before use.
 All default commands use scripted responses or rules.
 
+## What does a verified result cost?
+
+In the [first measurement](docs/evidence/README.md), both the structured rule and live Pi
+verified all six variants of one release task. Pi used 16 calls at an estimated USD 0.00005533
+per delivery. The rule needed no inference. Jev savings remain unmeasured. A separate experiment
+found that direct public lookup matched retained references on six new judgments. These are
+small synthetic exercises. Run `npm run progress` for current evidence and unresolved questions.
+
 ## How it works
 
 ![Each personal agent reads shared facts, considers them privately and proposes actions. The room checks grants and records commitments and tool receipts.](docs/assets/architecture.svg)

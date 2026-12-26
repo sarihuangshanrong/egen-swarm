@@ -1,0 +1,109 @@
+import { parse } from "csv-parse/sync";
+import type { Decision, Receipt } from "../src/inner-world.ts";
+
+// A missing meter reading is never evidence of free inference.
+function sum(values: (number | undefined | null)[]) {
+  let total = 0;
+  for (const value of values) {
+    if (value == null || !Number.isFinite(value) || value < 0) return null;
+    total += value;
+  }
+  return Number(total.toPrecision(12));
+}
+
+export function charges(csv: string, attempts: Receipt[]) {
+  const result = new Map<Receipt, number>();
+  const ids = new Map<string, Receipt | null>();
+  for (const receipt of attempts) {
+    if (receipt.backend !== "remote" || !receipt.responseId) continue;
+    const id = receipt.responseId;
+    ids.set(id, ids.has(id) ? null : receipt);
+  }
+  const rows: Record<string, string>[] = parse(csv, { columns: true, bom: true, skip_empty_lines: true });
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const id = row.response_id;
+    const receipt = id && ids.get(id);
+    if (!receipt) continue;
+    if (seen.has(id)) {
+      result.delete(receipt);
+      continue;
+    }
+    seen.add(id);
+    const usd = Number(row.cost_usd);
+    if (row.status === "200" && row.swapped === "false" && row.provider === "zhipu"
+      && row.served_model === "glm-5.3-flash" && row.requested_model === "zhipu/glm-5.3-flash"
+      && usd > 0 && Number.isFinite(usd)) result.set(receipt, usd);
+  }
+  return result;
+}
+
+export function usage(attempts: Receipt[], prices: Map<Receipt, number>, jevUsd?: number) {
+  const pi = attempts.filter(r => r.backend === "remote");
+  const jev = attempts.filter(r => r.backend === "jev");
+  const incomplete = attempts.filter(r => !r.completed).length;
+  return {
+    piCalls: pi.length, jevCalls: jev.length, incomplete,
+    piTokens: sum(pi.map(r => r.tokens)), jevTokens: sum(jev.map(r => r.tokens)),
+    // A truncated stream can still be billed. A failed classifier has no confirmed tariff.
+    estimatedModelUsd: sum(attempts.map(r => r.backend === "jev" ? (r.completed ? jevUsd : null) : prices.get(r))),
+  };
+}
+
+export interface Delivery extends ReturnType<typeof usage> {
+  caseId: string;
+  verified: boolean;
+  wallMs: number;
+  executions: number;
+}
+
+export function summarize(rows: Delivery[]) {
+  const verified = rows.filter(r => r.verified).length;
+  const total = rows.length ? sum(rows.map(r => r.estimatedModelUsd)) : null;
+  const times = rows.map(r => r.wallMs).sort((a, b) => a - b);
+  return {
+    attempted: rows.length, verified, failed: rows.length - verified,
+    piCalls: sum(rows.map(r => r.piCalls)), jevCalls: sum(rows.map(r => r.jevCalls)),
+    piTokens: sum(rows.map(r => r.piTokens)), jevTokens: sum(rows.map(r => r.jevTokens)),
+    incomplete: sum(rows.map(r => r.incomplete)), estimatedModelUsd: total,
+    usdPerVerified: total !== null && verified ? total / verified : null,
+    meanMs: rows.length ? Math.round(times.reduce((a, b) => a + b, 0) / rows.length) : null,
+    p95Ms: times[Math.ceil(times.length * 0.95) - 1] ?? null,
+  };
+}
+
+export function compare(pi: Delivery[], hybrid: Delivery[]) {
+  if (!hybrid.length) return { estimatedModelSavingsPct: null, reasons: ["Jev was not measured"] };
+  const baseline = summarize(pi);
+  const candidate = summarize(hybrid);
+  const matched = new Map(hybrid.map(r => [r.caseId, r]));
+  const reasons: string[] = [];
+  if (!pi.length || pi.length !== hybrid.length || matched.size !== pi.length
+    || new Set(pi.map(r => r.caseId)).size !== pi.length || pi.some(r => !matched.has(r.caseId))) {
+    reasons.push("Missing or unmatched cases");
+  }
+  if (pi.some(r => r.piCalls < 1 || r.jevCalls) || hybrid.some(r => !r.jevCalls)) reasons.push("Route not exercised");
+  if (pi.some(r => r.verified && !matched.get(r.caseId)?.verified)) reasons.push("Lost verified delivery");
+  if ([...pi, ...hybrid].some(r => r.incomplete || r.executions > 2)) reasons.push("Incomplete calls or duplicate work");
+  const a = baseline.usdPerVerified;
+  const b = candidate.usdPerVerified;
+  if (!a || b === null) reasons.push("Incomplete costs, zero baseline or no verified delivery");
+  return {
+    estimatedModelSavingsPct: reasons.length || !a || b === null ? null : 100 * (a - b) / a,
+    reasons,
+  };
+}
+
+export interface Judgment {
+  expected: "wake" | "wait";
+  actual: Decision;
+}
+
+export function accuracy(rows: Judgment[]) {
+  return {
+    cases: rows.length, correct: rows.filter(r => r.actual === r.expected).length,
+    missed: rows.filter(r => r.expected === "wake" && r.actual !== "wake").length,
+    unnecessary: rows.filter(r => r.expected === "wait" && r.actual === "wake").length,
+    uncertain: rows.filter(r => r.actual === "uncertain").length,
+  };
+}

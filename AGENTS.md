@@ -33,3 +33,10 @@ Fix discrepancies and repeat the checks. Once verified, immediately start the ne
 case without waiting for a routine stage approval. Carry unresolved dependencies forward
 explicitly and continue independent work. Preserve user changes and avoid duplicate work.
 Do not turn engineering checkpoints into authority over swarm members.
+
+Measure progress against [observed user outcomes](docs/evidence/README.md). Predeclare a
+baseline, task family, deadline, failure condition and counterexample. Count all attempts.
+Report verified deliveries, missing checks, latency and cost per verified result with the
+pricing source. Separate live observations, estimates, simulations and missing data. For
+growth, compare new tasks after retention, forgetting and direct lookup. Preserve negative
+results. Avoid spending on unchanged live trials just because a scheduled run started.

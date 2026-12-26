@@ -122,3 +122,12 @@ Feature: Learning together without forcing agreement
     When all remaining members pause
     Then the founding purpose is still available on return
     And that purpose alone starts no work
+
+  @ES-13 @ES-17
+  Scenario: A member can use and forget a reference across sessions
+    Given a member has seen a public record describing a test lane
+    When a new product cites the lane without spelling out what the lane covers
+    Then compare the same judgment with fresh, retained and selectively forgotten memory
+    And record correct interventions, missed gaps, unnecessary wakes and abstentions
+    And private notebook text never enters an external request
+    And the experiment grants no reputation or authority to the member

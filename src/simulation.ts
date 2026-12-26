@@ -1,5 +1,5 @@
 import { createModels, fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-ai";
-import { InnerWorld, type PiEngine } from "./inner-world.ts";
+import { InnerWorld, jevClassifier, type PiEngine, type Receipt } from "./inner-world.ts";
 import { magpieEngine, MagpieError } from "./magpie.ts";
 import { AgentMemory } from "./memory.ts";
 import { Peer } from "./peer.ts";
@@ -26,33 +26,40 @@ export function offlineEngine(): PiEngine {
 
 export interface Options {
   scenario: Scenario;
-  mode?: "pi" | "rules" | "magpie";
+  mode?: "pi" | "rules" | "magpie" | "jev";
+  receipts?: Receipt[];
   /** Delivery order is controlled by the test fixture, never by the platform. */
   order?: string[];
 }
 
-export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", "Jules", "Ren", "Sol"] }: Options) {
+export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", "Jules", "Ren", "Sol"], receipts }: Options) {
   if (order.length !== 5 || new Set(order).size !== 5) throw new Error("Expected five peers");
   const twoOwners = scenario === "cancelled" || scenario === "completed" || scenario === "unknown";
-  if (mode === "magpie" && twoOwners) {
-    throw new MagpieError("Bo permits local inference only. Use --magpie with single, open or reminders.");
+  if ((mode === "magpie" || mode === "jev") && twoOwners) {
+    throw new MagpieError("Bo permits local inference only. Use live models with single, open or reminders.");
   }
-  const live = mode === "magpie" ? await magpieEngine() : undefined;
+  if (mode === "jev" && !process.env.TYPESAFE_API_KEY?.trim()) {
+    throw new MagpieError("Jev requires TYPESAFE_API_KEY. No live calls were made.");
+  }
+  const calls: Receipt[] = [];
+  const jev = mode === "jev" ? jevClassifier(process.env.TYPESAFE_API_KEY!) : undefined;
+  const live = mode === "magpie" || jev ? await magpieEngine() : undefined;
   const bench = new Sandbox();
   const space = new Space("Ada", bench);
-  const grant: Grant = { actions, execution: "allow", runs: 2, modelCalls: 4, backends: [live ? "remote" : "local"] };
+  const grant: Grant = { actions, execution: "allow", runs: 2, modelCalls: 4,
+    backends: jev ? ["jev", "remote"] : [live ? "remote" : "local"] };
   const slots = order.map((name, index) => {
     const ownerId = twoOwners && index === 1 ? "Bo" : "Ada";
     const { member, owner } = space.join(name, { ...grant, runs: ownerId === "Bo" ? 1 : 2 });
     const memory = new AgentMemory(":memory:", { owner: ownerId, agent: name, space: "release", membership: name });
-    const inner = new InnerWorld(memory, live ? { pi: live, timeoutMs: 15_000 }
+    const inner = new InnerWorld(memory, live ? { pi: live, jev, timeoutMs: 15_000 }
       : mode === "pi" ? { pi: offlineEngine() } : {});
     return { member, owner, memory, peer: new Peer(member, memory, inner, mode === "rules"), active: true };
   });
   let conflicts = 0;
   const advance = async (ready: typeof slots) => {
     // All members in this delivery batch see the same snapshot before any offer arrives.
-    const proposals = await Promise.all(ready.filter(s => s.active).map(s => s.peer.propose()));
+    const proposals = await Promise.all(ready.filter(s => s.active).map(s => s.peer.propose(calls)));
     for (const send of proposals) {
       try {
         send?.();
@@ -136,9 +143,12 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
       scenario, mode, events: view.events, accepted: view.accepted ?? null,
       status: view.accepted ? "accepted" : workStatus(view.work.clean.phase),
       executions: bench.executions, conflicts,
-      piCalls: slots.reduce((total, s) => total + s.owner.usage().calls, 0),
+      piCalls: calls.filter(c => c.backend !== "jev").length,
+      jevCalls: calls.filter(c => c.backend === "jev").length,
+      incompleteCalls: calls.filter(c => !c.completed).length,
     };
   } finally {
+    receipts?.push(...calls);
     for (const { memory } of slots) memory.close();
   }
 }

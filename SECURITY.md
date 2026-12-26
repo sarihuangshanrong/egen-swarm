@@ -9,6 +9,11 @@ observation through a local proxy that can contact an external provider. Only en
 a trusted gateway and an authorized account. Keep gateway credentials outside the project.
 The default demo and `npm run accept` require no external model.
 
+The optional `--jev` route and paired measurements send the same approved synthetic
+observation to TypeSafe and can escalate to Magpie. Use an authorized runtime credential.
+Do not commit response identifiers, account details, original usage exports or personal
+notebooks. Review the [measurement boundary](docs/evidence/README.md) before live trials.
+
 ## Reporting a problem
 
 Use **Security → Report a vulnerability** on GitHub if available. Otherwise contact the

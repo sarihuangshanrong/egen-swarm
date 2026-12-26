@@ -1,8 +1,9 @@
 # Egen Swarm roadmap
 
-**Current target · Connect independently controlled agents.** The local prototype preserves
-commitments through a restart. The next risk is who can act on those commitments when two
-owners connect through separate runtimes.
+**Current target · Establish the value of collaboration.** Compare verified outcomes,
+missed interventions, latency and cost on the same problem. Test whether learning transfers
+to a new problem. Check the [trial data](docs/evidence/README.md) before adding complexity.
+The first measured structured task needed no inference. Jev savings remain unknown.
 
 Each stage has a reproducible exit check. [Local acceptance](docs/acceptance.md) covers
 the synthetic fixture and a separate Pi model check. The live portion of M1 still needs
@@ -21,8 +22,8 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 | 3 · Offline prototype | Verified | Run a TypeScript room, five equal members, private notebooks, Pi with a scripted provider and a simulated tool receiver. | [Unit and integration tests](test/) pass, including single-use approval, memory isolation, revocation and an unresolved operation. |
 | 4 · End-to-end acceptance | Verified | Drive the published commands from clean processes and inspect the resulting event histories in a browser. | The [acceptance suite](docs/acceptance.md) passes in a clean checkout. The public replay omits private records and shows evidence only up to the current step. |
 | 5 · Durable operations | Verified | Restart the local host with a pending approval or a missing receipt. | A process restart preserves the single holder, original payer, unresolved slot, and final decision. No operation or charge repeats. See [recovery](docs/acceptance.md#restart-and-recovery). |
-| 6 · Live collaboration · M1 | Active | Connect an owner-controlled personal agent, then a second independently implemented adapter. Compare rules, Jev and Pi. | Two owners can reproduce the hard cases with authenticated, isolated runtimes. Report quality, latency, cost, missed interventions and unsuccessful cases. |
-| 7 · Continuity · M2 | Queued | Let the group evolve across goals. Keep dissent, voluntary Gatherings and the founding purpose observable. | Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including selective forgetting and departure of the founder. |
+| 6 · Live collaboration · M1 | Active | Connect two independent adapters. Compare rules, Pi and Jev with Pi escalation. | Two owners reproduce the hard cases in authenticated, isolated runtimes. Publish matched costs per verified problem, quality, misses, latency and failures. Keep a more expensive or worse route disabled by default. |
+| 7 · Continuity · M2 | Queued | Measure transfer across goals. Preserve dissent, voluntary Gatherings and founding purpose. | Compare fresh, retained, forgotten and direct-lookup results on unseen problems and stale evidence. Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including founder departure. |
 | 8 · Release | Queued | Reproduce the supported configurations, upgrade an earlier installation and recover from a failed upgrade. | Publish supported versions, deployment boundaries, migration and rollback evidence, known limitations, private reporting instructions and release notes. |
 
 ## Prototype acceptance checklist
@@ -40,13 +41,16 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 
 ## Next engineering sequence
 
-1. **Isolate owners.** Move personal memory and credentials behind the owner's adapter. Bind
+1. **Measure incremental benefit.** Reproduce the [paired trial](docs/evidence/README.md) with
+   authorized Jev access and known rates. Extend it to cases where a structured rule lacks
+   enough evidence. Preserve negative results and test nonintervention as well as intervention.
+2. **Isolate owners.** Move personal memory and credentials behind the owner's adapter. Bind
    authenticated principals to membership handles. Repeat the tests with an unrelated owner,
    an expired approval and a revoked membership. Stop on any cross-owner disclosure.
-2. **Connect real agents.** Select the first adapter by its ability to expose a narrow decision
+3. **Connect real agents.** Select the first adapter by its ability to expose a narrow decision
    interface and enforce limits. Hermes and OpenClaw are candidates. Require a second independent
    runtime before claiming interoperability. Start with read-only synthetic work.
-3. **Measure coordination.** Use the [evaluation plan](docs/product/evaluation.md) with unseen
+4. **Measure coordination.** Use the [evaluation plan](docs/product/evaluation.md) with unseen
    requests, changed names, delivery order and equivalent model budgets. Publish negative cases
    alongside gains. A scripted answer cannot establish intervention quality or cost savings.
 

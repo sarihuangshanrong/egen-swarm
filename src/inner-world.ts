@@ -6,7 +6,24 @@ import { canExport } from "./security.ts";
 
 export type Decision = "wait" | "wake" | "uncertain";
 export type Backend = "local" | "remote" | "jev";
-export type Classifier = (excerpt: string, signal: AbortSignal) => Promise<Decision>;
+export type Classifier = (excerpt: string, signal: AbortSignal, receipt?: Receipt) => Promise<Decision>;
+
+/** Ephemeral host telemetry. Never copy response identifiers to the shared timeline. */
+export interface Receipt {
+  backend: Backend;
+  responseId?: string;
+  tokens?: number;
+  completed?: boolean;
+}
+
+function account(receipt: Receipt | undefined, response: {
+  responseId?: string; stopReason: string; usage?: { totalTokens: number };
+}) {
+  if (!receipt) return;
+  receipt.responseId = response.responseId;
+  receipt.completed = response.stopReason === "stop";
+  if (response.usage && response.usage.totalTokens > 0) receipt.tokens = response.usage.totalTokens;
+}
 
 export interface PiEngine {
   location: "local" | "remote";
@@ -41,7 +58,7 @@ export function jevClassifier(apiKey: string): Classifier {
   models.setProvider(typesafeProvider());
   const model = models.getModelOfType("classifier", "typesafe", "jev-latest");
   if (!model) throw new Error("Missing Pi classifier model");
-  return async (excerpt, signal) => {
+  return async (excerpt, signal, receipt) => {
     const result = await models.classify(model, {
       state: { observation: excerpt },
       questions: {
@@ -56,6 +73,7 @@ export function jevClassifier(apiKey: string): Classifier {
         },
       },
     }, { apiKey, signal, maxRetries: 0 });
+    account(receipt, result);
     const answer = result.answers?.attention;
     return result.stopReason === "stop" && answer?.type === "choice"
       ? decision(answer.choice) : "uncertain";
@@ -68,7 +86,7 @@ const instructions = [
   "Return only wake, wait, or uncertain. You cannot act on behalf of the member.",
 ].join(" ");
 
-async function consider(engine: PiEngine, prompt: string, permit: AttentionPermit, signal: AbortSignal) {
+async function consider(engine: PiEngine, prompt: string, permit: AttentionPermit, signal: AbortSignal, receipt?: Receipt) {
   // A fresh Pi agent for each judgment. No tools, ambient history, or shared session identifier.
   const agent = new Agent({
     initialState: { model: engine.model, systemPrompt: instructions, tools: [] },
@@ -83,6 +101,7 @@ async function consider(engine: PiEngine, prompt: string, permit: AttentionPermi
   try {
     await agent.prompt(prompt);
     const last = agent.state.messages.at(-1);
+    if (last?.role === "assistant") account(receipt, last);
     if (last?.role !== "assistant" || last.stopReason !== "stop") return "uncertain";
     // Ignore private reasoning. A completed turn must have exactly one final text block.
     const [part, extra] = last.content.filter(block => block.type !== "thinking");
@@ -106,7 +125,7 @@ export class InnerWorld {
     this.#timeout = options.timeoutMs ?? 5000;
   }
 
-  async assess(observation: Observation, permit: AttentionPermit): Promise<Decision> {
+  async assess(observation: Observation, permit: AttentionPermit, receipts?: Receipt[]): Promise<Decision> {
     const input = { ...observation };
     if (!permit.valid() || typeof input.excerpt !== "string" || !input.excerpt.trim()
       || input.excerpt.length > 600) return "uncertain";
@@ -123,7 +142,9 @@ export class InnerWorld {
 
     const evaluate = async (): Promise<Decision> => {
       if (this.#jev && shareable && permit.reserve("jev")) {
-        const answer = decision(await this.#jev(input.excerpt, controller.signal));
+        const receipt: Receipt = { backend: "jev" };
+        receipts?.push(receipt);
+        const answer = decision(await this.#jev(input.excerpt, controller.signal, receipt));
         if (answer !== "uncertain") return answer;
       }
 
@@ -133,7 +154,9 @@ export class InnerWorld {
       if (!permit.reserve(engine.location)) return "uncertain";
       const snapshot = engine.location === "local" ? this.#memory.snapshot(input.topic) : "[]";
       const prompt = JSON.stringify({ observation: input.excerpt, memories: JSON.parse(snapshot) });
-      const answer = await consider(engine, prompt, permit, controller.signal);
+      const receipt: Receipt = { backend: engine.location };
+      receipts?.push(receipt);
+      const answer = await consider(engine, prompt, permit, controller.signal, receipt);
       // An edit or selective forgetting during inference invalidates the original input.
       if (engine.location === "local" && snapshot !== this.#memory.snapshot(input.topic)) return "uncertain";
       return answer;

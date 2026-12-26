@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { evidence } from "./evidence.ts";
 
 interface Stage {
   number: number;
@@ -55,6 +56,7 @@ export function progress(roadmap: string, reviews: string) {
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const read = (file: string) => readFileSync(resolve(import.meta.dirname, "..", file), "utf8");
   const { current, blocked, total } = progress(read("ROADMAP.md"), read("docs/progress.md"));
+  evidence(resolve(import.meta.dirname, "../docs/evidence"), read("ROADMAP.md"));
   for (const item of blocked) console.log("Blocked stage", item.number, item.gap, item.next);
   if (current) {
     console.log("Stage", current.number, "of", total, "·", current.name);
