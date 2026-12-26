@@ -207,6 +207,61 @@ six-turn sequences after the fix. Elapsed time per usable reply was 1,108.482 ms
 860 ms). Each route retained eight correct usable replies, four correct discards and no
 misses. This retest is separate from the deliberate interruptions.
 
+## Can a member stay quiet without missing a handoff?
+
+[Trial rows](2026-12-26-handoff.json) · [Protocol](../product/evaluation.md#can-a-remembered-wait-survive-a-handoff)
+· [Runner](../../scripts/handoff.ts) · [Accounting](../../scripts/handoff-metrics.ts)
+
+We expected one fewer observer request when a private wait still referred to the current
+claim. Two equally capable members with separate synthetic owners swapped places between
+an explicit handoff and an expired claim. Each route saw the same four decisions per case.
+The host reopened the notebook after the first decision and reused one sandboxed OpenClaw
+2026.3.12 process per case that needed it. The adapter applied a fixed rule locally.
+
+| Policy | Verified in 30 s | Missed handoffs | Total requests | Requests per verified delivery | ms per verified delivery |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Always ask | 2/2 | 0 | 8 | 4 | 1,509 |
+| Validate the remembered claim | 2/2 | 0 | 6 | 3 | 1,205 |
+| Forget after the first wait | 2/2 | 0 | 8 | 4 | 1,228 |
+| Trust the old wait unconditionally | 0/2 | 2 | 2 | undefined | undefined |
+| Check current occupancy first | 2/2 | 0 | 2 | 1 | 1,200.5 |
+| Apply the complete rule locally | 2/2 | 0 | 0 | 0 | 4.5 |
+
+Every verified delivery challenged v1, completed two checks charged once each to the
+volunteer and received requester acceptance for v2. No route woke early. Blind reuse spent
+2,390 ms and left both drafts unsupported. No route retried, escalated or called a model.
+The counts measure observer traffic. The first always-ask case took 1,834 ms and the
+second took 1,184 ms, faster than validated recall in that pair. Two correlated cases
+cannot establish a latency advantage. Direct lookup avoided more requests than recall.
+Keep this structured decision local. The experiment gives no evidence of learned skill,
+billable savings or a need to store additional private history.
+
+The [peer regression tests](../../test/handoff.test.ts) separately reproduced two failures
+with a scripted classifier. A cached wait suppressed reconsideration after a new volunteer
+claimed and released the check between reads. A cached wake still produced a new offer
+after the owner removed classifier access, although the previous offer was already fenced.
+Binding the cached decision to the current work generation and permission fixed both.
+An unchanged observation still used one evaluation across two reads.
+
+### Overlapping decisions
+
+The first correction still failed three tests with an unresolved reply. A second read
+started a duplicate evaluation and could exhaust the two-call allowance before a handoff.
+The peer now marks the decision pending before consulting its Inner World. It checks the
+current public opening again before offering and discards superseded replies. Across four
+offline orderings the unchanged pair used one reservation. A release between reads, a
+release detected only at reply time and an owner revision each used two including the
+obsolete call. Only the current offer survived. These are reservations with a scripted
+classifier, with no provider invoice. Separate peer processes do not share this cache.
+
+A [reconnect control](../../test/durable-room.test.ts) compared one SQLite connection
+with two overlapping connections for the same membership. The deterministic observer
+answered once in the first case and twice in the second. Both answers in the overlap
+arrived before the public claim. Replaying the same command IDs returned the original
+events. Different IDs could not repeat the work. Both cases produced one verified check,
+one dispatch and one simulated charge. This protects execution, but independent connections
+can still duplicate the observation. The control used one host process and no inference.
+
 ## Does a member get better on a new task?
 
 [Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)
@@ -251,6 +306,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |
 | `npm run measure:openclaw` | Optional macOS comparison of one process per turn and one per membership, with a trusted installed CLI and no inference. |
 | `npm run measure -- --approvals` | Ten matched macOS trials per route comparing host answers with separate local approval clients. Offline. |
 | `npm run measure -- --owners` | Offline macOS client isolation and retry matrix. Two orders, four conditions. |

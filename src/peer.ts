@@ -13,7 +13,7 @@ export class Peer {
   readonly #rulesOnly: boolean;
   #lastSeen = 0;
   #waiting = false;
-  #gap?: boolean;
+  #gap?: { generation: number; valid: () => boolean; wake?: boolean };
 
   constructor(port: MemberPort, memory: AgentMemory, inner: InnerWorld, rulesOnly: boolean) {
     this.#port = port;
@@ -40,17 +40,24 @@ export class Peer {
     const view = this.observe();
     const permit = this.#port.permit();
     const proposal = await releaseProposal(this.#port.name, view, this.#waiting, async () => {
-      if (this.#gap === undefined) {
-        // The rules baseline can recognize this fixture's structured warm-cache evidence.
-        this.#gap = this.#rulesOnly
-          ? view.events[0]?.sources?.includes("run/41") === true
-          : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, permit, receipts) === "wake";
+      const generation = view.work.clean.generation;
+      if (this.#gap?.generation === generation && this.#gap.valid()) {
+        // Another read while the same decision is pending stays quiet.
+        return this.#gap.wake ?? false;
       }
-      return this.#gap;
+      const pending = { generation, valid: () => permit.valid() };
+      this.#gap = pending;
+      const wake = this.#rulesOnly
+        ? view.events[0]?.sources?.includes("run/41") === true
+        : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, permit, receipts) === "wake";
+      if (this.#gap !== pending || !permit.valid()) return false;
+      this.#gap.wake = wake;
+      return wake;
     });
-    if (!permit.valid()) {
-      this.#gap = undefined;
-      return;
+    if (!permit.valid()) return;
+    if (proposal?.type === "claim" && proposal.scope === "clean") {
+      const current = this.observe().work.clean;
+      if (current.phase !== "open" || current.generation !== proposal.generation || !this.#gap?.wake) return;
     }
     if (proposal) return this.#port.prepare(proposal);
   }

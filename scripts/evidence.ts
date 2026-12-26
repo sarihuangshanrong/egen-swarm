@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { accuracy, compareRelease, releaseGaps, summarize, type Delivery, type Judgment } from "./metrics.ts";
 import { observerDeadline, observerResults } from "./observer-metrics.ts";
+import { handoffDeadline, handoffResults } from "./handoff-metrics.ts";
 import { limitMs, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
@@ -20,6 +21,17 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "handoff") {
+      assert.equal(data.deadlineMs, handoffDeadline);
+      assert.equal(data.model, null);
+      assert.ok(typeof data.cliVersion === "string" && data.cliVersion.length > 0);
+      const summary = handoffResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      console.log(file, Object.entries(summary).map(([route, r]) =>
+        route + " " + r.verified + "/" + r.cases + " (" + r.requests + " requests, " + r.missed + " missed)"
+      ).join(" · "));
+      continue;
+    }
     if (data.experiment === "openclaw-reuse") {
       assert.equal(data.deadlineMs, observerDeadline);
       assert.ok(typeof data.cliVersion === "string" && data.cliVersion.length > 0);

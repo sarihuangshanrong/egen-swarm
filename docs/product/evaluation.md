@@ -150,6 +150,27 @@ two interrupted requests as failures. Give each trial 30 seconds including start
 In the surviving branch shorten the idle limit to 100 ms and require the replacement to
 exit without another request. Keep the ordinary idle limit at 30 seconds.
 
+### Can a remembered wait survive a handoff?
+
+Before measuring, predict that checking a remembered claim against the current public record
+saves one of four observer requests without reducing verified deliveries. Compare it with
+always asking, forgetting the reference, blindly carrying a wait forward (negative control),
+consulting the current public phase first and using the local rule alone.
+
+Use one synthetic release twice per route. Swap the two equally authorized volunteers and
+reverse route order. The first holder releases explicitly in one sequence and times out at
+minute five in the other. Observe a held check, reopen the private notebook, observe the
+same claim, observe a new claim by the same holder and finally observe the open check.
+Expect three waits and one wake. No public intervention is needed on the first three turns.
+Only the final wake can lead to a volunteer taking the check.
+
+Allow 30 seconds per delivery including notebook access, CLI startup and exit, excluding
+profile provisioning. Count every request and elapsed millisecond, including failures.
+No retries, paid inference or escalation. Require a challenge, exactly two executions and
+matching charges, a supported v2 and requester acceptance. Report missed wakes and false
+wakes separately. A route with no verified answer has undefined cost per answer. These are
+correlated trials with a deterministic adapter. They cannot establish learning or Jev savings.
+
 ## Follow the group across releases
 
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.

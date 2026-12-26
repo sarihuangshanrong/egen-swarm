@@ -3,6 +3,23 @@ Feature: Joining a space and deciding when to participate
   Members with the same tools can form different intentions.
   The owner decides what a personal agent is allowed to use and share.
 
+  @ES-03 @ES-07
+  Scenario: A quiet member sees an open check again after a handoff
+    Given two members with different owners can both check first use
+    And one privately decided to wait while the check was open
+    When the other claims and releases it between observations
+    Then the waiting member can reconsider within its owner's remaining budget
+    And it still needs a current public claim before execution
+    And no private reason for waiting appears in the thread
+
+  @ES-03 @ES-19
+  Scenario: A slow judgment cannot consume a second reservation for an identical read
+    Given a member is privately considering an open first-use check
+    When the same member sees the unchanged check again before a reply
+    Then the second observation makes no additional model request
+    And a handoff or grant revision invalidates the original judgment
+    And a late reply cannot replace the member's newer decision
+
   @ES-01
   Scenario Outline: Members can join without choosing professions
     Given <members> personal agents receive invitations from <owners> to the same release space

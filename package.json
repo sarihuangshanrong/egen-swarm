@@ -22,6 +22,7 @@
     "accept": "npm run check && npm run test:browser",
     "test:openclaw": "node scripts/verify-openclaw.ts && node scripts/interrupt-observer.ts",
     "measure:openclaw": "node scripts/measure-observer.ts",
+    "measure:handoff": "node scripts/measure-handoff.ts",
     "test:magpie": "node --test scripts/verify-magpie.ts",
     "progress": "node scripts/progress.ts",
     "test:recovery": "node --test test/e2e/recovery.test.ts",

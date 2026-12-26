@@ -190,6 +190,12 @@ bytes. Only one request is outstanding. Each sequence gets a new temporary profi
 process across unrelated members is prohibited. The command writes redacted timings under
 `.local/`. The default acceptance suite tests framing, invalidation and accounting offline.
 
+Run `npm run measure:handoff` with the same CLI to compare [verified deliveries](evidence/README.md#can-a-member-stay-quiet-without-missing-a-handoff).
+Expect two supported revisions per route except for the deliberately stale wait, which
+should miss both handoffs. Inspect the individual deadlines, charges and outcomes in
+`.local/` before sharing a report. Run `node --test test/handoff.test.ts` for offline
+controls including the decision cache and transport failure.
+
 ## Optional live Pi check
 
 The opt-in [Magpie adapter](../src/magpie.ts) uses Pi's OpenAI-compatible streaming transport.

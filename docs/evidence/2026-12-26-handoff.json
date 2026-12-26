@@ -1,0 +1,288 @@
+{
+  "started": "2026-12-26T19:14:19.650Z",
+  "experiment": "handoff",
+  "cliVersion": "2026.3.12",
+  "deadlineMs": 30000,
+  "scope": "One synthetic release family. Local rule and sandboxed OpenClaw adapter. No model calls.",
+  "model": null,
+  "summary": {
+    "fresh": {
+      "cases": 2,
+      "verified": 2,
+      "failed": 0,
+      "missed": 0,
+      "falseWakes": 0,
+      "requests": 8,
+      "charges": 4,
+      "wallMs": 3018,
+      "requestsPerVerified": 4,
+      "msPerVerified": 1509
+    },
+    "retained": {
+      "cases": 2,
+      "verified": 2,
+      "failed": 0,
+      "missed": 0,
+      "falseWakes": 0,
+      "requests": 6,
+      "charges": 4,
+      "wallMs": 2410,
+      "requestsPerVerified": 3,
+      "msPerVerified": 1205
+    },
+    "forgotten": {
+      "cases": 2,
+      "verified": 2,
+      "failed": 0,
+      "missed": 0,
+      "falseWakes": 0,
+      "requests": 8,
+      "charges": 4,
+      "wallMs": 2456,
+      "requestsPerVerified": 4,
+      "msPerVerified": 1228
+    },
+    "unchecked": {
+      "cases": 2,
+      "verified": 0,
+      "failed": 2,
+      "missed": 2,
+      "falseWakes": 0,
+      "requests": 2,
+      "charges": 0,
+      "wallMs": 2390,
+      "requestsPerVerified": null,
+      "msPerVerified": null
+    },
+    "lookup": {
+      "cases": 2,
+      "verified": 2,
+      "failed": 0,
+      "missed": 0,
+      "falseWakes": 0,
+      "requests": 2,
+      "charges": 4,
+      "wallMs": 2401,
+      "requestsPerVerified": 1,
+      "msPerVerified": 1200.5
+    },
+    "rules": {
+      "cases": 2,
+      "verified": 2,
+      "failed": 0,
+      "missed": 0,
+      "falseWakes": 0,
+      "requests": 0,
+      "charges": 4,
+      "wallMs": 9,
+      "requestsPerVerified": 0,
+      "msPerVerified": 4.5
+    }
+  },
+  "trials": [
+    {
+      "ending": "release",
+      "route": "fresh",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 4,
+      "wallMs": 1834,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "release",
+      "route": "retained",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 3,
+      "wallMs": 1197,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "release",
+      "route": "forgotten",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 4,
+      "wallMs": 1193,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "release",
+      "route": "unchecked",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wait"
+      ],
+      "requests": 1,
+      "wallMs": 1190,
+      "executions": 0,
+      "charges": 0,
+      "challenges": 0,
+      "supportedV2": false,
+      "failed": false
+    },
+    {
+      "ending": "release",
+      "route": "lookup",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 1,
+      "wallMs": 1189,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "release",
+      "route": "rules",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 0,
+      "wallMs": 5,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "expiry",
+      "route": "rules",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 0,
+      "wallMs": 4,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "expiry",
+      "route": "lookup",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 1,
+      "wallMs": 1212,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "expiry",
+      "route": "unchecked",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wait"
+      ],
+      "requests": 1,
+      "wallMs": 1200,
+      "executions": 0,
+      "charges": 0,
+      "challenges": 0,
+      "supportedV2": false,
+      "failed": false
+    },
+    {
+      "ending": "expiry",
+      "route": "forgotten",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 4,
+      "wallMs": 1263,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "expiry",
+      "route": "retained",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 3,
+      "wallMs": 1213,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    },
+    {
+      "ending": "expiry",
+      "route": "fresh",
+      "decisions": [
+        "wait",
+        "wait",
+        "wait",
+        "wake"
+      ],
+      "requests": 4,
+      "wallMs": 1184,
+      "executions": 2,
+      "charges": 2,
+      "challenges": 1,
+      "supportedV2": true,
+      "failed": false
+    }
+  ]
+}

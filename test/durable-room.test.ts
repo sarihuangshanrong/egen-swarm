@@ -99,3 +99,43 @@ test("Fail closed on a damaged public history and reject unknown grant fields", 
   db.close();
   assert.throws(() => new DurableRoom(file, key), /Inconsistent event sequence/);
 });
+
+test("ES-07, ES-19: overlapping connections can repeat observation but settle the same work once", async t => {
+  const { observerSession } = await import("../src/observer.ts");
+  const { assess } = await import("../adapters/openclaw/index.ts");
+  for (const overlap of [false, true]) {
+    const file = database(t);
+    const first = new DurableRoom(file, key);
+    const second = new DurableRoom(file, key);
+    try {
+      first.join("Ren", "Bo", { ...grant, execution: "allow" });
+      const a = first.member("Ren");
+      const b = second.member("Ren", a.version);
+      let requests = 0;
+      const sessions = (overlap ? [a, b] : [a]).map(port => observerSession(port, {
+        async exchange(input) { requests++; return assess(input); }, close() {},
+      }));
+      const answers = await Promise.all(sessions.map(session => session.ask()));
+      sessions.forEach(s => s.close());
+      assert.equal(requests, overlap ? 2 : 1);
+      assert.deepEqual(answers, overlap ? ["wake", "wake"] : ["wake"]);
+      const accepted = a.send("offer", claim);
+      if (overlap) {
+        assert.deepEqual(b.send("offer", claim), accepted);
+        assert.throws(() => b.send("new-offer", claim), /Occupied/);
+      }
+      const dispatched = a.send("run", start);
+      if (overlap) {
+        assert.deepEqual(b.send("run", start), dispatched);
+        assert.throws(() => b.send("new-run", start), /holder/);
+      }
+      const operation = second.view().work.clean.operation!;
+      second.resolve(operation, "completed");
+      first.reconcile(operation);
+      assert.equal(second.view().work.clean.phase, "verified");
+      assert.equal(first.executions, 1);
+      assert.equal(second.view().events.filter(e => e.type === "sandbox.dispatched").length, 1);
+      assert.deepEqual(second.owner("Ren", "Bo").usage(), { spent: 1, reserved: 0, calls: 0 });
+    } finally { first.close(); second.close(); }
+  }
+});
