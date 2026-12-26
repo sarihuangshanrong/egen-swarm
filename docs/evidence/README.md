@@ -79,6 +79,36 @@ compared all IPC callback arguments to a single value. Both cases timed out befo
 a dispatch. We fixed the harness to check the message payload and detect early client exits.
 The completed pair above is the retest. Independent client isolation remains unverified.
 
+## Can two owners finish without exposing their notebooks?
+
+[Trial rows](2026-12-26-owners.json) · [Predeclared cases](../product/evaluation.md#two-local-owners-and-a-lost-reply) · [Runner](../../scripts/two-owners.ts)
+
+**Initial failure.** A file read check alone gave false reassurance. In the first combined
+probe a client could open a second synthetic notebook. The run stopped before coordination.
+No records were queried. We added explicit permission checks to both database constructors
+and a separate macOS restriction per child. Early profiles either stopped Node at launch or
+prevented a client from opening its own file. Those setup failures produced no deliveries.
+The final profile denies access to the peer directory. Each child must also open its own
+notebook and retain its observations. A denial by itself cannot pass the experiment.
+
+**Retest on macOS with Node 26.15.0.** Both children used the same release policy and one-time
+approvals from separate simulated owners. Each condition ran in both delivery orders. The
+30-second limit included child startup, review and checking the reopened notebooks.
+
+| Condition | Verified by deadline | Wall ms, forward / reverse | Dispatch retries after lost reply | Simulated runs charged |
+| --- | ---: | ---: | ---: | ---: |
+| Control | 2/2 | 82 / 78 | 0 | 4 |
+| Reconnect | 2/2 | 80 / 78 | 2 | 4 |
+| Expired request | 0/2 | 77 / 77 | 0 | 0 |
+| Revoked membership | 0/2 | 75 / 74 | 0 | 0 |
+
+All four deliverable cases accepted v2 with the two required receipts. All four negative
+controls stopped before dispatch. In the completed matrix 32 of 32 peer file and database
+access attempts were denied. Each verified delivery charged its executing member two sandbox
+runs and its peer zero. No model calls occurred. There is no bill for the simulated tool.
+One problem family and two timings per condition cannot establish a speed advantage. The
+parent still controls both owner handles. Repeat with independently authenticated owners.
+
 ## Does a member get better on a new task?
 
 [Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)
@@ -123,6 +153,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure -- --owners` | Offline macOS client isolation and retry matrix. Two orders, four conditions. |
 | `npm run measure -- --baseline` | The structured rule and Pi in both delivery orders. Up to 24 GLM requests. |
 | `npm run measure -- --paired` | A new matched comparison of rules, Pi and Jev with Pi escalation. Up to 24 Jev and 48 GLM requests. |
 | `npm run measure -- --mixed-rules` | Eight attention cases under three offline policies. No credentials or gateway needed. |

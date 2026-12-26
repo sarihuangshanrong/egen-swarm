@@ -102,3 +102,14 @@ Feature: A member's authority stays with its owner
     When the owner revokes access before the operation finishes
     Then a peer cannot start another check while the outcome is unknown
     And completion charges one run to the original owner and none to the peer
+
+  @ES-01 @ES-07 @ES-09 @ES-19 @ES-20
+  Scenario: Two local owners share the goal without sharing private notebooks
+    Given two members with identical grants use separate local clients and private notebooks
+    And each client can read its own notebook but is denied access to the other
+    When both independently volunteer from the same public facts
+    And the first approved dispatch reply is lost
+    Then a reconnect and retry return the original event
+    And the accepted revision cites both verified checks with one charge per check
+    And no private marker or approval enters the public facts
+    And the other owner pays nothing

@@ -5,11 +5,12 @@ import { jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { MagpieError, magpieEngine } from "../src/magpie.ts";
 import { accuracy, charges, compareRelease, summarize, usage } from "./metrics.ts";
 import { attentionDeadlineMs, attentionSummary, completeAttention, mixed } from "./mixed.ts";
+import { owners } from "./two-owners.ts";
 import { conditions, transfer } from "./transfer.ts";
 
 const option = process.argv[2];
-if (!option || !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed"].includes(option) || process.argv.length !== 3) {
-  console.error("Choose --mixed-rules offline or --baseline, --paired, --mixed or --growth with live models.");
+if (!option || !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed", "--owners"].includes(option) || process.argv.length !== 3) {
+  console.error("Choose --mixed-rules or --owners offline or --baseline, --paired, --mixed or --growth with live models.");
   process.exit(1);
 }
 const usesJev = option === "--paired" || option === "--mixed";
@@ -93,7 +94,7 @@ async function growth() {
   return { summary, trials };
 }
 
-const offline = option === "--mixed-rules";
+const offline = option === "--mixed-rules" || option === "--owners";
 async function attention() {
   const rows = await mixed(offline ? undefined : {
     jev: jevClassifier(process.env.TYPESAFE_API_KEY!), pi: await magpieEngine(),
@@ -107,10 +108,12 @@ async function attention() {
   };
 }
 
-const result = option === "--growth" ? await growth()
+const result = option === "--owners" ? await owners()
+  : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
 const report = { started, experiment: option.slice(2), model: offline ? null : "zhipu/glm-5.3-flash",
-  scope: offline ? "Synthetic attention controls. No model calls or verified deliveries."
+  scope: option === "--owners" ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
+    : offline ? "Synthetic attention controls. No model calls or verified deliveries."
     : "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };
 mkdirSync(".local", { recursive: true });
 const path = ".local/" + report.experiment + "-" + started.replaceAll(":", "-") + ".json";
@@ -118,5 +121,5 @@ writeFileSync(path, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
 const { trials, ...summary } = report;
 console.log(summary, path);
 if (("complete" in report && !report.complete)
-  || trials.some(r => r.incomplete || ("interrupted" in r && r.interrupted))
+  || trials.some(r => ("incomplete" in r && r.incomplete) || ("interrupted" in r && r.interrupted))
   || ("comparison" in report && option === "--paired" && report.comparison.reasons.length)) process.exitCode = 1;

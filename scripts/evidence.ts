@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { accuracy, compareRelease, releaseGaps, summarize, type Delivery, type Judgment } from "./metrics.ts";
+import { limitMs, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
 type Run = Delivery & { mode: string };
@@ -14,10 +15,19 @@ export function evidence(root: string, roadmap: string) {
   let transfer = false;
   const reports = readdirSync(root).filter(file => file.endsWith(".json")).map(file => {
     const raw = readFileSync(resolve(root, file), "utf8");
-    assert.doesNotMatch(raw, /"(responseId|apiKey|owner|prompt|memories|headers|authorization|privateText)"\s*:/i);
+    assert.doesNotMatch(raw, /"(responseId|apiKey|ticket|marker|owner|prompt|memories|headers|authorization|privateText)"\s*:/i);
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "owners") {
+      assert.equal(data.deadlineMs, limitMs);
+      assert.equal(data.model, null);
+      const summary = ownerResults(data.trials);
+      for (const [field, value] of Object.entries(summary)) assert.equal(data[field], value);
+      console.log(file, summary.verified, "verified deliveries ·", summary.stopped, "negative controls blocked ·",
+        summary.deniedReads, "peer reads denied", summary.complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "mixed-rules" || data.experiment === "mixed") {
       const live = data.experiment === "mixed";
       const rows: AttentionRow[] = data.trials;

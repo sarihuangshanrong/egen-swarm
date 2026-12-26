@@ -1,4 +1,5 @@
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openStore } from "./database.ts";
 
 export const kinds = [
   "skill", "method", "relationship", "impression", "consensus", "experience", "business",
@@ -21,7 +22,7 @@ export class AgentMemory {
     const parts = [identity.owner, identity.agent, identity.space, identity.membership];
     if (parts.some(p => !p?.trim())) throw new Error("Incomplete memory identity");
     this.#partition = JSON.stringify(parts);
-    this.#db = new DatabaseSync(file);
+    this.#db = openStore(file);
     this.#db.exec(`
       PRAGMA busy_timeout = 2000;
       CREATE TABLE IF NOT EXISTS notes (

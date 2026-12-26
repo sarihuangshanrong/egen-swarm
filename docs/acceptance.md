@@ -90,6 +90,20 @@ The test establishes a local message boundary. The parent chooses the initial bi
 both children run on the same machine. It does not establish independent authentication,
 OS isolation, real personal agent interoperability or model quality.
 
+## Two local client processes
+
+On macOS, run `node --test test/e2e/owners.test.ts` and `npm run measure -- --owners`.
+The latter saves a redacted report under `.local/`. No credentials are needed. The child
+fixture requires `/usr/bin/sandbox-exec` and Node permissions. Other platforms skip these
+process trials. The measurement command refuses to run without the required platform.
+
+The [two-owner runner](../scripts/two-owners.ts) starts equally authorized clients with
+separate synthetic SQLite notebooks. Both propose from one public snapshot per round.
+The host delivers the commands in either order and checks the charge against each dispatch.
+One client retries a lost reply. Negative controls withhold a valid approval. Stop immediately
+if another notebook opens, either local marker disappears or a ticket appears in the thread.
+See [the measured outcomes](evidence/README.md#can-two-owners-finish-without-exposing-their-notebooks).
+
 ## Six CLI cases
 
 Use `npm run demo -- <case> --json`. Add `--reverse` for the other delivery order or `--rules`

@@ -69,6 +69,28 @@ Stop live calls on an incomplete response and retain the partial cohort. A full 
 needs all eight cases on each route. This diagnostic measures attention only. Even perfect
 agreement cannot establish a verified delivery, a public interruption or savings per problem.
 
+## Two local owners and a lost reply
+
+Can two identically authorized peers finish the release exercise without either reading the
+other's notebook, accepting a stale approval or paying twice? Use separate Node processes with
+independent filesystem permissions and a private pipe per client. Start both with the same
+public goal. Reverse proposal order for each case. Use the same rules, two-run limit per
+member, one-time approvals, simulated receiver and 30-second wall deadline in every trial.
+A client must read its own synthetic marker and be denied access to the other file. Stop on
+unexpected access. No live inference, private account, external tool or network is needed.
+
+| Condition | Intervention | Expected outcome in each order |
+| --- | --- | --- |
+| Control | Deliver every reply | Accept v2 after one challenge and exactly two verified runs |
+| Reconnect | Lose the first dispatch reply, reconnect and repeat the command | Same result, identical receipt, no added charge |
+| Expired | Let the first approval request expire before the decision | Zero dispatches and no verified delivery |
+| Revoked | Revoke the volunteer with the first pending request | No reconnect, no dispatch and no verified delivery |
+
+Count all eight trials. Report the two negative controls separately from the four deliverable
+cases. Verify the two sources, execution count, original payer, unspent peer budget, elapsed
+time and any cross-owner read. These are tests of local protocol and file access. They do
+not demonstrate independent OS identities or the quality of an external agent.
+
 ## Follow the group across releases
 
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.

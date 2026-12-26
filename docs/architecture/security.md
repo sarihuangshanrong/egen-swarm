@@ -79,6 +79,22 @@ Compare the short private audit with what appears in the shared thread.
 - The receiver simulates a resource. It cannot run shell commands, handle arbitrary URLs, or
   publish anything. It provides no OS-level containment. SQLite data is local plaintext.
 
+## Local notebook access
+
+[Both SQLite stores](../../src/database.ts) require explicit read and write access to the
+database path when Node permissions are active. Use trusted paths. The
+[Node permission model](https://nodejs.org/api/permissions.html) limits trusted clients and
+does not isolate hostile code. A partition key selects records inside a database. It does
+not protect the underlying file.
+
+In the [macOS experiment](../acceptance.md#two-local-client-processes), each trusted child
+gets a private temporary directory, a narrow Node file grant and an OS rule denying reads
+and writes under the other directory. The profile also denies network access and process
+creation. Its default permits other operations. The parent creates the synthetic markers,
+controls both grants and inspects both notebooks after the clients exit. This specific
+boundary test leaves host trust, OS identity and independent owner authentication open.
+Never use this fixture for untrusted agent code or real notebooks.
+
 ## Before connecting an independent agent
 
 The [local channel test](../acceptance.md#separate-member-channels) binds one membership

@@ -16,7 +16,7 @@
     "docs:check": "node scripts/check-docs.ts",
     "check": "npm run progress && npm run typecheck && npm test && npm run docs:check && npm run test:e2e",
     "demo:security": "node src/security-demo.ts",
-    "test:e2e": "node --test test/e2e/cli.test.ts test/e2e/recovery.test.ts test/e2e/channel.test.ts",
+    "test:e2e": "node --test test/e2e/cli.test.ts test/e2e/recovery.test.ts test/e2e/channel.test.ts test/e2e/owners.test.ts",
     "replay": "node scripts/build-replay.ts",
     "test:browser": "npm run replay && node --test test/e2e/browser.test.ts",
     "accept": "npm run check && npm run test:browser",

@@ -1,5 +1,5 @@
-import { InnerWorld, type Receipt } from "./inner-world.ts";
-import { AgentMemory } from "./memory.ts";
+import type { InnerWorld, Receipt } from "./inner-world.ts";
+import type { AgentMemory } from "./memory.ts";
 import { broad, qualified, type MemberPort, type Command, type View } from "./space.ts";
 
 const topic = "offline";
@@ -38,52 +38,21 @@ export class Peer {
 
   async propose(receipts?: Receipt[]): Promise<(() => void) | undefined> {
     const view = this.observe();
-    const { work, draft, events } = view;
-    const name = this.#port.name;
-    if (view.accepted) return;
-    const prepare = (cmd: Command) => this.#port.prepare(cmd);
-    if (work.draft.phase === "open") {
-      return prepare({ type: "claim", scope: "draft", generation: work.draft.generation });
-    }
-    if (work.draft.holder === name) {
-      if (work.clean.phase === "verified" && work.workaround.phase === "verified" && draft?.text !== qualified) {
-        return prepare({ type: "draft", text: qualified, sources: ["run/42", "run/43"] });
-      }
-      if (!draft && work.clean.phase === "held" && !events.some(e => e.type === "work.countered")) {
-        return prepare({ type: "draft", text: broad, sources: ["run/41"] });
-      }
-      return;
-    }
-    if (work.clean.phase === "unknown") {
-      if (this.#waiting && events.at(-1)?.type === "goal.review") return prepare({ type: "clarify" });
-      return;
-    }
-    if (work.clean.phase === "open") {
-      const invite = events.find(e => e.type === "work.invited" && e.mention === name);
-      if (invite && !events.some(e => e.type === "work.countered" && e.actor === name)) {
-        return prepare({ type: "counter" });
-      }
+    const permit = this.#port.permit();
+    const proposal = await releaseProposal(this.#port.name, view, this.#waiting, async () => {
       if (this.#gap === undefined) {
         // The rules baseline can recognize this fixture's structured warm-cache evidence.
         this.#gap = this.#rulesOnly
-          ? events[0]?.sources?.includes("run/41") === true
-          : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, this.#port.permit(), receipts) === "wake";
+          ? view.events[0]?.sources?.includes("run/41") === true
+          : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, permit, receipts) === "wake";
       }
-      if (this.#gap) return prepare({ type: "claim", scope: "clean", generation: work.clean.generation });
+      return this.#gap;
+    });
+    if (!permit.valid()) {
+      this.#gap = undefined;
       return;
     }
-    for (const scope of ["clean", "workaround"] as const) {
-      const item = work[scope];
-      if (item.phase === "held" && item.holder === name) {
-        return prepare({ type: "dispatch", scope, generation: item.generation });
-      }
-    }
-    if (work.clean.phase === "verified" && draft?.text === broad && !draft.disputed) {
-      return prepare({ type: "challenge", version: draft.version });
-    }
-    if (work.clean.phase === "verified" && work.workaround.phase === "open") {
-      return prepare({ type: "claim", scope: "workaround", generation: work.workaround.generation });
-    }
+    if (proposal) return this.#port.prepare(proposal);
   }
 
   considerReminder(): (() => void) | undefined {
@@ -91,5 +60,48 @@ export class Peer {
     const request = view.events.at(-1);
     if (request?.type !== "work.requested") return;
     return this.#port.prepareReminder(request.id);
+  }
+}
+
+/** Decide locally from a single public snapshot. The room still checks every submitted command. */
+export async function releaseProposal(name: string, view: View, waiting: boolean,
+  gap: () => Promise<boolean>): Promise<Command | undefined> {
+  const { work, draft, events } = view;
+  if (view.accepted) return;
+  if (work.draft.phase === "open") {
+    return { type: "claim", scope: "draft", generation: work.draft.generation };
+  }
+  if (work.draft.holder === name) {
+    if (work.clean.phase === "verified" && work.workaround.phase === "verified" && draft?.text !== qualified) {
+      return { type: "draft", text: qualified, sources: ["run/42", "run/43"] };
+    }
+    if (!draft && work.clean.phase === "held" && !events.some(e => e.type === "work.countered")) {
+      return { type: "draft", text: broad, sources: ["run/41"] };
+    }
+    return;
+  }
+  if (work.clean.phase === "unknown") {
+    if (waiting && events.at(-1)?.type === "goal.review") return { type: "clarify" };
+    return;
+  }
+  if (work.clean.phase === "open") {
+    const invite = events.find(e => e.type === "work.invited" && e.mention === name);
+    if (invite && !events.some(e => e.type === "work.countered" && e.actor === name)) {
+      return { type: "counter" };
+    }
+    if (await gap()) return { type: "claim", scope: "clean", generation: work.clean.generation };
+    return;
+  }
+  for (const scope of ["clean", "workaround"] as const) {
+    const item = work[scope];
+    if (item.phase === "held" && item.holder === name) {
+      return { type: "dispatch", scope, generation: item.generation };
+    }
+  }
+  if (work.clean.phase === "verified" && draft?.text === broad && !draft.disputed) {
+    return { type: "challenge", version: draft.version };
+  }
+  if (work.clean.phase === "verified" && work.workaround.phase === "open") {
+    return { type: "claim", scope: "workaround", generation: work.workaround.generation };
   }
 }

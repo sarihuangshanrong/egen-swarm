@@ -179,3 +179,22 @@ for (const scenario of scenarios) {
     }
   });
 }
+
+test("ES-19: a grant change during proposal preparation invalidates the snapshot", async () => {
+  const { AgentMemory } = await import("../src/memory.ts");
+  const { InnerWorld } = await import("../src/inner-world.ts");
+  const { Peer } = await import("../src/peer.ts");
+  const { mira, space } = setup();
+  const memory = new AgentMemory(":memory:", { owner: "Bo", agent: "Mira", space: "release", membership: "1" });
+  try {
+    const peer = new Peer(mira.member, memory, new InnerWorld(memory), true);
+    const old = peer.propose();
+    mira.owner.revise(grant);
+    assert.equal(await old, undefined);
+    assert.equal(space.view().work.draft.phase, "open");
+    const fresh = await peer.propose();
+    assert.ok(fresh);
+    fresh();
+    assert.equal(space.view().work.draft.holder, "Mira");
+  } finally { memory.close(); }
+});

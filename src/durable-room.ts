@@ -1,4 +1,5 @@
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openStore } from "./database.ts";
 import { Sandbox, type ReceiverState } from "./sandbox.ts";
 import { SecurityError, validCommand, validatePolicy, type Grant, type SpacePolicy } from "./security.ts";
 import { Space, type Command, type PublicEvent, type RoomState } from "./space.ts";
@@ -45,7 +46,7 @@ export class DurableRoom {
   constructor(file: string, identity: Identity) {
     this.#key = JSON.stringify([identifier(identity.space), identifier(identity.thread)]);
     this.#requester = identifier(identity.requester);
-    this.#db = new DatabaseSync(file);
+    this.#db = openStore(file);
     try {
       this.#db.exec(`
         PRAGMA busy_timeout = 5000;
