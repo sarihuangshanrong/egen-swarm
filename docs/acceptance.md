@@ -203,6 +203,17 @@ The host starts two isolated CLI processes per case. Both must exit cleanly. Ins
 the four rows in `.local/`. Expect four verified releases, no missed or redundant wakes
 and six requests including the two superseded turns already sent.
 
+## Changing test definitions
+
+Run `npm run measure:revisions` for [eight products under five policies](evidence/README.md#what-if-the-same-test-name-means-something-different).
+The offline runner uses the current Node binary, a synthetic translation resource and
+temporary directories. It reopens each notebook for a different product. Expect 8/8
+verified findings for each policy that checks the cited revision. The stale control
+should miss two required checks and repeat two completed checks. The runner writes
+redacted trial rows to `.local/`. Inspect the findings and subprocess counts before
+sharing a result. Use `node --test test/revisions.test.ts` to check evidence accounting,
+isolation, ambiguous definitions and missing files.
+
 ## Optional live Pi check
 
 The opt-in [Magpie adapter](../src/magpie.ts) uses Pi's OpenAI-compatible streaming transport.

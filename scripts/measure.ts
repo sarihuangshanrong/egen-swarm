@@ -3,10 +3,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { simulate, type SimulationReport } from "../src/simulation.ts";
 import { jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { MagpieError, magpieEngine } from "../src/magpie.ts";
-import { accuracy, charges, compareRelease, summarize, usage } from "./metrics.ts";
+import { charges, compareRelease, summarize, usage } from "./metrics.ts";
 import { attentionDeadlineMs, attentionSummary, completeAttention, mixed } from "./mixed.ts";
 import { owners } from "./two-owners.ts";
-import { conditions, transfer } from "./transfer.ts";
+import { transfer } from "./transfer.ts";
+import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 
 const option = process.argv[2];
 const localOwners = option === "--owners" || option === "--approvals";
@@ -89,11 +90,7 @@ async function growth() {
   const rows = await transfer();
   const prices = reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices) }));
-  const summary = Object.fromEntries(conditions.map(condition => {
-    const group = trials.filter(r => r.condition === condition);
-    return [condition, { ...accuracy(group), ...usage(rows.filter(r => r.condition === condition).flatMap(r => r.receipts), prices) }];
-  }));
-  return { summary, trials };
+  return { deadlineMs: transferDeadline, ...reviewTransfer(trials), trials };
 }
 
 const offline = option === "--mixed-rules" || localOwners;

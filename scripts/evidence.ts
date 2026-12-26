@@ -1,21 +1,23 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery, type Judgment } from "./metrics.ts";
+import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
 import { observerDeadline, observerResults } from "./observer-metrics.ts";
 import { handoffDeadline, handoffResults } from "./handoff-metrics.ts";
 import { reconnectDeadline, reconnectResults } from "./reconnect-metrics.ts";
+import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
+import { reproducedRevisions, revisionDeadline, revisionResults } from "./revision-metrics.ts";
 import { limitMs, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
 type Run = Delivery & { mode: string };
-type Observation = Judgment & { condition: string; caseId: string; incomplete: number };
 
 // Recalculate outcomes from redacted trial rows. The reviewer still checks provenance and scope.
 export function evidence(root: string, roadmap: string) {
   let paired = false;
   let mixed = false;
   let transfer = false;
+  let revisions = false;
   const reports = readdirSync(root).filter(file => file.endsWith(".json")).map(file => {
     const raw = readFileSync(resolve(root, file), "utf8");
     assert.doesNotMatch(raw, /"(responseId|apiKey|ticket|marker|owner|prompt|memories|headers|authorization|privateText)"\s*:/i);
@@ -85,23 +87,28 @@ export function evidence(root: string, roadmap: string) {
       }).join(" · "), data.complete ? "" : "· partial");
       continue;
     }
+    if (data.experiment === "lane-revisions") {
+      assert.equal(data.deadlineMs, revisionDeadline);
+      assert.equal(data.model, null);
+      const summary = revisionResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      if (reproducedRevisions(data.trials, summary)) revisions = true;
+      console.log(file, Object.entries(summary).map(([policy, s]) =>
+        policy + " " + s.verified + "/" + s.cases + " (" + s.missed + " missed, " + s.redundant + " redundant)"
+      ).join(" · "));
+      continue;
+    }
     if (data.experiment === "growth") {
-      const rows: Observation[] = data.trials;
-      const groups = ["fresh", "retained", "forgotten", "lookup"];
-      for (const condition of groups) {
-        const group = rows.filter(r => r.condition === condition);
-        if (!group.length && condition === "lookup" && file.endsWith("-pilot.json")) continue;
-        const targets = (items: Observation[]) => items.map(r => [r.caseId, r.expected]).sort();
-        assert.deepEqual(targets(group), targets(rows.filter(r => r.condition === "fresh")));
-        assert.equal(new Set(group.map(r => r.caseId)).size, group.length);
-        assert.ok(group.length > 0);
-        for (const [key, value] of Object.entries(accuracy(group))) assert.equal(data.summary[condition][key], value);
-      }
-      if (rows.some(r => r.condition === "lookup") && rows.every(r => r.incomplete === 0)
-        && rows.some(r => r.expected === "wake") && rows.some(r => r.expected === "wait")) transfer = true;
-      console.log(file, groups.filter(c => data.summary[c]).map(c =>
-        c + " " + data.summary[c].correct + "/" + data.summary[c].cases).join(" · "),
-        "· incomplete", rows.reduce((n, r) => n + r.incomplete, 0));
+      const { summary, complete } = reviewTransfer(data.trials, file.endsWith("-pilot.json"));
+      assert.deepEqual(data.summary, summary);
+      if ("deadlineMs" in data) assert.equal(data.deadlineMs, transferDeadline);
+      if ("complete" in data) assert.equal(data.complete, complete);
+      if (complete) transfer = true;
+      console.log(file, Object.entries(summary).map(([c, result]) => {
+        const cost = result.estimatedModelUsd;
+        const unit = cost === null || !result.correct ? "unknown" : (cost / result.correct).toPrecision(4);
+        return c + " " + result.correct + "/" + result.cases + " (estimated USD/correct judgment " + unit + ")";
+      }).join(" · "), complete ? "" : "· incomplete");
       continue;
     }
     assert.ok(["paired", "baseline"].includes(data.experiment));
@@ -130,5 +137,8 @@ export function evidence(root: string, roadmap: string) {
     assert.ok(paired, "Missing priced, matched Jev and Pi evidence");
     assert.ok(mixed, "Missing complete mixed attention comparison");
   }
-  if (/^\| 7 · [^|]+\| Verified /m.test(roadmap)) assert.ok(transfer, "Missing complete transfer controls");
+  if (/^\| 7 · [^|]+\| Verified /m.test(roadmap)) {
+    assert.ok(transfer, "Missing complete transfer controls");
+    assert.ok(revisions, "Missing stale reference controls");
+  }
 }

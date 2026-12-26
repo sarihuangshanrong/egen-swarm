@@ -191,6 +191,39 @@ and abrupt host exit separately. Never equate exchanges with model cost.
 
 ## Follow the group across releases
 
+### Does a familiar lane still prove first use?
+
+Predict that a remembered lane reference checked against the revision on a receipt
+will preserve all the verified findings available through direct public lookup. Test
+whether it avoids any additional checks. A name-only reference is a negative control.
+An older definition can remain valid for an earlier run even after a new one appears.
+
+Use eight new synthetic products in one family. All first sessions observe revision
+one. Close the private SQLite notebook, then open it for a different product. Present
+both definitions in alternating order. The first four receipts still cite revision
+one. The other four cite revision two, which reverses clean coverage. Freeze the
+following labels before measuring.
+
+| Products | Revision on receipt | Required response in order | First launch in order |
+| --- | --- | --- | --- |
+| Acorn, Birch, Clover, Dune | 1 | wait, wake, wait, wake | ready, needs setup, ready, ready |
+| Elm, Flint, Grove, Hazel | 2 | wake, wait, wake, wait | needs setup, ready, ready, ready |
+
+Rotate five conditions per case. Start fresh, retain the prior reference and validate
+it, forget it before reopening, bypass personal memory for direct lookup, or blindly
+follow the archived reference. Give every condition the same public access. Count the
+first session and all subprocess launches. Use a real local file read in a synthetic
+Node CLI. An installed copy has a cached resource. An empty installation must rely on
+the bundle. Issue a successful receipt only after running the checks its revision covers.
+An extra wake performs one additional empty-installation check. No network, inference,
+escalation or retries. Allow five seconds for both sessions together per case.
+
+Require observed installed and first-use results for the new product and a correct
+finding before the deadline. Count a redundant check as an efficiency failure even if
+the finding is supported. Report unsupported findings separately. Divide all launches
+and elapsed time by verified cases without redundant work. This tests the retrieval
+policy. Learning a method independently remains an open question.
+
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.
 
 - Give the group three failures caused by one broken fixture. Can a new member question the

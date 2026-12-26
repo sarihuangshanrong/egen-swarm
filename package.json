@@ -24,6 +24,7 @@
     "measure:openclaw": "node scripts/measure-observer.ts",
     "measure:handoff": "node scripts/measure-handoff.ts",
     "measure:reconnect": "node scripts/measure-reconnect.ts",
+    "measure:revisions": "node scripts/measure-revisions.ts",
     "test:magpie": "node --test scripts/verify-magpie.ts",
     "progress": "node scripts/progress.ts",
     "test:recovery": "node --test test/e2e/recovery.test.ts",

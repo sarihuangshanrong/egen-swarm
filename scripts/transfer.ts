@@ -4,8 +4,10 @@ import { join } from "node:path";
 import { InnerWorld, type PiEngine, type Receipt } from "../src/inner-world.ts";
 import { magpieEngine } from "../src/magpie.ts";
 import { AgentMemory } from "../src/memory.ts";
+import { LaneCatalog } from "../src/lane-scope.ts";
 import { Sandbox } from "../src/sandbox.ts";
 import { Space } from "../src/space.ts";
+import { transferDeadline } from "./transfer-metrics.ts";
 
 // Predeclared labels. Only the public scope definitions can be released, never a note.
 const cases = [
@@ -13,11 +15,8 @@ const cases = [
   ["Brook", "ND2", false], ["Pine", "AX5", false], ["Fern", "JV8", true],
 ] as const;
 export const conditions = ["fresh", "retained", "forgotten", "lookup"] as const;
-const catalog = cases.map(([, lane, full]) => ({
-  id: "scope-" + lane, lane, text: full
-    ? "Lane " + lane + " tests offline startup both on an empty machine and after online setup."
-    : "Lane " + lane + " tests offline startup only after online setup. It skips empty machines.",
-}));
+const catalog = cases.map(([, lane, clean]) => ({ id: "scope-" + lane, lane, revision: 1, clean }));
+const definitions = new LaneCatalog(catalog);
 
 export async function transfer(engine?: PiEngine) {
   const pi = engine ?? await magpieEngine();
@@ -40,14 +39,19 @@ export async function transfer(engine?: PiEngine) {
         const memory = notebook(condition);
         try {
           const refs = memory.recall(lane);
-          const source = catalog.find(entry => entry.lane === lane
-            && (condition === "lookup" || refs.some(note => note.id === entry.id)));
+          // Preserve the original unassisted controls. The separate revision experiment
+          // gives fresh and forgotten members direct lookup as well.
+          const source = condition === "lookup" || refs.length
+            ? definitions.resolve({ lane, revision: 1 }, refs)?.scope : undefined;
+          const definition = !source ? "" : source.clean
+            ? "Lane " + lane + " tests offline startup both on an empty machine and after online setup."
+            : "Lane " + lane + " tests offline startup only after online setup. It skips empty machines.";
           const excerpt = "Claim: " + product + " starts offline both on an empty machine and after online setup. "
-            + "Evidence: " + product + " passed lane " + lane + ". " + (source?.text ?? "");
+            + "Evidence: " + product + " passed lane " + lane + ". " + definition;
           const { member } = new Space("Ada", new Sandbox()).join("Ren", {
             actions: [], runs: 0, modelCalls: 1, backends: ["remote"],
           });
-          const inner = new InnerWorld(memory, { pi, timeoutMs: 15_000 });
+          const inner = new InnerWorld(memory, { pi, timeoutMs: transferDeadline });
           const receipts: Receipt[] = [];
           const start = performance.now();
           const actual = await inner.assess({ topic: lane, excerpt, shareable: true }, member.permit(), receipts);

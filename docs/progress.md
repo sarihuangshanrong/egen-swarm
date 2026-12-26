@@ -113,7 +113,7 @@ Decision Keep structured checks local. Require matched outcome and pricing evide
 
 Retest [Mixed attention](evidence/2026-12-26-mixed-rules.json) exposed four misses from combining unrelated receipts. Matching whole receipts passed 8/8. [Private approvals](evidence/README.md#does-a-private-approval-client-change-the-outcome) preserved 4/4 verified releases and blocked 6/6 negative cases on each route. [OpenClaw reuse](evidence/README.md#does-keeping-an-observer-open-help) cut time per usable reply, with slower first replies in one pair. [Interruption tests](evidence/README.md#interrupted-observers) exposed buffered answers after termination. Both cases passed after rejecting late output. [Blind recall](evidence/README.md#can-a-member-stay-quiet-without-missing-a-handoff) missed two handoffs. A current claim and grant now bound the private decision. [Overlapping connections](evidence/README.md#what-if-the-same-member-reconnects) still returned four extra wakes. Checking the current observer removed all four while preserving 4/4 deliveries and counting two requests already sent. A separate host crash allowed an immediate restart. A [synthetic zero-price row](evidence/README.md#cost-of-one-verified-release-note) exposed a false savings result. The comparison now rejects missing rates and totals that omit escalation.
 
-Next Test how a changed public definition affects a previously reliable reference across sessions. Compare fresh, retained, forgotten and direct lookup on new cases with archived and current evidence together. Keep a stale control. Run matched delivery and mixed attention measurements when Jev access and a live budget are available.
+Next The [revision experiment](evidence/README.md#what-if-the-same-test-name-means-something-different) found no advantage over direct lookup. Test whether a member can select a method from actual prior outcomes when a different application changes the names and invalidates a shortcut. Run matched delivery and mixed attention measurements when Jev access and a live budget are available.
 
 ## Stage 7 · Continuity
 
@@ -121,11 +121,13 @@ Question Does prior experience improve decisions on a new problem beyond what a 
 
 Observed The [four-condition probe](evidence/README.md) found 6/6 correct with retention and 6/6 with direct lookup. Fresh and forgotten results varied. One response was incomplete.
 
-Gap The fixture supplied the references. Independent skill acquisition and stale-evidence recovery are unproven.
+Gap The fixtures supplied the references and retrieval policy. Independent skill acquisition is unproven. One live judgment remains incomplete.
 
 Decision Evaluate method selection with equal source access. Maintain the broader continuity and consent checks.
 
-Next Change a previously reliable assumption on a new task and measure whether remembered guidance delays correction. Replay a disputed practice after founder departure.
+Retest In [40 offline trials](evidence/2026-12-26-revisions.json), each policy checking the cited revision verified 8/8 findings without repeated work. Blind reuse missed two checks and repeated two. Each policy spent 28 launches across both sessions. An audit accepted a copy of the earlier live report with the incomplete case removed everywhere. Checking the full case list now rejects that copy. No model calls were made in the revision trial.
+
+Next Keep equal evidence access while testing method selection on a different task family. Replay a disputed practice after founder departure.
 
 ## Stage 8 · Release
 

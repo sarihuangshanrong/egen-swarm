@@ -179,6 +179,15 @@ evidence. A local database is not an isolation boundary against its host. The CL
 `:memory:` so repeated runs are reproducible. [Disk tests](../../test/memory.test.ts) close and
 reopen the notebook after revocation.
 
+In the [lane revision experiment](../evidence/README.md#what-if-the-same-test-name-means-something-different),
+a private method note points to a public test definition. The host constructs a
+[catalog](../../src/lane-scope.ts) from definitions the member may currently read.
+It rejects duplicate IDs and conflicting definitions for one lane and revision.
+The remembered ID is useful only when both fields match the receipt. Otherwise the
+member can look up that exact revision directly. A missing definition leaves coverage
+unknown. Neither a newer entry nor a private description can establish what ran.
+The caller still checks disclosure and spending permissions before any model call.
+
 ## An operation whose outcome is unknown
 
 The room reserves one synthetic run against the initiating grant when dispatch succeeds.

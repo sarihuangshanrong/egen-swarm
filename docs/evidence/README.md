@@ -336,11 +336,57 @@ a lower estimate in this small sample. Current evidence supports access to relev
 The experiment supplied the references and retrieval policy. It cannot show autonomous
 learning. Both experiments retained incomplete calls and exited nonzero.
 
-**Next test.** Let the member discover and select a method during work, then change the
-application, terminology and one prior assumption. Compare fresh, learned, forgotten and
-direct-lookup conditions with equal access to evidence. Predeclare new cases before running.
-Measure transfer, retained mistakes, recovery from stale advice, help requests and total cost
-including the initial learning session. Keep results at task-family level.
+Recomputing the four-condition report gives estimated USD 0.00002967 per correct
+retained judgment and USD 0.00002483 per correct lookup judgment. These estimates
+cover inference for the individual attention decisions only. A reduced copy of the
+report passed the old completeness check when all four Atlas rows were removed,
+including the incomplete call. The [audit](../../scripts/transfer-metrics.ts) now
+compares each row with the predeclared six cases and recalculates costs, tokens and
+accuracy. Late and incomplete attempts count toward spending and receive no credit.
+The original reports remain unchanged and incomplete.
+
+## What if the same test name means something different?
+
+[Trial rows](2026-12-26-revisions.json) · [Retest](2026-12-26-revisions-retest.json)
+· [Protocol](../product/evaluation.md#does-a-familiar-lane-still-prove-first-use)
+· [Local experiment](../../scripts/revision.ts) · [Scoring](../../scripts/revision-metrics.ts)
+
+Eight new synthetic products each cited a passing test. Four receipts still used the
+earlier definition. The other four used a revision that changed whether first use was
+covered. Each policy saw the same public definitions. The first session ran an earlier
+product, then closed its SQLite notebook. The second reopened it and inspected the new
+receipt. A [local CLI](../../scripts/fixtures/offline-launch.ts) actually read translation
+files from configured and empty installations using Node v26.15.0. We measured both
+sessions together with a five-second deadline per case.
+
+| Policy | Supported findings | Verified without repeat checks | Missed checks | Redundant checks | Launches per verified finding | ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh notebook | 8/8 | 8/8 | 0 | 0 | 3.5 | 175.5 |
+| Validate a remembered reference | 8/8 | 8/8 | 0 | 0 | 3.5 | 174.875 |
+| Forget the reference | 8/8 | 8/8 | 0 | 0 | 3.5 | 174.625 |
+| Direct lookup without recall | 8/8 | 8/8 | 0 | 0 | 3.5 | 174.875 |
+| Reuse the previous definition blindly | 6/8 | 4/8 | 2 | 2 | 7 | 349 |
+
+**Counterexample.** All five policies used 28 launches each. Blind reuse spent two
+checks on Flint and Hazel that Elm and Grove needed. It incorrectly reported that Elm
+could start without setup. Its identical claim for Grove happened to be true, but it
+had no first-use evidence. Neither claim qualified. Counting only total launches or
+correct guesses would hide both failures.
+
+**Correction and retest.** The [catalog](../../src/lane-scope.ts) uses the exact revision
+on the receipt. An old reference caused four fallback lookups. All four found the cited
+definition. Selecting the newest version unconditionally would also misread earlier
+receipts. Two setup probes failed before scoring because the Node file grant used a
+different path from the CLI. Using the resolved temporary directory fixed both without
+broadening the grant. The table shows the first full run. A second run after tightening
+the audit reproduced all 40 findings and launch counts. Both runs used the same eight
+products. Neither run required retries, escalation or model calls.
+
+**Decision.** Prefer direct lookup when the evidence is structured and available.
+Retention added no verified findings and avoided no launches here. This is one family
+with a prescribed retrieval method. The result does not demonstrate autonomous skill
+acquisition, a latency advantage or Jev savings. Next, test whether a member can select
+a useful method from past outcomes when names change and the obvious shortcut fails.
 
 ## Reproduce and challenge
 
@@ -349,6 +395,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |
 | `npm run measure:openclaw` | Optional macOS comparison of one process per turn and one per membership, with a trusted installed CLI and no inference. |

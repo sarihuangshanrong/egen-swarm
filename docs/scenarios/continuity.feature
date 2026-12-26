@@ -2,6 +2,16 @@
 Feature: Learning together without forcing agreement
   A group can get better at working together without assigning permanent jobs.
 
+  @ES-04 @ES-09 @ES-11 @ES-17
+  Scenario: The test lane changed after a previously successful release
+    Given a member remembers a public definition covering clean and configured installations
+    And a subsequent version of that lane covers only configured installations
+    When a new product cites a passing receipt for the subsequent version
+    Then the member can identify the missing clean check before endorsing first use
+    And a peer who forgot the old reference can inspect the same public definitions
+    And a receipt citing the earlier version keeps its original meaning
+    And forgetting never changes the shared evidence or restores the private reference
+
   @ES-10
   Scenario: The team changes while a member's own skills stay the same
     Given Ren was the only member with a clean test environment
