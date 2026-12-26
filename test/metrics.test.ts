@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { charges, compare, summarize, usage, type Delivery } from "../scripts/metrics.ts";
+import { charges, compare, compareRelease, summarize, usage, type Delivery } from "../scripts/metrics.ts";
 import { transfer } from "../scripts/transfer.ts";
 import { offlineEngine, simulate } from "../src/simulation.ts";
 import type { Receipt } from "../src/inner-world.ts";
@@ -100,4 +100,15 @@ test("Roadmap verification requires a measured comparison and complete transfer 
   assert.throws(() => evidence(empty, "| 6 · Live collaboration · M1 | Verified |"), /matched Jev/);
   assert.throws(() => evidence(empty, "| 7 · Continuity · M2 | Verified |"), /transfer controls/);
   assert.doesNotThrow(() => evidence(empty, "| 6 · Live collaboration · M1 | Active |"));
+});
+
+test("Matching early results cannot price the full release matrix", () => {
+  const ids = ["single", "open", "reminders"].flatMap(s => [s + "-forward", s + "-reverse"]);
+  const pi = ids.map(caseId => ({ ...trial, caseId }));
+  const hybrid = ids.map(caseId => ({ ...gated, caseId }));
+  const rules = pi.map(row => ({ ...row, piCalls: 0, piTokens: 0, estimatedModelUsd: 0 }));
+  assert.ok(compareRelease(rules, pi, hybrid).estimatedModelSavingsPct! > 0);
+  assert.equal(compareRelease(rules.slice(0, 2), pi.slice(0, 2), hybrid.slice(0, 2)).estimatedModelSavingsPct, null);
+  assert.equal(compareRelease(rules, pi, hybrid.map(row => ({ ...row, wallMs: 30_001 }))).estimatedModelSavingsPct, null);
+  assert.equal(compareRelease(pi, pi, hybrid).estimatedModelSavingsPct, null);
 });

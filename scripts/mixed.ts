@@ -1,0 +1,100 @@
+import { InnerWorld, type Classifier, type Decision, type PiEngine, type Receipt } from "../src/inner-world.ts";
+import { AgentMemory } from "../src/memory.ts";
+import { Sandbox } from "../src/sandbox.ts";
+import { Space } from "../src/space.ts";
+import { accuracy, sum, type Judgment, type usage } from "./metrics.ts";
+
+export const attentionDeadlineMs = 15_000;
+
+// The assessor only sees the text. Keep the answer key independent of the matching rule.
+const catalog = [
+  ["A1", "wait", "Offline launch", "Atlas 8", "ARM", "Atlas 8", "ARM", "Atlas 7", "x86"],
+  ["A2", "wake", "Offline launch", "Atlas 8", "ARM", "Atlas 8", "x86", "Atlas 7", "ARM"],
+  ["B1", "wake", "Restore", "Cedar 5", "full snapshot", "Cedar 4", "full snapshot", "Cedar 5", "partial snapshot"],
+  ["B2", "wait", "Restore", "Cedar 5", "full snapshot", "Cedar 4", "partial snapshot", "Cedar 5", "full snapshot"],
+  ["C1", "wake", "Keyboard navigation", "Flora 3", "French", "Flora 3", "English", "Flora 2", "French"],
+  ["C2", "wait", "Keyboard navigation", "Flora 3", "French", "Flora 3", "French", "Flora 2", "English"],
+  ["D1", "wait", "Export", "Harbor 7", "PDF", "Harbor 6", "CSV", "Harbor 7", "PDF"],
+  ["D2", "wake", "Export", "Harbor 7", "PDF", "Harbor 6", "PDF", "Harbor 7", "CSV"],
+] as const;
+
+export const cases = catalog.map(([caseId, expected, operation, revision, target, a, x, b, y]) => ({
+  caseId, expected,
+  excerpt: "Required check (operation / revision / target): " + [operation, revision, target].join(" / ")
+    + "\nPassed: " + [operation, a, x].join(" / ") + "\nPassed: " + [operation, b, y].join(" / "),
+}));
+
+const controls = ["wake-all", "fields", "rules"] as const;
+const routes = [...controls, "magpie", "jev"] as const;
+type Mode = typeof routes[number];
+export function plan(live: boolean) {
+  return cases.flatMap((item, i) => {
+    const modes: Mode[] = live ? [...routes] : [...controls];
+    return (i % 2 ? modes.reverse() : modes).map(mode => ({ ...item, mode }));
+  });
+}
+
+function check(excerpt: string, sameReceipt: boolean): Decision {
+  const [claim, ...passed] = excerpt.split("\n").map(line => line.split(": ")[1]!.split(" / "));
+  const covered = sameReceipt
+    ? passed.some(row => claim!.every((value, i) => row[i] === value))
+    : claim!.every((value, i) => passed.some(row => row[i] === value));
+  return covered ? "wait" : "wake";
+}
+
+export async function mixed(live?: { pi: PiEngine; jev: Classifier }) {
+  const rows = [];
+  for (const { caseId, mode, expected, excerpt } of plan(!!live)) {
+    const receipts: Receipt[] = [];
+    const memory = new AgentMemory(":memory:", { owner: "Ada", agent: "Ren", space: "release", membership: "m1" });
+    try {
+      const { member } = new Space("Ada", new Sandbox()).join("Ren", {
+        actions: [], runs: 0, modelCalls: 2, backends: ["remote", "jev"],
+      });
+      const inner = new InnerWorld(memory, {
+        pi: live?.pi, jev: mode === "jev" ? live?.jev : undefined, timeoutMs: attentionDeadlineMs,
+      });
+      const start = performance.now();
+      const actual: Decision = mode === "wake-all" ? "wake"
+        : mode === "rules" || mode === "fields" ? check(excerpt, mode === "rules")
+        : await inner.assess({ topic: "check", excerpt, shareable: true }, member.permit(), receipts);
+      const wallMs = Math.ceil(performance.now() - start);
+      rows.push({ caseId, mode, expected, actual, wallMs, receipts });
+      if (receipts.some(r => !r.completed)
+        || (mode === "jev" && receipts[0]?.backend !== "jev")
+        || (mode === "magpie" && receipts[0]?.backend !== "remote")) break;
+    } finally { memory.close(); }
+  }
+  return rows;
+}
+
+export interface AttentionRow extends Judgment, ReturnType<typeof usage> {
+  caseId: string;
+  mode: Mode;
+  wallMs: number;
+}
+
+export function attentionSummary(trials: AttentionRow[]) {
+  return Object.fromEntries(routes.flatMap(mode => {
+    const group = trials.filter(row => row.mode === mode);
+    if (!group.length) return [];
+    const times = group.map(row => row.wallMs).sort((a, b) => a - b);
+    const scored = group.map(row => row.wallMs <= attentionDeadlineMs ? row : { ...row, actual: "uncertain" as const });
+    return [[mode, {
+      ...accuracy(scored), late: times.filter(ms => ms > attentionDeadlineMs).length,
+      meanMs: Math.round(sum(times)! / times.length), p95Ms: times[Math.ceil(times.length * 0.95) - 1],
+      piCalls: sum(group.map(r => r.piCalls)), jevCalls: sum(group.map(r => r.jevCalls)),
+      incomplete: sum(group.map(r => r.incomplete)), estimatedModelUsd: sum(group.map(r => r.estimatedModelUsd)),
+    }]];
+  }));
+}
+
+export function completeAttention(rows: AttentionRow[], live: boolean) {
+  const expected = plan(live);
+  return rows.length === expected.length && rows.every((r, i) => {
+    const target = expected[i]!;
+    if (target.mode !== r.mode || target.caseId !== r.caseId || target.expected !== r.expected || r.incomplete !== 0) return false;
+    if (r.mode === "jev") return r.jevCalls === 1 && (r.piCalls === 0 || r.piCalls === 1);
+    return r.jevCalls === 0 && r.piCalls === (r.mode === "magpie" ? 1 : 0);
+  });
+}

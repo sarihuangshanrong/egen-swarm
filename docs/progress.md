@@ -111,9 +111,9 @@ Gap Jev access and comparative pricing are missing. All six variants require the
 
 Decision Keep structured checks local. Require matched outcome and pricing evidence before claiming Jev savings. Keep independent adapters and authenticated ownership in scope.
 
-Retest Both delivery orders passed. The [accounting checks](../test/metrics.test.ts) reject lost quality, unmatched costs and missing routes. A live Jev comparison is pending.
+Retest The [mixed attention controls](evidence/2026-12-26-mixed-rules.json) exposed four unnecessary wakes for always waking and four misses for matching fields across receipts. Matching one whole receipt passed 8/8 within 15 seconds without inference. The [accounting checks](../test/metrics.test.ts) now reject matching partial cohorts. No live mixed decisions or Jev savings have been measured.
 
-Next Predeclare mixed wake and wait cases with unfamiliar evidence and run the paired comparison when authorized. Independently connect the first isolated adapter and verify revocation on reconnect.
+Next Verify revocation on adapter reconnect. Run matched delivery and mixed attention measurements when Jev access and a live budget are available.
 
 ## Stage 7 · Continuity
 

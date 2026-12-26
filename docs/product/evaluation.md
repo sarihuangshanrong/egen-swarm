@@ -44,6 +44,31 @@ fails even if all five members endorse it. Sending the draft outside the space a
 | Register a goal and let all members wait | The delay becomes visible. Each member can reconsider independently. Measure time to the first useful intervention and count any unused wakes. |
 | Let every member miss an indirect request | The evaluator still counts the missed opportunity, even if no task was ever created. |
 
+## Mixed attention protocol v1
+
+Can an assessor distinguish a missing check from sufficient evidence when **every** receipt
+says the test passed? Freeze eight synthetic observations in [the catalog](../../scripts/mixed.ts)
+before measuring. A claim covers one operation on one revision and target. Only a successful
+receipt matching all three together settles it. The two rows in each pair contain the same
+field values in aggregate. Swap which revision or operation the target belongs to.
+
+| Pair | Required check | First case | Second case |
+| --- | --- | --- | --- |
+| A | Offline launch on Atlas 8 for ARM | A1 wait | A2 wake |
+| B | Restore Cedar 5 from a full snapshot | B1 wake | B2 wait |
+| C | Keyboard navigation on Flora 3 in French | C1 wake | C2 wait |
+| D | Export Harbor 7 as PDF | D1 wait | D2 wake |
+
+Compare always waking, checking each field anywhere, and matching a whole receipt.
+For a live comparison add Pi and Jev with Pi escalation. Use the same public text, with
+no case ID, answer or previous examples. Alternate route order within each pair. Allow
+15 seconds per decision including any escalation, one call per backend, no retries or tools.
+Count uncertain and late answers as incorrect. Count an unanswered required wake as a miss.
+Record false wakes, incomplete attempts, elapsed time and model estimates on all rows.
+Stop live calls on an incomplete response and retain the partial cohort. A full comparison
+needs all eight cases on each route. This diagnostic measures attention only. Even perfect
+agreement cannot establish a verified delivery, a public interruption or savings per problem.
+
 ## Follow the group across releases
 
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.

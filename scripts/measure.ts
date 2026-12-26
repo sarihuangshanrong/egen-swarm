@@ -1,22 +1,24 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { simulate, type SimulationReport } from "../src/simulation.ts";
-import type { Receipt } from "../src/inner-world.ts";
-import { MagpieError } from "../src/magpie.ts";
-import { accuracy, charges, compare, summarize, usage } from "./metrics.ts";
+import { jevClassifier, type Receipt } from "../src/inner-world.ts";
+import { MagpieError, magpieEngine } from "../src/magpie.ts";
+import { accuracy, charges, compareRelease, summarize, usage } from "./metrics.ts";
+import { attentionDeadlineMs, attentionSummary, completeAttention, mixed } from "./mixed.ts";
 import { conditions, transfer } from "./transfer.ts";
 
 const option = process.argv[2];
-if (!option || !["--baseline", "--paired", "--growth"].includes(option) || process.argv.length !== 3) {
-  console.error("Choose --baseline, --paired or --growth. Each uses live models.");
+if (!option || !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed"].includes(option) || process.argv.length !== 3) {
+  console.error("Choose --mixed-rules offline or --baseline, --paired, --mixed or --growth with live models.");
   process.exit(1);
 }
-if (option === "--paired" && !process.env.TYPESAFE_API_KEY?.trim()) {
+const usesJev = option === "--paired" || option === "--mixed";
+if (usesJev && !process.env.TYPESAFE_API_KEY?.trim()) {
   console.error("No TYPESAFE_API_KEY. No paired trial or savings claim can be made.");
   process.exit(1);
 }
 const rate = process.env.JEV_USD_PER_REQUEST;
-const jevUsd = option === "--paired" && rate?.trim() ? Number(rate) : undefined;
+const jevUsd = usesJev && rate?.trim() ? Number(rate) : undefined;
 if (jevUsd !== undefined && (!Number.isFinite(jevUsd) || jevUsd <= 0)) throw new Error("Invalid Jev request rate");
 
 function reconcile(attempts: Receipt[]) {
@@ -76,7 +78,7 @@ async function delivery() {
   return {
     deadlineMs, jevUsdPerRequest: jevUsd ?? null, rules: summarize(group("rules")),
     magpie: summarize(group("magpie")), hybrid: group("jev").length ? summarize(group("jev")) : null,
-    comparison: compare(group("magpie"), group("jev")), trials,
+    comparison: compareRelease(group("rules"), group("magpie"), group("jev")), trials,
   };
 }
 
@@ -91,13 +93,30 @@ async function growth() {
   return { summary, trials };
 }
 
-const result = option === "--growth" ? await growth() : await delivery();
-const report = { started, experiment: option.slice(2), model: "zhipu/glm-5.3-flash",
-  scope: "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };
+const offline = option === "--mixed-rules";
+async function attention() {
+  const rows = await mixed(offline ? undefined : {
+    jev: jevClassifier(process.env.TYPESAFE_API_KEY!), pi: await magpieEngine(),
+  });
+  const prices = offline ? new Map<Receipt, number>() : reconcile(rows.flatMap(r => r.receipts));
+  const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
+  return {
+    deadlineMs: attentionDeadlineMs, jevUsdPerRequest: jevUsd ?? null,
+    complete: completeAttention(trials, !offline),
+    summary: attentionSummary(trials), trials,
+  };
+}
+
+const result = option === "--growth" ? await growth()
+  : offline || option === "--mixed" ? await attention() : await delivery();
+const report = { started, experiment: option.slice(2), model: offline ? null : "zhipu/glm-5.3-flash",
+  scope: offline ? "Synthetic attention controls. No model calls or verified deliveries."
+    : "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };
 mkdirSync(".local", { recursive: true });
 const path = ".local/" + report.experiment + "-" + started.replaceAll(":", "-") + ".json";
 writeFileSync(path, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
 const { trials, ...summary } = report;
 console.log(summary, path);
-if (trials.some(r => r.incomplete || ("interrupted" in r && r.interrupted)) || ("comparison" in report && option === "--paired"
-  && report.comparison.reasons.length)) process.exitCode = 1;
+if (("complete" in report && !report.complete)
+  || trials.some(r => r.incomplete || ("interrupted" in r && r.interrupted))
+  || ("comparison" in report && option === "--paired" && report.comparison.reasons.length)) process.exitCode = 1;

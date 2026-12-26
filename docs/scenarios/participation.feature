@@ -125,3 +125,16 @@ Feature: Joining a space and deciding when to participate
       | Mira releases the check                     |
       | Jules pauses participation                  |
       | the request changes to a different platform |
+
+  @ES-03 @ES-04 @rfc-0001
+  Scenario Outline: Successful checks on different revisions cannot be combined
+    Given the claim requires offline launch on Atlas 8 for ARM
+    And offline launch passed on Atlas 8 for <current> and Atlas 7 for <previous>
+    When a member considers the two public receipts together
+    Then the expected private attention decision is <decision>
+    And no check is claimed and no reply is sent by the assessment
+
+    Examples:
+      | current | previous | decision |
+      | ARM     | x86      | wait     |
+      | x86     | ARM      | wake     |

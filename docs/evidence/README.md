@@ -34,6 +34,29 @@ replaced all 16 calls one for one with equal quality and no escalation, the brea
 rate would be USD 0.00002075 per decision. The actual Jev rate is unknown.
 Any retained GLM spend reduces that allowance.
 
+## Can the same policy stay quiet when the evidence suffices?
+
+[Offline rows](2026-12-26-mixed-rules.json) · [Protocol](../product/evaluation.md#mixed-attention-protocol-v1) · [Runner](../../scripts/mixed.ts)
+
+The original release exercise always needs intervention. An assessor that wakes on every
+request could pass that part without reading the evidence. We froze four pairs of synthetic
+checks with identical words within each pair, then exchanged the targets of two successful
+receipts. Four cases require review and four call for waiting. The deadline was 15 seconds.
+
+| Policy | Correct decisions | Misses | False wakes | Late or uncertain | Model calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Always wake | 4/8 | 0 | 4 | 0 | 0 |
+| Find each required field anywhere | 4/8 | 4 | 0 | 0 | 0 |
+| Require all fields in one receipt | 8/8 | 0 | 0 | 0 | 0 |
+
+For example, Atlas 8 on x86 and Atlas 7 on ARM both passed. Neither verifies Atlas 8 on ARM.
+The field rule missed every such gap. The whole-receipt rule resolved all eight in this fixed
+format. All three controls took at most 1 ms per judgment at the timer's round-up resolution,
+with zero model expense. No agent posted, accepted work or executed a tool. These are private
+decisions on synthetic inputs, so the counts cannot establish interruptions avoided in a team.
+Pi and Jev have no measurements here yet. A valid comparison must retain the wait cases and
+failed calls. An interrupted prefix of the release matrix also cannot support unit savings.
+
 ## Does a member get better on a new task?
 
 [Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)
@@ -74,20 +97,22 @@ including the initial learning session. Keep results at task-family level.
 ## Reproduce and challenge
 
 Run from a trusted host with the local [Magpie setup](../acceptance.md#optional-live-pi-check).
-These commands use real providers and may incur charges. They are separate from offline checks.
+Live commands may incur charges. Only the controls and progress report below run offline.
 
 | Command | What runs |
 | --- | --- |
 | `npm run measure -- --baseline` | The structured rule and Pi in both delivery orders. Up to 24 GLM requests. |
 | `npm run measure -- --paired` | A new matched comparison of rules, Pi and Jev with Pi escalation. Up to 24 Jev and 48 GLM requests. |
+| `npm run measure -- --mixed-rules` | Eight attention cases under three offline policies. No credentials or gateway needed. |
+| `npm run measure -- --mixed` | The same controls plus matched live routes. Up to 8 Jev and 16 GLM requests. |
 | `npm run measure -- --growth` | Six labeled judgments under four conditions. 24 GLM requests. |
 | `npm run progress` | Recalculate published outcomes and inspect gaps offline. |
 
-The paired run requires an authorized `TYPESAFE_API_KEY` in the runtime environment.
+Each run using Jev requires an authorized `TYPESAFE_API_KEY` in the runtime environment.
 For a verified flat per-request tariff only, set `JEV_USD_PER_REQUEST` to the positive USD
 rate your account pays. Leave it unset for unknown, token-based or variable pricing. In
 that case request counts remain useful and savings stay unknown. The classifier is
-`jev-latest`. Both live routes use the same per-member four-call limit, 15-second attention
+`jev-latest`. Both live release routes use the same per-member four-call limit, 15-second attention
 deadline and approved observation. A clear classification bypasses chat. Uncertainty can
 invoke Pi. Classifier failures invalidate a savings claim. If an entire case has no complete
 Jev responses the runner stops the comparison early and retains the partial results.

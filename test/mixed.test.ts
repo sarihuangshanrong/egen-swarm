@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+import { attentionDeadlineMs, attentionSummary, cases, completeAttention, mixed, type AttentionRow } from "../scripts/mixed.ts";
+import { usage, type Judgment } from "../scripts/metrics.ts";
+import { offlineEngine } from "../src/simulation.ts";
+
+function summarizeAttempts(rows: Awaited<ReturnType<typeof mixed>>): AttentionRow[] {
+  return rows.map(({ receipts, ...r }) => ({ ...r, ...usage(receipts, new Map()) }));
+}
+
+test("Swapping targets changes scope without changing the vocabulary or receipt count", async () => {
+  assert.equal(cases.length, 8);
+  for (let i = 0; i < cases.length; i += 2) {
+    const words = (index: number) => cases[index]!.excerpt.split(/\s+/).sort();
+    assert.deepEqual(words(i), words(i + 1));
+    assert.notEqual(cases[i]!.expected, cases[i + 1]!.expected);
+  }
+  const rows = summarizeAttempts(await mixed());
+  assert.ok(completeAttention(rows, false));
+  assert.ok(!completeAttention(rows, true));
+  assert.ok(!completeAttention([...rows.slice(1), rows[0]!], false));
+  assert.ok(!completeAttention(rows.slice(1), false));
+  assert.ok(!completeAttention(rows.map(r => ({ ...r, expected: "wait" })), false));
+  const summary = attentionSummary(rows);
+  assert.ok(summary["wake-all"] && summary.fields && summary.rules);
+  assert.equal(summary["wake-all"].unnecessary, 4);
+  assert.equal(summary.fields.missed, 4);
+  assert.equal(summary.rules.correct, 8);
+  assert.ok(rows.every(r => r.estimatedModelUsd === 0 && !r.piCalls && !r.jevCalls));
+});
+
+test("Late and uncertain answers stay in the denominator and unmatched prices remain unknown", () => {
+  const sample = (actual: Judgment["actual"], wallMs: number): AttentionRow => ({
+    mode: "magpie", caseId: "A2", expected: "wake", actual, wallMs, ...usage([{ backend: "remote" }], new Map()),
+  });
+  const summary = attentionSummary([sample("wake", attentionDeadlineMs), sample("wake", attentionDeadlineMs + 1),
+    sample("uncertain", 1)]).magpie;
+  assert.ok(summary);
+  assert.deepEqual([summary.cases, summary.correct, summary.missed, summary.uncertain, summary.late], [3, 1, 2, 2, 1]);
+  assert.equal(summary.estimatedModelUsd, null);
+  assert.equal(summary.incomplete, 3);
+});
+
+test("Only the public excerpt reaches either provider and an escalation costs both attempts", async () => {
+  const engine = offlineEngine();
+  const piInputs: string[] = [];
+  const classifierInputs: string[] = [];
+  const rows = summarizeAttempts(await mixed({
+    pi: { ...engine, location: "remote", streamFn: (...args) => {
+      piInputs.push(JSON.stringify(args[1]));
+      return engine.streamFn(...args);
+    } },
+    jev: async (text, _signal, receipt) => {
+      receipt!.completed = true;
+      classifierInputs.push(text);
+      return classifierInputs.length % 2 ? "uncertain" : "wait";
+    },
+  }));
+  assert.ok(completeAttention(rows, true));
+  assert.deepEqual(classifierInputs, cases.map(c => c.excerpt));
+  assert.equal(piInputs.length, 12);
+  assert.doesNotMatch(piInputs.join(""), /caseId|expected|A1|D2/);
+  const summary = attentionSummary(rows);
+  assert.ok(summary.jev);
+  assert.equal(summary.jev.jevCalls, 8);
+  assert.equal(summary.jev.piCalls, 4);
+  assert.equal(summary.jev.estimatedModelUsd, null);
+});
+
+test("An unavailable classifier ends the live matrix and preserves failed attempts", async () => {
+  const rows = summarizeAttempts(await mixed({
+    pi: { ...offlineEngine(), location: "remote" },
+    jev: async () => { throw new Error("unavailable"); },
+  }));
+  assert.equal(rows.length, 5);
+  assert.equal(rows.at(-1)!.incomplete, 1);
+  assert.equal(rows.at(-1)!.estimatedModelUsd, null);
+  assert.ok(!completeAttention(rows, true));
+});
+
+test("An explicit live run checks Jev credentials before contacting Magpie", () => {
+  const run = spawnSync(process.execPath, ["scripts/measure.ts", "--mixed"], {
+    env: { MAGPIE_BASE_URL: "invalid" }, encoding: "utf8",
+  });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /No TYPESAFE_API_KEY/);
+});

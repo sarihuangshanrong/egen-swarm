@@ -2,7 +2,7 @@ import { parse } from "csv-parse/sync";
 import type { Decision, Receipt } from "../src/inner-world.ts";
 
 // A missing meter reading is never evidence of free inference.
-function sum(values: (number | undefined | null)[]) {
+export function sum(values: (number | undefined | null)[]) {
   let total = 0;
   for (const value of values) {
     if (value == null || !Number.isFinite(value) || value < 0) return null;
@@ -92,6 +92,28 @@ export function compare(pi: Delivery[], hybrid: Delivery[]) {
     estimatedModelSavingsPct: reasons.length || !a || b === null ? null : 100 * (a - b) / a,
     reasons,
   };
+}
+
+// Matching prefixes after an interruption are not a complete release experiment.
+export function releaseGaps(rules: Delivery[], pi: Delivery[], hybrid: Delivery[]) {
+  const cases = ["single", "open", "reminders"].flatMap(s => [s + "-forward", s + "-reverse"]);
+  const reasons: string[] = [];
+  if (![rules, pi, hybrid].every(group => group.length === cases.length
+    && cases.every(id => group.some(row => row.caseId === id)))) reasons.push("Incomplete release matrix");
+  if (rules.some(r => r.piCalls || r.jevCalls || r.incomplete || r.estimatedModelUsd !== 0)) {
+    reasons.push("Invalid rules control");
+  }
+  if ([...rules, ...pi, ...hybrid].some(r => r.verified && (r.wallMs > 30_000 || r.executions !== 2))) {
+    reasons.push("Invalid verified delivery");
+  }
+  return reasons;
+}
+
+export function compareRelease(rules: Delivery[], pi: Delivery[], hybrid: Delivery[]) {
+  const comparison = compare(pi, hybrid);
+  if (!hybrid.length) return comparison;
+  const reasons = [...comparison.reasons, ...releaseGaps(rules, pi, hybrid)];
+  return { reasons, estimatedModelSavingsPct: reasons.length ? null : comparison.estimatedModelSavingsPct };
 }
 
 export interface Judgment {

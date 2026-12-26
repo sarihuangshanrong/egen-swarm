@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { accuracy, compare, summarize, type Delivery, type Judgment } from "./metrics.ts";
+import { accuracy, compareRelease, releaseGaps, summarize, type Delivery, type Judgment } from "./metrics.ts";
+import { attentionDeadlineMs, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
 type Run = Delivery & { mode: string };
 type Observation = Judgment & { condition: string; caseId: string; incomplete: number };
-const matrix = ["single", "open", "reminders"].flatMap(s => [s + "-forward", s + "-reverse"]).sort();
 
 // Recalculate outcomes from redacted trial rows. The reviewer still checks provenance and scope.
 export function evidence(root: string, roadmap: string) {
   let paired = false;
+  let mixed = false;
   let transfer = false;
   const reports = readdirSync(root).filter(file => file.endsWith(".json")).map(file => {
     const raw = readFileSync(resolve(root, file), "utf8");
@@ -17,6 +18,30 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "mixed-rules" || data.experiment === "mixed") {
+      const live = data.experiment === "mixed";
+      const rows: AttentionRow[] = data.trials;
+      const planned = plan(live);
+      assert.equal(data.deadlineMs, attentionDeadlineMs);
+      assert.ok(rows.length > 0 && rows.length <= planned.length);
+      for (const [i, r] of rows.entries()) {
+        const { caseId, mode, expected } = planned[i]!;
+        assert.deepEqual([r.caseId, r.mode, r.expected], [caseId, mode, expected]);
+        assert.ok(["wake", "wait", "uncertain"].includes(r.actual));
+        assert.ok(Number.isInteger(r.wallMs) && r.wallMs >= 0);
+        if (mode !== "magpie" && mode !== "jev") {
+          assert.deepEqual([r.piCalls, r.jevCalls, r.incomplete, r.estimatedModelUsd], [0, 0, 0, 0]);
+        }
+      }
+      assert.equal(data.complete, completeAttention(rows, live));
+      assert.deepEqual(data.summary, attentionSummary(rows));
+      if (live && data.complete) mixed = true;
+      console.log(file, Object.entries(data.summary).map(([mode, value]) => {
+        const s = value as ReturnType<typeof accuracy>;
+        return mode + " " + s.correct + "/" + s.cases + " (" + s.missed + " missed, " + s.unnecessary + " false wakes)";
+      }).join(" · "), data.complete ? "" : "· partial");
+      continue;
+    }
     if (data.experiment === "growth") {
       const rows: Observation[] = data.trials;
       const groups = ["fresh", "retained", "forgotten", "lookup"];
@@ -39,12 +64,11 @@ export function evidence(root: string, roadmap: string) {
     assert.ok(["paired", "baseline"].includes(data.experiment));
     const rows: Run[] = data.trials;
     const arm = (mode: string) => rows.filter(r => r.mode === mode);
-    const matched = ["rules", "magpie", "jev"].every(mode =>
-      JSON.stringify(arm(mode).map(r => r.caseId).sort()) === JSON.stringify(matrix));
+    const matched = !releaseGaps(arm("rules"), arm("magpie"), arm("jev")).length;
     assert.deepEqual(summarize(arm("rules")), data.rules);
     assert.deepEqual(summarize(arm("magpie")), data.magpie);
     assert.deepEqual(arm("jev").length ? summarize(arm("jev")) : null, data.hybrid);
-    assert.deepEqual(compare(arm("magpie"), arm("jev")), data.comparison);
+    assert.deepEqual(compareRelease(arm("rules"), arm("magpie"), arm("jev")), data.comparison);
     if (matched && data.experiment === "paired" && data.jevUsdPerRequest > 0
       && rows.every(r => !r.incomplete && r.estimatedModelUsd !== null)
       && data.magpie.usdPerVerified > 0 && data.hybrid?.usdPerVerified > 0
@@ -54,6 +78,9 @@ export function evidence(root: string, roadmap: string) {
       "· estimated model USD per verified delivery", data.magpie.usdPerVerified?.toPrecision(4) ?? "unknown",
       "· Jev savings", rate == null ? "unknown" : rate.toFixed(2) + "%");
   }
-  if (/^\| 6 · [^|]+\| Verified /m.test(roadmap)) assert.ok(paired, "Missing priced, matched Jev and Pi evidence");
+  if (/^\| 6 · [^|]+\| Verified /m.test(roadmap)) {
+    assert.ok(paired, "Missing priced, matched Jev and Pi evidence");
+    assert.ok(mixed, "Missing complete mixed attention comparison");
+  }
   if (/^\| 7 · [^|]+\| Verified /m.test(roadmap)) assert.ok(transfer, "Missing complete transfer controls");
 }
