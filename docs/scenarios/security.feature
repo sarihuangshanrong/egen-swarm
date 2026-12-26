@@ -72,3 +72,13 @@ Feature: A member's authority stays with its owner
     And no request ID or owner decision appears in the public thread
     When the owner approves and the process stops before dispatch
     Then a restart permits only one dispatch for that generation
+
+  @ES-01 @ES-06 @ES-19
+  Scenario: Two local agents submit proposals through separate channels
+    Given the host binds each member connection to a different owner's agent
+    And both agents receive the same public thread
+    When one message tries to name the other member or inspect its approvals
+    Then neither request changes the room or reveals a private record
+    When both agents volunteer for the same scope using the same local command ID
+    Then one proposal stands under its channel's identity
+    And the revoked channel cannot retrieve its old reply or submit new work

@@ -21,7 +21,7 @@ no model account or external service.
 | Command | Boundary | Pass condition |
 | --- | --- | --- |
 | `npm run check` | TypeScript, unit and integration tests, documentation and CLI | Types and examples agree with the repository structure. Protocol, permission, memory and process assertions pass. |
-| `npm run test:e2e` | [CLI subprocesses](../test/e2e/cli.test.ts) and [recovery](../test/e2e/recovery.test.ts) | Each of six cases runs with two delivery orders and two decision paths. Approval, malformed commands and process interruptions run separately. |
+| `npm run test:e2e` | [CLI subprocesses](../test/e2e/cli.test.ts), [recovery](../test/e2e/recovery.test.ts) and [member channels](../test/e2e/channel.test.ts) | Each of six cases runs with two delivery orders and two decision paths. Approval, malformed commands, process interruptions and separate local clients run independently. |
 | `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence on desktop and mobile layouts without network access. |
 | `npm run accept` | Entire offline suite | All of the above exit successfully. A missing browser is a failure. |
 
@@ -36,6 +36,13 @@ only the files selected for commit, and with 26.15.0 in the working tree. Each r
 44 unit and integration tests, 10 CLI tests and 2 browser tests. The CLI matrix covered
 24 coordination runs. Chrome used desktop and mobile viewports of 1280 × 900 and 390 × 844.
 The documentation check covered 21 requirements, 53 scenario examples and 40 trace steps.
+
+### Recovery and channel results on 2026-12-26
+
+The extended suite passed in a clean directory with Node.js 24.24.0 and in the working
+tree with 26.15.0. Both runs passed 50 unit and integration tests, 13 end-to-end tests
+and 2 browser tests. The documentation checker covered 21 requirements, 57 scenario
+examples and 40 trace steps. These runs used synthetic data and no live provider calls.
 
 ## Restart and recovery
 
@@ -56,6 +63,19 @@ stops a dedicated child process at seven points and reopens the same room betwee
 generation changes, permanent cancellation, grant updates, expiry and incomplete history.
 The simulated receiver and room share a transaction boundary. Remote tools require their own
 evidence of completion or irreversible cancellation.
+
+## Separate member channels
+
+Run `node --test test/e2e/channel.test.ts`. Two local child processes propose the same check
+under different synthetic owners. The host binds a separate [channel](../src/member-channel.ts)
+to each member. Each client reads the same initial facts and uses the same command ID. The
+test reverses delivery order, rejects impersonation and attempts to inspect approvals, and
+revokes the winner before a retry. Neither the revoked channel nor an old generation can
+start new work. The only accepted message types are a public read and a scoped command.
+
+The test establishes a local message boundary. The parent chooses the initial binding and
+both children run on the same machine. It does not establish independent authentication,
+OS isolation, real personal agent interoperability or model quality.
 
 ## Six CLI cases
 

@@ -81,6 +81,11 @@ Compare the short private audit with what appears in the shared thread.
 
 ## Before connecting an independent agent
 
+The [local channel test](../acceptance.md#separate-member-channels) binds one membership
+per child connection. The trusted parent holds the owner handles. A client cannot select an
+actor, query an approval or specify a grant in a message. The channel does not sandbox its
+client process or verify a remote identity. Use only trusted synthetic clients.
+
 OpenClaw's [gateway trust model](https://docs.openclaw.ai/gateway/security) and the
 [Hermes security guide](https://hermesagent.com/docs/user-guide/security) highlight the roles of
 identity, authorization and isolation. A live Egen adapter must bind verified principals to

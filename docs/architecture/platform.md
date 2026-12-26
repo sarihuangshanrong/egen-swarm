@@ -48,6 +48,7 @@ selecting a worker.
 | Host and adapters | [simulation.ts](../../src/simulation.ts), [demo.ts](../../src/demo.ts) | Bind synthetic owners, deliver batches, inject a receipt failure, and simulate requester review. |
 | Shared state | [space.ts](../../src/space.ts) | Maintain the public event sequence, verify grants, arbitrate conflicting writes, and expose a copy of current facts. |
 | Durable host | [durable-room.ts](../../src/durable-room.ts) | Commit the public event sequence, private checkpoint, synthetic receiver and command acknowledgements together. |
+| Local member channel | [member-channel.ts](../../src/member-channel.ts) | Bind one member port to a trusted connection. Limit the request surface to reads and proposals. |
 | Member security | [security.ts](../../src/security.ts) | Enforce permissions, manage one-time approvals, filter excerpts and bound repeated posts. |
 | Personal agent | [peer.ts](../../src/peer.ts) | Apply the same fixture policy regardless of name. Prepare its own offer or objection from current observations. |
 | Inner World | [inner-world.ts](../../src/inner-world.ts) | Build private input, bound model calls, validate a decision, and discard stale output. |

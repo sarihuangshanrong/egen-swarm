@@ -105,13 +105,15 @@ Next Exercise the same command surface through separate owner processes.
 
 Question Can one owner impersonate another member or read its private context across a real process boundary?
 
-Observed The [durable host](../src/durable-room.ts) checks each owner mapping and grant version but trusts the caller that binds the handle.
+Observed Two [child processes](../test/e2e/channel.test.ts) read the same initial facts. A forged actor, extra member field and owner query were all refused. Only one claim stood. Revocation blocked even the previously successful reply.
 
-Gap A name alone is insufficient proof of identity. A second SQLite connection still shares the host's privileges.
+Gap The initial experiment always delivered Mira's proposal first. Both processes also ran under the same OS account. Neither the host's identity mapping nor a real owner runtime has been independently authenticated.
 
-Decision Start with separate member channels. Keep all owner controls and storage inside the trusted host during this experiment.
+Decision Repeat with the other owner first. Keep owner controls off the member connection. Maintain the stage as Active until independent adapters and comparative evaluation are demonstrated.
 
-Next Give two separate processes the same public facts and separate owner identities. Reject an attempted cross-owner command before any room change.
+Retest `node --test test/e2e/channel.test.ts` exercises both orders. The first valid offer wins in each. Both channels lose access to a stale generation.
+
+Next Connect the first independent adapter to synthetic observations using an isolated test profile. Verify the identity binding, revocation on reconnect and absence of owner files in its inputs. Compare with the local channel tests.
 
 ## Stage 7 · Continuity
 
