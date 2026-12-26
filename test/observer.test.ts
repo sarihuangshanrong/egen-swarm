@@ -169,3 +169,18 @@ test("A second host's grant revision fences a reply even without local invalidat
   assert.equal(link.closes(), 1);
   assert.equal(link.inputs.length, 1);
 });
+
+test("The idle limit runs between turns and never replaces the response deadline", async t => {
+  const { member } = setup(t);
+  const link = transport();
+  const session = observerSession(member, link.pipe, 1000, 10);
+  const result = session.ask();
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.equal(link.closes(), 0);
+  link.reply(assess(link.inputs[0]!));
+  assert.equal(await result, "wake");
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.equal(link.closes(), 1);
+  await assert.rejects(session.ask(), /unavailable/);
+  assert.throws(() => observerSession(member, transport().pipe, 1000, 0), /idle/);
+});

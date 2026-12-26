@@ -179,6 +179,11 @@ The single-turn check reads one bounded JSON object from standard input. Its fou
 choice can return. Test an open check, a held check and two in-flight changes. Check the
 [observed timings and limits](evidence/README.md#can-openclaw-observe-a-check-without-acting).
 
+The same command then [interrupts](../scripts/interrupt-observer.ts) only the synthetic CLI
+children that it started. A pending turn must fail when the host terminates a warm process.
+An explicit replacement must wait if a peer has claimed the check. After revocation the
+host must refuse to start one. The idle check shortens the default 30 seconds to 100 ms.
+
 Run `npm run measure:openclaw` separately for the [paired process comparison](evidence/README.md#does-keeping-an-observer-open-help).
 Both routes use the same newline-delimited JSON protocol. Each frame is limited to 512 ASCII
 bytes. Only one request is outstanding. Each sequence gets a new temporary profile. Reusing a

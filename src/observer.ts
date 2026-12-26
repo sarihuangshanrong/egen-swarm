@@ -47,15 +47,20 @@ interface Transport {
 const claimed = new WeakSet<Transport>();
 
 /** Bind one transport for its lifetime. Neither the caller nor the process can choose another member. */
-export function observerSession(port: ReadPort & { invalidated: AbortSignal }, transport: Transport, timeoutMs = 30_000) {
+export function observerSession(port: ReadPort & { invalidated: AbortSignal }, transport: Transport, timeoutMs = 30_000,
+  idleMs = 30_000) {
   if (claimed.has(transport)) throw new Error("Observer transport already bound");
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30_000) throw new Error("Invalid timeout");
+  if (!Number.isSafeInteger(idleMs) || idleMs < 1 || idleMs > 30_000) throw new Error("Invalid idle limit");
   claimed.add(transport);
   let closed = false;
   let busy = false;
+  let idle = setTimeout(close, idleMs);
+  idle.unref();
   function close() {
     if (closed) return;
     closed = true;
+    clearTimeout(idle);
     port.invalidated.removeEventListener("abort", close);
     transport.close();
   }
@@ -65,6 +70,7 @@ export function observerSession(port: ReadPort & { invalidated: AbortSignal }, t
   async function ask(): Promise<Decision | undefined> {
     if (closed || busy) throw new Error("Observer unavailable");
     busy = true;
+    clearTimeout(idle);
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const observation = observeCleanCheck(port, timeoutMs);
@@ -85,6 +91,10 @@ export function observerSession(port: ReadPort & { invalidated: AbortSignal }, t
     } finally {
       clearTimeout(timer);
       busy = false;
+      if (!closed) {
+        idle = setTimeout(close, idleMs);
+        idle.unref();
+      }
     }
   }
 

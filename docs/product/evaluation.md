@@ -140,6 +140,16 @@ A transport failure is never a correct discard. Record partial sequences on fail
 This is a transport measurement with a fixed rule. It cannot price a verified goal or
 estimate the cost of a personal agent's reasoning.
 
+### Observer interruption
+
+Use a warm process and interrupt the second turn with the reply still pending. In one trial
+a peer claims the check before an explicit restart. The replacement must wait on the new
+facts. In another trial revoke the observing membership before restarting. No replacement
+may start. Require zero public changes by the observer and no automatic retries. Count the
+two interrupted requests as failures. Give each trial 30 seconds including startup and exit.
+In the surviving branch shorten the idle limit to 100 ms and require the replacement to
+exit without another request. Keep the ordinary idle limit at 30 seconds.
+
 ## Follow the group across releases
 
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.

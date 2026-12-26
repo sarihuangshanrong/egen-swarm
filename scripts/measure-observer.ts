@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { DurableRoom } from "../src/durable-room.ts";
-import { observerSession } from "../src/observer.ts";
 import { events, observerDeadline, observerPlan, observerResults, type Sequence } from "./observer-metrics.ts";
 import { openClawProfile } from "./openclaw-profile.ts";
-import { launchObserver } from "./openclaw-process.ts";
+import { openObserver } from "./openclaw-process.ts";
 
 const started = new Date().toISOString();
 const trials: Sequence[] = [];
@@ -23,19 +22,18 @@ for (const { pair, mode } of observerPlan) {
   room.join(name, principal, grant);
   room.join(other, principal === "Ada" ? "Bo" : "Ada", grant);
   const port = room.member(name), peer = room.member(other), owner = room.owner(name, principal);
-  let processHandle: ReturnType<typeof launchObserver> | undefined;
-  let session: ReturnType<typeof observerSession> | undefined;
+  let processHandle: ReturnType<typeof openObserver> | undefined;
   const start = performance.now();
   try {
     for (const event of events) {
       if (event === "reopened") peer.send(event, { type: "release", scope: "clean", generation: 1 });
       if (event === "held-again") peer.send(event, { type: "claim", scope: "clean", generation: 1 });
       const tick = performance.now();
-      if (!session) {
+      if (!processHandle) {
         row.processes++;
-        processHandle = launchObserver(profile);
-        session = observerSession(port, processHandle, observerDeadline);
+        processHandle = openObserver(port, profile);
       }
+      const { session } = processHandle;
       const answer = session.ask();
       if (event === "competing") peer.send(event, { type: "claim", scope: "clean", generation: 0 });
       if (event === "revoked") owner.revoke();
@@ -54,8 +52,7 @@ for (const { pair, mode } of observerPlan) {
       assert.ok(wallMs <= observerDeadline);
       if (mode === "fresh" || session.closed) {
         session.close();
-        assert.ok(await processHandle!.exited);
-        session = undefined;
+        assert.ok(await processHandle.exited);
         processHandle = undefined;
       }
     }
@@ -63,9 +60,8 @@ for (const { pair, mode } of observerPlan) {
     // Retain timings and completed attempts without raw CLI output, identities or turn IDs.
     row.interrupted = true;
   } finally {
-    session?.close();
     if (processHandle) {
-      processHandle.close();
+      processHandle.session.close();
       if (!await processHandle.exited) row.interrupted = true;
     }
     row.elapsedMs = elapsed(start);

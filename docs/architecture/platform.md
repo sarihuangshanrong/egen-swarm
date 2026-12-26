@@ -94,7 +94,9 @@ the transport once and generates every input from that member's own read port. A
 claim invalidates one answer. A committed local pause, departure, grant change, revocation
 or room shutdown closes the session and ends input to the process. A separate host does
 not send an immediate close notification. The next read or reply checks the persisted
-version and prevents stale access. There is no personal account binding.
+version and prevents stale access. An idle observer closes after at most 30 seconds.
+An interrupted turn fails without automatic replay. The host checks the original grant
+again before spawning a replacement. There is no personal account binding.
 
 ## A decision in the Inner World
 

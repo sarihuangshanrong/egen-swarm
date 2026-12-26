@@ -1,0 +1,196 @@
+{
+  "started": "2026-12-26T18:20:33.674Z",
+  "experiment": "openclaw-reuse",
+  "cliVersion": "2026.3.12",
+  "deadlineMs": 30000,
+  "scope": "Synthetic read-only observations. Fixed rule, no inference or verified deliverables.",
+  "summary": {
+    "complete": true,
+    "fresh": {
+      "complete": true,
+      "processes": 12,
+      "usable": 8,
+      "discarded": 4,
+      "missed": 0,
+      "falseWakes": 0,
+      "totalMs": 8867.853,
+      "firstMeanMs": 860.112,
+      "laterMeanMs": 642.851,
+      "msPerUsable": 1108.482
+    },
+    "reuse": {
+      "complete": true,
+      "processes": 2,
+      "usable": 8,
+      "discarded": 4,
+      "missed": 0,
+      "falseWakes": 0,
+      "totalMs": 2368.673,
+      "firstMeanMs": 864.128,
+      "laterMeanMs": 0.344,
+      "msPerUsable": 296.084
+    }
+  },
+  "trials": [
+    {
+      "pair": 1,
+      "mode": "fresh",
+      "turns": [
+        {
+          "event": "open",
+          "actual": "wake",
+          "wallMs": 863.557
+        },
+        {
+          "event": "competing",
+          "actual": "discard",
+          "wallMs": 634.114
+        },
+        {
+          "event": "held",
+          "actual": "wait",
+          "wallMs": 652.059
+        },
+        {
+          "event": "reopened",
+          "actual": "wake",
+          "wallMs": 643.499
+        },
+        {
+          "event": "held-again",
+          "actual": "wait",
+          "wallMs": 637.542
+        },
+        {
+          "event": "revoked",
+          "actual": "discard",
+          "wallMs": 631.55
+        }
+      ],
+      "elapsedMs": 4433.975,
+      "processes": 6,
+      "interrupted": false,
+      "closedOnRevoke": true
+    },
+    {
+      "pair": 1,
+      "mode": "reuse",
+      "turns": [
+        {
+          "event": "open",
+          "actual": "wake",
+          "wallMs": 870.563
+        },
+        {
+          "event": "competing",
+          "actual": "discard",
+          "wallMs": 0.563
+        },
+        {
+          "event": "held",
+          "actual": "wait",
+          "wallMs": 0.36
+        },
+        {
+          "event": "reopened",
+          "actual": "wake",
+          "wallMs": 0.29
+        },
+        {
+          "event": "held-again",
+          "actual": "wait",
+          "wallMs": 0.279
+        },
+        {
+          "event": "revoked",
+          "actual": "discard",
+          "wallMs": 0.264
+        }
+      ],
+      "elapsedMs": 1193.859,
+      "processes": 1,
+      "interrupted": false,
+      "closedOnRevoke": true
+    },
+    {
+      "pair": 2,
+      "mode": "reuse",
+      "turns": [
+        {
+          "event": "open",
+          "actual": "wake",
+          "wallMs": 857.693
+        },
+        {
+          "event": "competing",
+          "actual": "discard",
+          "wallMs": 0.603
+        },
+        {
+          "event": "held",
+          "actual": "wait",
+          "wallMs": 0.419
+        },
+        {
+          "event": "reopened",
+          "actual": "wake",
+          "wallMs": 0.309
+        },
+        {
+          "event": "held-again",
+          "actual": "wait",
+          "wallMs": 0.405
+        },
+        {
+          "event": "revoked",
+          "actual": "discard",
+          "wallMs": 0.286
+        }
+      ],
+      "elapsedMs": 1174.814,
+      "processes": 1,
+      "interrupted": false,
+      "closedOnRevoke": true
+    },
+    {
+      "pair": 2,
+      "mode": "fresh",
+      "turns": [
+        {
+          "event": "open",
+          "actual": "wake",
+          "wallMs": 856.667
+        },
+        {
+          "event": "competing",
+          "actual": "discard",
+          "wallMs": 634.623
+        },
+        {
+          "event": "held",
+          "actual": "wait",
+          "wallMs": 638.855
+        },
+        {
+          "event": "reopened",
+          "actual": "wake",
+          "wallMs": 643.783
+        },
+        {
+          "event": "held-again",
+          "actual": "wait",
+          "wallMs": 641.368
+        },
+        {
+          "event": "revoked",
+          "actual": "discard",
+          "wallMs": 634.597
+        }
+      ],
+      "elapsedMs": 4433.878,
+      "processes": 6,
+      "interrupted": false,
+      "closedOnRevoke": true
+    }
+  ]
+}

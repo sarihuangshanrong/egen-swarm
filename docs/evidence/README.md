@@ -184,8 +184,28 @@ model calls or sandbox charges.
 
 This compares transport overhead for the same fixed rule. It measures neither inference
 nor the cost of solving a problem. The rule remains local by default. Two sequences per
-route cannot predict a typical workload. A reused observer needs interruption tests and
-a bound on idle lifetime before use with real sessions.
+route cannot predict a typical workload.
+
+### Interrupted observers
+
+The [failure trial](../../scripts/interrupt-observer.ts) initially accepted a reply after
+the host had signalled termination. The assertion expecting a failed turn stopped the first
+trial. A line already in the pipe could arrive before the close event. The transport now
+rejects buffered output after termination is signalled, checks unexpected exits and closes
+the input pipe on failure. An idle session closes after 30 seconds by default.
+
+In the retest we killed two warm processes with a pending turn. **Both interrupted turns
+failed** and neither retried automatically. With a new claim, an explicit replacement read
+the current state, returned wait and exited after the shortened 100 ms idle interval
+(1,961 ms total). With a revoked grant, the host refused to start a replacement
+(1,192 ms total). Both trials finished within 30 seconds. No tool ran and no model was
+called. The host still needs to decide whether to start a fresh observer.
+
+The [second matched measurement](2026-12-26-openclaw-reuse-retest.json) repeated the
+six-turn sequences after the fix. Elapsed time per usable reply was 1,108.482 ms fresh and
+296.084 ms reused, down 73.3%. The first mean was slightly slower with reuse (864 versus
+860 ms). Each route retained eight correct usable replies, four correct discards and no
+misses. This retest is separate from the deliberate interruptions.
 
 ## Does a member get better on a new task?
 

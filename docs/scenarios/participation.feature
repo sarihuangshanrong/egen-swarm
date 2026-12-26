@@ -157,3 +157,12 @@ Feature: Joining a space and deciding when to participate
     When one owner revokes membership during an observation
     Then its pending decision is discarded and its connection closes
     And the other member may continue observing without posting or accepting work
+
+  @ES-03 @ES-04 @ES-07
+  Scenario: An observer stops before returning an answer
+    Given a member has an unanswered observation and its private process exits
+    When the owner requests a new observer after a peer claims the check
+    Then the replacement reviews current evidence and waits
+    And the interrupted request is never replayed
+    And a revoked grant cannot start a replacement
+    And the replacement closes after its idle limit

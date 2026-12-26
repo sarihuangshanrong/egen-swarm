@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
 import { assess } from "../adapters/openclaw/index.ts";
-import type { CleanObservation } from "../src/observer.ts";
+import type { DurableRoom } from "../src/durable-room.ts";
+import { observerSession, type CleanObservation } from "../src/observer.ts";
 import type { openClawProfile } from "./openclaw-profile.ts";
 
 // One private pipe and at most one outstanding request. Termination is part of the trial.
-export function launchObserver(profile: ReturnType<typeof openClawProfile>) {
+function launchObserver(profile: ReturnType<typeof openClawProfile>) {
   const child = spawn(profile.command, profile.args, profile.options);
   const prefix = "EGEN_RESULT ";
   let pending: { input: CleanObservation; resolve: (value: unknown) => void; reject: (error: Error) => void } | undefined;
@@ -14,17 +15,24 @@ export function launchObserver(profile: ReturnType<typeof openClawProfile>) {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   function fail() {
+    if (failed) return;
     failed = true;
+    child.stdin.destroy();
     pending?.reject(new Error("Observer protocol failure"));
     pending = undefined;
-    if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    if (!child.killed && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
   }
 
   child.on("error", fail);
+  child.once("exit", code => {
+    if (!closing || code !== 0) fail();
+  });
   child.stdin.on("error", fail);
   child.stderr.resume();
   child.stdout.setEncoding("utf8");
   child.stdout.on("data", (chunk: string) => {
+    // A buffered line can arrive after the host signalled termination, before close.
+    if (failed || child.killed) return fail();
     output += chunk;
     if (output.length > 65536) return fail();
     const lines = output.split("\n");
@@ -64,5 +72,23 @@ export function launchObserver(profile: ReturnType<typeof openClawProfile>) {
       child.stdin.write(JSON.stringify(input) + "\n");
     });
   }
-  return { exchange, close, exited };
+  function interruptPending() {
+    if (!pending || closing || failed) throw new Error("No pending observation");
+    return child.kill("SIGKILL");
+  }
+  return { exchange, close, exited, interruptPending, signal: () => child.signalCode };
+}
+
+// Restart is an explicit host decision. The previous grant cannot silently follow a revision.
+export function openObserver(port: ReturnType<DurableRoom["member"]>, profile: ReturnType<typeof openClawProfile>,
+  idleMs = 30_000) {
+  port.read();
+  const pipe = launchObserver(profile);
+  try {
+    const session = observerSession(port, pipe, 30_000, idleMs);
+    return { session, exited: pipe.exited, interruptPending: pipe.interruptPending, signal: pipe.signal };
+  } catch (error) {
+    pipe.close();
+    throw error;
+  }
 }
