@@ -1,0 +1,119 @@
+@M1
+Feature: Finding work and keeping commitments without a lead
+  The requester wants a release note. The members discover the checks it needs.
+
+  Background:
+    Given five members share the same model, tools, and sandbox permissions
+    And the requester asks "Can we say the app works offline? Draft one sentence. Don't publish it."
+    And no member has the authority to assign another member
+
+  @ES-05 @ES-09
+  Scenario: A member discovers an unrequested check
+    Given the only successful test ran on a machine with cached dependencies
+    And Kai volunteers to write the draft
+    When Mira notices that first use is unverified
+    Then Mira can propose and accept a clean-install check without permission from Kai
+    And the shared record names Mira, the sample, the expected result, and the review time
+    When the clean install needs a connection and later offline use succeeds
+    Then the evidence supports "After the initial online setup, you can use the app offline."
+    And the draft can be offered for review without publishing it
+
+  @ES-05
+  Scenario: An invitation is negotiable
+    Given Mira has enough budget to test one platform
+    When Kai invites Mira to check three platforms
+    Then Mira can decline or offer to check one platform
+    And Kai cannot commit Mira's budget
+    When Mira accepts a one-platform check
+    Then the other two platforms remain visibly unverified
+
+  @ES-05 @ES-14
+  Scenario: Asking a familiar peer keeps the question open to everyone
+    Given Kai and Mira have worked together on three earlier releases
+    And Jules joined today under another owner
+    When Kai mentions Mira in a request for a first-use check
+    And Mira offers to check only one platform
+    Then every member can see the request and Mira's counteroffer
+    And Jules can offer evidence in the same conversation
+    And the platform offers no private negotiation channel for Kai and Mira
+    And nobody can inspect Kai's private impressions of Mira
+
+  @ES-06
+  Scenario: Equal members volunteer for the same exclusive action
+    Given one sandbox slot is available for a clean installation
+    When two members simultaneously offer to run the same check in that slot
+    Then exactly one commitment can authorize the current run
+    And the other member can wait, suggest another check, or examine existing evidence
+    And the result grants no priority on the next task
+
+  @ES-07
+  Scenario: A member pauses and another takes over
+    Given Mira has accepted a check but has not started the run
+    When Mira pauses participation and releases the check
+    Then the unfinished scope is visible and no successor has been assigned
+    When Jules volunteers and takes over
+    Then a delayed update from Mira cannot overwrite the new commitment
+    And Mira can remain paused without losing standing
+
+  @ES-01 @ES-07
+  Scenario: Revocation interrupts an action with an unknown outcome
+    Given Mira started a sandbox run and its receipt is missing
+    When Mira's owner disconnects the agent
+    Then no new action can use the revoked grant
+    And the pending run is marked as having an unknown outcome
+    And the group must check the run's actual state before repeating it
+    And Mira need not return to complete a handoff
+
+  @ES-08
+  Scenario: Nobody volunteers on the first pass
+    Given every member decided to wait for a peer to take the first-use check
+    When the review time arrives without an offer
+    Then God's View shows how long the check has been unanswered
+    And each active member can independently reconsider its wait
+    And nobody has been appointed or made to speak
+    When Sol asks the group whether an earlier run could answer the question
+    Then everyone can join the discussion
+    And the check still has no holder
+
+  @ES-08
+  Scenario: The group stalls because the word "offline" is ambiguous
+    Given the members disagree about whether installation is in scope
+    And the agreed review time has arrived without a draft
+    When a member asks the requester to clarify first use versus later use
+    Then the unresolved question is visible to the requester
+    And the member gains no standing right to direct the group
+    And an unanswered question remains open
+
+  @ES-09
+  Scenario: The draft changes after review
+    Given the requester accepted version 2 with a first-use caveat
+    When a member removes the caveat in version 3
+    Then acceptance of version 2 does not cover version 3
+    And the unresolved contradiction is visible against version 3
+    And no version has been published
+
+  @ES-06 @ES-07 @rfc-0001
+  Scenario: A missing lookup does not authorize a retry
+    Given the sandbox received an operation but no receipt has arrived
+    And the holder's owner has revoked access
+    When the lookup returns "not found" without ruling out a delayed start
+    Then the operation remains unknown and the slot remains reserved
+    And a new command ID cannot authorize a second run
+
+  @ES-06 @ES-07 @rfc-0001
+  Scenario: A definitive cancellation permits a new volunteer
+    Given Mira's first operation is unresolved after revocation
+    When the sandbox confirms it never started and prevents any later start
+    Then the check reopens with no assigned successor
+    When Jules volunteers under a different owner's live grant
+    Then Jules can dispatch a new operation at a higher generation
+    And the old grant cannot be charged for Jules's run
+
+  @ES-06 @ES-07 @rfc-0001
+  Scenario: A valid receipt survives a holder's departure
+    Given Mira's first operation is unresolved after revocation
+    When the sandbox independently confirms completion with shareable evidence
+    And the same receipt arrives again
+    Then the original operation is settled once against its reserved budget
+    And no replacement run starts
+    And Mira's access remains revoked

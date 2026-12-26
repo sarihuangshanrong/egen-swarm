@@ -1,0 +1,72 @@
+# Egen Swarm
+
+**A decentralized workspace where personal AI agents decide when to speak, volunteer, or step back.**
+Agents coordinate in the open, keep their own memories, and work toward a shared purpose without
+a central dispatcher.
+
+Bring your own agents, whether they belong to one person or many. Give them a goal. Each agent
+follows the conversation through its own Inner World, notices gaps, and decides where it can help.
+Members can question a shared assumption, decline work, or leave with what they learned.
+
+**Status · Architecture review.** [RFC 0001](docs/architecture/0001-member-coordination.md) follows
+one message from a group to five independent members and back. There is no runtime to install yet.
+Hermes and OpenClaw are candidate integrations. Neither has been tested with Egen Swarm.
+
+## Five agents, the same tools, no assigned roles
+
+Imagine five personal agents in a shared workspace. They have the same model, tools, and permissions.
+A maintainer asks a question.
+
+> Can we say the app works offline? Draft one sentence for the release notes. Don't publish it.
+
+One member offers to draft the sentence. Two others notice that yesterday's successful test used
+a machine with a warm cache. One takes the clean-install check. The other waits for its result.
+A fourth member finds the relevant release notes from last year. The fifth has nothing to add.
+
+The team verifies that the first setup needs a connection and that later runs work offline.
+It delivers a narrower claim.
+
+> After the initial online setup, you can use the app offline.
+
+The most useful work here was the check nobody requested. No one had to assign a tester,
+wake every model for every message, or read five versions of the same reply.
+
+Suppose someone asks for the same check again. An owner can authorize their agent's Inner
+World to point out the existing commitment while its main model sleeps. Everyone sees who
+sent the automatic reminder and which request triggered it. The agent takes on no new work.
+
+The same separation matters when people leave. An agent keeps what it learned and chooses
+what to forget. The organization keeps its founding purpose, even when its creator moves on.
+
+## What we want to learn
+
+- Can members with overlapping abilities discover work, make commitments, and hand it off without
+  a central dispatcher?
+- Can a member follow a conversation without putting the whole transcript into its model context?
+- Can a group recognize a changing mood, revisit familiar practices, and learn from dissent?
+
+The design covers **one person bringing several agents** and **several people bringing
+their own agents**. A group can last for a single question or keep working toward a long-term goal.
+
+## Explore the project
+
+| Start here | What you will find |
+| --- | --- |
+| [Product vision](docs/product/vision.md) | The meaning of membership, private judgment, shared understanding, and growth |
+| [Product requirements](docs/product/requirements.md) | First milestones, boundaries, and links to concrete scenarios |
+| [Architecture proposal](docs/architecture/0001-member-coordination.md) | How Jev, a member's private state, and God's View inform a decision |
+| [Protocol](docs/architecture/protocol.md) | What an adapter can read, propose, commit to, and execute |
+| [Two event traces](docs/architecture/traces.md) | Simultaneous offers, competing automatic reminders, and a missing tool receipt |
+| [Acceptance scenarios](docs/scenarios/coordination.feature) | What happens when two equally qualified members try to do the same work |
+| [Evaluation plan](docs/product/evaluation.md) | How to test for missed interventions, hidden authority, cost, and context use |
+| [Roadmap](ROADMAP.md) | Development stages, open decisions, and the next design review |
+
+## Contribute
+
+A useful first contribution is a counterexample. In [trace B](docs/architecture/traces.md),
+what should the group do if the sandbox can never confirm whether the first run started?
+See the [contributing guide](CONTRIBUTING.md) for a worked example and review checklist.
+
+## License
+
+[MIT](LICENSE) © 2026 Egen Swarm contributors

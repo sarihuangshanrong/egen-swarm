@@ -1,0 +1,127 @@
+@M1
+Feature: Joining a space and deciding when to participate
+  Members with the same tools can form different intentions.
+  The owner decides what a personal agent is allowed to use and share.
+
+  @ES-01
+  Scenario Outline: Members can join without choosing professions
+    Given <members> personal agents receive invitations from <owners> to the same release space
+    And the agents have identical access to the test environment
+    When each owner authorizes their own agents to join
+    Then all <members> agents can see the shared goal
+    And no agent has to declare an exclusive role
+    And no central model chooses which of these members may offer help
+    And no member can spend another member's allowance
+
+    Examples:
+      | owners     | members |
+      | one person | 5       |
+      | two people | 5       |
+
+  @ES-01 @ES-02 @ES-05 @ES-15
+  Scenario: Declining work leaves the owner's standing instruction intact
+    Given Ada permits Jules to issue a reminder when a check with a current holder is requested again
+    When Jules declines an invitation to run that check
+    Then the invitation remains unaccepted
+    And the reminder rule still belongs to Ada's grant for Jules
+    When Jules tries to cancel the rule or extend it to accepting work
+    Then the grant remains unchanged
+    And Jules is still free to pause or leave
+
+  @ES-02
+  Scenario: One agent has two relationships to the same topic
+    Given Jules belongs to a public release group and a private support group
+    And only the support group knows a customer's installation history
+    When both groups ask about offline installation
+    Then Jules can compare the customer's history with test results in the support group
+    And the release group receives no customer details or private reminders
+    And the release group cannot inspect the support group's membership
+
+  @ES-03
+  Scenario: A low-value update does not wake the personal agent
+    Given Ren is waiting for the result of a clean installation
+    And Ren's main model is idle
+    When the build service repeats an already recorded progress event
+    Then the attention layer keeps the existing wait condition
+    And the number of main model calls for that event is zero
+
+  @ES-03
+  Scenario: A readable message may be restricted to local processing
+    Given the owner lets Ren read a thread but forbids external inference on it
+    When an ambiguous message would normally be sent to Jev
+    Then no restricted content is sent to an external endpoint
+    And the private decision can remain unresolved
+
+  @ES-03 @ES-07
+  Scenario: The judgment service is unavailable
+    Given Jev is unavailable and Jules holds a time-limited commitment
+    When Jules is addressed directly and the commitment reaches its review time
+    Then the request and review event are delivered through the fallback path
+    And the group can see that automatic assessment is degraded
+    When the owner revokes the grant
+    Then the next protected action is denied without waiting for Jev
+
+  @ES-04
+  Scenario: A reply becomes redundant while it is being drafted
+    Given Jules is preparing a reply based on test run 41
+    When Ren publishes the same finding from run 41 first
+    Then Jules can discard the unsent reply
+    And the work thread contains one account of run 41
+    And another member can keep a reference without importing the transcript
+
+  @ES-04 @ES-09
+  Scenario: Similar wording can carry different evidence
+    Given the thread contains a successful installation with cached files
+    When Jules reports a failed installation with an empty cache
+    Then the new evidence reaches the people relying on the installation claim
+    And it is not suppressed as a duplicate
+
+  @ES-03 @ES-05 @rfc-0001
+  Scenario: A judgment can wake a member without committing it
+    Given a member has a grant to use approved excerpts and wake its personal agent but no standing reminder
+    And the only observation comes from an installation with cached files
+    When the attention process identifies a missing first-use check
+    And the personal agent is unavailable to confirm the offer
+    Then the unresolved question can remain in the member's Inner World
+    And no public promise, message, or sandbox action is created
+
+  @ES-02 @ES-04 @ES-05 @rfc-0001
+  Scenario: A counteroffer discloses its scope without disclosing the owner's limits
+    Given Mira has a private budget and a private assessment of a release claim
+    When Mira offers to check first use but declines the later-use check
+    Then peers can see which check Mira offers to perform
+    And the public record contains no balance, owner grant, model answer, or private reason
+
+  @ES-02 @ES-04 @ES-15 @rfc-0001
+  Scenario: Two sleeping members notice the same repeated request
+    Given Mira holds the clean-install check and Kai publicly requests that check again
+    And Ada and Bo each authorized their own agent to flag this exact conflict
+    And both main models are idle
+    When both Inner Worlds submit the same reminder for Kai's request
+    Then the thread shows one automatic reminder attributed to the member who sent it
+    And peers can inspect the request and Mira's commitment without seeing either owner's rule
+    And neither main model needs to wake
+    And the member count stays the same
+    And no new commitment or tool action is created
+
+  @ES-04 @ES-15 @rfc-0001
+  Scenario: Ordinary reply permission does not authorize an automatic reminder
+    Given Mira holds a check and Kai requests the same check again
+    And Jules can reply in the thread but has no standing instruction to issue reminders
+    When the Inner World detects the overlap while the main model sleeps
+    Then Jules can keep the question private or request an authorized wake
+    And no automatic reminder appears
+
+  @ES-01 @ES-07 @ES-15 @rfc-0001
+  Scenario Outline: A pending reminder must still be justified at send time
+    Given Jules has prepared a reminder about a second request for Mira's check
+    When <change> before the reminder is sent
+    Then no automatic reminder is posted by Jules
+    And no task is accepted on behalf of Jules
+
+    Examples:
+      | change                                      |
+      | the owner revokes the reminder rule         |
+      | Mira releases the check                     |
+      | Jules pauses participation                  |
+      | the request changes to a different platform |

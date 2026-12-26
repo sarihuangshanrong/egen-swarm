@@ -1,0 +1,13 @@
+# Local archives and personal working files
+.local/
+
+# macOS
+.DS_Store
+
+# Local development
+node_modules/
+coverage/
+.env
+.env.*
+*.sqlite
+*.sqlite-*

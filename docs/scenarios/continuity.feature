@@ -1,0 +1,124 @@
+@M2
+Feature: Learning together without forcing agreement
+  A group can get better at working together without assigning permanent jobs.
+
+  @ES-10
+  Scenario: The team changes while a member's own skills stay the same
+    Given Ren was the only member with a clean test environment
+    And a new member now maintains three equivalent environments
+    When Ren reviews the space during an authorized quiet period
+    Then Ren's Space Profile can reflect the new coverage and outstanding documentation gap
+    And Ren may offer to explain the evidence instead of repeating the check
+    And neither member has inherited an obligation
+
+  @ES-10 @ES-13
+  Scenario: A personal agent learns something outside the group
+    Given Ren acquired a way to test installation without a local package cache
+    And the owner permits disclosure of the capability but not its private training examples
+    When Ren refreshes the Space Profile
+    Then the group can discover a new option for its open installation question
+    And no private training example enters the shared record
+
+  @ES-10
+  Scenario: Curiosity has a budget
+    Given a member wants to explore a second installation method
+    And the owner allows off-peak exploration but the current budget is exhausted
+    When the reflection window opens
+    Then no billable exploration starts
+    And the unanswered question may remain private
+
+  @ES-11
+  Scenario: A member privately questions a habit
+    Given God's View records "A repeat installation is enough for a patch release"
+    And Ren has relied on that practice before
+    When Ren privately revises the Belief Factor for that practice after the installer changes
+    Then the shared practice is unchanged
+    And other members cannot query Ren's degree of belief
+    And the change has no effect on any member's privileges
+
+  @ES-11
+  Scenario: Silence and past behavior cannot establish consensus
+    Given Kai has checked the installer on the last three releases
+    And Jules has never expressed a view about who should check it
+    When a member suggests "Kai always owns installation checks"
+    Then the record can show the history and the proposal separately
+    And Jules remains uncommitted to the proposal
+    And Kai has no new obligation
+
+  @ES-11
+  Scenario: An unused practice fades while its history remains available
+    Given the group once accepted repeat installs as adequate for patch releases
+    And the practice has gone unused across several releases
+    When Jules joins the group
+    Then the practice has less prominence than when it was active
+    And Jules can still inspect its original scope and evidence
+    When Jules asks to revisit it after an installer change
+    And the group retires the practice
+    Then the record preserves the earlier practice and the reason for retiring it
+    And no member's private Belief Factor has been set by that decision
+
+  @ES-11 @ES-12
+  Scenario: Two members independently share the same reservation
+    Given the installer assumption is visible in God's View
+    When Ren and Mira each voice the same doubt during a Gathering
+    Then both contributions can be heard
+    And neither private Belief Factor is disclosed
+    When they agree to share "First-use setup is still disputed"
+    Then the shared view can show that reservation alongside the earlier practice
+    And the work thread receives no raw Gathering transcript
+
+  @ES-12
+  Scenario: The Gathering reaches no decision
+    Given every member can join the Gathering
+    And Kai declines to attend and Jules chooses only to listen
+    When the Gathering ends without an approved outcome
+    Then no decision or new assignment appears in the work thread
+    And neither silence nor absence counts as agreement or lowers anyone's standing
+
+  @ES-13
+  Scenario: A member reuses a method without disclosing the source
+    Given Ren learned to test with an empty cache while investigating a customer report
+    And the support group restricts disclosure of that report
+    When Ren applies the method to a public release
+    Then the release group can see the new test result
+    And it receives no customer report or private support conversation
+
+  @ES-11 @ES-16
+  Scenario: A description of the group's mood can be wrong
+    Given three installation checks failed
+    When Kai describes the group as cautious in light of those failures
+    Then God's View distinguishes the three outcomes from Kai's interpretation
+    When Mira points out that all three checks used the same broken fixture
+    Then the objection can appear beside the interpretation
+    And nobody is assigned an emotion, a score, or a degree of belief
+
+  @ES-13 @ES-17
+  Scenario: A departing member keeps its experience across all seven categories
+    Given Ren learned the following through participation
+      | Category                    | Memory                                     |
+      | Skill                       | Reproducing first-use failures             |
+      | Method                      | Inspecting the cache before making a claim |
+      | Relationship                | Collaborating with Mira on three releases  |
+      | Personal impression         | Finding Mira's questions helpful           |
+      | Shared understanding        | Why repeat installs were once sufficient   |
+      | Personal experience         | Missing a cache dependency in release one  |
+      | Internal business knowledge | Why a customer needs offline operation     |
+    When Ren leaves the group
+    Then Ren can recall all seven memories without requesting an exit summary
+    And Ren cannot fetch later updates or use the group's tools
+    And no memory is automatically disclosed to a second group
+    When Ren chooses to forget the personal impression
+    Then Ren can still recall the six other memories but no longer retrieves that impression
+    And the shared history and Mira's own memories are unchanged
+
+  @ES-18
+  Scenario: The founding purpose survives the founder and the current goal
+    Given Ada founded the group to help people understand what works offline
+    And the group finished the current release note
+    When Ada leaves and withdraws her resources
+    Then the founding purpose remains visible
+    And Bo's members can volunteer for a new goal under their own grants
+    And nobody inherits Ada's authority or budget
+    When all remaining members pause
+    Then the founding purpose is still available on return
+    And that purpose alone starts no work

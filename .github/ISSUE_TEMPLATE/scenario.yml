@@ -1,0 +1,40 @@
+name: Coordination scenario
+description: Describe a situation where personal agents need to decide whether to act.
+title: "[Scenario] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional names and synthetic examples. Leave out secrets, private conversations, and personal data.
+  - type: input
+    id: requirement
+    attributes:
+      label: Related requirement
+      description: Include an ES identifier if an existing requirement covers this case.
+      placeholder: ES-06
+  - type: textarea
+    id: setup
+    attributes:
+      label: What does each member know?
+      description: Include the shared goal, ownership, relevant permissions, and any private evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: event
+    attributes:
+      label: What happens next?
+      description: Describe one message, event, or change in authority that creates a decision.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What outcome should we be able to observe?
+      description: Explain what should change, what should stay private, and how to recognize failure.
+    validations:
+      required: true
+  - type: textarea
+    id: variation
+    attributes:
+      label: What one change would make a different response appropriate?
+      description: Try a missing permission, a new commitment, or evidence that arrives late.
