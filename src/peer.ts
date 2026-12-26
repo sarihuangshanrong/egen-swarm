@@ -85,7 +85,13 @@ export async function releaseProposal(name: string, view: View, waiting: boolean
     if (!draft && work.clean.phase === "held" && !events.some(e => e.type === "work.countered")) {
       return { type: "draft", text: broad, sources: ["run/41"] };
     }
-    return;
+    // The writer can also volunteer. A review applies to the current opening
+    // even if further discussion arrives before the member reads it.
+    const reconsider = waiting && draft?.disputed && work.workaround.phase === "open"
+      && events.findLast(e => e.type === "goal.review" || e.type === "draft.challenged"
+        || (e.type === "work.open" && e.scope === "workaround"))?.type === "goal.review";
+    const held = work.workaround.phase === "held" && work.workaround.holder === name;
+    if (work.clean.phase !== "verified" || (!reconsider && !held)) return;
   }
   if (work.clean.phase === "unknown") {
     if (waiting && events.at(-1)?.type === "goal.review") return { type: "clarify" };

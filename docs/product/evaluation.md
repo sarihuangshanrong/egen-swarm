@@ -71,6 +71,19 @@ agreement cannot establish a verified delivery, a public interruption or savings
 
 ## Two local owners and a lost reply
 
+### Departure during a disputed draft
+
+Expect the remaining draft holder to be able to volunteer after a review if the
+second check is open. Compare an uninterrupted release with withdrawal after
+approval but before dispatch, cancellation after dispatch, late completion and
+an unresolved operation. Swap member names while preserving owner and requester
+boundaries. Allow five seconds per synthetic release, no model calls and two
+simulated executions. Require a challenged v1 and an accepted v2 for each resolved
+case. An unknown receipt must keep v1 disputed and its original reservation intact.
+A new volunteer must use its own approval. No draft holder is obliged to take over.
+
+### Isolated clients and reply loss
+
 Can two identically authorized peers finish the release exercise without either reading the
 other's notebook, accepting a stale approval or paying twice? Use separate Node processes with
 independent filesystem permissions and a private pipe per client. Start both with the same

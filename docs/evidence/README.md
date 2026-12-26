@@ -275,6 +275,36 @@ events. Different IDs could not repeat the work. Both cases produced one verifie
 one dispatch and one simulated charge. This protects execution, but independent connections
 can still duplicate the observation. The control used one host process and no inference.
 
+## Can a writer finish a disputed release after a peer leaves?
+
+[Protocol](../product/evaluation.md#departure-during-a-disputed-draft) · [Reproduce the ten cases](../../test/disputed-release.test.ts)
+
+The writer and reviewer had equal capabilities and separate synthetic owners. The
+reviewer challenged the initial draft using a clean installation result. The owner
+then withdrew the reviewer at different points during the follow-up. We expected
+the writer to be able to volunteer at review if the slot was open. Each case ran
+twice with different names, a five-second deadline and no model calls.
+
+| Follow-up state | Accepted v2 before | Accepted v2 after | Executions charged to reviewer / writer after, per case |
+| --- | ---: | ---: | ---: |
+| Uninterrupted | 2/2 | 2/2 | 2 / 0 |
+| Approved but never sent | 0/2 | 2/2 | 1 / 1 |
+| Sent and permanently cancelled | 0/2 | 2/2 | 1 / 1 |
+| Completed after withdrawal | 2/2 | 2/2 | 2 / 0 |
+| Receipt unresolved | 0/2 | 0/2 | 1 / 0 plus one reservation with the original payer |
+
+The draft holder previously stopped considering other work. Four deliverable cases
+stalled. The first fix allowed a new offer after review, but adding a public question
+between review and the next read stalled two cases again. The peer now checks for a
+review since the latest challenge or reopening. A writer can still wait. Volunteering
+requires a public claim and a fresh approval from that member's owner.
+
+The final ten local cases took roughly 2–7 ms each in the targeted test. All eight
+resolvable releases completed. Each cancellation case sent three dispatch requests
+including the cancelled one, with only two simulated executions. Both unresolved cases
+preserved the dispute and prevented a repeat. This checks member withdrawal within
+one trusted host. It leaves independent authentication and founder succession open.
+
 ## What if the same member reconnects?
 
 [Baseline](2026-12-26-reconnect-baseline.json) · [Retest](2026-12-26-reconnect-retest.json)

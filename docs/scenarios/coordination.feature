@@ -7,6 +7,17 @@ Feature: Finding work and keeping commitments without a lead
     And the requester asks "Can we say the app works offline? Draft one sentence. Don't publish it."
     And no member has the authority to assign another member
 
+  @ES-06 @ES-07 @ES-09 @ES-20
+  Scenario: A writer can volunteer after the reviewer leaves a disputed draft
+    Given a first-use check has challenged the current draft
+    And the reviewer's owner withdraws access while the follow-up is outstanding
+    When the group reviews the goal
+    Then an unresolved receipt still blocks another run
+    And a completed result remains chargeable to the original payer
+    And if the slot is open the writer may volunteer or continue to wait
+    And a new volunteer needs a separate approval under their own grant
+    And the requester can only accept a supported revision
+
   @ES-05 @ES-09
   Scenario: A member discovers an unrequested check
     Given the only successful test ran on a machine with cached dependencies
