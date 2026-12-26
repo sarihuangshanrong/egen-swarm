@@ -2,6 +2,17 @@
 Feature: Learning together without forcing agreement
   A group can get better at working together without assigning permanent jobs.
 
+  @ES-02 @ES-04 @ES-09 @ES-17
+  Scenario: A useful method travels between applications but its old conclusion does not
+    Given a member chose to remember a method that successfully read a prior export
+    And another owner permits the same methods but has a separate notebook
+    When a different application changes the field names and export format
+    Then the member may try the remembered method only if it is still permitted
+    And a failed attempt cannot establish a missing check
+    And each permitted fallback runs at most once against the new evidence
+    And forgetting the method leaves direct inspection available
+    And neither the method history nor the raw export enters the public thread
+
   @ES-04 @ES-09 @ES-11 @ES-17
   Scenario: The test lane changed after a previously successful release
     Given a member remembers a public definition covering clean and configured installations

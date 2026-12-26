@@ -188,6 +188,15 @@ member can look up that exact revision directly. A missing definition leaves cov
 unknown. Neither a newer entry nor a private description can establish what ran.
 The caller still checks disclosure and spending permissions before any model call.
 
+For bounded [local inspection](../../src/methods.ts), the member supplies a finite
+list of read-only methods. The most recent matching method note may change their
+order. The host checks permission before each attempt and again before returning a
+finding. Denied methods are skipped and duplicate names run at most once. No notebook
+text is executed. The caller decides whether to remember a successful method and
+whether to act on the result through the member port. A failed inspection leaves the
+question open. The helper is synchronous and does not authorize external calls or
+provide a sandbox for untrusted code.
+
 ## An operation whose outcome is unknown
 
 The room reserves one synthetic run against the initiating grant when dispatch succeeds.

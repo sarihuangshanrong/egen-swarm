@@ -25,6 +25,7 @@
     "measure:handoff": "node scripts/measure-handoff.ts",
     "measure:reconnect": "node scripts/measure-reconnect.ts",
     "measure:revisions": "node scripts/measure-revisions.ts",
+    "measure:methods": "node scripts/measure-methods.ts",
     "test:magpie": "node --test scripts/verify-magpie.ts",
     "progress": "node scripts/progress.ts",
     "test:recovery": "node --test test/e2e/recovery.test.ts",

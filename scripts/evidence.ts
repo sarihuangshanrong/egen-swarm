@@ -7,6 +7,7 @@ import { handoffDeadline, handoffResults } from "./handoff-metrics.ts";
 import { reconnectDeadline, reconnectResults } from "./reconnect-metrics.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 import { reproducedRevisions, revisionDeadline, revisionResults } from "./revision-metrics.ts";
+import { methodDeadline, methodResults } from "./method-metrics.ts";
 import { limitMs, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
@@ -85,6 +86,17 @@ export function evidence(root: string, roadmap: string) {
         const s = value as ReturnType<typeof accuracy>;
         return mode + " " + s.correct + "/" + s.cases + " (" + s.missed + " missed, " + s.unnecessary + " false wakes)";
       }).join(" · "), data.complete ? "" : "· partial");
+      continue;
+    }
+    if (data.experiment === "method-transfer") {
+      assert.equal(data.deadlineMs, methodDeadline);
+      assert.equal(data.model, null);
+      const summary = methodResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      console.log(file, Object.entries(summary).map(([name, s]) =>
+        name + " " + s.verified + "/" + s.cases + " (" + (s.parsesPerVerified ?? "unknown")
+          + " parses per finding, " + s.missed + " missed)"
+      ).join(" · "));
       continue;
     }
     if (data.experiment === "lane-revisions") {

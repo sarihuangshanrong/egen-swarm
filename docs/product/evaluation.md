@@ -191,6 +191,46 @@ and abrupt host exit separately. Never equate exchanges with model cost.
 
 ## Follow the group across releases
 
+### Can a successful method transfer to a different application?
+
+Predict that recalling a previously successful parser will reduce attempts against a
+fixed order, but give no advantage over reading the current header. A failure to parse
+must never count as evidence that a check is missing. Run the following offline matrix
+before interpreting any differences.
+
+An earlier application exports installation results. A different application exports
+release checks with new names, columns and targets. Run the same three local CSV
+parsers against the first export until the entire schema and the cited evidence pass
+validation. Only then may a member remember the successful method. Close and reopen
+its SQLite notebook. All policies see the same new file, requested check and public
+schema. Only the evaluator sees the answer key. Require a complete match on operation,
+revision and target in one row, with the exact receipt cited. If neither row matches,
+report a gap and cite both inspected receipts.
+
+| Cases | Earlier separator | Later separators in order | Required attention in order |
+| --- | --- | --- | --- |
+| A1–A4 | Comma | comma, comma, semicolon, tab | wait, wake, wake, wait |
+| B1–B4 | Semicolon | semicolon, semicolon, tab, comma | wake, wait, wake, wait |
+| C1–C4 | Tab | tab, tab, comma, semicolon | wait, wake, wake, wait |
+
+Compare a fresh fixed order, a retained first choice with fallback, selective forgetting,
+direct inspection of the header and a control that stops after the old method fails.
+Rotate policy order. Run each case twice with opposite default orders and different
+synthetic owners. Each session permits three distinct attempts. A five-second deadline
+includes both sessions. Count every parse including failed probes and initial discovery.
+Count header inspections separately. Record the first-choice result, final finding,
+missed gaps, false wakes, abstentions, attempts and total elapsed time per verified
+finding. No network, paid inference, help requests or tool execution outside local
+parsing. These are private coverage findings. A successful parse grants no right to
+post, assign work or charge another member.
+
+**Follow-up after the plain-header run.** Quote every field in the new header and
+keep all 120 trials, receipt contents, budgets and labels unchanged. A direct check
+that compares literal unquoted names can miss the separator even though the export
+remains valid. Test that failure on a single header before changing the reader.
+Require that the current header still locates the right parser on the first attempt.
+Keep the full parser and schema checks after inspection. Report both runs separately.
+
 ### Does a familiar lane still prove first use?
 
 Predict that a remembered lane reference checked against the revision on a receipt

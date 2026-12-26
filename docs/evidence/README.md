@@ -385,8 +385,57 @@ products. Neither run required retries, escalation or model calls.
 **Decision.** Prefer direct lookup when the evidence is structured and available.
 Retention added no verified findings and avoided no launches here. This is one family
 with a prescribed retrieval method. The result does not demonstrate autonomous skill
-acquisition, a latency advantage or Jev savings. Next, test whether a member can select
-a useful method from past outcomes when names change and the obvious shortcut fails.
+acquisition, a latency advantage or Jev savings.
+
+## When does remembering a method help?
+
+[Plain headers](2026-12-26-methods.json) · [Quoted headers](2026-12-26-methods-quoted.json)
+· [Protocol](../product/evaluation.md#can-a-successful-method-transfer-to-a-different-application)
+· [Export reader](../../scripts/method-trial.ts) · [Scoring](../../scripts/method-metrics.ts)
+
+**A prior success helped choose the first parser only when the format stayed stable.**
+Reading the new header worked on the first try in all 24 cases. The member that
+consulted memory first succeeded on its first try in 12. The fixed order succeeded in
+eight. All three reached 24 verified findings with fallback.
+
+We ran a local CSV parser on synthetic installation records, then reopened each SQLite
+notebook for a different application with different columns. The first parser to
+produce a validated installation receipt supplied the method to remember. No previous
+answer was carried forward. The second session had to identify a matching release
+check or cite both receipts showing a gap. The five-second deadline covered both
+sessions. The 24 trials per policy comprise twelve cases repeated in opposite orders.
+
+| Policy | Verified | Missed gaps | Earlier parses | New parses | Header checks | Parses per verified finding | ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed order | 24/24 | 0 | 48 | 48 | 0 | 4 | 0.882 |
+| Remember and retry | 24/24 | 0 | 48 | 42 | 0 | 3.75 | 1.052 |
+| Forget before reopening | 24/24 | 0 | 48 | 48 | 0 | 4 | 1.278 |
+| Inspect current header | 24/24 | 0 | 48 | 24 | 24 | 3 | 0.795 |
+| Stop after trying the previous method | 12/24 | 6 | 48 | 24 | 0 | 6 | 1.977 |
+
+**Counterexample.** Retention reduced new parses from 24 to 12 on unchanged formats
+but increased them from 24 to 30 after a format change. Across both sessions that
+saved six parses out of 96. Elapsed time still increased relative to the fixed order.
+Blindly stopping after the old method failed left all twelve changed cases unresolved,
+including six gaps. No policy produced a false wake.
+
+**Retest.** A literal comparison missed a valid quoted header. The reader now recognizes
+both fixture conventions and still checks every field and receipt after parsing. Repeating
+all 120 trials with quoted headers reproduced the same attempted methods, citations and
+outcomes. Time per verified finding was 1.018 ms for retention, 0.882 ms for the fixed
+order and 0.808 ms for direct inspection. These small in-process timings include SQLite
+and temporary files. The second run reused the same cases.
+
+A [separate release exercise](../../test/methods.test.ts) swapped the two synthetic
+owners. A fallback after a stale format allowed a supported v2 in both orders with
+two simulated checks and two charges per release. Stopping early left v1 unresolved.
+Revocation before acting prevented execution in both orders. No private method or
+raw export appeared in the thread.
+
+**Decision.** Use the current header when it is unambiguous. Treat past success as an
+optional hint within the member's permitted methods. This narrow experiment demonstrates
+reuse of an observed choice among three supplied parsers. It does not establish new
+skill acquisition or savings on real agent work. Neither run made a model call.
 
 ## Reproduce and challenge
 
@@ -395,6 +444,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |

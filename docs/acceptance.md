@@ -214,6 +214,19 @@ redacted trial rows to `.local/`. Inspect the findings and subprocess counts bef
 sharing a result. Use `node --test test/revisions.test.ts` to check evidence accounting,
 isolation, ambiguous definitions and missing files.
 
+## Choosing a method across sessions
+
+Run `npm run measure:methods` and `npm run measure:methods -- --quoted` for the
+[parser comparison](evidence/README.md#when-does-remembering-a-method-help). Both commands
+write redacted reports to `.local/` and need no credentials. Each has twelve cases in
+two orders under five policies. A finding must cite the right receipts. Check the
+attempts in both sessions, including failed parses. Expect 24/24 findings for each
+policy with fallback and 12/24 for the deliberately pinned control.
+
+`node --test test/methods.test.ts` also checks malformed input, private recall, grant
+changes and the separate two-owner release exercise. There the fallback should allow
+one volunteer to complete both checks. A revoked grant must block both.
+
 ## Optional live Pi check
 
 The opt-in [Magpie adapter](../src/magpie.ts) uses Pi's OpenAI-compatible streaming transport.
