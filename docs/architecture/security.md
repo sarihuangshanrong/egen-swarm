@@ -113,6 +113,15 @@ to the transport by the trusted host. No client can rebind itself by supplying a
 This prototype assumes the host and local pipe are trusted. It has no remote enrollment,
 transport encryption, independent OS identity check or durable credential store.
 
+A separate [approval adapter](../../src/local-adapter.ts) takes a host-bound principal and
+member at admission. Its ticket is independent of the member ticket. The client can list its
+pending checks and answer a single request with `allow-once` or `deny`. It cannot read the
+public thread, submit work, change a grant or inspect another owner's queue. In the same
+transaction as each decision, the room rechecks the owner, active membership and original
+grant version. A revision requires a new host binding even if the permission values match.
+The fixture's child simulates an owner. The trusted parent still selects the principal and
+delivers the initial ticket. Independent identity verification remains open.
+
 OpenClaw's [gateway trust model](https://docs.openclaw.ai/gateway/security) and the
 [Hermes security guide](https://hermesagent.com/docs/user-guide/security) highlight the roles of
 identity, authorization and isolation. A live Egen adapter must bind verified principals to

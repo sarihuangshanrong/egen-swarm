@@ -104,6 +104,15 @@ One client retries a lost reply. Negative controls withhold a valid approval. St
 if another notebook opens, either local marker disappears or a ticket appears in the thread.
 See [the measured outcomes](evidence/README.md#can-two-owners-finish-without-exposing-their-notebooks).
 
+## Private approval connection
+
+Run `node --test test/e2e/approval.test.ts`. A separate synthetic owner reconnects before
+answering a pending clean check. Neither the retired session, the member nor an unrelated
+owner may answer. Retry the decision and repeat the member dispatch. Only an active one-time
+allowance can produce a reservation. An explicit denial, expiry, revision or revocation must
+produce none. Even an unchanged permission list under a new grant version invalidates the
+old approval channel. Its replacement request stays private.
+
 ## Six CLI cases
 
 Use `npm run demo -- <case> --json`. Add `--reverse` for the other delivery order or `--rules`

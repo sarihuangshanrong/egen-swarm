@@ -113,3 +113,14 @@ Feature: A member's authority stays with its owner
     And the accepted revision cites both verified checks with one charge per check
     And no private marker or approval enters the public facts
     And the other owner pays nothing
+
+  @ES-01 @ES-19 @ES-20
+  Scenario: An owner's local approval client reconnects during a decision
+    Given two owners have distinct private approval connections
+    And one check awaits its owner's one-time decision
+    When that owner reconnects before answering
+    Then only the replacement connection can decide the original request
+    And neither a member connection nor a different owner can answer it
+    And the decision cannot change the grant or start a run
+    When the owner revises the grant before a later decision
+    Then the old approval connection cannot read the new request or reconnect

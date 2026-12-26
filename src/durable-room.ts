@@ -163,6 +163,27 @@ export class DurableRoom {
     };
   }
 
+  // A private approval client only sees one live membership and grant generation.
+  // The trusted host retains grant changes, usage and audit access.
+  approvals(name: string, principal: string) {
+    const current = ({ room, owners }: Session) => {
+      if (owners.get(name) !== principal) throw new Error("Wrong owner");
+      const handles = room.handles(name);
+      handles.member.read();
+      return handles;
+    };
+    const version = this.#transaction(s => current(s).version, false);
+    const bound = (session: Session) => {
+      const handles = current(session);
+      if (handles.version !== version) throw new Error("Stale approval connection");
+      return handles.owner;
+    };
+    return {
+      pending: () => this.#transaction(s => bound(s).pending(), false),
+      decide: (id: string, answer: "allow-once" | "deny") => this.#transaction(s => bound(s).decide(id, answer)),
+    };
+  }
+
   owner(name: string, principal: string) {
     const bound = ({ room, owners }: Session) => {
       if (owners.get(name) !== principal) throw new Error("Wrong owner");
