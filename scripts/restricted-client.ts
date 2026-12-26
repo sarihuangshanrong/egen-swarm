@@ -1,4 +1,6 @@
-import { spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { spawn, type ChildProcess } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -10,19 +12,49 @@ const profile = `
 (deny file-read* file-write* (subpath (param "PEER")))
 `;
 
-export function restrictedClient(folder: string, peer: string, args: string[]) {
+export function restrictedClient(folder: string, peer: string, args: string[], approval = false) {
   if (process.platform !== "darwin") throw new Error("The restricted client fixture requires macOS");
   const paths = {
     PEER: realpathSync(peer), NODE: realpathSync(process.execPath), PRIVATE: realpathSync(folder),
-    ENTRY: resolve(import.meta.dirname, "owner-client.ts"),
+    ENTRY: resolve(import.meta.dirname, approval ? "decision-client.ts" : "owner-client.ts"),
     SOURCE: resolve(import.meta.dirname, "../src"),
     MANIFEST: resolve(import.meta.dirname, "../package.json"),
   };
-  const reads = [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...["space", "sandbox", "security", "peer", "memory", "database"]
+  const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...["space", "sandbox", "security", "peer", "memory", "database"]
     .map(mod => resolve(paths.SOURCE, mod + ".ts"))];
   return spawn("/usr/bin/sandbox-exec", ["-D", "PEER=" + paths.PEER, "-p", profile, paths.NODE,
-    "--permission", ...reads.map(path => "--allow-fs-read=" + path), "--allow-fs-write=" + paths.PRIVATE,
+    "--permission", ...reads.map(path => "--allow-fs-read=" + path), ...(approval ? [] : ["--allow-fs-write=" + paths.PRIVATE]),
     paths.ENTRY, ...args], {
     cwd: paths.PRIVATE, env: {}, stdio: ["ignore", "ignore", "inherit", "ipc"],
   });
+}
+
+export function privatePipe(child: ChildProcess, signal: AbortSignal) {
+  function stopChild() {
+    if (child.exitCode === null && !child.signalCode) child.kill("SIGKILL");
+  }
+  signal.addEventListener("abort", stopChild, { once: true });
+  const exited = once(child, "exit").finally(() => signal.removeEventListener("abort", stopChild));
+  const receive = async (): Promise<unknown> => {
+    const [message] = await Promise.race([once(child, "message", { signal }), exited.then(([status, reason]) => {
+      throw new Error("Client exited before replying " + (reason ?? status));
+    })]);
+    return message;
+  };
+  const ready = receive();
+  function ask(message: object) {
+    const response = receive();
+    child.send(message);
+    return response;
+  }
+  return { ask, ready,
+    async close() {
+      if (child.connected) child.send({ type: "close" });
+      assert.deepEqual(await exited, [0, null]);
+    },
+    async stop() {
+      stopChild();
+      await exited;
+    },
+  };
 }

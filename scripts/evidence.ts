@@ -19,10 +19,10 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
-    if (data.experiment === "owners") {
+    if (data.experiment === "owners" || data.experiment === "approvals") {
       assert.equal(data.deadlineMs, limitMs);
       assert.equal(data.model, null);
-      const summary = ownerResults(data.trials);
+      const summary = ownerResults(data.trials, data.experiment === "approvals");
       for (const [field, value] of Object.entries(summary)) assert.equal(data[field], value);
       console.log(file, summary.verified, "verified deliveries ·", summary.stopped, "negative controls blocked ·",
         summary.deniedReads, "peer reads denied", summary.complete ? "" : "· incomplete");

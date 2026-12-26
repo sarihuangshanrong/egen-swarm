@@ -9,8 +9,10 @@ import { owners } from "./two-owners.ts";
 import { conditions, transfer } from "./transfer.ts";
 
 const option = process.argv[2];
-if (!option || !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed", "--owners"].includes(option) || process.argv.length !== 3) {
-  console.error("Choose --mixed-rules or --owners offline or --baseline, --paired, --mixed or --growth with live models.");
+const localOwners = option === "--owners" || option === "--approvals";
+if (!option || process.argv.length !== 3
+  || (!localOwners && !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed"].includes(option))) {
+  console.error("Choose --mixed-rules, --owners or --approvals offline or --baseline, --paired, --mixed or --growth with live models.");
   process.exit(1);
 }
 const usesJev = option === "--paired" || option === "--mixed";
@@ -94,7 +96,7 @@ async function growth() {
   return { summary, trials };
 }
 
-const offline = option === "--mixed-rules" || option === "--owners";
+const offline = option === "--mixed-rules" || localOwners;
 async function attention() {
   const rows = await mixed(offline ? undefined : {
     jev: jevClassifier(process.env.TYPESAFE_API_KEY!), pi: await magpieEngine(),
@@ -108,11 +110,11 @@ async function attention() {
   };
 }
 
-const result = option === "--owners" ? await owners()
+const result = localOwners ? await owners(option === "--approvals")
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
 const report = { started, experiment: option.slice(2), model: offline ? null : "zhipu/glm-5.3-flash",
-  scope: option === "--owners" ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
+  scope: localOwners ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
     : offline ? "Synthetic attention controls. No model calls or verified deliveries."
     : "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };
 mkdirSync(".local", { recursive: true });

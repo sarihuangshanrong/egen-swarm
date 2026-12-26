@@ -124,3 +124,13 @@ Feature: A member's authority stays with its owner
     And the decision cannot change the grant or start a run
     When the owner revises the grant before a later decision
     Then the old approval connection cannot read the new request or reconnect
+
+  @ES-01 @ES-09 @ES-19 @ES-20
+  Scenario: Two owners answer privately while the release is under review
+    Given two equally authorized members volunteer from the same public snapshot
+    And each owner has a separate client for one-time decisions
+    When the first check needs approval and the deciding owner reconnects
+    Then only that owner's client sees the request
+    And its answer alone cannot start or repeat the operation
+    And a refusal prevents dispatch even if the member retries
+    And a successful release costs the same two sandbox runs as the host control

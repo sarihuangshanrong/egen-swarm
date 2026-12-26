@@ -109,6 +109,31 @@ runs and its peer zero. No model calls occurred. There is no bill for the simula
 One problem family and two timings per condition cannot establish a speed advantage. The
 parent still controls both owner handles. Repeat with independently authenticated owners.
 
+## Does a private approval client change the outcome?
+
+[Matched trials](2026-12-26-approvals.json) · [Plan](../product/evaluation.md#separate-approval-clients) · [Approval process](../../scripts/decision-client.ts)
+
+Each local route ran ten cases with a 30-second deadline. The same two members proposed
+from public evidence. Only the place where the simulated owner answered changed. Four
+cases per route could finish. Six had an expired request, revoked membership or refusal.
+
+| Route | Verified | Blocked before dispatch | Mean ms per verified case | Sandbox charges | Rejected answer replays |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Host answers | 4/4 | 6/6 | 82 | 8 | 14/14 |
+| Private clients answer | 4/4 | 6/6 | 89 | 8 | 14/14 |
+
+Both routes recovered two lost dispatch replies. All eight verified releases charged two
+simulated runs to the executing member and zero to its peer. No model was called and there
+was no monetary bill. A private client reconnected before each of its 14 answers. Two
+expired and two revoked answers arrived too late to have any effect. Two explicit denials
+also prevented dispatch. Neither route produced a duplicate charge.
+
+The private clients added 7 ms on average across four matched deliveries in this run,
+including startup. All four differences were positive. These timings cannot predict human
+or network latency. The trusted parent still supplied the principals, tickets and synthetic
+policies. The experiment establishes local separation of decisions, leaving independent
+authentication, real agent quality and Jev economics open.
+
 ## Does a member get better on a new task?
 
 [Initial pilot](2026-12-26-growth-pilot.json) · [Four conditions](2026-12-26-growth.json) · [Case labels and protocol](../../scripts/transfer.ts)
@@ -153,6 +178,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure -- --approvals` | Ten matched macOS trials per route comparing host answers with separate local approval clients. Offline. |
 | `npm run measure -- --owners` | Offline macOS client isolation and retry matrix. Two orders, four conditions. |
 | `npm run measure -- --baseline` | The structured rule and Pi in both delivery orders. Up to 24 GLM requests. |
 | `npm run measure -- --paired` | A new matched comparison of rules, Pi and Jev with Pi escalation. Up to 24 Jev and 48 GLM requests. |

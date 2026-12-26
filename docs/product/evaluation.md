@@ -91,6 +91,21 @@ cases. Verify the two sources, execution count, original payer, unspent peer bud
 time and any cross-owner read. These are tests of local protocol and file access. They do
 not demonstrate independent OS identities or the quality of an external agent.
 
+### Separate approval clients
+
+Repeat all eight cases with host decisions and with one private approval process per owner.
+Add an explicit refusal of the first check in both orders on each route. Run the two routes
+back to back for every case and alternate the first route with delivery order. This gives ten
+matched pairs with the same 30-second deadline, counting startup. Before each answer, test
+that the other owner has no matching request. On the client route reconnect before answering.
+Replay each answer once. An answer must never start a run by itself.
+
+Predeclare four deliverable and six blocked cases per route. A changed payer, duplicate
+execution, accepted replay, disclosed request, missing pair or missed deadline invalidates
+the comparison. Report the count of verified releases, negative controls, model calls,
+simulated charges and elapsed time for each route. Preserve partial trials and stop on a
+boundary violation. These measurements exclude human decision time and remote authentication.
+
 ## Follow the group across releases
 
 Use the [continuity scenarios](../scenarios/continuity.feature) to change one thing at a time.

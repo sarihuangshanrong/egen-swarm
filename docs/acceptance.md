@@ -113,6 +113,13 @@ allowance can produce a reservation. An explicit denial, expiry, revision or rev
 produce none. Even an unchanged permission list under a new grant version invalidates the
 old approval channel. Its replacement request stays private.
 
+Run `npm run measure -- --approvals` on macOS to repeat the whole release with host
+answers and private approval clients. Each member has its own pipe. On the client route,
+each synthetic owner has an additional restricted process with access to neither notebook.
+Its only input after connection is its own pending queue. The decision process reconnects
+and requires the same request before answering. The harness replays each answer once and
+compares charges with dispatches. Inspect the [matched trial rows](evidence/README.md#does-a-private-approval-client-change-the-outcome).
+
 ## Six CLI cases
 
 Use `npm run demo -- <case> --json`. Add `--reverse` for the other delivery order or `--rules`
