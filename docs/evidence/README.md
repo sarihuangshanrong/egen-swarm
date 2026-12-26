@@ -305,6 +305,48 @@ including the cancelled one, with only two simulated executions. Both unresolved
 preserved the dispute and prevented a repeat. This checks member withdrawal within
 one trusted host. It leaves independent authentication and founder succession open.
 
+## Can a disputed draft survive a host exit?
+
+[Trial rows](2026-12-26-dispute-recovery.json) · [Protocol](../product/evaluation.md#can-a-disputed-draft-survive-a-host-exit)
+· [Runner](../../scripts/dispute.ts) · [Overlapping connections](../../test/durable-room.test.ts)
+
+**Restarting preserved the outcome and added 160.5 ms per verified release in this run.**
+We challenged a draft, dispatched a follow-up check and withdrew the reviewer before
+its receipt arrived. In one route the host continued. In the other a fresh host and
+writer reopened the room after the first host was killed. A replacement approval client
+also restarted wherever cancellation opened a decision. These timings include process
+startup and the extra recovery checks. They cannot isolate the cost of SQLite recovery.
+
+| Route | Verified | Required stops | Missed deliveries | Simulated charges per verified release | ms per verified release | Total ms across 12 trials |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Continuous | 4/4 | 8/8 | 0 | 2 | 110.75 | 1,423 |
+| Restarted | 4/4 | 8/8 | 0 | 2 | 271.25 | 3,487 |
+
+Each route used both name orders and a 30-second deadline per trial. Per-release figures
+include all attempts in the four deliverable cases. The eight required stops are separate
+controls. None timed out. Across all 12 trials on each route, 26 dispatches yielded 16
+completed checks charged once each, eight confirmed cancellations and two outstanding
+reservations held by the original payer. Each route included eight dispatch retries
+after a pending request, eight repeated decisions and two additional dispatch replays.
+No replay started a second run. All eight delayed decisions from replaced clients failed.
+
+**What broke first.** In an initial probe the continuous writer claimed the reopened
+check. Its restarted counterpart reused an earlier command ID and was refused. Fresh
+proposals now get new IDs and a retry keeps the original ID. The initial approval client
+also expected an empty queue. Recovery now checks the exact pending request and expiry.
+
+Two separate probes on the same SQLite file found that a retired approval connection
+could still allow a check before a refusal, and a retired member could consume a new
+allowance. Rechecking the current connection within each transaction blocked both.
+The current client could still retrieve a lost reply and the other owner's channel
+remained usable.
+
+**Limits.** One trusted macOS machine ran all 24 synthetic cases from one problem
+family. The host scripted the departing reviewer. The writer and the replacement
+owner's decision client ran in restricted processes. This exercises local session
+replacement. Independent owner authentication remains open. No inference ran and
+no provider billed these simulated checks. Jev savings and skill growth remain unknown.
+
 ## What if the same member reconnects?
 
 [Baseline](2026-12-26-reconnect-baseline.json) · [Retest](2026-12-26-reconnect-retest.json)
@@ -474,6 +516,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure:dispute` | Offline macOS comparison of continuous and restarted disputed releases across six receipt and approval outcomes. |
 | `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |

@@ -3,13 +3,17 @@ import type { DurableRoom } from "../src/durable-room.ts";
 import { approvalAdapter } from "../src/local-adapter.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
+type Pending = ReturnType<ReturnType<DurableRoom["approvals"]>["pending"]>[number];
+
 // A trusted harness binds the private pipe once. No owner identity travels in commands.
 export function privateApproval(room: DurableRoom, member: string, principal: string,
-  root: string, deny: boolean, signal: AbortSignal) {
+  root: string, deny: boolean, signal: AbortSignal, replacement = false) {
   const adapter = approvalAdapter(room, member, principal);
-  const child = restrictedClient(import.meta.dirname, root, [deny ? "deny" : "allow-once"], true);
+  const child = restrictedClient(import.meta.dirname, root,
+    [deny ? "deny" : "allow-once", replacement ? "replacement" : "initial"], true);
   const pipe = privatePipe(child, signal);
   let session: NonNullable<ReturnType<typeof adapter.connect>>;
+  let expected: Pending | undefined;
   const pending = { type: "pending" };
 
   async function bind(initial: boolean) {
@@ -24,9 +28,11 @@ export function privateApproval(room: DurableRoom, member: string, principal: st
   }
 
   return {
-    async start() {
+    async start(resume?: Pending) {
       assert.deepEqual(await pipe.ready, { type: "ready" });
-      assert.deepEqual((await bind(true)).requests, []);
+      const queue = await bind(true);
+      assert.deepEqual(queue.requests, resume ? [resume] : []);
+      expected = resume;
     },
     checkEmpty() {
       assert.deepEqual(session.request(pending), { type: "pending", requests: [] });
@@ -35,6 +41,7 @@ export function privateApproval(room: DurableRoom, member: string, principal: st
       const before = session.request(pending);
       assert.equal(before.type, "pending");
       assert.equal(before.requests.length, 1);
+      if (expected) assert.deepEqual(before.requests, [expected]);
       assert.deepEqual(await pipe.ask(before), { type: "reconnect" });
       const after = await bind(false);
       assert.deepEqual(after, before);

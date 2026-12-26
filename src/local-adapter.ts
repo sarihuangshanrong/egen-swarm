@@ -5,7 +5,6 @@ import { memberChannel } from "./member-channel.ts";
 // One instance per admitted local adapter. Only the trusted host holds this object.
 // Send the initial ticket privately. Never accept a name or grant from a reconnect.
 function connection<T>(check: () => unknown, handle: (message: unknown) => T) {
-  check();
   const next = () => randomBytes(32).toString("hex");
   let pending = next();
   let active: symbol | undefined;
@@ -28,7 +27,8 @@ function connection<T>(check: () => unknown, handle: (message: unknown) => T) {
 }
 
 export function localAdapter(port: ReturnType<DurableRoom["member"]>) {
-  return connection(port.read, memberChannel(port));
+  const client = port.client();
+  return connection(client.connect, memberChannel(client));
 }
 
 type ApprovalPort = ReturnType<DurableRoom["approvals"]>;
@@ -39,7 +39,7 @@ type ApprovalReply =
 
 export function approvalAdapter(room: DurableRoom, member: string, principal: string) {
   const port = room.approvals(member, principal);
-  return connection(port.pending, (message): ApprovalReply => {
+  return connection(port.connect, (message): ApprovalReply => {
     const refused = { type: "refused" } as const;
     if (!message || typeof message !== "object" || Object.getPrototypeOf(message) !== Object.prototype) return refused;
     const fields = Object.keys(message);

@@ -18,6 +18,15 @@ Feature: Finding work and keeping commitments without a lead
     And a new volunteer needs a separate approval under their own grant
     And the requester can only accept a supported revision
 
+  @ES-06 @ES-07 @ES-09 @ES-19 @ES-20
+  Scenario: The host restarts with a disputed draft and an outstanding receipt
+    Given the reviewer left after dispatching the follow-up check
+    When a fresh host recovers the disputed draft
+    Then the remaining members wait for a terminal receipt before repeating work
+    And cancellation lets a volunteer request a new approval under their own grant
+    And reconnecting the owner cannot approve a different operation or extend the deadline
+    And a late completion settles against the original payer only once
+
   @ES-05 @ES-09
   Scenario: A member discovers an unrequested check
     Given the only successful test ran on a machine with cached dependencies

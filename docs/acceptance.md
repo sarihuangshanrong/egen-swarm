@@ -122,6 +122,19 @@ Its only input after connection is its own pending queue. The decision process r
 and requires the same request before answering. The harness replays each answer once and
 compares charges with dispatches. Inspect the [matched trial rows](evidence/README.md#does-a-private-approval-client-change-the-outcome).
 
+## Restart during a disputed release
+
+Run `npm run measure:dispute` on macOS. The harness kills its own synthetic fixture host
+after a reviewer withdraws with a check in flight. It starts a fresh writer on the same
+room and compares each outcome with the continuous route. A late completion must settle
+once. A missing receipt must hold the reservation. After confirmed cancellation, only a
+new one-time approval from the volunteer's owner permits dispatch. Denial, expiry and
+revocation must keep the draft disputed. The recovery route also retries a delayed answer
+from a replaced client. Inspect the [measurements](evidence/README.md#can-a-disputed-draft-survive-a-host-exit)
+and the redacted file under `.local/`. An interruption ends the series and leaves incomplete
+spend unknown. Run `node --test test/durable-room.test.ts` to check separate adapters
+connected to the same file on any supported platform.
+
 ## Six CLI cases
 
 Use `npm run demo -- <case> --json`. Add `--reverse` for the other delivery order or `--rules`

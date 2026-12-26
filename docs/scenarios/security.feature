@@ -94,6 +94,15 @@ Feature: A member's authority stays with its owner
     Then the current connection and its unused ticket both lose access
     And only an active member can volunteer for an open generation
 
+  @ES-07 @ES-19 @ES-20
+  Scenario: Two hosts still have connections for the same membership
+    Given a held check awaits approval and a fresh adapter has been issued
+    Then a failed handshake leaves the first connection usable
+    When the second host accepts a valid ticket for the same member and channel
+    Then the previous session and unused earlier tickets cannot take over
+    And only the new member connection can consume a subsequent one-time allowance
+    And another owner's session and the separate approval channel still work
+
   @ES-06 @ES-07 @ES-19 @ES-20
   Scenario: A lost dispatch reply does not create a second billable operation
     Given a single approved sandbox check has started
@@ -118,7 +127,7 @@ Feature: A member's authority stays with its owner
   Scenario: An owner's local approval client reconnects during a decision
     Given two owners have distinct private approval connections
     And one check awaits its owner's one-time decision
-    When that owner reconnects before answering
+    When that owner reconnects through another host before answering
     Then only the replacement connection can decide the original request
     And neither a member connection nor a different owner can answer it
     And the decision cannot change the grant or start a run

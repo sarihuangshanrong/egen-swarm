@@ -73,3 +73,52 @@ test("The paired report rejects an unexercised client, wrong payer or a missing 
   }
   assert.throws(() => ownerResults([trials[1], ...trials.slice(1)], true));
 });
+
+for (const outcome of ["cancelled", "denied"] as const) {
+  test("A disputed draft survives host and approval client loss / " + outcome, {
+    skip: process.platform !== "darwin" && "Requires the macOS client harness",
+    timeout: limitMs + 2000,
+  }, async () => {
+    const { disputeTrial } = await import("../../scripts/dispute.ts");
+    const row = await disputeTrial({ route: "restarted", reverse: false, outcome });
+    assert.ok(!("interrupted" in row));
+    const allowed = outcome === "cancelled";
+    assert.equal(row.accepted, allowed);
+    assert.equal(row.disputed, !allowed);
+    assert.equal(row.originalSpent, 1);
+    assert.equal(row.replacementSpent, Number(allowed));
+    assert.equal(row.executions, allowed ? 2 : 1);
+    assert.equal(row.staleRefusals, 1);
+    assert.equal(row.decisionReplays, 1);
+    assert.equal(row.dispatchReplays, Number(allowed));
+    assert.equal(row.calls, 0);
+    assert.ok(row.wallMs <= limitMs);
+  });
+}
+
+test("Dispute results count only timely deliveries and stops with the correct payer and replay behavior", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { disputeResults, disputeDeadline } = await import("../../scripts/dispute-metrics.ts");
+  const { trials } = JSON.parse(readFileSync("docs/evidence/2026-12-26-dispute-recovery.json", "utf8"));
+  assert.equal(disputeResults(trials).complete, true);
+  assert.equal(disputeResults(trials.slice(0, -1)).complete, false);
+  assert.throws(() => disputeResults([trials[1], ...trials.slice(1)]));
+  for (const change of [{ originalSpent: 2, replacementSpent: 0 }, { dispatchReplays: 0 },
+    { staleRefusals: 0 }, { executions: 3 }, { calls: 1 }, { wallMs: disputeDeadline + 1 }]) {
+    const rows = structuredClone(trials);
+    Object.assign(rows[5], change);
+    const { complete, summary } = disputeResults(rows);
+    assert.equal(complete, false);
+    assert.equal(summary.restarted!.verified, 3);
+    assert.equal(summary.restarted!.missed, 1);
+  }
+  const attempted = structuredClone(trials);
+  attempted[9].originalReserved = 0;
+  assert.equal(disputeResults(attempted).summary.restarted!.stopped, 7);
+  const stopped = { outcome: "completed", reverse: false, route: "restarted", interrupted: "setup", wallMs: 14 };
+  const partial = disputeResults([trials[0], stopped]);
+  assert.equal(partial.complete, false);
+  assert.equal(partial.summary.restarted!.charges, null);
+  assert.equal(partial.summary.restarted!.missed, 1);
+  assert.throws(() => disputeResults([trials[0], stopped, ...trials.slice(2)]));
+});

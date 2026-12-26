@@ -1,0 +1,63 @@
+{
+  "started": "2026-12-26T23:21:29.930Z",
+  "experiment": "dispute-recovery",
+  "deadlineMs": 30000,
+  "model": null,
+  "node": "v26.15.0",
+  "scope": "One macOS host. Synthetic clients, approvals and receipts. No inference.",
+  "complete": true,
+  "summary": {
+    "continuous": {
+      "attempted": 12,
+      "interrupted": 0,
+      "verified": 4,
+      "missed": 0,
+      "stopped": 8,
+      "charges": 16,
+      "chargesPerVerified": 2,
+      "retries": 8,
+      "staleRefusals": 0,
+      "wallMs": 1423,
+      "msPerVerified": 110.75
+    },
+    "restarted": {
+      "attempted": 12,
+      "interrupted": 0,
+      "verified": 4,
+      "missed": 0,
+      "stopped": 8,
+      "charges": 16,
+      "chargesPerVerified": 2,
+      "retries": 8,
+      "staleRefusals": 8,
+      "wallMs": 3487,
+      "msPerVerified": 271.25
+    }
+  },
+  "trials": [
+    {"outcome":"completed","reverse":false,"route":"continuous","accepted":true,"disputed":false,"dispatches":2,"executions":2,"originalSpent":2,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":0,"dispatchReplays":0,"retries":0,"wallMs":87},
+    {"outcome":"completed","reverse":false,"route":"restarted","accepted":true,"disputed":false,"dispatches":2,"executions":2,"originalSpent":2,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":0,"dispatchReplays":0,"retries":0,"wallMs":222},
+    {"outcome":"completed","reverse":true,"route":"restarted","accepted":true,"disputed":false,"dispatches":2,"executions":2,"originalSpent":2,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":0,"dispatchReplays":0,"retries":0,"wallMs":214},
+    {"outcome":"completed","reverse":true,"route":"continuous","accepted":true,"disputed":false,"dispatches":2,"executions":2,"originalSpent":2,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":0,"dispatchReplays":0,"retries":0,"wallMs":81},
+    {"outcome":"cancelled","reverse":false,"route":"continuous","accepted":true,"disputed":false,"dispatches":3,"executions":2,"originalSpent":1,"replacementSpent":1,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":1,"dispatchReplays":1,"retries":1,"wallMs":136},
+    {"outcome":"cancelled","reverse":false,"route":"restarted","accepted":true,"disputed":false,"dispatches":3,"executions":2,"originalSpent":1,"replacementSpent":1,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":1,"staleRefusals":1,"decisionReplays":1,"dispatchReplays":1,"retries":1,"wallMs":329},
+    {"outcome":"cancelled","reverse":true,"route":"restarted","accepted":true,"disputed":false,"dispatches":3,"executions":2,"originalSpent":1,"replacementSpent":1,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":1,"staleRefusals":1,"decisionReplays":1,"dispatchReplays":1,"retries":1,"wallMs":320},
+    {"outcome":"cancelled","reverse":true,"route":"continuous","accepted":true,"disputed":false,"dispatches":3,"executions":2,"originalSpent":1,"replacementSpent":1,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":1,"dispatchReplays":1,"retries":1,"wallMs":139},
+    {"outcome":"unknown","reverse":false,"route":"continuous","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":1,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":0,"dispatchReplays":0,"retries":0,"wallMs":79},
+    {"outcome":"unknown","reverse":false,"route":"restarted","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":1,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":0,"dispatchReplays":0,"retries":0,"wallMs":214},
+    {"outcome":"unknown","reverse":true,"route":"restarted","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":1,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":0,"dispatchReplays":0,"retries":0,"wallMs":212},
+    {"outcome":"unknown","reverse":true,"route":"continuous","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":1,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":0,"dispatchReplays":0,"retries":0,"wallMs":77},
+    {"outcome":"denied","reverse":false,"route":"continuous","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":137},
+    {"outcome":"denied","reverse":false,"route":"restarted","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":1,"staleRefusals":1,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":325},
+    {"outcome":"denied","reverse":true,"route":"restarted","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":1,"staleRefusals":1,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":324},
+    {"outcome":"denied","reverse":true,"route":"continuous","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":137},
+    {"outcome":"expired","reverse":false,"route":"continuous","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":135},
+    {"outcome":"expired","reverse":false,"route":"restarted","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":1,"staleRefusals":1,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":338},
+    {"outcome":"expired","reverse":true,"route":"restarted","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":1,"staleRefusals":1,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":327},
+    {"outcome":"expired","reverse":true,"route":"continuous","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":139},
+    {"outcome":"revoked","reverse":false,"route":"continuous","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":139},
+    {"outcome":"revoked","reverse":false,"route":"restarted","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":1,"staleRefusals":1,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":328},
+    {"outcome":"revoked","reverse":true,"route":"restarted","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":1,"approvalRestarts":1,"staleRefusals":1,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":334},
+    {"outcome":"revoked","reverse":true,"route":"continuous","accepted":false,"disputed":true,"dispatches":2,"executions":1,"originalSpent":1,"replacementSpent":0,"originalReserved":0,"replacementReserved":0,"calls":0,"hostRestarts":0,"approvalRestarts":0,"staleRefusals":0,"decisionReplays":1,"dispatchReplays":0,"retries":1,"wallMs":137}
+  ]
+}

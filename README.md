@@ -51,6 +51,7 @@ member take the first commitment. The replay embeds twelve public timelines and 
 | `npm run test:openclaw` | [Optional macOS check](docs/acceptance.md#optional-openclaw-observer-check) using an installed OpenClaw CLI and a temporary read-only extension. |
 | `npm run measure:reconnect` | [Measure overlapping observer connections](docs/evidence/README.md#what-if-the-same-member-reconnects) with the installed macOS CLI. |
 | `npm run measure:revisions` | [Check remembered evidence after a change](docs/evidence/README.md#what-if-the-same-test-name-means-something-different) using a local CLI and private notebooks. No model calls. |
+| `npm run measure:dispute` | [Compare disputed releases before and after a restart](docs/evidence/README.md#can-a-disputed-draft-survive-a-host-exit) with separate local approval clients. Offline on macOS. |
 | `npm run measure:methods` | [Compare a remembered method with direct inspection](docs/evidence/README.md#when-does-remembering-a-method-help) on new release exports. Offline. |
 | `npm run test:recovery` | Interrupt an observer and seven delivery steps. Check the recovered room, payer and draft. |
 | `npm run progress` | Inspect the current experiment, evidence gap and next step from the [stage reviews](docs/progress.md). |

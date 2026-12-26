@@ -17,15 +17,15 @@ type Condition = typeof conditions[number] | "denied";
 export type Route = "host" | "client";
 type Proposal = { type: "send"; id: string; command: Command } | { type: "wait" };
 
-function principal(name: string) {
+export function principal(name: string) {
   return name === "Mira" ? "Owner-A" : "Owner-B";
 }
 
-function notebook(name: string, file: string) {
+export function notebook(name: string, file: string) {
   return new AgentMemory(file, { owner: principal(name), agent: name, space: "release", membership: "m1" });
 }
 
-function client(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal) {
+export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal) {
   const folder = join(root, name);
   const args = [name, principal(name), join(folder, "private.db"), join(root, other, "private.db")];
   const child = restrictedClient(folder, join(root, other), args);
@@ -73,7 +73,7 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
   const signal = AbortSignal.timeout(limitMs);
   const root = mkdtempSync(join(realpathSync(tmpdir()), "egen-owners-"));
   const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada" });
-  const clients: ReturnType<typeof client>[] = [];
+  const clients: ReturnType<typeof ownerClient>[] = [];
   const decisions: ReturnType<typeof privateApproval>[] = [];
   const privateIds: string[] = [];
   const markers = [randomUUID(), randomUUID()];
@@ -86,7 +86,7 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
       try { db.remember({ id: "seed", kind: "method", topic: "private", text: markers[index]! }); }
       finally { db.close(); }
     }
-    for (const [i, name] of names.entries()) clients.push(client(room, root, name, names[1 - i]!, signal));
+    for (const [i, name] of names.entries()) clients.push(ownerClient(room, root, name, names[1 - i]!, signal));
     if (route === "client") for (const name of names) {
       decisions.push(privateApproval(room, name, principal(name), root, condition === "denied", signal));
     }

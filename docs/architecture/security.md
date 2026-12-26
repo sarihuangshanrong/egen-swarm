@@ -35,6 +35,21 @@ A space can narrow authority with `deny` and `denyBackends`. Each grant requires
 `actions` and `backends` lists. An empty list grants no corresponding capability. An active
 membership still permits reading shared events. A member can always pause or leave.
 
+## Replacing a local connection
+
+The trusted host admits the member and owner separately. A [local adapter](../../src/local-adapter.ts)
+checks a private one-use ticket before activating its port. The [room](../../src/durable-room.ts)
+stores one opaque connection ID per space, thread, member and channel. Only a successful
+connection can replace the ID seen at admission. Concurrent tickets issued against an
+older ID lose access. Reads and commands recheck the ID in the same transaction as the
+operation, including cached replies. Replacing a member connection leaves its owner's
+approval channel and other members' connections intact.
+
+The approval port requires a successful `connect()` before inspecting or answering the
+queue. A reconnect preserves the original request, grant version and expiry. It grants
+no additional authority. The trusted host still holds direct handles and issues tickets.
+These local checks do not authenticate an independent owner over a network.
+
 ## Try an approval
 
 ```sh

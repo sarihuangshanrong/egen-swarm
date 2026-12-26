@@ -1,4 +1,5 @@
 import { once } from "node:events";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { AgentMemory } from "../src/memory.ts";
@@ -26,7 +27,6 @@ try {
 
   let ticket: string | undefined;
   let last: unknown;
-  let sequence = 0;
   process.send({ type: "ready", deniedReads });
   while (process.connected) {
     const [request] = await once(process, "message");
@@ -47,7 +47,8 @@ try {
       }
       const command = await releaseProposal(name, view, view.events.some(e => e.type === "goal.opened"),
         async () => view.events[0]?.sources?.includes("run/41") === true);
-      last = command ? { type: "send", id: "proposal-" + ++sequence, command } : { type: "wait" };
+      // New processes must not reuse earlier command IDs. Retries resend the original message.
+      last = command ? { type: "send", id: randomUUID(), command } : { type: "wait" };
       process.send(last);
     } else throw new Error("Unknown message");
   }

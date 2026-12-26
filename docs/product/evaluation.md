@@ -82,6 +82,28 @@ simulated executions. Require a challenged v1 and an accepted v2 for each resolv
 case. An unknown receipt must keep v1 disputed and its original reservation intact.
 A new volunteer must use its own approval. No draft holder is obliged to take over.
 
+### Can a disputed draft survive a host exit?
+
+Match a continuous host with a fresh process opening the same SQLite room after
+the first host is killed. Start from a challenged draft. Withdraw the reviewer
+after dispatch of the follow-up and before any terminal receipt. The writer must
+wait while the outcome is unknown. Only cancellation may reopen the check.
+After cancellation interrupt the replacement approval client before the owner
+answers on the restart route. Require a fresh private binding to the exact pending
+request. Replay the decision and the dispatch reply to check single use.
+
+Run both name orders with the same grants and 30 seconds per case including process
+startup and recovery. Alternate routes. Compare completion by the original receiver
+and cancellation followed by a new approval. For the four negative controls leave
+the receipt missing, refuse the replacement, expire its approval or revoke its grant.
+Each route therefore has four deliverable cases and eight required stops. Record
+elapsed time, missed deliveries, unexpected approvals, reservations, dispatches,
+executions and charges per payer. Count cancelled dispatches, failed attempts and
+replays. Require a supported v2 for every deliverable case, one challenge, two
+completed checks and no duplicate spending. Keep v1 disputed in every stop.
+The clients and receipts are synthetic. No inference, publication or external tool
+work is allowed. Stop on a privacy violation and retain partial measurements.
+
 ### Isolated clients and reply loss
 
 Can two identically authorized peers finish the release exercise without either reading the

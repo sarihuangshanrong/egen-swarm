@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
+import { disputeDeadline, disputeResults } from "./dispute-metrics.ts";
 import { observerDeadline, observerResults } from "./observer-metrics.ts";
 import { handoffDeadline, handoffResults } from "./handoff-metrics.ts";
 import { reconnectDeadline, reconnectResults } from "./reconnect-metrics.ts";
@@ -25,6 +26,17 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "dispute-recovery") {
+      assert.equal(data.deadlineMs, disputeDeadline);
+      assert.equal(data.model, null);
+      const { summary, complete } = disputeResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([route, r]) =>
+        route + " " + r.verified + " verified, " + r.stopped + " blocked, " + r.missed + " missed"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "observer-reconnect") {
       assert.equal(data.deadlineMs, reconnectDeadline);
       assert.equal(data.model, null);

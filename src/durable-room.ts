@@ -69,6 +69,10 @@ export class DurableRoom {
           room TEXT NOT NULL, member TEXT NOT NULL, connection TEXT NOT NULL,
           PRIMARY KEY(room, member)
         );
+        CREATE TABLE IF NOT EXISTS client_connections (
+          room TEXT NOT NULL, member TEXT NOT NULL, channel TEXT NOT NULL, connection TEXT NOT NULL,
+          PRIMARY KEY(room, member, channel)
+        );
       `);
       this.#transaction(() => {}, true, identity);
     } catch (error) {
@@ -146,6 +150,33 @@ export class DurableRoom {
     old?.controller.abort();
   }
 
+  // Capture the current connection at admission. A valid ticket may replace only
+  // that connection. Check the persisted ID inside each read or write transaction.
+  #client(name: string, channel: "member" | "approval", validate: (session: Session) => void) {
+    const active = () => this.#db.prepare("SELECT connection FROM client_connections WHERE room=? AND member=? AND channel=?")
+      .get(this.#key, name, channel)?.connection;
+    const previous = this.#transaction(session => {
+      validate(session);
+      return active();
+    }, false);
+    let connection: string | undefined;
+    return {
+      connect: () => {
+        const next = randomUUID();
+        this.#transaction(session => {
+          validate(session);
+          if (active() !== (connection ?? previous)) throw new Error("Stale client connection");
+          this.#db.prepare(`INSERT INTO client_connections(room,member,channel,connection) VALUES (?,?,?,?)
+            ON CONFLICT(room,member,channel) DO UPDATE SET connection=excluded.connection`).run(this.#key, name, channel, next);
+        });
+        connection = next;
+      },
+      check: () => {
+        if (!connection || active() !== connection) throw new Error("Stale client connection");
+      },
+    };
+  }
+
   member(name: string, expectedVersion?: number) {
     const version = this.#transaction(({ room }) => room.handles(name).version, false);
     if (expectedVersion !== undefined && version !== expectedVersion) throw new Error("Stale membership");
@@ -160,9 +191,39 @@ export class DurableRoom {
       if (value.version !== version) throw new Error("Stale membership");
       return value.member;
     };
+    const send = (id: string, command: Command, check?: () => void) => this.#transaction(({ room }) => {
+      check?.();
+      identifier(id);
+      const member = bound(room);
+      const view = member.read();
+      if (!validCommand(command)) return member.send(command); // Use the same rejection and private audit.
+      const body = JSON.stringify(command, Object.keys(command).sort());
+      const cached = this.#db.prepare(`SELECT command, seq FROM replies
+        WHERE room=? AND member=? AND version=? AND id=?`).get(this.#key, name, version, id);
+      if (cached) {
+        if (cached.command !== body) throw new Error("Command ID reused with different input");
+        return view.events[Number(cached.seq) - 1]!;
+      }
+      const event = member.send(command);
+      this.#db.prepare("INSERT INTO replies(room, member, version, id, command, seq) VALUES (?,?,?,?,?,?)")
+        .run(this.#key, name, version, id, body, Number(event.id.slice(1)));
+      return event;
+    });
     return {
       version, invalidated: binding.controller.signal,
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
+      send: (id: string, command: Command) => send(id, command),
+      client: () => {
+        const session = this.#client(name, "member", ({ room }) => bound(room).read());
+        return {
+          connect: session.connect,
+          read: () => this.#transaction(({ room }) => {
+            session.check();
+            return bound(room).read();
+          }, false),
+          send: (id: string, command: Command) => send(id, command, session.check),
+        };
+      },
       // The host replaces only this member's clean-check observer. No decision,
       // private note or pending work is stored, and a crash leaves no lock to expire.
       connectObserver: () => {
@@ -184,23 +245,6 @@ export class DurableRoom {
           }, false),
         };
       },
-      send: (id: string, command: Command) => this.#transaction(({ room }) => {
-        identifier(id);
-        const member = bound(room);
-        const view = member.read();
-        if (!validCommand(command)) return member.send(command); // Use the same rejection and private audit.
-        const body = JSON.stringify(command, Object.keys(command).sort());
-        const cached = this.#db.prepare(`SELECT command, seq FROM replies
-          WHERE room=? AND member=? AND version=? AND id=?`).get(this.#key, name, version, id);
-        if (cached) {
-          if (cached.command !== body) throw new Error("Command ID reused with different input");
-          return view.events[Number(cached.seq) - 1]!;
-        }
-        const event = member.send(command);
-        this.#db.prepare("INSERT INTO replies(room, member, version, id, command, seq) VALUES (?,?,?,?,?,?)")
-          .run(this.#key, name, version, id, body, Number(event.id.slice(1)));
-        return event;
-      }),
       pause: () => this.#changeBinding(name, ({ room }) => bound(room).pause()),
       resume: () => this.#changeBinding(name, ({ room }) => bound(room).resume()),
       leave: () => this.#changeBinding(name, ({ room }) => bound(room).leave()),
@@ -217,12 +261,18 @@ export class DurableRoom {
       return handles;
     };
     const version = this.#transaction(s => current(s).version, false);
-    const bound = (session: Session) => {
+    const authorized = (session: Session) => {
       const handles = current(session);
       if (handles.version !== version) throw new Error("Stale approval connection");
       return handles.owner;
     };
+    const client = this.#client(name, "approval", authorized);
+    const bound = (session: Session) => {
+      client.check();
+      return authorized(session);
+    };
     return {
+      connect: client.connect,
       pending: () => this.#transaction(s => bound(s).pending(), false),
       decide: (id: string, answer: "allow-once" | "deny") => this.#transaction(s => bound(s).decide(id, answer)),
     };
