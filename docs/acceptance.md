@@ -367,6 +367,19 @@ each. Check archive launches, refusals, refreshes and application messages
 alongside elapsed time. Run `node --test test/history-client.test.ts`
 for replay, cross-purpose proof, delayed sharing and rescoring checks.
 
+## Public offers and explicit sharing
+
+Run `npm run measure:review` on macOS. Compare the
+[96 isolated trials](evidence/README.md#what-survives-a-crash-before-or-after-sharing)
+with `npm run progress`. Inspect launches and original payer reservations
+in every row. Expect 12, 12, 16 and 20 verified findings out of 24 per
+route. In the split control, interrupt between the public report and
+settlement. On the atomic route, interrupt after commit and before
+acknowledgment. In the recovery route check that the peer offers again
+after a confirmed exit and that no unshared receipt is restored. Run
+`node --test test/review.test.ts` for the missing receipt, stale
+generation, disclosure, grant, session and accounting controls.
+
 ## Concurrent archive readers
 
 Run `npm run measure:overlap` and `npm run measure:overlap -- --interruptions`.

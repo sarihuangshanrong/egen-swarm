@@ -288,3 +288,28 @@ Feature: Finding work and keeping commitments without a lead
     When one owner replaces the first client's grant before launch
     Then that client cannot inspect or refresh the old request
     And the other client can proceed within its own grant or remain silent
+
+  @ES-04 @ES-06 @ES-07 @ES-14 @ES-19
+  Scenario: The holder finishes a public check and chooses to keep the result private
+    Given two members with different owners volunteer the same exclusive check
+    And everyone can see the current holder and review time
+    When the holder receives a private receipt and chooses to withhold it
+    Then the original owner still pays for the completed read
+    And the opening returns without a citation or an assigned successor
+    And the other member needs a fresh offer to perform a separate check
+
+  @ES-06 @ES-07 @ES-09 @ES-19
+  Scenario: The host exits immediately after a member shares a result
+    Given the holder explicitly shared an authorized citation
+    When the host exits before acknowledging publication
+    Then the recovered journal shows the citation and its author together
+    And the spent allowance remains with the original payer
+    And no pending or repeated read is needed
+
+  @ES-04 @ES-07 @ES-09 @ES-19
+  Scenario: The host exits before a member decides whether to share
+    Given a member volunteered and launched an exclusive inspection
+    When the host exits before the private decision arrives
+    Then no private result becomes public on restart
+    And a confirmed exit can reopen the same generation without refunding it
+    And a missing receipt still blocks all replacement launches

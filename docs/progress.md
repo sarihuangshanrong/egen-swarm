@@ -231,7 +231,23 @@ Decision Compare independent reads with both members voluntarily offering one ex
 
 Retest [Four paired probes](../test/history-client.test.ts) verified both orders within five seconds. Independent reads used four launches for two findings. Public offers used two. The probe used one host process and local keys.
 
-Next Exercise the public offer and explicit share together through isolated members. Withhold sharing or interrupt the host between the public report and journal settlement. Measure duplicate launches and recoverable findings against independent reads without creating implicit consent. Keep the live comparison pending Jev access, tariff and authorized spend.
+Observed [Offers and voluntary sharing](evidence/README.md#what-survives-a-crash-before-or-after-sharing) tested whether two isolated members could avoid redundant reads without losing a report on restart. Public offers cut launches from 48 to 36 over 24 pairs. Separate publication and settlement still lost four reports, delivering 12/24 like the independent control.
+
+Gap A private read did not establish consent. Publishing to memory before clearing a durable reservation left both a lost report and an unresolved commitment after a host crash.
+
+Decision Bind a one-use choice to a private receipt and an authenticated session. Check the owner's ceiling again and commit the authorized report, author and cleared reservation together.
+
+Retest The atomic route delivered 16/24 at 36 launches. Four deliberate refusals and four crashes before a decision remained unresolved. The latter exposed an opportunity to recover without disclosing the private result.
+
+Observed The reader had finished in all four pending cases, but a host exit alone could not prove that fact.
+
+Gap Releasing every pending read could repeat an operation with an unknown outcome. Preserving all pending reads blocked independent volunteers after confirmed exit.
+
+Decision Persist only an exit flag for a validated receipt. Allow the recovery supervisor to discard the old decision for that generation after stopping the host. Keep the original charge. Require a new voluntary offer and a separate share.
+
+Retest The fourth policy delivered 20/24 at 40 launches and left only four mutually withheld results. The higher p95 reflected a fresh process and another read. Missing output and a thrown receiver error each kept the opening blocked. All 96 outcomes reproduced apart from timing. The earlier 80 inspection and 96 isolated history outcomes matched. OpenClaw discarded competing and revoked observations. No inference ran.
+
+Next Test the review adapter with independently authenticated owner approval of the exact member key, target, sharing ceiling and expiry. Compare against local host enrollment after key substitution, expiration and revocation between reading and sharing. Keep the live comparison pending Jev access, tariff and authorized spend.
 
 ## Stage 7 · Continuity
 

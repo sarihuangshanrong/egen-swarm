@@ -488,6 +488,54 @@ citation was public. The test harness connects the journal and the
 history for this probe only. Neither a crash between the two writes nor
 a refusal to share was tested. Use no private read as a public commitment.
 
+### What survives a crash before or after sharing?
+
+[96 trials](2026-12-27-review-recovery.json) · [Protocol](../product/evaluation.md#can-a-public-offer-survive-a-private-decision-and-a-host-crash) · [Runner](../../scripts/measure-review.ts)
+
+Each route repeated two synthetic archive checks under six conditions
+and both arrival orders. Two isolated macOS processes used locally
+enrolled keys. A separate host handled reads and offers. The deadline
+was five seconds per pair, including setup and recovery. The evaluator
+killed the host eight times per route. It counted a finding only when
+the exact public citation and correct author survived review with no
+unresolved commitment. Results include withheld, revoked and lost work.
+
+| Route | Verified | Reports lost | Pending | Archive launches | Launches per verified finding | Median / p95 ms per attempt | Total ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Independent reads | 12/24 | 4 | 0 | 48 | 4.00 | 255.7 / 261.8 | 513.9 |
+| Public offer, separate writes | 12/24 | 4 | 8 | 36 | 3.00 | 209.7 / 272.1 | 467.4 |
+| Public offer, atomic write | 16/24 | 0 | 4 | 36 | 2.25 | 217.9 / 262.2 | 349.3 |
+| Atomic write with a fresh volunteer after confirmed exit | 20/24 | 0 | 0 | 40 | 2.00 | 257.9 / 338.7 | 306.1 |
+
+**Failure after sharing.** The separate writes left four public reports
+visible only in the old host's memory. Killing that host before settlement
+lost the reports and left four spent reservations pending. The independent
+control lost the same reports and had no durable accounting at all.
+Recording a voluntary share and its settlement together recovered all
+four reports without launching another read.
+
+**Failure before sharing.** The first 72 attempts exposed four more
+pending reads on the atomic route. A fourth route recorded confirmed
+reader exit without recording the private result. After the host died,
+both clients proved possession again. The old offer failed. The peer
+volunteered from the new public view and provided its own citation in
+all four cases. This cost four additional launches. The 95th percentile
+increased by 76.4 ms over the atomic route alone. A separate
+[missing receipt check](../../test/review.test.ts) dropped the output of
+a real archive process. Without exit evidence the slot stayed pending
+after restart. An exception also kept it pending.
+
+**Limits.** The four unresolved pairs on the last route were deliberate
+decisions by both members to withhold. No unsupported or late result
+passed. All 96 outcomes reproduced apart from timing, including the
+initial 72 controls. Every route blocked 96 peer file and SQLite probes.
+Each archive launch costs one simulated unit. The change from four to
+two launches per verified finding is specific to this mix of failures.
+Total launches fell from 48 to 40. The experiment used scripted decisions,
+one trusted supervisor and a local archive. Neither external enrollment
+nor independent learning was measured. No model requests ran. Actual
+infrastructure charges and comparative Jev costs remain unknown.
+
 ## What happens to a charge when a reply is lost?
 
 [Local adapter experiment](../../test/e2e/channel.test.ts) · [Procedure](../acceptance.md#separate-member-channels)
@@ -1434,6 +1482,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:review` | Public offers, private decisions and host failure in isolated macOS processes. Offline. |
 | `npm run measure:history-clients` | Three public evidence policies in isolated macOS clients. Offline. |
 | `npm run measure:withdrawals` | Compare six retrieval policies across SQLite sessions. Append `-- --header` for the empty history check. |
 | `npm run measure:snapshots` | 20 offline attempts with changed snapshots, private references and a direct lookup control. |

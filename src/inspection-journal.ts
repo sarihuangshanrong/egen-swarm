@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { finding, sameCheck, type CheckPacket, type CheckResult } from "./check-evidence.ts";
+import { finding, sameCheck, type CheckPacket, type CheckResult, type CheckTarget } from "./check-evidence.ts";
 import { openStore } from "./database.ts";
 import { checkMember, publicPacket } from "./inspection-thread.ts";
 
@@ -9,6 +9,7 @@ interface Grant {
   version: string;
   ask?: boolean;
   answerScope?: boolean;
+  review?: "share" | "withhold";
 }
 
 interface ReplyLink {
@@ -28,6 +29,8 @@ interface Commitment extends Grant {
   reviewAt: number;
   state: "offered" | "pending";
   afterReply?: number;
+  privateRead?: true;
+  exited?: true;
 }
 
 interface State {
@@ -35,6 +38,7 @@ interface State {
   held: Commitment | null;
   reserved: string[];
   result: CheckResult | null;
+  author?: string;
   reply?: ReplyLink;
   questions?: PublicQuestion[];
   reopened?: true;
@@ -58,6 +62,7 @@ export function inspectionAttention(view: (CheckPacket & { commitment: unknown }
 
 export type InspectionView = CheckPacket & {
   generation: number;
+  author?: string;
   reopened?: true;
   commitment: { holder: string; state: Commitment["state"]; reviewAt: number; generation: number } | null;
   reply?: ReplyLink & { question?: PublicQuestion };
@@ -162,7 +167,7 @@ export class InspectionJournal {
   linkReply(revision: number, generation: number, position: ReplyLink["position"]) {
     return this.#change(s => {
       const link = { revision, generation, position };
-      if (!Number.isSafeInteger(revision) || revision <= (s.reply?.revision ?? 0)
+      if (s.held?.privateRead || !Number.isSafeInteger(revision) || revision <= (s.reply?.revision ?? 0)
         || (position !== "open" && position !== "offered") || !current(s, link)
         || finding(this.#packet.required, this.#packet.records)) return false;
       s.reply = link;
@@ -187,15 +192,47 @@ export class InspectionJournal {
     const owns = (h: Commitment | null, id: string) =>
       h?.member === member && h.id === id && h.state === "offered" && same(h, { payer, version }) && live();
     const { required, records } = this.#packet;
-    const view = ({ held, result, generation, reply, questions, reopened }: State): InspectionView => {
+    const view = ({ held, result, generation, reply, questions, reopened, author }: State): InspectionView => {
       const question = questions?.at(-1);
       return {
         required, records: result ? [...records, result] : records, generation,
         ...(reopened && { reopened }),
+        ...(author && { author }),
         commitment: held && { holder: held.member, reviewAt: held.reviewAt, state: held.state, generation },
         ...(reply && { reply: { ...reply, ...(question?.revision === reply.revision && { question }) } }),
       };
     };
+    // An independent volunteer does not need a question. A volunteer relying
+    // on a specific clarification must still have that opening at commit.
+    const offer = (reviewMs: number, afterReply?: number, generation?: number, privateRead = false) => this.#change(s => {
+      const mode = this.#grant(member)?.review;
+      if (privateRead) {
+        if ((mode !== "share" && mode !== "withhold") || records.length || s.reply || !Number.isSafeInteger(generation)) return;
+      } else if (mode !== undefined) return;
+      const reviewAt = this.#now() + reviewMs;
+      if (!Number.isSafeInteger(reviewMs) || reviewMs <= 0 || !Number.isSafeInteger(reviewAt)
+        || !live() || s.held || s.result || s.reserved.includes(payer) || finding(required, records)) return;
+      if (generation !== undefined && generation !== s.generation) return;
+      if (afterReply !== undefined) {
+        if (s.reopened && generation !== s.generation) return;
+        if (clarificationAttention(view(s), afterReply) !== "wake") return;
+      }
+      delete s.reopened;
+      s.generation++;
+      s.held = { member, payer, version, reviewAt, state: "offered", id: randomUUID(), afterReply,
+        ...(privateRead && { privateRead: true }) };
+      return s.held.id;
+    });
+    // Only this transition authorizes a launch. A lost reply remains pending.
+    const launch = (id: string, privateRead: boolean) => this.#change(s => {
+      if (!s.held || !!s.held.privateRead !== privateRead || !owns(s.held, id)) return;
+      const mode = this.#grant(member)?.review;
+      if (privateRead ? mode !== "share" && mode !== "withhold" : mode !== undefined) return;
+      if (s.held.afterReply !== undefined && s.held.afterReply !== s.reply?.revision) return;
+      s.held.state = "pending";
+      s.reserved.push(payer);
+      return { ...required };
+    });
     return {
       read: () => this.#change(s => live() ? structuredClone(view(s)) : undefined),
       questions: () => this.#change(s => live() ? structuredClone(s.questions ?? []) : undefined),
@@ -217,43 +254,68 @@ export class InspectionJournal {
         q.answer = { by: member, scope };
         return true;
       }),
-      // An independent volunteer does not need a question. A volunteer relying
-      // on a specific clarification must still have that opening at commit.
-      volunteer: (reviewMs: number, afterReply?: number, generation?: number) => this.#change(s => {
-        const reviewAt = this.#now() + reviewMs;
-        if (!Number.isSafeInteger(reviewMs) || reviewMs <= 0 || !Number.isSafeInteger(reviewAt)
-          || !live() || s.held || s.result || s.reserved.includes(payer) || finding(required, records)) return;
-        if (generation !== undefined && generation !== s.generation) return;
-        if (afterReply !== undefined) {
-          if (s.reopened && generation !== s.generation) return;
-          if (clarificationAttention(view(s), afterReply) !== "wake") return;
-        }
-        delete s.reopened;
-        s.generation++;
-        s.held = { member, payer, version, reviewAt, state: "offered", id: randomUUID(), afterReply };
-        return s.held.id;
-      }),
+      volunteer: (reviewMs: number, afterReply?: number, generation?: number) => offer(reviewMs, afterReply, generation),
       release: (id: string) => this.#change(s => {
         if (!owns(s.held, id)) return false;
         dropOffer(s);
         return true;
       }),
-      // Only this transition authorizes a launch. A lost reply remains pending.
-      start: (id: string) => this.#change(s => {
-        if (!s.held || !owns(s.held, id)) return;
-        if (s.held.afterReply !== undefined && s.held.afterReply !== s.reply?.revision) return;
-        s.held.state = "pending";
-        s.reserved.push(payer);
-        return { ...required };
-      }),
+      start: (id: string) => launch(id, false),
+      // This port handles one immutable check without a linked clarification.
+      // The trusted reader returns only after confirmed exit. No receipt leaves
+      // the reservation unresolved, even on an exception or a host restart.
+      reviewOffer: (reviewMs: number, generation: number) => offer(reviewMs, undefined, generation, true),
+      inspectPrivately: (id: string, inspect: (target: CheckTarget) => CheckResult | undefined) => {
+        const target = launch(id, true);
+        if (!target) return;
+        const receipt = inspect(target);
+        if (!receipt) return;
+        const result = finding(required, [receipt]);
+        if (!result || !live()) {
+          this.settle(id);
+          return;
+        }
+        const confirmed = this.#change(s => {
+          if (!s.held?.privateRead || s.held.id !== id || s.held.state !== "pending" || !live()) return false;
+          s.held.exited = true;
+          return true;
+        });
+        if (!confirmed) return;
+        // Never store the private receipt or let a client replace it. A share
+        // writes attribution, citation and terminal state in one transaction.
+        return {
+          result: { ...result },
+          decide: (choice: "share" | "withhold") => this.#change(s => {
+            const held = s.held;
+            if (!held?.privateRead || !held.exited || held.id !== id || held.state !== "pending" || held.member !== member) return false;
+            s.held = null;
+            const active = this.#grant(member);
+            if (choice !== "share" || !same(held, active) || active?.review !== "share") return false;
+            s.author = member;
+            s.result = result;
+            return true;
+          }),
+        };
+      },
     };
+  }
+
+  // Recovery supervisor only, after the previous host has stopped. No
+  // timeout or client disconnect can prove that an unknown read has exited.
+  discardExitedReview(generation: number) {
+    return this.#change(s => {
+      if (s.generation !== generation || s.held?.state !== "pending"
+        || !s.held.privateRead || !s.held.exited) return false;
+      s.held = null;
+      return true;
+    });
   }
 
   // Trusted receiver only. Call after confirmed exit, including on failure.
   settle(id: string, result?: CheckResult) {
     return this.#change(s => {
       const h = s.held;
-      if (!h || h.id !== id || h.state !== "pending") return false;
+      if (!h || h.id !== id || h.state !== "pending" || (h.privateRead && result !== undefined)) return false;
       s.held = null;
       const { required, records } = this.#packet;
       const citation = result && finding(required, [result]);

@@ -5,7 +5,9 @@ import { DatabaseSync } from "node:sqlite";
 import { historyDecision, reconsiderHistory, shareDecision } from "../src/history-peer.ts";
 import type { HistoryHead } from "../src/check-history.ts";
 import { AgentMemory } from "../src/memory.ts";
-import { prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
+import { finding } from "../src/check-evidence.ts";
+import type { InspectionView } from "../src/inspection-journal.ts";
+import { offerReview, prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
 
 const [name, owner, own, other, policy, seed, predecessor] = process.argv.slice(2);
 if (!name || !owner || !own || !other || !process.permission || !process.send
@@ -36,6 +38,7 @@ try {
   }
   const pair = generateKeyPairSync("ed25519");
   process.send({ denied, pin: pair.publicKey.export({ type: "spki", format: "der" }).toString("base64") });
+  let opening: InspectionView | undefined;
   let refreshing = false, spent = false;
   let history: (HistoryHead & { source: string }) | undefined;
   let pending: ReturnType<typeof prepareQuestion>;
@@ -46,6 +49,17 @@ try {
     if (request.type === "key" && policy === "replacement" && /^[a-f0-9]{64}$/.test(request.next)) {
       const value = Buffer.from("Egen Swarm inspection key v1/" + request.next);
       process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "review-connect") {
+      if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
+      const value = Buffer.from("Egen Swarm local review v1/" + request.ticket);
+      process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "view") {
+      opening = request.view;
+      if (!opening) throw new Error("Missing opening");
+      process.send(offerReview(opening, policy !== "decline") ?? { type: "wait" });
+    } else if (request.type === "review" && opening) {
+      const share = policy !== "withhold" && policy !== "decline" && finding(opening.required, [request.result]);
+      process.send({ type: share ? "share" : "withhold", token: request.token });
     } else if (request.type === "history-connect") {
       if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
       const value = Buffer.from("Egen Swarm local history v1/" + request.ticket);
@@ -62,7 +76,7 @@ try {
       process.send(historyDecision(history, policy !== "decline", false, request.view));
     } else if (request.type === "private" && history) {
       spent = true;
-      process.send(shareDecision(history, request.result, policy !== "decline"));
+      process.send(shareDecision(history, request.result, policy !== "decline" && policy !== "withhold"));
     } else if (request.type === "posted" || request.type === "refused") {
       if (policy === "refresh" && request.type === "refused" && history && !spent && !refreshing) {
         refreshing = true;

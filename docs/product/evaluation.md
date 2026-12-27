@@ -357,6 +357,48 @@ both launches in the private control. Expect a single launch in the
 exclusive case. Leave the journal pending until the receipt is known
 and only submit an explicitly shared citation. No model calls.
 
+#### Can a public offer survive a private decision and a host crash?
+
+Use the same two archive checks and both arrival orders. Compare
+independent private reads, public offers with a separate in-memory
+report and SQLite settlement, and offers with one durable publication
+transaction. Give each route 24 attempts, five seconds per pair and
+one archive launch per payer. Count each launch as one simulated unit,
+including unusable reads. Start two authenticated, isolated clients.
+Collect both initial decisions before processing either. Delay sharing
+until both have had an opportunity to read. On a confirmed refusal or
+revocation, allow a fresh offer by the other member. A confirmed exit
+and a missing receipt have different consequences.
+
+| Condition | Expected result |
+| --- | --- |
+| Both willing | One public citation, one launch with offers and two without |
+| First withholds | Only the other member may publish after their own read |
+| Both withhold | No citation and no pending read after confirmed exits |
+| Revoke first before sharing | Discard the old decision and accept only the second author's work |
+| Kill host before sharing | No inferred consent, preserve a pending exclusive read |
+| Kill after report before acknowledgment | Only the atomic route should recover the published result and original payer without a pending read |
+
+For the last condition, kill the split host between its report and
+settlement. Kill the atomic host after the single commit. Read the
+surviving state from another process without replaying the private
+answer. Expect 12, 12 and 16 verified findings respectively. Require the
+exact citation, author and absence of an unresolved slot. Count every
+unanswered pair, separate the intentionally silent pairs, report latency
+and include all work in cost per verified result. Check original payer
+reservations, peer isolation and ticket and decision replays. Stop on
+unauthorized exposure or an extra exclusive launch. No model calls.
+
+**Follow-up after 72 attempts.** The atomic route left all four
+pre-decision crashes pending. Add a fourth policy on the same matrix.
+After confirmed exit, persist only a completion flag beside the private
+reservation. Once the previous host has died, discard the unshared
+decision for that exact generation. Reauthenticate both clients, reject
+the stale offer and let the peer decide afresh. Expect four additional
+verified citations at the expense of four fresh reads. Test missing
+receipts separately. An unknown outcome must still block a new offer.
+Keep the original payer charged and never restore or infer consent.
+
 ### Can volunteers avoid overlapping archive work?
 
 Repeat the four incomplete requests A2, B1, C1 and D2 in both member orders.

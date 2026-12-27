@@ -7,7 +7,7 @@ import { memberChannel } from "./member-channel.ts";
 
 // One instance per admitted local adapter. Only the trusted host holds this object.
 // Send the initial ticket privately. Never accept a name or grant from a reconnect.
-function connection<T>(check: () => unknown, handle: (message: unknown) => T) {
+function connection<T>(check: () => unknown, handle: (message: unknown) => T, onClose?: () => void) {
   const next = () => randomBytes(32).toString("hex");
   let pending = next();
   let active: symbol | undefined;
@@ -19,11 +19,16 @@ function connection<T>(check: () => unknown, handle: (message: unknown) => T) {
     try { check(); } catch { return; }
     const session = Symbol();
     pending = next();
+    if (active) onClose?.();
     active = session;
     return {
       ticket: pending,
       request: (message: unknown): T | { type: "refused" } => active === session ? handle(message) : { type: "refused" },
-      close: () => { if (active === session) active = undefined; },
+      close: () => {
+        if (active !== session) return;
+        active = undefined;
+        onClose?.();
+      },
     };
   }
   return { ticket: pending, connect };
@@ -75,7 +80,7 @@ function signed(key: KeyObject, value: string, signature: unknown) {
 }
 
 function requireProof<T>(adapter: { ticket: string; connect: (ticket: unknown) => T },
-  key: KeyObject, purpose: "member" | "approval" | "inspection" | "history") {
+  key: KeyObject, purpose: "member" | "approval" | "inspection" | "history" | "review") {
   publicKey(key);
   return {
     ticket: adapter.ticket,
@@ -253,4 +258,55 @@ export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyO
     return refused;
   });
   return requireProof(adapter, key, "history");
+}
+
+type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "reviewOffer" | "release" | "inspectPrivately">;
+
+// A voluntary public offer covers only the read. After confirmed exit,
+// a separate one-use choice on this session controls publication.
+export function reviewAdapter(port: ReviewPort, key: KeyObject, reviewMs: number,
+  inspect: (target: CheckTarget) => CheckResult | undefined) {
+  const refused = { type: "refused" } as const;
+  let pending: { token: string; decide: (choice: "share" | "withhold") => boolean } | undefined;
+  const discard = () => {
+    pending?.decide("withhold");
+    pending = undefined;
+  };
+  const adapter = connection(() => {
+    if (!port.read()) throw new Error("Inactive reviewer");
+  }, message => {
+    if (!message || typeof message !== "object" || Object.getPrototypeOf(message) !== Object.prototype) return refused;
+    const req = message as Record<string, unknown>;
+    const keys = Object.keys(req);
+    if (!keys.includes("type")) return refused;
+    if (keys.length === 1 && req.type === "read") {
+      const view = port.read();
+      return view ? { type: "view", view } as const : refused;
+    }
+    if (keys.length !== 2) return refused;
+    if (req.type === "offer" && keys.includes("generation") && typeof req.generation === "number"
+      && Number.isSafeInteger(req.generation)) {
+      const id = port.reviewOffer(reviewMs, req.generation);
+      return id ? { type: "offered", id } as const : refused;
+    }
+    if (keys.includes("id") && typeof req.id === "string") {
+      if (req.type === "release" && port.release(req.id)) return { type: "released" } as const;
+      if (req.type === "start" && !pending) {
+        const receipt = port.inspectPrivately(req.id, inspect);
+        if (!receipt) return refused;
+        const token = randomBytes(32).toString("hex");
+        pending = { token, decide: receipt.decide };
+        return { type: "review", token, result: receipt.result } as const;
+      }
+    }
+    if (pending && keys.includes("token") && req.token === pending.token
+      && (req.type === "share" || req.type === "withhold")) {
+      const { decide } = pending;
+      pending = undefined;
+      if (decide(req.type)) return { type: "posted" } as const;
+      if (req.type === "withhold") return { type: "withheld" } as const;
+    }
+    return refused;
+  }, discard);
+  return requireProof(adapter, key, "review");
 }

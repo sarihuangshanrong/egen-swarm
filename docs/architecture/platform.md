@@ -199,6 +199,38 @@ and share before the next lookup. The history adapter alone does not
 prevent two private inspections in the gap before a share, or preserve
 an in-memory reservation through a host restart.
 
+### Explicit sharing of an exclusive check
+
+The [review adapter](../../src/local-adapter.ts) lets a locally enrolled
+member volunteer for an empty, immutable check in the
+[inspection journal](../../src/inspection-journal.ts). This path handles
+one result. Corrections and linked clarifications have separate protocols.
+An owner allows private reading only (`withhold`) or permits the member
+to choose publication (`share`). The host must rotate the grant version
+on every change. Older inspection clients cannot start a private offer
+or settle it with a citation.
+
+The offer names its holder publicly. It carries no promise to publish.
+The journal reserves the payer before launch. A trusted synchronous
+reader can attest to exit by returning a terminal receipt. The journal
+persists only the exit flag alongside the existing reservation. The host
+keeps the validated citation in memory and gives the holder a single-use
+decision token. A member cannot supply a replacement result or authorize
+a peer. Sharing rechecks the grant and commits the author, exact citation
+and cleared commitment in one SQLite transaction. Withholding or closing
+a session after confirmed exit discards the result and clears the slot.
+No private receipt, token or reason enters the public record.
+
+A trusted supervisor that has verified the old host stopped can call
+`discardExitedReview` for the matching generation. It must have exclusive
+recovery control. The journal checks the durable exit marker and preserves
+the original charge. No session can reclaim the lost decision. A peer
+can make a fresh offer. A timeout, a process exit alone or a missing
+receipt cannot establish that the reader finished. The journal keeps
+unknown outcomes pending for reconciliation. This design assumes one
+local host and a trusted reader. It supplies no distributed fencing or
+proof of termination for an external tool.
+
 ### Inspection clients with independent timing
 
 The [inspection adapter](../../src/local-adapter.ts) binds one journal member
