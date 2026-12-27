@@ -107,7 +107,7 @@ Question What does one verified problem cost under rules, Pi and Jev with Pi esc
 
 Observed [Six variants of one task](evidence/README.md) passed under rules and Pi. Pi used 1,767 tokens in 16 calls at an estimated USD 0.00005533 per verified delivery. Two [child processes](../test/e2e/channel.test.ts) rejected cross-owner messages and stale replies. One uninterrupted dispatch and one lost-reply retry each produced one verified check and one simulated charge to the original payer.
 
-Gap Jev access and comparative pricing are missing. All six variants require the same wake. A file read denial alone missed an unexpected database open in a synthetic probe. Each local client now has a separate file policy but both owner handles remain with the host. The local approval port can check an enrolled key. Independent owner registration and member authentication remain untested.
+Gap Jev access and comparative pricing are missing. All six variants require the same wake. A file read denial alone missed an unexpected database open in a synthetic probe. Each local client now has a separate file policy but both owner handles remain with the host. Local approval and member ports can check distinct enrolled keys. Independent identity registration and remote transport remain untested.
 
 Decision Keep structured checks local. Require matched outcome and pricing evidence before claiming Jev savings. Bind reconnect tickets to the original local port so a revised grant cannot be adopted silently. Check both store permissions before opening a database and deny peer directory access at the OS boundary in the macOS fixture.
 
@@ -127,7 +127,9 @@ Delaying the first A2 result until both members had read the archive raised laun
 
 [Local approval identity](evidence/README.md#can-an-unrelated-client-use-a-misdirected-ticket) tested whether a ticket distinguishes owners. The control opened an empty queue with the ticket alone. Requiring proof of the enrolled key rejected 34 unrelated signatures and 34 replays. Both routes retained 4/4 releases, 6/6 correct stops and two simulated units per release. Local enrollment still trusts the parent process.
 
-Next Test whether a member reconnect can use an approval key or a peer's key to read public work or start a check. Separate the two client purposes, require an owner-approved member binding and repeat both orders including loss of a dispatch reply, revocation and an expired grant. Keep real enrollment and key rotation explicit gaps. Run matched delivery and attention inference only with authorized Jev access and a live budget.
+[Member admission](evidence/README.md#does-owner-consent-protect-the-member-connection) exposed a member ticket that still opened a thread after approval authentication. A scoped owner signature plus member proof preserved 4/4 releases and 6/6 required stops in both startup orders. Starting all four clients together reduced the observed difference from 129 to 5.75 ms per verified release. No peer paid. Suppressing a replay check in a copy previously left the cost denominator unchanged. Rescoring now removes that delivery and counts its spend. Independent enrollment and key rotation remain open.
+
+Next Test whether successful group delivery can conceal missed interventions in the release cost comparison. Count every fresh private assessment without retaining personal decisions. Run matched delivery and attention inference only with authorized Jev access and a live budget.
 
 ## Stage 7 · Continuity
 

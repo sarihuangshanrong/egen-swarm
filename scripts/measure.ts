@@ -5,15 +5,16 @@ import { jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { MagpieError, magpieEngine } from "../src/magpie.ts";
 import { charges, compareRelease, summarize, usage } from "./metrics.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, mixed } from "./mixed.ts";
-import { owners } from "./two-owners.ts";
+import { ownerExperiments, owners } from "./two-owners.ts";
 import { transfer } from "./transfer.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 
 const option = process.argv[2];
-const localOwners = option === "--owners" || option === "--approvals" || option === "--proof";
+const ownerMode = option?.startsWith("--") ? ownerExperiments.get(option.slice(2)) : undefined;
+const localOwners = ownerMode !== undefined;
 if (!option || process.argv.length !== 3
   || (!localOwners && !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed"].includes(option))) {
-  console.error("Choose --mixed-rules, --owners, --approvals or --proof offline or --baseline, --paired, --mixed or --growth with live models.");
+  console.error("Choose --mixed-rules, --owners, --approvals, --proof, --membership or --parallel offline or --baseline, --paired, --mixed or --growth with live models.");
   process.exit(1);
 }
 const usesJev = option === "--paired" || option === "--mixed";
@@ -108,7 +109,7 @@ async function attention() {
   };
 }
 
-const result = localOwners ? await owners(option === "--proof" ? "proof" : option === "--approvals")
+const result = localOwners ? await owners(ownerMode)
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
 const report = { started, experiment: option.slice(2), model: offline ? null : "zhipu/glm-5.3-flash",

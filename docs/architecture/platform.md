@@ -99,6 +99,24 @@ subsequent commands. A new process needs fresh trusted enrollment. The
 initial identity mapping, member connection and remote transport remain
 outside this check.
 
+### Member admission
+
+The optional `memberAdmission` path binds an owner's consent to one member
+public key, the stored space and thread, principal, member, grant version,
+expiry and first ticket. It rejects reuse of the approval key as the member
+key. The approval process checks the expected binding from the trusted fixture
+before signing. That consent opens no session and approves no operation.
+A member proves possession of its own key for every rotating ticket under a
+distinct protocol label. A failed proof leaves the existing session intact.
+
+The [durable room](../../src/durable-room.ts) checks admission time and the
+stored grant in the transactions for connection, read, send and receipt.
+The deadline is absolute and assumes a reliable host clock. The local host
+still supplies the original mapping, holds the room and protects the private
+pipes. The experiment leaves the original ticket adapter available as a
+control. A remote deployment needs independent enrollment, authenticated
+transport and a process for replacing lost keys.
+
 ### Who can change what
 
 `Space.join` returns two handles. The host keeps the owner handle with the appropriate synthetic

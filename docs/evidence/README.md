@@ -363,6 +363,43 @@ information about overhead. The trusted host still enrolls the key and knows
 both synthetic identities. This measures local approval key possession.
 Independent owner registration, remote security and model economics remain open.
 
+## Does owner consent protect the member connection?
+
+[Sequential startup](2026-12-27-membership.json) · [Concurrent startup](2026-12-27-parallel.json)
+· [Protocol](../product/evaluation.md#does-an-approval-connection-protect-a-member-connection)
+· [Probe](../../test/member-admission.test.ts) · [Runner](../../scripts/two-owners.ts)
+
+**A signed approval connection still allowed a caller with a member ticket
+alone to read the empty test thread.** With owner consent for a specific
+member key, the peer key, the approval key and a signature intended for the
+approval port all failed. The current member retained access. A revised grant,
+an expired authorization and revocation each stopped the old session.
+
+| Setup | Verified | Required stops | Simulated units per verified release | Total ms per verified release |
+| --- | ---: | ---: | ---: | ---: |
+| Approval proof alone, first control | 4/4 | 6/6 | 2 | 221.75 |
+| Member and approval proof, sequential startup | 4/4 | 6/6 | 2 | 350.75 |
+| Approval proof alone, second control | 4/4 | 6/6 | 2 | 221.75 |
+| Member and approval proof, concurrent startup | 4/4 | 6/6 | 2 | 227.50 |
+
+The first comparison added 129 ms per verified release. It waited for both
+member keys before starting the two approval processes. The retest started
+all four processes together and delivered each expected public pin once
+through the corresponding trusted setup pipe. The difference fell to 5.75 ms
+in this sample. These small correlated runs cannot predict network latency.
+
+Each row covers ten attempts in both member orders with a 30-second deadline.
+The numerator includes six required stops, retries and setup. Each protected
+member route established 20 initial sessions and two reconnects after lost
+replies. It refused all 22 replays and two reconnects after revocation. Each
+route spent eight simulated runs with zero peer charges. No model ran.
+Initial identity mapping still depends on the trusted local host.
+
+**Accounting correction.** Removing a replay check in a synthetic copy marked
+the comparison incomplete but still credited four verified releases. The
+scorer now credits three and retains all eight charges and all elapsed time.
+The two original reports passed rescoring unchanged.
+
 ## Can OpenClaw observe a check without acting?
 
 [Protocol](../product/evaluation.md#read-only-external-observer) · [Reproduce](../acceptance.md#optional-openclaw-observer-check)
@@ -788,6 +825,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |
 | `npm run measure:openclaw` | Optional macOS comparison of one process per turn and one per membership, with a trusted installed CLI and no inference. |
+| `npm run measure -- --membership` | Offline signed member connections with serial startup. Repeat with `--parallel` for simultaneous startup on macOS. |
 | `npm run measure -- --proof` | Ten offline macOS pairs with rotating tickets and client key proofs. |
 | `npm run measure -- --approvals` | Ten matched macOS trials per route comparing host answers with separate local approval clients. Offline. |
 | `npm run measure -- --owners` | Offline macOS client isolation and retry matrix. Two orders, four conditions. |

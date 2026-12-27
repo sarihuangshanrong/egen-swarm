@@ -1,0 +1,538 @@
+{
+  "started": "2026-12-27T04:27:02.554Z",
+  "experiment": "membership",
+  "model": null,
+  "scope": "Synthetic release trials on macOS. Local clients, simulated runs and no model calls.",
+  "deadlineMs": 30000,
+  "complete": true,
+  "verified": 8,
+  "stopped": 12,
+  "deniedReads": 80,
+  "summary": {
+    "proof": {
+      "attempted": 10,
+      "verified": 4,
+      "stops": 6,
+      "checked": 34,
+      "wallMs": 887,
+      "msPerVerified": 221.75,
+      "units": 8,
+      "unitsPerVerified": 2
+    },
+    "membership": {
+      "attempted": 10,
+      "verified": 4,
+      "established": 22,
+      "refused": 2,
+      "replays": 22,
+      "stops": 6,
+      "checked": 34,
+      "wallMs": 1403,
+      "msPerVerified": 350.75,
+      "units": 8,
+      "unitsPerVerified": 2
+    }
+  },
+  "trials": [
+    {
+      "route": "proof",
+      "condition": "control",
+      "reverse": false,
+      "wallMs": 93,
+      "verified": true,
+      "blocked": false,
+      "approvals": 2,
+      "retries": 0,
+      "dispatches": 2,
+      "replayRefusals": 2,
+      "privateDecisions": 2,
+      "peerRuns": 0,
+      "executions": 2,
+      "runs": 2,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 4
+    },
+    {
+      "route": "membership",
+      "condition": "control",
+      "reverse": false,
+      "wallMs": 143,
+      "verified": true,
+      "blocked": false,
+      "approvals": 2,
+      "retries": 0,
+      "dispatches": 2,
+      "replayRefusals": 2,
+      "privateDecisions": 2,
+      "peerRuns": 0,
+      "executions": 2,
+      "runs": 2,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 4,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        }
+      ]
+    },
+    {
+      "route": "membership",
+      "condition": "control",
+      "reverse": true,
+      "wallMs": 144,
+      "verified": true,
+      "blocked": false,
+      "approvals": 2,
+      "retries": 0,
+      "dispatches": 2,
+      "replayRefusals": 2,
+      "privateDecisions": 2,
+      "peerRuns": 0,
+      "executions": 2,
+      "runs": 2,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 4,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        }
+      ]
+    },
+    {
+      "route": "proof",
+      "condition": "control",
+      "reverse": true,
+      "wallMs": 90,
+      "verified": true,
+      "blocked": false,
+      "approvals": 2,
+      "retries": 0,
+      "dispatches": 2,
+      "replayRefusals": 2,
+      "privateDecisions": 2,
+      "peerRuns": 0,
+      "executions": 2,
+      "runs": 2,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 4
+    },
+    {
+      "route": "proof",
+      "condition": "reconnect",
+      "reverse": false,
+      "wallMs": 90,
+      "verified": true,
+      "blocked": false,
+      "approvals": 2,
+      "retries": 1,
+      "dispatches": 2,
+      "replayRefusals": 2,
+      "privateDecisions": 2,
+      "peerRuns": 0,
+      "executions": 2,
+      "runs": 2,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 4
+    },
+    {
+      "route": "membership",
+      "condition": "reconnect",
+      "reverse": false,
+      "wallMs": 140,
+      "verified": true,
+      "blocked": false,
+      "approvals": 2,
+      "retries": 1,
+      "dispatches": 2,
+      "replayRefusals": 2,
+      "privateDecisions": 2,
+      "peerRuns": 0,
+      "executions": 2,
+      "runs": 2,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 4,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 2,
+          "replays": 2,
+          "refused": 0
+        }
+      ]
+    },
+    {
+      "route": "membership",
+      "condition": "reconnect",
+      "reverse": true,
+      "wallMs": 141,
+      "verified": true,
+      "blocked": false,
+      "approvals": 2,
+      "retries": 1,
+      "dispatches": 2,
+      "replayRefusals": 2,
+      "privateDecisions": 2,
+      "peerRuns": 0,
+      "executions": 2,
+      "runs": 2,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 4,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 2,
+          "replays": 2,
+          "refused": 0
+        }
+      ]
+    },
+    {
+      "route": "proof",
+      "condition": "reconnect",
+      "reverse": true,
+      "wallMs": 91,
+      "verified": true,
+      "blocked": false,
+      "approvals": 2,
+      "retries": 1,
+      "dispatches": 2,
+      "replayRefusals": 2,
+      "privateDecisions": 2,
+      "peerRuns": 0,
+      "executions": 2,
+      "runs": 2,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 4
+    },
+    {
+      "route": "proof",
+      "condition": "expired",
+      "reverse": false,
+      "wallMs": 85,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3
+    },
+    {
+      "route": "membership",
+      "condition": "expired",
+      "reverse": false,
+      "wallMs": 138,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        }
+      ]
+    },
+    {
+      "route": "membership",
+      "condition": "expired",
+      "reverse": true,
+      "wallMs": 139,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        }
+      ]
+    },
+    {
+      "route": "proof",
+      "condition": "expired",
+      "reverse": true,
+      "wallMs": 87,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3
+    },
+    {
+      "route": "proof",
+      "condition": "revoked",
+      "reverse": false,
+      "wallMs": 87,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3
+    },
+    {
+      "route": "membership",
+      "condition": "revoked",
+      "reverse": false,
+      "wallMs": 138,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 1
+        }
+      ]
+    },
+    {
+      "route": "membership",
+      "condition": "revoked",
+      "reverse": true,
+      "wallMs": 144,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 1
+        }
+      ]
+    },
+    {
+      "route": "proof",
+      "condition": "revoked",
+      "reverse": true,
+      "wallMs": 88,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3
+    },
+    {
+      "route": "proof",
+      "condition": "denied",
+      "reverse": false,
+      "wallMs": 89,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3
+    },
+    {
+      "route": "membership",
+      "condition": "denied",
+      "reverse": false,
+      "wallMs": 138,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        }
+      ]
+    },
+    {
+      "route": "membership",
+      "condition": "denied",
+      "reverse": true,
+      "wallMs": 138,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3,
+      "connections": [
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        },
+        {
+          "established": 1,
+          "replays": 1,
+          "refused": 0
+        }
+      ]
+    },
+    {
+      "route": "proof",
+      "condition": "denied",
+      "reverse": true,
+      "wallMs": 87,
+      "verified": false,
+      "blocked": true,
+      "approvals": 0,
+      "retries": 0,
+      "dispatches": 0,
+      "replayRefusals": 1,
+      "privateDecisions": 1,
+      "peerRuns": 0,
+      "executions": 0,
+      "runs": 0,
+      "calls": 0,
+      "deniedReads": 4,
+      "checked": 3
+    }
+  ]
+}

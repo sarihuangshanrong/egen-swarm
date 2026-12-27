@@ -61,18 +61,61 @@ export function approvalAdapter(room: DurableRoom, member: string, principal: st
   });
 }
 
-// Enrollment is a trusted, separate step. A new connection must prove possession
-// of that exact approval key before it can consume the single-use challenge.
-export function pinApproval(adapter: ReturnType<typeof approvalAdapter>, key: KeyObject) {
-  if (key.type !== "public" || key.asymmetricKeyType !== "ed25519") throw new Error("Invalid approval key");
+function publicKey(key: KeyObject) {
+  if (key.type !== "public" || key.asymmetricKeyType !== "ed25519") throw new Error("Invalid public key");
+  return key.export({ type: "spki", format: "der" }).toString("base64");
+}
+
+function signed(key: KeyObject, value: string, signature: unknown) {
+  return typeof signature === "string" && /^[a-f0-9]{128}$/.test(signature)
+    && verify(null, Buffer.from(value), key, Buffer.from(signature, "hex"));
+}
+
+function requireProof<T>(adapter: { ticket: string; connect: (ticket: unknown) => T },
+  key: KeyObject, purpose: "member" | "approval") {
+  publicKey(key);
   return {
     ticket: adapter.ticket,
     connect(ticket: unknown, signature: unknown) {
       if (typeof ticket !== "string" || !/^[a-f0-9]{64}$/.test(ticket)
-        || typeof signature !== "string" || !/^[a-f0-9]{128}$/.test(signature)) return;
-      const bytes = Buffer.from("Egen Swarm local approval v1/" + ticket);
-      if (!verify(null, bytes, key, Buffer.from(signature, "hex"))) return;
+        || !signed(key, "Egen Swarm local " + purpose + " v1/" + ticket, signature)) return;
       return adapter.connect(ticket);
+    },
+  };
+}
+
+// The trusted enrollment channel provides the owner's approval key.
+export function pinApproval(adapter: ReturnType<typeof approvalAdapter>, key: KeyObject) {
+  return requireProof(adapter, key, "approval");
+}
+
+// The owner signs a single, scoped enrollment. Only the member can then
+// connect or reconnect. Operation approvals still use the separate owner port.
+export function memberAdmission(room: DurableRoom, name: string, principal: string,
+  approvalKey: KeyObject, memberKey: KeyObject, expiresAt: number, now = Date.now) {
+  const pin = publicKey(memberKey);
+  if (pin === publicKey(approvalKey)) throw new Error("Separate member and approval keys required");
+  const scope = room.memberScope(name, principal);
+  let expired = false;
+  const check = () => {
+    const time = now();
+    if (expired || !Number.isSafeInteger(time) || !Number.isSafeInteger(expiresAt) || time >= expiresAt) {
+      expired = true;
+      throw new Error("Member admission expired");
+    }
+  };
+  const client = room.member(name, scope.version).client(check);
+  const adapter = connection(client.connect, memberChannel(client));
+  const statement = JSON.stringify(["Egen Swarm local enrollment v1", scope.space, scope.thread,
+    principal, name, scope.version, pin, expiresAt, adapter.ticket]);
+  let consumed = false;
+  return {
+    statement,
+    approve(signature: unknown) {
+      if (consumed || !signed(approvalKey, statement, signature)) return;
+      check();
+      consumed = true;
+      return requireProof(adapter, memberKey, "member");
     },
   };
 }

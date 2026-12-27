@@ -15,8 +15,19 @@ import { privatePipe, restrictedClient } from "./restricted-client.ts";
 export const conditions = ["control", "reconnect", "expired", "revoked"] as const;
 export const limitMs = 30_000;
 type Condition = typeof conditions[number] | "denied";
-export type Route = "host" | "client" | "proof";
-type Pairing = boolean | "proof";
+export type Route = "host" | "client" | "proof" | "membership" | "parallel";
+type Pairing = boolean | "proof" | "membership" | "parallel";
+export const ownerExperiments = new Map<string, Pairing>([
+  ["owners", false], ["approvals", true], ["proof", "proof"],
+  ["membership", "membership"], ["parallel", "parallel"],
+]);
+const signedMember = (route: Route | undefined) => route === "membership" || route === "parallel";
+type Approval = ReturnType<typeof privateApproval>;
+function routesFor(paired: Pairing): Route[] {
+  if (paired === "membership" || paired === "parallel") return ["proof", paired];
+  if (paired === "proof") return ["client", "proof"];
+  return paired ? ["host", "client"] : ["host"];
+}
 type Proposal = { type: "send"; id: string; command: Command } | { type: "wait" };
 
 export function principal(name: string) {
@@ -27,20 +38,35 @@ export function notebook(name: string, file: string) {
   return new AgentMemory(file, { owner: principal(name), agent: name, space: "release", membership: "m1" });
 }
 
-export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal, journal = false) {
+export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal, journal = false, membership = false) {
   const folder = join(root, name);
   const member = room.member(name);
   const args = [name, principal(name), join(folder, "private.db"), join(root, other, "private.db"),
-    String(member.version), journal ? "journal" : "memory"];
+    String(member.version), membership ? "membership" : journal ? "journal" : "memory"];
   const child = restrictedClient(folder, join(root, other), args);
   const { ask, ready, close, stop } = privatePipe(child, signal);
-  const adapter = localAdapter(member);
-  let channel: NonNullable<ReturnType<typeof adapter.connect>>;
+  const plain = membership ? undefined : localAdapter(member);
+  let admitted: Awaited<ReturnType<Approval["admit"]>> | undefined;
+  let channel: NonNullable<ReturnType<ReturnType<typeof localAdapter>["connect"]>>;
+  const connections = { established: 0, replays: 0, refused: 0 };
   async function connect(initial: boolean) {
-    const ticket = await ask(initial ? { type: "connect", ticket: adapter.ticket } : { type: "connect" });
-    const next = adapter.connect(ticket);
-    if (!next) return false;
-    assert.ok(!adapter.connect(ticket));
+    const adapter = admitted ?? plain;
+    assert.ok(adapter);
+    const reply = await ask(initial ? { type: "connect", ticket: adapter.ticket } : { type: "connect" });
+    let next;
+    if (admitted) {
+      const { challenge, proof } = reply as { challenge: string; proof: string };
+      next = admitted.connect(challenge, proof);
+      if (!next) { connections.refused++; return false; }
+      connections.established++;
+      assert.ok(!admitted.connect(challenge, proof));
+      connections.replays++;
+    } else {
+      assert.ok(plain);
+      next = plain.connect(reply);
+      if (!next) return false;
+      assert.ok(!plain.connect(reply));
+    }
     channel = next;
     const read = await ask({ type: "bound", ticket: next.ticket });
     assert.equal(next.request(read).type, "view");
@@ -48,9 +74,17 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
   }
   return {
     owner: room.owner(name, principal(name)),
-    async start() {
+    connections,
+    async enrollment() {
+      const { pin } = await ready as { pin: string };
+      assert.ok(membership && typeof pin === "string" && /^[a-zA-Z0-9+/]{59}=$/.test(pin));
+      return { pin, version: member.version };
+    },
+    async start(decision?: Approval) {
       const status = await ready;
-      assert.deepEqual(status, { type: "ready", deniedReads: 2 });
+      if (decision) admitted = await decision.admit();
+      const expected = membership ? { pin: (await this.enrollment()).pin } : {};
+      assert.deepEqual(status, { type: "ready", deniedReads: 2, ...expected });
       assert.ok(await connect(true));
       return status.deniedReads;
     },
@@ -103,12 +137,21 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
       try { db.remember({ id: "seed", kind: "method", topic: "private", text: markers[index]! }); }
       finally { db.close(); }
     }
-    for (const [i, name] of names.entries()) clients.push(ownerClient(room, root, name, names[1 - i]!, signal));
-    if (route !== "host") for (const name of names) {
-      decisions.push(privateApproval(room, name, principal(name), root, condition === "denied", signal, false, route === "proof"));
+    const membership = signedMember(route);
+    const protectedApprovals = route === "proof" || membership;
+    for (const [i, name] of names.entries()) {
+      clients.push(ownerClient(room, root, name, names[1 - i]!, signal, false, membership));
     }
+    const enrollments = route === "membership" ? await Promise.all(clients.map(c => c.enrollment())) : [];
+    if (route !== "host") for (const [i, name] of names.entries()) {
+      decisions.push(privateApproval(room, name, principal(name), root, condition === "denied",
+        signal, false, protectedApprovals, route === "parallel" ? "bootstrap" : enrollments[i]));
+    }
+    const prepared = Promise.all(decisions.map(async (d, i) =>
+      d.start(undefined, route === "parallel" ? await clients[i]!.enrollment() : undefined)));
+    if (membership) await prepared;
     const [reads] = await Promise.all([
-      Promise.all(clients.map(c => c.start())), Promise.all(decisions.map(d => d.start())),
+      Promise.all(clients.map((c, i) => c.start(membership ? decisions[i] : undefined))), prepared,
     ]);
     const deniedReads = reads.reduce((a, b) => a + b, 0);
     let replayRefusals = 0;
@@ -178,7 +221,7 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
     assert.equal(view.draft?.version, blocked ? 1 : 2);
     const trace = JSON.stringify(view);
     assert.ok([...markers, ...privateIds].every(value => !trace.includes(value)));
-    assert.doesNotMatch(trace, /Owner-|ticket|bindingVersion|approval|reserved|private\.db/i);
+    assert.doesNotMatch(trace, /Owner-|ticket|bindingVersion|approval|enrollment|signature|[a-f0-9]{64}|reserved|private\.db/i);
     const usage = clients.map(c => c.owner.usage());
     const runs = usage.reduce((n, u) => n + u.spent, 0);
     const calls = usage.reduce((n, u) => n + u.calls, 0);
@@ -203,7 +246,8 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
     return { condition, reverse, wallMs, verified, blocked, approvals, retries, dispatches: dispatches.length,
       replayRefusals, privateDecisions: decisions.length ? privateIds.length : 0, peerRuns: usage[0]!.spent,
       executions: room.executions, runs, calls, deniedReads,
-      ...(route === "proof" ? { checked: decisions.reduce((n, d) => n + d.checked, 0) } : {}) };
+      ...(protectedApprovals ? { checked: decisions.reduce((n, d) => n + d.checked, 0) } : {}),
+      ...(membership ? { connections: clients.map(c => c.connections) } : {}) };
   } finally {
     await Promise.allSettled([...clients, ...decisions].map(c => c.stop()));
     room.close();
@@ -219,7 +263,7 @@ type Trial = (Omit<Completed, Extra> & Partial<Pick<Completed, Extra>> | Interru
 function plan(paired: Pairing) {
   const cases: Condition[] = paired ? [...conditions, "denied"] : [...conditions];
   return cases.flatMap(condition => [false, true].flatMap(reverse => {
-    const routes: Route[] = paired === "proof" ? ["client", "proof"] : paired ? ["host", "client"] : ["host"];
+    const routes = routesFor(paired);
     return (reverse ? routes.reverse() : routes).map(route => ({ condition, reverse, route }));
   }));
 }
@@ -229,7 +273,7 @@ export function ownerResults(trials: Trial[], paired: Pairing = false) {
   let verified = 0;
   let stopped = 0;
   let deniedReads = 0;
-  let passed = 0;
+  const accepted = new Set<Trial>();
   assert.ok(trials.length > 0 && trials.length <= expected.length);
   for (const [index, row] of trials.entries()) {
     const { condition, reverse, wallMs } = row;
@@ -244,24 +288,39 @@ export function ownerResults(trials: Trial[], paired: Pairing = false) {
     const runs = negative ? 0 : 2;
     const answers = negative ? 1 : 2;
     deniedReads += row.deniedReads;
-    if (row.verified) verified++;
-    if (negative && row.blocked && !row.dispatches) stopped++;
+    assert.ok(Number.isSafeInteger(row.runs) && row.runs >= 0);
+    if (signedMember(route)) {
+      const second = condition === "reconnect" ? 2 : 1;
+      if (!row.connections || row.connections.length !== 2 || row.connections.some((c, i) =>
+        c.established !== (i === 0 ? 1 : second) || c.replays !== c.established
+        || c.refused !== Number(i === 1 && condition === "revoked"))) continue;
+    } else if (row.connections !== undefined) continue;
     if (paired && (row.replayRefusals !== answers || row.peerRuns !== 0 ||
       row.privateDecisions !== (route === "host" ? 0 : answers)
-      || (route === "proof" ? row.checked !== answers + 2 : row.checked !== undefined))) continue;
+      || (route === "proof" || signedMember(route) ? row.checked !== answers + 2 : row.checked !== undefined))) continue;
     if (row.blocked === negative && row.verified === !negative && row.deniedReads === 4 && row.calls === 0
       && row.retries === (condition === "reconnect" ? 1 : 0) && wallMs <= limitMs
-      && [row.approvals, row.dispatches, row.executions, row.runs].every(n => n === runs)) passed++;
+      && [row.approvals, row.dispatches, row.executions, row.runs].every(n => n === runs)) {
+      accepted.add(row);
+      if (negative) stopped++;
+      else verified++;
+    }
   }
-  const result = { complete: passed === expected.length, verified, stopped, deniedReads };
-  if (paired !== "proof") return result;
-  const summary = Object.fromEntries(["client", "proof"].map(route => {
+  const result = { complete: accepted.size === expected.length, verified, stopped, deniedReads };
+  if (typeof paired !== "string") return result;
+  const summary = Object.fromEntries(routesFor(paired).map(route => {
     const group = trials.filter(t => t.route === route);
     const wallMs = group.reduce((sum, t) => sum + t.wallMs, 0);
-    const verified = group.filter(t => "verified" in t && t.verified && t.wallMs <= limitMs).length;
+    // A failed check removes credit, never its elapsed time or recorded charges.
+    const credited = group.filter(t => accepted.has(t));
+    const verified = credited.filter(t => "verified" in t && t.verified).length;
     const interrupted = group.some(t => "interrupted" in t);
     const units = interrupted ? null : group.reduce((sum, t) => sum + ("runs" in t ? t.runs : 0), 0);
-    return [route, { attempted: group.length, verified, stops: group.filter(t => "blocked" in t && t.blocked).length,
+    const connections = group.flatMap(t => "connections" in t ? t.connections ?? [] : []);
+    const total = (key: "established" | "refused" | "replays") => connections.reduce((n, c) => n + c[key], 0);
+    return [route, { attempted: group.length, verified,
+      ...(signedMember(route) ? { established: total("established"), refused: total("refused"), replays: total("replays") } : {}),
+      stops: credited.length - verified,
       checked: group.reduce((sum, t) => sum + ("checked" in t ? t.checked ?? 0 : 0), 0),
       wallMs, msPerVerified: verified ? wallMs / verified : null, units,
       unitsPerVerified: verified && units !== null ? units / verified : null }];

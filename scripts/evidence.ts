@@ -14,7 +14,7 @@ import { reconnectDeadline, reconnectResults } from "./reconnect-metrics.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 import { reproducedRevisions, revisionDeadline, revisionResults } from "./revision-metrics.ts";
 import { methodDeadline, methodResults } from "./method-metrics.ts";
-import { limitMs, ownerResults } from "./two-owners.ts";
+import { limitMs, ownerExperiments, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
 type Run = Delivery & { mode: string };
@@ -28,7 +28,7 @@ export function evidence(root: string, roadmap: string) {
   const reports = readdirSync(root).filter(file => file.endsWith(".json")).map(file => {
     const raw = readFileSync(resolve(root, file), "utf8");
     assert.doesNotMatch(raw, /"(responseId|apiKey|ticket|marker|pin|signature|owner|prompt|memories|headers|authorization|privateText)"\s*:/i);
-    assert.doesNotMatch(raw, /"proof"\s*:\s*"|-----BEGIN (?:PUBLIC|PRIVATE) KEY-----/i);
+    assert.doesNotMatch(raw, /"(proof|consent|challenge|statement)"\s*:\s*"|-----BEGIN (?:PUBLIC|PRIVATE) KEY-----/i);
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
@@ -133,10 +133,11 @@ export function evidence(root: string, roadmap: string) {
         "· reused", observed.reuse.msPerUsable ?? "unknown", observed.complete ? "" : "· incomplete");
       continue;
     }
-    if (data.experiment === "owners" || data.experiment === "approvals" || data.experiment === "proof") {
+    const ownerMode = ownerExperiments.get(data.experiment);
+    if (ownerMode !== undefined) {
       assert.equal(data.deadlineMs, limitMs);
       assert.equal(data.model, null);
-      const summary = ownerResults(data.trials, data.experiment === "proof" ? "proof" : data.experiment === "approvals");
+      const summary = ownerResults(data.trials, ownerMode);
       for (const [field, value] of Object.entries(summary)) assert.deepEqual(data[field], value);
       console.log(file, summary.verified, "verified deliveries ·", summary.stopped, "negative controls blocked ·",
         summary.deniedReads, "peer reads denied", summary.complete ? "" : "· incomplete");

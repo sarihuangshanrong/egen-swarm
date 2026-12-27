@@ -177,6 +177,18 @@ export class DurableRoom {
     };
   }
 
+  // Host only. Use the persisted ownership and grant version when asking for
+  // enrollment. Never take a room identity from the connecting client.
+  memberScope(name: string, principal: string) {
+    return this.#transaction(({ room, owners }) => {
+      if (owners.get(name) !== principal) throw new Error("Wrong owner");
+      const { version, member } = room.handles(name);
+      member.read();
+      const [space, thread] = JSON.parse(this.#key) as [string, string];
+      return { space, thread, name, principal, version };
+    }, false);
+  }
+
   member(name: string, expectedVersion?: number) {
     const version = this.#transaction(({ room }) => room.handles(name).version, false);
     if (expectedVersion !== undefined && version !== expectedVersion) throw new Error("Stale membership");
@@ -227,16 +239,23 @@ export class DurableRoom {
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
       send: (id: string, command: Command) => send(id, command),
       receipt: (id: string, command: Dispatch) => receipt(id, command),
-      client: () => {
-        const session = this.#client(name, "member", ({ room }) => bound(room).read());
+      client: (checkAdmission?: () => void) => {
+        const session = this.#client(name, "member", ({ room }) => {
+          checkAdmission?.();
+          bound(room).read();
+        });
+        const check = () => {
+          checkAdmission?.();
+          session.check();
+        };
         return {
           connect: session.connect,
           read: () => this.#transaction(({ room }) => {
-            session.check();
+            check();
             return bound(room).read();
           }, false),
-          receipt: (id: string, command: Dispatch) => receipt(id, command, session.check),
-          send: (id: string, command: Command) => send(id, command, session.check),
+          receipt: (id: string, command: Dispatch) => receipt(id, command, check),
+          send: (id: string, command: Command) => send(id, command, check),
         };
       },
       // The host replaces only this member's clean-check observer. No decision,

@@ -308,6 +308,34 @@ twenty attempts in elapsed time and simulated cost. This tests possession of a
 process key after trusted local enrollment. Independent owner enrollment and
 authenticated network transport remain separate questions.
 
+### Does an approval connection protect a member connection?
+
+First give a synthetic caller a valid member ticket for an empty thread with a
+separately protected approval connection. Test whether the caller can read.
+Then require the owner to authorize a specific member key for the space,
+thread, grant version, validity window and initial challenge. Test a swapped
+key, a signature for the wrong purpose, an expired authorization and a grant
+revision before allowing a real proposal. A failed proof must leave the
+intended member able to connect. A stale session must lose read and send access.
+
+Compare the signed approval route with and without signed member connections.
+Repeat the same ten cases per route in alternating order with a 30-second
+deadline. Count all elapsed time, including initial enrollment, replays, two
+lost-reply retries and six mandatory stops per route. Expect four verified
+releases per route with two simulated runs each and no peer charges. On the
+new route require 20 initial member connections, two successful reconnects,
+22 rejected replays and two refused reconnects after revocation. Preserve the
+separate expired operation approval case. No model calls or provider bills.
+Local test setup supplies the initial mapping from owners to public keys.
+
+The first run started the approval processes only after the members supplied
+their public keys. This confounds startup order with connection protection.
+Repeat all twenty cases with all four processes starting together. Deliver
+the expected public pin once over the trusted setup pipe before the first
+approval connection. Preserve the serial result. Expect the same deliveries,
+stops, refusals and spend, with a smaller time difference against the same
+control. Measure the whole exercise, including failed deliveries, on both routes.
+
 ### Read-only external observer
 
 Start with one synthetic question about a clean offline launch. In four independent CLI

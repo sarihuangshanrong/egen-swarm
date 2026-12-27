@@ -130,6 +130,20 @@ Expect two initial connections per protected case and one reconnect per answer.
 For each one, require rejection of the wrong key and replay. The fixture never
 saves a key or uses a real account. The control still trusts ticket delivery.
 
+## Member admission
+
+Run `node --test test/member-admission.test.ts` to reproduce a valid member
+ticket opening an empty thread despite signed approvals. The protected port
+must require both an owner's consent and the corresponding member's proof.
+Test expiry at the exact cutoff, wrong keys, changed scope, revision and
+revocation. A rejected reconnect cannot take the active member offline.
+
+On macOS, run `npm run measure -- --membership` and then
+`npm run measure -- --parallel`. Each compares the same ten local releases
+under two connection policies. Check both [paired reports](evidence/README.md#does-owner-consent-protect-the-member-connection).
+The second run starts the member and approval processes together. Each test
+uses temporary keys, synthetic notebooks and the local simulated receiver.
+
 ## Restart during a disputed release
 
 Run `npm run measure:dispute` on macOS. The harness kills its own synthetic fixture host

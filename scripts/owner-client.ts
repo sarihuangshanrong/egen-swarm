@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { randomUUID } from "node:crypto";
+import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { DispatchJournal } from "../src/dispatch-journal.ts";
@@ -33,12 +33,17 @@ try {
   let ticket: string | undefined;
   let requested: string | undefined;
   let last: { type: "send"; id: string; command: Command } | undefined;
-  process.send({ type: "ready", deniedReads });
+  const pair = mode === "membership" ? generateKeyPairSync("ed25519") : undefined;
+  const pin = pair?.publicKey.export({ type: "spki", format: "der" }).toString("base64");
+  process.send({ type: "ready", deniedReads, pin });
   while (process.connected) {
     const [request] = await once(process, "message");
     if (request.type === "close") break;
     if (request.type === "connect") {
-      process.send(ticket ?? request.ticket);
+      const challenge = ticket ?? request.ticket;
+      if (!/^[a-f0-9]{64}$/.test(challenge)) throw new Error("Unexpected member challenge");
+      const bytes = Buffer.from("Egen Swarm local member v1/" + challenge);
+      process.send(pair ? { challenge, proof: sign(null, bytes, pair.privateKey).toString("hex") } : challenge);
     } else if (request.type === "bound") {
       ticket = request.ticket;
       process.send({ type: "read" });

@@ -154,3 +154,20 @@ test("ES-19, ES-20: both enrolled clients connect for a release with a lost disp
   assert.equal(trial.runs, 2);
   assert.equal(trial.calls, 0);
 });
+
+for (const [route, condition] of [["membership", "revoked"], ["parallel", "reconnect"]] as const) {
+  test("ES-01, ES-07, ES-19: owner-approved member connection / " + condition, {
+    skip: process.platform !== "darwin" && "Requires the macOS client harness",
+    timeout: limitMs + 2000,
+  }, async () => {
+    const trial = await twoOwners(condition, true, route);
+    const revoked = condition === "revoked";
+    assert.equal(trial.verified, !revoked);
+    assert.equal(trial.peerRuns, 0);
+    assert.equal(trial.runs, revoked ? 0 : 2);
+    assert.deepEqual(trial.connections, [
+      { established: 1, replays: 1, refused: 0 },
+      { established: revoked ? 1 : 2, replays: revoked ? 1 : 2, refused: Number(revoked) },
+    ]);
+  });
+}

@@ -162,3 +162,15 @@ Feature: A member's authority stays with its owner
     And the intended client can still connect with the same ticket and its own signature
     And replaying that response cannot open a second connection
     And a changed grant invalidates the original approval connection
+
+  @ES-01 @ES-07 @ES-19 @ES-20
+  Scenario: Member connections require an owner's scoped consent and the member's key
+    Given two members have the same capabilities and different owners
+    And each owner approved one member key for this thread and grant version
+    When a member reconnects after a lost dispatch reply
+    Then neither the peer's key nor the approval key can open that member connection
+    And an invalid proof does not retire the previous connection
+    And only the intended member can retrieve the receipt without another charge
+    When the authorization expires or the owner revokes the grant
+    Then the old connection cannot read or send and a signed reconnect is refused
+    And neither enrollment nor reconnection counts as approval to run a check
