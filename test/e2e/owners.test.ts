@@ -141,3 +141,16 @@ test("A replacement writer retrieves a dispatch acknowledgment without starting 
     assert.ok(row.wallMs <= limitMs);
   }
 });
+
+test("ES-19, ES-20: both enrolled clients connect for a release with a lost dispatch reply", {
+  skip: process.platform !== "darwin" && "Requires the macOS client harness",
+  timeout: limitMs + 2000,
+}, async () => {
+  const trial = await twoOwners("reconnect", true, "proof");
+  assert.equal(trial.verified, true);
+  assert.equal(trial.checked, 4);
+  assert.equal(trial.retries, 1);
+  assert.equal(trial.peerRuns, 0);
+  assert.equal(trial.runs, 2);
+  assert.equal(trial.calls, 0);
+});

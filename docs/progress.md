@@ -107,7 +107,7 @@ Question What does one verified problem cost under rules, Pi and Jev with Pi esc
 
 Observed [Six variants of one task](evidence/README.md) passed under rules and Pi. Pi used 1,767 tokens in 16 calls at an estimated USD 0.00005533 per verified delivery. Two [child processes](../test/e2e/channel.test.ts) rejected cross-owner messages and stale replies. One uninterrupted dispatch and one lost-reply retry each produced one verified check and one simulated charge to the original payer.
 
-Gap Jev access and comparative pricing are missing. All six variants require the same wake. A file read denial alone missed an unexpected database open in a synthetic probe. Each local client now has a separate file policy but both owner handles remain with the host. Independent authentication remains untested.
+Gap Jev access and comparative pricing are missing. All six variants require the same wake. A file read denial alone missed an unexpected database open in a synthetic probe. Each local client now has a separate file policy but both owner handles remain with the host. The local approval port can check an enrolled key. Independent owner registration and member authentication remain untested.
 
 Decision Keep structured checks local. Require matched outcome and pricing evidence before claiming Jev savings. Bind reconnect tickets to the original local port so a revised grant cannot be adopted silently. Check both store permissions before opening a database and deny peer directory access at the OS boundary in the macOS fixture.
 
@@ -125,7 +125,9 @@ Delaying the first A2 result until both members had read the archive raised laun
 
 [Archive recovery](evidence/README.md#does-a-host-restart-repeat-an-archive-lookup) tested whether a restarted host would spend twice. The in-memory thread could not recover a commitment. A scoped SQLite journal now separates offers, reservations and settled citations. An initial harness probe stalled after a normal IPC disconnect. Waiting for process exit fixed cleanup. Both routes then delivered 32/40 with 40 launches, eight discarded replies and eight unresolved reservations. Recovery added 70.21 ms per verified result. A recorded start alone cannot prove a launch or a charge. A lost receiver remains unresolved.
 
-Next Test whether a different local owner can use a misdirected approval ticket. Compare the existing private pipe with a connection bound to an independently held client key. Preserve the same release checks and refused cases. Run matched delivery and attention inference only with authorized Jev access and a live budget.
+[Local approval identity](evidence/README.md#can-an-unrelated-client-use-a-misdirected-ticket) tested whether a ticket distinguishes owners. The control opened an empty queue with the ticket alone. Requiring proof of the enrolled key rejected 34 unrelated signatures and 34 replays. Both routes retained 4/4 releases, 6/6 correct stops and two simulated units per release. Local enrollment still trusts the parent process.
+
+Next Test whether a member reconnect can use an approval key or a peer's key to read public work or start a check. Separate the two client purposes, require an owner-approved member binding and repeat both orders including loss of a dispatch reply, revocation and an expired grant. Keep real enrollment and key rotation explicit gaps. Run matched delivery and attention inference only with authorized Jev access and a live budget.
 
 ## Stage 7 · Continuity
 

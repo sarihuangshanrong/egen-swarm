@@ -10,10 +10,10 @@ import { transfer } from "./transfer.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 
 const option = process.argv[2];
-const localOwners = option === "--owners" || option === "--approvals";
+const localOwners = option === "--owners" || option === "--approvals" || option === "--proof";
 if (!option || process.argv.length !== 3
   || (!localOwners && !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed"].includes(option))) {
-  console.error("Choose --mixed-rules, --owners or --approvals offline or --baseline, --paired, --mixed or --growth with live models.");
+  console.error("Choose --mixed-rules, --owners, --approvals or --proof offline or --baseline, --paired, --mixed or --growth with live models.");
   process.exit(1);
 }
 const usesJev = option === "--paired" || option === "--mixed";
@@ -108,7 +108,7 @@ async function attention() {
   };
 }
 
-const result = localOwners ? await owners(option === "--approvals")
+const result = localOwners ? await owners(option === "--proof" ? "proof" : option === "--approvals")
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
 const report = { started, experiment: option.slice(2), model: offline ? null : "zhipu/glm-5.3-flash",

@@ -153,3 +153,12 @@ Feature: A member's authority stays with its owner
     And its answer alone cannot start or repeat the operation
     And a refusal prevents dispatch even if the member retries
     And a successful release costs the same two sandbox runs as the host control
+
+  @ES-19 @ES-20
+  Scenario: A misdirected approval ticket does not transfer the owner's authority
+    Given the host enrolled a separate approval key for each of two identical grants
+    When a client returns the other owner's ticket with its own signature
+    Then the client receives no pending requests and cannot displace the intended client
+    And the intended client can still connect with the same ticket and its own signature
+    And replaying that response cannot open a second connection
+    And a changed grant invalidates the original approval connection

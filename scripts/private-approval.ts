@@ -1,24 +1,39 @@
+import { createPublicKey, generateKeyPairSync, sign } from "node:crypto";
 import assert from "node:assert/strict";
 import type { DurableRoom } from "../src/durable-room.ts";
-import { approvalAdapter } from "../src/local-adapter.ts";
+import { approvalAdapter, pinApproval } from "../src/local-adapter.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
 type Pending = ReturnType<ReturnType<DurableRoom["approvals"]>["pending"]>[number];
 
 // A trusted harness binds the private pipe once. No owner identity travels in commands.
 export function privateApproval(room: DurableRoom, member: string, principal: string,
-  root: string, deny: boolean, signal: AbortSignal, replacement = false) {
+  root: string, deny: boolean, signal: AbortSignal, replacement = false, proof = false) {
   const adapter = approvalAdapter(room, member, principal);
+  let pinned: ReturnType<typeof pinApproval> | undefined;
+  const unrelated = proof ? generateKeyPairSync("ed25519").privateKey : undefined;
+  let checked = 0;
   const child = restrictedClient(import.meta.dirname, root,
-    [deny ? "deny" : "allow-once", replacement ? "replacement" : "initial"], true);
+    [deny ? "deny" : "allow-once", replacement ? "replacement" : "initial", proof ? "proof" : "plain"], true);
   const pipe = privatePipe(child, signal);
   let session: NonNullable<ReturnType<typeof adapter.connect>>;
   let expected: Pending | undefined;
   const pending = { type: "pending" };
 
   async function bind(initial: boolean) {
-    const ticket = await pipe.ask(initial ? { type: "connect", ticket: adapter.ticket } : { type: "connect" });
-    const next = adapter.connect(ticket);
+    const reply = await pipe.ask(initial ? { type: "connect", ticket: adapter.ticket } : { type: "connect" });
+    let next;
+    if (pinned) {
+      const { challenge, proof } = reply as { challenge: string; proof: string };
+      const bytes = Buffer.from("Egen Swarm local approval v1/" + challenge);
+      assert.ok(!pinned.connect(challenge, sign(null, bytes, unrelated!).toString("hex")));
+      next = pinned.connect(challenge, proof);
+      assert.ok(!pinned.connect(challenge, proof));
+      checked++;
+    } else {
+      assert.ok(!proof);
+      next = adapter.connect(reply);
+    }
     assert.ok(next);
     if (!initial) assert.equal(session.request(pending).type, "refused");
     session = next;
@@ -29,11 +44,19 @@ export function privateApproval(room: DurableRoom, member: string, principal: st
 
   return {
     async start(resume?: Pending) {
-      assert.deepEqual(await pipe.ready, { type: "ready" });
+      const ready = await pipe.ready;
+      if (proof) {
+        // The initial private pipe is the trusted local enrollment channel.
+        const { type, pin } = ready as { type: string; pin: string };
+        assert.equal(type, "ready");
+        assert.equal(typeof pin, "string");
+        pinned = pinApproval(adapter, createPublicKey(pin));
+      } else assert.deepEqual(ready, { type: "ready" });
       const queue = await bind(true);
       assert.deepEqual(queue.requests, resume ? [resume] : []);
       expected = resume;
     },
+    get checked() { return checked; },
     checkEmpty() {
       assert.deepEqual(session.request(pending), { type: "pending", requests: [] });
     },

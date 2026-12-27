@@ -1,3 +1,4 @@
+import { generateKeyPairSync, sign } from "node:crypto";
 import { once } from "node:events";
 
 // A separate synthetic owner. This process only receives its own private requests.
@@ -10,12 +11,16 @@ if (!process.send || !process.permission || !["deny", "allow-once"].includes(pol
 }
 let ticket: string | undefined;
 let pending: string | undefined;
-process.send({ type: "ready" });
+const key = process.argv[4] === "proof" ? generateKeyPairSync("ed25519") : undefined;
+process.send(key ? { type: "ready", pin: key.publicKey.export({ type: "spki", format: "pem" }) } : { type: "ready" });
 while (process.connected) {
   const [request] = await once(process, "message");
   if (request.type === "close") break;
   if (request.type === "connect") {
-    process.send(ticket ?? request.ticket);
+    const challenge = ticket ?? request.ticket;
+    if (!/^[a-f0-9]{64}$/.test(challenge)) throw new Error("Unexpected approval challenge");
+    const bytes = Buffer.from("Egen Swarm local approval v1/" + challenge);
+    process.send(key ? { challenge, proof: sign(null, bytes, key.privateKey).toString("hex") } : challenge);
   } else if (request.type === "bound") {
     ticket = request.ticket;
     process.send({ type: "pending" });

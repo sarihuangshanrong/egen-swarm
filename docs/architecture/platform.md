@@ -86,6 +86,19 @@ even if the receiver never got the start. The host cannot safely infer that a
 reader has stopped from elapsed time alone. This local prototype assumes a
 trusted grant source, host and receiver and does not recover a lost receiver.
 
+### Approval client enrollment
+
+The experimental [local approval port](../../src/local-adapter.ts) can require
+a signed ticket on each connection. The host binds the adapter to a member
+and grant version before starting the synthetic client. The client creates an
+ephemeral Ed25519 key and supplies its public key through the original trusted
+pipe. The host keeps the underlying adapter private and exposes only the pinned
+port. A signature covers the protocol label and one rotating challenge. The
+room still checks the grant on every request. The private pipe protects
+subsequent commands. A new process needs fresh trusted enrollment. The
+initial identity mapping, member connection and remote transport remain
+outside this check.
+
 ### Who can change what
 
 `Space.join` returns two handles. The host keeps the owner handle with the appropriate synthetic

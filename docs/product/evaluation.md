@@ -291,6 +291,23 @@ the comparison. Report the count of verified releases, negative controls, model 
 simulated charges and elapsed time for each route. Preserve partial trials and stop on a
 boundary violation. These measurements exclude human decision time and remote authentication.
 
+### Is the intended approval client present?
+
+Use a separate synthetic empty queue to test a misdirected initial ticket.
+Stop before any real request. Compare possession of the ticket alone with
+possession plus a signature from the enrolled process. A different key must
+fail without displacing the intended client. Recheck on reconnect and after
+a grant change. Do not accept key material from the reconnect message.
+
+Repeat the ten local approval cases above in both client modes. Keep the
+30-second deadline, alternate route order, and count both initial connections
+and every reconnect. Each protected connection must reject an unrelated
+signature before accepting the matching one and reject replay afterwards.
+Expect four verified releases and six correct stops per route. Include all
+twenty attempts in elapsed time and simulated cost. This tests possession of a
+process key after trusted local enrollment. Independent owner enrollment and
+authenticated network transport remain separate questions.
+
 ### Read-only external observer
 
 Start with one synthetic question about a clean offline launch. In four independent CLI

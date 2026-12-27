@@ -123,6 +123,13 @@ Its only input after connection is its own pending queue. The decision process r
 and requires the same request before answering. The harness replays each answer once and
 compares charges with dispatches. Inspect the [matched trial rows](evidence/README.md#does-a-private-approval-client-change-the-outcome).
 
+Run `node --test test/approval-proof.test.ts` for the empty queue control.
+Run `npm run measure -- --proof` on macOS to compare a rotating ticket with a
+ticket signed by the enrolled approval process. Check the [outcomes](evidence/README.md#can-an-unrelated-client-use-a-misdirected-ticket).
+Expect two initial connections per protected case and one reconnect per answer.
+For each one, require rejection of the wrong key and replay. The fixture never
+saves a key or uses a real account. The control still trusts ticket delivery.
+
 ## Restart during a disputed release
 
 Run `npm run measure:dispute` on macOS. The harness kills its own synthetic fixture host

@@ -15,7 +15,8 @@ import { privatePipe, restrictedClient } from "./restricted-client.ts";
 export const conditions = ["control", "reconnect", "expired", "revoked"] as const;
 export const limitMs = 30_000;
 type Condition = typeof conditions[number] | "denied";
-export type Route = "host" | "client";
+export type Route = "host" | "client" | "proof";
+type Pairing = boolean | "proof";
 type Proposal = { type: "send"; id: string; command: Command } | { type: "wait" };
 
 export function principal(name: string) {
@@ -103,8 +104,8 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
       finally { db.close(); }
     }
     for (const [i, name] of names.entries()) clients.push(ownerClient(room, root, name, names[1 - i]!, signal));
-    if (route === "client") for (const name of names) {
-      decisions.push(privateApproval(room, name, principal(name), root, condition === "denied", signal));
+    if (route !== "host") for (const name of names) {
+      decisions.push(privateApproval(room, name, principal(name), root, condition === "denied", signal, false, route === "proof"));
     }
     const [reads] = await Promise.all([
       Promise.all(clients.map(c => c.start())), Promise.all(decisions.map(d => d.start())),
@@ -201,7 +202,8 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
       && room.executions === 2 && runs === 2 && approvals === 2 && dispatches.length === 2;
     return { condition, reverse, wallMs, verified, blocked, approvals, retries, dispatches: dispatches.length,
       replayRefusals, privateDecisions: decisions.length ? privateIds.length : 0, peerRuns: usage[0]!.spent,
-      executions: room.executions, runs, calls, deniedReads };
+      executions: room.executions, runs, calls, deniedReads,
+      ...(route === "proof" ? { checked: decisions.reduce((n, d) => n + d.checked, 0) } : {}) };
   } finally {
     await Promise.allSettled([...clients, ...decisions].map(c => c.stop()));
     room.close();
@@ -214,15 +216,15 @@ type Completed = Awaited<ReturnType<typeof twoOwners>>;
 type Interrupted = { condition: Condition; reverse: boolean; interrupted: true; wallMs: number };
 type Trial = (Omit<Completed, Extra> & Partial<Pick<Completed, Extra>> | Interrupted) & { route?: Route };
 
-function plan(paired: boolean) {
+function plan(paired: Pairing) {
   const cases: Condition[] = paired ? [...conditions, "denied"] : [...conditions];
   return cases.flatMap(condition => [false, true].flatMap(reverse => {
-    const routes: Route[] = paired ? ["host", "client"] : ["host"];
+    const routes: Route[] = paired === "proof" ? ["client", "proof"] : paired ? ["host", "client"] : ["host"];
     return (reverse ? routes.reverse() : routes).map(route => ({ condition, reverse, route }));
   }));
 }
 
-export function ownerResults(trials: Trial[], paired = false) {
+export function ownerResults(trials: Trial[], paired: Pairing = false) {
   const expected = plan(paired);
   let verified = 0;
   let stopped = 0;
@@ -245,15 +247,29 @@ export function ownerResults(trials: Trial[], paired = false) {
     if (row.verified) verified++;
     if (negative && row.blocked && !row.dispatches) stopped++;
     if (paired && (row.replayRefusals !== answers || row.peerRuns !== 0 ||
-      row.privateDecisions !== (route === "client" ? answers : 0))) continue;
+      row.privateDecisions !== (route === "host" ? 0 : answers)
+      || (route === "proof" ? row.checked !== answers + 2 : row.checked !== undefined))) continue;
     if (row.blocked === negative && row.verified === !negative && row.deniedReads === 4 && row.calls === 0
       && row.retries === (condition === "reconnect" ? 1 : 0) && wallMs <= limitMs
       && [row.approvals, row.dispatches, row.executions, row.runs].every(n => n === runs)) passed++;
   }
-  return { complete: passed === expected.length, verified, stopped, deniedReads };
+  const result = { complete: passed === expected.length, verified, stopped, deniedReads };
+  if (paired !== "proof") return result;
+  const summary = Object.fromEntries(["client", "proof"].map(route => {
+    const group = trials.filter(t => t.route === route);
+    const wallMs = group.reduce((sum, t) => sum + t.wallMs, 0);
+    const verified = group.filter(t => "verified" in t && t.verified && t.wallMs <= limitMs).length;
+    const interrupted = group.some(t => "interrupted" in t);
+    const units = interrupted ? null : group.reduce((sum, t) => sum + ("runs" in t ? t.runs : 0), 0);
+    return [route, { attempted: group.length, verified, stops: group.filter(t => "blocked" in t && t.blocked).length,
+      checked: group.reduce((sum, t) => sum + ("checked" in t ? t.checked ?? 0 : 0), 0),
+      wallMs, msPerVerified: verified ? wallMs / verified : null, units,
+      unitsPerVerified: verified && units !== null ? units / verified : null }];
+  }));
+  return { ...result, summary };
 }
 
-export async function owners(paired = false) {
+export async function owners(paired: Pairing = false) {
   if (process.platform !== "darwin") throw new Error("The two-owner experiment requires macOS");
   const trials: Trial[] = [];
   for (const { condition, reverse, route } of plan(paired)) {

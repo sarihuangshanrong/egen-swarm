@@ -27,7 +27,8 @@ export function evidence(root: string, roadmap: string) {
   let revisions = false;
   const reports = readdirSync(root).filter(file => file.endsWith(".json")).map(file => {
     const raw = readFileSync(resolve(root, file), "utf8");
-    assert.doesNotMatch(raw, /"(responseId|apiKey|ticket|marker|owner|prompt|memories|headers|authorization|privateText)"\s*:/i);
+    assert.doesNotMatch(raw, /"(responseId|apiKey|ticket|marker|pin|signature|owner|prompt|memories|headers|authorization|privateText)"\s*:/i);
+    assert.doesNotMatch(raw, /"proof"\s*:\s*"|-----BEGIN (?:PUBLIC|PRIVATE) KEY-----/i);
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
@@ -132,11 +133,11 @@ export function evidence(root: string, roadmap: string) {
         "· reused", observed.reuse.msPerUsable ?? "unknown", observed.complete ? "" : "· incomplete");
       continue;
     }
-    if (data.experiment === "owners" || data.experiment === "approvals") {
+    if (data.experiment === "owners" || data.experiment === "approvals" || data.experiment === "proof") {
       assert.equal(data.deadlineMs, limitMs);
       assert.equal(data.model, null);
-      const summary = ownerResults(data.trials, data.experiment === "approvals");
-      for (const [field, value] of Object.entries(summary)) assert.equal(data[field], value);
+      const summary = ownerResults(data.trials, data.experiment === "proof" ? "proof" : data.experiment === "approvals");
+      for (const [field, value] of Object.entries(summary)) assert.deepEqual(data[field], value);
       console.log(file, summary.verified, "verified deliveries ·", summary.stopped, "negative controls blocked ·",
         summary.deniedReads, "peer reads denied", summary.complete ? "" : "· incomplete");
       continue;

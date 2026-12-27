@@ -1,4 +1,4 @@
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, timingSafeEqual, verify, type KeyObject } from "node:crypto";
 import type { DurableRoom } from "./durable-room.ts";
 import { memberChannel } from "./member-channel.ts";
 
@@ -59,4 +59,20 @@ export function approvalAdapter(room: DurableRoom, member: string, principal: st
     }
     return refused;
   });
+}
+
+// Enrollment is a trusted, separate step. A new connection must prove possession
+// of that exact approval key before it can consume the single-use challenge.
+export function pinApproval(adapter: ReturnType<typeof approvalAdapter>, key: KeyObject) {
+  if (key.type !== "public" || key.asymmetricKeyType !== "ed25519") throw new Error("Invalid approval key");
+  return {
+    ticket: adapter.ticket,
+    connect(ticket: unknown, signature: unknown) {
+      if (typeof ticket !== "string" || !/^[a-f0-9]{64}$/.test(ticket)
+        || typeof signature !== "string" || !/^[a-f0-9]{128}$/.test(signature)) return;
+      const bytes = Buffer.from("Egen Swarm local approval v1/" + ticket);
+      if (!verify(null, bytes, key, Buffer.from(signature, "hex"))) return;
+      return adapter.connect(ticket);
+    },
+  };
 }

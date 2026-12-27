@@ -333,6 +333,36 @@ or network latency. The trusted parent still supplied the principals, tickets an
 policies. The experiment establishes local separation of decisions, leaving independent
 authentication, real agent quality and Jev economics open.
 
+## Can an unrelated client use a misdirected ticket?
+
+[20 attempts](2026-12-27-approval-proof.json) · [Protocol](../product/evaluation.md#is-the-intended-approval-client-present)
+· [Empty queue probe](../../test/approval-proof.test.ts)
+
+In a separate control the host handed a valid ticket to a caller with no
+proof of identity. That caller could open an empty approval queue. With
+an enrolled key, both a missing signature and a different client's signature
+failed. The intended client could still connect. A later grant revision
+invalidated even a correctly signed reconnect.
+
+| Approval client | Verified releases | Required stops | Protected connections | Simulated units per release | Total ms per verified release |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Private pipe and ticket | 4/4 | 6/6 | 0 | 2 | 217.00 |
+| Same pipe with a signed ticket | 4/4 | 6/6 | 34 | 2 | 217.25 |
+
+Each route ran ten synthetic releases in alternating order with a 30-second
+deadline. The signed route rejected 34 unrelated signatures and 34 repeated
+responses across 20 initial connections and 14 reconnects. Both routes
+rejected all 14 repeated decisions. Each lost dispatch reply was recovered
+without an additional run. There were no peer charges or model calls.
+
+The denominator includes four verified releases. The numerator includes
+startup, six required stops and, for the signed route, the extra refusal
+probes. This differs from averaging only successful trials in the earlier
+comparison. A one millisecond difference across all ten cases gives little
+information about overhead. The trusted host still enrolls the key and knows
+both synthetic identities. This measures local approval key possession.
+Independent owner registration, remote security and model economics remain open.
+
 ## Can OpenClaw observe a check without acting?
 
 [Protocol](../product/evaluation.md#read-only-external-observer) · [Reproduce](../acceptance.md#optional-openclaw-observer-check)
@@ -749,6 +779,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | --- | --- |
 | `npm run measure:receipt` | Offline macOS comparison of a connected writer, private ID recovery and public evidence after process loss. |
 | `npm run measure:dispute` | Offline macOS comparison of continuous and restarted disputed releases across six receipt and approval outcomes. |
+| `npm run measure:inspection` | 80 offline archive trials comparing continuous and restarted hosts with a surviving receiver. |
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
 | `npm run measure:snapshots` | 20 offline attempts with changed snapshots, private references and a direct lookup control. |
@@ -757,6 +788,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |
 | `npm run measure:openclaw` | Optional macOS comparison of one process per turn and one per membership, with a trusted installed CLI and no inference. |
+| `npm run measure -- --proof` | Ten offline macOS pairs with rotating tickets and client key proofs. |
 | `npm run measure -- --approvals` | Ten matched macOS trials per route comparing host answers with separate local approval clients. Offline. |
 | `npm run measure -- --owners` | Offline macOS client isolation and retry matrix. Two orders, four conditions. |
 | `npm run measure -- --baseline` | The structured rule and Pi in both delivery orders. Up to 24 GLM requests. |
