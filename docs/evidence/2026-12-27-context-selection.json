@@ -1,0 +1,35 @@
+{
+  "started": "2026-12-27T05:35:22.667Z",
+  "experiment": "context-selection",
+  "model": null,
+  "deadlineMs": 2000,
+  "scope": "Synthetic local Pi input with scripted responses. Character counts exclude system instructions.",
+  "node": "v26.15.0",
+  "complete": true,
+  "summary": {
+    "topic": {
+      "calls": 8,
+      "clean": 2,
+      "missing": 4,
+      "unrelated": 66,
+      "characters": 3238
+    },
+    "thread": {
+      "calls": 8,
+      "clean": 8,
+      "missing": 0,
+      "unrelated": 0,
+      "characters": 960
+    }
+  },
+  "trials": [
+    {"noise":0,"reverse":false,"scopedFirst":false,"inputs":[{"mode":"topic","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0},{"mode":"thread","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0}],"wallUs":7219},
+    {"noise":0,"reverse":true,"scopedFirst":true,"inputs":[{"mode":"thread","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0},{"mode":"topic","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0}],"wallUs":3209},
+    {"noise":1,"reverse":false,"scopedFirst":true,"inputs":[{"mode":"thread","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0},{"mode":"topic","calls":1,"completed":true,"characters":159,"event":true,"method":true,"unrelated":1}],"wallUs":3312},
+    {"noise":1,"reverse":true,"scopedFirst":false,"inputs":[{"mode":"topic","calls":1,"completed":true,"characters":159,"event":true,"method":true,"unrelated":1},{"mode":"thread","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0}],"wallUs":3109},
+    {"noise":16,"reverse":false,"scopedFirst":false,"inputs":[{"mode":"topic","calls":1,"completed":true,"characters":670,"event":false,"method":false,"unrelated":16},{"mode":"thread","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0}],"wallUs":3391},
+    {"noise":16,"reverse":true,"scopedFirst":true,"inputs":[{"mode":"thread","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0},{"mode":"topic","calls":1,"completed":true,"characters":670,"event":false,"method":false,"unrelated":16}],"wallUs":3193},
+    {"noise":32,"reverse":false,"scopedFirst":true,"inputs":[{"mode":"thread","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0},{"mode":"topic","calls":1,"completed":true,"characters":670,"event":false,"method":false,"unrelated":16}],"wallUs":3383},
+    {"noise":32,"reverse":true,"scopedFirst":false,"inputs":[{"mode":"topic","calls":1,"completed":true,"characters":670,"event":false,"method":false,"unrelated":16},{"mode":"thread","calls":1,"completed":true,"characters":120,"event":true,"method":true,"unrelated":0}],"wallUs":3375}
+  ]
+}

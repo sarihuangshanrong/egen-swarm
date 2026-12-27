@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { openStore } from "./database.ts";
 
@@ -11,6 +12,19 @@ export interface Note {
   kind: typeof kinds[number];
   topic: string;
   text: string;
+}
+
+// Event numbers are local to a thread. Preserve the original offline fixture's
+// IDs so replay still encounters its existing notes and deletion markers.
+function eventPrefix(thread: string) {
+  if (typeof thread !== "string" || !/^[\p{L}\p{N}_.-]{1,96}$/u.test(thread)) throw new Error("Invalid thread");
+  // Keep the opaque ID bounded even for long Unicode thread names.
+  return thread === "offline" ? "" : "event/" + createHash("sha256").update(thread).digest("hex") + "/";
+}
+
+export function eventNoteId(thread: string, event: string) {
+  if (typeof event !== "string" || !/^e[1-9]\d{0,15}$/.test(event)) throw new Error("Invalid event reference");
+  return eventPrefix(thread) + event;
 }
 
 /** An agent-side notebook. Give a member only its own bound instance. */
@@ -45,6 +59,10 @@ export class AgentMemory {
     `).run(this.#partition, id, kind, topic, text).changes === 1;
   }
 
+  rememberEvent(thread: string, event: { id: string; message: string }, topic: string) {
+    return this.remember({ id: eventNoteId(thread, event.id), kind: "experience", topic, text: event.message });
+  }
+
   forget(id: string): boolean {
     return this.#db.prepare(`
       UPDATE notes SET kind=NULL, topic=NULL, body=NULL
@@ -52,22 +70,28 @@ export class AgentMemory {
     `).run(this.#partition, id).changes === 1;
   }
 
-  recall(topic: string, contains = "", limit = 16): Note[] {
+  recall(topic: string, contains = "", limit = 16, thread?: string): Note[] {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid recall limit");
+    // Restrict automatic event references before limiting results. An agent
+    // can still recall across threads explicitly and carry methods forward.
+    const pattern = thread === undefined ? null : eventPrefix(thread) + "e[1-9]*";
     return this.#db.prepare(`
       SELECT id, kind, topic, body AS text FROM notes
       WHERE partition=? AND topic=? AND instr(lower(body),lower(?))>0
+        AND (? IS NULL OR kind <> 'experience' OR id GLOB ?
+          OR (id NOT GLOB 'event/*' AND (id NOT GLOB 'e[1-9]*'
+            OR substr(id, 2) GLOB '*[^0-9]*' OR length(id) > 17)))
       ORDER BY seq DESC LIMIT ?
-    `).all(this.#partition, topic, contains, limit).map(row => ({
+    `).all(this.#partition, topic, contains, pattern, pattern, limit).map(row => ({
       id: String(row.id), kind: row.kind as Note["kind"], topic: String(row.topic), text: String(row.text),
     }));
   }
 
   /** Freeze a bounded projection for a single private turn. Omission never deletes a note. */
-  snapshot(topic: string, budget = 1200): string {
+  snapshot(topic: string, budget = 1200, thread?: string): string {
     if (!Number.isInteger(budget) || budget < 2 || budget > 8192) throw new Error("Invalid context budget");
     const entries: Pick<Note, "kind" | "text">[] = [];
-    for (const { kind, text } of this.recall(topic)) {
+    for (const { kind, text } of this.recall(topic, "", 16, thread)) {
       const next = { kind, text };
       if (JSON.stringify([...entries, next]).length <= budget) entries.push(next);
     }

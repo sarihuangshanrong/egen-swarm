@@ -86,6 +86,13 @@ even if the receiver never got the start. The host cannot safely infer that a
 reader has stopped from elapsed time alone. This local prototype assumes a
 trusted grant source, host and receiver and does not recover a lost receiver.
 
+Each successful offer increments a public generation within its journal.
+A release and a new offer by the same member can have the same review time.
+The generation lets peers distinguish the two without exposing the private
+start handle. An older journal begins at one if a commitment survived or
+zero otherwise. The receiver still needs the exact handle for settlement.
+A private observation of an earlier generation carries no authority.
+
 ### Approval client enrollment
 
 The experimental [local approval port](../../src/local-adapter.ts) can require
@@ -227,6 +234,22 @@ contains an opaque ID, one of the [seven categories](../product/vision.md), a to
 The member writes chosen observations as they occur. No exit transfer is needed if the owner
 disconnects suddenly. The host should provide a fresh membership ID on rejoining and keep any
 earlier notebook under the personal agent's control.
+
+Event numbers repeat across threads. `rememberEvent` qualifies each automatic
+experience with its thread and event number. The original offline thread keeps
+its bare event numbers so replay respects earlier deletion markers. Other
+threads use a bounded digest of the thread name in the ID. The host supplies
+the thread from the room binding. Event IDs identify an observation and
+cannot establish that a work item is still held.
+
+For a thread-bound local turn the reference peer supplies the current thread
+to the Inner World. The notebook filters automatic experiences from other
+threads before the note limit. Methods and other independently retained
+notes are still available by topic. An agent can explicitly recall across
+threads. This selection rule operates inside the same private membership.
+It grants no cross-owner access. Remote inference still receives only the
+approved observation. A local turn rechecks the same scoped snapshot before
+using a response, including after a selective deletion.
 
 The default snapshot considers the latest 16 matching notes and uses a budget of 1,200 UTF-16
 code units, including JSON framing. Token usage depends on the model. Each selected note contributes

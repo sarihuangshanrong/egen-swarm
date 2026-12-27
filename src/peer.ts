@@ -19,15 +19,17 @@ export class Peer {
   readonly #memory: AgentMemory;
   readonly #inner: InnerWorld;
   readonly #rulesOnly: boolean;
+  readonly #thread: string;
   #lastSeen = 0;
   #waiting = false;
   #gap?: { generation: number; valid: () => boolean; wake?: boolean };
 
-  constructor(port: MemberPort, memory: AgentMemory, inner: InnerWorld, rulesOnly: boolean) {
+  constructor(port: MemberPort, memory: AgentMemory, inner: InnerWorld, rulesOnly: boolean, thread = "offline") {
     this.#port = port;
     this.#memory = memory;
     this.#inner = inner;
     this.#rulesOnly = rulesOnly;
+    this.#thread = thread;
   }
 
   /** Observe only new public references. A member chooses what to carry home. */
@@ -37,7 +39,7 @@ export class Peer {
       if (event.type === "goal.opened") this.#waiting = true;
       if (event.type === "goal.review") this.#gap = undefined;
       if (event.type === "sandbox.observed") {
-        this.#memory.remember({ id: event.id, kind: "experience", topic, text: event.message });
+        this.#memory.rememberEvent(this.#thread, event, topic);
       }
     }
     this.#lastSeen = view.events.length;
@@ -57,7 +59,7 @@ export class Peer {
       this.#gap = pending;
       const judgment = this.#rulesOnly
         ? (view.events[0]?.sources?.includes("run/41") ? "wake" : "wait")
-        : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, permit, receipts);
+        : await this.#inner.assess({ topic, thread: this.#thread, excerpt: observation, shareable: true }, permit, receipts);
       const wake = judgment === "wake";
       if (counts) {
         counts.assessed++;

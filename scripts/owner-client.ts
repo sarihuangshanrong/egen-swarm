@@ -8,12 +8,14 @@ import { releaseProposal } from "../src/peer.ts";
 import type { Command, View } from "../src/space.ts";
 
 // Synthetic local fixture. The parent gives this process access to one notebook.
-const [name, owner, own, other, version, mode] = process.argv.slice(2);
-if (!name || !owner || !own || !other || !process.send || !process.permission) throw new Error("Missing restricted client");
-const binding = { owner, agent: name, space: "release", membership: "m1" };
+const [name, owner, own, other, version, mode, space, thread] = process.argv.slice(2);
+if (!name || !owner || !own || !other || !space || !thread || !process.send || !process.permission) {
+  throw new Error("Missing restricted client");
+}
+const binding = { owner, agent: name, space, membership: "m1" };
 const notebook = new AgentMemory(own, binding);
 const journal = mode === "journal" ? new DispatchJournal(own, {
-  ...binding, thread: "offline", version: Number(version),
+  ...binding, thread, version: Number(version),
 }) : undefined;
 try {
   if (!notebook.recall("private")[0]?.text) throw new Error("Missing local marker");
@@ -67,7 +69,7 @@ try {
       const view: View = request.view;
       for (const event of view.events) {
         if (event.type === "sandbox.observed") {
-          notebook.remember({ id: event.id, kind: "experience", topic: "offline", text: event.message });
+          notebook.rememberEvent(thread, event, "offline");
         }
       }
       const command = await releaseProposal(name, view, view.events.some(e => e.type === "goal.opened"),

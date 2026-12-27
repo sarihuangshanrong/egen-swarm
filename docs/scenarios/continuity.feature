@@ -2,6 +2,16 @@
 Feature: Learning together without forcing agreement
   A group can get better at working together without assigning permanent jobs.
 
+  @ES-02 @ES-04 @ES-06 @ES-07 @ES-09 @ES-17
+  Scenario: A local event number repeats in a new thread
+    Given a member kept a private wait while a peer held an offline launch check
+    And a different thread has the same local event number for a restore check
+    When the peer releases the restore check while retaining the launch check
+    Then the member can see the restore opening and decide whether to volunteer
+    And forgetting the launch observation cannot prevent recording the restore observation
+    And neither observation can authorize a lookup or alter the earlier commitment
+    And a later volunteer can supply a citation without erasing an earlier missed handoff
+
   @ES-04 @ES-09 @ES-17
   Scenario: A familiar request refers to a new snapshot
     Given a member remembers a reference to a passing check

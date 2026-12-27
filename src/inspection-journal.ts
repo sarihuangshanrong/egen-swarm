@@ -17,9 +17,17 @@ interface Commitment extends Grant {
 }
 
 interface State {
+  generation: number;
   held: Commitment | null;
   reserved: string[];
   result: CheckResult | null;
+}
+
+// The current public check takes precedence over any prior private response.
+// This observation neither commits the reader nor reserves its allowance.
+export function inspectionAttention(view: (CheckPacket & { commitment: unknown }) | undefined) {
+  if (!view) return "uncertain";
+  return view.commitment || finding(view.required, view.records) ? "wait" : "wake";
 }
 
 function same(a: Grant | undefined, b: Grant | undefined) {
@@ -52,7 +60,7 @@ export class InspectionJournal {
       `);
       const scope = JSON.stringify([space, this.#packet]);
       this.#db.prepare("INSERT OR IGNORE INTO inspection VALUES(1, ?, ?)").run(scope,
-        JSON.stringify({ held: null, reserved: [], result: null }));
+        JSON.stringify({ generation: 0, held: null, reserved: [], result: null }));
       if (this.#db.prepare("SELECT scope FROM inspection").get()?.scope !== scope) {
         throw new Error("Inspection scope changed");
       }
@@ -67,6 +75,9 @@ export class InspectionJournal {
     try {
       const raw = String(this.#db.prepare("SELECT state FROM inspection").get()!.state);
       const s: State = JSON.parse(raw);
+      // Older journals exposed no generation. Count any surviving offer as
+      // the first visible generation, without resetting an unresolved read.
+      if (s.generation === undefined) s.generation = s.held ? 1 : 0;
       const held = s.held;
       if (held?.state === "offered" && (this.#now() >= held.reviewAt || !same(held, this.#grant(held.member)))) {
         s.held = null;
@@ -92,14 +103,15 @@ export class InspectionJournal {
       h?.member === member && h.id === id && h.state === "offered" && same(h, { payer, version }) && live();
     const { required, records } = this.#packet;
     return {
-      read: () => this.#change(({ held, result }) => live() ? structuredClone({
+      read: () => this.#change(({ held, result, generation }) => live() ? structuredClone({
         required, records: result ? [...records, result] : records,
-        commitment: held && { holder: held.member, reviewAt: held.reviewAt, state: held.state },
+        commitment: held && { holder: held.member, reviewAt: held.reviewAt, state: held.state, generation },
       }) : undefined),
       volunteer: (reviewMs: number) => this.#change(s => {
         const reviewAt = this.#now() + reviewMs;
         if (!Number.isSafeInteger(reviewMs) || reviewMs <= 0 || !Number.isSafeInteger(reviewAt)
           || !live() || s.held || s.result || s.reserved.includes(payer) || finding(required, records)) return;
+        s.generation++;
         s.held = { member, payer, version, reviewAt, state: "offered", id: randomUUID() };
         return s.held.id;
       }),

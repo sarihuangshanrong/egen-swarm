@@ -42,6 +42,8 @@ export interface AttentionPermit {
 
 export interface Observation {
   topic: string;
+  /** Limit automatic event recall for a thread-bound local turn. */
+  thread?: string;
   excerpt: string;
   /** Explicit approval of this particular shared excerpt for external processing. */
   shareable: boolean;
@@ -152,13 +154,14 @@ export class InnerWorld {
       if (!engine || controller.signal.aborted || !permit.valid()) return "uncertain";
       if (engine.location !== "local" && !shareable) return "uncertain";
       if (!permit.reserve(engine.location)) return "uncertain";
-      const snapshot = engine.location === "local" ? this.#memory.snapshot(input.topic) : "[]";
+      const current = () => this.#memory.snapshot(input.topic, 1200, input.thread);
+      const snapshot = engine.location === "local" ? current() : "[]";
       const prompt = JSON.stringify({ observation: input.excerpt, memories: JSON.parse(snapshot) });
       const receipt: Receipt = { backend: engine.location };
       receipts?.push(receipt);
       const answer = await consider(engine, prompt, permit, controller.signal, receipt);
       // An edit or selective forgetting during inference invalidates the original input.
-      if (engine.location === "local" && snapshot !== this.#memory.snapshot(input.topic)) return "uncertain";
+      if (engine.location === "local" && snapshot !== current()) return "uncertain";
       return answer;
     };
 

@@ -40,9 +40,10 @@ export function notebook(name: string, file: string) {
 
 export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal, journal = false, membership = false) {
   const folder = join(root, name);
-  const member = room.member(name);
+  const scope = room.memberScope(name, principal(name));
+  const member = room.member(name, scope.version);
   const args = [name, principal(name), join(folder, "private.db"), join(root, other, "private.db"),
-    String(member.version), membership ? "membership" : journal ? "journal" : "memory"];
+    String(member.version), membership ? "membership" : journal ? "journal" : "memory", scope.space, scope.thread];
   const child = restrictedClient(folder, join(root, other), args);
   const { ask, ready, close, stop } = privatePipe(child, signal);
   const plain = membership ? undefined : localAdapter(member);

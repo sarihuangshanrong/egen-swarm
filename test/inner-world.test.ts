@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createModels, fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-ai";
 import { InnerWorld, jevClassifier, type Backend, type PiEngine } from "../src/inner-world.ts";
-import { AgentMemory } from "../src/memory.ts";
+import { AgentMemory, eventNoteId } from "../src/memory.ts";
 import { Sandbox } from "../src/sandbox.ts";
 import { Space } from "../src/space.ts";
 
@@ -117,4 +117,34 @@ test("A deadline bounds a stalled classifier and suppresses delayed escalation",
   const inner = new InnerWorld(memory, { pi, jev: async () => new Promise(() => {}), timeoutMs: 10 });
   assert.equal(await inner.assess(input, member.permit()), "uncertain");
   assert.equal(sent.length, 0);
+});
+
+for (const forgotten of ["restore", "offline"]) {
+  test("ES-02, ES-17: local attention rechecks the selected event after forgetting in " + forgotten, async t => {
+    const { member, memory, pi, sent } = fixture(["local"]);
+    t.after(() => memory.close());
+    memory.rememberEvent("restore", { id: "e1", message: "current evidence" }, "offline");
+    memory.rememberEvent("offline", { id: "e1", message: "other evidence" }, "offline");
+    memory.remember({ id: "e1-personal", kind: "experience", topic: "offline", text: "personal note" });
+    const inner = new InnerWorld(memory, { pi: { ...pi, streamFn: (...args) => {
+      memory.forget(eventNoteId(forgotten, "e1"));
+      return pi.streamFn(...args);
+    } } });
+    const result = await inner.assess({ ...input, thread: "restore" }, member.permit());
+    assert.equal(result, forgotten === "restore" ? "uncertain" : "wake");
+    assert.match(sent[0]!, /current evidence/);
+    assert.match(sent[0]!, /personal note/);
+    assert.match(sent[0]!, /PRIVATE-XYZ/);
+    assert.doesNotMatch(sent[0]!, /other evidence|restore|event\//);
+  });
+}
+
+test("ES-02: an explicit thread cannot give remote inference notebook access", async t => {
+  const { member, memory, pi, sent } = fixture(["remote"]);
+  t.after(() => memory.close());
+  memory.rememberEvent("restore", { id: "e1", message: "private receipt" }, "offline");
+  const inner = new InnerWorld(memory, { pi: { ...pi, location: "remote" } });
+  await inner.assess({ ...input, thread: "restore" }, member.permit());
+  assert.equal(sent.length, 1);
+  assert.doesNotMatch(sent[0]!, /restore|private receipt|PRIVATE-XYZ/);
 });

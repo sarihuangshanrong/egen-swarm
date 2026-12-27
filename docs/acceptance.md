@@ -248,6 +248,21 @@ The host starts two isolated CLI processes per case. Both must exit cleanly. Ins
 the four rows in `.local/`. Expect four verified releases, no missed or redundant wakes
 and six requests including the two superseded turns already sent.
 
+## Handoffs across threads
+
+Run `npm run measure:threads` and then `npm run measure:threads -- --isolate`.
+The [cross-thread comparison](evidence/README.md#does-a-wait-transfer-to-a-new-problem)
+uses separate local journals for two archive tasks and reopens the same private
+notebook. Inspect the original holder's reservation, any rejected offer and the
+new citation. A later volunteer can recover a missed handoff. Count the miss
+even if the group ultimately cites the correct result.
+
+Run `npm run measure:context` to check the [actual local Pi input](evidence/README.md#does-another-thread-crowd-out-current-evidence).
+The test captures counts and lengths for synthetic markers and uses scripted
+responses. Run `node --test test/thread-transfer.test.ts test/inner-world.test.ts`
+to check legacy deletion markers, a repeated offer, revalidation after
+forgetting and the remote excerpt boundary. No gateway access is needed.
+
 ## Status reports from mixed evidence
 
 Run `npm run measure -- --mixed-rules` for private decisions and

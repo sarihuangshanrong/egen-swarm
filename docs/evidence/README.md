@@ -505,6 +505,74 @@ six-turn sequences after the fix. Elapsed time per usable reply was 1,108.482 ms
 860 ms). Each route retained eight correct usable replies, four correct discards and no
 misses. This retest is separate from the deliberate interruptions.
 
+## Does a wait transfer to a new problem?
+
+[160 attempts](2026-12-27-thread-transfer.json) · [64 controls](2026-12-27-thread-controls.json)
+· [Protocol](../product/evaluation.md#can-an-old-wait-silence-a-different-problem)
+· [Driver](../../scripts/thread-transfer.ts) · [Scoring](../../scripts/thread-metrics.ts)
+
+**Direct lookup matched retention on all 32 new findings.** Blind reuse
+produced 28 citations, but only 16 combined the correct decision with an
+exact citation. Eight old waits hid a new opening. A later volunteer covered
+four of those misses. Eight old wakes led to rejected offers. None of those
+offers started a second archive process.
+
+| Policy | Cited | Cited with correct attention | Missed handoffs | Unnecessary wakes | Launches | ms per cited finding | ms per finding with correct attention |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh notebook | 32/32 | 32 | 0 | 0 | 32 | 53.70 | 53.70 |
+| Retain and recheck | 32/32 | 32 | 0 | 0 | 32 | 53.80 | 53.80 |
+| Forget before reopening | 32/32 | 32 | 0 | 0 | 32 | 54.25 | 54.25 |
+| Direct public lookup | 32/32 | 32 | 0 | 0 | 32 | 53.71 | 53.71 |
+| Trust the earlier local ID | 28/32 | 16 | 8 | 8 | 28 | 54.29 | 95.00 |
+
+The first problem was an offline launch or an export. The next required
+evidence of a restore or a keyboard navigation check. The original volunteer
+remained committed in the earlier thread. Each route crossed two problem
+pairs, two initial observations, four current offer states and two orders.
+The five-second deadline included both sessions and cleanup. Each local
+archive child cost one simulated unit. There were no retries or model calls.
+
+Dividing by citations alone gives one unit on **every** route. Dividing all
+launches by findings with both correct attention and evidence gives 1.75
+units for blind reuse and one for each other route. The four omitted lookups
+were unresolved problems. These correlated trials test a rule for reading
+public commitments. They do not show autonomous learning or monetary savings.
+
+**Storage and judgment.** The same local ID originally prevented a second
+note from being recorded even when the first had been forgotten. In the
+additional controls, checking the public record with a bare ID delivered
+32/32 findings but stored 0/32 new observations. Thread-specific IDs with
+lookup on a cache miss delivered 32/32 and stored 32/32. Each used 32
+launches, with 54.52 and 53.65 ms per cited finding respectively.
+
+Within a single thread the opening ID still matched after a release.
+The [regression](../../test/thread-transfer.test.ts) recovered the opening by
+reading the current commitment. Reoffering in the same clock tick previously
+looked identical. Peers now see a new generation. The first combined audit
+mistakenly expected recall after forgetting. Correcting that expectation
+and repeating both series preserved the outcomes and charge counts.
+
+## Does another thread crowd out current evidence?
+
+[Eight matched pairs](2026-12-27-context-selection.json) · [Protocol](../product/evaluation.md#does-topic-recall-crowd-out-the-current-evidence)
+· [Local input capture](../../scripts/context-selection.ts)
+
+With 16 newer events in a different thread, a topic-only query displaced both
+the current observation and a reusable method. Filtering by thread before
+the 16-note limit kept both items in the local Pi input.
+
+| Selection | Inputs with both items and no unrelated events | Inputs missing required context | Unrelated event occurrences | Total user message characters |
+| --- | ---: | ---: | ---: | ---: |
+| Topic alone | 2/8 | 4/8 | 66 | 3,238 |
+| Current thread and reusable notes | 8/8 | 0/8 | 0 | 960 |
+
+The two threads exchanged places at each load of zero, one, 16 or 32
+unrelated events. Each pair finished within two seconds. All 16 local calls
+used the same scripted response. The probe inspected the actual serialized
+user message and excluded system instructions. The character counts describe
+this fixture only. They cannot estimate tokens billed, response quality, Jev
+savings or skill growth. No private notebook content was sent to a service.
+
 ## Can a member stay quiet without missing a handoff?
 
 [Trial rows](2026-12-26-handoff.json) · [Protocol](../product/evaluation.md#can-a-remembered-wait-survive-a-handoff)
@@ -856,6 +924,8 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
+| `npm run measure:threads` | Offline handoffs across two archive threads. Append `-- --isolate` for separate storage and decision controls. |
+| `npm run measure:context` | Eight matched local Pi input pairs with unrelated same-topic events. Scripted responses. |
 | `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |
 | `npm run measure:openclaw` | Optional macOS comparison of one process per turn and one per membership, with a trusted installed CLI and no inference. |
 | `npm run measure -- --membership` | Offline signed member connections with serial startup. Repeat with `--parallel` for simultaneous startup on macOS. |

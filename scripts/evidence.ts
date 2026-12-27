@@ -11,6 +11,8 @@ import { receiptDeadline, receiptResults } from "./receipt-metrics.ts";
 import { disputeDeadline, disputeResults } from "./dispute-metrics.ts";
 import { observerDeadline, observerResults } from "./observer-metrics.ts";
 import { handoffDeadline, handoffResults } from "./handoff-metrics.ts";
+import { contextDeadlineMs, contextResults } from "./context-selection.ts";
+import { threadResults } from "./thread-metrics.ts";
 import { reconnectDeadline, reconnectResults } from "./reconnect-metrics.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 import { reproducedRevisions, revisionDeadline, revisionResults } from "./revision-metrics.ts";
@@ -33,6 +35,28 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "context-selection") {
+      assert.equal(data.deadlineMs, contextDeadlineMs);
+      assert.equal(data.model, null);
+      const { complete, summary } = contextResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, "Clean local Pi inputs · topic", summary.topic.clean + "/" + data.trials.length,
+        "· scoped", summary.thread.clean + "/" + data.trials.length, complete ? "" : "· incomplete");
+      continue;
+    }
+    if (data.experiment === "thread-transfer" || data.experiment === "thread-controls") {
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.model, null);
+      const { complete, summary } = threadResults(data.trials, data.experiment === "thread-controls");
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([route, s]) =>
+        route + " " + s.cited + "/" + s.attempted + " cited (" + s.correct + " with correct attention, "
+          + s.missed + " missed, " + s.units + " launches)"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "release-coverage") {
       assert.equal(data.deadlineMs, releaseDeadlineMs);
       assert.equal(data.model, null);

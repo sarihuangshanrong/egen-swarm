@@ -427,6 +427,64 @@ matching charges, a supported v2 and requester acceptance. Report missed wakes a
 wakes separately. A route with no verified answer has undefined cost per answer. These are
 correlated trials with a deterministic adapter. They cannot establish learning or Jev savings.
 
+### Can an old wait silence a different problem?
+
+Use two independent archive threads in one space and membership. Move from
+offline launch A2 to restore B1, or from export D2 to keyboard navigation C1.
+Each thread starts with local observation ID `e1` and its first offer at
+generation one. Keep the original offer active. The first observation happens
+just before or after that offer, producing a wake or a wait. Close the
+notebook and reopen it for the second task. The two owners have equal grants.
+
+Compare a fresh notebook, scoped retention, explicit forgetting, direct public
+lookup without recall and blind reuse of the local ID. Rotate the five routes
+and swap the owners. For each route run two problem pairs, two previous
+judgments, two orders and these four conditions, giving 32 attempts per route.
+
+| Current offer | Expected attention | Who can complete the lookup |
+| --- | --- | --- |
+| Held | Wait | The original volunteer |
+| Released | Wake | The observing member if willing |
+| Released and offered again by the same member | Wait | The new offer holder |
+| Released with a willing backup | Wake | The observer or a later volunteer |
+
+Expect 32 cited findings on each current-evidence route. Blind reuse should
+miss eight handoffs, four of which a later offer can recover. Expect eight
+unnecessary wakes to encounter an occupied slot. Count rejected offers
+separately from duplicate launches. Check whether recording the second
+observation succeeds without reviving the forgotten first one. Forgetting or
+remembering has no effect on the public commitment.
+
+Allow five seconds per attempt for both sessions, review and cleanup. Verify
+the exact new snapshot, operation, revision, target, status and source.
+Include every archive subprocess launch at one simulated unit. Record cost
+and elapsed time per cited finding and per finding with correct attention.
+Keep missed handoffs on the record even when the group recovers. No paid
+inference, automatic successor, member ranking or private text in trial rows.
+
+#### Separate storage from judgment
+
+The blind control changed both the event ID and the decision rule. Cross
+those choices in 64 more attempts with the same pairs, orders, fault cases,
+costs and deadlines. Recheck the public commitment with a bare ID, or use
+a scoped ID and consult public evidence only on a cache miss. Expect full
+delivery on both routes. Predict that a bare ID still prevents storing all
+32 new observations. Separately release a claim within the original thread
+without changing the opening event. A match on that event alone must not
+suppress a new handoff. Keep this same-thread counterexample separate from
+the cross-thread measurements.
+
+#### Does topic recall crowd out the current evidence?
+
+In one membership, keep a reusable method and a current event. Add zero,
+one, 16 or 32 later events under the same topic in another thread. Swap the
+current and other thread, including the original offline thread. Compare
+topic-only selection against filtering events by thread before the 16-note
+limit. Use a 1,200 character budget, two seconds per pair and synthetic
+markers. Require the current event and the method, with no unrelated event
+in the local Pi input. Record context sizes and inspect the input directly.
+No paid inference. This test measures context selection only.
+
 ### Can a reconnect retire an old observer?
 
 Compare the current observer with a replacement bound to the latest connection for the

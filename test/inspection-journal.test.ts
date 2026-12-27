@@ -35,7 +35,7 @@ test("ES-06, ES-19: two hosts cannot spend one allowance twice or start a stale 
   assert.equal(first.release(fresh), false);
   assert.equal(other.volunteer(2), undefined);
   assert.equal(a.settle(old, result), false);
-  assert.deepEqual(other.read()?.commitment, { holder: "Mira", state: "pending", reviewAt: 14 });
+  assert.deepEqual(other.read()?.commitment, { holder: "Mira", state: "pending", reviewAt: 14, generation: 2 });
   assert.doesNotMatch(JSON.stringify(other.read()), /account-|secret-|\bid\b/);
   assert.equal(a.settle(fresh, { ...result, snapshot: "old" }), false);
   assert.equal(first.volunteer(2), undefined);
