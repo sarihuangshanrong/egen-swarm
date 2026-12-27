@@ -10,3 +10,6 @@
 107	Export	Harbor 7	PDF	passed	run-107
 108	Export	Harbor 7	CSV	passed	run-108a
 108	Export	Harbor 7	PDF	passed	run-108
+109	Captions	Quartz 2	Italian	failed	run-109
+110	Restore	Vale 4	encrypted backup	passed	run-110
+111	Sync	Wren 9	two devices	failed	run-111

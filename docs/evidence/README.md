@@ -686,6 +686,77 @@ These controlled reads are separate from the table above. Two competing local
 host processes also left one question visible after both processes were killed
 and the journal reopened. The process test uses host-controlled synthetic grants.
 
+## Does remembering team availability help?
+
+[Trial rows](2026-12-27-response-windows.json) · [Predeclared cases](../product/evaluation.md#can-a-remembered-response-window-improve-the-next-handoff) · [Runner](../../scripts/window-trial.ts) · [Scorer](../../scripts/window-metrics.ts)
+
+A current team notice can still be wrong. When a responder left early, both
+direct lookup and checked retention lost four findings that an immediate
+question recovered. Neither a recent timestamp nor an unchanged revision
+guaranteed availability.
+
+The test used three new synthetic archive targets across six response
+schedules and two observer orders. Each policy faced the same 36 checks in
+12 batches. Two equal peers had separate owners and private SQLite notebooks.
+We closed and reopened each retained notebook between sessions. The responder
+schedule and willingness to ask were scripted. The journal, memory operations,
+public record reads and archive subprocesses ran locally. Each attempt had
+five seconds to return one exact citation following a release or confirmation.
+
+| Policy | Qualified | Missed windows | Questions | Unanswered | Full notice reads | Notebook reads / writes / deletions | ms per qualified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh, ask immediately | 32/36 | 0 | 36 | 4 | 0 | 0 / 0 / 0 | 50.6 |
+| Reuse the old timing | 20/36 | 12 | 26 | 16 | 24 | 72 / 24 / 0 | 52.4 |
+| Forget, ask immediately | 32/36 | 0 | 36 | 4 | 24 | 72 / 24 / 24 | 51.3 |
+| Direct lookup on each check | 28/36 | 4 | 28 | 8 | 72 | 0 / 0 / 0 | 50.1 |
+| Retain and check time and revision | 28/36 | 4 | 28 | 8 | 32 | 72 / 32 / 0 | 51.6 |
+
+Four attempts per policy had no responder and required a reply. They count
+as unresolved deliveries. A missed window counts only when a timely question
+could have helped. Blind reuse missed four chances as time passed, four
+after a revision shortened the window and four after unannounced departure.
+Checking the current end turn recovered the first eight. Waiting avoided
+eight posts after spontaneous releases. Four other questions arrived too
+late to receive an answer.
+
+The 32 full reads with retention include 24 prior acquisitions and eight
+refreshes. The current reference came with the public event. Reading fewer
+notice bodies also required private storage operations. No arm timed out or
+launched twice. Each qualified finding cost one archive launch. Times include
+unresolved work, earlier notice acquisition and notebook operations. They
+exclude human time. No policy used inference. The lower public read count
+does not establish lower overall cost.
+
+### Can a previous unanswered question change the next result?
+
+[Follow-up rows](2026-12-27-window-feedback.json) · [Matched histories](../product/evaluation.md#can-feedback-help-when-a-valid-notice-is-wrong)
+
+We crossed an answered or unanswered Cedar restore question with a responder
+who stayed or left early on three subsequent checks. Both later schedules had
+the same public notice. Each member could read it once for all three checks.
+One policy also stored the earlier outcome privately and asked immediately
+after a miss. The other policies had the same prior experience. The earlier
+question had its own five-second deadline.
+
+| Policy | New findings | Missed windows | New questions | Unanswered | Notice reads | Launches per new finding | ms per new finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Always ask immediately | 24/24 | 0 | 24 | 0 | 0 | 1.17 | 59.1 |
+| Read once per member per turn | 16/24 | 8 | 16 | 8 | 16 | 1.25 | 63.2 |
+| Also remember the preceding outcome | 20/24 | 4 | 20 | 4 | 16 | 1.20 | 61.2 |
+
+Every arm also incurred eight prior questions, four prior unanswered attempts
+and four prior launches. Unit figures include their elapsed time and launches.
+The feedback arm added 16 private writes and 48 private reads. After a prior
+miss, immediate questions recovered four findings on another early departure.
+When the responder stayed, the same exception added two unnecessary questions.
+After prior success the rule still missed four openings. One read per turn
+needed no persistent calendar memory. It is a stronger lookup baseline than
+fetching a body for every check.
+
+**Decision.** Keep these timing hints optional. Prior outcomes changed behavior
+under a supplied rule. They did not beat immediate questions on delivery or
+demonstrate independent skill acquisition. No model or human bill was measured.
+
 ## Can a member stay quiet without missing a handoff?
 
 [Trial rows](2026-12-26-handoff.json) · [Protocol](../product/evaluation.md#can-a-remembered-wait-survive-a-handoff)
@@ -1038,6 +1109,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:threads` | Offline handoffs across two archive threads. Append `-- --isolate` for separate storage and decision controls. |
+| `npm run measure:windows` | Test retention, forgetting and public lookup. Append `-- --feedback` for transfer after an answered or unanswered question. |
 | `npm run measure:clarification` | Offline comparison of silence, immediate questions and delayed questions with three response schedules. |
 | `npm run measure:amendments` | Reply and release timing, with matched archive launches and no inference. |
 | `npm run measure:context` | Eight matched local Pi input pairs with unrelated same-topic events. Scripted responses. |

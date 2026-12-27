@@ -304,6 +304,78 @@ Expect a stale draft or a superseded offer to spend nothing. A replacement
 can still volunteer after an explicit release and a fresh confirmation. A
 public question arriving during classification should stop obsolete inference.
 
+## Can a remembered response window improve the next handoff?
+
+Start with one public team notice in a prior session at turn 8. The end
+turn is exclusive. Close each member's notebook, then open it again for
+each of three independent checks arriving together at turn 9. Asking on
+the next turn is possible at turn 10. The new task includes the public
+notice reference, never the actual response schedule. A member can fetch
+the body from the local public record. Count both the earlier acquisition
+and all later full reads. No private schedule or individual profile is used.
+
+| Condition | Previous end | Current end | New revision | Responder actually available |
+| --- | ---: | ---: | --- | --- |
+| Steady | 11 | 11 | No | Both turns |
+| Closing | 10 | 10 | No | First turn only |
+| Shortened | 11 | 10 | Yes | First turn only |
+| Extended | 9 | 11 | Yes | Both turns |
+| Early departure | 11 | 11 | No | First turn only |
+| Absent | 11 | 11 | No | Neither turn |
+
+Freeze three new synthetic archive targets. A holder releases the Quartz
+caption check spontaneously on turn 10. The Vale restore holder releases
+only in response to a question. The open Wren sync check needs a requester
+confirmation. The two held cases look the same to a timing rule. Both peers
+may prepare a question. Reverse their order. Count 36 new attempts per
+policy, grouped into twelve batches. Rotate policy order. A five-second
+deadline covers each new inspection including notebook access and all
+archive launches. Charge preparation to the first attempt of each batch.
+
+Compare a fresh immediate question, selective forgetting with the same
+fallback, blind reuse of the previous timing decision, reading the current
+notice on every check, and retaining the notice with a revision check and
+recalculation of remaining time. Refresh an outdated retained notice once
+per member. Delay only if the published window covers the next turn.
+All policies receive the same permissions. No notice grants posting or
+execution rights. No archive result or future response enters a notebook.
+
+Require an exact on-time citation after confirmation or release and one
+launch. Count a missed window when asking now could have resolved a check
+that waiting lost. Track public and unanswered questions, requester
+answers, notebook reads and writes, full public reads, launches and total
+elapsed time per qualified finding. Keep absent responders in the denominator.
+A useful memory must preserve delivery compared with both immediate action
+and direct lookup while reducing effort. An unchanged notice can still be
+wrong. These repeated cases measure a supplied rule and voluntary retention,
+with no inference expense or estimate of autonomous learning.
+
+### Can feedback help when a valid notice is wrong?
+
+The first comparison found four losses on an early departure. Freeze a
+separate follow-up on the steady and early schedules with exactly the same
+published end turn. Start each batch with a real local clarification on a
+different target, Cedar restore. Delay that question. The responder either
+confirms it or has already left. Cross both histories with both later schedules
+and both observer orders. The two schedules are indistinguishable to a member
+until someone tries to ask. No notice or earlier answer guarantees a reply.
+
+Compare immediate questions, one public notice read per member for the
+whole current turn, and that same lookup with a private exception after a
+previous unanswered question. Members choosing the exception record the
+outcome of the earlier attempt in separate notebooks, close them and consult
+them on new tasks. Try asking immediately after a miss. No member receives a
+future label. This is a supplied adaptation rule. Test the reverse transition
+where caution leads to a redundant question after the responder returns.
+
+For each policy run eight prior attempts plus 24 new checks. Keep the
+five-second deadline and the same three new targets. Distinguish prior
+attempts, launches, questions and wall time from new-task delivery. Include
+all prior expenses in total cost per new finding. Count public reads,
+notebook operations and misses even when a policy loses. Compare timing
+within each history. No learning advantage follows from reducing only the
+number of questions or only the number of missed windows.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

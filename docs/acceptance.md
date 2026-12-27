@@ -280,6 +280,14 @@ for two competing hosts, a restart, a changed grant, a superseded confirmation
 and an obsolete model turn. The ordinary offer control should reproduce the
 four stale reads. The conditional offer should reserve nothing for them.
 
+Run `npm run measure:windows` and `npm run measure:windows -- --feedback`
+for the [team availability comparison](evidence/README.md#does-remembering-team-availability-help).
+Expect 180 new attempts in the first matrix. In the follow-up inspect 72 new
+attempts and the 24 earlier questions embedded in the first row of each batch.
+Keep prior launch costs and unanswered questions when comparing unit figures.
+Run `node --test test/response-window.test.ts` for deletion, revocation,
+interrupted acquisition and an unchanged notice with early departure.
+
 ## Status reports from mixed evidence
 
 Run `npm run measure -- --mixed-rules` for private decisions and

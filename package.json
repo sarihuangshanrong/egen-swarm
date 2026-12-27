@@ -30,6 +30,7 @@
     "measure:context": "node scripts/measure-context.ts",
     "measure:amendments": "node scripts/measure-amendments.ts",
     "measure:clarification": "node scripts/measure-clarification.ts",
+    "measure:windows": "node scripts/measure-windows.ts",
     "measure:threads": "node scripts/measure-threads.ts",
     "measure:handoff": "node scripts/measure-handoff.ts",
     "measure:reconnect": "node scripts/measure-reconnect.ts",

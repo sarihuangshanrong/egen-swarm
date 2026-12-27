@@ -171,3 +171,13 @@ Feature: Learning together without forcing agreement
     And record correct interventions, missed gaps, unnecessary wakes and abstentions
     And private notebook text never enters an external request
     And the experiment grants no reputation or authority to the member
+
+  @ES-02 @ES-04 @ES-08 @ES-13 @ES-17
+  Scenario: A remembered team response window is nearly over
+    Given two members have seen the same public notice in an earlier session
+    And one member retains the notice while the other forgets it
+    When a different inspection starts with only one turn left in the window
+    Then remembering the notice cannot justify replaying the earlier delay
+    And forgetting it does not restore the old entry on replay
+    And neither member's timing decision assigns work to the other
+    And a revised notice requires fresh evidence before a member relies on it

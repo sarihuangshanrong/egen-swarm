@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { finding } from "../src/check-evidence.ts";
+import { finding, type CheckPacket } from "../src/check-evidence.ts";
 import { clarificationAttention, InspectionJournal, replyAttention } from "../src/inspection-journal.ts";
 import { amendments } from "./amendment-cases.ts";
 import { prepareReply } from "./amendments.ts";
@@ -7,15 +7,14 @@ import type { ClarificationPlan, ClarificationRow } from "./clarification-metric
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { packet, queryArchive } from "./finding-trial.ts";
 
-export function clarificationTrial(plan: ClarificationPlan): ClarificationRow {
-  const start = performance.now();
+export function clarificationTrial(plan: ClarificationPlan, initial?: CheckPacket, start = performance.now()): ClarificationRow {
   const { id, schedule, policy, reverse } = plan;
   const [key, , , , spontaneous] = amendments[id];
   const row: ClarificationRow = { ...plan, sends: 0, posts: 0, scope: null, release: null,
     launches: 0, byHolder: false, result: null, interrupted: false, wallUs: 0 };
   const grant = (name: string) => ({ payer: "account-" + name, version: "1",
     ask: name === "Mira" || name === "Ren", answerScope: name === "Requester" });
-  const host = new InspectionJournal(":memory:", "checks", packet(key).parsed, grant);
+  const host = new InspectionJournal(":memory:", "checks", initial ?? packet(key).parsed, grant);
   try {
     const names = reverse ? ["Ren", "Mira"] as const : ["Mira", "Ren"] as const;
     const peers = names.map(name => host.bind(name));

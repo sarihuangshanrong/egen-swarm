@@ -284,6 +284,18 @@ threads use a bounded digest of the thread name in the ID. The host supplies
 the thread from the room binding. Event IDs identify an observation and
 cannot establish that a work item is still held.
 
+The optional [response window rule](../../src/response-window.ts) considers
+only a question a member is willing and authorized to ask. An announcement
+names a team-wide window in a shared logical clock. The end turn is exclusive.
+Each edit needs a new public event ID. The host supplies the live reference
+under the membership's current access. A private notebook can look up that
+exact thread, event and topic with `recallEvent`, independent of the recent
+snapshot limit. The rule recomputes remaining time and checks the reference
+again before returning a suggestion. An optional previous unanswered outcome
+can favor asking earlier. The rule never posts, assigns a responder or changes
+the journal. Keep urgent requests outside it. Recheck the actual public
+position and posting grant through the journal when acting.
+
 For a thread-bound local turn the reference peer supplies the current thread
 to the Inner World. The notebook filters automatic experiences from other
 threads before the note limit. Methods and other independently retained

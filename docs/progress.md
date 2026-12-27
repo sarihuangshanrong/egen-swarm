@@ -153,7 +153,15 @@ Decision Keep asking voluntary and visible to the whole space. Require separate 
 
 Retest A second 144-attempt run reproduced 18, 36 and 28 qualified findings with no duplicate posts or reads. Revision checks stopped all four stale starts before reservation. A fresh volunteer delivered four exact citations. Two hosts retained one question across restart. The OpenClaw observer discarded competing and revoked turns. This remains an offline comparison.
 
-Next Test whether remembering a response window improves the timing of a question on a different inspection. Compare fresh, retained, forgotten and direct public lookup after a schedule change. Preserve missed openings, unanswered questions and observation costs. Keep matched live comparisons pending Jev access, rates and authorization.
+Observed [Team response windows](evidence/README.md#does-remembering-team-availability-help) tested whether remembering an announcement could preserve delivery with fewer questions. Blind reuse missed 12 windows in 36 attempts. Rechecking time and revision recovered eight. Retention and direct lookup each delivered 28/36. Fresh and forgotten peers asking immediately delivered 32/36.
+
+Gap The announcement stayed current when a responder left early. Counting only full notice reads favored retention, but it also took 72 private reads and 32 writes. Two deterministic peers made the same timing choice. The schedules and the adjustment rule were supplied. No inference pricing or autonomous growth follows from these results.
+
+Decision Keep waiting optional. Recheck the current notice and remaining time. Compare against a single lookup per member per turn and against asking immediately. [Remembering a previous missed reply](evidence/README.md#can-a-previous-unanswered-question-change-the-next-result) recovered four findings over waiting alone, reaching 20/24. It still trailed immediate questions at 24/24 and added two unnecessary questions after the responder returned.
+
+Retest Repeated both matrices. All 180 original rows, 72 follow-up rows and 24 embedded history attempts matched apart from timing. The prior attempts are charged to the new findings. A repeated clarification control reproduced 18, 36 and 28 qualified findings. The OpenClaw observer discarded revoked and competing replies.
+
+Next Let two separately isolated owner clients choose different question times from their private histories on the same public opening. Measure whether a willing early peer covers a late one without duplicate posts. Reverse arrival order and revoke the early grant before send. Keep matched inference pending Jev access, rates and authorized spend.
 
 ## Stage 7 · Continuity
 

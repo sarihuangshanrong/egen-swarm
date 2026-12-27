@@ -63,6 +63,14 @@ export class AgentMemory {
     return this.remember({ id: eventNoteId(thread, event.id), kind: "experience", topic, text: event.message });
   }
 
+  /** Explicit recall of one public reference, independent of the recent-note limit. */
+  recallEvent(thread: string, event: string, topic: string): string | undefined {
+    const row = this.#db.prepare(`
+      SELECT body FROM notes WHERE partition=? AND id=? AND topic=? AND kind='experience'
+    `).get(this.#partition, eventNoteId(thread, event), topic);
+    return typeof row?.body === "string" ? row.body : undefined;
+  }
+
   forget(id: string): boolean {
     return this.#db.prepare(`
       UPDATE notes SET kind=NULL, topic=NULL, body=NULL
