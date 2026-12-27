@@ -988,6 +988,48 @@ or reconsider a malformed, expired or revoked turn. Expect each variant
 to use 12 extra briefs, recover eight findings (24/28) and leave four
 withheld cases unresolved. A competing holder must keep the check.
 
+### Can a private observation delay another owner's citation?
+
+Use two archive snapshots, both owner orders and five situations.
+Run the same rule locally and through a fresh sandboxed OpenClaw CLI.
+Compare waiting for the observation before acting on a peer's offer
+against letting the holder continue independently. Interleave the
+four routes for 20 pairs each. Use the same signed admission, public
+opening, member policies and archive on both schedules.
+
+Start the clock before enrollment. The evaluation cutoff for a public
+citation is **750 ms**. This illustrative interactive budget falls
+between the earlier local and cold CLI timings. It does not revoke a
+grant. Keep a separate five-second limit for each pair, including
+late work and cleanup. Record when the host receives and consumes the
+reply, when a member starts work and when its exact citation becomes
+public. Include every attempt in elapsed time and simulated cost
+(one unit per archive launch). Report late observations, late citations,
+misses, voluntary silence and total time per timely result separately.
+A route with zero timely answers has no defined cost per timely answer.
+
+Expect the peer to retain its own offer, compete during observation,
+or volunteer after observer revocation. In these 12 cases per route
+independent progress should protect a timely result during slow CLI
+startup. When the peer declines, only the observing member can act.
+Expect four eventual public results and four private withholds in those
+eight cases. A second launch, invalid payer, stale publication, forced
+share, missed revocation or transport failure invalidates the run.
+A slower or faster machine may change which posts are timely. Retain
+negative measurements even if the timing hypothesis fails.
+
+Follow-up after the first 80 pairs. Both CLI routes still incurred 20
+cold starts even when a peer delivered before the reply. Repeat the
+four controls alongside two opt-in policies. A member may defer its
+own request for 25 ms and dispatch only if the same opening and grant
+are still current. A peer can act throughout. Do not wait for the
+peer to signal readiness. Count skipped requests separately from
+replies and preserve a single-use check at dispatch and at settlement.
+Expect eight requests in 20 attempts per deferred route if the peer
+acts within the window. Check whether the delay hurts the eight
+cases without a volunteer. The timer is a local experiment, not a
+proposed service deadline. Retain all 120 rows.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

@@ -271,7 +271,23 @@ Decision Bind a local observer to the signed scope and active member connection.
 
 Retest All [112 attempts](evidence/2026-12-27-review-observer.json) reproduced apart from timing. With rechecks each route delivered 24/28, preserved four voluntary silences and spent 28 launches including withheld work. Total time per verified result was 213 ms locally and 1,729 ms with a fresh CLI. The earlier 84 admission outcomes matched. The observer profile blocked file and SQLite reads of a synthetic notebook. These are deterministic clients. No inference ran.
 
-Next Test whether waiting for a slow observer costs a peer a timely citation. Compare immediate peer decisions against waiting for observation under the same short deadline. Count late replies, all launches, duplicate effects and lost opportunities. Keep the member free to decline and use only synthetic accounts. Live model comparison still requires Jev access, pricing and authorized spend.
+Observed [Publication timing](evidence/README.md#can-a-peer-deliver-while-an-observer-is-starting) placed a 750 ms target inside the original five-second limit. Waiting for a cold CLI yielded 0/20 timely results despite 16 exact citations later. The local control delivered 16/20 on time.
+
+Gap The holder was waiting for a private decision from a different member. The earlier completion metric included shutdown and could not distinguish late cleanup from late evidence.
+
+Decision Let each accepted holder decide and act independently. Timestamp the public commit and the observation separately. Keep the whole pair in the time and cost totals. A target miss never transfers authority.
+
+Retest The four controls in the original 80 attempts reproduced. Independent holders posted 12/20 on time with the CLI. Four more citations arrived late when no peer volunteered. Four private withholds remained charged. No second read or unsupported citation occurred.
+
+Observed All 12 independent peer posts with a CLI preceded its reply. Those observer processes still ran. A member willing to check again before dispatch could avoid work on an occupied or changed opening.
+
+Gap The first delayed trial stopped after six pairs. The runner required a CLI version even for a request that was never sent. A fixed delay can also penalize someone acting alone.
+
+Decision Verify the installed version on every actual launch. Allow an opt-in wait with a single dispatch check against the original grant, session and public snapshot. Keep the separate settlement check. Leave the immediate local rule available.
+
+Retest Two [120-attempt runs](evidence/2026-12-27-review-deadline.json) matched apart from elapsed times. Deferral reduced CLI starts from 20 to eight with 12 timely results and 20 reads. Total ms per timely result fell from 2,416 to 1,187 with the CLI and rose from 228 to 241 locally. The 25 ms timer often ran about 50 ms after queuing because of the synchronous reader. The earlier 112 observer cases reproduced apart from timing. The CLI sandbox and interruption checks passed. No model ran. Jev savings and independent learning remain unknown.
+
+Next Replace the blocking archive read in the isolated review experiment with a nonblocking receiver. Compare the same deadlines, including a revocation while a read is pending, a confirmed exit and a missing receipt. Verify that a slow read cannot freeze a peer, transfer a charge or reopen an uncertain launch. The live comparison still needs Jev access, prices and authorized spend.
 
 ## Stage 7 · Continuity
 

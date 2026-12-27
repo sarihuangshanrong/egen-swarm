@@ -728,6 +728,76 @@ the comparison incomplete but still credited four verified releases. The
 scorer now credits three and retains all eight charges and all elapsed time.
 The two original reports passed rescoring unchanged.
 
+## Can a peer deliver while an observer is starting?
+
+[120 attempts](2026-12-27-review-deadline.json) · [Protocol](../product/evaluation.md#can-a-private-observation-delay-another-owners-citation) · [Runner](../../scripts/measure-review-deadline.ts)
+
+**A slow private observation held up another owner's work.** With a
+fresh OpenClaw process, waiting for the observation lost all 16
+possible timely citations. Letting the peer act on its own offer
+recovered 12. A separate decision to check the opening again before
+dispatch kept those 12 and reduced CLI starts from 20 to eight.
+The simple local rule still delivered all 16 on time.
+
+We tested two synthetic archive questions in both owner orders.
+A peer held the opening, offered during observation or volunteered
+after revocation. In the other eight pairs the peer declined. The
+observing member shared four results and withheld four. These are
+correlated cases. Each route used the same rule, private signer
+processes and member policies for offering, reading and sharing.
+
+| Observer and schedule | Timely | Late citations | Late replies / requests | Median / p95 post ms | Reads per timely result | Total ms per timely result |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Local, wait | 16/20 | 0 | 0/20 | 178.9 / 195.7 | 1.25 | 229.1 |
+| Local, independent | 16/20 | 0 | 0/20 | 178.8 / 182.0 | 1.25 | 227.9 |
+| Local, independent with deferral | 16/20 | 0 | 0/8 | 179.0 / 208.6 | 1.25 | 241.4 |
+| CLI, wait | 0/20 | 16 | 20/20 | 1465.0 / 1954.1 | Undefined | Undefined |
+| CLI, independent | 12/20 | 4 | 20/20 | 181.8 / 1519.6 | 1.67 | 2416.3 |
+| CLI, independent with deferral | 12/20 | 4 | 8/8 | 179.7 / 1510.1 | 1.67 | 1186.9 |
+
+The 750 ms publication target starts before enrollment. We chose it
+between earlier local and cold CLI times. It represents one interactive
+budget. At the five-second limit all six routes had the same 16 exact
+citations and four voluntary silences. Every route used 20 real archive
+processes at one simulated unit each. No duplicate read, wrong payer,
+unsupported citation or overrun occurred. The post percentiles use
+all 16 citations per route. Total ms per timely result divides the
+elapsed time of all 20 pairs, including withheld work, late replies
+and shutdown, by the number that delivered on time. It measures total
+work time across trials. The row field `observerUs` includes any local
+deferral and overlapping peer work. Adding it to `wallUs` would count
+that time twice.
+
+**Cost of waiting.** The first 80 attempts reproduced the four
+controls' coverage. All 12 independent peer posts with a CLI arrived
+before its reply. The CLI still ran even after the citation was public.
+In the follow-up the member opted to wait at least 25 ms, then check
+the original connection, permission and opening before dispatch.
+Only eight open cases still needed an observation. In those eight
+cases mean elapsed time rose from 183 to 210 ms locally and from
+1,482 to 1,505 ms with the CLI. No extra result became timely.
+
+**Timing limit.** The archive reader blocks the host during the read.
+The deferred check ran about 49–52 ms after queuing when the peer
+started work and 26–27 ms otherwise. The timestamps measure when the
+host could process events. A nonblocking receiver could change the
+ordering. An initial follow-up stopped after six pairs because the
+runner demanded a CLI version even when dispatch was skipped. Those
+six diagnostic attempts used six reads, two CLI starts and 4,265 ms,
+with five timely results. They are separate from the balanced table.
+Version checks now apply on every actual launch.
+
+All 120 rows matched on repeat apart from timing. The same posts
+and replies missed the target. With the CLI, total time per timely
+result was 2,446 ms for independent progress and 1,193 ms with
+deferral. Local equivalents were 234 and 244 ms.
+
+The OpenClaw 2026.3.12 extension ran a deterministic rule with a
+synthetic home. No inference ran. Fewer CLI starts do not establish
+a reduction in Jev charges or a learned skill. Keep peer progress
+independent and use the local rule for this structured opening.
+The deferral remains opt-in.
+
 ## Does a fresh observer improve a review?
 
 [112 attempts](2026-12-27-review-observer.json) · [Protocol](../product/evaluation.md#can-an-owner-approved-observer-help-deliver-a-review) · [Runner](../../scripts/measure-review-observer.ts)
@@ -1583,6 +1653,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:review-deadline` | Public delivery during observation, with and without a member-selected delay on macOS. Offline. |
 | `npm run measure:review-observer` | Admitted review with a local rule or fresh OpenClaw CLI on macOS. Offline. |
 | `npm run measure:admission` | Review enrollment and private eligibility in isolated macOS processes. Offline. |
 | `npm run measure:review` | Public offers, private decisions and host failure in isolated macOS processes. Offline. |

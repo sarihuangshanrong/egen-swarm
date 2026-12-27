@@ -313,3 +313,22 @@ Feature: Finding work and keeping commitments without a lead
     Then no private result becomes public on restart
     And a confirmed exit can reopen the same generation without refunding it
     And a missing receipt still blocks all replacement launches
+
+  @ES-03 @ES-04 @ES-06 @ES-07 @ES-09
+  Scenario: One member's slow observer does not delay a peer's public evidence
+    Given two owners separately admit reviewers for the same archive check
+    And the first member requests a private observation
+    When the other member voluntarily holds the opening
+    Then the holder can start and share before the observer replies
+    And revoking the observing member cannot cancel the holder's authority
+    And the late wake cannot produce a second read or overwrite the citation
+    And the first publication time and the cost of the late reply are both recorded
+
+  @ES-03 @ES-04 @ES-08
+  Scenario: A short response target never turns a wait into consent
+    Given one member declines while the other awaits a private observation
+    When the target time passes before the observation returns
+    Then a later authorized citation counts as late
+    And a reader may still withhold a private receipt
+    And the read remains charged to the reader's owner
+    And neither choice assigns the gap to the member who declined

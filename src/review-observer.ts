@@ -11,7 +11,7 @@ export type ReviewObservation = Readonly<{
 
 // A local observer gets only the projection. Keep the session, original
 // view and the single-use reply check in the trusted host.
-export function observeReview(session: Pick<Session, "request">, timeoutMs: number) {
+function prepareReview(session: Pick<Session, "request">, timeoutMs: number) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0) throw new Error("Invalid observation deadline");
   const deadline = performance.now() + timeoutMs;
   const read = () => session.request({ type: "observe" });
@@ -29,13 +29,38 @@ export function observeReview(session: Pick<Session, "request">, timeoutMs: numb
     const reply = value as Record<string, unknown>;
     if (Object.keys(reply).length !== 2 || !Object.hasOwn(reply, "turn") || !Object.hasOwn(reply, "attention")
       || reply.turn !== input.turn || (reply.attention !== "wake" && reply.attention !== "wait")) return;
+    const state = check();
+    return state === "current" ? reply.attention : state;
+  }
+  function check(): "inactive" | "changed" | "current" | undefined {
     const current = read();
     if (performance.now() >= deadline) return;
     if (current.type !== "observation") return "inactive";
     // Release alone need not increment generation. Conversely, an offer
     // followed by a release can leave the public phase unchanged.
     if (!isDeepStrictEqual(view, current.view)) return "changed";
-    return reply.attention;
+    return "current";
   }
-  return { input, settle };
+  return { input, settle, check };
+}
+
+export function observeReview(session: Pick<Session, "request">, timeoutMs: number) {
+  const turn = prepareReview(session, timeoutMs);
+  if (turn) return { input: turn.input, settle: turn.settle };
+}
+
+// The member may opt to wait locally before spending an observation.
+// Keep the frame private until the original opening is revalidated.
+export function deferOpenReview(session: Pick<Session, "request">, timeoutMs: number) {
+  const turn = prepareReview(session, timeoutMs);
+  if (!turn) return;
+  let dispatched = false;
+  return () => {
+    if (dispatched) return;
+    dispatched = true;
+    const state = turn.check();
+    if (state !== "current") return state;
+    if (turn.input.phase !== "open") return "wait" as const;
+    return { input: turn.input, settle: turn.settle };
+  };
 }

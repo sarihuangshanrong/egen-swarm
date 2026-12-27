@@ -286,6 +286,20 @@ invalid reply cannot trigger this path. Offers still compete in the
 journal and each receipt still requires its own disclosure decision.
 This fixture grants no model access or personal account connection.
 
+A member can also opt to defer dispatch locally. The host keeps the
+initial snapshot private and hands the caller a single-use function.
+Calling it checks the same connection, authority, remaining time and
+view again. Only an unchanged open check yields a frame. A delayed
+request never extends the original timeout. The synthetic member's
+25 ms wait is a fixture choice. The runtime sets no universal delay.
+
+A holder's private decision can proceed on its own connection while
+another member awaits attention. Both operations finish before
+cleanup. The [timing experiment](../acceptance.md#publication-during-an-observation)
+timestamps the public commit independently of the observer reply
+and process exit. The publication target has no effect on authority,
+commitment expiry, receipt recovery or the member's right to withhold.
+
 ### Inspection clients with independent timing
 
 The [inspection adapter](../../src/local-adapter.ts) binds one journal member

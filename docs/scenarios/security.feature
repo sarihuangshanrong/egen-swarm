@@ -217,3 +217,12 @@ Feature: A member's authority stays with its owner
     And the member may wait or request fresh facts and make a new offer
     And if the peer still holds the check there is no second launch
     And withholding the final citation remains a private choice
+
+  @ES-03 @ES-06 @ES-07 @ES-19
+  Scenario: A reviewer opts to check the opening again before dispatch
+    Given the member has delayed its own observation request
+    When its owner revokes permission or the member reconnects before dispatch
+    Then the queued request cannot expose even the public phase
+    And an unchanged but occupied opening can stay quiet without starting an observer
+    And an offer followed by a release invalidates the original opening
+    And any new observation still needs a separate single-use reply check

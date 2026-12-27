@@ -8,7 +8,7 @@ import { launchReviewObserver } from "../scripts/openclaw-process.ts";
 import { observationResults, type ObservationRow } from "../scripts/review-observation-metrics.ts";
 import { InspectionJournal } from "../src/inspection-journal.ts";
 import { reviewAdmission } from "../src/local-adapter.ts";
-import { observeReview } from "../src/review-observer.ts";
+import { deferOpenReview, observeReview } from "../src/review-observer.ts";
 
 function setup(t: TestContext) {
   let enabled = true, now = 10;
@@ -62,6 +62,47 @@ test("ES-01, ES-19: an observer needs the original signed permission and the cur
   const last = observeReview(login().session, 1000)!;
   expire();
   assert.equal(last.settle(assess(last.input)), "inactive");
+});
+
+test("ES-03, ES-19: delay exposes no frame until the same member and grant are checked again", async t => {
+  const { login, enable, expire } = setup(t);
+  const { session, reconnect } = login();
+  const stale = deferOpenReview(session, 1000)!;
+  const fresh = reconnect();
+  assert.equal(stale(), "inactive");
+  assert.equal(stale(), undefined);
+  const revoked = deferOpenReview(fresh, 1000)!;
+  enable(false);
+  assert.equal(revoked(), "inactive");
+  assert.equal(deferOpenReview(fresh, 1000), undefined);
+  enable(true);
+  assert.equal(revoked(), undefined);
+  const short = deferOpenReview(fresh, 1)!;
+  await setTimeout(5);
+  assert.equal(short(), undefined);
+  const expired = deferOpenReview(fresh, 1000)!;
+  expire();
+  assert.equal(expired(), "inactive");
+});
+
+test("ES-03, ES-06: a delayed turn checks the whole opening twice and never dispatches twice", t => {
+  const { login, peer } = setup(t);
+  const { session } = login();
+  const queued = deferOpenReview(session, 1000)!;
+  const offer = peer.reviewOffer(50, 0)!;
+  assert.equal(deferOpenReview(session, 1000)!(), "wait");
+  assert.ok(peer.release(offer));
+  assert.equal(queued(), "changed");
+  assert.equal(queued(), undefined);
+  const dispatch = deferOpenReview(session, 1000)!;
+  const turn = dispatch();
+  assert.ok(turn && typeof turn === "object");
+  assert.equal(dispatch(), undefined);
+  assert.equal(turn.input.phase, "open");
+  assert.ok(peer.reviewOffer(50, 1));
+  assert.equal(turn.settle(assess(turn.input)), "changed");
+  assert.equal(turn.settle(assess(turn.input)), undefined);
+  assert.equal(peer.read()?.commitment?.holder, "Ren");
 });
 
 test("ES-03, ES-07: a returned opening invalidates both a wait and an earlier wake", t => {

@@ -410,6 +410,20 @@ Run `node --test test/review-observer.test.ts` for protocol, expiry,
 reconnect and negative controls. Run `npm run progress` to recompute
 the published outcomes. This exercise needs no model credentials.
 
+## Publication during an observation
+
+On macOS with the [isolated observer](#optional-openclaw-observer-check),
+run `npm run measure:review-deadline`. Compare the [120 published attempts](evidence/README.md#can-a-peer-deliver-while-an-observer-is-starting)
+with the fresh rows in `.local/`. Check both owners, both archive
+snapshots and five situations per route. Require one authorized read
+per attempt, 16 exact eventual citations and four private withholds
+per 20 pairs. Compare public commits at 750 ms with the five-second
+limit for completion and shutdown. A valid experiment can miss the
+publication target. Recompute the results with `npm run progress`.
+Run `node --test test/review-deadline.test.ts test/review-observer.test.ts`
+to exercise timing boundaries, stale queued observations and charges.
+No model credentials or external accounts are used.
+
 ## Concurrent archive readers
 
 Run `npm run measure:overlap` and `npm run measure:overlap -- --interruptions`.

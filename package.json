@@ -31,6 +31,7 @@
     "measure:history-clients": "node scripts/measure-history-clients.ts",
     "measure:review": "node scripts/measure-review.ts",
     "measure:admission": "node scripts/measure-admission.ts",
+    "measure:review-deadline": "node scripts/measure-review-deadline.ts",
     "measure:review-observer": "node scripts/measure-review-observer.ts",
     "measure:withdrawals": "node scripts/measure-withdrawals.ts",
     "measure:context": "node scripts/measure-context.ts",

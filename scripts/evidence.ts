@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareHistory } from "./history-comparison.ts";
+import { deadlineResults, publicationMs } from "./review-deadline-metrics.ts";
 import { observationResults } from "./review-observation-metrics.ts";
 import { admissionResults } from "./admission-metrics.ts";
 import { reviewResults } from "./review-metrics.ts";
@@ -49,6 +50,22 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "review-deadline") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.publicationMs, publicationMs);
+      assert.equal(data.deferMs, 25);
+      assert.match(data.cliVersion, /^\d+\.\d+\.\d+$/);
+      const { complete, summary } = deadlineResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([key, item]) => key + " " + item.timely + "/"
+        + item.attempted + " timely (" + item.latePosts + " late, " + item.withheld + " withheld, "
+        + item.launches + " launches, " + item.requests + " observations, "
+        + (item.msPerTimely === null ? "no timely result" : item.msPerTimely.toFixed(2) + " ms per timely result")
+        + ")").join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "review-observer") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);

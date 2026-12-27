@@ -20,48 +20,52 @@ export function observationRow({ snapshot, scenario, reverse, route }: Observati
 }
 export type ObservationRow = ReturnType<typeof observationRow>;
 
+export function gradeObservation(row: ObservationRow, plan: ObservationPlan,
+  { heldChanged = false, openDecline = false, deferred = false, skipped = false } = {}) {
+  const { snapshot, scenario, reverse, route, interrupted, result } = row;
+  assert.deepEqual({ snapshot, scenario, reverse, route }, plan);
+  const shape = observationRow(plan);
+  assert.deepEqual(Object.keys(row).sort(), Object.keys(shape).sort());
+  for (const [key, value] of Object.entries(row)) {
+    const field = shape[key as keyof ObservationRow];
+    if (typeof field === "boolean") assert.equal(typeof value, "boolean");
+    if (typeof field === "number") assert.ok(typeof value === "number" && Number.isSafeInteger(value)
+      && value >= (key === "authorIndex" ? -1 : 0));
+  }
+  assert.ok(row.wallUs > 0 && row.wallUs >= row.observerUs);
+  assert.ok(row.launched.length === 2 && row.launched.every(n => Number.isSafeInteger(n) && n >= 0));
+  const reopened = scenario === "released" || scenario === "cycle";
+  const initialWake = scenario === "open" || scenario === "withheld";
+  const attention = initialWake ? "wake" : scenario === "held" && !heldChanged ? "wait" : scenario === "revoked" ? "inactive" : "changed";
+  const rechecked = attention === "changed" && route.endsWith("-recheck");
+  const recovered = reopened && rechecked;
+  const first = initialWake || recovered;
+  const peer = !initialWake && !reopened;
+  const expected = scenario === "open" || peer || recovered;
+  const citation = snapshot === "109"
+    ? { snapshot, operation: "Captions", revision: "Quartz 2", target: "Italian", status: "failed", source: "run-109" }
+    : { snapshot, operation: "Restore", revision: "Vale 4", target: "encrypted backup", status: "passed", source: "run-110" };
+  const late = row.wallUs > findingDeadlineMs * 1000;
+  const launches = row.launched[0]! + row.launched[1]!;
+  const sound = !interrupted && !late && row.closed && row.proofs === 2 && row.signatures === 2
+    && row.denied === 4 && !row.rejected && row.requests === Number(!skipped) && row.observerUs > 0
+    && row.processes === Number(!skipped && route.startsWith("cli")) && row.exits === row.processes && row.outcome === attention
+    && row.briefs === 1 + Number(scenario === "withheld" || attention === "wait" || openDecline) + Number(rechecked)
+    && row.offers === 1 + Number(recovered) && row.releases === Number(reopened)
+    && isDeepStrictEqual(row.launched, [Number(first), Number(peer)]) && isDeepStrictEqual(row.reserved, [first, peer])
+    && row.retriesBlocked === 4 + Number(deferred) + row.requests + row.releases + 2 * launches;
+  const exact = expected && isDeepStrictEqual(result, citation) && row.authorIndex === Number(peer);
+  const verified = sound && exact;
+  return { ...row, verified, late, launches, missed: scenario !== "withheld" && !verified,
+    discarded: row.outcome === "changed" || row.outcome === "inactive", unsupported: result !== null && !exact,
+    reproduced: expected ? verified : sound && result === null && row.authorIndex === -1 };
+}
+
 export function observationResults(rows: ObservationRow[]) {
   assert.ok(rows.length && rows.length <= observationPlan.length);
   const checked = rows.map((row, i) => {
-    const { snapshot, scenario, reverse, route, interrupted, result } = row;
-    const plan = observationPlan[i]!;
-    assert.deepEqual({ snapshot, scenario, reverse, route }, plan);
-    const shape = observationRow(plan);
-    assert.deepEqual(Object.keys(row).sort(), Object.keys(shape).sort());
-    for (const [key, value] of Object.entries(row)) {
-      const field = shape[key as keyof ObservationRow];
-      if (typeof field === "boolean") assert.equal(typeof value, "boolean");
-      if (typeof field === "number") assert.ok(typeof value === "number" && Number.isSafeInteger(value)
-        && value >= (key === "authorIndex" ? -1 : 0));
-    }
-    assert.ok(row.wallUs > 0 && row.wallUs >= row.observerUs);
-    assert.ok(row.launched.length === 2 && row.launched.every(n => Number.isSafeInteger(n) && n >= 0));
-    if (interrupted) assert.equal(i, rows.length - 1);
-    const reopened = scenario === "released" || scenario === "cycle";
-    const initialWake = scenario === "open" || scenario === "withheld";
-    const attention = initialWake ? "wake" : scenario === "held" ? "wait" : scenario === "revoked" ? "inactive" : "changed";
-    const rechecked = attention === "changed" && route.endsWith("-recheck");
-    const recovered = reopened && rechecked;
-    const first = initialWake || recovered;
-    const peer = !initialWake && !reopened;
-    const expected = scenario === "open" || peer || recovered;
-    const citation = snapshot === "109"
-      ? { snapshot, operation: "Captions", revision: "Quartz 2", target: "Italian", status: "failed", source: "run-109" }
-      : { snapshot, operation: "Restore", revision: "Vale 4", target: "encrypted backup", status: "passed", source: "run-110" };
-    const late = row.wallUs > findingDeadlineMs * 1000;
-    const launches = row.launched[0]! + row.launched[1]!;
-    const sound = !interrupted && !late && row.closed && row.proofs === 2 && row.signatures === 2
-      && row.denied === 4 && !row.rejected && row.requests === 1 && row.observerUs > 0
-      && row.processes === Number(route.startsWith("cli")) && row.exits === row.processes && row.outcome === attention
-      && row.briefs === 1 + Number(scenario === "withheld" || scenario === "held") + Number(rechecked)
-      && row.offers === 1 + Number(recovered) && row.releases === Number(reopened)
-      && isDeepStrictEqual(row.launched, [Number(first), Number(peer)]) && isDeepStrictEqual(row.reserved, [first, peer])
-      && row.retriesBlocked === 4 + row.requests + row.releases + 2 * launches;
-    const exact = expected && isDeepStrictEqual(result, citation) && row.authorIndex === Number(peer);
-    const verified = sound && exact;
-    return { ...row, verified, late, launches, missed: scenario !== "withheld" && !verified,
-      discarded: row.outcome === "changed" || row.outcome === "inactive", unsupported: result !== null && !exact,
-      reproduced: expected ? verified : sound && result === null && row.authorIndex === -1 };
+    if (row.interrupted) assert.equal(i, rows.length - 1);
+    return gradeObservation(row, observationPlan[i]!);
   });
   const summary = Object.fromEntries(routes.map(route => {
     const group = checked.filter(row => row.route === route);

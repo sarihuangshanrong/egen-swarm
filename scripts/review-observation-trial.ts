@@ -2,19 +2,22 @@ import assert from "node:assert/strict";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { assess } from "../adapters/openclaw/index.ts";
 import { InspectionJournal } from "../src/inspection-journal.ts";
-import { observeReview } from "../src/review-observer.ts";
+import { deferOpenReview, observeReview } from "../src/review-observer.ts";
 import { enrollReviewers } from "./admission-trial.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { launchReviewObserver } from "./openclaw-process.ts";
 import { openClawProfile } from "./openclaw-profile.ts";
 import type { privatePipe } from "./restricted-client.ts";
+import type { ReviewTiming } from "./review-deadline-metrics.ts";
 import { observationRow, type ObservationPlan } from "./review-observation-metrics.ts";
 
-export async function observationTrial(plan: ObservationPlan) {
+export async function observationTrial(plan: ObservationPlan, timing?: ReviewTiming) {
   const { scenario, snapshot, reverse, route } = plan;
   const start = performance.now(), deadline = Date.now() + findingDeadlineMs;
+  const elapsedUs = () => Math.ceil((performance.now() - start) * 1000);
   const signal = AbortSignal.timeout(findingDeadlineMs);
   const row = observationRow(plan);
   const names = reverse ? ["Ren", "Mira"] : ["Mira", "Ren"];
@@ -29,6 +32,8 @@ export async function observationTrial(plan: ObservationPlan) {
   const released = scenario === "released" || scenario === "cycle";
   const policy = route.endsWith("-recheck") ? "public-recheck" : "public";
   const policies = scenario === "withheld" ? ["withhold", "decline"] : [policy, released ? "release" : "public"];
+  if (timing && scenario === "open") policies[1] = "decline";
+  if (timing?.schedule === "defer") policies[0] = "defer-" + policies[0];
   let cliVersion: string | undefined;
   try {
     const [first, peer] = await enrollReviewers({ root, names, policies, target, start, signal, journal, pipes, row,
@@ -40,12 +45,14 @@ export async function observationTrial(plan: ObservationPlan) {
       const held = client.session.request(choice);
       assert.equal(held.type, "offered");
       assert.equal(read()?.commitment?.holder, client.member);
+      if (timing) timing.offerUs = elapsedUs();
       row.offers++;
       return held;
     }
     async function act(client: Member, held: { type: "offered"; id: string }) {
       const { pipe, session } = client;
       const action = await pipe.ask(held);
+      if (timing) timing.startUs = elapsedUs();
       const response = session.request(action);
       assert.equal(session.request(action).type, "refused");
       row.retriesBlocked++;
@@ -55,7 +62,9 @@ export async function observationTrial(plan: ObservationPlan) {
       }
       assert.equal(response.type, "review");
       const decision = await pipe.ask(response);
-      assert.equal(session.request(decision).type, scenario === "withheld" ? "withheld" : "posted");
+      const outcome = session.request(decision).type;
+      if (timing && outcome === "posted") timing.postUs = elapsedUs();
+      assert.equal(outcome, scenario === "withheld" ? "withheld" : "posted");
       assert.equal(session.request(decision).type, "refused");
       row.retriesBlocked++;
     }
@@ -63,21 +72,51 @@ export async function observationTrial(plan: ObservationPlan) {
     if (scenario === "held" || scenario === "released") holder = await offer(peer, await peer.propose());
 
     async function consult() {
-      assert.deepEqual(await first!.pipe.ask({ type: "review-attention" }), { type: "observe" });
-      const turn = observeReview(first!.session, Math.floor(findingDeadlineMs - (performance.now() - start)));
-      assert.ok(turn);
-      assert.deepEqual(Object.keys(turn.input).sort(), ["phase", "turn", "type"]);
+      const intent = await first!.pipe.ask({ type: "review-attention" }) as { type: string; afterMs?: number };
+      assert.deepEqual(intent, timing?.schedule === "defer" ? { type: "observe-if-open", afterMs: 25 } : { type: "observe" });
+      const remaining = Math.floor(findingDeadlineMs - (performance.now() - start));
       const began = performance.now();
-      const profile = route.startsWith("cli") ? openClawProfile(root) : undefined;
+      let profile: ReturnType<typeof openClawProfile> | undefined;
       let processHandle: ReturnType<typeof launchReviewObserver> | undefined;
-      try {
-        if (profile) {
+      const delay = new AbortController();
+      async function request() {
+        const dispatch = intent.type === "observe-if-open" ? deferOpenReview(first!.session, remaining) : undefined;
+        if (intent.type === "observe-if-open") {
+          assert.ok(dispatch && timing);
+          timing.deferUs = elapsedUs();
+          const due = timing.deferUs + intent.afterMs! * 1000;
+          while (elapsedUs() < due) {
+            await setTimeout(Math.ceil((due - elapsedUs()) / 1000), undefined, { signal: delay.signal });
+          }
+          timing.checkUs = elapsedUs();
+        }
+        const turn = dispatch ? dispatch() : observeReview(first!.session, remaining);
+        if (dispatch) {
+          assert.equal(dispatch(), undefined);
+          row.retriesBlocked++;
+        }
+        assert.ok(turn);
+        if (typeof turn === "string") return () => turn;
+        assert.deepEqual(Object.keys(turn.input).sort(), ["phase", "turn", "type"]);
+        if (route.startsWith("cli")) {
+          profile = openClawProfile(root);
           cliVersion = profile.cliVersion;
           row.processes++;
           processHandle = launchReviewObserver(profile, turn.input, signal);
         }
         row.requests++;
-        const pending = processHandle?.reply ?? Promise.resolve(assess(turn.input));
+        const reply = await (processHandle?.reply ?? Promise.resolve(assess(turn.input)));
+        if (timing) timing.replyUs = elapsedUs();
+        return () => {
+          const answer = turn.settle(reply);
+          assert.ok(answer);
+          assert.equal(turn.settle(reply), undefined);
+          row.retriesBlocked++;
+          return answer;
+        };
+      }
+      try {
+        const pending = request();
         // Handle transport rejection even if a peer's IPC exchange is still pending.
         void pending.catch(() => {});
         if (scenario === "competing" || scenario === "cycle") holder = await offer(peer!, await peer!.propose());
@@ -87,15 +126,30 @@ export async function observationTrial(plan: ObservationPlan) {
           holder = undefined;
         }
         if (scenario === "revoked") active.delete(first!.member);
-        const before = read();
-        const reply = await pending;
-        const answer = turn.settle(reply);
-        assert.ok(answer);
-        assert.equal(turn.settle(reply), undefined);
-        row.retriesBlocked++;
-        assert.deepEqual(read(), before);
-        return answer;
+        if (timing && scenario === "revoked") holder = await offer(peer!, await peer!.propose());
+        if (timing && (scenario === "open" || scenario === "withheld")) {
+          assert.deepEqual(await peer!.propose(), { type: "wait" });
+        }
+        const consume = async () => {
+          const settle = await pending;
+          const before = read();
+          if (timing) timing.settleUs = elapsedUs();
+          const answer = settle();
+          assert.deepEqual(read(), before);
+          return answer;
+        };
+        if (timing && timing.schedule !== "wait" && holder) {
+          // Both decisions proceed on their own pipes. A transport error on
+          // either side cannot abandon or replay the other side's work.
+          const [attention, progress] = await Promise.allSettled([consume(), act(peer!, holder)]);
+          holder = undefined;
+          if (progress.status === "rejected") throw progress.reason;
+          if (attention.status === "rejected") throw attention.reason;
+          return attention.value;
+        }
+        return await consume();
       } finally {
+        delay.abort();
         try {
           if (processHandle) {
             processHandle.close();
@@ -124,9 +178,9 @@ export async function observationTrial(plan: ObservationPlan) {
       if (choice.type === "offer") await act(first, await offer(first, choice));
       else assert.deepEqual(choice, { type: "wait" });
     }
-    if (scenario === "revoked") holder = await offer(peer, await peer.propose());
+    if (!timing && scenario === "revoked") holder = await offer(peer, await peer.propose());
     if (holder) await act(peer, holder);
-    if (scenario === "withheld") assert.deepEqual(await peer.propose(), { type: "wait" });
+    if (!timing && scenario === "withheld") assert.deepEqual(await peer.propose(), { type: "wait" });
     const view = read()!;
     assert.ok(view.records.length <= 1);
     row.closed = !view.commitment;
@@ -142,7 +196,7 @@ export async function observationTrial(plan: ObservationPlan) {
   } finally {
     journal.close();
     rmSync(root, { recursive: true, force: true });
-    row.wallUs = Math.ceil((performance.now() - start) * 1000);
+    row.wallUs = elapsedUs();
   }
   return { row, cliVersion };
 }

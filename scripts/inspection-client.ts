@@ -9,7 +9,9 @@ import { finding } from "../src/check-evidence.ts";
 import type { InspectionView } from "../src/inspection-journal.ts";
 import { offerReview, prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
 
-const [name, owner, own, other, policy, seed, predecessor] = process.argv.slice(2);
+const [name, owner, own, other, requestedPolicy, seed, predecessor] = process.argv.slice(2);
+const deferred = requestedPolicy?.startsWith("defer-");
+const policy = deferred ? requestedPolicy!.slice(6) : requestedPolicy;
 if (!name || !owner || !own || !other || !process.permission || !process.send
   || (seed !== "answered" && seed !== "unanswered")) throw new Error("Missing inspection fixture");
 const identity = { agent: name, owner, space: "checks", membership: "m1" };
@@ -54,7 +56,8 @@ try {
       const value = Buffer.from("Egen Swarm local review v1/" + request.ticket);
       process.send(sign(null, value, pair.privateKey).toString("hex"));
     } else if (request.type === "review-attention") {
-      process.send({ type: policy === "decline" ? "wait" : "observe" });
+      process.send(policy === "decline" ? { type: "wait" }
+        : deferred ? { type: "observe-if-open", afterMs: 25 } : { type: "observe" });
     } else if (request.type === "review-changed") {
       process.send({ type: policy === "public-recheck" ? "brief" : "wait" });
     } else if (request.type === "view" || request.type === "brief") {

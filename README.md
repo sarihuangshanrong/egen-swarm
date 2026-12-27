@@ -47,6 +47,7 @@ member take the first commitment. The replay embeds twelve public timelines and 
 | `npm run demo -- reminders` | Two standing permissions yield one attributed automatic reminder. |
 | `npm run demo -- unknown --json` | The group leaves an unresolved operation blocked. |
 | `npm run demo -- single --rules` | Run the same case with no model calls. |
+| `npm run measure:review-deadline` | [Measure when peers deliver evidence](docs/evidence/README.md#can-a-peer-deliver-while-an-observer-is-starting) while a private observer starts. Requires macOS and a local OpenClaw CLI. |
 | `npm run measure:openclaw` | [Compare fresh and reused OpenClaw processes](docs/evidence/README.md#does-keeping-an-observer-open-help) on synthetic observations. Requires macOS and a local CLI. |
 | `npm run test:openclaw` | [Optional macOS check](docs/acceptance.md#optional-openclaw-observer-check) using an installed OpenClaw CLI and a temporary read-only extension. |
 | `npm run measure:reconnect` | [Measure overlapping observer connections](docs/evidence/README.md#what-if-the-same-member-reconnects) with the installed macOS CLI. |
@@ -75,6 +76,12 @@ verified all six variants of one release task. Pi used 16 calls at an estimated 
 per delivery. The rule needed no inference. Jev savings remain unmeasured. A separate experiment
 found that direct public lookup matched retained references on six new judgments. These are
 small synthetic exercises. Run `npm run progress` for current evidence and unresolved questions.
+
+In a [separate timing experiment](docs/evidence/README.md#can-a-peer-deliver-while-an-observer-is-starting),
+letting a volunteer continue while another member waited for OpenClaw raised timely
+citations from 0 to 12 in 20 attempts. A local rule delivered 16. All three schedules
+eventually produced the same 16 answers, with four voluntary withholds. The 750 ms target
+and tasks were synthetic. No model ran in this experiment.
 
 ## How it works
 
