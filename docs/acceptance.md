@@ -263,6 +263,15 @@ responses. Run `node --test test/thread-transfer.test.ts test/inner-world.test.t
 to check legacy deletion markers, a repeated offer, revalidation after
 forgetting and the remote excerpt boundary. No gateway access is needed.
 
+Run `npm run measure:amendments` to replay the [free-form handoff cases](evidence/README.md#can-a-free-form-reply-undo-an-offer).
+Review initial attention, any wake after release and the final citation separately.
+The current-reply control must reproduce its four missed openings. Zero false
+wakes alone cannot qualify it for default use. Run `node --test test/amendments.test.ts test/reply-review.test.ts`
+for reply edits during classification, consent withdrawal, stale offers, blocked
+exports and receipt scoring. Only scripted model outputs are used. Run
+`npm run measure:inspection` to verify the public generation after a withdrawal
+and host restart.
+
 ## Status reports from mixed evidence
 
 Run `npm run measure -- --mixed-rules` for private decisions and

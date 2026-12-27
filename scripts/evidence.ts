@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { amendmentResults } from "./amendments.ts";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
 import { overlapResults } from "./overlap-metrics.ts";
 import { inspectionResults } from "./inspection-metrics.ts";
@@ -35,6 +36,18 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "amendments") {
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.model, null);
+      const { complete, summary } = amendmentResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([route, s]) =>
+        route + " " + s.qualified + "/" + s.attempted + " qualified (" + s.missed + " missed, "
+          + s.falseWakes + " false wakes, " + s.deferred + " deferred)"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "context-selection") {
       assert.equal(data.deadlineMs, contextDeadlineMs);
       assert.equal(data.model, null);

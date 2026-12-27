@@ -173,3 +173,22 @@ Feature: Finding work and keeping commitments without a lead
     Then the unanswered case remains in the attempted set and its costs stay in the numerator
     And lower spend alone cannot establish a saving at equal quality
     And a missing charge or a zero delivery count leaves the unit cost unknown
+
+  @ES-03 @ES-04 @ES-06 @ES-07 @ES-14
+  Scenario: A public withdrawal refers to one offer
+    Given two equally capable members have different owners
+    And the current holder writes that they can no longer cover a check
+    When a peer defers judgment on that reply
+    Then the offer stays visible and the peer sends nothing
+    When the holder releases the offer
+    Then the peer can notice the gap without receiving an assignment
+    And replaying that reply cannot undo a replacement offer by the same holder
+
+  @ES-03 @ES-04 @ES-21
+  Scenario: A reply changes during private classification
+    Given a member approves review of one public reply
+    And the author edits that reply while a classifier is working
+    When the old classification asks for deeper review
+    Then the initial request remains counted
+    And the old reply is not sent to another provider
+    And no answer from the old turn can change the commitment

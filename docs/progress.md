@@ -135,7 +135,17 @@ Delaying the first A2 result until both members had read the archive raised laun
 
 [Local Pi input selection](evidence/README.md#does-another-thread-crowd-out-current-evidence) exposed another failure. Unrelated same-topic events displaced the current observation and method in four of eight cases. Filtering automatic events before the note limit kept all eight inputs relevant, compared with two without filtering. The probe measured local context, with no evidence of cheaper inference.
 
-Next Test an unfamiliar free-form handoff where the latest message amends or retracts an earlier claim. Freeze expected wake, wait and clarification outcomes before testing. Compare current structured rules with a policy that defers ambiguous cases and record misses, false wakes and the remaining inference demand. Run matched delivery and attention inference only with authorized Jev access and a live budget.
+[Amended handoffs](evidence/README.md#can-a-free-form-reply-undo-an-offer) tested whether deferring replies on current offers and openings would remove premature wakes without losing findings. The journal ignored all ten ambiguities. Deferral removed four false wakes but missed four clear openings. Qualified findings fell from 14/24 to 12/24. Two further unnecessary deferrals were hidden by willing holders. Keep the new rule optional and recheck on public release. A second run reproduced the outcomes and all 36 launches. No provider received data.
+
+Observed [Review during an edit](evidence/README.md#what-if-a-reply-changes-during-review) showed that unchanged membership let all 16 obsolete decisions return after 16 unnecessary Pi escalations. The other eight replies already had superseding state. These were scripted responses with no provider bill.
+
+Gap There is no natural edit rate or measured inference quality on the 16 current replies. In particular, a correct decision to request clarification cannot itself recover a finding.
+
+Decision Keep the optional review private. Revalidate the public revision, scope, position, membership and export approval before escalation and after inference. A classifier cannot substitute for a formal release.
+
+Retest The scoped probe suppressed all 16 obsolete escalations and answers while preserving all 16 stable escalations. All initial attempts remained counted. The recovery probe now checks the open generation after withdrawal and reproduced 32/40 findings per arm with eight unresolved starts each.
+
+Next Compare a voluntary public clarification against silence on disputed scope and unclear withdrawals. Track unanswered questions, duplicate posts by equivalent peers, owner effort and qualified findings under the same deadline. Retain the separate live comparison until Jev access, pricing and spend are authorized.
 
 ## Stage 7 · Continuity
 

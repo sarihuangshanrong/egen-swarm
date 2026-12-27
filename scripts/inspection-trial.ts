@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { finding, type CheckPacket, type CheckResult } from "../src/check-evidence.ts";
+import type { InspectionView } from "../src/inspection-journal.ts";
 import { startReader } from "./archive-process.ts";
 import { packet } from "./finding-trial.ts";
 import type { Command } from "./fixtures/inspection-host.ts";
@@ -50,8 +51,7 @@ export async function inspectionTrial(plan: InspectionPlan): Promise<InspectionR
   const first = reverse ? 1 : 0, second = reverse ? 0 : 1;
   const readers: ReturnType<typeof startReader>[] = [];
   let host = open(file, parsed, remaining());
-  const view = () => host.ask<CheckPacket & { commitment: { holder: string; state: "offered" | "pending" } | null }>
-    ({ op: "view", index: second });
+  const view = () => host.ask<InspectionView>({ op: "view", index: second });
   const offer = async (index: number) => {
     const id = await host.ask<string>({ op: "offer", index });
     assert.ok(id);
@@ -103,7 +103,7 @@ export async function inspectionTrial(plan: InspectionPlan): Promise<InspectionR
       assert.equal(await host.ask({ op: "withdraw", index: first }), true);
       assert.equal(await host.ask({ op: "offer", index: second }), null);
       const discarded = await finish(reader!, id, false);
-      assert.deepEqual(await view(), { ...parsed, commitment: null });
+      assert.deepEqual(await view(), { ...parsed, generation: 1, commitment: null });
       const replacement = await offer(second);
       const next = await launch(second, replacement);
       await replay(id, discarded);

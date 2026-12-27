@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { finding, type CheckPacket, type CheckResult } from "./check-evidence.ts";
+import { finding, sameCheck, type CheckPacket, type CheckResult } from "./check-evidence.ts";
 import { openStore } from "./database.ts";
 import { checkMember, publicPacket } from "./inspection-thread.ts";
 
@@ -28,6 +28,24 @@ interface State {
 export function inspectionAttention(view: (CheckPacket & { commitment: unknown }) | undefined) {
   if (!view) return "uncertain";
   return view.commitment || finding(view.required, view.records) ? "wait" : "wake";
+}
+
+export type InspectionView = CheckPacket & {
+  generation: number;
+  commitment: { holder: string; state: Commitment["state"]; reviewAt: number; generation: number } | null;
+};
+
+// The host links a free-form reply to its public parent in this same journal.
+// The member can defer locally without copying message text or changing the offer.
+export function replyAttention(view: InspectionView | undefined, parent: InspectionView) {
+  if (!view) return "uncertain";
+  if (!sameCheck(view.required, parent.required)) return "uncertain";
+  if (view.commitment?.state === "pending" || finding(view.required, view.records)) return "wait";
+  if (parent.generation < view.generation ||
+      (parent.generation === view.generation && parent.commitment && !view.commitment)) {
+    return inspectionAttention(view);
+  }
+  return "uncertain";
 }
 
 function same(a: Grant | undefined, b: Grant | undefined) {
@@ -103,8 +121,8 @@ export class InspectionJournal {
       h?.member === member && h.id === id && h.state === "offered" && same(h, { payer, version }) && live();
     const { required, records } = this.#packet;
     return {
-      read: () => this.#change(({ held, result, generation }) => live() ? structuredClone({
-        required, records: result ? [...records, result] : records,
+      read: (): InspectionView | undefined => this.#change(({ held, result, generation }) => live() ? structuredClone({
+        required, records: result ? [...records, result] : records, generation,
         commitment: held && { holder: held.member, reviewAt: held.reviewAt, state: held.state, generation },
       }) : undefined),
       volunteer: (reviewMs: number) => this.#change(s => {

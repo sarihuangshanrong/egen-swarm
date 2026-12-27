@@ -573,6 +573,65 @@ user message and excluded system instructions. The character counts describe
 this fixture only. They cannot estimate tokens billed, response quality, Jev
 savings or skill growth. No private notebook content was sent to a service.
 
+## Can a free-form reply undo an offer?
+
+[Trial rows](2026-12-27-amendments.json) · [Frozen criteria](../product/evaluation.md#free-form-handoff-amendments) · [Runner](../../scripts/amendments.ts)
+
+One member writes “Scratch that. I can't take the ARM check after all.” If the
+offer was released, another member can notice the opening. If it still stands,
+the discrepancy needs attention. Replaying the same words against a replacement
+offer should leave the new commitment alone.
+
+Twelve synthetic handoffs across four archive questions ran in both owner orders
+under two policies, with five seconds each. Both used the real local journal and
+a separate process for each archive lookup. One used only the current commitment
+and evidence. The other deferred a reply still attached to the current position.
+Neither interpreted the words. These are repeated fixtures, not independent users.
+
+| Policy | Correct attention | Exact citations | Qualified findings | Missed wakes / 12 | False wakes | Unaddressed ambiguities / 10 | Deferred / unnecessary |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Journal | 14/24 | 22/24 | 14/24 | 0 | 4 | 10 | 0 / 0 |
+| Defer current reply | 18/24 | 14/24 | 12/24 | 4 | 0 | 0 | 16 / 6 |
+
+Each arm had eight required initial wakes and four after a later release.
+No attempt timed out or launched twice. Qualification requires both correct
+attention and an on-time exact finding. In d and i a plausible archive citation
+arrived before anyone confirmed the disputed scope. In e and l the conservative
+policy lost four clear openings. In h the holder supplied both citations despite
+two unnecessary deferrals. Silence in f left both attempts unresolved on each arm.
+
+| Policy | Launches | Units per qualified finding | Total elapsed | Elapsed per qualified finding | Model calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Journal | 22 | 1.57 | 1,109 ms | 79.2 ms | 0 |
+| Defer current reply | 14 | 1.17 | 718 ms | 59.9 ms | 0 |
+
+One unit is one local process launch. Times include failures and exclude any
+human response delay. Zero model expense applies only to these offline routes.
+The smaller total includes skipped work and a lower delivery rate. Keep deferral
+optional. The 16 current replies are candidates for closer review. They do not
+establish that inference is necessary or that either provider saves money.
+
+### What if a reply changes during review?
+
+The [offline control](../../test/reply-review.test.ts) repeats the same 24 observations
+under each condition. It invokes the actual Inner World routing code with a scripted
+uncertain classifier and a scripted Pi stream. In the edit controls a new public
+revision arrives during each classifier call. Count an obsolete decision whenever a
+definite answer returns for the old revision. The deadline was five seconds per turn.
+
+| Condition | Turns | Simulated classifier requests | Simulated Pi requests | Obsolete decisions returned |
+| --- | ---: | ---: | ---: | ---: |
+| Stable, scoped review | 24 | 16 | 16 | 0 |
+| Edited, membership check only | 24 | 16 | 16 | 16 |
+| Edited, scoped review | 24 | 16 | 0 | 0 |
+
+Eight turns per arm had already been superseded and required no model request.
+All 72 turns finished on time with no change to a public commitment. All initial
+requests remained counted after the edits. The revision check stopped escalation
+without cancelling the original request or paying for an automatic retry.
+No provider was contacted. These figures measure routing under forced edits,
+with no estimate of their frequency, language understanding or monetary savings.
+
 ## Can a member stay quiet without missing a handoff?
 
 [Trial rows](2026-12-26-handoff.json) · [Protocol](../product/evaluation.md#can-a-remembered-wait-survive-a-handoff)
@@ -925,6 +984,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:threads` | Offline handoffs across two archive threads. Append `-- --isolate` for separate storage and decision controls. |
+| `npm run measure:amendments` | Reply and release timing, with matched archive launches and no inference. |
 | `npm run measure:context` | Eight matched local Pi input pairs with unrelated same-topic events. Scripted responses. |
 | `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |
 | `npm run measure:openclaw` | Optional macOS comparison of one process per turn and one per membership, with a trusted installed CLI and no inference. |

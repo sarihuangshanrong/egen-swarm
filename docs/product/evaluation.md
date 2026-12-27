@@ -216,6 +216,49 @@ per verified finding. Expect four verified answers and four reads for each safe
 policy. A correct guess with an old citation must fail. These are changed snapshots
 of known tasks. They cannot establish general skill acquisition.
 
+## Free-form handoff amendments
+
+Freeze [twelve synthetic replies and their review key](../../scripts/amendment-cases.ts)
+before running the experiment. Two equally capable members have different owners.
+Reverse their positions and rotate which policy runs first. Each case starts with
+one public offer and two insufficient receipts for the same immutable archive question.
+A reply references either that offer or the gap after release. Its parent is host
+metadata. The words never change a grant, an offer or the required check.
+
+| First response | Cases | Reason |
+| --- | --- | --- |
+| Wake | a, e, j, l | Explicit release supersedes the message, or the current aside leaves the gap clear. |
+| Wait | c, g, h | A replacement offer supersedes the withdrawal, or the holder confirms continuing. |
+| Seek clarification | b, d, f, i, k | An unconfirmed withdrawal, unclear referent or disputed scope needs review. |
+
+Compare the journal rule with private deferral on a still-current free-form reply.
+The latter deliberately does no language interpretation. Count missed required wakes,
+false wakes including premature reads, ignored ambiguities, unnecessary deferrals and
+all review candidates. A deferral sends nothing. In b and k the holder subsequently
+releases the offer on both routes. Reassess on that event even after waiting. In f
+the holder stays silent. In d and i nobody clarifies the target. No simulated model
+or human supplies missing answers. The willing holder finishes c, g and h. In all
+other cases only a willing observer who wakes may volunteer.
+
+Within five seconds per attempt count raw exact archive findings and separately
+those with correct initial attention, a wake after any later release, one launch and
+no error. Verify all citation fields against the existing independent archive key.
+Unresolved cases stay in the denominator. A correct deferral alone cannot deliver.
+Charge every launch one local unit, include failures and elapsed time across all
+attempts. Report inference separately. Retain the negative result if avoiding
+premature work sacrifices clear openings or creates excess review.
+
+### Review during a changing handoff
+
+Run all 24 case and order combinations with a scripted uncertain Jev response
+and a scripted Pi response. Only current replies are eligible. With a five-second
+deadline compare a stable turn, an edit during classification with the ordinary
+membership check, and the same edit with a reply-specific freshness check. Keep
+owner permission constant. Count every classifier and Pi request, stale answers
+returned and public changes. Expect the scoped check to discard obsolete results
+before escalation. Also test a formal release, replacement and revoked access.
+No provider calls, price comparison or language-quality claim are part of this probe.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

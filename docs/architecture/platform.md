@@ -93,6 +93,21 @@ start handle. An older journal begins at one if a commitment survived or
 zero otherwise. The receiver still needs the exact handle for settlement.
 A private observation of an earlier generation carries no authority.
 
+The journal also exposes the last generation while the slot is open. A host
+can attach a free-form reply to its public parent in that same journal.
+[Optional private review](../../src/reply-review.ts) skips superseded replies
+and pending or completed work. The host must supply a consistent view, a
+fresh revision per edit, a thread bound to this inspection and permission
+for the exact excerpt. Only the operation, revision, target, open or held
+status and reply enter the external question. Ordinary owner limits and
+export checks apply. No provider receives an offer handle or the notebook.
+
+The member rechecks the event, position, grant and consent before escalation
+and before using an answer. An edit invalidates the turn. A new public event
+can prompt a fresh decision. This experiment handles one linked reply at a
+time. It neither interprets a post as a release nor gives the model a tool.
+No public clarification, replacement or automatic retry follows a deferral.
+
 ### Approval client enrollment
 
 The experimental [local approval port](../../src/local-adapter.ts) can require

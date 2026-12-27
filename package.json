@@ -28,6 +28,7 @@
     "measure:coverage": "node scripts/measure-coverage.ts",
     "measure:findings": "node scripts/measure-findings.ts",
     "measure:context": "node scripts/measure-context.ts",
+    "measure:amendments": "node scripts/measure-amendments.ts",
     "measure:threads": "node scripts/measure-threads.ts",
     "measure:handoff": "node scripts/measure-handoff.ts",
     "measure:reconnect": "node scripts/measure-reconnect.ts",

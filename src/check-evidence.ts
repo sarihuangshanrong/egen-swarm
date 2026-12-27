@@ -42,7 +42,7 @@ export function parseCheckPacket(excerpt: string, snapshot: string): CheckPacket
   return { required, records };
 }
 
-function matches(a: CheckTarget, b: CheckTarget) {
+export function sameCheck(a: CheckTarget, b: CheckTarget) {
   return !!a.snapshot && a.snapshot === b.snapshot && a.operation === b.operation && a.revision === b.revision && a.target === b.target;
 }
 
@@ -54,7 +54,7 @@ function valid(result: CheckResult) {
 /** Return a scoped citation only when the available evidence agrees. */
 export function finding(required: CheckTarget, records: readonly CheckResult[]): CheckResult | undefined {
   const current = records.filter(row => row.snapshot === required.snapshot);
-  const hits = current.filter(row => matches(required, row));
+  const hits = current.filter(row => sameCheck(required, row));
   const first = hits[0];
   if (!first || hits.some(row => !valid(row) || row.status !== first.status)
     || new Set(current.map(r => r.source)).size !== current.length) return;
@@ -82,18 +82,18 @@ export function prepareInspection(options: {
     attempted = true;
     if (!allowed()) return;
     const current = read();
-    if (!matches(required, current.required)) return;
+    if (!sameCheck(required, current.required)) return;
     if (finding(required, current.records)
-      && current.records.some(r => !known.has(r.source) && matches(required, r))) return;
+      && current.records.some(r => !known.has(r.source) && sameCheck(required, r))) return;
     const result = inspectLocally({
       methods: ["archive"], allowed, inspect: () => inspect({ ...required }),
     })?.finding;
-    if (!result || !matches(required, result) || !valid(result)) return;
+    if (!result || !sameCheck(required, result) || !valid(result)) return;
     const latest = read();
-    if (!matches(required, latest.required) || !allowed()
+    if (!sameCheck(required, latest.required) || !allowed()
       || latest.records.some(r => r.snapshot === result.snapshot && r.source === result.source)) return;
     // An equivalent result may arrive during the read. Still allow a contradiction.
-    if (latest.records.some(r => !known.has(r.source) && valid(r) && matches(required, r)
+    if (latest.records.some(r => !known.has(r.source) && valid(r) && sameCheck(required, r)
       && r.status === result.status)) return;
     // Project only the public fields. Inspection metadata stays with the member.
     return finding(required, [result]);
