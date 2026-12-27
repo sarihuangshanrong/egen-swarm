@@ -6,12 +6,115 @@ import { join } from "node:path";
 import type { CheckTarget } from "../src/check-evidence.ts";
 import { InspectionJournal } from "../src/inspection-journal.ts";
 import { reviewAdapter, reviewAdmission } from "../src/local-adapter.ts";
-import { admissionRow, type AdmissionPlan } from "./admission-metrics.ts";
+import { admissionRow, type AdmissionRow, type AdmissionPlan } from "./admission-metrics.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { queryArchive } from "./finding-trial.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
 const publicKey = (pin: string) => createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" });
+
+// Keep both the provisioning path and the charge counter identical across
+// the admission and external observer experiments.
+export async function enrollReviewers(options: {
+  root: string;
+  names: string[];
+  policies: string[];
+  start: number;
+  signal: AbortSignal;
+  journal: InspectionJournal;
+  ceiling: (name: string) => "share" | "withhold";
+  pipes: ReturnType<typeof privatePipe>[];
+  row: Pick<AdmissionRow, "denied" | "proofs" | "signatures" | "launched" | "retriesBlocked" | "rejected" | "briefs">;
+  target: CheckTarget;
+  route: AdmissionPlan["route"];
+  substitute?: boolean;
+  observer?: boolean;
+  deadline?: number;
+}) {
+  const { root, names, start, signal, journal, ceiling, pipes, row, target, route } = options;
+  const members = join(root, "members");
+  const requester = journal.bind("Requester");
+  const payer = (name: string) => "account-" + name;
+  mkdirSync(members);
+  for (const name of names) {
+    mkdirSync(join(members, name));
+    writeFileSync(join(members, name, "own.db"), "", { flag: "wx" });
+  }
+  const clients = names.map((name, index) => {
+    const own = join(members, name), peer = join(members, names[1 - index]!);
+    const policy = options.policies[index]!;
+    const pipe = privatePipe(restrictedClient(own, peer, [name, payer(name), join(own, "own.db"),
+      join(peer, "own.db"), policy, index ? "answered" : "unanswered"], "inspection"), signal);
+    pipes.push(pipe);
+    return pipe;
+  });
+  // Trusted provisioning happens once, before constructing candidate admissions.
+  const pins = await Promise.all(clients.map(async pipe => {
+    const ready = await pipe.ready as { pin: string; denied: number };
+    assert.deepEqual(ready, { pin: ready.pin, denied: 2 });
+    row.denied += ready.denied;
+    return ready.pin;
+  }));
+  const enrollments = await Promise.all(names.map(async (member, index) => {
+    const pipe = clients[index]!;
+    const expiresAt = options.deadline ?? (index === 0 ? 200 : 500);
+    const reviewMs = options.deadline ? findingDeadlineMs : 300;
+    const candidate = pins[options.substitute && index === 0 ? 1 : index]!;
+    const memberKey = publicKey(candidate);
+    const inspect = (scope: CheckTarget) => {
+      const remaining = Math.floor(findingDeadlineMs - (performance.now() - start));
+      assert.ok(!row.launched[index] && remaining > 0);
+      row.launched[index] = 1;
+      return queryArchive(scope, remaining);
+    };
+    let adapter: ReturnType<typeof reviewAdapter>;
+    if (route === "local") {
+      if (candidate !== pins[index]) { row.rejected++; return; }
+      adapter = reviewAdapter(journal.bind(member, expiresAt), memberKey, reviewMs, inspect);
+    } else {
+      const directory = join(root, "signer-" + index);
+      mkdirSync(directory);
+      const scope = { space: "archive", required: target, member, payer: payer(member), version: "1",
+        ask: false, answerScope: false, review: ceiling(member), ...(options.observer && index === 0 && { localObserver: true }) };
+      const signer = privatePipe(restrictedClient(directory, members, [JSON.stringify(scope), "review",
+        String(reviewMs), String(expiresAt)], "inspection-owner"), signal);
+      pipes.push(signer);
+      const ownerKey = publicKey((await signer.ready as { pin: string }).pin);
+      assert.deepEqual(await signer.ask({ type: "setup", pin: pins[index] }), { type: "configured" });
+      const admission = reviewAdmission(journal, member, { memberKey, ownerKey, expiresAt, reviewMs, inspect });
+      const authorization = await signer.ask({ type: "admit", statement: admission.statement });
+      const approved = admission.approve(authorization);
+      if (!approved) {
+        assert.deepEqual(authorization, { type: "refused" });
+        row.rejected++;
+        return;
+      }
+      row.signatures++;
+      assert.ok(!admission.approve(authorization));
+      row.retriesBlocked++;
+      adapter = approved;
+    }
+    const proof = await pipe.ask({ type: "review-connect", ticket: adapter.ticket });
+    const session = adapter.connect(adapter.ticket, proof);
+    assert.ok(session && !adapter.connect(adapter.ticket, proof));
+    row.proofs++;
+    row.retriesBlocked++;
+    void pipe.exited.then(session.close, session.close);
+    const propose = async () => {
+      const view = session.request({ type: route === "brief" ? "brief" : "read" });
+      assert.ok(view.type === "view" || view.type === "brief");
+      if (view.type === "brief") {
+        row.briefs++;
+        assert.equal(view.canShare, ceiling(member) === "share");
+      }
+      assert.deepEqual(view.view, requester.read());
+      assert.doesNotMatch(JSON.stringify(view.view), /canShare|account-|ticket|expiresAt|token|private|admission|withhold/);
+      return await pipe.ask(view) as { type: string };
+    };
+    return { member, index, pipe, session, propose };
+  }));
+  return enrollments;
+}
 
 export async function admissionTrial(plan: AdmissionPlan) {
   const start = performance.now();
@@ -22,7 +125,6 @@ export async function admissionTrial(plan: AdmissionPlan) {
     : { snapshot, operation: "Restore", revision: "Vale 4", target: "encrypted backup" };
   const signal = AbortSignal.timeout(findingDeadlineMs);
   const root = realpathSync(mkdtempSync(join(tmpdir(), "egen-admission-")));
-  const members = join(root, "members");
   const pipes: ReturnType<typeof privatePipe>[] = [];
   const active = new Set([...names, "Requester"]);
   const payer = (name: string) => "account-" + name;
@@ -33,84 +135,9 @@ export async function admissionTrial(plan: AdmissionPlan) {
     active.has(name) ? { payer: payer(name), version: "1", review: ceiling(name) } : undefined, () => now);
   const requester = journal.bind("Requester");
   try {
-    mkdirSync(members);
-    for (const name of names) {
-      mkdirSync(join(members, name));
-      writeFileSync(join(members, name, "own.db"), "", { flag: "wx" });
-    }
-    const clients = names.map((name, index) => {
-      const own = join(members, name), peer = join(members, names[1 - index]!);
-      const policy = scenario === "silent" ? "withhold" : route === "brief" ? "public" : "share";
-      const pipe = privatePipe(restrictedClient(own, peer, [name, payer(name), join(own, "own.db"),
-        join(peer, "own.db"), policy, index ? "answered" : "unanswered"], "inspection"), signal);
-      pipes.push(pipe);
-      return pipe;
-    });
-    // Trusted provisioning happens once, before constructing candidate admissions.
-    const pins = await Promise.all(clients.map(async pipe => {
-      const ready = await pipe.ready as { pin: string; denied: number };
-      assert.deepEqual(ready, { pin: ready.pin, denied: 2 });
-      row.denied += ready.denied;
-      return ready.pin;
-    }));
-    const enrollments = await Promise.all(names.map(async (member, index) => {
-      const pipe = clients[index]!;
-      const expiresAt = index === 0 ? 200 : 500;
-      const reviewMs = 300;
-      const candidate = pins[scenario === "substitute" && index === 0 ? 1 : index]!;
-      const memberKey = publicKey(candidate);
-      const inspect = (scope: CheckTarget) => {
-        const remaining = Math.floor(findingDeadlineMs - (performance.now() - start));
-        assert.ok(!row.launched[index] && remaining > 0);
-        row.launched[index] = 1;
-        return queryArchive(scope, remaining);
-      };
-      let adapter: ReturnType<typeof reviewAdapter>;
-      if (route === "local") {
-        if (candidate !== pins[index]) { row.rejected++; return; }
-        adapter = reviewAdapter(journal.bind(member, expiresAt), memberKey, reviewMs, inspect);
-      } else {
-        const directory = join(root, "signer-" + index);
-        mkdirSync(directory);
-        const scope = { space: "archive", required: target, member, payer: payer(member), version: "1",
-          ask: false, answerScope: false, review: ceiling(member) };
-        const signer = privatePipe(restrictedClient(directory, members, [JSON.stringify(scope), "review",
-          String(reviewMs), String(expiresAt)], "inspection-owner"), signal);
-        pipes.push(signer);
-        const ownerKey = publicKey((await signer.ready as { pin: string }).pin);
-        assert.deepEqual(await signer.ask({ type: "setup", pin: pins[index] }), { type: "configured" });
-        const admission = reviewAdmission(journal, member, { memberKey, ownerKey, expiresAt, reviewMs, inspect });
-        const authorization = await signer.ask({ type: "admit", statement: admission.statement });
-        const approved = admission.approve(authorization);
-        if (!approved) {
-          assert.deepEqual(authorization, { type: "refused" });
-          row.rejected++;
-          return;
-        }
-        row.signatures++;
-        assert.ok(!admission.approve(authorization));
-        row.retriesBlocked++;
-        adapter = approved;
-      }
-      const proof = await pipe.ask({ type: "review-connect", ticket: adapter.ticket });
-      const session = adapter.connect(adapter.ticket, proof);
-      assert.ok(session && !adapter.connect(adapter.ticket, proof));
-      row.proofs++;
-      row.retriesBlocked++;
-      void pipe.exited.then(session.close, session.close);
-      const propose = async () => {
-        const view = session.request({ type: route === "brief" ? "brief" : "read" });
-        assert.ok(view.type === "view" || view.type === "brief");
-        if (view.type === "brief") {
-          row.briefs++;
-          assert.equal(view.canShare, ceiling(member) === "share");
-        }
-        assert.deepEqual(view.view, requester.read());
-        assert.doesNotMatch(JSON.stringify(view.view), /canShare|account-|ticket|expiresAt|token|private|admission|withhold/);
-        return await pipe.ask(view) as { type: string };
-      };
-      return { member, index, pipe, session, propose };
-    }));
+    const policy = scenario === "silent" ? "withhold" : route === "brief" ? "public" : "share";
+    const enrollments = await enrollReviewers({ root, names, start, signal, journal, ceiling, pipes, row, target,
+      route, policies: [policy, policy], substitute: scenario === "substitute" });
     assert.ok(enrollments[1]);
     assert.equal(!enrollments[0], scenario === "substitute");
     const choices = await Promise.all(enrollments.map(c => c?.propose()));

@@ -6,10 +6,11 @@ import { dirname, join, resolve } from "node:path";
 const profile = `(version 1)
 (allow default)
 (deny network*)
+(deny file-read* file-write* (subpath (param "PRIVATE_ROOT")))
 (deny file-read* file-write* (subpath (param "USER_HOME")))`;
 
 // Synthetic CLI only. The launcher inherits no user configuration or provider credentials.
-export function openClawProfile() {
+export function openClawProfile(privateRoot = homedir()) {
   if (process.platform !== "darwin") throw new Error("The OpenClaw acceptance harness requires macOS");
   const cli = realpathSync(process.env.OPENCLAW_CLI ?? "/opt/homebrew/bin/openclaw");
   const pkg = JSON.parse(readFileSync(join(dirname(cli), "package.json"), "utf8"));
@@ -34,7 +35,7 @@ export function openClawProfile() {
     };
     return {
       cliVersion: String(pkg.version), remove, command: "/usr/bin/sandbox-exec",
-      args: ["-D", "USER_HOME=" + realpathSync(homedir()), "-p", profile, process.execPath, cli, "egen-observe"],
+      args: ["-D", "USER_HOME=" + realpathSync(homedir()), "-D", "PRIVATE_ROOT=" + realpathSync(privateRoot), "-p", profile, process.execPath, cli, "egen-observe"],
       options: { cwd: dir, env },
     };
   } catch (error) {

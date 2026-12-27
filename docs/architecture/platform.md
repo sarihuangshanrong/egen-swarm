@@ -264,6 +264,28 @@ and routing. The lower-level adapter still supports locally pinned
 keys. It cannot validate the owner's intent on its own. Remote identity
 registration, production key storage and cross-host time remain open.
 
+### Observing an admitted review
+
+The host can open a [single turn](../../src/review-observer.ts) when
+the owner has signed `localObserver` and the member requests attention.
+The host keeps the session and snapshot. Only a fresh random turn,
+`egen.review.v1` and the public phase cross the observer pipe. The
+[extension](../../adapters/openclaw/index.ts) wakes on an open check
+and waits on a held, pending or closed check. The CLI profile denies
+network access and access to the user home and trial directories.
+The local control runs the same deterministic rule in the host.
+
+The first reply consumes the turn. The host checks the deadline,
+connection, current permission and full public view again. A peer
+release can change the holder without incrementing the generation.
+An offer followed by release can change the generation while restoring
+the same phase. Both invalidate the reply. After a valid reply to a
+changed view, the member can request one fresh brief or stay silent.
+The fresh decision receives no previous wake. An inactive session or
+invalid reply cannot trigger this path. Offers still compete in the
+journal and each receipt still requires its own disclosure decision.
+This fixture grants no model access or personal account connection.
+
 ### Inspection clients with independent timing
 
 The [inspection adapter](../../src/local-adapter.ts) binds one journal member

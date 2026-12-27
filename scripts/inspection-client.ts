@@ -53,12 +53,17 @@ try {
       if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
       const value = Buffer.from("Egen Swarm local review v1/" + request.ticket);
       process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "review-attention") {
+      process.send({ type: policy === "decline" ? "wait" : "observe" });
+    } else if (request.type === "review-changed") {
+      process.send({ type: policy === "public-recheck" ? "brief" : "wait" });
     } else if (request.type === "view" || request.type === "brief") {
       opening = request.view;
       if (!opening) throw new Error("Missing opening");
       const intent = request.type === "brief"
-        ? { publicResultOnly: policy === "public", canShare: request.canShare === true } : undefined;
-      process.send(offerReview(opening, policy !== "decline", intent) ?? { type: "wait" });
+        ? { publicResultOnly: policy === "public" || policy === "public-recheck", canShare: request.canShare === true } : undefined;
+      const willing = policy !== "decline" && (request.attention === undefined || request.attention === "wake");
+      process.send(offerReview(opening, willing, intent) ?? { type: "wait" });
     } else if (request.type === "review" && opening) {
       const share = policy !== "withhold" && policy !== "decline" && finding(opening.required, [request.result]);
       process.send({ type: share ? "share" : "withhold", token: request.token });
@@ -104,7 +109,7 @@ try {
     } else if (request.type === "resumed") {
       process.send(release?.(request.view, policy === "return") ?? { type: "wait" });
     } else if (request.type === "offered") {
-      process.send({ type: "start", id: request.id });
+      process.send({ type: policy === "release" ? "release" : "start", id: request.id });
     } else throw new Error("Unexpected inspection message");
   }
 } finally {

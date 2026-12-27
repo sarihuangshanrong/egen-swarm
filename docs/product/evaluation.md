@@ -948,6 +948,46 @@ answers respectively within 30 seconds each. Require zero additional events, mod
 tool runs and charges. Use a fixed rule on both sides of the integration check. A successful
 round trip tests plugin loading and freshness checks only. It cannot establish model quality.
 
+### Can an owner-approved observer help deliver a review?
+
+Compare the built-in rule with the same rule in a fresh sandboxed
+OpenClaw CLI. Test Italian captions and encrypted restore under two
+owner orders and seven conditions. Include all 28 attempts per route.
+Run a separate signer and member process for each owner. Bind local
+observation permission to the first member's signed admission. The
+observer sees only a frame type, random turn and public phase. A
+member chooses to request attention, offer, start and share separately.
+An observer cannot do any of those things on a member's behalf.
+
+| Condition | Expected first observation | Expected author |
+| --- | --- | --- |
+| Open | Wake | Observing member |
+| Held | Wait | Peer |
+| Peer offers during observation | Discard | Peer |
+| Peer releases a held check during observation | Discard | None without another decision |
+| Peer offers and releases before the reply | Discard | None without another decision |
+| Owner revokes before the reply | Discard | Peer |
+| Reader withholds and peer declines | Wake | None |
+
+For both routes apply the change after sending the request and before
+consuming the reply. Verify the public result, author and reservation.
+Require one exact citation per completed case. A closed or malformed
+transport cannot count as a successful discard. Allow five seconds
+per pair including admission, observer startup and shutdown, private
+decisions, archive processes and review. Count every observation and
+launch, including discarded and withheld work. Use one simulated unit
+per archive launch and no inference. Expect 16/28 findings per route.
+Count missed openings separately from voluntary silence. Stop on
+disclosure, action by the observer, or a launch by an invalid session.
+
+Follow-up after the first 56 trials exposed eight missed openings per
+route. Repeat both controls alongside two variants. Only a member that
+opts in can request one fresh brief after a valid but stale observation.
+Keep the original discard. Do not retry the observer, reuse the answer
+or reconsider a malformed, expired or revoked turn. Expect each variant
+to use 12 extra briefs, recover eight findings (24/28) and leave four
+withheld cases unresolved. A competing holder must keep the check.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

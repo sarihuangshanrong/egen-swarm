@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
+import { copyFileSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { openClawProfile } from "./openclaw-profile.ts";
 import { assess } from "../adapters/openclaw/index.ts";
 import { DurableRoom } from "../src/durable-room.ts";
@@ -8,6 +12,35 @@ import { observeCleanCheck } from "../src/observer.ts";
 const deadline = 30_000;
 const grant = { actions: ["claim"], runs: 0, modelCalls: 0, backends: [] } as const;
 const claim = { type: "claim", scope: "clean", generation: 0 } as const;
+
+// Probe the exact OS profile with the same synthetic database inside and
+// outside the private root. A broken tool must not count as a denial.
+const root = mkdtempSync(join(realpathSync(tmpdir()), "egen-observer-probe-"));
+try {
+  const profile = openClawProfile(root);
+  try {
+    const notebook = join(root, "notebook.db");
+    const db = new DatabaseSync(notebook);
+    db.exec("CREATE TABLE probe (marker TEXT); INSERT INTO probe VALUES ('synthetic')");
+    db.close();
+    const control = join(profile.options.cwd, "control.db");
+    copyFileSync(notebook, control);
+    const prefix = profile.args.slice(0, profile.args.indexOf(process.execPath));
+    assert.ok(prefix.includes("PRIVATE_ROOT=" + root));
+    for (const command of ["/bin/cat", "/usr/bin/sqlite3"]) {
+      const run = (file: string) => spawnSync(profile.command, [...prefix, command,
+        ...(command === "/bin/cat" ? [file] : ["-readonly", file, "SELECT marker FROM probe"])],
+        { ...profile.options, timeout: 3000 });
+      const allowed = run(control);
+      assert.equal(allowed.status, 0);
+      assert.ok(allowed.stdout.includes("synthetic"));
+      const denied = run(notebook);
+      assert.ok(denied.status !== null && denied.status > 0);
+      assert.equal(denied.stdout.length, 0);
+    }
+    console.log("Observer sandbox blocked file and SQLite reads of the synthetic notebook");
+  } finally { profile.remove(); }
+} finally { rmSync(root, { recursive: true, force: true }); }
 
 for (const scenario of ["open", "held", "competing", "revoked"] as const) {
   const profile = openClawProfile();

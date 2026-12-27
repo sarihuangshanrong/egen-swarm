@@ -728,6 +728,59 @@ the comparison incomplete but still credited four verified releases. The
 scorer now credits three and retains all eight charges and all elapsed time.
 The two original reports passed rescoring unchanged.
 
+## Does a fresh observer improve a review?
+
+[112 attempts](2026-12-27-review-observer.json) · [Protocol](../product/evaluation.md#can-an-owner-approved-observer-help-deliver-a-review) · [Runner](../../scripts/measure-review-observer.ts)
+
+**The member's decision to look again made the difference.** A fresh
+OpenClaw 2026.3.12 process and the same local rule delivered identical
+citations. At equal coverage with rechecks, the CLI route used 1,729 ms
+per verified result versus 213 ms locally. Keep the rule local for
+this structured question.
+
+Each route checked Italian captions and encrypted restore under seven
+conditions in both owner orders. These are two correlated synthetic
+tasks. Each pair had five seconds including two member processes,
+two owner signers, observation, archive reads and shutdown. The
+runner checked the exact snapshot, operation, revision, target, status,
+source, author and payer. Times per finding charge all failed attempts.
+The median and p95 include every pair. One launch is one simulated
+archive unit. Process counts and elapsed times are measured.
+
+| Route | Verified | Missed openings | Briefs | CLI starts | Launches | Launches per finding | Median / p95 ms | Total ms per finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Local | 16/28 | 8 | 36 | 0 | 20 | 1.25 | 181.0 / 195.5 | 296.7 |
+| Fresh CLI | 16/28 | 8 | 36 | 28 | 20 | 1.25 | 1461.7 / 1567.8 | 2604.2 |
+| Local with recheck | 24/28 | 0 | 48 | 0 | 28 | 1.17 | 182.1 / 187.0 | 212.9 |
+| Fresh CLI with recheck | 24/28 | 0 | 48 | 28 | 28 | 1.17 | 1476.4 / 1543.8 | 1729.1 |
+
+In the first 56 attempts, discarding stale answers stranded eight
+openings per route. Four peers released an existing offer. Four
+offered and released before the host consumed the wake. Both controls
+reproduced those misses. Each follow-up kept all 16 discards, including
+four revocations. Members requested a fresh private brief on the other
+12 changed views. They left four current holders alone and volunteered
+on eight reopened checks. Each route still made just 28 observations.
+
+Total launches **rose from 20 to 28** per route. The eight extra reads
+delivered eight exact citations. The lower launch count per finding
+reflects higher coverage. Four readers per route withheld their results
+and peers declined. Their reads remained charged and the gaps stayed
+open. No duplicate launch, unsupported citation, timeout or interrupted
+pair was observed.
+
+All 112 outcomes matched on repeat apart from timing. Total ms per
+verified result in table order were 294.1, 2586.6, 214.8 and 1737.4.
+A separate sandbox probe read a synthetic database with both file
+and SQLite tools in the temporary profile. Both failed to read the
+identical copy in the private trial directory.
+
+The host imposed the order of peer changes before consuming each
+answer. These trials cannot estimate how often races occur in real
+rooms. No inference ran. The CLI executed a deterministic extension
+under a temporary local profile. This comparison measures neither
+independent model judgment nor learning. Jev costs remain unknown.
+
 ## Can OpenClaw observe a check without acting?
 
 [Protocol](../product/evaluation.md#read-only-external-observer) · [Reproduce](../acceptance.md#optional-openclaw-observer-check)
@@ -1530,6 +1583,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:review-observer` | Admitted review with a local rule or fresh OpenClaw CLI on macOS. Offline. |
 | `npm run measure:admission` | Review enrollment and private eligibility in isolated macOS processes. Offline. |
 | `npm run measure:review` | Public offers, private decisions and host failure in isolated macOS processes. Offline. |
 | `npm run measure:history-clients` | Three public evidence policies in isolated macOS clients. Offline. |

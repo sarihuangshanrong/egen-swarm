@@ -1,3 +1,4 @@
+import type { ReviewObservation } from "../../src/review-observer.ts";
 import type { CleanObservation } from "../../src/observer.ts";
 
 // Structural subset of the CLI hook. This fixture has no runtime SDK dependency.
@@ -7,7 +8,13 @@ interface Api {
   }) => void, options: { commands: string[] }): void;
 }
 
-export function assess(input: CleanObservation) {
+export function assess(input: CleanObservation | ReviewObservation) {
+  if (input?.type === "egen.review.v1") {
+    if (Object.getPrototypeOf(input) !== Object.prototype || Object.keys(input).length !== 3
+      || typeof input.turn !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(input.turn)
+      || !["open", "held", "pending", "closed"].includes(input.phase)) throw new Error("Invalid review observation");
+    return { turn: input.turn, attention: input.phase === "open" ? "wake" : "wait" };
+  }
   if (!input || input.type !== "egen.clean.v1" || typeof input.turn !== "string"
     || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(input.turn) || typeof input.cachedLaunch !== "boolean"
     || !["open", "held", "in-flight", "unknown", "verified"].includes(input.phase)

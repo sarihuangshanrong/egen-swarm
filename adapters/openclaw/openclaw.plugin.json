@@ -1,6 +1,6 @@
 {
   "id": "egen-observer",
   "name": "Egen Swarm observer",
-  "description": "Read one synthetic clean-check observation from standard input.",
+  "description": "Assess synthetic clean-check and review observations from standard input.",
   "configSchema": { "type": "object", "properties": {}, "additionalProperties": false }
 }

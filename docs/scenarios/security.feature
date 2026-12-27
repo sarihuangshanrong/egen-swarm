@@ -199,3 +199,21 @@ Feature: A member's authority stays with its owner
     And a backwards clock adjustment cannot restore the previous session
     And a willing peer needs a fresh offer before launching a check
     And an inspection with an unknown exit remains blocked
+
+  @ES-01 @ES-03 @ES-04 @ES-19
+  Scenario: An owner authorizes a local observer for just one member
+    Given two separately admitted members can both review the same check
+    And only the first owner included local observation in the signed scope
+    When that member requests attention
+    Then the observer gets a frame type, random turn and public phase only
+    And neither the reply nor a replay can start work or publish a finding
+    And revocation, expiry or reconnect before settlement invalidates the reply
+
+  @ES-03 @ES-04 @ES-06 @ES-07
+  Scenario: A peer offers and releases a check while a wake is in transit
+    Given the check was open when the observation started
+    When the peer returns it before the answer arrives
+    Then the member discards the answer even though the check looks open again
+    And the member may wait or request fresh facts and make a new offer
+    And if the peer still holds the check there is no second launch
+    And withholding the final citation remains a private choice

@@ -263,7 +263,15 @@ Decision Let a member privately check its own ceiling alongside the public openi
 
 Retest All 84 attempts reproduced apart from timing. The private check preserved 24/28 verified findings with 40 launches versus 44. All four silent pairs stayed unanswered. The 96 crash recovery and 48 member reentry rows matched. OpenClaw discarded revoked and competing observations. No live inference ran.
 
-Next Connect an isolated OpenClaw observer to a locally owner-approved member on a synthetic review. Compare the local decision with a fresh CLI observation on the same public facts. Change the grant or accept a competing offer before the reply. Keep private credentials and sharing decisions outside the observer. Keep the live comparison pending Jev access, tariff and authorized spend.
+Observed The [first two observer controls](evidence/README.md#does-a-fresh-observer-improve-a-review) each delivered 16/28 exact citations under a five-second deadline. A fresh OpenClaw process added elapsed time without improving coverage. Each route discarded 16 replies and used 20 archive launches.
+
+Gap Discarding a stale wait after a release stranded four openings. An offer followed by release restored the same public phase and stranded four more. Checking only the phase or only the generation misses one of these cases.
+
+Decision Bind a local observer to the signed scope and active member connection. Project only a frame type, turn and phase. Discard on any change to the original public view. Let the member request one fresh brief after a valid stale response. Never replay a wake or pick the next holder.
+
+Retest All [112 attempts](evidence/2026-12-27-review-observer.json) reproduced apart from timing. With rechecks each route delivered 24/28, preserved four voluntary silences and spent 28 launches including withheld work. Total time per verified result was 213 ms locally and 1,729 ms with a fresh CLI. The earlier 84 admission outcomes matched. The observer profile blocked file and SQLite reads of a synthetic notebook. These are deterministic clients. No inference ran.
+
+Next Test whether waiting for a slow observer costs a peer a timely citation. Compare immediate peer decisions against waiting for observation under the same short deadline. Count late replies, all launches, duplicate effects and lost opportunities. Keep the member free to decline and use only synthetic accounts. Live model comparison still requires Jev access, pricing and authorized spend.
 
 ## Stage 7 · Continuity
 

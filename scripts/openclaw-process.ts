@@ -1,14 +1,15 @@
 import { spawn } from "node:child_process";
 import { assess } from "../adapters/openclaw/index.ts";
+import type { ReviewObservation } from "../src/review-observer.ts";
 import type { DurableRoom } from "../src/durable-room.ts";
 import { observerSession, type CleanObservation } from "../src/observer.ts";
 import type { openClawProfile } from "./openclaw-profile.ts";
 
 // One private pipe and at most one outstanding request. Termination is part of the trial.
-function launchObserver(profile: ReturnType<typeof openClawProfile>) {
+function launchObserver<T extends CleanObservation | ReviewObservation>(profile: ReturnType<typeof openClawProfile>) {
   const child = spawn(profile.command, profile.args, profile.options);
   const prefix = "EGEN_RESULT ";
-  let pending: { input: CleanObservation; resolve: (value: unknown) => void; reject: (error: Error) => void } | undefined;
+  let pending: { input: T; resolve: (value: unknown) => void; reject: (error: Error) => void } | undefined;
   let closing = false;
   let failed = false;
   let output = "";
@@ -65,7 +66,7 @@ function launchObserver(profile: ReturnType<typeof openClawProfile>) {
     timer = setTimeout(fail, 5000);
   }
 
-  function exchange(input: CleanObservation) {
+  function exchange(input: T) {
     return new Promise<unknown>((resolve, reject) => {
       if (pending || closing || failed) return reject(new Error("Observer unavailable"));
       pending = { input, resolve, reject };
@@ -76,14 +77,14 @@ function launchObserver(profile: ReturnType<typeof openClawProfile>) {
     if (!pending || closing || failed) throw new Error("No pending observation");
     return child.kill("SIGKILL");
   }
-  return { exchange, close, exited, interruptPending, signal: () => child.signalCode };
+  return { exchange, close, exited, abort: fail, interruptPending, signal: () => child.signalCode };
 }
 
 // Restart is an explicit host decision. The previous grant cannot silently follow a revision.
 export function openObserver(port: ReturnType<DurableRoom["member"]>, profile: ReturnType<typeof openClawProfile>,
   idleMs = 30_000) {
   port.read();
-  const pipe = launchObserver(profile);
+  const pipe = launchObserver<CleanObservation>(profile);
   try {
     const session = observerSession(port, pipe, 30_000, idleMs);
     return { session, exited: pipe.exited, interruptPending: pipe.interruptPending, signal: pipe.signal };
@@ -91,4 +92,17 @@ export function openObserver(port: ReturnType<DurableRoom["member"]>, profile: R
     pipe.close();
     throw error;
   }
+}
+
+// One process per synthetic review. Copy only public fields. Never give
+// the extension a session, eligibility flag, result or member identity.
+export function launchReviewObserver(profile: ReturnType<typeof openClawProfile>, input: ReviewObservation, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const frame: ReviewObservation = { type: input.type, turn: input.turn, phase: input.phase };
+  assess(frame);
+  const process = launchObserver<ReviewObservation>(profile);
+  signal.addEventListener("abort", process.abort, { once: true });
+  void process.exited.then(() => signal.removeEventListener("abort", process.abort));
+  const reply = process.exchange(frame);
+  return { reply, close: process.close, exited: process.exited };
 }

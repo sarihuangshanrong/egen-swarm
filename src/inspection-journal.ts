@@ -10,6 +10,7 @@ interface Grant {
   ask?: boolean;
   answerScope?: boolean;
   review?: "share" | "withhold";
+  localObserver?: boolean;
 }
 
 interface ReplyLink {
@@ -199,11 +200,11 @@ export class InspectionJournal {
     if (!grant?.payer.trim() || !grant.version.trim()) throw new Error("No active grant");
     return { space: this.#space, required: { ...this.#packet.required }, member,
       payer: grant.payer, version: grant.version, ask: grant.ask === true, answerScope: grant.answerScope === true,
-      ...(grant.review !== undefined && { review: grant.review }) };
+      ...(grant.review !== undefined && { review: grant.review }), ...(grant.localObserver === true && { localObserver: true }) };
   }
 
   bind(member: string, expiresAt?: number) {
-    const { payer, version, review } = this.enrollmentScope(member);
+    const { payer, version, review, localObserver } = this.enrollmentScope(member);
     if (expiresAt !== undefined && (!Number.isSafeInteger(expiresAt) || !review)) throw new Error("Invalid review deadline");
     const admission = expiresAt === undefined ? undefined : randomUUID();
     let expired = false;
@@ -262,6 +263,10 @@ export class InspectionJournal {
     });
     return {
       read: () => this.#change(s => live() ? structuredClone(view(s)) : undefined),
+      // Local observation needs its own opt-in. Project the view before
+      // crossing the process boundary. Ordinary reads never enable export.
+      observation: () => this.#change(s => live() && review && localObserver && this.#grant(member)?.localObserver === true
+        ? structuredClone(view(s)) : undefined),
       // Per-member hint only. The decision still checks the live grant.
       reviewBrief: () => this.#change(s => live() && review
         ? { view: structuredClone(view(s)), canShare: review === "share" } : undefined),

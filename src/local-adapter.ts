@@ -261,7 +261,7 @@ export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyO
   return requireProof(adapter, key, "history");
 }
 
-type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "reviewBrief" | "reviewOffer" | "release" | "inspectPrivately">;
+type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "observation" | "reviewBrief" | "reviewOffer" | "release" | "inspectPrivately">;
 
 // A voluntary public offer covers only the read. After confirmed exit,
 // a separate one-use choice on this session controls publication.
@@ -280,6 +280,10 @@ export function reviewAdapter(port: ReviewPort, key: KeyObject, reviewMs: number
     const req = message as Record<string, unknown>;
     const keys = Object.keys(req);
     if (!keys.includes("type")) return refused;
+    if (keys.length === 1 && req.type === "observe") {
+      const view = port.observation();
+      return view ? { type: "observation", view } as const : refused;
+    }
     if (keys.length === 1 && req.type === "brief") {
       const brief = port.reviewBrief();
       return brief ? { type: "brief", ...brief } as const : refused;

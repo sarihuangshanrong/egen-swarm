@@ -213,7 +213,9 @@ On macOS with an existing trusted OpenClaw installation, run `npm run test:openc
 The default CLI path is `/opt/homebrew/bin/openclaw`. Set `OPENCLAW_CLI` to the package's
 JavaScript entry point if it differs. The tested version was 2026.3.12. This optional
 command uses the [CLI registration hook](https://docs.openclaw.ai/plugins/sdk-overview/cli-and-discovery).
-It never installs an extension into a personal profile.
+It never installs an extension into a personal profile. The harness runs
+`cat` and `sqlite3` under the observer profile. Each must read a synthetic
+control database and fail on an identical copy in the private trial directory.
 
 The [harness](../scripts/verify-openclaw.ts) gives each invocation a fresh temporary home,
 state directory, log and configuration with the [observer](../adapters/openclaw/index.ts)
@@ -221,7 +223,7 @@ as its only allowed plugin. A macOS profile denies network and user home access.
 agent session, account, tools or model are required. Other OS operations are outside this
 check. Use only the synthetic fixture and a trusted installation outside the home directory.
 
-The single-turn check reads one bounded JSON object from standard input. Its four fields are
+The clean-check observer reads one bounded JSON object from standard input. Its four fields are
 `type`, `turn`, `phase` and `cachedLaunch`. Only a matching turn and a single attention
 choice can return. Test an open check, a held check and two in-flight changes. Check the
 [observed timings and limits](evidence/README.md#can-openclaw-observe-a-check-without-acting).
@@ -392,6 +394,21 @@ launch costs the first payer nothing and expiry after launch leaves
 its reservation intact. Run `node --test test/review-admission.test.ts`
 to check owner scope, stale tickets, clock rollback, exploratory
 reads and an unresolved receiver exit. All identities are synthetic.
+
+## An observer on an owner-approved review
+
+Run `npm run measure:review-observer` on macOS with a trusted local
+OpenClaw CLI. See the [observer setup](#optional-openclaw-observer-check).
+Compare the [112 synthetic attempts](evidence/README.md#does-a-fresh-observer-improve-a-review)
+with the new rows in `.local/`. Each of four routes has 28 pairs and
+five seconds per pair. Check 16 citations per control and 24 per
+opt-in recheck. Count all 20 or 28 archive launches respectively,
+including four withheld receipts per route. Each CLI route must
+complete 28 fresh processes. Reject a late or malformed response,
+a stale action, a reservation by the wrong owner or a second launch.
+Run `node --test test/review-observer.test.ts` for protocol, expiry,
+reconnect and negative controls. Run `npm run progress` to recompute
+the published outcomes. This exercise needs no model credentials.
 
 ## Concurrent archive readers
 
