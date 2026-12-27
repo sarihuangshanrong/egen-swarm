@@ -135,6 +135,65 @@ workers. The original five-second deadline covered both attempts separately.
 The open question is whether a visible, voluntary commitment can prevent the
 extra lookup without delaying recovery after a member leaves.
 
+## What happens when two members start together?
+
+[64 attempts](2026-12-27-archive-overlap.json) · [32 matched interruptions](2026-12-27-archive-interruptions.json)
+· [Protocol](../product/evaluation.md#can-volunteers-avoid-overlapping-archive-work)
+· [Runner](../../scripts/overlap-trial.ts) · [Scoring](../../scripts/overlap-metrics.ts)
+
+**A public commitment halved archive launches when both members were available.**
+Two uncoordinated readers returned the same citation, so the public thread showed
+one new record even though both owners spent a lookup. A commitment let the other
+member see the work in progress before spending. The tradeoff appeared when the
+first member timed out or left. In those cases both strategies used two launches
+and the parallel readers returned the answer sooner.
+
+Each route ran four incomplete requests in both member orders. The five-second
+deadline covered both private decisions, process startup, any replacement and
+review of the exact snapshot, operation, revision, target, status and source.
+Each owner could start one local reader. Each launch costs one simulated unit.
+
+| Initial comparison | Verified | Launches | Units per verified finding | ms per verified finding |
+| --- | ---: | ---: | ---: | ---: |
+| Sequential reads with current evidence | 8/8 | 8 | 1 | 51.02 |
+| Overlapping reads, no commitment | 8/8 | 16 | 2 | 52.18 |
+| Competing offers, one public commitment | 8/8 | 8 | 1 | 49.46 |
+| First member declined | 8/8 | 8 | 1 | 50.63 |
+| First member released before launch | 8/8 | 8 | 1 | 50.58 |
+| First reader timed out | 8/8 | 16 | 2 | 128.55 |
+| First member left during the read | 8/8 | 16 | 2 | 100.09 |
+| Neither volunteered | 0/8 | 0 | Undefined | Undefined |
+
+The initial controls lacked a parallel comparison under the same interruption.
+We repeated those conditions separately. Both parallel child processes had to
+signal readiness before either could continue. On timeout we held the first
+reader for 25 ms after readiness and terminated it. On departure its result was
+discarded. A waiting member could offer after the first process closed. Nobody
+inherited the other owner's allowance. Each row below includes eight verified
+findings, 16 launches and either eight terminations or eight discarded replies.
+
+| Matched interruption | Mean ms to supported answer | Mean ms through cleanup |
+| --- | ---: | ---: |
+| Timeout, wait for a new offer | 128.23 | 128.27 |
+| Timeout, start both | 56.68 | 82.33 |
+| Departure, wait for a new offer | 101.03 | 101.07 |
+| Departure, start both | 52.42 | 52.44 |
+
+**Privacy correction.** A separate synthetic probe attached a private marker
+to a public target and a receipt. Copying the whole input exposed the marker in
+the shared view. The [inspection thread](../../src/inspection-thread.ts) now
+copies only the declared public fields. The [regression](../../test/inspection-thread.test.ts)
+verified that the marker reached neither the other member nor the reader.
+Repeating both series preserved all outcomes and launch counts. The tables
+show the retest. The repeated requests are correlated.
+
+**Limits.** The processes really overlapped at the start barrier. The test
+does not establish simultaneous disk access or typical failure rates. Both
+members used synthetic grants and a single in-memory thread on one trusted host.
+Use the commitment for duplicate reads of the same evidence when waiting is
+acceptable. This experiment cannot justify racing an operation with external
+effects. No model ran and no monetary saving, including Jev savings, was measured.
+
 ## Can a familiar pass hide a new failure?
 
 [Trial rows](2026-12-27-snapshots.json) · [Protocol](../product/evaluation.md#can-a-remembered-pass-silence-a-new-failure)
@@ -655,6 +714,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | --- | --- |
 | `npm run measure:receipt` | Offline macOS comparison of a connected writer, private ID recovery and public evidence after process loss. |
 | `npm run measure:dispute` | Offline macOS comparison of continuous and restarted disputed releases across six receipt and approval outcomes. |
+| `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
 | `npm run measure:snapshots` | 20 offline attempts with changed snapshots, private references and a direct lookup control. |
 | `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |

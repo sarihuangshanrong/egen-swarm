@@ -23,6 +23,7 @@
     "test:openclaw": "node scripts/verify-openclaw.ts && node scripts/interrupt-observer.ts",
     "measure:openclaw": "node scripts/measure-observer.ts",
     "measure:snapshots": "node scripts/measure-snapshots.ts",
+    "measure:overlap": "node scripts/measure-overlap.ts",
     "measure:findings": "node scripts/measure-findings.ts",
     "measure:handoff": "node scripts/measure-handoff.ts",
     "measure:reconnect": "node scripts/measure-reconnect.ts",

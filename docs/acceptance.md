@@ -242,6 +242,21 @@ Use `node --test test/check-evidence.test.ts` for the independent refusal, late 
 revocation and stale citation cases. Each measurement writes under `.local/` and
 requires only the synthetic archive and local Node runtime. No model keys are needed.
 
+## Concurrent archive readers
+
+Run `npm run measure:overlap` and `npm run measure:overlap -- --interruptions`.
+Both commands use the same read-only local archive and write redacted rows under
+`.local/`. See the [matched outcomes](evidence/README.md#what-happens-when-two-members-start-together).
+In the uncoordinated control, verify both processes signaled readiness before
+either resumed. A single visible result can hide a second launch. Compare
+`reads` by delivery position and `additions` in the shared view. Count every
+started child, including a timeout or a late result from a departed member.
+
+Run `node --test test/inspection-thread.test.ts test/overlap.test.ts` to check
+expired offers, withdrawal, invalid citations, permission loss, private fields
+and the difference between an unused allowance and a discarded result. An open
+gap with two refusals costs zero units and yields no verified finding.
+
 ## Changing test definitions
 
 Run `npm run measure:revisions` for [eight products under five policies](evidence/README.md#what-if-the-same-test-name-means-something-different).

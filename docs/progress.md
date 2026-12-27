@@ -121,7 +121,9 @@ The [status report comparison](evidence/README.md#what-did-a-private-wake-change
 
 Delaying the first A2 result until both members had read the archive raised launches from one to two with the same single public addition. This reproduced the risk of duplicate reads before publication. Actual concurrent launches remain unmeasured.
 
-Next Test overlapping archive reads when the first result is still in flight. Compare the sequential baseline with two simultaneous attempts, then check whether a visible voluntary commitment prevents duplicate work without losing the finding after refusal, timeout or departure. Keep each owner's inspection budget separate. Run matched delivery and mixed attention inference only with authorized Jev access and a live budget.
+[Concurrent archive reads](evidence/README.md#what-happens-when-two-members-start-together) confirmed the duplicate cost in eight matched cases. A public commitment preserved 8/8 cited answers with eight launches instead of 16. The first comparison lacked matched interruptions. Under timeout and departure both strategies used two launches per answer and the waiting volunteer took longer. Two refusals left every gap open. A privacy probe exposed extra input fields in the shared view. Projecting only the public fields removed the marker and repeating both series reproduced the outcomes. These local read-only measurements do not establish provider savings.
+
+Next Test loss of the host after a voluntary archive commitment. Check whether a fresh process sees an unstarted offer, a still-running lookup or a settled citation and whether the same owner can be charged twice. Compare a continuous host with the same interruption points and swapped owners. Preserve the distinction between read-only lookups and external operations. Run matched delivery and attention inference only with authorized Jev access and a live budget.
 
 ## Stage 7 · Continuity
 

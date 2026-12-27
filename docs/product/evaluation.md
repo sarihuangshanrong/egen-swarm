@@ -112,6 +112,46 @@ these fault injections from the 64 matched trials. A private decision, invocatio
 or lookup count alone cannot certify delivery. Do not project local inspection
 units onto a model bill.
 
+### Can volunteers avoid overlapping archive work?
+
+Repeat the four incomplete requests A2, B1, C1 and D2 in both member orders.
+Both members have the same capabilities, different owners and one archive launch
+each. Each makes a private assessment before either can act. Use five seconds
+per finding from setup through review, no inference, one simulated unit for each
+child process started, including unsuccessful attempts. Keep the independent
+review key and require the correct status, target, snapshot and citation.
+
+Compare sequential reads, concurrent reads with no commitment and concurrent
+offers with a public commitment. Rotate route order. In the concurrent read
+control both children must signal readiness before either can read the archive.
+Record overlap at that barrier. Do not infer simultaneous disk access from it.
+Expect eight verified findings per route. The uncoordinated pair should use
+16 launches. Expect eight on each other route. Check that the thread contains
+only one new receipt even when two clients have already paid.
+
+Under the public commitment policy also test a first member declining, releasing
+an unstarted offer, exceeding a read timeout, or leaving while a read is running.
+Require another voluntary offer after the gap reopens. For the timeout, withhold
+permission to proceed at the test barrier for 25 ms and wait for confirmed process
+exit. Count that launch and any discarded late reply. No new attempt may overlap
+a pending read. With both members declining, expect no result and no spend.
+These five controls add 40 attempts to the 24 comparison attempts. Record each
+condition separately. Do not treat a correctly blocked case as a delivery.
+Reread the public commitment and verify the payer, run count, failures, latency
+and remaining open work. Owner limits and reasons for withdrawal stay private.
+
+#### Matched interruptions
+
+The first comparison measured recovery with a commitment but lacked a concurrent
+control under the same fault. Repeat timeout and departure with both strategies.
+Use the same four requests, both member orders, timeout and five-second deadline.
+Rotate the four strategies across the 32 additional attempts. Preserve the first
+64 attempts separately. Expect two launches under both strategies. Measure the
+time to a supported public result and time through final cleanup separately.
+A parallel second reader might return a result sooner while still spending the
+same number of launches as a later volunteer. Count a terminated child and an
+unusable reply even when the other member has already supplied the answer.
+
 ### Can a remembered pass silence a new failure?
 
 A probe found that a pass copied from A1 suppressed the A2 inspection because

@@ -7,11 +7,15 @@ import { findingDeadlineMs, type FindingPlan, type FindingRow } from "./finding-
 
 const snapshots = { A1: "101", A2: "102", B1: "103", B2: "104", C1: "105", C2: "106", D1: "107", D2: "108" };
 
-export function queryArchive(required: CheckTarget, timeout: number): CheckResult {
+export function archiveArgs(required: CheckTarget) {
   const entry = join(import.meta.dirname, "fixtures/check-archive.ts");
   const data = join(import.meta.dirname, "fixtures/check-archive.tsv");
-  const result = spawnSync(process.execPath, ["--permission", "--allow-fs-read=" + entry,
-    "--allow-fs-read=" + data, entry, required.snapshot, required.operation, required.revision, required.target], {
+  return ["--permission", "--allow-fs-read=" + entry,
+    "--allow-fs-read=" + data, entry, required.snapshot, required.operation, required.revision, required.target];
+}
+
+export function queryArchive(required: CheckTarget, timeout: number): CheckResult {
+  const result = spawnSync(process.execPath, archiveArgs(required), {
     timeout, maxBuffer: 4096, encoding: "utf8", env: { SYSTEMROOT: process.env.SYSTEMROOT },
   });
   if (result.error || result.status !== 0) throw new Error("Archive query failed");

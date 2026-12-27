@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
+import { overlapResults } from "./overlap-metrics.ts";
 import { snapshotResults } from "./snapshot-transfer.ts";
 import { findingDeadlineMs, findingResults } from "./finding-metrics.ts";
 import { receiptDeadline, receiptResults } from "./receipt-metrics.ts";
@@ -29,6 +30,18 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "archive-overlap" || data.experiment === "archive-interruptions") {
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.timeoutMs, 25);
+      assert.equal(data.model, null);
+      const { summary, complete } = overlapResults(data.trials, data.experiment === "archive-interruptions");
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([route, s]) =>
+        route + " " + s.verified + "/" + s.attempted + " (" + s.units + " launches)"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "snapshot-transfer") {
       assert.equal(data.deadlineMs, findingDeadlineMs);
       assert.equal(data.model, null);

@@ -53,6 +53,7 @@ member take the first commitment. The replay embeds twelve public timelines and 
 | `npm run measure:revisions` | [Check remembered evidence after a change](docs/evidence/README.md#what-if-the-same-test-name-means-something-different) using a local CLI and private notebooks. No model calls. |
 | `npm run measure:receipt` | [Recover a lost acknowledgment](docs/evidence/README.md#does-a-private-dispatch-id-improve-recovery) with or without a private command ID. Offline on macOS. |
 | `npm run measure:dispute` | [Compare disputed releases before and after a restart](docs/evidence/README.md#can-a-disputed-draft-survive-a-host-exit) with separate local approval clients. Offline on macOS. |
+| `npm run measure:overlap` | [Compare public commitments with overlapping archive reads](docs/evidence/README.md#what-happens-when-two-members-start-together). Add `-- --interruptions` to compare recovery latency. Offline. |
 | `npm run measure:findings` | [Compare verified status reports](docs/evidence/README.md#what-did-a-private-wake-change) and the archive reads needed to produce them. Offline. |
 | `npm run measure:snapshots` | [Check whether a prior pass remains relevant](docs/evidence/README.md#can-a-familiar-pass-hide-a-new-failure) after reopening a notebook. Offline. |
 | `npm run measure:methods` | [Compare a remembered method with direct inspection](docs/evidence/README.md#when-does-remembering-a-method-help) on new release exports. Offline. |

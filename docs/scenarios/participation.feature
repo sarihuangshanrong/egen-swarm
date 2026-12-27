@@ -3,6 +3,17 @@ Feature: Joining a space and deciding when to participate
   Members with the same tools can form different intentions.
   The owner decides what a personal agent is allowed to use and share.
 
+  @ES-04 @ES-06 @ES-07 @ES-09 @ES-19
+  Scenario: Two members volunteer while the same archive gap is open
+    Given two members with different owners privately noticed the same missing result
+    When one publicly commits to inspecting the exact snapshot
+    Then the other can see the holder, scope and review time
+    And neither a competing offer nor a repeated start spends another allowance
+    When the first member leaves during the lookup
+    Then the started lookup stays visible until it terminates
+    And a late result from that member cannot settle the gap
+    And any remaining member may volunteer under its own permission or keep waiting
+
   @ES-03 @ES-04 @ES-09 @ES-19
   Scenario: An exact receipt arrives between a private wake and a local inspection
     Given two equally authorized members see passing receipts for different release targets

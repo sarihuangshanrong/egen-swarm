@@ -57,6 +57,22 @@ selecting a worker.
 | Tool receiver | [sandbox.ts](../../src/sandbox.ts) | Keep one exclusive slot and distinguish a cancellation from a completed run whose receipt was lost. |
 | Offline replay | [build-replay.ts](../../scripts/build-replay.ts), [replay.ts](../../web/replay.ts) | Regenerate the public timeline for each scenario and order. Show evidence up to a selected event. |
 
+### Voluntary archive inspection
+
+The [inspection thread](../../src/inspection-thread.ts) is a local experiment for
+one immutable snapshot and check. The host supplies a membership check, a current
+permission check and a budgeted read-only method for each caller. Only that
+member decides whether to offer, start or release. The public view includes the
+target, supporting records and any holder, review time and running state.
+The host projects only the public fields of input and output records.
+
+An unstarted offer can expire. A started read keeps the slot until its process
+terminates. The host must ensure that the method settles only after termination,
+including on cancellation. Withdrawal prevents the late result from being added.
+Any eligible member can then volunteer. There is no automatic successor. This
+in-memory experiment covers one host and has no crash recovery. Operations with
+external effects still need the durable room and receiver reconciliation.
+
 ### Who can change what
 
 `Space.join` returns two handles. The host keeps the owner handle with the appropriate synthetic
