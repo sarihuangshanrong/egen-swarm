@@ -2,6 +2,15 @@
 Feature: Learning together without forcing agreement
   A group can get better at working together without assigning permanent jobs.
 
+  @ES-04 @ES-09 @ES-17
+  Scenario: A familiar request refers to a new snapshot
+    Given a member remembers a reference to a passing check
+    And a new snapshot has the same operation, revision and target
+    When the old record is considered during private review
+    Then only evidence from the requested snapshot can resolve the gap
+    And the member can forget the reference without losing public access
+    And a correct status guessed from the old record still lacks a current citation
+
   @ES-02 @ES-04 @ES-09 @ES-17
   Scenario: A useful method travels between applications but its old conclusion does not
     Given a member chose to remember a method that successfully read a prior export

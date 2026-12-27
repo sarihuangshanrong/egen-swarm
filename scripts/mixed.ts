@@ -1,4 +1,5 @@
 import { InnerWorld, type Classifier, type Decision, type PiEngine, type Receipt } from "../src/inner-world.ts";
+import { finding, parseCheckPacket } from "../src/check-evidence.ts";
 import { AgentMemory } from "../src/memory.ts";
 import { Sandbox } from "../src/sandbox.ts";
 import { Space } from "../src/space.ts";
@@ -34,12 +35,15 @@ export function plan(live: boolean) {
   });
 }
 
-function check(excerpt: string, sameReceipt: boolean): Decision {
-  const [claim, ...passed] = excerpt.split("\n").map(line => line.split(": ")[1]!.split(" / "));
-  const covered = sameReceipt
-    ? passed.some(row => claim!.every((value, i) => row[i] === value))
-    : claim!.every((value, i) => passed.some(row => row[i] === value));
-  return covered ? "wait" : "wake";
+export function controlDecision(excerpt: string, mode: typeof controls[number]): Decision {
+  if (mode === "wake-all") return "wake";
+  const packet = parseCheckPacket(excerpt, "inline");
+  if (!packet) return "uncertain";
+  const { required, records } = packet;
+  if (mode === "rules") return finding(required, records) ? "wait" : "wake";
+  // Intentionally unsound control. Independent field matches can span different receipts.
+  return (["operation", "revision", "target"] as const).every(k => records.some(r => r[k] === required[k]))
+    ? "wait" : "wake";
 }
 
 export async function mixed(live?: { pi: PiEngine; jev: Classifier }) {
@@ -55,8 +59,7 @@ export async function mixed(live?: { pi: PiEngine; jev: Classifier }) {
         pi: live?.pi, jev: mode === "jev" ? live?.jev : undefined, timeoutMs: attentionDeadlineMs,
       });
       const start = performance.now();
-      const actual: Decision = mode === "wake-all" ? "wake"
-        : mode === "rules" || mode === "fields" ? check(excerpt, mode === "rules")
+      const actual: Decision = mode !== "magpie" && mode !== "jev" ? controlDecision(excerpt, mode)
         : await inner.assess({ topic: "check", excerpt, shareable: true }, member.permit(), receipts);
       const wallMs = Math.ceil(performance.now() - start);
       rows.push({ caseId, mode, expected, actual, wallMs, receipts });

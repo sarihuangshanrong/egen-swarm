@@ -227,6 +227,21 @@ The host starts two isolated CLI processes per case. Both must exit cleanly. Ins
 the four rows in `.local/`. Expect four verified releases, no missed or redundant wakes
 and six requests including the two superseded turns already sent.
 
+## Status reports from mixed evidence
+
+Run `npm run measure -- --mixed-rules` for private decisions and
+`npm run measure:findings` to [verify the resulting answers](evidence/README.md#what-did-a-private-wake-change).
+Both members decide from the initial two receipts. Compare the latest evidence with
+the stale view after the first member supplies a new source. Verify the launch count
+even when the thread contains only one additional reference. In the redacted rows,
+`reads` records attempts in delivery order. A failed product check can support a
+correct finding. An archive process failure cannot supply evidence.
+
+Run `npm run measure:snapshots` to repeat the [changed snapshot comparison](evidence/README.md#can-a-familiar-pass-hide-a-new-failure).
+Use `node --test test/check-evidence.test.ts` for the independent refusal, late arrival,
+revocation and stale citation cases. Each measurement writes under `.local/` and
+requires only the synthetic archive and local Node runtime. No model keys are needed.
+
 ## Changing test definitions
 
 Run `npm run measure:revisions` for [eight products under five policies](evidence/README.md#what-if-the-same-test-name-means-something-different).

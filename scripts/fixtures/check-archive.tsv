@@ -1,0 +1,12 @@
+101	Offline launch	Atlas 8	ARM	passed	run-101
+102	Offline launch	Atlas 8	x86	passed	run-102a
+102	Offline launch	Atlas 8	ARM	failed	run-102
+103	Restore	Cedar 4	full snapshot	passed	run-103a
+103	Restore	Cedar 5	full snapshot	passed	run-103
+104	Restore	Cedar 5	full snapshot	passed	run-104
+105	Keyboard navigation	Flora 3	French	failed	run-105
+105	Keyboard navigation	Flora 3	English	passed	run-105a
+106	Keyboard navigation	Flora 3	French	passed	run-106
+107	Export	Harbor 7	PDF	passed	run-107
+108	Export	Harbor 7	CSV	passed	run-108a
+108	Export	Harbor 7	PDF	passed	run-108

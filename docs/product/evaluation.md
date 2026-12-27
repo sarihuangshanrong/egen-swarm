@@ -76,6 +76,61 @@ case or zero correct judgments. A complete list of responses alone cannot verify
 pricing. Test a synthetic matrix in which all eight Jev decisions escalate but
 the recorded totals cover only Jev. It must fail the pricing check.
 
+## Can a private decision change the delivered finding?
+
+Use the eight fixed requests in the [mixed attention protocol](#mixed-attention-protocol-v1).
+Return a single status row with operation, revision, target, pass or fail and one
+verifiable source. No publication. Four requests already have an exact public pass.
+For the others a local archive has two passes and two failures. A documented failure
+is a valid answer. Missing, mismatched or contradictory evidence cannot establish one.
+Keep the review key outside the decision and archive code.
+
+Give two synthetic members with separate owners the same initial snapshot and
+permission for at most one read-only archive query each. Both privately decide before
+either acts. A wake is an opportunity to inspect. Check permission again before
+inspection and sharing. A member that finds a receipt can add its reference to the
+shared evidence. Suppress duplicate references. The second member can reconsider
+after the first supplies matching evidence. Neither has to volunteer.
+
+Run eight requests in both member orders under four policies. Rotate policy order.
+Use five seconds per finding including both decisions, local process startup, lookups
+and review. No model calls. Charge one simulated unit to the caller per archive
+process started, including errors. Record per-position attempts, actual citations,
+public additions, missed gaps, unnecessary and repeated reads, elapsed time and
+units per verified finding. Include unsuccessful attempts in unit costs.
+
+| Policy | Falsifiable expectation over 16 attempts |
+| --- | --- |
+| Always wake | Deliver all findings but inspect eight already covered requests |
+| Match fields across receipts | Miss the eight requests without a complete public receipt |
+| Match whole receipts without rereading | Deliver all findings but repeat eight archive reads |
+| Match whole receipts and reread | Deliver all findings with eight reads, no repeat and no unnecessary read |
+
+A second member may inspect after a refusal, failed read or unrelated update.
+Test these separately, including authority lost during the first read. Exclude
+these fault injections from the 64 matched trials. A private decision, invocation
+or lookup count alone cannot certify delivery. Do not project local inspection
+units onto a model bill.
+
+### Can a remembered pass silence a new failure?
+
+A probe found that a pass copied from A1 suppressed the A2 inspection because
+operation, revision and target were identical. Treat the trusted snapshot identifier
+as part of the evidence scope. Reopen a synthetic SQLite notebook for the other
+request in each pair, going from public pass to gap. Run A1 to A2, B2 to B1,
+C2 to C1 and D1 to D2. The current task must cite its own snapshot even if the
+old status happens to agree. Two current checks failed and two passed.
+
+Compare a fresh notebook, a retained reference checked against the current
+snapshot, deliberate forgetting, direct inspection without recall, and an
+unchecked reuse control. These 20 trials have five seconds each including both
+sessions. The same permitted local archive is available in every case. Only the
+reference to a prior public record may be remembered. Never post a private note.
+Count current citations, wrong statuses, skipped checks, archive reads and time
+per verified finding. Expect four verified answers and four reads for each safe
+policy. A correct guess with an old citation must fail. These are changed snapshots
+of known tasks. They cannot establish general skill acquisition.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

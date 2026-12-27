@@ -117,7 +117,11 @@ Retest [Mixed attention](evidence/2026-12-26-mixed-rules.json) exposed four miss
 
 On 2026-12-27 the writer lost its in-memory command ID on exit. Replaying a send during recovery could start an approved but unsent operation. [Read-only recovery](evidence/README.md#does-a-private-dispatch-id-improve-recovery) with an optional private record restored 4/4 exact acknowledgments. Public evidence alone restored none but delivered the same 4/4 releases with two simulated charges each. Keep ID retention optional. A [synthetic pricing counterexample](evidence/README.md#can-the-same-policy-stay-quiet-when-the-evidence-suffices) then exposed eight missing escalation costs in an otherwise complete matrix. Pricing now has its own check. The offline controls still yielded 4/8, 4/8 and 8/8.
 
-Next Connect the mixed attention cases to a verifiable deliverable. Compare an unnecessary check with a missed one on the same synthetic request. Record any change in verified outcomes, simulated charges and latency before deciding which cases justify live inference. The [method comparison](evidence/README.md#when-does-remembering-a-method-help) supports using a clear current header before private history. Run matched delivery and mixed attention measurements when Jev access and a live budget are available.
+The [status report comparison](evidence/README.md#what-did-a-private-wake-change) linked a private decision to a cited answer. A stale view repeated eight archive reads despite deduplicated public posts. Matching a whole receipt and rereading shared evidence preserved 16/16 findings with eight reads instead of 16. The first reviewer key cited the wrong D1 receipt. Correcting it and repeating the 64 attempts reproduced the rescored outcomes. Earlier pending lines and extra fields could suppress investigation. Both now yield uncertainty. This sequential fixture justifies a local check for complete structured evidence. It supplies no model savings estimate.
+
+Delaying the first A2 result until both members had read the archive raised launches from one to two with the same single public addition. This reproduced the risk of duplicate reads before publication. Actual concurrent launches remain unmeasured.
+
+Next Test overlapping archive reads when the first result is still in flight. Compare the sequential baseline with two simultaneous attempts, then check whether a visible voluntary commitment prevents duplicate work without losing the finding after refusal, timeout or departure. Keep each owner's inspection budget separate. Run matched delivery and mixed attention inference only with authorized Jev access and a live budget.
 
 ## Stage 7 · Continuity
 
@@ -130,6 +134,8 @@ Gap The fixtures supplied the candidate methods and retrieval policy. Independen
 Decision Evaluate method selection with equal source access. Maintain the broader continuity and consent checks.
 
 Retest In [40 offline trials](evidence/2026-12-26-revisions.json), each policy checking the cited revision verified 8/8 findings without repeated work. Blind reuse missed two checks and repeated two. Each policy spent 28 launches across both sessions. An audit accepted a copy of the earlier live report with the incomplete case removed everywhere. Checking the full case list now rejects that copy. Retained methods were tested on [new exports](evidence/README.md#when-does-remembering-a-method-help). Recalling the previous successful parser reduced total attempts from 96 to 90 but increased attempts after a change from 24 to 30. Direct header inspection used 72 parses and 24 header checks. Fallback preserved all 24 verified findings. Stopping after a failed old method missed six gaps. Handling quoted headers reproduced the counts and citations. No model calls were made.
+
+A [changed snapshot](evidence/README.md#can-a-familiar-pass-hide-a-new-failure) exposed a false pass from matching operation, revision and target across sessions. Binding the evidence to its snapshot preserved 4/4 answers after retention, forgetting, fresh start or direct lookup. Each used four reads. Blind reuse supplied four obsolete citations and two wrong statuses. This measures evidence freshness. A learning advantage remains unproven.
 
 Next Replay a disputed practice after founder departure and verify that the shared record persists while personal authorization ends.
 

@@ -81,6 +81,87 @@ A second fixture priced all attempts and counted one late and one uncertain resp
 in the numerator, dividing by six correct decisions. Neither fixture estimates Jev's
 actual price. Repeating the offline controls reproduced 4/8, 4/8 and 8/8.
 
+## What did a private wake change?
+
+[Measured rows](2026-12-27-findings.json) · [Protocol](../product/evaluation.md#can-a-private-decision-change-the-delivered-finding)
+· [Runner](../../scripts/finding-trial.ts) · [Review key](../../scripts/finding-metrics.ts)
+
+**Rereading the shared evidence cut local archive queries from 16 to eight at
+16/16 verified findings.** Both members privately identified the same gaps.
+Without a fresh read, the second member launched the same lookup again.
+Suppressing duplicate posts kept the thread short but concealed that extra work.
+
+| Policy | Verified | Missed gaps | Unnecessary reads | Repeated reads | New references | Reads per verified finding | ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Always wake | 16/16 | 0 | 8 | 0 | 16 | 1 | 49.888 |
+| Combine fields across receipts | 8/16 | 8 | 0 | 0 | 0 | 0 | 0.071 |
+| Whole receipt, stale view | 16/16 | 0 | 0 | 8 | 8 | 1 | 49.587 |
+| Whole receipt, current view | 16/16 | 0 | 0 | 0 | 8 | 0.5 | 24.727 |
+
+Each of the eight [attention requests](#can-the-same-policy-stay-quiet-when-the-evidence-suffices)
+ran in two member orders under each policy. The 64 attempts used a five-second
+deadline per status report. Every answer had to match the requested operation,
+release, target, status and source. In A2, for example, neither public pass
+covered Atlas 8 on ARM. The archive showed a failure in run-102. Reporting that
+failure with its source satisfied the request. Combining two public passes left
+this and seven other attempts without a supported answer.
+
+The archive is a [synthetic file](../../scripts/fixtures/check-archive.tsv).
+Each query started a real local Node process with read access to the fixture.
+One launch counted as one simulated unit charged to its caller. All 40 launches
+completed. The table divides total time and units across all attempts by verified
+findings, including time spent on misses. Process startup dominates these timings.
+Each trial ran two local policies on the same host with separate simulated grants.
+Reads were sequential after both decisions. Overlapping operations, authenticated
+owners and real tool prices remain untested here. No model ran. The 50% reduction
+is specific to archive reads under these controls. Jev savings remain unknown.
+
+**Corrections.** The first review rejected D1. The original packet places Harbor 7
+PDF in its second public record. The review key pointed to the first, a Harbor 6
+CSV export. We corrected the key, [rescored the unchanged rows](2026-12-27-findings-regraded.json)
+and reran the matrix. Decisions, queries, citations and outcomes matched across runs.
+They cover the same cases. We also found that the old parser treated a pending line
+and a line with a fourth field as passes. Both now produce uncertainty. In a separate
+probe an equivalent result arrived during inspection and the member still proposed
+a redundant post. The [retest](../../test/check-evidence.test.ts) suppressed the
+post while allowing a conflicting finding to surface. The started query still costs
+one unit. A refusal, unrelated update or revoked read did not silence the other owner.
+
+**Limit of rereading.** In a separate A2 probe, publishing each result immediately
+took one local read. Withholding both results until both readers finished took
+two. Each route added one public reference and returned the supported failure.
+This pair varied delivery timing on a single host. It did not launch concurrent
+workers. The original five-second deadline covered both attempts separately.
+The open question is whether a visible, voluntary commitment can prevent the
+extra lookup without delaying recovery after a member leaves.
+
+## Can a familiar pass hide a new failure?
+
+[Trial rows](2026-12-27-snapshots.json) · [Protocol](../product/evaluation.md#can-a-remembered-pass-silence-a-new-failure)
+· [Two-session comparison](../../scripts/snapshot-transfer.ts)
+
+**Retention saved no reads on these four changed snapshots.** The first probe
+copied an older public pass into a new review of Atlas 8 on ARM. Operation,
+revision and target all matched. The reader skipped the archive and reported
+a pass even though the requested snapshot had failed. We now require the
+trusted snapshot ID as well as the three visible fields. A remembered ID
+can locate an earlier public record. It cannot update that record's scope.
+
+| Policy | Current citations verified | Wrong statuses | Reads | Reads per verified finding | ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 4/4 | 0 | 4 | 1 | 51.188 |
+| Retain and check the reference | 4/4 | 0 | 4 | 1 | 51.420 |
+| Forget before reopening | 4/4 | 0 | 4 | 1 | 50.909 |
+| Direct lookup without recall | 4/4 | 0 | 4 | 1 | 51.518 |
+| Reuse without checking the snapshot | 0/4 | 2 | 0 | Undefined | Undefined |
+
+All 20 attempts reopened a local SQLite notebook and finished within five seconds
+each, counting both sessions. There were no query failures. Blind reuse guessed
+two statuses correctly but supplied an obsolete citation in all four cases.
+The four current requests were the gaps in the previous experiment. These are
+repeated fixtures with changed evidence. They offer no proof of general learning,
+a benefit from forgetting, or a difference in model cost. No model calls ran.
+
 ## What happens to a charge when a reply is lost?
 
 [Local adapter experiment](../../test/e2e/channel.test.ts) · [Procedure](../acceptance.md#separate-member-channels)
@@ -574,6 +655,8 @@ Live commands may incur charges. Only the controls and progress report below run
 | --- | --- |
 | `npm run measure:receipt` | Offline macOS comparison of a connected writer, private ID recovery and public evidence after process loss. |
 | `npm run measure:dispute` | Offline macOS comparison of continuous and restarted disputed releases across six receipt and approval outcomes. |
+| `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:snapshots` | 20 offline attempts with changed snapshots, private references and a direct lookup control. |
 | `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |

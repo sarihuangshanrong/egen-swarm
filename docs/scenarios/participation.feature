@@ -3,6 +3,17 @@ Feature: Joining a space and deciding when to participate
   Members with the same tools can form different intentions.
   The owner decides what a personal agent is allowed to use and share.
 
+  @ES-03 @ES-04 @ES-09 @ES-19
+  Scenario: An exact receipt arrives between a private wake and a local inspection
+    Given two equally authorized members see passing receipts for different release targets
+    And neither receipt matches the whole requested check
+    When both independently consider inspecting the archive
+    And the first member provides a verifiable result for the exact release and target
+    Then the second can suppress its redundant lookup and public reply
+    And a supported failure counts as an answer to a status request
+    And an unrelated update or a private refusal cannot fill the gap
+    And a member losing permission during inspection cannot share its result
+
   @ES-03 @ES-07
   Scenario: A quiet member sees an open check again after a handoff
     Given two members with different owners can both check first use

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
+import { snapshotResults } from "./snapshot-transfer.ts";
+import { findingDeadlineMs, findingResults } from "./finding-metrics.ts";
 import { receiptDeadline, receiptResults } from "./receipt-metrics.ts";
 import { disputeDeadline, disputeResults } from "./dispute-metrics.ts";
 import { observerDeadline, observerResults } from "./observer-metrics.ts";
@@ -27,6 +29,29 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "snapshot-transfer") {
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.model, null);
+      const { summary, complete } = snapshotResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([mode, s]) =>
+        mode + " " + s.verified + "/" + s.attempted + " (" + s.wrong + " wrong statuses, " + s.reads + " reads)"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
+    if (data.experiment === "mixed-findings") {
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.model, null);
+      const { summary, complete } = findingResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([mode, s]) =>
+        mode + " " + s.verified + "/" + s.attempted + " (" + s.missed + " missed, "
+          + s.units + " reads, " + (s.unitsPerVerified ?? "unknown") + " per verified finding)"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "receipt-recovery") {
       assert.equal(data.deadlineMs, receiptDeadline);
       assert.equal(data.model, null);

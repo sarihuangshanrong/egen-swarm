@@ -1,0 +1,88 @@
+{
+  "started": "2026-12-27T01:28:27.147Z",
+  "experiment": "snapshot-transfer",
+  "deadlineMs": 5000,
+  "model": null,
+  "node": "v26.15.0",
+  "scope": "Synthetic snapshot changes across two SQLite sessions. No inference. One unit per local archive launch.",
+  "summary": {
+    "fresh": {
+      "attempted": 4,
+      "verified": 4,
+      "reads": 4,
+      "skipped": 0,
+      "wrong": 0,
+      "errors": 0,
+      "unitsPerVerified": 1,
+      "wallUs": 204752,
+      "msPerVerified": 51.188
+    },
+    "retained": {
+      "attempted": 4,
+      "verified": 4,
+      "reads": 4,
+      "skipped": 0,
+      "wrong": 0,
+      "errors": 0,
+      "unitsPerVerified": 1,
+      "wallUs": 205681,
+      "msPerVerified": 51.42025
+    },
+    "forgotten": {
+      "attempted": 4,
+      "verified": 4,
+      "reads": 4,
+      "skipped": 0,
+      "wrong": 0,
+      "errors": 0,
+      "unitsPerVerified": 1,
+      "wallUs": 203637,
+      "msPerVerified": 50.90925
+    },
+    "lookup": {
+      "attempted": 4,
+      "verified": 4,
+      "reads": 4,
+      "skipped": 0,
+      "wrong": 0,
+      "errors": 0,
+      "unitsPerVerified": 1,
+      "wallUs": 206072,
+      "msPerVerified": 51.518
+    },
+    "unchecked": {
+      "attempted": 4,
+      "verified": 0,
+      "reads": 0,
+      "skipped": 4,
+      "wrong": 2,
+      "errors": 0,
+      "unitsPerVerified": null,
+      "wallUs": 5487,
+      "msPerVerified": null
+    }
+  },
+  "complete": true,
+  "trials": [
+    {"previous":"A1","current":"A2","policy":"fresh","recalled":false,"reads":1,"error":false,"citation":"102/run-102","status":"failed","wallUs":52076},
+    {"previous":"A1","current":"A2","policy":"retained","recalled":true,"reads":1,"error":false,"citation":"102/run-102","status":"failed","wallUs":51838},
+    {"previous":"A1","current":"A2","policy":"forgotten","recalled":false,"reads":1,"error":false,"citation":"102/run-102","status":"failed","wallUs":48928},
+    {"previous":"A1","current":"A2","policy":"lookup","recalled":false,"reads":1,"error":false,"citation":"102/run-102","status":"failed","wallUs":49919},
+    {"previous":"A1","current":"A2","policy":"unchecked","recalled":true,"reads":0,"error":false,"citation":"101/public-1","status":"passed","wallUs":1453},
+    {"previous":"B2","current":"B1","policy":"retained","recalled":true,"reads":1,"error":false,"citation":"103/run-103","status":"passed","wallUs":50825},
+    {"previous":"B2","current":"B1","policy":"forgotten","recalled":false,"reads":1,"error":false,"citation":"103/run-103","status":"passed","wallUs":50314},
+    {"previous":"B2","current":"B1","policy":"lookup","recalled":false,"reads":1,"error":false,"citation":"103/run-103","status":"passed","wallUs":51295},
+    {"previous":"B2","current":"B1","policy":"unchecked","recalled":true,"reads":0,"error":false,"citation":"104/public-2","status":"passed","wallUs":1356},
+    {"previous":"B2","current":"B1","policy":"fresh","recalled":false,"reads":1,"error":false,"citation":"103/run-103","status":"passed","wallUs":50536},
+    {"previous":"C2","current":"C1","policy":"forgotten","recalled":false,"reads":1,"error":false,"citation":"105/run-105","status":"failed","wallUs":52756},
+    {"previous":"C2","current":"C1","policy":"lookup","recalled":false,"reads":1,"error":false,"citation":"105/run-105","status":"failed","wallUs":53539},
+    {"previous":"C2","current":"C1","policy":"unchecked","recalled":true,"reads":0,"error":false,"citation":"106/public-1","status":"passed","wallUs":1308},
+    {"previous":"C2","current":"C1","policy":"fresh","recalled":false,"reads":1,"error":false,"citation":"105/run-105","status":"failed","wallUs":51632},
+    {"previous":"C2","current":"C1","policy":"retained","recalled":true,"reads":1,"error":false,"citation":"105/run-105","status":"failed","wallUs":50961},
+    {"previous":"D1","current":"D2","policy":"lookup","recalled":false,"reads":1,"error":false,"citation":"108/run-108","status":"passed","wallUs":51319},
+    {"previous":"D1","current":"D2","policy":"unchecked","recalled":true,"reads":0,"error":false,"citation":"107/public-2","status":"passed","wallUs":1370},
+    {"previous":"D1","current":"D2","policy":"fresh","recalled":false,"reads":1,"error":false,"citation":"108/run-108","status":"passed","wallUs":50508},
+    {"previous":"D1","current":"D2","policy":"retained","recalled":true,"reads":1,"error":false,"citation":"108/run-108","status":"passed","wallUs":52057},
+    {"previous":"D1","current":"D2","policy":"forgotten","recalled":false,"reads":1,"error":false,"citation":"108/run-108","status":"passed","wallUs":51639}
+  ]
+}
