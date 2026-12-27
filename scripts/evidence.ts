@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareHistory } from "./history-comparison.ts";
+import { receiverResults, offsetMs, slowMs } from "./receiver-metrics.ts";
 import { deadlineResults, publicationMs } from "./review-deadline-metrics.ts";
 import { observationResults } from "./review-observation-metrics.ts";
 import { admissionResults } from "./admission-metrics.ts";
@@ -50,7 +51,23 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "receiver") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.publicationMs, publicationMs);
+      assert.equal(data.slowMs, slowMs);
+      assert.equal(data.offsetMs, offsetMs);
+      const { complete, summary } = receiverResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([key, item]) => key + " " + item.timely + "/"
+        + item.attempted + " timely (" + item.eventual + " eventual, " + item.pending + " unresolved reads, "
+        + item.launches + " launches, " + item.msPerTimely?.toFixed(2) + " ms per timely result)"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "review-deadline") {
+      assert.equal(data.receiver ?? "blocking", file.endsWith("-async.json") ? "async" : "blocking");
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);
       assert.equal(data.publicationMs, publicationMs);

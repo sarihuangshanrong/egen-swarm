@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { promisify } from "node:util";
+import { execFile, spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { finding, parseCheckPacket, prepareInspection, type CheckTarget, type CheckResult } from "../src/check-evidence.ts";
 import { cases, controlDecision } from "./mixed.ts";
@@ -14,8 +15,21 @@ export function archiveArgs(required: CheckTarget) {
     "--allow-fs-read=" + data, entry, required.snapshot, required.operation, required.revision, required.target];
 }
 
-export function queryArchive(required: CheckTarget, timeout: number): CheckResult {
-  const result = spawnSync(process.execPath, archiveArgs(required), {
+const run = promisify(execFile);
+
+export async function readArchive(required: CheckTarget, timeout: number, slow = false): Promise<CheckResult> {
+  const args = archiveArgs(required);
+  if (slow) args.push("--slow");
+  const { stdout } = await run(process.execPath, args, {
+    timeout, maxBuffer: 4096, encoding: "utf8", env: { SYSTEMROOT: process.env.SYSTEMROOT },
+  });
+  return JSON.parse(stdout);
+}
+
+export function queryArchive(required: CheckTarget, timeout: number, slow = false): CheckResult {
+  const args = archiveArgs(required);
+  if (slow) args.push("--slow");
+  const result = spawnSync(process.execPath, args, {
     timeout, maxBuffer: 4096, encoding: "utf8", env: { SYSTEMROOT: process.env.SYSTEMROOT },
   });
   if (result.error || result.status !== 0) throw new Error("Archive query failed");

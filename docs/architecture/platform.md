@@ -211,8 +211,8 @@ on every change. Older inspection clients cannot start a private offer
 or settle it with a citation.
 
 The offer names its holder publicly. It carries no promise to publish.
-The journal reserves the payer before launch. A trusted synchronous
-reader can attest to exit by returning a terminal receipt. The journal
+The journal reserves the payer before launch. A trusted reader can
+attest to exit by returning a matching terminal receipt. The journal
 persists only the exit flag alongside the existing reservation. The host
 keeps the validated citation in memory and gives the holder a single-use
 decision token. A member cannot supply a replacement result or authorize
@@ -230,6 +230,22 @@ receipt cannot establish that the reader finished. The journal keeps
 unknown outcomes pending for reconciliation. This design assumes one
 local host and a trusted reader. It supplies no distributed fencing or
 proof of termination for an external tool.
+
+The [asynchronous reader](../../src/local-adapter.ts) commits the
+reservation before starting I/O. It holds no SQLite transaction while
+the process is running. The trusted host awaits `ready` and calls
+`take()` once to obtain a private response. Only that response may
+cross the member pipe. The host checks the current connection, grant,
+admission lifetime and pending operation again before delivery. A
+reconnect or closure invalidates the earlier connection even if the
+same key returns. After a confirmed exit, the old result is discarded
+and no replacement receives the private text. A missing, rejected
+or mismatched receipt leaves the slot pending and the payer charged.
+
+The [review experiment](../acceptance.md#independent-archive-receivers)
+uses separate journals and signing sessions per archive check. This
+isolates unrelated work on one host. A reservation applies to its own
+check. There is no shared allowance across these independent journals.
 
 ### Owner enrollment for private reviews
 

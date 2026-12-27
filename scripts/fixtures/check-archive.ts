@@ -1,8 +1,10 @@
+import { setTimeout } from "node:timers/promises";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 
 // Each synthetic snapshot is independent. Read just one exact result from the fixed fixture.
 const [snapshot, job, build, device] = process.argv.slice(2);
+if (process.argv[6] === "--slow") await setTimeout(800);
 if (process.argv[6] === "--wait") {
   // Test barrier. Report a live archive process before the parent allows the read.
   process.stdout.write("ready\n");

@@ -8,7 +8,7 @@ import { InspectionJournal } from "../src/inspection-journal.ts";
 import { reviewAdapter, reviewAdmission } from "../src/local-adapter.ts";
 import { admissionRow, type AdmissionRow, type AdmissionPlan } from "./admission-metrics.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
-import { queryArchive } from "./finding-trial.ts";
+import { queryArchive, readArchive } from "./finding-trial.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
 const publicKey = (pin: string) => createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" });
@@ -30,6 +30,9 @@ export async function enrollReviewers(options: {
   substitute?: boolean;
   observer?: boolean;
   deadline?: number;
+  receiver?: "blocking" | "async";
+  slowFirst?: boolean;
+  loseFirst?: boolean;
 }) {
   const { root, names, start, signal, journal, ceiling, pipes, row, target, route } = options;
   const members = join(root, "members");
@@ -61,11 +64,22 @@ export async function enrollReviewers(options: {
     const reviewMs = options.deadline ? findingDeadlineMs : 300;
     const candidate = pins[options.substitute && index === 0 ? 1 : index]!;
     const memberKey = publicKey(candidate);
-    const inspect = (scope: CheckTarget) => {
+    const reserve = () => {
       const remaining = Math.floor(findingDeadlineMs - (performance.now() - start));
       assert.ok(!row.launched[index] && remaining > 0);
       row.launched[index] = 1;
-      return queryArchive(scope, remaining);
+      return remaining;
+    };
+    const slow = index === 0 && options.slowFirst;
+    const lose = index === 0 && options.loseFirst;
+    const inspect = options.receiver === "async" ? {
+      async read(scope: CheckTarget) {
+        const receipt = await readArchive(scope, reserve(), slow);
+        return lose ? undefined : receipt;
+      },
+    } : (scope: CheckTarget) => {
+      const receipt = queryArchive(scope, reserve(), slow);
+      return lose ? undefined : receipt;
     };
     let adapter: ReturnType<typeof reviewAdapter>;
     if (route === "local") {

@@ -332,3 +332,12 @@ Feature: Finding work and keeping commitments without a lead
     And a reader may still withhold a private receipt
     And the read remains charged to the reader's owner
     And neither choice assigns the gap to the member who declined
+
+  @ES-03 @ES-04 @ES-06 @ES-07
+  Scenario: A slow receiver leaves another review free to finish
+    Given two signed review sessions on distinct checks share a local host
+    When a holder starts a slow read and a peer volunteers for the other check
+    Then the peer can deliver its own evidence before the slow receipt returns
+    And the slow operation remains visibly pending with the original payer
+    And a competing offer on that same check cannot start another read
+    And each member can independently withhold its result

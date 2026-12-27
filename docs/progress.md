@@ -287,7 +287,15 @@ Decision Verify the installed version on every actual launch. Allow an opt-in wa
 
 Retest Two [120-attempt runs](evidence/2026-12-27-review-deadline.json) matched apart from elapsed times. Deferral reduced CLI starts from 20 to eight with 12 timely results and 20 reads. Total ms per timely result fell from 2,416 to 1,187 with the CLI and rose from 228 to 241 locally. The 25 ms timer often ran about 50 ms after queuing because of the synchronous reader. The earlier 112 observer cases reproduced apart from timing. The CLI sandbox and interruption checks passed. No model ran. Jev savings and independent learning remain unknown.
 
-Next Replace the blocking archive read in the isolated review experiment with a nonblocking receiver. Compare the same deadlines, including a revocation while a read is pending, a confirmed exit and a missing receipt. Verify that a slow read cannot freeze a peer, transfer a charge or reopen an uncertain launch. The live comparison still needs Jev access, prices and authorized spend.
+Observed The [asynchronous replay](evidence/2026-12-27-review-deadline-async.json) brought the median deferred check on 24 skipped requests from 50.2 to 26.6 ms. All 120 earlier timing classifications matched. The faster timer alone delivered no extra answers.
+
+Gap One review alone could not show whether another goal stayed responsive. In the [two-question comparison](evidence/README.md#can-a-slow-check-delay-an-unrelated-answer), the blocking reader delayed all 16 unrelated answers during slow reads past the 750 ms target. A separate wrong-snapshot probe reopened a slot even though the receipt did not prove that the pending check finished.
+
+Decision Commit the reservation before asynchronous I/O and recheck the operation, grant and original session at delivery. Keep receipts private until the member decides. Reject mismatched receipts on both paths without releasing the slot.
+
+Retest All 40 pairs reproduced. Timely answers rose from 8/40 to 24/40. Both routes delivered 32/40 within five seconds at 44 launches, including four replacements after confirmed exits. Four unknown reads stayed blocked and four readers withheld their results. A wrong snapshot, invalid source or missing receipt kept the original reservation. Costs are simulated archive units. No inference ran.
+
+Next Test recovery of the four unresolved reads using a terminal acknowledgment from the original synthetic receiver after host restart. Compare waiting with voluntary reentry after a matching acknowledgment. Try another snapshot, payer and operation. Preserve unknown outcomes, the original charge and the member's disclosure choice. Live model comparison still requires Jev access, rates and authorized spend.
 
 ## Stage 7 · Continuity
 

@@ -261,6 +261,37 @@ export class InspectionJournal {
       s.reserved.push(payer);
       return { ...required };
     });
+    const finish = (id: string, receipt: CheckResult) => {
+      const result = finding(required, [receipt]);
+      // A receipt for another snapshot cannot prove this operation exited.
+      if (!result) return;
+      const confirmed = this.#change(s => {
+        if (!s.held?.privateRead || s.held.id !== id || s.held.state !== "pending") return false;
+        if (!live()) {
+          s.held = null;
+          return false;
+        }
+        s.held.exited = true;
+        return true;
+      });
+      if (!confirmed) return;
+      // Never store the private receipt or let a client replace it. A share
+      // writes attribution, citation and terminal state in one transaction.
+      return {
+        result: { ...result },
+        current: () => this.#change(s => s.held?.id === id && s.held.exited === true && live()),
+        decide: (choice: "share" | "withhold") => this.#change(s => {
+          const held = s.held;
+          if (!held?.privateRead || !held.exited || held.id !== id || held.state !== "pending" || held.member !== member) return false;
+          s.held = null;
+          const active = this.#grant(member);
+          if (choice !== "share" || !live() || !same(held, active) || active?.review !== "share") return false;
+          s.author = member;
+          s.result = result;
+          return true;
+        }),
+      };
+    };
     return {
       read: () => this.#change(s => live() ? structuredClone(view(s)) : undefined),
       // Local observation needs its own opt-in. Project the view before
@@ -305,32 +336,15 @@ export class InspectionJournal {
         if (!target) return;
         const receipt = inspect(target);
         if (!receipt) return;
-        const result = finding(required, [receipt]);
-        const confirmed = this.#change(s => {
-          if (!s.held?.privateRead || s.held.id !== id || s.held.state !== "pending") return false;
-          if (!result || !live()) {
-            s.held = null;
-            return false;
-          }
-          s.held.exited = true;
-          return true;
-        });
-        if (!confirmed || !result) return;
-        // Never store the private receipt or let a client replace it. A share
-        // writes attribution, citation and terminal state in one transaction.
-        return {
-          result: { ...result },
-          decide: (choice: "share" | "withhold") => this.#change(s => {
-            const held = s.held;
-            if (!held?.privateRead || !held.exited || held.id !== id || held.state !== "pending" || held.member !== member) return false;
-            s.held = null;
-            const active = this.#grant(member);
-            if (choice !== "share" || !live() || !same(held, active) || active?.review !== "share") return false;
-            s.author = member;
-            s.result = result;
-            return true;
-          }),
-        };
+        const review = finish(id, receipt);
+        if (review) return { result: review.result, decide: review.decide };
+      },
+      inspectLater: (id: string, inspect: (target: CheckTarget) => Promise<CheckResult | undefined>) => {
+        const target = launch(id, true);
+        if (!target) return;
+        // The reservation is committed before starting I/O. Never hold a
+        // database transaction across the await or infer exit from failure.
+        return inspect(target).then(receipt => receipt && finish(id, receipt));
       },
     };
   }

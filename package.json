@@ -32,6 +32,7 @@
     "measure:review": "node scripts/measure-review.ts",
     "measure:admission": "node scripts/measure-admission.ts",
     "measure:review-deadline": "node scripts/measure-review-deadline.ts",
+    "measure:receiver": "node scripts/measure-receiver.ts",
     "measure:review-observer": "node scripts/measure-review-observer.ts",
     "measure:withdrawals": "node scripts/measure-withdrawals.ts",
     "measure:context": "node scripts/measure-context.ts",

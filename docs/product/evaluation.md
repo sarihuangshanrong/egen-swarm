@@ -1030,6 +1030,41 @@ acts within the window. Check whether the delay hurts the eight
 cases without a volunteer. The timer is a local experiment, not a
 proposed service deadline. Retain all 120 rows.
 
+### Can a slow read freeze another review?
+
+Compare the current blocking archive command with an asynchronous
+invocation of the same child. First replay the 120 observation pairs
+with the new receiver and the same 750 ms publication and five-second
+completion targets. Check all payments, outcomes and observer counts.
+A difference in delivery time alone need not change coverage.
+
+Then admit two independent archive questions in parallel under the
+same host. Use Italian captions and encrypted restore in both orders,
+two owner orders and five situations. Interleave the receivers for
+20 pairs per route. Use separate signed member sessions per question.
+Start the second review 25 ms after the first start request becomes
+eligible. Measure actual service time from before enrollment. The
+second member must decide, volunteer, read and publish for itself.
+
+| First review | Expected eventual result |
+| --- | --- |
+| Ordinary read | First reader shares |
+| 800 ms extra delay | First reader shares |
+| Slow read, grant revoked 25 ms into the launch | Fresh volunteer shares after confirmed exit |
+| Same revocation, receipt missing | Slot stays pending and nobody retries |
+| Slow read, reader withholds and peer declines | No citation and no replacement |
+
+The trusted grant source uses elapsed time even while the host is
+blocked. Check the public slot and try a competing offer while the
+receiver is pending. Reject any leaked receipt, repeat charge, wrong
+payer, stale post, launch in an unresolved slot or claim without exact
+evidence. Preserve both charges after a confirmed handoff. Count all
+archive launches at one simulated unit each, including late, missing
+and withheld work. Expect 32 eventual citations in 40 questions on
+each route. Test whether the second review can meet 750 ms during
+all 16 slow reads. Keep full elapsed time and five-second overruns.
+The artificial delay is a stress condition. No model runs.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

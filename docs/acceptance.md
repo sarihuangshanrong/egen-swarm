@@ -413,7 +413,9 @@ the published outcomes. This exercise needs no model credentials.
 ## Publication during an observation
 
 On macOS with the [isolated observer](#optional-openclaw-observer-check),
-run `npm run measure:review-deadline`. Compare the [120 published attempts](evidence/README.md#can-a-peer-deliver-while-an-observer-is-starting)
+run `npm run measure:review-deadline` for the
+[asynchronous receiver](evidence/2026-12-27-review-deadline-async.json).
+Add `-- --blocking` to reproduce the original receiver. Compare the [120 published attempts](evidence/README.md#can-a-peer-deliver-while-an-observer-is-starting)
 with the fresh rows in `.local/`. Check both owners, both archive
 snapshots and five situations per route. Require one authorized read
 per attempt, 16 exact eventual citations and four private withholds
@@ -423,6 +425,22 @@ publication target. Recompute the results with `npm run progress`.
 Run `node --test test/review-deadline.test.ts test/review-observer.test.ts`
 to exercise timing boundaries, stale queued observations and charges.
 No model credentials or external accounts are used.
+
+## Independent archive receivers
+
+Run `npm run measure:receiver` on macOS with no credentials. Each route
+starts two independent signed reviews per pair. Verify both receipt
+times against the 750 ms target, including enrollment, and the full
+pair against five seconds, including shutdown. Check the
+[40 pairs](evidence/README.md#can-a-slow-check-delay-an-unrelated-answer)
+for 32 eventual answers, four missing receipts, four withholds and
+44 reads per route. Timeliness depends on the machine. A missing or
+unrelated receipt must never authorize a replacement. The trusted
+grant source revokes access by elapsed time, even during a blocking
+read. Run `node --test test/review-receiver.test.ts` to exercise
+connection replacement, authority loss, single-use delivery, invalid
+receipts and cost accounting. Run `npm run progress` to rescore the
+published rows.
 
 ## Concurrent archive readers
 

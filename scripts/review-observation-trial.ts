@@ -14,7 +14,7 @@ import type { privatePipe } from "./restricted-client.ts";
 import type { ReviewTiming } from "./review-deadline-metrics.ts";
 import { observationRow, type ObservationPlan } from "./review-observation-metrics.ts";
 
-export async function observationTrial(plan: ObservationPlan, timing?: ReviewTiming) {
+export async function observationTrial(plan: ObservationPlan, timing?: ReviewTiming, receiver: "blocking" | "async" = "async") {
   const { scenario, snapshot, reverse, route } = plan;
   const start = performance.now(), deadline = Date.now() + findingDeadlineMs;
   const elapsedUs = () => Math.ceil((performance.now() - start) * 1000);
@@ -37,7 +37,7 @@ export async function observationTrial(plan: ObservationPlan, timing?: ReviewTim
   let cliVersion: string | undefined;
   try {
     const [first, peer] = await enrollReviewers({ root, names, policies, target, start, signal, journal, pipes, row,
-      ceiling: () => "share", route: "brief", observer: true, deadline });
+      ceiling: () => "share", route: "brief", observer: true, deadline, receiver });
     assert.ok(first && peer);
     assert.equal(observeReview(peer.session, 1000), undefined);
     type Member = NonNullable<typeof first>;
@@ -53,9 +53,11 @@ export async function observationTrial(plan: ObservationPlan, timing?: ReviewTim
       const { pipe, session } = client;
       const action = await pipe.ask(held);
       if (timing) timing.startUs = elapsedUs();
-      const response = session.request(action);
+      const started = session.request(action);
       assert.equal(session.request(action).type, "refused");
       row.retriesBlocked++;
+      if (started.type === "reading") await started.ready;
+      const response = started.type === "reading" ? started.take() : started;
       if (response.type === "released") {
         row.releases++;
         return;

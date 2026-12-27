@@ -728,6 +728,62 @@ the comparison incomplete but still credited four verified releases. The
 scorer now credits three and retains all eight charges and all elapsed time.
 The two original reports passed rescoring unchanged.
 
+## Can a slow check delay an unrelated answer?
+
+[40 simultaneous pairs](2026-12-27-receiver.json) · [Protocol](../product/evaluation.md#can-a-slow-read-freeze-another-review) · [Runner](../../scripts/measure-receiver.ts)
+
+**Freeing the host recovered 16 timely answers without another
+archive read.** The asynchronous receiver let a second member post
+while a slow check was still running. Both receivers ultimately
+delivered the same 32 answers in 40 questions each.
+
+| Receiver | Timely | Timely second answers during slow reads | Late answers | Archive launches | Launches per timely answer | Total ms per timely answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blocking | 8/40 | 0/16 | 24 | 44 | 5.50 | 2384 |
+| Asynchronous | 24/40 | 16/16 | 8 | 44 | 1.83 | 743 |
+
+Each pair started two independent reviews of Italian captions and
+encrypted restore, with separate journals, member processes and
+owner signers. We reversed both the questions and the owner order.
+Four pairs per route had no added delay. In the other 16 the first
+archive process waited an extra 800 ms. The second review became
+eligible 25 ms after the first start. Median time from first start
+to servicing the second review was 860 ms blocking and 27 ms
+asynchronously. All 16 second answers in the asynchronous stress
+cases appeared before the first receiver returned.
+
+We counted publication within 750 ms of starting the pair. Both
+routes finished all pairs within five seconds including teardown.
+Each route retained four deliberate withholds and four pending reads.
+When a grant expired during a slow read, four matching receipts
+allowed another volunteer to act. All four replacement launches and
+the original charges count. With the same loss of authority and
+no receipt, the slot stayed blocked. No unsupported citation or
+duplicate launch passed. The second run reproduced all 40 pair
+outcomes. Total ms per timely answer were 2,384 and 742 respectively.
+
+Each real archive process represents one simulated unit. The elapsed
+time numerator includes every pair once, including late work and
+non-delivery. Per eventual answer both routes spent 1.375 units.
+The lower cost per timely answer comes from delivering more answers
+on time. This is a synthetic stress test with two question types and
+a deliberately slow local process. It used no inference and cannot
+establish model savings, production throughput or learning.
+
+**Counterexample.** A separate probe supplied a receipt for snapshot
+112 while 109 was pending. The old check accepted a replacement offer
+even though the receipt could not confirm exit for 109. Both receiver
+paths now preserve the original reservation on mismatched evidence.
+[Regression cases](../../test/review-receiver.test.ts) also cover a
+lost connection or changed grant before and after receipt arrival.
+
+**Earlier timing control.** The [120 asynchronous observations](2026-12-27-review-deadline-async.json)
+matched the [blocking run](2026-12-27-review-deadline.json) in all
+outcomes and deadline classifications. Across the 24 skipped
+observations the median time to recheck a 25 ms timer fell from
+50.2 to 26.6 ms. That change alone produced no additional timely
+citation in the single-question exercise.
+
 ## Can a peer deliver while an observer is starting?
 
 [120 attempts](2026-12-27-review-deadline.json) · [Protocol](../product/evaluation.md#can-a-private-observation-delay-another-owners-citation) · [Runner](../../scripts/measure-review-deadline.ts)
@@ -1653,6 +1709,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:receiver` | Two simultaneous archive reviews, grant loss and missing receipts on macOS. Offline. |
 | `npm run measure:review-deadline` | Public delivery during observation, with and without a member-selected delay on macOS. Offline. |
 | `npm run measure:review-observer` | Admitted review with a local rule or fresh OpenClaw CLI on macOS. Offline. |
 | `npm run measure:admission` | Review enrollment and private eligibility in isolated macOS processes. Offline. |

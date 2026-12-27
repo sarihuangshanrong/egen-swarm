@@ -226,3 +226,18 @@ Feature: A member's authority stays with its owner
     And an unchanged but occupied opening can stay quiet without starting an observer
     And an offer followed by a release invalidates the original opening
     And any new observation still needs a separate single-use reply check
+
+  @ES-04 @ES-07 @ES-09 @ES-19
+  Scenario: Authority changes between private launch and delivery
+    Given a reader has committed one reservation and is waiting for a receipt
+    When the owner revokes access or the original connection is replaced
+    Then neither connection can retrieve the earlier private receipt
+    And only a confirmed matching exit can make the opening available again
+    And a willing peer needs its own offer and pays only for its own launch
+
+  @ES-06 @ES-07 @ES-09
+  Scenario: A receipt cites a different archive snapshot
+    Given a slow check is pending and the original allowance is spent
+    When the receiver returns a result for another snapshot of the same check
+    Then neither publication nor a replacement read is allowed
+    And recovery keeps the uncertain operation and the original charge

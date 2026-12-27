@@ -47,6 +47,7 @@ member take the first commitment. The replay embeds twelve public timelines and 
 | `npm run demo -- reminders` | Two standing permissions yield one attributed automatic reminder. |
 | `npm run demo -- unknown --json` | The group leaves an unresolved operation blocked. |
 | `npm run demo -- single --rules` | Run the same case with no model calls. |
+| `npm run measure:receiver` | [Test two independent reviews on one host](docs/evidence/README.md#can-a-slow-check-delay-an-unrelated-answer) during slow reads, revocation and missing receipts. Offline on macOS. |
 | `npm run measure:review-deadline` | [Measure when peers deliver evidence](docs/evidence/README.md#can-a-peer-deliver-while-an-observer-is-starting) while a private observer starts. Requires macOS and a local OpenClaw CLI. |
 | `npm run measure:openclaw` | [Compare fresh and reused OpenClaw processes](docs/evidence/README.md#does-keeping-an-observer-open-help) on synthetic observations. Requires macOS and a local CLI. |
 | `npm run test:openclaw` | [Optional macOS check](docs/acceptance.md#optional-openclaw-observer-check) using an installed OpenClaw CLI and a temporary read-only extension. |
@@ -82,6 +83,11 @@ letting a volunteer continue while another member waited for OpenClaw raised tim
 citations from 0 to 12 in 20 attempts. A local rule delivered 16. All three schedules
 eventually produced the same 16 answers, with four voluntary withholds. The 750 ms target
 and tasks were synthetic. No model ran in this experiment.
+
+In a [two-question stress test](docs/evidence/README.md#can-a-slow-check-delay-an-unrelated-answer),
+an asynchronous reader let an unrelated review finish during a slow archive lookup.
+Timely answers rose from 8 to 24 out of 40. Both routes eventually delivered 32
+answers using 44 archive reads. The stress cases added 800 ms to one local lookup.
 
 ## How it works
 

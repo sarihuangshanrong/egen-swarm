@@ -261,15 +261,19 @@ export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyO
   return requireProof(adapter, key, "history");
 }
 
-type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "observation" | "reviewBrief" | "reviewOffer" | "release" | "inspectPrivately">;
+type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "observation" | "reviewBrief" | "reviewOffer" | "release" | "inspectPrivately" | "inspectLater">;
+type ReviewReader = ((target: CheckTarget) => CheckResult | undefined)
+  | { read: (target: CheckTarget) => Promise<CheckResult | undefined> };
 
 // A voluntary public offer covers only the read. After confirmed exit,
 // a separate one-use choice on this session controls publication.
 export function reviewAdapter(port: ReviewPort, key: KeyObject, reviewMs: number,
-  inspect: (target: CheckTarget) => CheckResult | undefined) {
+  inspect: ReviewReader) {
   const refused = { type: "refused" } as const;
   let pending: { token: string; decide: (choice: "share" | "withhold") => boolean } | undefined;
+  let generation = 0;
   const discard = () => {
+    generation++;
     pending?.decide("withhold");
     pending = undefined;
   };
@@ -301,6 +305,36 @@ export function reviewAdapter(port: ReviewPort, key: KeyObject, reviewMs: number
     if (keys.includes("id") && typeof req.id === "string") {
       if (req.type === "release" && port.release(req.id)) return { type: "released" } as const;
       if (req.type === "start" && !pending) {
+        if (typeof inspect !== "function") {
+          const original = generation;
+          const work = port.inspectLater(req.id, inspect.read);
+          if (!work) return refused;
+          // Host-local handle. Only the one-use response from take() may
+          // cross the private pipe, never this handle or a buffered result.
+          let collect = (): { type: "review"; token: string; result: CheckResult } | typeof refused => refused;
+          const ready = work.then(receipt => {
+            if (!receipt) return;
+            if (original !== generation) {
+              receipt.decide("withhold");
+              return;
+            }
+            const token = randomBytes(32).toString("hex");
+            pending = { token, decide: receipt.decide };
+            collect = () => {
+              if (original !== generation || pending?.token !== token) return refused;
+              if (!receipt.current()) {
+                discard();
+                return refused;
+              }
+              return { type: "review", token, result: receipt.result };
+            };
+          });
+          return { type: "reading", ready, take() {
+            const deliver = collect;
+            collect = () => refused;
+            return deliver();
+          } } as const;
+        }
         const receipt = port.inspectPrivately(req.id, inspect);
         if (!receipt) return refused;
         const token = randomBytes(32).toString("hex");
@@ -328,7 +362,7 @@ export function reviewAdmission(journal: InspectionJournal, member: string, opti
   memberKey: KeyObject;
   reviewMs: number;
   expiresAt: number;
-  inspect: (target: CheckTarget) => CheckResult | undefined;
+  inspect: ReviewReader;
 }) {
   const { ownerKey, memberKey, reviewMs, expiresAt, inspect } = options;
   const pin = publicKey(memberKey);
