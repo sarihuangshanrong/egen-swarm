@@ -7,6 +7,24 @@ function publicTarget({ snapshot, operation, revision, target }: CheckTarget): C
   return { snapshot, operation, revision, target };
 }
 
+export function publicPacket(packet: CheckPacket): CheckPacket {
+  // Copy only the evidence schema. A private assessment may have extra fields
+  // even when the caller supplies a structurally compatible TypeScript value.
+  const required = publicTarget(packet.required);
+  const records = packet.records.map(row => {
+    const record = finding(publicTarget(row), [row]);
+    if (!record) throw new Error("Invalid inspection record");
+    return record;
+  });
+  return { required, records };
+}
+
+export function checkMember(name: string) {
+  if (typeof name !== "string" || !/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,47}$/u.test(name)) {
+    throw new Error("Invalid member");
+  }
+}
+
 interface Offer {
   member: string;
   reviewAt: number;
@@ -34,15 +52,7 @@ export class InspectionThread {
 
   constructor(packet: CheckPacket, reviewMs: number, now = () => performance.now()) {
     if (!Number.isSafeInteger(reviewMs) || reviewMs <= 0) throw new Error("Invalid review interval");
-    // Copy only the evidence schema. A private assessment may have extra fields
-    // even when the caller supplies a structurally compatible TypeScript value.
-    const required = publicTarget(packet.required);
-    const records = packet.records.map(row => {
-      const record = finding(publicTarget(row), [row]);
-      if (!record) throw new Error("Invalid inspection record");
-      return record;
-    });
-    this.#packet = { required, records };
+    this.#packet = publicPacket(packet);
     this.#now = now;
     this.#reviewMs = reviewMs;
   }
@@ -66,9 +76,7 @@ export class InspectionThread {
 
   // Host-only binding. No caller-supplied identity on offer or execution.
   bind({ name, active, allowed, inspect }: Binding) {
-    if (typeof name !== "string" || !/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,47}$/u.test(name)) {
-      throw new Error("Invalid member");
-    }
+    checkMember(name);
     let left = false;
     const live = () => !left && active();
     const valid = () => live() && allowed();

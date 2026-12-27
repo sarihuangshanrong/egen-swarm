@@ -73,6 +73,19 @@ Any eligible member can then volunteer. There is no automatic successor. This
 in-memory experiment covers one host and has no crash recovery. Operations with
 external effects still need the durable room and receiver reconciliation.
 
+The optional [inspection journal](../../src/inspection-journal.ts) records one
+immutable space and evidence packet per SQLite file. The host supplies current
+grants with a stable payer and a fresh version on each change or rejoin. An
+offer expires against the host clock. Before a reader can launch, one transaction
+reserves that payer's single allowance and marks the offer pending. A retry can
+never obtain a second launch from that reservation. The public view omits
+account identifiers, grant versions and offer IDs. The trusted receiver alone
+reports termination. A late result after withdrawal frees the slot without
+publishing anything. A missing response keeps the slot pending across restart,
+even if the receiver never got the start. The host cannot safely infer that a
+reader has stopped from elapsed time alone. This local prototype assumes a
+trusted grant source, host and receiver and does not recover a lost receiver.
+
 ### Who can change what
 
 `Space.join` returns two handles. The host keeps the owner handle with the appropriate synthetic

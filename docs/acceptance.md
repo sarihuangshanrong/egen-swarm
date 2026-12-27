@@ -257,6 +257,16 @@ expired offers, withdrawal, invalid citations, permission loss, private fields
 and the difference between an unused allowance and a discarded result. An open
 gap with two refusals costs zero units and yields no verified finding.
 
+### Restart during an inspection
+
+Run `npm run measure:inspection` and `node --test test/inspection*.test.ts`.
+Compare the [80 matched attempts](evidence/README.md#does-a-host-restart-repeat-an-archive-lookup).
+Check that a killed host exits before the replacement opens the database.
+A reader waiting across restart must remain the only reader until termination.
+The original owner retains its reservation even if permission ends. Count the
+new volunteer separately. A start with no receiver evidence remains unresolved.
+Only the local test driver can settle a read. Use synthetic data only.
+
 ## Changing test definitions
 
 Run `npm run measure:revisions` for [eight products under five policies](evidence/README.md#what-if-the-same-test-name-means-something-different).

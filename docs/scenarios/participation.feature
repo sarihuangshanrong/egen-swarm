@@ -215,3 +215,15 @@ Feature: Joining a space and deciding when to participate
     And the interrupted request is never replayed
     And a revoked grant cannot start a replacement
     And the replacement closes after its idle limit
+
+  @ES-06 @ES-07 @ES-09 @ES-19
+  Scenario: A new host sees an unresolved archive read
+    Given two equally capable members have separate grants for one archive lookup each
+    And the first volunteer started a read before the host stopped
+    When a new host opens the same thread after the review time
+    Then the original start cannot launch another reader
+    And a second offer cannot displace an unresolved read
+    When the first grant is withdrawn and the receiver confirms termination
+    Then the late answer is discarded and no successor is assigned
+    And a fresh volunteer can supply one cited result
+    And repeating either receipt cannot change the finding or either allowance

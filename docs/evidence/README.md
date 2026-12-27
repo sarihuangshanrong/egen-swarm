@@ -194,6 +194,41 @@ Use the commitment for duplicate reads of the same evidence when waiting is
 acceptable. This experiment cannot justify racing an operation with external
 effects. No model ran and no monetary saving, including Jev savings, was measured.
 
+## Does a host restart repeat an archive lookup?
+
+[80 attempts](2026-12-27-inspection-recovery.json) · [Protocol](../product/evaluation.md#does-a-replacement-host-repeat-a-read)
+· [Driver](../../scripts/inspection-trial.ts) · [Scoring](../../scripts/inspection-metrics.ts)
+
+**Restarting added 70.21 ms per verified finding in this sample.** Both routes
+delivered 32/40 findings with 40 reader launches. No payer launched twice in
+one attempt. Eight attempts per route had no proof of launch or termination.
+They stayed pending. These are missed deliveries, even though the host
+correctly refused to guess. Counting all reservations as spending would
+overstate actual launches by eight on each route.
+
+| Interruption point | Verified on each route | Launches on each route | Continuous ms per finding | Restart ms per finding |
+| --- | ---: | ---: | ---: | ---: |
+| Offered, before launch | 8/8 | 8 | 109.50 | 164.45 |
+| Reader waiting | 8/8 | 8 | 109.57 | 166.44 |
+| Already published | 8/8 | 8 | 109.47 | 165.74 |
+| Permission withdrawn during read | 8/8 | 16 | 161.57 | 219.14 |
+| Start recorded, receiver has no reply | 0/8 | 0 | Undefined | Undefined |
+| All attempts | 32/40 | 40 | 137.34 | 207.55 |
+
+Each row used four incomplete checks in both owner orders. The five-second
+deadline included host creation, review and cleanup. The driver killed only
+the synthetic host and kept the separate receiver and any waiting reader alive.
+The two positions in each launch and reservation array refer to fixed accounts.
+Each route made 48 reservations and discarded eight late replies. The total
+includes time spent probing unresolved starts, ending after the refused retries
+without waiting out the full deadline. The driver deliberately launched no
+reader for that case. The replacement host could not infer that fact.
+
+At one simulated unit per reader the cost was 1.25 units per verified finding
+on both routes. This distribution of faults was chosen for testing. It cannot
+estimate production failure rates, external charges or agent learning.
+There were no inference calls. Jev savings remain unknown.
+
 ## Can a familiar pass hide a new failure?
 
 [Trial rows](2026-12-27-snapshots.json) · [Protocol](../product/evaluation.md#can-a-remembered-pass-silence-a-new-failure)

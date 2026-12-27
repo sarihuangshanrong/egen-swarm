@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { InspectionJournal } from "../src/inspection-journal.ts";
+import { packet } from "../scripts/finding-trial.ts";
+
+const initial = packet("A2").parsed;
+const result = { ...initial.required, source: "run-102", status: "failed" as const, extra: "private" };
+const grant = (member: string) => ({ payer: "account-" + member, version: "secret-1" });
+
+test("ES-06, ES-19: two hosts cannot spend one allowance twice or start a stale offer", t => {
+  const dir = mkdtempSync(join(tmpdir(), "inspection-"));
+  const file = join(dir, "test.db");
+  let clock = 10;
+  const open = () => new InspectionJournal(file, "space", initial, grant, () => clock);
+  const a = open(), b = open();
+  t.after(() => { a.close(); b.close(); rmSync(dir, { recursive: true }); });
+  assert.throws(() => new InspectionJournal(file, "other", initial, grant), /scope/);
+  assert.throws(() => new InspectionJournal(file, "space", packet("B1").parsed, grant), /scope/);
+  const first = a.bind("Mira"), other = b.bind("Ren"), retry = b.bind("Mira");
+  const old = first.volunteer(2)!;
+  assert.equal(other.start(old), undefined);
+  assert.equal(other.release(old), false);
+  assert.equal(other.volunteer(2), undefined);
+  clock = 12;
+  const fresh = retry.volunteer(2)!;
+  assert.notEqual(fresh, old);
+  assert.equal(first.release(old), false);
+  assert.equal(first.start(old), undefined);
+  assert.deepEqual(retry.start(fresh), initial.required);
+  clock = 100;
+  assert.equal(first.start(fresh), undefined);
+  assert.equal(first.release(fresh), false);
+  assert.equal(other.volunteer(2), undefined);
+  assert.equal(a.settle(old, result), false);
+  assert.deepEqual(other.read()?.commitment, { holder: "Mira", state: "pending", reviewAt: 14 });
+  assert.doesNotMatch(JSON.stringify(other.read()), /account-|secret-|\bid\b/);
+  assert.equal(a.settle(fresh, { ...result, snapshot: "old" }), false);
+  assert.equal(first.volunteer(2), undefined);
+  assert.equal(a.reserved("account-Mira"), true);
+  const next = other.volunteer(2)!;
+  assert.deepEqual(other.start(next), initial.required);
+  assert.equal(a.settle(fresh, result), false);
+  assert.equal(b.settle(next, result), true);
+  assert.equal(a.settle(next, result), false);
+  assert.doesNotMatch(JSON.stringify(first.read()), /private/);
+  assert.equal(first.read()?.records.length, 3);
+});
+
+test("ES-07: a rejoin cannot inherit an offer or publish the departed member's pending result", t => {
+  let version = "v1";
+  const host = new InspectionJournal(":memory:", "space", initial, m => ({ ...grant(m), version }));
+  t.after(() => host.close());
+  const old = host.bind("Ren");
+  const offer = old.volunteer(1000)!;
+  version = "v2";
+  assert.equal(old.start(offer), undefined);
+  assert.equal(old.read(), undefined);
+  assert.equal(old.volunteer(1000), undefined);
+  const renewed = host.bind("Ren");
+  const fresh = renewed.volunteer(1000)!;
+  assert.deepEqual(renewed.start(fresh), initial.required);
+  version = "v3";
+  const other = host.bind("Mira");
+  assert.equal(other.volunteer(1000), undefined);
+  assert.equal(host.settle(fresh, result), false);
+  assert.equal(host.bind("Ren").volunteer(1000), undefined);
+  assert.deepEqual(other.read()?.records, initial.records);
+  assert.equal(other.read()?.commitment, null);
+  assert.ok(other.volunteer(1000));
+});
+
+test("ES-09: no launch for an existing citation or after releasing an offer", t => {
+  const done = new InspectionJournal(":memory:", "a", packet("A1").parsed, grant);
+  const open = new InspectionJournal(":memory:", "b", initial, grant);
+  t.after(() => { done.close(); open.close(); });
+  assert.equal(done.bind("Mira").volunteer(5000), undefined);
+  const client = open.bind("Mira");
+  assert.equal(client.volunteer(-1), undefined);
+  const id = client.volunteer(5000)!;
+  assert.ok(client.release(id));
+  assert.equal(client.start(id), undefined);
+  assert.equal(open.reserved("account-Mira"), false);
+});

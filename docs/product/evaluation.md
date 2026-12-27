@@ -152,6 +152,25 @@ A parallel second reader might return a result sooner while still spending the
 same number of launches as a later volunteer. Count a terminated child and an
 unusable reply even when the other member has already supplied the answer.
 
+#### Does a replacement host repeat a read?
+
+Pair a continuous host with a host killed and reopened against the same local
+journal. Use A2, B1, C1 and D2 in both owner orders, alternating which host
+condition runs first. Interrupt after an offer, during a blocked read, after
+publication, during a read whose grant is withdrawn, and after recording a start
+with no proof that a reader launched. The independent local receiver survives
+host loss. Retry the original start, a competing offer and any completed receipt.
+
+Expect eight exact findings in each of the first four conditions per route.
+Count one simulated unit per actual reader launch, including a discarded response
+after withdrawal. Allow one launch per payer, with a new volunteer required after
+withdrawal. Expect eight unresolved starts per route in the last condition,
+zero launches and no replacement. Record reservations separately. This is a
+counterexample to treating a persisted start as a completed or billable read.
+Use the independent review key and five seconds per attempt including process
+setup, restart and cleanup. Report total elapsed time and units per verified
+finding including unsuccessful attempts. No model calls or provider charges.
+
 ### Can a remembered pass silence a new failure?
 
 A probe found that a pass copied from A1 suppressed the A2 inspection because

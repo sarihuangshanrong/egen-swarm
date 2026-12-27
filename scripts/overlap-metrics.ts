@@ -33,7 +33,7 @@ export type OverlapRow = OverlapPlan & {
   findingUs?: number;
 };
 
-const key = {
+export const overlapKey = {
   A2: ["102", "Offline launch", "Atlas 8", "ARM", "failed"],
   B1: ["103", "Restore", "Cedar 5", "full snapshot", "passed"],
   C1: ["105", "Keyboard navigation", "Flora 3", "French", "failed"],
@@ -54,7 +54,7 @@ export function overlapResults(rows: OverlapRow[], paired: boolean) {
     for (const flag of [simultaneous, row.open, row.interrupted]) assert.equal(typeof flag, "boolean");
     assert.ok(ready <= units && timeouts + discarded <= units && additions <= units);
     if (row.interrupted) assert.equal(index, rows.length - 1);
-    const [snapshot, operation, revision, target, status] = key[caseId];
+    const [snapshot, operation, revision, target, status] = overlapKey[caseId];
     const expected = { snapshot, operation, revision, target, status, source: "run-" + snapshot };
     const timely = !row.interrupted && row.wallUs <= findingDeadlineMs * 1_000;
     const verified = timely && !row.open && additions === 1 && isDeepStrictEqual(result, expected);
