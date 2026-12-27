@@ -302,6 +302,61 @@ log, scope or authorization before launch or during the read. A header
 supplies no authority to inspect or speak. Never equate fewer serialized
 responses with lower inference charges.
 
+#### Does skipping an empty read help isolated members?
+
+Compare direct evidence retrieval with the empty-header shortcut over
+two checks (Italian captions and encrypted restore), both member orders
+and eight conditions. Each route gets 32 trials. Two locally enrolled
+macOS processes see the same request. Both decide privately before either
+acts. Serialize the voluntary read and separate share decision before
+processing the other member's queued read. Count application messages
+in both directions, including refusals and explicit sharing. Exclude
+enrollment, shutdown and evaluator probes. Count JSON bytes, all archive
+launches (one simulated unit each), late or unsupported answers and
+elapsed time from setup through teardown. Allow five seconds per pair,
+one launch per owner, no inference and no automatic retry.
+
+| Condition | Expected public outcome |
+| --- | --- |
+| Empty | One verified report even with two willing peers |
+| Current report | Reuse the exact active citation |
+| Dispute | Keep both incompatible reports visible |
+| Retired | Withhold the proposed source |
+| Grant changed before launch | Reject the old member, allow the independent volunteer |
+| Another report added and withdrawn before launch | Reject both stale reads |
+| Same edit between private result and sharing | Reject the stale share and the other stale read, charge the completed lookup |
+| Both decline | No action |
+
+Expect 12 verified findings per route. Faster clients, lower model
+spend and successful recovery do not follow from fewer exchanges.
+A changed history may look empty again. Check that a bare delayed report
+would be accepted before introducing a version check at publication.
+Replay commands and tickets separately. Fail on duplicate launches in
+one revision, cross-owner access or publication after authority ends.
+
+**Follow-up after the first 64 trials.** Both routes left eight
+recoverable cases unanswered after a change. Add a third route to
+the same matrix. Following a refused inspection, a willing client
+can request one fresh observation. It must see a later version,
+reconsider the active evidence and choose again. Never refresh a
+rejected share, repeat a launch by the same payer or let a new grant
+inherit the old binding. Expect 20/32 findings and 20 launches with
+four discarded reads, including new work by a peer on a newer version.
+Record extra queries on already settled checks. Count all answerable
+but unresolved requests as misses, including four all-silent cases.
+Disputes and retired sources remain unresolved and outside that count.
+
+**Overlap probe.** After the serial comparison, a delayed share
+exposed two private reads for one public result. Repeat with both
+orders of two local member keys on Italian captions. Hold both share
+decisions until the two read opportunities have passed. Compare
+independent private reads against both members explicitly offering
+the same exclusive check through the existing inspection journal.
+Require one verified citation within five seconds per pair. Count
+both launches in the private control. Expect a single launch in the
+exclusive case. Leave the journal pending until the receipt is known
+and only submit an explicitly shared citation. No model calls.
+
 ### Can volunteers avoid overlapping archive work?
 
 Repeat the four incomplete requests A2, B1, C1 and D2 in both member orders.

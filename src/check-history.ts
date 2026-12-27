@@ -86,6 +86,8 @@ export class CheckHistory {
       return holder?.member === member && holder.version === version;
     };
     const header = (): HistoryHead => ({ history: this.#history, sequence: this.#events.length, required: { ...this.#required } });
+    const matches = (head: HistoryHead) => head.history === this.#history && head.sequence === this.#events.length
+      && sameCheck(head.required, this.#required);
     const active = () => Array.from(this.#active.values(), item => ({ ...item.result }));
     const retired = (source: string) => this.#used.has(source) && !this.#active.has(source);
     const read = (): CheckHistoryView | undefined => live()
@@ -96,9 +98,11 @@ export class CheckHistory {
       // Same facts for every current member. Include both sides of a dispute.
       evidence: (source: string) => live() && typeof source === "string" && /^[A-Za-z0-9._-]{1,64}$/.test(source)
         ? { ...header(), records: active(), retired: retired(source) } : undefined,
-      report: (record: CheckResult, previous?: string) => {
+      report: (record: CheckResult, previous?: string, expected?: HistoryHead) => {
         const result = finding(this.#required, [record]);
-        if (!result || !live()?.mayCite({ ...result }) || this.#used.has(result.source)) return false;
+        const grant = live();
+        if (!result || !grant || (expected && !matches(expected)) || !grant.mayCite({ ...result })
+          || !live() || (expected && !matches(expected)) || this.#used.has(result.source)) return false;
         if (previous !== undefined) {
           if (!owns(previous) || !live()?.mayWithdraw) return false;
           this.#active.delete(previous);
@@ -119,8 +123,7 @@ export class CheckHistory {
       prepareLookup: (inspect: (target: CheckTarget) => CheckResult | undefined, always = false, expected?: HistoryHead) => {
         if (!live()?.mayInspect) return;
         const initial = header();
-        if (expected && (expected.history !== initial.history || expected.sequence !== initial.sequence
-          || !sameCheck(expected.required, initial.required))) return;
+        if (expected && !matches(expected)) return;
         const records = active();
         if (!always && records.length) return;
         const valid = () => live()?.mayInspect && initial.sequence === this.#events.length;

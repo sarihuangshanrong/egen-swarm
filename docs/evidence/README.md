@@ -433,6 +433,61 @@ were synthetic and the public requests were local function calls. Neither
 test measured network traffic, inference, actual bills or independent skill
 acquisition. Retaining a private reference remains optional.
 
+### What happens when a private result goes stale?
+
+[96 isolated attempts](2026-12-27-history-clients.json) · [Protocol](../product/evaluation.md#does-skipping-an-empty-read-help-isolated-members) · [Runner](../../scripts/measure-history-clients.ts)
+
+Two clients with different synthetic owners considered the same request
+in separate macOS processes. We varied two archive checks, delivery order
+and eight situations. Each pair had five seconds including setup and
+teardown. A finding required a current, public citation with the exact
+snapshot, operation, revision, target, status and source. Twelve misses
+included eight stale decisions and four cases where neither member acted.
+Four disputes and four retired sources remained open in every route.
+
+| Policy | Verified | Misses | Evidence queries | Application messages | JSON bytes | Archive launches | Median / p95 ms per pair | Total ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct evidence | 12/32 | 12 | 56 | 328 | 36,064 | 12 | 73.6 / 128.3 | 244.5 |
+| Skip empty evidence | 12/32 | 12 | 24 | 264 | 28,640 | 12 | 73.4 / 126.2 | 244.3 |
+| Skip empty and reconsider once | 20/32 | 4 | 40 | 368 | 39,652 | 20 | 77.9 / 173.5 | 167.5 |
+
+**Counterexample.** A bare report submitted after a private lookup was
+accepted as event three even though a peer had added and withdrawn a
+report in the meantime. The active set looked empty again. The new
+client path binds sharing to the observed version. Four completed reads
+per route became unusable and still counted. Each route spent one
+simulated archive unit per verified finding overall, including failures
+and reuse of public results. No stale or unsupported answer was accepted.
+
+**Trade-off.** The first two routes reproduced the 64 initial outcomes.
+Skipping empty evidence saved 64 messages with little change in elapsed
+time. Reconsideration recovered eight answers at the cost of eight more
+launches and 104 additional messages over skipping alone. Of 20 refresh
+requests, four lost access, eight found a settled check and eight enabled
+new work. Only a willing peer with an unused allowance could check again
+after an unshared result went stale. The four all-silent requests remained
+unanswered. Total time per verified answer fell as the denominator grew.
+The slowest five percent of attempts took longer.
+
+All 96 rows reproduced apart from timing. Each route blocked 128 peer
+file and SQLite probes. The message count covers application JSON in
+both directions on local pipes, including private results and refusals.
+It excludes setup, transport framing, shutdown and evaluator replay
+probes. The host enrolls the keys and serializes read and share turns.
+There was no overlap between private reads. These trials cannot establish
+remote isolation, learned behavior, model latency or Jev savings. No
+inference ran and infrastructure charges are unknown.
+
+**Overlap counterexample.** A [separate four-pair probe](../../test/history-client.test.ts)
+delayed both share decisions. With two local keys in one process and
+a five-second deadline, the private control verified 2/2 in 100 and
+102 ms but spent four archive launches. When both members explicitly
+offered the same exclusive check through the inspection journal, 2/2
+verified in 51 and 50 ms with two launches. In both orders only one
+citation was public. The test harness connects the journal and the
+history for this probe only. Neither a crash between the two writes nor
+a refusal to share was tested. Use no private read as a public commitment.
+
 ## What happens to a charge when a reply is lost?
 
 [Local adapter experiment](../../test/e2e/channel.test.ts) · [Procedure](../acceptance.md#separate-member-channels)
@@ -1379,6 +1434,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:history-clients` | Three public evidence policies in isolated macOS clients. Offline. |
 | `npm run measure:withdrawals` | Compare six retrieval policies across SQLite sessions. Append `-- --header` for the empty history check. |
 | `npm run measure:snapshots` | 20 offline attempts with changed snapshots, private references and a direct lookup control. |
 | `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |

@@ -215,7 +215,23 @@ Decision Bind a private wait to the source, exact target, history identity and e
 
 Retest The 168 session pairs reproduced apart from timing. The [56-case follow-up](evidence/README.md#can-the-public-request-avoid-an-empty-response) reduced additional public queries from 28 to 16 at 20/28 verified findings per policy. Timing reversed on repeat. A changed target or rebuilt history invalidated the previous wait. The earlier 96 history, 20 snapshot and 64 finding outcomes matched. OpenClaw discarded revoked and competing responses.
 
-Next Test the empty-history shortcut through authenticated isolated client processes. Compare public exchanges and verified findings against direct lookup. Change the grant or add and withdraw a report between observation and launch. Keep the live model comparison pending Jev access, tariff and authorized spend.
+Observed [Isolated history clients](evidence/README.md#what-happens-when-a-private-result-goes-stale) tested whether skipping an empty public response would reduce application messages without losing a verified finding. The initial 64 attempts verified 12/32 per policy with 328 versus 264 messages. Both missed eight recoverable changes and four silent cases.
+
+Gap A delayed bare report was accepted as event three after an intervening addition and withdrawal. Even a correct rejection left the question open. The earlier measure counted only expected deliveries as opportunities and hid the unanswered requests.
+
+Decision Bind sharing to the original grant, log, target and event count. Let a willing client ask once for fresh evidence after a refused inspection. Never renew the grant or retry a rejected share. Count unanswered but reachable requests, including silence. Leave disputes and retired sources open.
+
+Retest Two runs of all 96 trials matched apart from timing. Reconsideration delivered 20/32 at 20 launches and 368 messages. Four stale reads still counted per route. The earlier 128 isolated questions and 96 citation history rows reproduced. OpenClaw discarded revoked and competing replies. Authenticated local enrollment is synthetic. Jev pricing, authorization and comparative model quality remain unknown.
+
+Observed Delaying both share decisions exposed two private archive launches for one accepted public result. The serialized test could not detect this cost.
+
+Gap A private intention cannot reserve public work. The separate local history and commitment journal have no atomic recovery path between an explicit share and settlement.
+
+Decision Compare independent reads with both members voluntarily offering one exclusive inspection through the existing public journal. Keep receipts private until sharing.
+
+Retest [Four paired probes](../test/history-client.test.ts) verified both orders within five seconds. Independent reads used four launches for two findings. Public offers used two. The probe used one host process and local keys.
+
+Next Exercise the public offer and explicit share together through isolated members. Withhold sharing or interrupt the host between the public report and journal settlement. Measure duplicate launches and recoverable findings against independent reads without creating implicit consent. Keep the live comparison pending Jev access, tariff and authorized spend.
 
 ## Stage 7 · Continuity
 

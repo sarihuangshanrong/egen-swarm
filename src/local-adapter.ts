@@ -1,4 +1,6 @@
 import { randomBytes, timingSafeEqual, verify, type KeyObject } from "node:crypto";
+import type { CheckHistory, HistoryHead } from "./check-history.ts";
+import type { CheckResult, CheckTarget } from "./check-evidence.ts";
 import type { DurableRoom } from "./durable-room.ts";
 import type { InspectionJournal } from "./inspection-journal.ts";
 import { memberChannel } from "./member-channel.ts";
@@ -73,7 +75,7 @@ function signed(key: KeyObject, value: string, signature: unknown) {
 }
 
 function requireProof<T>(adapter: { ticket: string; connect: (ticket: unknown) => T },
-  key: KeyObject, purpose: "member" | "approval" | "inspection") {
+  key: KeyObject, purpose: "member" | "approval" | "inspection" | "history") {
   publicKey(key);
   return {
     ticket: adapter.ticket,
@@ -203,4 +205,52 @@ export function inspectionReentry(journal: InspectionJournal, member: string, op
       return inspectionAdapter(journal.bind(member), memberKey, reviewMs);
     },
   };
+}
+
+// One trusted local binding per member, log and proposed source. The host
+// supplies a budgeted synchronous reader. A reconnect loses any unshared
+// result but cannot reset the launch allowance for that revision.
+export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyObject, source: string,
+  inspect: (target: CheckTarget) => CheckResult | undefined) {
+  if (typeof source !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(source)) throw new Error("Invalid source");
+  const refused = { type: "refused" } as const;
+  let attempted: number | undefined;
+  let pending: { head: HistoryHead; result: CheckResult } | undefined;
+  const adapter = connection(() => {
+    if (!port.head()) throw new Error("Inactive reader");
+    pending = undefined;
+  }, message => {
+    if (!message || typeof message !== "object" || Object.getPrototypeOf(message) !== Object.prototype) return refused;
+    const request = message as Record<string, unknown>;
+    const keys = Object.keys(request);
+    if (!keys.includes("type")) return refused;
+    if (request.type === "head" && keys.length === 1) {
+      const head = port.head();
+      return head ? { type: "request", request: { ...head, source } } as const : refused;
+    }
+    if (request.type === "evidence" && keys.length === 1) {
+      const view = port.evidence(source);
+      return view ? { type: "facts", view } as const : refused;
+    }
+    if (keys.length !== 3 || !keys.includes("history") || !keys.includes("sequence")) return refused;
+    const head = port.head();
+    if (!head || request.history !== head.history || request.sequence !== head.sequence) return refused;
+    if (request.type === "inspect" && attempted !== head.sequence && (!head.sequence || port.evidence(source)?.retired === false)) {
+      const run = port.prepareLookup(inspect, false, head);
+      if (!run) return refused;
+      attempted = head.sequence;
+      pending = undefined;
+      const result = run();
+      if (!result || result.source !== source) return refused;
+      pending = { head, result };
+      return { type: "private", result: { ...result } } as const;
+    }
+    if (request.type === "share" && pending && pending.head.sequence === head.sequence) {
+      const saved = pending;
+      pending = undefined;
+      if (port.report(saved.result, undefined, saved.head)) return { type: "posted" } as const;
+    }
+    return refused;
+  });
+  return requireProof(adapter, key, "history");
 }

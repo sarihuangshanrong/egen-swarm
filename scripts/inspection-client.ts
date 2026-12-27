@@ -2,6 +2,8 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { historyDecision, reconsiderHistory, shareDecision } from "../src/history-peer.ts";
+import type { HistoryHead } from "../src/check-history.ts";
 import { AgentMemory } from "../src/memory.ts";
 import { prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
 
@@ -34,6 +36,8 @@ try {
   }
   const pair = generateKeyPairSync("ed25519");
   process.send({ denied, pin: pair.publicKey.export({ type: "spki", format: "der" }).toString("base64") });
+  let refreshing = false, spent = false;
+  let history: (HistoryHead & { source: string }) | undefined;
   let pending: ReturnType<typeof prepareQuestion>;
   let release: ReturnType<typeof prepareOfferRelease>;
   while (process.connected) {
@@ -42,6 +46,28 @@ try {
     if (request.type === "key" && policy === "replacement" && /^[a-f0-9]{64}$/.test(request.next)) {
       const value = Buffer.from("Egen Swarm inspection key v1/" + request.next);
       process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "history-connect") {
+      if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
+      const value = Buffer.from("Egen Swarm local history v1/" + request.ticket);
+      process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "request") {
+      if (history && !reconsiderHistory(history, request.request)) {
+        process.send({ type: "wait" });
+        continue;
+      }
+      history = request.request;
+      if (!history) throw new Error("Missing public request");
+      process.send(historyDecision(history, policy !== "decline", policy !== "direct"));
+    } else if (request.type === "facts" && history) {
+      process.send(historyDecision(history, policy !== "decline", false, request.view));
+    } else if (request.type === "private" && history) {
+      spent = true;
+      process.send(shareDecision(history, request.result, policy !== "decline"));
+    } else if (request.type === "posted" || request.type === "refused") {
+      if (policy === "refresh" && request.type === "refused" && history && !spent && !refreshing) {
+        refreshing = true;
+        process.send({ type: "head" });
+      } else process.send({ type: "done" });
     } else if (request.type === "connect") {
       if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
       const value = Buffer.from("Egen Swarm local inspection v1/" + request.ticket);

@@ -359,6 +359,14 @@ Run `node --test test/withdrawal-memory.test.ts` for forgetting, rebuilt
 logs, permission loss and an edit just before or during a lookup.
 All three commands use only synthetic data and local processes.
 
+On macOS run `npm run measure:history-clients` for the
+[isolated history comparison](evidence/README.md#what-happens-when-a-private-result-goes-stale).
+Review all 96 rows including the changed grant, both stale decisions
+and all-silent cases. Expect 12, 12 and 20 verified findings out of 32
+each. Check archive launches, refusals, refreshes and application messages
+alongside elapsed time. Run `node --test test/history-client.test.ts`
+for replay, cross-purpose proof, delayed sharing and rescoring checks.
+
 ## Concurrent archive readers
 
 Run `npm run measure:overlap` and `npm run measure:overlap -- --interruptions`.

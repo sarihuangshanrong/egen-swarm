@@ -180,6 +180,25 @@ lookup rejects intervening edits before launch and before returning a
 result, even if an addition and withdrawal leave the active set empty.
 A private result does not authorize publication.
 
+The [local history adapter](../../src/local-adapter.ts) binds one member
+key to a log and proposed source. It uses a separate proof purpose from
+the inspection journal. The host derives the target and keeps the
+validated result. Clients can request a read and later choose to share
+that exact result. They cannot submit a substitute citation or name an
+owner. The adapter compares the observed log and revision before reading,
+then checks them again when sharing, including after source verification.
+Reconnecting drops pending sharing rights and preserves the attempt
+limit for that log revision. The host reader enforces the owner's budget.
+
+The [member policy](../../src/history-peer.ts) can reconsider after a
+refused inspection. It checks for a later version of the same log and
+target, then reviews the active evidence. The local experiment limits
+this to one refresh per client. A rejected share does not trigger another
+read. Both peers can stay silent. The experiment serializes each lookup
+and share before the next lookup. The history adapter alone does not
+prevent two private inspections in the gap before a share, or preserve
+an in-memory reservation through a host restart.
+
 ### Inspection clients with independent timing
 
 The [inspection adapter](../../src/local-adapter.ts) binds one journal member

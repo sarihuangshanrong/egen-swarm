@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareHistory } from "./history-comparison.ts";
+import { clientResults } from "./history-client-metrics.ts";
 import { historyResults } from "./history-metrics.ts";
 import { withdrawalResults } from "./withdrawal-metrics.ts";
 import { decisionFindings } from "./decision-findings.ts";
@@ -45,6 +46,17 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "history-clients") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      const { complete, summary } = clientResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([policy, item]) => policy + " " + item.verified
+        + "/" + item.attempted + " verified (" + item.missed + " missed, " + item.messages
+        + " messages, " + item.launches + " launches)").join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "withdrawal-transfer" || data.experiment === "withdrawal-header") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);

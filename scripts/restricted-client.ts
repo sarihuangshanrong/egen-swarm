@@ -24,7 +24,7 @@ export function restrictedClient(folder: string, peer: string, args: string[],
     SOURCE: resolve(import.meta.dirname, "../src"),
     MANIFEST: resolve(import.meta.dirname, "../package.json"),
   };
-  const modules = kind === "inspection" ? ["memory", "database", "response-window", "inspection-peer", "check-evidence", "methods"]
+  const modules = kind === "inspection" ? ["memory", "database", "response-window", "inspection-peer", "history-peer", "check-evidence", "methods"]
     : ["space", "sandbox", "security", "peer", "memory", "database", "dispatch-journal"];
   const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...modules
     .map(mod => resolve(paths.SOURCE, mod + ".ts"))];

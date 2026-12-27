@@ -271,3 +271,20 @@ Feature: Finding work and keeping commitments without a lead
     Then the remaining citation can support the exact check
     And a lookup begun on the old history cannot post against the new one
     And a revoked member cannot retry the read
+
+  @ES-04 @ES-07 @ES-09 @ES-14 @ES-19
+  Scenario: An empty public history changes after a private result arrives
+    Given two equally capable members with different owners independently prepared the same check
+    And the first member has a private result and has not shared it
+    When a peer adds and withdraws an unrelated citation on the same check
+    Then sharing the earlier result and launching the second stale request both fail
+    And the first read still counts against its original owner
+    And a willing peer can reconsider the new evidence and volunteer a fresh read
+    And only an explicitly shared result appears in the common record
+
+  @ES-04 @ES-07 @ES-19
+  Scenario: A new grant cannot complete a previous member session
+    Given two isolated clients received the same public request
+    When one owner replaces the first client's grant before launch
+    Then that client cannot inspect or refresh the old request
+    And the other client can proceed within its own grant or remain silent
