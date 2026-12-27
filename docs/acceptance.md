@@ -380,6 +380,19 @@ after a confirmed exit and that no unshared receipt is restored. Run
 `node --test test/review.test.ts` for the missing receipt, stale
 generation, disclosure, grant, session and accounting controls.
 
+## Owner enrollment for a review
+
+On macOS run `npm run measure:admission` to compare a trusted local
+key list with separate owner signatures, with and without a private
+eligibility check. Review the [84 attempts](evidence/README.md#what-does-separate-owner-approval-cost)
+and recompute results with `npm run progress`. Expect 24 verified
+findings and four refused substitutions per route. Count all 44, 44
+and 40 launches including unshared work. Check that expiry before
+launch costs the first payer nothing and expiry after launch leaves
+its reservation intact. Run `node --test test/review-admission.test.ts`
+to check owner scope, stale tickets, clock rollback, exploratory
+reads and an unresolved receiver exit. All identities are synthetic.
+
 ## Concurrent archive readers
 
 Run `npm run measure:overlap` and `npm run measure:overlap -- --interruptions`.

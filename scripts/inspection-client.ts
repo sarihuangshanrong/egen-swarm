@@ -53,10 +53,12 @@ try {
       if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
       const value = Buffer.from("Egen Swarm local review v1/" + request.ticket);
       process.send(sign(null, value, pair.privateKey).toString("hex"));
-    } else if (request.type === "view") {
+    } else if (request.type === "view" || request.type === "brief") {
       opening = request.view;
       if (!opening) throw new Error("Missing opening");
-      process.send(offerReview(opening, policy !== "decline") ?? { type: "wait" });
+      const intent = request.type === "brief"
+        ? { publicResultOnly: policy === "public", canShare: request.canShare === true } : undefined;
+      process.send(offerReview(opening, policy !== "decline", intent) ?? { type: "wait" });
     } else if (request.type === "review" && opening) {
       const share = policy !== "withhold" && policy !== "decline" && finding(opening.required, [request.result]);
       process.send({ type: share ? "share" : "withhold", token: request.token });

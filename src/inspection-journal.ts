@@ -30,6 +30,8 @@ interface Commitment extends Grant {
   state: "offered" | "pending";
   afterReply?: number;
   privateRead?: true;
+  admission?: string;
+  expiresAt?: number;
   exited?: true;
 }
 
@@ -117,7 +119,14 @@ export class InspectionJournal {
     this.#space = space;
     this.#packet = publicPacket(packet);
     this.#grant = grant;
-    this.#now = now;
+    // An expiry observed by a peer must also fence the old connection
+    // if the local wall clock moves backwards. Sessions die with this host.
+    let last = Number.MIN_SAFE_INTEGER;
+    this.#now = () => {
+      const time = now();
+      last = Number.isSafeInteger(time) ? Math.max(time, last) : Number.MAX_SAFE_INTEGER;
+      return last;
+    };
     this.#db = openStore(file);
     try {
       this.#db.exec(`
@@ -148,8 +157,14 @@ export class InspectionJournal {
       // the first visible generation, without resetting an unresolved read.
       if (s.generation === undefined) s.generation = s.held ? 1 : 0;
       const held = s.held;
-      if (held?.state === "offered" && (this.#now() >= held.reviewAt || !same(held, this.#grant(held.member)))) {
-        dropOffer(s);
+      if (held) {
+        const time = this.#now();
+        const expired = held.expiresAt !== undefined && (!Number.isSafeInteger(time) || time >= held.expiresAt);
+        const invalid = expired || !same(held, this.#grant(held.member));
+        if (held.state === "offered" && (time >= held.reviewAt || invalid)) dropOffer(s);
+        // A departing reviewer cannot strand a confirmed receipt. Unknown
+        // exits retain the slot regardless of the membership deadline.
+        if (held.privateRead && held.exited && invalid) s.held = null;
       }
       const result = apply(s);
       const updated = JSON.stringify(s);
@@ -183,14 +198,26 @@ export class InspectionJournal {
     const grant = this.#grant(member);
     if (!grant?.payer.trim() || !grant.version.trim()) throw new Error("No active grant");
     return { space: this.#space, required: { ...this.#packet.required }, member,
-      payer: grant.payer, version: grant.version, ask: grant.ask === true, answerScope: grant.answerScope === true };
+      payer: grant.payer, version: grant.version, ask: grant.ask === true, answerScope: grant.answerScope === true,
+      ...(grant.review !== undefined && { review: grant.review }) };
   }
 
-  bind(member: string) {
-    const { payer, version } = this.enrollmentScope(member);
-    const live = () => same({ payer, version }, this.#grant(member));
+  bind(member: string, expiresAt?: number) {
+    const { payer, version, review } = this.enrollmentScope(member);
+    if (expiresAt !== undefined && (!Number.isSafeInteger(expiresAt) || !review)) throw new Error("Invalid review deadline");
+    const admission = expiresAt === undefined ? undefined : randomUUID();
+    let expired = false;
+    const live = () => {
+      if (expiresAt !== undefined) {
+        const now = this.#now();
+        if (!Number.isSafeInteger(now) || now >= expiresAt) expired = true;
+      }
+      const grant = this.#grant(member);
+      return !expired && same({ payer, version }, grant) && grant?.review === review;
+    };
     const owns = (h: Commitment | null, id: string) =>
-      h?.member === member && h.id === id && h.state === "offered" && same(h, { payer, version }) && live();
+      h?.member === member && h.id === id && h.admission === admission
+        && h.state === "offered" && same(h, { payer, version }) && live();
     const { required, records } = this.#packet;
     const view = ({ held, result, generation, reply, questions, reopened, author }: State): InspectionView => {
       const question = questions?.at(-1);
@@ -220,7 +247,7 @@ export class InspectionJournal {
       delete s.reopened;
       s.generation++;
       s.held = { member, payer, version, reviewAt, state: "offered", id: randomUUID(), afterReply,
-        ...(privateRead && { privateRead: true }) };
+        ...(privateRead && { privateRead: true }), ...(admission && { admission, expiresAt }) };
       return s.held.id;
     });
     // Only this transition authorizes a launch. A lost reply remains pending.
@@ -235,6 +262,9 @@ export class InspectionJournal {
     });
     return {
       read: () => this.#change(s => live() ? structuredClone(view(s)) : undefined),
+      // Per-member hint only. The decision still checks the live grant.
+      reviewBrief: () => this.#change(s => live() && review
+        ? { view: structuredClone(view(s)), canShare: review === "share" } : undefined),
       questions: () => this.#change(s => live() ? structuredClone(s.questions ?? []) : undefined),
       ask: (revision: number) => this.#change(s => {
         const link = s.reply;
@@ -271,16 +301,16 @@ export class InspectionJournal {
         const receipt = inspect(target);
         if (!receipt) return;
         const result = finding(required, [receipt]);
-        if (!result || !live()) {
-          this.settle(id);
-          return;
-        }
         const confirmed = this.#change(s => {
-          if (!s.held?.privateRead || s.held.id !== id || s.held.state !== "pending" || !live()) return false;
+          if (!s.held?.privateRead || s.held.id !== id || s.held.state !== "pending") return false;
+          if (!result || !live()) {
+            s.held = null;
+            return false;
+          }
           s.held.exited = true;
           return true;
         });
-        if (!confirmed) return;
+        if (!confirmed || !result) return;
         // Never store the private receipt or let a client replace it. A share
         // writes attribution, citation and terminal state in one transaction.
         return {
@@ -290,7 +320,7 @@ export class InspectionJournal {
             if (!held?.privateRead || !held.exited || held.id !== id || held.state !== "pending" || held.member !== member) return false;
             s.held = null;
             const active = this.#grant(member);
-            if (choice !== "share" || !same(held, active) || active?.review !== "share") return false;
+            if (choice !== "share" || !live() || !same(held, active) || active?.review !== "share") return false;
             s.author = member;
             s.result = result;
             return true;

@@ -247,7 +247,23 @@ Decision Persist only an exit flag for a validated receipt. Allow the recovery s
 
 Retest The fourth policy delivered 20/24 at 40 launches and left only four mutually withheld results. The higher p95 reflected a fresh process and another read. Missing output and a thrown receiver error each kept the opening blocked. All 96 outcomes reproduced apart from timing. The earlier 80 inspection and 96 isolated history outcomes matched. OpenClaw discarded competing and revoked observations. No inference ran.
 
-Next Test the review adapter with independently authenticated owner approval of the exact member key, target, sharing ceiling and expiry. Compare against local host enrollment after key substitution, expiration and revocation between reading and sharing. Keep the live comparison pending Jev access, tariff and authorized spend.
+Observed [Owner enrollment](evidence/README.md#what-does-separate-owner-approval-cost) compared separate owner consent with a trusted local key list. In the first 56 attempts both routes delivered 24/28, refused four substitutions and used 44 launches each. Separate signing processes increased elapsed time.
+
+Gap The bare adapter accepted a substitute key configured by the host without any independent owner check. An early deadline implementation let a member reconnect to its work after a peer had observed expiry and the clock moved backwards.
+
+Decision Verify a one-use owner statement for the exact key, target, payer, membership, ceiling and deadline. Require separate member possession. Use the highest time seen by that journal instance. Reopen confirmed exits on authority loss and preserve unknown outcomes.
+
+Retest Each signed route accepted 52 matching owner statements and refused four substituted keys. The clock regression, revoked decision, substituted target, old ticket, unknown exit and mismatched ceiling controls passed. The host still provisions initial trust locally.
+
+Observed Four private-only inspections per route could never deliver the requested public citation. Each consumed an allowance and required another member to volunteer.
+
+Gap Suppressing all private reads would prevent legitimate exploration. Only the member knows whether the goal requires a public answer.
+
+Decision Let a member privately check its own ceiling alongside the public opening and decide whether to offer. Check the actual authority again at publication.
+
+Retest All 84 attempts reproduced apart from timing. The private check preserved 24/28 verified findings with 40 launches versus 44. All four silent pairs stayed unanswered. The 96 crash recovery and 48 member reentry rows matched. OpenClaw discarded revoked and competing observations. No live inference ran.
+
+Next Connect an isolated OpenClaw observer to a locally owner-approved member on a synthetic review. Compare the local decision with a fresh CLI observation on the same public facts. Change the grant or accept a competing offer before the reply. Keep private credentials and sharing decisions outside the observer. Keep the live comparison pending Jev access, tariff and authorized spend.
 
 ## Stage 7 · Continuity
 

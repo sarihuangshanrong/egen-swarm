@@ -3,8 +3,8 @@ import { once } from "node:events";
 
 // Synthetic owner in a separate process. The setup pipe supplies a pinned
 // replacement key independently of the statement submitted for signing.
-const [encoded, policy, interval] = process.argv.slice(2);
-if (!encoded || !process.send || !process.permission || !["unbound", "idle", "immediate"].includes(policy ?? "")) {
+const [encoded, policy, interval, deadline] = process.argv.slice(2);
+if (!encoded || !process.send || !process.permission || !["unbound", "idle", "immediate", "review"].includes(policy ?? "")) {
   throw new Error("Missing owner fixture");
 }
 const scope = JSON.parse(encoded);
@@ -20,7 +20,16 @@ while (process.connected) {
     process.send({ type: "configured" });
     continue;
   }
-  if (request.type === "replace" && pin && !consumed && policy !== "unbound") {
+  if (request.type === "admit" && policy === "review" && pin && !consumed) {
+    const ticket = JSON.parse(request.statement)[5];
+    const expected = JSON.stringify(["Egen Swarm review admission v1", scope, pin, Number(interval), Number(deadline), ticket]);
+    if (typeof ticket === "string" && /^[a-f0-9]{64}$/.test(ticket) && request.statement === expected) {
+      consumed = true;
+      process.send(sign(null, Buffer.from(expected), pair.privateKey).toString("hex"));
+      continue;
+    }
+  }
+  if (request.type === "replace" && pin && !consumed && (policy === "idle" || policy === "immediate")) {
     const [, , , next, , , expiresAt] = JSON.parse(request.statement);
     const expected = JSON.stringify(["Egen Swarm inspection replacement v1", scope, pin, next, policy, Number(interval), expiresAt]);
     const now = Date.now();

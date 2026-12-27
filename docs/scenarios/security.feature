@@ -174,3 +174,28 @@ Feature: A member's authority stays with its owner
     When the authorization expires or the owner revokes the grant
     Then the old connection cannot read or send and a signed reconnect is refused
     And neither enrollment nor reconnection counts as approval to run a check
+
+  @ES-01 @ES-04 @ES-19
+  Scenario: An owner approves only the intended reviewer
+    Given two owners separately registered their members for the same check
+    When the first application substitutes the other member's key
+    Then it cannot use either owner's approval to enter the review
+    And the other member can still volunteer for the public opening
+    And a valid admission alone starts no read and shares no result
+
+  @ES-01 @ES-04 @ES-14 @ES-19
+  Scenario: A reviewer can inspect privately but cannot share a citation
+    Given the owner permits private reading only
+    When the member privately checks whether it could deliver a public result
+    Then it can skip the offer without exposing the owner's limit
+    And it can still choose an exploratory read for its own use
+    And a request to publish that receipt is refused
+
+  @ES-06 @ES-07 @ES-09 @ES-19
+  Scenario: Admission expires before the holder decides whether to share
+    Given the reader has returned a confirmed receipt to its holder
+    When the admission deadline passes as a peer observes the opening
+    Then the original owner keeps the charge and the unshared citation stays private
+    And a backwards clock adjustment cannot restore the previous session
+    And a willing peer needs a fresh offer before launching a check
+    And an inspection with an unknown exit remains blocked

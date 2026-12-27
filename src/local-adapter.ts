@@ -188,6 +188,7 @@ export function inspectionReentry(journal: InspectionJournal, member: string, op
     throw new Error("Invalid inspection enrollment");
   }
   const scope = journal.enrollmentScope(member);
+  if (scope.review !== undefined) throw new Error("Use review admission for private inspections");
   const original = journal.bind(member);
   const next = randomBytes(32).toString("hex");
   const statement = JSON.stringify(["Egen Swarm inspection replacement v1", scope, pin, next, policy, reviewMs, expiresAt]);
@@ -260,7 +261,7 @@ export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyO
   return requireProof(adapter, key, "history");
 }
 
-type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "reviewOffer" | "release" | "inspectPrivately">;
+type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "reviewBrief" | "reviewOffer" | "release" | "inspectPrivately">;
 
 // A voluntary public offer covers only the read. After confirmed exit,
 // a separate one-use choice on this session controls publication.
@@ -279,6 +280,10 @@ export function reviewAdapter(port: ReviewPort, key: KeyObject, reviewMs: number
     const req = message as Record<string, unknown>;
     const keys = Object.keys(req);
     if (!keys.includes("type")) return refused;
+    if (keys.length === 1 && req.type === "brief") {
+      const brief = port.reviewBrief();
+      return brief ? { type: "brief", ...brief } as const : refused;
+    }
     if (keys.length === 1 && req.type === "read") {
       const view = port.read();
       return view ? { type: "view", view } as const : refused;
@@ -309,4 +314,36 @@ export function reviewAdapter(port: ReviewPort, key: KeyObject, reviewMs: number
     return refused;
   }, discard);
   return requireProof(adapter, key, "review");
+}
+
+// The host obtains the owner's verification key from its trusted enrollment
+// registry. The signed scope is fixed before the member proves possession.
+// The first session ticket makes a statement unusable on another admission.
+export function reviewAdmission(journal: InspectionJournal, member: string, options: {
+  ownerKey: KeyObject;
+  memberKey: KeyObject;
+  reviewMs: number;
+  expiresAt: number;
+  inspect: (target: CheckTarget) => CheckResult | undefined;
+}) {
+  const { ownerKey, memberKey, reviewMs, expiresAt, inspect } = options;
+  const pin = publicKey(memberKey);
+  const scope = journal.enrollmentScope(member);
+  if (publicKey(ownerKey) === pin || !Number.isSafeInteger(reviewMs) || reviewMs <= 0
+    || (scope.review !== "share" && scope.review !== "withhold") || !Number.isSafeInteger(expiresAt)) {
+    throw new Error("Invalid review admission");
+  }
+  const port = journal.bind(member, expiresAt);
+  const adapter = reviewAdapter(port, memberKey, reviewMs, inspect);
+  const statement = JSON.stringify(["Egen Swarm review admission v1", scope, pin, reviewMs, expiresAt, adapter.ticket]);
+  let consumed = false;
+  return {
+    statement,
+    approve(signature: unknown) {
+      if (consumed || !signed(ownerKey, statement, signature)) return;
+      consumed = true;
+      if (!port.read() || JSON.stringify(scope) !== JSON.stringify(journal.enrollmentScope(member))) return;
+      return adapter;
+    },
+  };
 }

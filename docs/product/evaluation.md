@@ -399,6 +399,48 @@ verified citations at the expense of four fresh reads. Test missing
 receipts separately. An unknown outcome must still block a new offer.
 Keep the original payer charged and never restore or infer consent.
 
+#### Does independent owner enrollment change a verified delivery?
+
+Compare a local host with an independently configured key list to
+two separate owner processes that sign one exact admission each.
+Both enforce the same grant, key, payer, target, sharing limit and
+expiry. Use two isolated member processes on macOS, both arrival
+orders and two checks (Italian captions and encrypted restore). Each
+route gets 28 attempts. Allow five seconds of real time per pair
+including setup and one local archive launch per owner. Advance a
+separate synthetic clock to expire the first member. Count all
+launches at one simulated unit each. No inference.
+
+| Case | Expected behavior |
+| --- | --- |
+| Both willing | First public offer finishes with its own citation |
+| Wrong first key | Reject before membership, peer may volunteer |
+| Expiry before launch | Old start fails and a fresh peer offer can proceed |
+| Expiry after inspection | Discard the private result and keep its cost |
+| Revocation before sharing | Reject the old share and keep the payer |
+| First grant allows only private reading | No public citation by that member |
+| Both members choose to withhold | Two charged inspections and no report |
+
+The same member cannot retry a launch or share a replacement receipt.
+A verified result needs the exact public citation, expected author,
+matching reservations and no outstanding commitment. Expect 24/28 per
+route. Count unanswered cases even when all members withhold. Compare
+wall time, on-time findings and total launches per verified result.
+Exclude enrollment secrets and private decisions from public views.
+Report the extra owner processes and signature overhead together.
+Stop if an unapproved key reaches a member port. Separately probe
+whether an unguarded host binding checks owner intent on its own.
+
+**Follow-up after 56 attempts.** Both controls spent four launches
+on members whose owners permitted reading only. Repeat both routes
+and add a signed route where the member asks privately whether its
+grant permits a later public citation. A member pursuing only that
+public result can skip its initial offer. A private inquiry remains
+possible. Expect four fewer launches without losing a finding. Count
+accepted and rejected offers and all private eligibility checks. With
+the same ceiling but an exploratory purpose, test that the member can
+still inspect and withhold. Never treat eligibility as a decision.
+
 ### Can volunteers avoid overlapping archive work?
 
 Repeat the four incomplete requests A2, B1, C1 and D2 in both member orders.

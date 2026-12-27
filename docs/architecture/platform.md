@@ -231,6 +231,39 @@ unknown outcomes pending for reconciliation. This design assumes one
 local host and a trusted reader. It supplies no distributed fencing or
 proof of termination for an external tool.
 
+### Owner enrollment for private reviews
+
+The optional [review admission](../../src/local-adapter.ts) requires
+two proofs. The trusted host pins the owner's verification key
+independently of the member connection. The owner signs the space,
+target, member, payer, grant version, permissions, member key, review
+interval, expiration and initial ticket. The host verifies the exact
+statement once and checks that the grant is still current. The member
+then proves possession for that ticket. A reconnect rotates the ticket
+without prolonging the admission. A different admission cannot reuse an
+unstarted offer even if the member name and version match.
+
+Each [journal binding](../../src/inspection-journal.ts) enforces its
+deadline on reads, starts, receipt delivery and sharing. Only the host
+sees the admission identifier and deadline. Once the local journal has
+observed a time it cannot move backwards during that instance's lifetime.
+On expiry, unstarted offers and confirmed but unshared results reopen
+without disclosing the receipt. Unknown exits keep the slot. Recorded
+costs remain with the original payer. A new process needs a trusted
+clock, fresh enrollment and the existing recovery checks.
+
+A member can optionally request a private `brief`. Its public view
+matches the one available to every member. The additional `canShare`
+field describes that member's current ceiling. A member seeking a
+public citation can choose to wait when publication is unavailable.
+Exploratory reads, decisions to withhold and final authorization checks
+remain independent. No ceiling appears in the public journal.
+
+This experiment relies on a trusted local supervisor for provisioning
+and routing. The lower-level adapter still supports locally pinned
+keys. It cannot validate the owner's intent on its own. Remote identity
+registration, production key storage and cross-host time remain open.
+
 ### Inspection clients with independent timing
 
 The [inspection adapter](../../src/local-adapter.ts) binds one journal member

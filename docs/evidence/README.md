@@ -536,6 +536,54 @@ one trusted supervisor and a local archive. Neither external enrollment
 nor independent learning was measured. No model requests ran. Actual
 infrastructure charges and comparative Jev costs remain unknown.
 
+### What does separate owner approval cost?
+
+[84 isolated attempts](2026-12-27-review-admission.json) · [Protocol](../product/evaluation.md#does-independent-owner-enrollment-change-a-verified-delivery) · [Runner](../../scripts/measure-admission.ts)
+
+We tested two archive checks under seven conditions in both arrival
+orders. Each pair had five seconds including setup and teardown. Two
+isolated member processes used different synthetic owners. The local
+control checked a trusted key list. Each signed route also started two
+isolated owner processes. They independently compared each proposed
+statement against a configured member key, grant and target. Expiry
+used a synthetic clock. Elapsed times and archive launches were real.
+
+| Route | Verified | Accepted / stale offers | Archive launches | Launches per verified finding | Median / p95 ms per pair | Total ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Local key list | 24/28 | 48 / 24 | 44 | 1.83 | 169.9 / 176.4 | 177.5 |
+| Owner signature | 24/28 | 48 / 24 | 44 | 1.83 | 228.5 / 240.3 | 248.1 |
+| Signature and private eligibility check | 24/28 | 44 / 20 | 40 | 1.67 | 183.6 / 233.7 | 235.9 |
+
+**Authorization.** A preliminary probe showed that possession of a
+host-configured substitute key sufficed for the bare adapter to connect.
+It had no owner statement or expiry. We closed that connection before
+any command. With the configured checks, each route rejected all four
+substitutions before connection. Both signed routes verified 52 owner
+statements each. Expiry before launch spent nothing on the expired
+member. Expiry or revocation after a read kept the original charge
+and discarded the result. A [clock regression](../../test/review-admission.test.ts)
+initially restored an expired member after a peer had observed the
+deadline. Using the latest time observed by that journal prevented reuse.
+
+**Outcome.** Separate owners added about 71 ms per verified finding
+over the local control with the same 24 verified results. This includes
+starting new processes on every attempt. It does not isolate signature
+latency. All routes left four pairs unanswered when both members chose
+to withhold. No unsupported or late answer passed. Each route blocked
+112 peer file and SQLite probes.
+
+**Follow-up.** In the first 56 attempts, each route spent four launches
+on a member whose grant could never supply the requested public citation.
+Adding a private eligibility field to 68 observations let the member
+skip those four offers. The signed route then used 40 instead of 44
+launches, a 9.1% reduction for this mix. Private exploration remained
+possible. The 84 outcomes reproduced apart from timing. Total ms per
+verified finding on repeat were 177.1, 244.6 and 237.1 respectively.
+All launches count as one simulated unit, including withheld and
+discarded work. No inference ran. Infrastructure bills and Jev savings
+remain unknown. These results measure scripted policies under trusted
+local provisioning. They establish no independent skill acquisition.
+
 ## What happens to a charge when a reply is lost?
 
 [Local adapter experiment](../../test/e2e/channel.test.ts) · [Procedure](../acceptance.md#separate-member-channels)
@@ -1482,6 +1530,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:admission` | Review enrollment and private eligibility in isolated macOS processes. Offline. |
 | `npm run measure:review` | Public offers, private decisions and host failure in isolated macOS processes. Offline. |
 | `npm run measure:history-clients` | Three public evidence policies in isolated macOS clients. Offline. |
 | `npm run measure:withdrawals` | Compare six retrieval policies across SQLite sessions. Append `-- --header` for the empty history check. |

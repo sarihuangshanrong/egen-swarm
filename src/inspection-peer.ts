@@ -76,7 +76,9 @@ export function prepareOfferRelease(member: string, id: string, initial: Inspect
 
 // No invitation or standing role is required. This decision concerns one
 // immutable check only. The private result needs a separate decision.
-export function offerReview(view: InspectionView, willing: boolean) {
+export function offerReview(view: InspectionView, willing: boolean,
+  intent?: { publicResultOnly: boolean; canShare: boolean }) {
+  if (intent?.publicResultOnly && !intent.canShare) return;
   if (!willing || view.reply || view.commitment || view.records.length) return;
   return { type: "offer", generation: view.generation } as const;
 }
