@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { amendmentResults } from "./amendments.ts";
 import { clarificationResults } from "./clarification-metrics.ts";
 import { windowResults } from "./window-metrics.ts";
+import { isolatedResults } from "./isolated-metrics.ts";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
 import { overlapResults } from "./overlap-metrics.ts";
 import { inspectionResults } from "./inspection-metrics.ts";
@@ -38,6 +39,19 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "isolated-questions") {
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.model, null);
+      const { complete, summary } = isolatedResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, ["immediate", "notice", "mixed", "recheck"].map(policy => {
+        const s = summary[policy + "-all"]!;
+        return policy + " " + s.qualified + "/" + s.attempted + " qualified (" + s.missed
+          + " missed, " + s.attempts + " sends, " + s.posts + " public questions)";
+      }).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "response-windows" || data.experiment === "window-feedback") {
       assert.equal(data.deadlineMs, findingDeadlineMs);
       assert.equal(data.model, null);

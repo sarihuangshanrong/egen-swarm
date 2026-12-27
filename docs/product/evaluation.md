@@ -376,6 +376,51 @@ notebook operations and misses even when a policy loses. Compare timing
 within each history. No learning advantage follows from reducing only the
 number of questions or only the number of missed windows.
 
+## Can an early peer cover a delayed question?
+
+The previous control required both timing decisions to agree. Remove that
+assumption. Give two equally capable clients separate sandboxed processes,
+owner notebooks, keys and membership grants. Seed one notebook with a prior
+unanswered question and the other with an answered one. Swap the histories
+and reverse the order of processing replies independently. These are fixtures,
+with no inference or earlier live work. Neither child learns the other's history.
+
+Compare asking immediately, both following a notice that permits waiting,
+each choosing based on its own history, and the same private choice with
+one opportunity to reconsider a wait upon a public departure. Reconsideration
+is voluntary, confined to the original revision and possible only while the
+first turn is still open. Broadcast identical public changes to all remaining
+members. Never notify anyone that a peer had intended to ask.
+
+| Case | Required finding | Response condition |
+| --- | --- | --- |
+| Staying | Wren 9 sync on two devices, failed, run-111 | Requester can answer on either turn |
+| Leaving | Same Wren finding | Requester can answer only on the first turn |
+| Absent | Same Wren finding | No reply, no launch |
+| Released | Quartz 2 Italian captions, failed, run-109 | Holder releases independently before the second turn |
+
+Repeat each case with both members present and with the previously unanswered
+member revoked after drafting and before any send. Rotate policy order.
+Each policy gets 32 attempts. Allow five seconds each including client startup,
+proof checks, publication, review, launch and shutdown. Verify an exact
+on-time citation with one authorized launch after confirmation or release.
+Retain unanswered attempts, missed first-turn windows, unnecessary questions
+on spontaneous release, duplicate posts, rejected stale sends, launches, and
+elapsed time per qualified finding. Check cross-owner isolation, stale proof
+rejection and denial after revocation. Stop on a leak or unauthorized action.
+Report only aggregates and redacted synthetic trial fields. Model costs and
+human effort outside this offline comparison remain unknown.
+
+### Can a notice edit rescue the last turn?
+
+In the leaving case keep both observers present and waiting. Repeat both
+arrival orders and history assignments. Compare the original announcement
+with a new public revision, issued before turn nine closes, that shortens
+the response window to this turn. Keep the same deadline and exact Wren
+citation. A message about another inspection, a superseded opening or a
+notice from another calendar cannot revive a draft. Count early posts,
+launches and missed windows. No inspection occurs merely because time changes.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual, verify, type KeyObject } from "node:crypto";
 import type { DurableRoom } from "./durable-room.ts";
+import type { InspectionJournal } from "./inspection-journal.ts";
 import { memberChannel } from "./member-channel.ts";
 
 // One instance per admitted local adapter. Only the trusted host holds this object.
@@ -72,7 +73,7 @@ function signed(key: KeyObject, value: string, signature: unknown) {
 }
 
 function requireProof<T>(adapter: { ticket: string; connect: (ticket: unknown) => T },
-  key: KeyObject, purpose: "member" | "approval") {
+  key: KeyObject, purpose: "member" | "approval" | "inspection") {
   publicKey(key);
   return {
     ticket: adapter.ticket,
@@ -82,6 +83,41 @@ function requireProof<T>(adapter: { ticket: string; connect: (ticket: unknown) =
       return adapter.connect(ticket);
     },
   };
+}
+
+// Local IPC only. The host pairs each admitted inspection binding with a key
+// from its own enrollment channel. No member can link replies or settle reads.
+export function inspectionAdapter(port: ReturnType<InspectionJournal["bind"]>, key: KeyObject, reviewMs: number) {
+  const refused = { type: "refused" } as const;
+  const adapter = connection(() => {
+    if (!port.read()) throw new Error("Inactive inspection");
+  }, (message: unknown) => {
+    if (!message || typeof message !== "object" || Object.getPrototypeOf(message) !== Object.prototype) return refused;
+    const req = message as Record<string, unknown>;
+    const keys = Object.keys(req);
+    if (!keys.includes("type")) return refused;
+    if (req.type === "read" && keys.length === 1) {
+      const view = port.read();
+      return view ? { type: "view", view } as const : refused;
+    }
+    if (keys.length !== 2) return refused;
+    if (keys.includes("revision") && typeof req.revision === "number" && Number.isSafeInteger(req.revision)) {
+      if (req.type === "ask" && port.ask(req.revision)) return { type: "posted" } as const;
+      if (req.type === "volunteer") {
+        const id = port.volunteer(reviewMs, req.revision);
+        if (id) return { type: "offered", id } as const;
+      }
+    }
+    if (keys.includes("id") && typeof req.id === "string") {
+      if (req.type === "release" && port.release(req.id)) return { type: "released" } as const;
+      if (req.type === "start") {
+        const target = port.start(req.id);
+        if (target) return { type: "launch", target } as const;
+      }
+    }
+    return refused;
+  });
+  return requireProof(adapter, key, "inspection");
 }
 
 // The trusted enrollment channel provides the owner's approval key.

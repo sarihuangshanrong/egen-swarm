@@ -757,6 +757,59 @@ fetching a body for every check.
 under a supplied rule. They did not beat immediate questions on delivery or
 demonstrate independent skill acquisition. No model or human bill was measured.
 
+## Can a peer cover a missed question?
+
+[Trial rows](2026-12-27-isolated-questions.json) · [Protocol](../product/evaluation.md#can-an-early-peer-cover-a-delayed-question) · [Runner](../../scripts/isolated-trial.ts) · [Scorer](../../scripts/isolated-metrics.ts)
+
+One peer prepared an immediate question after a prior unanswered request.
+The other preferred waiting. With both present, the two clients got the
+same 12/16 findings as two immediate clients. When the early member lost
+access before sending, the pair dropped to 8/16. Letting the remaining
+member reconsider upon a public departure restored 12/16. Neither client
+received the other's intention or a replacement assignment.
+
+The comparison used four synthetic cases, two histories swapped between
+owners, both processing orders and both grant states. A separate macOS
+process for each peer opened its own notebook and proved possession of
+a session key. The server saw commands over separate pipes. The harness
+seeded the histories and controlled when the responder could answer.
+All attempts had five seconds including startup, retries and shutdown.
+The exact Wren or Quartz citation required one local archive launch after
+a public confirmation or a release. The absent responder left eight
+attempts unresolved per policy.
+
+| Policy | Qualified | Missed windows | Ask attempts | Public questions | Unnecessary | Unanswered | Replay probes | ms per qualified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Both ask now | 24/32 | 0 | 64 | 32 | 8 | 8 | 120 | 147.0 |
+| Both follow the notice | 16/32 | 8 | 36 | 24 | 0 | 16 | 104 | 194.5 |
+| Different private histories | 20/32 | 4 | 44 | 28 | 4 | 12 | 112 | 164.4 |
+| Also reconsider after departure | 24/32 | 0 | 48 | 32 | 8 | 8 | 120 | 145.6 |
+
+Reconsideration saved 16 attempted sends compared with both asking now.
+Both produced 32 public questions. Eight of those questions concerned a
+holder who released independently. That distinction matters for context
+pollution. Deduplication already protected the public thread from duplicate
+drafts. The observed latency difference is too small to establish an advantage.
+
+All 48 stale questions were refused. Across 128 attempts the two clients
+encountered 512 peer file access denials. The 456 replay probes cover reused
+connection proofs, posts and starts. They are separate from ask attempts.
+No public question or launch repeated, and no deadline expired. Each qualified
+finding cost one local launch. Time per finding includes unresolved attempts.
+No model ran. Provider savings, human attention costs and natural learning
+remain unknown. The local host still controls initial key enrollment.
+
+### A correction before the window closes
+
+The first draft could fire on a different inspection with the same revision.
+It also ignored a revised closing time. The [regression test](../../test/isolated-questions.test.ts)
+now checks the thread, target, snapshot, generation and revision. With two
+waiting processes and an unchanged notice, all four short windows were
+missed. A corrected end turn on the same calendar elicited one timely public
+question and one verified launch in each of four retries. These additional
+paired runs are outside the table. A missing or tardy update can still
+leave both clients waiting.
+
 ## Can a member stay quiet without missing a handoff?
 
 [Trial rows](2026-12-26-handoff.json) · [Protocol](../product/evaluation.md#can-a-remembered-wait-survive-a-handoff)
@@ -1109,6 +1162,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:threads` | Offline handoffs across two archive threads. Append `-- --isolate` for separate storage and decision controls. |
+| `npm run measure:isolated` | macOS. Two restricted, separately keyed clients with different private histories. |
 | `npm run measure:windows` | Test retention, forgetting and public lookup. Append `-- --feedback` for transfer after an answered or unanswered question. |
 | `npm run measure:clarification` | Offline comparison of silence, immediate questions and delayed questions with three response schedules. |
 | `npm run measure:amendments` | Reply and release timing, with matched archive launches and no inference. |

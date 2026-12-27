@@ -12,15 +12,20 @@ const profile = `
 (deny file-read* file-write* (subpath (param "PEER")))
 `;
 
-export function restrictedClient(folder: string, peer: string, args: string[], approval = false) {
+export function restrictedClient(folder: string, peer: string, args: string[],
+  kind: "member" | "approval" | "inspection" = "member") {
   if (process.platform !== "darwin") throw new Error("The restricted client fixture requires macOS");
+  const approval = kind === "approval";
   const paths = {
     PEER: realpathSync(peer), NODE: realpathSync(process.execPath), PRIVATE: realpathSync(folder),
-    ENTRY: resolve(import.meta.dirname, approval ? "decision-client.ts" : "owner-client.ts"),
+    ENTRY: resolve(import.meta.dirname, approval ? "decision-client.ts" : kind === "inspection"
+      ? "inspection-client.ts" : "owner-client.ts"),
     SOURCE: resolve(import.meta.dirname, "../src"),
     MANIFEST: resolve(import.meta.dirname, "../package.json"),
   };
-  const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...["space", "sandbox", "security", "peer", "memory", "database", "dispatch-journal"]
+  const modules = kind === "inspection" ? ["memory", "database", "response-window", "inspection-peer", "check-evidence", "methods"]
+    : ["space", "sandbox", "security", "peer", "memory", "database", "dispatch-journal"];
+  const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...modules
     .map(mod => resolve(paths.SOURCE, mod + ".ts"))];
   return spawn("/usr/bin/sandbox-exec", ["-D", "PEER=" + paths.PEER, "-p", profile, paths.NODE,
     "--permission", ...reads.map(path => "--allow-fs-read=" + path), ...(approval ? [] : ["--allow-fs-write=" + paths.PRIVATE]),

@@ -1,0 +1,55 @@
+import { generateKeyPairSync, sign } from "node:crypto";
+import { once } from "node:events";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { AgentMemory } from "../src/memory.ts";
+import { prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
+
+const [name, owner, own, other, policy, seed] = process.argv.slice(2);
+if (!name || !owner || !own || !other || !process.permission || !process.send
+  || (seed !== "answered" && seed !== "unanswered")) throw new Error("Missing inspection fixture");
+const identity = { agent: name, owner, space: "checks", membership: "m1" };
+const first = new AgentMemory(own, identity);
+first.rememberEvent("cedar", { id: "e1", message: seed }, "question-outcome");
+first.close();
+const notebook = new AgentMemory(own, identity);
+try {
+  // Exercise both filesystem and native SQLite confinement on synthetic files.
+  let denied = 0;
+  for (const read of [() => readFileSync(other), () => new DatabaseSync(other, { readOnly: true }).close()]) {
+    try { read(); throw new Error("Cross-owner access"); }
+    catch (error) {
+      const failure = error as NodeJS.ErrnoException;
+      if (failure.code !== "ERR_ACCESS_DENIED" &&
+        !(failure.code === "ERR_SQLITE_ERROR" && failure.message === "unable to open database file")) throw error;
+      denied++;
+    }
+  }
+  const pair = generateKeyPairSync("ed25519");
+  process.send({ denied, pin: pair.publicKey.export({ type: "spki", format: "der" }).toString("base64") });
+  let pending: ReturnType<typeof prepareQuestion>;
+  while (process.connected) {
+    const [request] = await once(process, "message");
+    if (request.type === "close") break;
+    if (request.type === "connect") {
+      if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
+      const value = Buffer.from("Egen Swarm local inspection v1/" + request.ticket);
+      process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "observe") {
+      if (!pending) {
+        const previous = notebook.recallEvent("cedar", "e1", "question-outcome");
+        if (previous !== "answered" && previous !== "unanswered") throw new Error("Missing synthetic history");
+        pending = prepareQuestion(request.public, { willing: true, useNotice: policy !== "immediate",
+          priorOutcome: policy === "notice" ? undefined : previous, reconsider: policy === "recheck" });
+      }
+      process.send(pending?.(request.public) ?? { type: "wait" });
+    } else if (request.type === "opening") {
+      process.send(proposeInspection(request.view, true) ?? { type: "wait" });
+    } else if (request.type === "offered") {
+      process.send({ type: "start", id: request.id });
+    } else throw new Error("Unexpected inspection message");
+  }
+} finally {
+  notebook.close();
+  if (process.connected) process.disconnect();
+}

@@ -161,7 +161,15 @@ Decision Keep waiting optional. Recheck the current notice and remaining time. C
 
 Retest Repeated both matrices. All 180 original rows, 72 follow-up rows and 24 embedded history attempts matched apart from timing. The prior attempts are charged to the new findings. A repeated clarification control reproduced 18, 36 and 28 qualified findings. The OpenClaw observer discarded revoked and competing replies.
 
-Next Let two separately isolated owner clients choose different question times from their private histories on the same public opening. Measure whether a willing early peer covers a late one without duplicate posts. Reverse arrival order and revoke the early grant before send. Keep matched inference pending Jev access, rates and authorized spend.
+Observed [Isolated question timing](evidence/README.md#can-a-peer-cover-a-missed-question) tested whether a willing peer could cover a late question without extra public posts. Different private histories delivered 12/16 while both peers remained and 8/16 after withdrawal. A public departure let the remaining peer reconsider in time for four additional findings. Reconsideration and immediate questions each delivered 24/32 with 32 public posts. Fewer attempted sends did not reduce public context.
+
+Gap Both histories came from synthetic seeds. The host still enrolled each process. Both peers missed the brief window if nobody shared a correction. A delayed draft also survived a change of inspection with the same revision.
+
+Decision Bind drafts to the thread, target, generation and revision. Give members the option to reconsider on public membership and calendar changes. Keep prior outcomes private. Never transfer a departed member's draft, grant or obligation.
+
+Retest All 128 rows matched on a second run apart from timing. Four corrected notices recovered four findings in eight additional paired attempts. No stale post or repeated launch succeeded. The separate OpenClaw observer discarded competing and revoked results.
+
+Next Test loss of an isolated client's connection after volunteering and before start. Compare ordinary expiry with a narrowly authorized voluntary release on reconnect. Check that an old client cannot start or clear the replacement's offer and that a pending launch stays reserved. Keep live comparisons pending Jev access, pricing and authorized spend.
 
 ## Stage 7 · Continuity
 

@@ -288,6 +288,14 @@ Keep prior launch costs and unanswered questions when comparing unit figures.
 Run `node --test test/response-window.test.ts` for deletion, revocation,
 interrupted acquisition and an unchanged notice with early departure.
 
+On macOS run `npm run measure:isolated` for [independent question timing](evidence/README.md#can-a-peer-cover-a-missed-question).
+Compare both history assignments, both arrival orders and both grant states.
+Check the rejected replay counts and exact archive result before comparing
+public traffic. All eight absent-responder cases per policy should stay open.
+Run `node --test test/isolated-questions.test.ts` for the purpose of a proof,
+reconnection, withdrawal, mismatched snapshots, a revised notice and rescoring.
+Only the two-process cases require the macOS sandbox.
+
 ## Status reports from mixed evidence
 
 Run `npm run measure -- --mixed-rules` for private decisions and

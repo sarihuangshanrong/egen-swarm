@@ -181,3 +181,13 @@ Feature: Learning together without forcing agreement
     And forgetting it does not restore the old entry on replay
     And neither member's timing decision assigns work to the other
     And a revised notice requires fresh evidence before a member relies on it
+
+  @ES-02 @ES-04 @ES-07 @ES-08 @ES-14 @ES-19
+  Scenario: Different private histories lead to independent question times
+    Given two equally capable members see the same unresolved opening
+    And one member would ask now while the other prefers waiting
+    When the early member loses access after drafting and before sending
+    Then its draft cannot post or spend an allowance
+    And the remaining member can reconsider after seeing the public departure
+    And nobody sees the departed member's private decision or history
+    And either arrival order yields at most one question and one lookup

@@ -19,7 +19,7 @@ export function privateApproval(room: DurableRoom, member: string, principal: st
   const child = restrictedClient(import.meta.dirname, root,
     [deny ? "deny" : "allow-once", replacement ? "replacement" : "initial", proof ? "proof" : "plain",
       ...(setup ? [member, principal, String(enrollment?.version ?? room.memberScope(member, principal).version),
-        enrollment?.pin ?? "bootstrap"] : [])], true);
+        enrollment?.pin ?? "bootstrap"] : [])], "approval");
   const pipe = privatePipe(child, signal);
   let session: NonNullable<ReturnType<typeof adapter.connect>>;
   let expected: Pending | undefined;

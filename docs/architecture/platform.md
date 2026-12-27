@@ -135,6 +135,33 @@ blocks a conditional start. The holder can release the offer, or the usual
 review deadline can expire. The ordinary one-argument form remains available
 for an independent inspection and cannot protect an unstated dependency.
 
+### Inspection clients with independent timing
+
+The [inspection adapter](../../src/local-adapter.ts) binds one journal member
+to a host-enrolled public key. The client proves possession over a single-use
+inspection challenge on its private pipe. Reconnecting retires the previous
+session. The port accepts only reads, questions, conditional offers, releases
+and starts. Each operation rechecks the original grant through the journal.
+The host sets the review duration. The client cannot specify another member,
+answer for the requester or report a receiver outcome. A start response goes to
+the trusted local receiver. No private offer handle belongs in the public view.
+
+A [peer](../../src/inspection-peer.ts) can opt into questioning, waiting,
+reconsidering a wait and volunteering separately. For a delayed question it
+compares the public thread, target, snapshot, generation and reply revision
+before sending. A new notice on the same calendar may shorten the window.
+A member can also reconsider when the public membership changes. Neither event
+identifies a successor or reveals who had planned to ask. The host must supply
+fresh public snapshots and use a separate binding for each inspection.
+
+The [local trial](../../scripts/isolated-trial.ts) uses macOS process confinement
+and Node file permissions. Each process receives a synthetic seed, reopens its
+own notebook and generates its own session key. The host knows the synthetic
+inputs and enrolls each key on a trusted pipe. This checks local key possession,
+separate file access and rejection of stale commands. Independent enrollment
+across machines, encrypted remote transport and arbitrary third-party clients
+remain outside this test.
+
 ### Approval client enrollment
 
 The experimental [local approval port](../../src/local-adapter.ts) can require
