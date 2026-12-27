@@ -5,6 +5,14 @@ import { broad, qualified, type MemberPort, type Command, type View } from "./sp
 const topic = "offline";
 const observation = "Claim: works offline. Evidence: a successful launch with cached dependencies.";
 
+// Optional experiment totals for the clean-install gap. Never attach these
+// to a proposal, event, member profile or personal memory.
+export interface GapCounts {
+  assessed: number;
+  missed: number;
+  uncertain: number;
+}
+
 /** One deliberately small, interchangeable personal agent for the release fixture. */
 export class Peer {
   readonly #port: MemberPort;
@@ -36,7 +44,7 @@ export class Peer {
     return view;
   }
 
-  async propose(receipts?: Receipt[]): Promise<(() => void) | undefined> {
+  async propose(receipts?: Receipt[], counts?: GapCounts): Promise<(() => void) | undefined> {
     const view = this.observe();
     const permit = this.#port.permit();
     const proposal = await releaseProposal(this.#port.name, view, this.#waiting, async () => {
@@ -47,9 +55,15 @@ export class Peer {
       }
       const pending = { generation, valid: () => permit.valid() };
       this.#gap = pending;
-      const wake = this.#rulesOnly
-        ? view.events[0]?.sources?.includes("run/41") === true
-        : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, permit, receipts) === "wake";
+      const judgment = this.#rulesOnly
+        ? (view.events[0]?.sources?.includes("run/41") ? "wake" : "wait")
+        : await this.#inner.assess({ topic, excerpt: observation, shareable: true }, permit, receipts);
+      const wake = judgment === "wake";
+      if (counts) {
+        counts.assessed++;
+        if (!wake) counts.missed++;
+        if (judgment === "uncertain") counts.uncertain++;
+      }
       if (this.#gap !== pending || !permit.valid()) return false;
       this.#gap.wake = wake;
       return wake;

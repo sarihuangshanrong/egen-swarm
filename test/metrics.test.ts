@@ -105,11 +105,29 @@ test("Roadmap verification requires a measured comparison and complete transfer 
 
 test("Matching early results cannot price the full release matrix", () => {
   const ids = ["single", "open", "reminders"].flatMap(s => [s + "-forward", s + "-reverse"]);
-  const pi = ids.map(caseId => ({ ...trial, caseId }));
-  const hybrid = ids.map(caseId => ({ ...gated, caseId }));
+  const counts = (id: string) => ({ assessed: id.startsWith("open-") ? 4 : 2, missed: 0, uncertain: 0 });
+  const pi = ids.map(caseId => ({ ...trial, caseId, attention: counts(caseId),
+    piCalls: counts(caseId).assessed, estimatedModelUsd: counts(caseId).assessed * 0.005 }));
+  const hybrid = ids.map(caseId => ({ ...gated, caseId, attention: counts(caseId),
+    jevCalls: counts(caseId).assessed, estimatedModelUsd: counts(caseId).assessed * 0.004 }));
   const rules = pi.map(row => ({ ...row, piCalls: 0, piTokens: 0, estimatedModelUsd: 0 }));
   const tariff = 0.003;
   assert.ok(compareRelease(rules, pi, hybrid, tariff).estimatedModelSavingsPct! > 0);
+  for (const damage of [{ attention: undefined }, { attention: { assessed: 2, missed: 1, uncertain: 0 } },
+    { attention: { assessed: 2, missed: 0, uncertain: 1 } }, { wallMs: -1 },
+    { piCalls: 3 }, { attention: { assessed: 3, missed: 0, uncertain: 0 } }]) {
+    const masked = [{ ...hybrid[0]!, ...damage }, ...hybrid.slice(1)];
+    assert.equal(compareRelease(rules, pi, masked, tariff).estimatedModelSavingsPct, null);
+  }
+  const change = structuredClone(hybrid);
+  change[0]!.attention.missed = 1;
+  const baseline = structuredClone(pi);
+  baseline[1]!.attention.missed = 1;
+  assert.deepEqual(summarize(change).attention, summarize(baseline).attention);
+  assert.deepEqual(compareRelease(rules, baseline, change, tariff).reasons, ["Additional missed wakes"]);
+  const failed = { ...change[0]!, verified: false };
+  assert.equal(summarize([failed, change[1]!]).msPerVerified, 1000);
+  assert.equal(summarize([failed]).msPerVerified, null);
   assert.equal(compareRelease(rules.slice(0, 2), pi.slice(0, 2), hybrid.slice(0, 2), tariff).estimatedModelSavingsPct, null);
   assert.equal(compareRelease(rules, pi, hybrid.map(row => ({ ...row, wallMs: 30_001 })), tariff).estimatedModelSavingsPct, null);
   assert.equal(compareRelease(pi, pi, hybrid, tariff).estimatedModelSavingsPct, null);
@@ -123,5 +141,5 @@ test("Matching early results cannot price the full release matrix", () => {
   assert.equal(replacementLimits(pi.map(row => ({ ...row, estimatedModelUsd: null }))), null);
   assert.equal(replacementLimits(pi.map(row => ({ ...row, verified: false }))), null);
   pi[0]!.piCalls = 4;
-  assert.deepEqual(replacementLimits(pi), { pooled: 0.06 / 14, lowest: 0.0025, highest: 0.005 });
+  assert.deepEqual(replacementLimits(pi), { pooled: 0.08 / 18, lowest: 0.0025, highest: 0.005 });
 });

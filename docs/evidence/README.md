@@ -47,6 +47,38 @@ requires a positive flat rate, reconciles classifier-only totals to the rate and
 additional cost for Pi escalation. Missing prices and inconsistent totals leave savings
 unknown. Even a consistent estimate still requires provider records to verify the bill.
 
+## Can a successful release hide missed interventions?
+
+[24 attempts](2026-12-27-release-coverage.json) · [Protocol](../product/evaluation.md#can-a-verified-delivery-hide-missed-interventions)
+· [Offline runner](../../scripts/measure-coverage.ts) · [Comparison](../../scripts/metrics.ts)
+
+**The group delivered 6/6 releases even when six of 16 private assessments
+missed the gap.** In each case, one member waited and another volunteered.
+The acceptance record showed the same two dispatches and final receipts as
+the control. A separate all-wait condition left all six problems open.
+
+| Policy | Verified | Missed wakes | Dispatches | Scripted calls | Total ms per verified release |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Structured rule | 6/6 | 0/16 | 12 | 0 | 1.25 |
+| Script every assessment to wake | 6/6 | 0/16 | 12 | 16 | 2.78 |
+| First eligible reader waits | 6/6 | 6/16 | 12 | 16 | 2.47 |
+| All readers wait | 0/6 | 24/24 | 0 | 24 | Undefined |
+
+Each route repeated three release variants in both orders, with 30 seconds
+per attempt. Every new assessment saw a cached launch and a missing first-use
+check. A wait counts as a miss against that fixture label. Members remain free
+to decline. All-wait trials reached more readers because the gap stayed open.
+These are local timings with scripted Pi responses and no model expense.
+They cannot estimate the accuracy or cost of a live model.
+
+The original Pi baseline recorded calls and deliveries only. Its missed wake
+count remains unknown. New live trials count aggregate final judgments separately
+from provider calls. A Jev escalation followed by Pi costs two calls and yields
+one judgment. The comparison withholds a savings percentage when coverage is
+missing, opportunities differ between Pi and the hybrid route, or a hybrid case
+adds a miss. A regression with one miss on each route but on different problems
+also failed that check. No per-member judgments or rankings are recorded.
+
 ## Can the same policy stay quiet when the evidence suffices?
 
 [Offline rows](2026-12-26-mixed-rules.json) · [Protocol](../product/evaluation.md#mixed-attention-protocol-v1) · [Runner](../../scripts/mixed.ts)
@@ -818,6 +850,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:dispute` | Offline macOS comparison of continuous and restarted disputed releases across six receipt and approval outcomes. |
 | `npm run measure:inspection` | 80 offline archive trials comparing continuous and restarted hosts with a surviving receiver. |
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
+| `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
 | `npm run measure:snapshots` | 20 offline attempts with changed snapshots, private references and a direct lookup control. |
 | `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |

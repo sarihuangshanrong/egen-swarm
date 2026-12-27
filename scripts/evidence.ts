@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
 import { overlapResults } from "./overlap-metrics.ts";
 import { inspectionResults } from "./inspection-metrics.ts";
+import { coverageResults, releaseDeadlineMs } from "./release-attention.ts";
 import { snapshotResults } from "./snapshot-transfer.ts";
 import { findingDeadlineMs, findingResults } from "./finding-metrics.ts";
 import { receiptDeadline, receiptResults } from "./receipt-metrics.ts";
@@ -32,6 +33,17 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "release-coverage") {
+      assert.equal(data.deadlineMs, releaseDeadlineMs);
+      assert.equal(data.model, null);
+      const { summary, complete } = coverageResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, "offline controls ·", Object.entries(summary).map(([route, s]) =>
+        route + " " + s.verified + "/" + s.attempted + " (" + s.missed + "/" + s.assessed + " missed)"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "inspection-recovery") {
       assert.equal(data.deadlineMs, findingDeadlineMs);
       assert.equal(data.model, null);
@@ -220,11 +232,14 @@ export function evidence(root: string, roadmap: string) {
     if (matched && data.experiment === "paired" && data.jevUsdPerRequest > 0
       && rows.every(r => !r.incomplete && r.estimatedModelUsd !== null)
       && data.magpie.usdPerVerified > 0 && data.hybrid?.usdPerVerified > 0
-      && data.comparison.reasons.every((reason: string) => reason === "Lost verified delivery")
+      && data.comparison.reasons.every((reason: string) =>
+        reason === "Lost verified delivery" || reason === "Additional missed wakes")
       && arm("jev").every(r => r.jevCalls > 0) && arm("magpie").every(r => r.piCalls > 0)) paired = true;
     const rate = data.comparison.estimatedModelSavingsPct;
     console.log(file, "Pi verified", data.magpie.verified + "/" + data.magpie.attempted,
       "· estimated model USD per verified delivery", data.magpie.usdPerVerified?.toPrecision(4) ?? "unknown",
+      "· Pi missed wakes", data.magpie.attention?.missed ?? "unknown",
+      "· Jev route missed wakes", data.hybrid?.attention?.missed ?? "unknown",
       "· Jev savings", rate == null ? "unknown" : rate.toFixed(2) + "%");
     const limits = replacementLimits(arm("magpie"));
     if (limits) console.log("Hypothetical one-for-one break-even USD per request without fallback · pooled",

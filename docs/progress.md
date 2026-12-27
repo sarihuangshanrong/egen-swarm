@@ -129,7 +129,9 @@ Delaying the first A2 result until both members had read the archive raised laun
 
 [Member admission](evidence/README.md#does-owner-consent-protect-the-member-connection) exposed a member ticket that still opened a thread after approval authentication. A scoped owner signature plus member proof preserved 4/4 releases and 6/6 required stops in both startup orders. Starting all four clients together reduced the observed difference from 129 to 5.75 ms per verified release. No peer paid. Suppressing a replay check in a copy previously left the cost denominator unchanged. Rescoring now removes that delivery and counts its spend. Independent enrollment and key rotation remain open.
 
-Next Test whether successful group delivery can conceal missed interventions in the release cost comparison. Count every fresh private assessment without retaining personal decisions. Run matched delivery and attention inference only with authorized Jev access and a live budget.
+[Missed wakes](evidence/README.md#can-a-successful-release-hide-missed-interventions) remained invisible in the original cost comparison. A single injected wait still produced an accepted release. Across 24 controlled attempts the first-wait policy missed 6/16 assessments while preserving all six releases. All-wait missed 24/24 and delivered none. The comparison now requires matching opportunities and rejects an extra miss on any case even when pooled misses agree. The earlier Pi miss count is unknown. Repeating the local controls reproduced all delivery, assessment and miss counts. These responses were scripted.
+
+Next Extend the single-thread handoff trial to a different problem in a second thread with overlapping work IDs and the same members. Keep the original claim active while the new check is held, released or replaced. Compare fresh, retained, deliberately forgotten, direct-lookup and blindly reused decisions. Count missed handoffs, redundant work and all attempts across sessions even when the group succeeds. Run matched delivery and attention inference only with authorized Jev access and a live budget.
 
 ## Stage 7 · Continuity
 

@@ -1,5 +1,6 @@
 import { parse } from "csv-parse/sync";
 import type { Decision, Receipt } from "../src/inner-world.ts";
+import type { GapCounts } from "../src/peer.ts";
 
 // A missing meter reading is never evidence of free inference.
 export function sum(values: (number | undefined | null)[]) {
@@ -55,6 +56,8 @@ export interface Delivery extends ReturnType<typeof usage> {
   verified: boolean;
   wallMs: number;
   executions: number;
+  // Absent on the first baseline. A successful release cannot reconstruct it.
+  attention?: GapCounts;
 }
 
 export function summarize(rows: Delivery[]) {
@@ -67,6 +70,14 @@ export function summarize(rows: Delivery[]) {
     piTokens: sum(rows.map(r => r.piTokens)), jevTokens: sum(rows.map(r => r.jevTokens)),
     incomplete: sum(rows.map(r => r.incomplete)), estimatedModelUsd: total,
     usdPerVerified: total !== null && verified ? total / verified : null,
+    ...(rows.some(r => r.attention) ? {
+      msPerVerified: verified ? times.reduce((a, b) => a + b, 0) / verified : null,
+      attention: {
+        assessed: sum(rows.map(r => r.attention?.assessed)),
+        missed: sum(rows.map(r => r.attention?.missed)),
+        uncertain: sum(rows.map(r => r.attention?.uncertain)),
+      },
+    } : {}),
     meanMs: rows.length ? Math.round(times.reduce((a, b) => a + b, 0) / rows.length) : null,
     p95Ms: times[Math.ceil(times.length * 0.95) - 1] ?? null,
   };
@@ -118,8 +129,24 @@ export function releaseGaps(rules: Delivery[], pi: Delivery[], hybrid: Delivery[
   if (rules.some(r => r.piCalls || r.jevCalls || r.incomplete || r.estimatedModelUsd !== 0)) {
     reasons.push("Invalid rules control");
   }
-  if ([...rules, ...pi, ...hybrid].some(r => r.verified && (r.wallMs > 30_000 || r.executions !== 2))) {
+  if ([...rules, ...pi, ...hybrid].some(r => typeof r.verified !== "boolean"
+    || !Number.isSafeInteger(r.wallMs) || r.wallMs < 0 || (r.verified && (r.wallMs > 30_000 || r.executions !== 2)))) {
     reasons.push("Invalid verified delivery");
+  }
+  // One final decision per open gap. The live fixture disables retries and
+  // allows at most one Pi escalation for each first-pass Jev call.
+  const valid = (r: Delivery, calls: number | "rules") => {
+    if (!r.attention || typeof r.caseId !== "string") return false;
+    const { assessed, missed, uncertain } = r.attention;
+    return [assessed, missed, uncertain].every(n => Number.isSafeInteger(n) && n >= 0)
+      && (assessed === 4 || (assessed === 2 && !r.caseId.startsWith("open-")))
+      && uncertain <= missed && missed <= assessed && (!r.verified || missed < assessed)
+      && (calls === "rules" ? missed === 0 && assessed === (r.caseId.startsWith("open-") ? 4 : 2) : calls === assessed);
+  };
+  if (rules.some(r => !valid(r, "rules")) || pi.some(r => !Number.isSafeInteger(r.piCalls) || !valid(r, r.piCalls))
+    || hybrid.some(r => !valid(r, r.jevCalls) || r.piCalls > r.jevCalls)
+    || pi.some(r => r.attention?.assessed !== hybrid.find(h => h.caseId === r.caseId)?.attention?.assessed)) {
+    reasons.push("Missing or mismatched attention coverage");
   }
   return reasons;
 }
@@ -139,6 +166,10 @@ export function compareRelease(rules: Delivery[], pi: Delivery[], hybrid: Delive
   const comparison = compare(pi, hybrid);
   if (!hybrid.length) return comparison;
   const reasons = [...comparison.reasons, ...releaseGaps(rules, pi, hybrid)];
+  if (pi.some(r => {
+    const candidate = hybrid.find(h => h.caseId === r.caseId);
+    return r.attention && candidate?.attention && candidate.attention.missed > r.attention.missed;
+  })) reasons.push("Additional missed wakes");
   if (jevUsd == null || !Number.isFinite(jevUsd) || jevUsd <= 0) {
     reasons.push("Missing positive Jev tariff");
   } else if (hybrid.some(r => r.estimatedModelUsd !== null && !hybridPriceMatches(r, jevUsd))) {

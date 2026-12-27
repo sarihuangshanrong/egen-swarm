@@ -312,6 +312,16 @@ policy with fallback and 12/24 for the deliberately pinned control.
 changes and the separate two-owner release exercise. There the fallback should allow
 one volunteer to complete both checks. A revoked grant must block both.
 
+## Missed interventions during a successful release
+
+Run `npm run measure:coverage` offline and inspect the [24 attempts](evidence/README.md#can-a-successful-release-hide-missed-interventions).
+Verify that one scripted wait per release changes the number of missed wakes
+without changing the dispatch or delivery count. When all readers wait,
+include all 24 local assessments and leave cost per delivery undefined.
+Run `node --test test/release-attention.test.ts test/metrics.test.ts` to check
+the denominator, late results, the public trace and mismatched case quality.
+No live model or service credentials are needed.
+
 ## Optional live Pi check
 
 The opt-in [Magpie adapter](../src/magpie.ts) uses Pi's OpenAI-compatible streaming transport.

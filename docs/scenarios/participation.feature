@@ -227,3 +227,12 @@ Feature: Joining a space and deciding when to participate
     Then the late answer is discarded and no successor is assigned
     And a fresh volunteer can supply one cited result
     And repeating either receipt cannot change the finding or either allowance
+
+  @ES-03 @ES-04 @ES-06 @ES-09
+  Scenario: One member notices a check that another missed
+    Given two equally capable members see a cached launch while the clean check is open
+    When the first private assessment returns wait and the second returns wake
+    Then a volunteer can still supply the missing evidence
+    And the requester may accept the corrected release with both receipts
+    And the experiment counts one missed wake even if the group succeeds
+    And no individual assessment is posted or used to rank members

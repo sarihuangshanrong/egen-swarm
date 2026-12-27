@@ -5,6 +5,7 @@ import { jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { MagpieError, magpieEngine } from "../src/magpie.ts";
 import { charges, compareRelease, summarize, usage } from "./metrics.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, mixed } from "./mixed.ts";
+import { outcome, verifiedRelease, releaseDeadlineMs } from "./release-attention.ts";
 import { ownerExperiments, owners } from "./two-owners.ts";
 import { transfer } from "./transfer.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
@@ -41,7 +42,7 @@ function reconcile(attempts: Receipt[]) {
 }
 
 const started = new Date().toISOString();
-const deadlineMs = 30_000;
+const deadlineMs = releaseDeadlineMs;
 async function delivery() {
   const rows = [];
   matrix: for (const scenario of ["single", "open", "reminders"] as const) {
@@ -51,28 +52,23 @@ async function delivery() {
       for (const mode of reverse ? [...modes].reverse() : modes) {
         const caseId = scenario + (reverse ? "-reverse" : "-forward");
         const receipts: Receipt[] = [];
+        const attention = { assessed: 0, missed: 0, uncertain: 0 };
         const order = reverse ? ["Sol", "Ren", "Jules", "Mira", "Kai"] : undefined;
         const start = performance.now();
         let result: SimulationReport;
         try {
-          result = await simulate({ scenario, mode, receipts, order });
+          result = await simulate({ scenario, mode, receipts, order, attention });
         } catch (error) {
           if (!(error instanceof MagpieError)) throw error;
           console.error(error.message);
           // Keep earlier trials and actual attempts if the gateway disappears mid-matrix.
           rows.push({ caseId, mode, verified: false, wallMs: Math.ceil(performance.now() - start),
-            executions: 0, receipts, interrupted: true });
+            executions: 0, receipts, attention, interrupted: true });
           break matrix;
         }
         const wallMs = Math.ceil(performance.now() - start);
-        const events = result.events;
-        const last = events.at(-1);
-        const verified = result.accepted === 2 && result.executions === 2 && last?.type === "draft.accepted"
-          && last.actor === "Ada" && last.sources?.join(",") === "run/42,run/43" && wallMs <= deadlineMs
-          && events.filter(e => e.type === "sandbox.dispatched").length === 2
-          && events.filter(e => e.type === "draft.challenged").length === 1
-          && events.filter(e => e.automatic).length === (scenario === "reminders" ? 1 : 0);
-        rows.push({ caseId, mode, verified, wallMs, executions: result.executions, receipts });
+        const verified = verifiedRelease(outcome(result), scenario === "reminders", wallMs);
+        rows.push({ caseId, mode, verified, wallMs, executions: result.executions, receipts, attention });
         if (mode === "jev" && !receipts.some(r => r.backend === "jev" && r.completed)) break matrix;
       }
     }

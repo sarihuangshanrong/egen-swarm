@@ -2,7 +2,7 @@ import { createModels, fauxAssistantMessage, fauxProvider } from "@earendil-work
 import { InnerWorld, jevClassifier, type PiEngine, type Receipt } from "./inner-world.ts";
 import { magpieEngine, MagpieError } from "./magpie.ts";
 import { AgentMemory } from "./memory.ts";
-import { Peer } from "./peer.ts";
+import { Peer, type GapCounts } from "./peer.ts";
 import { Sandbox } from "./sandbox.ts";
 import { actions } from "./security.ts";
 import { Space, type Grant } from "./space.ts";
@@ -10,7 +10,7 @@ import { Space, type Grant } from "./space.ts";
 export const scenarios = ["single", "open", "reminders", "cancelled", "completed", "unknown"] as const;
 export type Scenario = typeof scenarios[number];
 
-export function offlineEngine(): PiEngine {
+export function offlineEngine(answer: "wake" | "wait" = "wake"): PiEngine {
   const models = createModels();
   const faux = fauxProvider({ tokensPerSecond: 100_000 });
   models.setProvider(faux.provider);
@@ -18,7 +18,7 @@ export function offlineEngine(): PiEngine {
     location: "local",
     model: faux.getModel(),
     streamFn: (model, context, options) => {
-      faux.appendResponses([fauxAssistantMessage("wake")]);
+      faux.appendResponses([fauxAssistantMessage(answer)]);
       return models.streamSimple(model, context, options);
     },
   };
@@ -28,11 +28,16 @@ export interface Options {
   scenario: Scenario;
   mode?: "pi" | "rules" | "magpie" | "jev";
   receipts?: Receipt[];
+  attention?: GapCounts;
+  /** Inject missed wakes only into the local scripted Pi fixture. */
+  scriptedWait?: "first" | "all";
   /** Delivery order is controlled by the test fixture, never by the platform. */
   order?: string[];
 }
 
-export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", "Jules", "Ren", "Sol"], receipts }: Options) {
+export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", "Jules", "Ren", "Sol"],
+  receipts, attention, scriptedWait }: Options) {
+  if (scriptedWait && mode !== "pi") throw new Error("Scripted waits require the offline Pi fixture");
   if (order.length !== 5 || new Set(order).size !== 5) throw new Error("Expected five peers");
   const twoOwners = scenario === "cancelled" || scenario === "completed" || scenario === "unknown";
   if ((mode === "magpie" || mode === "jev") && twoOwners) {
@@ -52,14 +57,15 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
     const ownerId = twoOwners && index === 1 ? "Bo" : "Ada";
     const { member, owner } = space.join(name, { ...grant, runs: ownerId === "Bo" ? 1 : 2 });
     const memory = new AgentMemory(":memory:", { owner: ownerId, agent: name, space: "release", membership: name });
+    const wait = scriptedWait === "all" || (scriptedWait === "first" && index === 1);
     const inner = new InnerWorld(memory, live ? { pi: live, jev, timeoutMs: 15_000 }
-      : mode === "pi" ? { pi: offlineEngine() } : {});
+      : mode === "pi" ? { pi: offlineEngine(wait ? "wait" : "wake") } : {});
     return { member, owner, memory, peer: new Peer(member, memory, inner, mode === "rules"), active: true };
   });
   let conflicts = 0;
   const advance = async (ready: typeof slots) => {
     // All members in this delivery batch see the same snapshot before any offer arrives.
-    const proposals = await Promise.all(ready.filter(s => s.active).map(s => s.peer.propose(calls)));
+    const proposals = await Promise.all(ready.filter(s => s.active).map(s => s.peer.propose(calls, attention)));
     for (const send of proposals) {
       try {
         send?.();

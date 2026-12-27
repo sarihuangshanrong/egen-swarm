@@ -25,6 +25,7 @@
     "measure:snapshots": "node scripts/measure-snapshots.ts",
     "measure:overlap": "node scripts/measure-overlap.ts",
     "measure:inspection": "node scripts/measure-inspection.ts",
+    "measure:coverage": "node scripts/measure-coverage.ts",
     "measure:findings": "node scripts/measure-findings.ts",
     "measure:handoff": "node scripts/measure-handoff.ts",
     "measure:reconnect": "node scripts/measure-reconnect.ts",

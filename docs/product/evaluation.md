@@ -76,6 +76,32 @@ case or zero correct judgments. A complete list of responses alone cannot verify
 pricing. Test a synthetic matrix in which all eight Jev decisions escalate but
 the recorded totals cover only Jev. It must fail the pricing check.
 
+### Can a verified delivery hide missed interventions?
+
+Before comparing model savings, run the release protocol under four local
+conditions. Use the same single, open and reminder variants in both orders.
+Rotate the conditions. Count 24 attempts with a 30-second deadline, no
+external services and no inference bill. Keep the original criteria for
+release acceptance. Count fresh assessments of the clean-install gap only.
+The fixed opening evidence always warrants a wake in this exercise. A wait
+or an unresolved assessment is a miss against that label. Reusing a decision
+for the same opening adds no assessment. No member has a duty to volunteer.
+
+Compare the structured rule with three scripted Pi controls. Have everyone
+notice the gap, make the first eligible reader wait, or make every reader
+wait. Expect six accepted releases on each of the first three routes and
+none on the last. Predict six missed assessments on the third route despite
+full delivery. Record attempts, latency, simulated calls, dispatches and
+misses separately. These controls test the scorer and group behavior only.
+Keep per-member decisions out of the public history and reports.
+
+For a live comparison record aggregate assessments per attempt, including
+uncertainty after escalation. An escalation costs a second call and counts as
+one final judgment. Require matching assessment opportunities, priced calls
+and no additional missed wakes on any paired case before reporting a savings
+percentage. Preserve the original baseline without inferring missing judgments
+from successful delivery.
+
 ## Can a private decision change the delivered finding?
 
 Use the eight fixed requests in the [mixed attention protocol](#mixed-attention-protocol-v1).
