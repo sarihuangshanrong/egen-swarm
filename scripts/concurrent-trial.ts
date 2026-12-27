@@ -4,24 +4,33 @@ import { createPublicKey } from "node:crypto";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { CheckResult } from "../src/check-evidence.ts";
+import type { CheckResult, CheckTarget } from "../src/check-evidence.ts";
 import { InspectionJournal } from "../src/inspection-journal.ts";
 import { reviewAdmission } from "../src/local-adapter.ts";
 import { reviewRecovery } from "../src/review-recovery.ts";
-import { concurrentRow, type ConcurrentPlan } from "./concurrent-metrics.ts";
+import { acquisition, type RetryPlan, type RetryRow } from "./retry-transfer-metrics.ts";
+import { concurrentRow, question, type ConcurrentRow, type ConcurrentPlan } from "./concurrent-metrics.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
 const key = (pin: string) => createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" });
 const clean = (value: object) => assert.doesNotMatch(JSON.stringify(value), /account-|receiver|token|reference|run-|signature/);
 
-export async function concurrentTrial(plan: ConcurrentPlan) {
+export function concurrentTrial(plan: ConcurrentPlan): Promise<ConcurrentRow>;
+export function concurrentTrial(plan: RetryPlan): Promise<RetryRow>;
+export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan) {
+  const transfer = "history" in plan ? plan : undefined;
+  const earlier = acquisition();
   const { snapshot, scenario, route, reverse } = plan;
   const row = concurrentRow(plan);
   const start = performance.now(), deadline = Date.now() + findingDeadlineMs;
   const signal = AbortSignal.timeout(findingDeadlineMs);
-  const target = snapshot === "116" ? { snapshot, operation: "Transcode", revision: "Lark 8", target: "Opus" }
+  let currentStart = start;
+  const priorTarget = (snapshot: string) => snapshot === "116" ? { snapshot, operation: "Transcode", revision: "Lark 8", target: "Opus" }
     : { snapshot, operation: "Restore", revision: "Pine 2", target: "incremental" };
+  const currentTarget = snapshot === "118" ? { snapshot, operation: "Sync", revision: "Finch 9", target: "offline changes" }
+    : snapshot === "119" ? { snapshot, operation: "Export", revision: "Aster 3", target: "Markdown" }
+    : priorTarget(snapshot);
   const root = realpathSync(mkdtempSync(join(tmpdir(), "egen-concurrent-")));
   const names = reverse ? ["Ren", "Mira"] : ["Mira", "Ren"];
   const payer = (name: string) => "account-" + name;
@@ -47,18 +56,21 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
     if (message.proof === null) row.misses++;
     resolve(message.proof);
   });
+  const hideOnce = new Set<string>();
   const lookup = (reference: string) => new Promise<unknown>((resolve, reject) => {
     const sequence = ++row.lookups;
     replies.set(sequence, resolve);
-    const hide = sequence === 1 && (scenario === "transient" || scenario === "late" || scenario === "solo");
+    const hide = hideOnce.delete(reference)
+      || (sequence === 1 && (scenario === "transient" || scenario === "late" || scenario === "solo"));
     child.send({ type: "lookup", reference, sequence, hide });
     receiver.exited.then(() => reject(new Error("Status pipe closed")), reject);
   });
   const shared = reviewRecovery(lookup);
 
-  async function seed(index: number) {
-    const q = row.questions[index]!;
-    const space = "archive-" + index;
+  async function seed(index: number, prior?: { target: CheckTarget; clears: boolean }) {
+    const q = prior ? question() : row.questions[index]!;
+    const target = prior?.target ?? currentTarget;
+    const space = prior ? "archive-0" : "archive-" + index;
     const receiverKey = key((await receiver.ready as { pin: string }).pin);
     let initial = true;
     const open = () => {
@@ -72,9 +84,11 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
     async function launch(journal: InspectionJournal, lose: boolean) {
       const reference = journal.pendingReview();
       assert.ok(reference);
-      const payload = { type: "launch", target, reference, deadline, lose,
-        recorded: lose && (scenario === "unknown" || scenario === "withdraw") ? null : reference };
+      if (lose && (prior || scenario === "delayed")) hideOnce.add(reference);
+      const unknown = prior ? !prior.clears : scenario === "unknown" || scenario === "withdraw" || scenario === "absent";
+      const payload = { type: "launch", target, reference, deadline, lose, recorded: lose && unknown ? null : reference };
       q.launches++;
+      if (prior) earlier.priorLaunches++;
       const reply = await receiver.ask(payload) as { type: string; result: CheckResult };
       assert.deepEqual(await receiver.ask(payload), { type: "duplicate" });
       if (lose) {
@@ -96,17 +110,20 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
     const before = reader.read()!;
     assert.equal(before.commitment?.state, "pending");
     clean(before);
-    return { space, journal, reader, before, q, launch };
+    return { space, journal, reader, before, q, launch, target, prior };
   }
 
   async function enroll(index: number, room: Awaited<ReturnType<typeof seed>>) {
-    const { journal, space, launch } = room;
+    const { journal, space, launch, target, prior } = room;
     const name = names[index]!, own = join(members, name), other = join(members, names[1 - index]!);
-    const policy = scenario === "withdraw" ? "single-lookup" : index ? "public"
+    const policy = transfer ? "retry-" + (route === "cold" ? "direct" : route)
+      : scenario === "withdraw" ? "single-lookup" : index ? "public"
       : scenario === "solo" || scenario === "decline" ? "decline" : scenario === "withhold" ? "withhold" : "public";
-    const client = track(restrictedClient(own, other, [name, payer(name), join(own, "own.db"),
-      join(other, "own.db"), policy, "answered"], "inspection"));
-    const dir = join(root, "signer-" + index);
+    const file = !prior && (route === "fresh" || route === "direct") ? "fresh.db" : "own.db";
+    const phase = transfer ? prior ? "acquire" : "apply" : "answered";
+    const client = track(restrictedClient(own, other, [name, payer(name), join(own, file),
+      join(other, file), policy, phase], "inspection"));
+    const dir = join(root, phase + "-signer-" + index);
     mkdirSync(dir);
     const scope = { space, required: target, member: name, payer: payer(name), version: "1",
       ask: false, answerScope: false, review: "share" };
@@ -128,7 +145,7 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
     const session = adapter.connect(adapter.ticket, proof);
     assert.ok(session);
     row.admissions++;
-    return { index, client, session, room };
+    return { index, client, signer, session, room };
   }
   type Peer = Awaited<ReturnType<typeof enroll>>;
 
@@ -194,7 +211,7 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
       row.publications++;
       const decision = await peer.client.ask(receipt);
       const outcome = peer.session.request(decision);
-      if (outcome.type === "posted") q.postUs = Math.ceil((performance.now() - start) * 1000);
+      if (outcome.type === "posted") q.postUs = Math.ceil((performance.now() - currentStart) * 1000);
       else { assert.equal(outcome.type, "withheld"); row.withheld++; }
       assert.equal(peer.session.request(decision).type, "refused");
     }
@@ -206,12 +223,49 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
     q.reserved = ["Original", ...names].map(name => journal.reserved(payer(name)));
   }
 
+  async function acquire(history: Exclude<RetryPlan["history"], "none">) {
+    // Use two independent prior tasks in the same space. The client
+    // observes its own opening and never receives the fault schedule.
+    const prior: Peer[] = [];
+    for (const [index, name] of names.entries()) {
+      const clears = history === "both" || (history === "mixed" && name === "Mira");
+      const room = await seed(index + 2, { target: priorTarget(name === "Mira" ? "116" : "117"), clears });
+      prior.push(await enroll(index, room));
+    }
+    const next = await wave(prior);
+    assert.equal(next.length, 2);
+    await wave(next);
+    for (const { session, client, signer, room } of prior) {
+      const current = session.request({ type: "read" });
+      assert.equal(current.type, "view");
+      clean(current.view);
+      assert.equal(current.view.records.length, 0);
+      assert.equal(room.q.launches, 1);
+      assert.ok(room.journal.reserved(payer("Original")));
+      for (const name of names) assert.ok(!room.journal.reserved(payer(name)));
+      earlier.priorReopened += room.q.released;
+      assert.deepEqual(await client.ask({ type: "observe-retry", view: current.view }), { type: "done" });
+      session.close();
+      await Promise.all([client.close(), signer.close()]);
+      pipes.delete(client);
+      pipes.delete(signer);
+      room.journal.close();
+      stores.delete(room.journal);
+    }
+    earlier.priorLookups = row.lookups;
+    earlier.priorMisses = row.misses;
+    currentStart = performance.now();
+    earlier.acquisitionUs = Math.floor((currentStart - start) * 1000);
+  }
+
   try {
     mkdirSync(members);
     for (const name of names) {
       mkdirSync(join(members, name));
       writeFileSync(join(members, name, "own.db"), "", { flag: "wx" });
+      if (route === "fresh" || route === "direct") writeFileSync(join(members, name, "fresh.db"), "", { flag: "wx" });
     }
+    if (transfer && transfer.history !== "none") await acquire(transfer.history);
     const a = await seed(0);
     const b = scenario === "split" ? await seed(1) : a;
     const first = await enroll(0, a);
@@ -223,7 +277,7 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
     const second = await enroll(1, b);
     const peers = scenario === "late" ? [second] : [first, second];
     const interested = await wave(peers);
-    if ((route === "reconsider" || route === "separate-retry") && interested.length) {
+    if ((transfer || route === "reconsider" || route === "separate-retry") && interested.length) {
       row.retried++;
       await wave(interested);
     }
@@ -232,7 +286,7 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
     }
     for (const peer of peers) peer.session.close();
     assert.deepEqual(await receiver.ask({ type: "counts" }), {
-      launches: row.questions.reduce((n, q) => n + q.launches, 0), queries: row.lookups,
+      launches: row.questions.reduce((n, q) => n + q.launches, earlier.priorLaunches), queries: row.lookups,
     });
     await Promise.all([...pipes].map(p => p.close()));
   } catch (error) {
@@ -245,5 +299,5 @@ export async function concurrentTrial(plan: ConcurrentPlan) {
     rmSync(root, { recursive: true, force: true });
     row.wallUs = Math.ceil((performance.now() - start) * 1000);
   }
-  return row;
+  return transfer ? { ...row, ...earlier } : row;
 }

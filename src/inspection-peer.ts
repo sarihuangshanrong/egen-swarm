@@ -90,3 +90,27 @@ export function recoveryInterest(input: { view: InspectionView; canShare: boolea
     && !view.reply && !view.records.length;
   return { turn, type: lookup ? "lookup" : "wait" } as const;
 }
+
+// Keep only a private observation. A slot reopening after another request
+// does not establish who caused it or predict the next receiver response.
+export function retryObservation(first: InspectionView, next: InspectionView, after: InspectionView) {
+  const held = first.commitment;
+  if (held?.state !== "pending" || held.generation !== first.generation || !Number.isSafeInteger(first.generation)) return;
+  for (const view of [first, next, after]) {
+    const current = view.commitment;
+    if (view.generation !== first.generation || !sameCheck(first.required, view.required)
+      || view.records.length || view.reply || view.author) return;
+    if (current !== null && (current?.state !== "pending" || current.holder !== held.holder
+      || current.reviewAt !== held.reviewAt || current.generation !== first.generation)) return;
+  }
+  if (!next.commitment) return;
+  return after.commitment ? "pending" : "reopened";
+}
+
+// A second turn must still describe the original pending check. This hint
+// affects interest only. Dispatch will check the live grant and operation.
+export function retryInterest(first: InspectionView, input: Parameters<typeof recoveryInterest>[0],
+  willing: boolean, policy: "direct" | "experience", prior?: string) {
+  const same = retryObservation(first, input.view, input.view) === "pending";
+  return recoveryInterest(input, willing && same && (policy === "direct" || prior === "reopened"));
+}

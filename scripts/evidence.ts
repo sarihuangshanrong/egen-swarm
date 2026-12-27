@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareHistory } from "./history-comparison.ts";
+import { retryResults } from "./retry-transfer-metrics.ts";
 import { concurrentResults, concurrentTradeoff } from "./concurrent-metrics.ts";
 import { interestResults, interestTradeoff } from "./interest-metrics.ts";
 import { exitResults, lookupThreshold } from "./exit-metrics.ts";
@@ -54,6 +55,19 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "retry-transfer") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.publicationMs, publicationMs);
+      const report = retryResults(data.trials);
+      assert.deepEqual(data.summary, report.summary);
+      assert.equal(data.complete, report.complete);
+      console.log(file, Object.entries(report.summary).map(([key, item]) => key + " " + item.timely + "/"
+        + item.attempts + " timely (" + item.verified + " verified, " + item.missed + " missed recoveries, "
+        + item.launches + " launches, " + item.lookups + " lookups including " + item.priorLookups
+        + " earlier, " + item.uselessRetries + " fruitless retries)").join(" · "), report.complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "review-concurrent") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);

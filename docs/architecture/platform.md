@@ -316,6 +316,23 @@ offers each still-interested member one more private decision when
 confirmation is absent. That retry policy belongs to the experiment.
 The helper never schedules another request by itself.
 
+### Private retry observations
+
+A member can compare its two pending views with the public state after
+a second request. The [peer helper](../../src/inspection-peer.ts) checks
+the snapshot, target, generation, holder and review time. A changed
+opening, a citation or a reply invalidates the observation. The client
+can keep a single outcome, `pending` or `reopened`, in its own
+membership partition. Reopening alone cannot identify who caused it.
+
+In the [transfer experiment](../evidence/README.md#does-a-past-reopening-predict-a-useful-retry),
+the second process explicitly recalls one earlier event. Selective
+forgetting leaves a deletion marker that prevents replay. Only the
+choice to check again crosses the member channel. A wait cannot
+prevent a different member from retrying. An earlier success cannot
+replace current terminal evidence, grant a read or decide publication.
+The direct control consults the receiver without using a note.
+
 ### Owner enrollment for private reviews
 
 The optional [review admission](../../src/local-adapter.ts) requires

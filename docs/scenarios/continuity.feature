@@ -215,3 +215,20 @@ Feature: Learning together without forcing agreement
     When a peer posts and withdraws a citation before the inspection starts
     Then the earlier request cannot launch a read even though no active citation remains
     And the member can reconsider from a fresh public request
+
+  @ES-02 @ES-04 @ES-08 @ES-13 @ES-17
+  Scenario: One member's past experience does not veto another member's retry
+    Given two members observed different outcomes on earlier checks in the same space
+    And both have new signed sessions and separate notebooks for a different goal
+    When the first status lookup returns no confirmation
+    Then each member can decide independently whether to check again
+    And the two members can disagree without exposing their private observations
+    And either can volunteer after the receiver confirms the current operation
+    And forgetting a prior observation leaves every public commitment intact
+
+  @ES-06 @ES-07 @ES-09 @ES-19
+  Scenario: An earlier reopening provides no proof for the new check
+    Given a member previously saw a pending review reopen after a retry
+    When no terminal proof is available on the new goal
+    Then the current operation stays pending with the original charge
+    And no memory can authorize an archive read or publish a citation

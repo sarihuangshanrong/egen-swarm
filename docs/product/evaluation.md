@@ -1189,6 +1189,47 @@ same retry opportunity. Compare all decision counts, including the
 cost of asking again when members decide to stop. Keep the deadlines,
 archive charge and rejection criteria above.
 
+### Does retry experience transfer to a new question?
+
+Give two isolated members different earlier checks (116 and 117).
+Each observes a pending review after the first status query and tries
+once more. Record only whether that same opening cleared. Test three
+histories. Both cleared, neither cleared or only one cleared. Stop the
+clients, reopen private notebooks in new processes and ask about a new
+target (118 or 119). Reverse the volunteer order, keeping each member's
+earlier experience fixed. Cross each history with immediate confirmation,
+confirmation on retry and persistent absence of proof.
+
+Interleave four policies on these 36 matched cases per policy. All receive
+one initial lookup and can volunteer once more after a miss. With an
+empty notebook the conservative rule waits. Retention favors a second
+lookup only after an earlier reopening. Selective forgetting returns
+to the conservative rule. Direct checking always requests a fresh
+lookup within the same limit. A member who waits may still volunteer
+to read a reopened check. Share overlapping queries on the trusted
+connection. A memory cannot release a slot or spend a peer's allowance.
+
+Predict 12/36 new citations with fresh and forgotten notebooks, 20/36
+with retention and 24/36 with direct checking. In particular, two
+previous misses should suppress four recoverable answers. Count the
+four earlier queries and two earlier archive launches per attempt even
+if the new question fails. Separate acquisition time, new queries,
+missed recoveries and useless retries. Price each archive launch at
+one simulated unit. Leave lookup prices unknown. Allow 750 ms for a
+new citation starting before the new journal is seeded and five seconds
+for both sessions through cleanup. Reject a stale citation, incorrect
+payer, shared private note, replay or repeated launch. These are local
+policies with scripted faults. The comparison cannot establish learning
+by a model or real spending.
+
+The matched design makes even the direct policy pay for acquisition.
+Add a separate cold check on the 12 distinct combinations of target,
+receiver behavior and order, without the two earlier tasks. Run the
+same direct policy and require the same eight of twelve citations as
+in each direct history block. Compare the actual query and launch counts
+for the new question separately from acquisition. This control has a
+different starting cost. Keep it outside the matched four-policy matrix.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

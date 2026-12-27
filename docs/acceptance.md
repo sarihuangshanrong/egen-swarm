@@ -453,6 +453,19 @@ the time to public delivery separately. Run
 `node --test test/review-interest.test.ts` for replay, stale openings,
 owner limits, expiry, reconnects and changes to the recorded rows.
 
+## Retry experience across sessions
+
+On macOS run `npm run measure:retry-transfer` without credentials.
+Recompute the [recorded outcomes](evidence/README.md#does-a-past-reopening-predict-a-useful-retry)
+with `npm run progress`. Compare 36 new questions per matched policy
+and 12 separate cold checks. Expect 12, 20, 12 and 24 exact answers
+after a fresh start, retention, forgetting and direct checking. The
+cold control should give eight. Check the new publication time against
+750 ms and both sessions against five seconds. Include every earlier
+launch and status request. Run `node --test test/retry-transfer.test.ts`
+for changed openings, selective forgetting, stale evidence, vanished
+charges and unsupported authors.
+
 ## Concurrent status requests
 
 On macOS run `npm run measure:concurrent` offline. Check all

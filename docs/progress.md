@@ -331,7 +331,17 @@ Retest The shifted miss and an added unnecessary read both suppressed the percen
 
 Gap Four matched pairs in the shared retry rows had the same target, order and initial empty reply. The next request recovered all four transient failures and none of the four persistent failures. The first empty reply alone cannot distinguish them in this fixture. These are independent attempts with no memory transfer.
 
-Next Test whether private experience of an empty status response helps on a different goal in a later session. Compare fresh, retained, forgotten and direct receiver checks at equal retry limits. Reverse transient and persistent failures, include a peer with different experience and count acquisition, retries and missed recoveries. Keep member choices independent. The live comparison still requires Jev access, rates and authorized spend.
+Observed The [retry transfer comparison](evidence/README.md#does-a-past-reopening-predict-a-useful-retry) tested whether a private observation on an earlier task improves recovery on a different question. Retention delivered 20/36 exact answers, while fresh and selectively forgotten notebooks each delivered 12/36.
+
+Gap Waiting after an empty response made the fresh control weak. When both earlier retries had failed, retention missed four recoverable answers. It also spent eight retries on operations that stayed pending. Counting acquisition for every route can obscure the cost of simply checking once more on the current task.
+
+Decision Keep old outcomes private and optional. Require the same current opening and a fresh voluntary decision. Compare against direct checking at the same request limit and add a cold control without acquisition. Separate the earlier charges from the new question.
+
+Retest All 144 matched cases reproduced in the [156-attempt run](evidence/2026-12-27-retry-transfer.json). Direct checking delivered 24/36 within 750 ms. It used 2.5 new archive launches and 2.5 new queries per verified answer, versus 2.8 and 2.6 with retention. The cold control achieved 8/12 at 2.5 of each. Every attempt finished within five seconds. All 160 previous concurrent cases reproduced including deadline outcomes. These local results show no advantage over direct checking or evidence of autonomous model growth. No live inference ran.
+
+Gap The harness restarts each signer and supplies the same synthetic owner and membership labels. Each key can sign its own admission, but the experiment has no independent proof that the returning signer represents the earlier owner. A separate local probe used four fresh journals with five-second grants and no tool launches. The first owner connected. A new signer under the same name connected when the host supplied its key as trusted. Reusing the original owner key rejected that signer and allowed an owner-approved new member key. This establishes the effect of host configuration only.
+
+Next Test continuity across two fresh member processes with the owner key pinned across both sessions. Compare local session enrollment with a persistent owner anchor on new questions. Include a same-name substitute, an expired grant, an authorized new member key and a peer who can still volunteer. Keep private memory separate from authority and count acquisition, blocked work, verified citations and total cost. The live model comparison still requires Jev access, rates and authorized spend.
 
 ## Stage 7 · Continuity
 

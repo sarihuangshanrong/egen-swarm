@@ -847,6 +847,66 @@ choices, forced overlaps and explicit empty responses give no estimate
 of real failure rates, network timeouts, Jev savings or agent growth.
 No model ran. Keep both options experimental.
 
+## Does a past reopening predict a useful retry?
+
+[156 attempts](2026-12-27-retry-transfer.json) · [Protocol](../product/evaluation.md#does-retry-experience-transfer-to-a-new-question) · [Runner](../../scripts/measure-retry-transfer.ts) · [Scorer](../../scripts/retry-transfer-metrics.ts)
+
+**The members answered 20 of 36 new questions using private experience.
+Checking the current receiver directly answered 24.** The comparison
+with an empty notebook alone would have suggested a gain of eight
+answers. That gain depends on a conservative default of waiting after
+one empty response. Direct checking used the same two-request limit.
+
+| Policy | Verified | Recoverable misses | Fruitless retries | New queries | Total queries | Total reads | Median / p95 post ms | Total ms per answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh notebook | 12/36 | 12 | 0 | 36 | 180 | 120 | 237.6 / 241.9 | 1595 |
+| Retain outcome | 20/36 | 4 | 8 | 52 | 196 | 128 | 237.1 / 249.8 | 983 |
+| Forget outcome | 12/36 | 12 | 0 | 36 | 180 | 120 | 236.4 / 243.1 | 1599 |
+| Check directly | 24/36 | 0 | 12 | 60 | 204 | 132 | 238.6 / 243.6 | 821 |
+
+Two equally capable clients under different synthetic owners each
+observed a different archive review. After an initial empty response
+they saw whether a second request reopened the same check. The
+clients saved only that outcome in separate SQLite notebooks and
+exited. New client processes used new grants for sync or export.
+Owner and member signing keys were generated locally for each session.
+The fixture kept the same membership labels and notebook paths for
+retention and forgetting. It did not establish external identity
+continuity. No client received its peer's note or the failure schedule.
+
+**Where experience went wrong.** Each policy saw 12 immediate
+confirmations, 12 available only on retry and 12 unavailable even on
+retry. In the delayed cases, retention recovered all four questions
+after both members had seen an earlier success and all four when only
+one had. The other member could still volunteer after the slot reopened.
+When both remembered a pending review, they missed all four. Conversely,
+retention prompted eight extra queries that still returned no proof.
+The 12 persistent failures stayed pending on every route. No previous
+outcome could authorize another launch.
+
+**Cost per verified answer.** Each matched policy paid for 72 earlier
+archive launches and 144 status queries. Counting the new task alone,
+retention used 2.8 reads and 2.6 queries per verified answer. Direct
+checking used 2.5 of each. Including acquisition raises retention to
+6.4 reads and 9.8 queries, versus 5.5 and 8.5 for direct checking.
+Every launch counts as one simulated unit. No query tariff, model
+charge or invoice was available. An explicit cold control skipped
+acquisition and verified 8/12 with 20 reads and 20 queries. It covered
+each new combination once without the three history conditions.
+
+The first 144 cases reproduced with the same counts and timing
+classifications. The second run added the 12 cold checks. Every
+verified post met 750 ms from the start of the new question.
+Percentiles cover successful posts. Total time includes failures,
+earlier sessions and shutdown. Every attempt finished within five
+seconds. Only two new targets were used. Repeated synthetic faults
+and reversed delivery orders do not establish real-world rates.
+
+**Decision.** Keep memory optional. Prefer a voluntary current check
+when the allowance permits it and recovery matters. Retention changed
+behavior but did not outperform direct verification. These scripted
+rules provide no evidence of model learning or Jev savings.
+
 ## When should a member request recovery?
 
 [96 attempts](2026-12-27-review-interest.json) · [Protocol](../product/evaluation.md#can-private-interest-reduce-recovery-traffic-without-losing-answers) · [Runner](../../scripts/measure-interest.ts)
@@ -1885,6 +1945,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:retry-transfer` | Compare retry choices across two sessions and a separate cold start on macOS. Offline. |
 | `npm run measure:concurrent` | Compare overlapping requests with and without a fresh private turn on macOS. Offline. |
 | `npm run measure:interest` | Compare immediate lookup with private decisions and reconsideration on macOS. Offline. |
 | `npm run measure:exit` | Reopen a lost review using an authenticated receiver exit on macOS. Offline. |

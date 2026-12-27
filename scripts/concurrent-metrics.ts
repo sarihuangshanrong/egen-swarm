@@ -12,18 +12,18 @@ export const concurrentPlan = (["116", "117"] as const).flatMap((snapshot, i) =>
   })))));
 export type ConcurrentPlan = typeof concurrentPlan[number];
 
-function question() {
+export function question() {
   return { postUs: 0, result: null as CheckResult | null, authorIndex: -1, pending: false,
     reserved: [false, false, false], released: 0, launches: 0 };
 }
-export function concurrentRow(plan: ConcurrentPlan) {
+export function concurrentRow<T extends { scenario: string }>(plan: T) {
   return { ...plan, questions: Array.from({ length: plan.scenario === "split" ? 2 : 1 }, question),
     admissions: 0, denied: 0, turns: 0, waits: 0, lookups: 0, misses: 0, retried: 0, revoked: false,
     offers: 0, conflicts: 0, publications: 0, withheld: 0, wallUs: 0, interrupted: false };
 }
-export type ConcurrentRow = ReturnType<typeof concurrentRow>;
+export type ConcurrentRow = ReturnType<typeof concurrentRow<ConcurrentPlan>>;
 
-function validate(row: Record<string, unknown>, shape: Record<string, unknown>) {
+export function validateRecoveryRow(row: Record<string, unknown>, shape: Record<string, unknown>) {
   assert.deepEqual(Object.keys(row).sort(), Object.keys(shape).sort());
   for (const [key, sample] of Object.entries(shape)) {
     const value = row[key];
@@ -39,7 +39,7 @@ export function concurrentResults(rows: ConcurrentRow[]) {
     const plan = concurrentPlan[i]!;
     assert.deepEqual({ snapshot, scenario, reverse, route }, plan);
     const shape = concurrentRow(plan);
-    validate(row, shape);
+    validateRecoveryRow(row, shape);
     assert.ok(wallUs > 0 && Array.isArray(questions) && questions.length === shape.questions.length);
     if (row.interrupted) assert.equal(i, rows.length - 1);
     const solo = scenario === "solo", withdraw = scenario === "withdraw";
@@ -63,7 +63,7 @@ export function concurrentResults(rows: ConcurrentRow[]) {
       ? { snapshot, operation: "Transcode", revision: "Lark 8", target: "Opus", status: "failed", source: "run-116" }
       : { snapshot, operation: "Restore", revision: "Pine 2", target: "incremental", status: "passed", source: "run-117" };
     const goals = questions.map((q, index) => {
-      validate(q, shape.questions[index]!);
+      validateRecoveryRow(q, shape.questions[index]!);
       assert.ok(q.postUs <= wallUs);
       const holder = declined || revoked || late ? 1 : index;
       const accounted = sound && q.pending === !open && q.released === Number(open)

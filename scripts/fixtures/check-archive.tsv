@@ -25,3 +25,7 @@
 116	Transcode	Lark 8	FLAC	passed	run-116a
 117	Restore	Pine 2	incremental	passed	run-117
 117	Restore	Pine 2	full	failed	run-117a
+118	Sync	Finch 9	offline changes	failed	run-118
+118	Sync	Finch 9	online changes	passed	run-118a
+119	Export	Aster 3	Markdown	passed	run-119
+119	Export	Aster 3	plain text	failed	run-119a

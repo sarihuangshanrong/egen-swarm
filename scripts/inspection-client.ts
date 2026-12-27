@@ -4,18 +4,19 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { historyDecision, reconsiderHistory, shareDecision } from "../src/history-peer.ts";
 import type { HistoryHead } from "../src/check-history.ts";
-import { AgentMemory } from "../src/memory.ts";
+import { AgentMemory, eventNoteId } from "../src/memory.ts";
 import { finding } from "../src/check-evidence.ts";
 import type { InspectionView } from "../src/inspection-journal.ts";
-import { recoveryInterest, offerReview, prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
+import { retryInterest, retryObservation, recoveryInterest, offerReview, prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
 
 const [name, owner, own, other, requestedPolicy, seed, predecessor] = process.argv.slice(2);
 const deferred = requestedPolicy?.startsWith("defer-");
 const policy = deferred ? requestedPolicy!.slice(6) : requestedPolicy;
-if (!name || !owner || !own || !other || !process.permission || !process.send
-  || (seed !== "answered" && seed !== "unanswered")) throw new Error("Missing inspection fixture");
-const identity = { agent: name, owner, space: "checks", membership: "m1" };
-if (policy !== "replacement") {
+const transfer = policy?.startsWith("retry-");
+if (!name || !owner || !seed || !own || !other || !process.permission || !process.send
+  || (transfer ? seed !== "acquire" && seed !== "apply" : seed !== "answered" && seed !== "unanswered")) throw new Error("Missing inspection fixture");
+const identity = { agent: name, owner, space: transfer ? "archive-0" : "checks", membership: "m1" };
+if (!transfer && policy !== "replacement") {
   const first = new AgentMemory(own, identity);
   first.rememberEvent("cedar", { id: "e1", message: seed }, "question-outcome");
   first.close();
@@ -41,6 +42,8 @@ try {
   const pair = generateKeyPairSync("ed25519");
   process.send({ denied, pin: pair.publicKey.export({ type: "spki", format: "der" }).toString("base64") });
   let available = policy !== "decline" && policy !== "reconsider";
+  const observations: InspectionView[] = [];
+  const prior = () => notebook.recallEvent("prior-review", "e1", "retry-outcome");
   let opening: InspectionView | undefined;
   let refreshing = false, spent = false;
   let history: (HistoryHead & { source: string }) | undefined;
@@ -59,8 +62,21 @@ try {
     } else if (request.type === "available" && policy === "reconsider") {
       available = true;
       process.send({ type: "refresh" });
+    } else if (request.type === "observe-retry" && transfer && seed === "acquire") {
+      if (observations.length !== 2) throw new Error("Missing retry");
+      const outcome = retryObservation(observations[0]!, observations[1]!, request.view);
+      if (!outcome || !notebook.rememberEvent("prior-review", { id: "e1", message: outcome }, "retry-outcome")
+        || prior() !== outcome) throw new Error("Invalid retry observation");
+      if (policy === "retry-forgotten" && (!notebook.forget(eventNoteId("prior-review", "e1"))
+        || prior() !== undefined)) throw new Error("Observation retained");
+      process.send({ type: "done" });
     } else if (request.type === "recovery-interest") {
-      process.send(recoveryInterest(request, available));
+      if (observations.length >= 2) throw new Error("Unexpected extra opportunity");
+      const direct = policy === "retry-direct" || seed === "acquire";
+      const response = observations[0] ? retryInterest(observations[0], request, available,
+        direct ? "direct" : "experience", direct ? undefined : prior()) : recoveryInterest(request, available);
+      if (transfer) observations.push(request.view);
+      process.send(response);
       if (policy === "single-lookup") available = false;
     } else if (request.type === "review-attention") {
       process.send(policy === "decline" ? { type: "wait" }
