@@ -9,11 +9,11 @@ const profile = `
 (version 1)
 (allow default)
 (deny network* process-fork)
-(deny file-read* file-write* (subpath (param "PEER")))
+(deny file-read* file-write* (subpath (param "PEER")) (subpath (param "SECOND")))
 `;
 
 export function restrictedClient(folder: string, peer: string, args: string[],
-  kind: "member" | "approval" | "inspection" | "inspection-owner" = "member") {
+  kind: "member" | "approval" | "inspection" | "inspection-owner" = "member", second = peer) {
   if (process.platform !== "darwin") throw new Error("The restricted client fixture requires macOS");
   const approval = kind === "approval" || kind === "inspection-owner";
   const entry = { member: "owner-client.ts", approval: "decision-client.ts",
@@ -28,7 +28,7 @@ export function restrictedClient(folder: string, peer: string, args: string[],
     : ["space", "sandbox", "security", "peer", "memory", "database", "dispatch-journal"];
   const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...modules
     .map(mod => resolve(paths.SOURCE, mod + ".ts"))];
-  return spawn("/usr/bin/sandbox-exec", ["-D", "PEER=" + paths.PEER, "-p", profile, paths.NODE,
+  return spawn("/usr/bin/sandbox-exec", ["-D", "PEER=" + paths.PEER, "-D", "SECOND=" + realpathSync(second), "-p", profile, paths.NODE,
     "--permission", ...reads.map(path => "--allow-fs-read=" + path), ...(approval ? [] : ["--allow-fs-write=" + paths.PRIVATE]),
     paths.ENTRY, ...args], {
     cwd: paths.PRIVATE, env: {}, stdio: ["ignore", "ignore", "inherit", "ipc"],

@@ -439,6 +439,18 @@ may appear in the public view. Run `node --test test/review-exit.test.ts`
 for wrong signers, scope substitutions, live decisions and replay.
 Use `npm run progress` to recompute the simulated lookup threshold.
 
+## Voluntary status requests
+
+On macOS run `npm run measure:interest` offline. Recompute the
+[96 attempts](evidence/README.md#when-should-a-member-request-recovery)
+with `npm run progress`. Expect 12 verified results for immediate
+lookup, eight for one private decision per member and 12 when members
+can reconsider. Require 32, 16 and 20 receiver requests respectively.
+Include every lost and withheld read. Inspect pending operations and
+the time to public delivery separately. Run
+`node --test test/review-interest.test.ts` for replay, stale openings,
+owner limits, expiry, reconnects and changes to the recorded rows.
+
 ## Independent archive receivers
 
 Run `npm run measure:receiver` on macOS with no credentials. Each route

@@ -1107,6 +1107,35 @@ routes. Expect the same eventual outcomes. If a lookup has its own
 price, compare the routes over a range of prices before claiming any
 cost saving.
 
+### Can private interest reduce recovery traffic without losing answers?
+
+After the first host loses a receipt, compare immediate receiver lookup,
+one private decision per arriving member and a fresh decision on a
+member's own availability change. Interleave the three routes on two
+new checks (114 and 115), both initial owner orders and eight situations.
+Keep the original charge, kill the first host and require the same exact
+public citation, 750 ms post target and five second whole attempt limit
+on all 32 attempts per route. Count private decisions, receiver requests,
+unresolved reservations and every archive launch including losses and
+withheld reads. Price each launch at one simulated unit. Other prices
+remain unknown. Run locally without models.
+
+Expect willing members, later arrivals and newly available members to
+deliver. A single decision should miss the four availability changes.
+Include a refusal, a private-only grant, revocation before dispatch,
+an unknown outcome and voluntary withholding after a fresh read. Expect
+the fresh policy to preserve all 12 immediate answers at fewer status
+requests. Reject stale requests, forced offers, exposed private decisions,
+unsupported sources and duplicate launches. Treat any increase in pending
+operations as a separate cost even if both policies leave a goal unanswered.
+
+A first pass counted recovery turns but omitted ordinary offer decisions
+that immediate lookup prompts even when a member waits. Repeat with separate
+counters for deciding to offer, requesting recovery and deciding to share.
+Expect 40 additional recovery turns to displace 16 offer decisions with
+the same number of sharing decisions. Report these counts independently
+of model calls. Exclude acknowledgments and availability notifications.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

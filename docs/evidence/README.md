@@ -780,6 +780,63 @@ are covered by [regression tests](../../test/review-exit.test.ts).
 The supervisor must still stop the previous host before reopening.
 This trial did not exercise receiver loss or a network provider.
 
+## When should a member request recovery?
+
+[96 attempts](2026-12-27-review-interest.json) · [Protocol](../product/evaluation.md#can-private-interest-reduce-recovery-traffic-without-losing-answers) · [Runner](../../scripts/measure-interest.ts)
+
+**Reconsideration preserved 12 answers with 12 fewer status requests.**
+It also left 12 more operations pending and added 24 member decisions.
+All three policies lost the first receipt on every attempt. Each policy
+faced two new synthetic archive questions in both initial owner orders
+under eight conditions. These repeated cases measure specific failures.
+They give no estimate of how frequently those failures occur.
+
+| Policy | Verified by 750 ms | Recovery turns | Status requests | Pending | Archive launches | Launches per answer | Median / p95 post ms | Total ms per answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Immediate lookup | 12/32 | 0 | 32 | 4 | 48 | 4 | 389.3 / 520.8 | 1023 |
+| Once per member | 8/32 | 36 | 16 | 20 | 44 | 5.5 | 390.4 / 521.5 | 1500 |
+| Reconsider on availability | 12/32 | 40 | 20 | 16 | 48 | 4 | 389.1 / 526.2 | 1032 |
+
+After a real host process kill, a member could wait privately. A later
+arrival with its own signed session could still request recovery and
+publish in all four arrival cases. A single decision per member missed
+all four cases where the same member later became available. A new
+decision on that event recovered all four. These were scripted changes
+of availability. They demonstrate no learned behavior.
+
+The immediate policy checked before the peer decided. With reconsideration,
+four refusals and four private-only grants avoided eight requests. Four
+more requests were blocked when permission ended after the decision but
+before dispatch. These 12 slots stayed visibly pending instead of reopening
+without a reader. Four missing confirmations remained pending everywhere.
+Four other peers on each route chose to withhold after reading. No receipt
+was published for them. The readings include each lost or withheld launch.
+
+Each verified post matched the snapshot, operation, target, revision,
+status, source and new author. There were no late or unsupported posts.
+All attempts ended within five seconds. Total time includes unanswered
+goals, enrollment, restart and shutdown. Post percentiles include only
+successful posts. Two earlier runs reproduced the answers and request counts.
+No speed advantage can be inferred from these small timing differences.
+
+**What did each avoided lookup cost?** The first measurement missed
+the ordinary decisions displaced by a wait. We repeated all cases with
+three counters. Immediate lookup required 64 decisions about offering,
+zero recovery turns and 16 decisions about sharing, for 80 in total.
+A single decision on arrival took 44 + 36 + 12 = 92. Reconsideration
+took 48 + 40 + 16 = 104. These include refusals and withheld results.
+They exclude mechanical acknowledgments and availability notices.
+
+**Decision.** Keep this optional. At one simulated unit per archive
+launch, both immediate lookup and reconsideration used four units per
+answer. Each avoided lookup added two decisions and one pending
+operation on average. If decisions cost the same and pending work
+costs nothing, one lookup must cost more than two decisions for
+reconsideration to save money. No model ran and none of these costs
+were billed. The [local test](../../test/review-interest.test.ts)
+also rejects stale sessions, a second use of a turn and a different
+pending generation. Simultaneous volunteers were outside this trial.
+
 ## Can a slow check delay an unrelated answer?
 
 [40 simultaneous pairs](2026-12-27-receiver.json) · [Protocol](../product/evaluation.md#can-a-slow-read-freeze-another-review) · [Runner](../../scripts/measure-receiver.ts)
@@ -1761,6 +1818,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:interest` | Compare immediate lookup with private decisions and reconsideration on macOS. Offline. |
 | `npm run measure:exit` | Reopen a lost review using an authenticated receiver exit on macOS. Offline. |
 | `npm run measure:receiver` | Two simultaneous archive reviews, grant loss and missing receipts on macOS. Offline. |
 | `npm run measure:review-deadline` | Public delivery during observation, with and without a member-selected delay on macOS. Offline. |

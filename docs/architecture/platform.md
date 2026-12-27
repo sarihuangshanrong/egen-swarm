@@ -276,6 +276,24 @@ records in a separate process. It assumes the supervisor controls
 restart and the receiver survives. There is no distributed exclusion,
 external provider guarantee or recovery from loss of both stores.
 
+### Private interest in resolving a pending check
+
+An optional [local session](../../src/local-adapter.ts) can prepare
+a private turn for a pending review. Only the public view, the member's
+own sharing permission and a random turn identifier reach the client.
+The [member](../../src/inspection-peer.ts) may wait or express interest
+in a public contribution. Its reason stays local. A later arrival or a
+member's own change of availability can prompt a fresh decision.
+
+Only the latest turn on that connection can dispatch once. A malformed
+reply consumes the turn. The host checks the live session and the journal
+checks the inherited operation, generation, sharing permission and unused
+payer in a transaction. The opaque reference stays on the trusted side.
+The supervisor still needs a signed exit, a fresh voluntary offer and
+a separate publication decision. Other members see the outstanding
+commitment until there is terminal evidence. Concurrent decisions from
+different sessions could still cause redundant status requests.
+
 ### Owner enrollment for private reviews
 
 The optional [review admission](../../src/local-adapter.ts) requires

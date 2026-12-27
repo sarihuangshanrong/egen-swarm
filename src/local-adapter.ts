@@ -261,7 +261,7 @@ export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyO
   return requireProof(adapter, key, "history");
 }
 
-type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "observation" | "reviewBrief" | "reviewOffer" | "release" | "inspectPrivately" | "inspectLater">;
+type ReviewPort = Pick<ReturnType<InspectionJournal["bind"]>, "read" | "observation" | "reviewBrief" | "recoveryReference" | "reviewOffer" | "release" | "inspectPrivately" | "inspectLater">;
 type ReviewReader = ((target: CheckTarget) => CheckResult | undefined)
   | { read: (target: CheckTarget) => Promise<CheckResult | undefined> };
 
@@ -351,7 +351,39 @@ export function reviewAdapter(port: ReviewPort, key: KeyObject, reviewMs: number
     }
     return refused;
   }, discard);
-  return requireProof(adapter, key, "review");
+  const authenticated = requireProof(adapter, key, "review");
+  return {
+    ticket: authenticated.ticket,
+    connect(ticket: unknown, signature: unknown) {
+      const session = authenticated.connect(ticket, signature);
+      if (!session) return;
+      // Keep this closure on the authenticated host. Only its input and
+      // the member's one-turn choice cross the private member channel.
+      let latest: string | undefined;
+      const prepareRecovery = () => {
+        latest = undefined;
+        const brief = session.request({ type: "brief" });
+        if (brief.type !== "brief" || brief.view.commitment?.state !== "pending") return;
+        const generation = brief.view.generation;
+        const turn = randomBytes(32).toString("hex");
+        const input = { ...brief, type: "recovery-interest", turn } as const;
+        latest = turn;
+        const dispatch = (choice: unknown) => {
+          if (latest !== turn) return;
+          latest = undefined;
+          if (!choice || typeof choice !== "object" || Object.getPrototypeOf(choice) !== Object.prototype) return;
+          const value = choice as Record<string, unknown>;
+          if (Object.keys(value).length !== 2 || !Object.hasOwn(value, "turn") || !Object.hasOwn(value, "type")
+            || value.turn !== turn || value.type !== "lookup") return;
+          const current = session.request({ type: "brief" });
+          if (current.type !== "brief" || !current.canShare || current.view.generation !== generation) return;
+          return port.recoveryReference(generation);
+        };
+        return { input, dispatch };
+      };
+      return { ...session, prepareRecovery };
+    },
+  };
 }
 
 // The host obtains the owner's verification key from its trusted enrollment

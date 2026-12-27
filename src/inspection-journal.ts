@@ -315,6 +315,16 @@ export class InspectionJournal {
       // Per-member hint only. The decision still checks the live grant.
       reviewBrief: () => this.#change(s => live() && review
         ? { view: structuredClone(view(s)), canShare: review === "share" } : undefined),
+      // Host only. A fresh public volunteer needs a usable allowance.
+      // Return the reference only for the inherited operation, never a
+      // later read or a receipt awaiting a live member's decision.
+      recoveryReference: (generation: number) => this.#change(s => {
+        const h = s.held;
+        if (!live() || review !== "share" || s.reserved.includes(payer) || s.generation !== generation
+          || s.reply || s.result || records.length || !h?.privateRead || h.id !== this.#pendingAtOpen
+          || h.state !== "pending" || !h.receiver || h.exited) return;
+        return exitReference(this.#space, required, generation, h);
+      }),
       questions: () => this.#change(s => live() ? structuredClone(s.questions ?? []) : undefined),
       ask: (revision: number) => this.#change(s => {
         const link = s.reply;

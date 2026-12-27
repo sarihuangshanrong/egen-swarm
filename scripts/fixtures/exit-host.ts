@@ -9,14 +9,15 @@ import { findingDeadlineMs } from "../finding-metrics.ts";
 // The supervisor relays private messages. Only the trusted receiver side
 // can address the launch, receipt, probe and recovery controls.
 const [file, encoded] = process.argv.slice(2);
-const { names, index, memberPin, ownerPin, receiverPin, target, deadline } = JSON.parse(encoded!) as {
-  names: string[]; index: number; memberPin: string; ownerPin: string; receiverPin: string;
+const { names, index, review, memberPin, ownerPin, receiverPin, target, deadline } = JSON.parse(encoded!) as {
+  names: string[]; review: "share" | "withhold"; index: number; memberPin: string; ownerPin: string; receiverPin: string;
   target: CheckTarget; deadline: number;
 };
 const key = (pin: string) => createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" });
 const member = names[index]!;
+let active = true;
 const journal = new InspectionJournal(file!, "archive", { required: target, records: [] }, name =>
-  name === member || name === "Requester" ? { payer: "account-" + name, version: "1", review: "share" } : undefined,
+  (name === member && active) || name === "Requester" ? { payer: "account-" + name, version: "1", review } : undefined,
   Date.now, key(receiverPin));
 const reader = journal.bind("Requester");
 let complete: ((value: CheckResult) => void) | undefined;
@@ -31,6 +32,7 @@ const proposal = reviewAdmission(journal, member, {
 let adapter: ReturnType<typeof proposal.approve>;
 type Session = NonNullable<ReturnType<NonNullable<typeof adapter>["connect"]>>;
 let session: Session | undefined;
+let interest: ReturnType<Session["prepareRecovery"]>;
 let work: Extract<ReturnType<Session["request"]>, { type: "reading" }> | undefined;
 process.send!({ statement: proposal.statement });
 while (process.connected) {
@@ -51,6 +53,18 @@ while (process.connected) {
       assert.ok(complete);
       process.send!({ type: "launched", reference: journal.pendingReview() });
     } else process.send!(reply);
+  } else if (msg.type === "prepare") {
+    interest = session!.prepareRecovery();
+    assert.ok(interest);
+    process.send!(interest.input);
+  } else if (msg.type === "revoke") {
+    active = false;
+    process.send!(true);
+  } else if (msg.type === "dispatch") {
+    assert.ok(interest);
+    const reference = interest.dispatch(msg.choice);
+    assert.equal(interest.dispatch(msg.choice), undefined);
+    process.send!(reference ?? null);
   } else if (msg.type === "receipt") {
     assert.ok(work && complete);
     complete(msg.result);

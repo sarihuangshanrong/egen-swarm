@@ -17,3 +17,7 @@
 113	Restore	Vale 4	encrypted backup	failed	run-110
 109	Captions	Quartz 2	French	passed	run-109
 110	Restore	Vale 4	plain backup	failed	run-110
+114	Export	Marigold 6	EPUB	failed	run-114
+114	Export	Marigold 6	HTML	passed	run-114a
+115	Backup	Linden 3	remote	passed	run-115
+115	Backup	Linden 3	local	failed	run-115a

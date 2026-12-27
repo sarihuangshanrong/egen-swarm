@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareHistory } from "./history-comparison.ts";
+import { interestResults, interestTradeoff } from "./interest-metrics.ts";
 import { exitResults, lookupThreshold } from "./exit-metrics.ts";
 import { receiverResults, offsetMs, slowMs } from "./receiver-metrics.ts";
 import { deadlineResults, publicationMs } from "./review-deadline-metrics.ts";
@@ -52,6 +53,22 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "review-interest") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.publicationMs, publicationMs);
+      const report = interestResults(data.trials);
+      const { complete, summary } = report;
+      const trade = interestTradeoff(report);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([key, item]) => key + " " + item.timely + "/"
+        + item.attempted + " timely (" + item.verified + " verified, " + item.launches + " launches, "
+        + (item.turns + item.offers + item.publications) + " decisions, " + item.lookups + " lookups, " + item.pending + " pending)"
+      ).join(" · "), trade ? "· " + trade.decisionsPerSavedLookup + " extra decisions per avoided lookup"
+        : "· comparison unavailable");
+      continue;
+    }
     if (data.experiment === "review-exit") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);

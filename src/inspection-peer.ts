@@ -82,3 +82,11 @@ export function offerReview(view: InspectionView, willing: boolean,
   if (!willing || view.reply || view.commitment || view.records.length) return;
   return { type: "offer", generation: view.generation } as const;
 }
+
+// A private request to check terminal status carries no duty to read or post.
+export function recoveryInterest(input: { view: InspectionView; canShare: boolean; turn: string }, willing: boolean) {
+  const { view, turn } = input;
+  const lookup = willing && input.canShare && view.commitment?.state === "pending"
+    && !view.reply && !view.records.length;
+  return { turn, type: lookup ? "lookup" : "wait" } as const;
+}

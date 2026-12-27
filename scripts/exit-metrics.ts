@@ -11,13 +11,42 @@ export const exitPlan = (["109", "110"] as const).flatMap((snapshot, i) =>
     snapshot, scenario, reverse, route: routes[(i + j + Number(reverse) + k) % 2]!,
   })))));
 export type ExitPlan = typeof exitPlan[number];
-export function exitRow({ snapshot, scenario, reverse, route }: ExitPlan) {
-  return { snapshot, scenario, reverse, route, killed: false, denied: 0, admissions: 0, probes: 0,
+export function exitRow<T extends { snapshot: string; scenario: string; reverse: boolean; route: string }>(plan: T) {
+  return { ...plan, killed: false, denied: 0, admissions: 0, probes: 0,
     lookups: 0, accepted: false, duplicatesBlocked: 0, retriesBlocked: 0, launched: [0, 0], reserved: [false, false],
     pending: false, declined: false, withheld: false, authorIndex: -1, result: null as CheckResult | null,
     postUs: 0, wallUs: 0, interrupted: false };
 }
-export type ExitRow = ReturnType<typeof exitRow>;
+export type ExitRow = ReturnType<typeof exitRow<ExitPlan>>;
+
+export function validateExitRow<T extends ReturnType<typeof exitRow>>(row: T, shape: T, members: number, last: boolean) {
+  const { wallUs, postUs } = row;
+  assert.deepEqual(Object.keys(row).sort(), Object.keys(shape).sort());
+  for (const [key, value] of Object.entries(row)) {
+    const field = shape[key as keyof T];
+    if (typeof field === "boolean") assert.equal(typeof value, "boolean");
+    if (typeof field === "number") assert.ok(typeof value === "number" && Number.isSafeInteger(value)
+      && value >= (key === "authorIndex" ? -1 : 0));
+  }
+  if (row.interrupted) assert.ok(last);
+  assert.ok(wallUs > 0 && postUs <= wallUs && row.launched.length === members
+    && row.launched.every(n => Number.isSafeInteger(n) && n >= 0));
+}
+
+export function summarizeExits(group: (ReturnType<typeof exitRow> & {
+  verified: boolean; timely: boolean; unsupported: boolean; overrun: boolean; launches: number;
+})[]) {
+  const sum = (key: "verified" | "timely" | "pending" | "declined" | "withheld" | "unsupported" | "overrun"
+    | "interrupted" | "launches" | "wallUs" | "accepted" | "lookups") => group.reduce((n, r) => n + Number(r[key]), 0);
+  const verified = sum("verified"), timely = sum("timely"), launches = sum("launches"), wallUs = sum("wallUs");
+  const times = group.filter(r => r.verified).map(r => r.postUs).sort((a, b) => a - b);
+  const percentile = (p: number) => times.length ? times[Math.ceil(times.length * p) - 1]! / 1000 : null;
+  return { attempted: group.length, timely, verified, late: verified - timely,
+    pending: sum("pending"), declined: sum("declined"), withheld: sum("withheld"), unsupported: sum("unsupported"),
+    overruns: sum("overrun"), interrupted: sum("interrupted"), lookups: sum("lookups"), accepted: sum("accepted"),
+    launches, wallUs, medianPostMs: percentile(.5), p95PostMs: percentile(.95),
+    launchesPerVerified: verified ? launches / verified : null, msPerVerified: verified ? wallUs / verified / 1000 : null };
+}
 
 export function exitResults(rows: ExitRow[]) {
   assert.ok(rows.length > 0 && rows.length <= exitPlan.length);
@@ -26,16 +55,7 @@ export function exitResults(rows: ExitRow[]) {
     const plan = exitPlan[i]!;
     assert.deepEqual({ snapshot, scenario, reverse, route }, plan);
     const shape = exitRow(plan);
-    assert.deepEqual(Object.keys(row).sort(), Object.keys(shape).sort());
-    for (const [key, value] of Object.entries(row)) {
-      const field = shape[key as keyof ExitRow];
-      if (typeof field === "boolean") assert.equal(typeof value, "boolean");
-      if (typeof field === "number") assert.ok(typeof value === "number" && Number.isSafeInteger(value)
-        && value >= (key === "authorIndex" ? -1 : 0));
-    }
-    if (row.interrupted) assert.equal(i, rows.length - 1);
-    assert.ok(wallUs > 0 && postUs <= wallUs && row.launched.length === 2
-      && row.launched.every(n => Number.isSafeInteger(n) && n >= 0));
+    validateExitRow(row, shape, 2, i === rows.length - 1);
     const crash = scenario !== "normal", lookup = crash && route === "lookup";
     const recovered = lookup && ["match", "decline", "withhold"].includes(scenario);
     const replacement = recovered && scenario !== "decline";
@@ -59,16 +79,7 @@ export function exitResults(rows: ExitRow[]) {
   });
   const summary = Object.fromEntries(routes.map(route => {
     const group = checked.filter(r => r.route === route);
-    const sum = (key: "verified" | "timely" | "pending" | "declined" | "withheld" | "unsupported" | "overrun"
-      | "interrupted" | "launches" | "wallUs" | "accepted" | "lookups") => group.reduce((n, r) => n + Number(r[key]), 0);
-    const verified = sum("verified"), timely = sum("timely"), launches = sum("launches"), wallUs = sum("wallUs");
-    const times = group.filter(r => r.verified).map(r => r.postUs).sort((a, b) => a - b);
-    const percentile = (p: number) => times.length ? times[Math.ceil(times.length * p) - 1]! / 1000 : null;
-    return [route, { attempted: group.length, timely, verified, late: verified - timely,
-      pending: sum("pending"), declined: sum("declined"), withheld: sum("withheld"), unsupported: sum("unsupported"),
-      overruns: sum("overrun"), interrupted: sum("interrupted"), lookups: sum("lookups"), accepted: sum("accepted"),
-      launches, wallUs, medianPostMs: percentile(.5), p95PostMs: percentile(.95),
-      launchesPerVerified: verified ? launches / verified : null, msPerVerified: verified ? wallUs / verified / 1000 : null }];
+    return [route, summarizeExits(group)];
   }));
   return { complete: rows.length === exitPlan.length && checked.every(r => r.valid), summary };
 }

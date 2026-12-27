@@ -7,7 +7,7 @@ import type { HistoryHead } from "../src/check-history.ts";
 import { AgentMemory } from "../src/memory.ts";
 import { finding } from "../src/check-evidence.ts";
 import type { InspectionView } from "../src/inspection-journal.ts";
-import { offerReview, prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
+import { recoveryInterest, offerReview, prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
 
 const [name, owner, own, other, requestedPolicy, seed, predecessor] = process.argv.slice(2);
 const deferred = requestedPolicy?.startsWith("defer-");
@@ -40,6 +40,7 @@ try {
   }
   const pair = generateKeyPairSync("ed25519");
   process.send({ denied, pin: pair.publicKey.export({ type: "spki", format: "der" }).toString("base64") });
+  let available = policy !== "decline" && policy !== "reconsider";
   let opening: InspectionView | undefined;
   let refreshing = false, spent = false;
   let history: (HistoryHead & { source: string }) | undefined;
@@ -55,6 +56,11 @@ try {
       if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
       const value = Buffer.from("Egen Swarm local review v1/" + request.ticket);
       process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "available" && policy === "reconsider") {
+      available = true;
+      process.send({ type: "refresh" });
+    } else if (request.type === "recovery-interest") {
+      process.send(recoveryInterest(request, available));
     } else if (request.type === "review-attention") {
       process.send(policy === "decline" ? { type: "wait" }
         : deferred ? { type: "observe-if-open", afterMs: 25 } : { type: "observe" });
@@ -65,7 +71,7 @@ try {
       if (!opening) throw new Error("Missing opening");
       const intent = request.type === "brief"
         ? { publicResultOnly: policy === "public" || policy === "public-recheck", canShare: request.canShare === true } : undefined;
-      const willing = policy !== "decline" && (request.attention === undefined || request.attention === "wake");
+      const willing = available && (request.attention === undefined || request.attention === "wake");
       process.send(offerReview(opening, willing, intent) ?? { type: "wait" });
     } else if (request.type === "review" && opening) {
       const share = policy !== "withhold" && policy !== "decline" && finding(opening.required, [request.result]);

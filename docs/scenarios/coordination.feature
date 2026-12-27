@@ -351,3 +351,20 @@ Feature: Finding work and keeping commitments without a lead
     And the original reservation remains spent
     And the peer may decline, volunteer for a separate read or withhold its own result
     And only the peer's explicit share can post the new citation
+
+  @ES-04 @ES-07 @ES-08 @ES-19
+  Scenario: A private wait leaves recovery available to another member
+    Given a lost receipt leaves the public check pending after the host stops
+    And an equally capable member declines or lacks permission to share
+    When a new member privately requests an exit check for the same opening
+    Then the first member's reason and permission remain private
+    And only a valid receiver acknowledgment can reopen the check
+    And no member has been assigned to read or publish a result
+
+  @ES-04 @ES-06 @ES-08 @ES-19
+  Scenario: A member can reconsider without granting lasting permission
+    Given a member waited privately while a lost receipt remained pending
+    When the member becomes available and requests a fresh decision
+    Then a new private turn can request a status check
+    And an earlier turn or a revoked session cannot trigger that request
+    And a second pending operation cannot inherit the decision

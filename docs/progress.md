@@ -303,7 +303,17 @@ Decision Restrict general settlement to public inspections. Persist a separate r
 
 Retest The [64 attempts](evidence/2026-12-27-review-exit.json) reproduced across separate receiver runs. A single lookup after restart raised verified answers from 4/32 to 8/32 at 40 archive launches versus 32 and 28 additional status requests. Four peers declined and four withheld. Sixteen unconfirmed operations remained pending. The simulated cost advantage disappears when a lookup costs 6/7 of one launch. Unknown fees, model quality and Jev savings remain open. No inference ran.
 
-Next Test whether a member can avoid status requests when it is unwilling or lacks permission to make a public contribution. Compare immediate lookup with a private opt-in on fresh goals, including a peer who changes its mind, a later willing arrival and a stale opening. Keep the public gap visible without disclosing private limits or preventing another member from requesting recovery. Live model comparison still needs Jev access, rates and authorized spend.
+Observed The [private interest comparison](evidence/README.md#when-should-a-member-request-recovery) tested whether asking only when a member expects to contribute could preserve 12 verified answers at fewer status requests. Checking once per member cut requests from 32 to 16 but missed four changes of mind. Archive launches per answer rose from four to 5.5.
+
+Gap A private wait can become an unintended veto if it survives a change in availability. Fewer requests also leave additional pending commitments. The price of a private judgment and the cost of an unresolved operation remain unknown.
+
+Decision Keep the option local to each signed session. Permit a new turn when availability changes or another member arrives. Recheck the current generation, payer, permission and connection before dispatch. Leave the public gap visible and sharing voluntary. Keep the policy experimental.
+
+Retest The [96 attempts](evidence/2026-12-27-review-interest.json) reproduced across three runs. Fresh decisions preserved 12/32 answers within 750 ms and reduced status requests from 32 to 20 at 48 archive launches on each route. Pending operations rose from four to 16 and 40 recovery turns displaced 16 decisions about offering. Counting all three types of decision in the final run showed a net increase from 80 to 104. The previous 64 exit cases also reproduced. No model calls, billed savings or agent growth were measured.
+
+Gap A separate five-second probe on snapshot 114 staged two willing sessions before applying either acknowledgment. The synthetic receiver counted one launch and two sequential status queries. Only the first acknowledgment released the slot. This single counterexample demonstrates redundant traffic. It did not measure the frequency of overlap or verify an in-flight solution.
+
+Next Test whether simultaneous volunteers can avoid duplicate receiver requests for the same inherited operation. Compare independent requests with sharing only an in-flight lookup on the trusted host. Include a missing confirmation followed by a fresh attempt, a revoked volunteer, distinct operations and a late arrival. Keep individual choices private and account for every request. The live model comparison still requires Jev access, rates and authorized spend.
 
 ## Stage 7 · Continuity
 

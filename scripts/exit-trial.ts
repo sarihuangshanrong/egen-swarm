@@ -6,22 +6,33 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { InspectionView } from "../src/inspection-journal.ts";
 import { exitReference } from "../src/review-exit.ts";
-import { exitRow, type ExitPlan } from "./exit-metrics.ts";
+import { exitRow, type ExitPlan, type ExitRow } from "./exit-metrics.ts";
+import type { InterestPlan, InterestRow } from "./interest-metrics.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
 type Response = { type: string; id?: string; reference?: string };
 type State = { view: InspectionView; reserved: boolean[] };
 
-export async function exitTrial(plan: ExitPlan) {
+export function exitTrial(plan: InterestPlan): Promise<InterestRow>;
+export function exitTrial(plan: ExitPlan): Promise<ExitRow>;
+export async function exitTrial(plan: ExitPlan | InterestPlan) {
   const { snapshot, scenario, route, reverse } = plan;
   const start = performance.now(), deadline = Date.now() + findingDeadlineMs;
   const signal = AbortSignal.timeout(findingDeadlineMs);
   const row = exitRow(plan);
+  const decisions = { turns: 0, requested: 0, offers: 0, publications: 0, revoked: false, refreshed: false };
   const root = realpathSync(mkdtempSync(join(tmpdir(), "egen-exit-")));
   const file = join(root, "host.db");
   const names = reverse ? ["Ren", "Mira"] : ["Mira", "Ren"];
-  const target = snapshot === "109" ? { snapshot, operation: "Captions", revision: "Quartz 2", target: "Italian" }
+  if (scenario === "arrival") {
+    names.push("Ari");
+    row.launched.push(0);
+    row.reserved.push(false);
+  }
+  const target = snapshot === "114" ? { snapshot, operation: "Export", revision: "Marigold 6", target: "EPUB" }
+    : snapshot === "115" ? { snapshot, operation: "Backup", revision: "Linden 3", target: "remote" }
+    : snapshot === "109" ? { snapshot, operation: "Captions", revision: "Quartz 2", target: "Italian" }
     : { snapshot, operation: "Restore", revision: "Vale 4", target: "encrypted backup" };
   const pipes = new Set<ReturnType<typeof privatePipe>>();
   const track = (child: ReturnType<typeof fork>) => {
@@ -34,23 +45,28 @@ export async function exitTrial(plan: ExitPlan) {
   const members = join(root, "members");
   const payer = (member: string) => "account-" + member;
   async function admit(index: number) {
-    const member = names[index]!, own = join(members, member), peer = join(members, names[1 - index]!);
-    const policy = index === 1 && ["decline", "withhold"].includes(scenario) ? scenario : "public";
+    const member = names[index]!, own = join(members, member);
+    const peers = names.filter(name => name !== member).map(name => join(members, name));
+    const peer = peers[0]!;
+    const review = index === 1 && scenario === "restricted" ? "withhold" : "share";
+    const policy = index !== 1 ? "public" : scenario === "arrival" ? "decline"
+      : ["decline", "withhold", "reconsider"].includes(scenario) ? scenario : "public";
     const client = track(restrictedClient(own, peer, [member, payer(member), join(own, "own.db"),
-      join(peer, "own.db"), policy, "answered"], "inspection"));
+      join(peer, "own.db"), policy, "answered", ...peers.slice(1).map(path => join(path, "own.db"))],
+      "inspection", peers[1]));
     const dir = join(root, "signer-" + index);
     mkdirSync(dir);
     const scope = { space: "archive", required: target, member, payer: payer(member), version: "1",
-      ask: false, answerScope: false, review: "share" };
+      ask: false, answerScope: false, review };
     const signer = track(restrictedClient(dir, members, [JSON.stringify(scope), "review",
       String(findingDeadlineMs), String(deadline)], "inspection-owner"));
     const ready = await client.ready as { pin: string; denied: number };
-    assert.deepEqual(ready, { pin: ready.pin, denied: 2 });
+    assert.deepEqual(ready, { pin: ready.pin, denied: peers.length * 2 });
     row.denied += ready.denied;
     const ownerPin = (await signer.ready as { pin: string }).pin;
     assert.deepEqual(await signer.ask({ type: "setup", pin: ready.pin }), { type: "configured" });
     const host = track(fork(join(import.meta.dirname, "fixtures/exit-host.ts"),
-      [file, JSON.stringify({ names, index, target, deadline, memberPin: ready.pin, ownerPin,
+      [file, JSON.stringify({ names, index, review, target, deadline, memberPin: ready.pin, ownerPin,
         receiverPin: (await receiver.ready as { pin: string }).pin })],
       { env: {}, execArgv: [], stdio: ["ignore", "ignore", "inherit", "ipc"] }));
     const { statement } = await host.ready as { statement: string };
@@ -68,6 +84,8 @@ export async function exitTrial(plan: ExitPlan) {
     const brief = await command({ type: "brief" });
     assert.equal(brief.type, "brief");
     assert.doesNotMatch(JSON.stringify(brief), /account-|receiver|token|reference|run-|signature/);
+    const generation = (brief as Response & { view: InspectionView }).view.generation + 1;
+    decisions.offers++;
     const choice = await client.ask(brief) as Response;
     if (choice.type === "wait") {
       row.declined = true;
@@ -79,7 +97,7 @@ export async function exitTrial(plan: ExitPlan) {
     const launch = await command(action);
     assert.equal(launch.type, "launched");
     const binding = { id: held.id, member, payer: payer(member), version: "1" };
-    assert.equal(launch.reference, exitReference("archive", target, index + 1, binding));
+    assert.equal(launch.reference, exitReference("archive", target, generation, binding));
     assert.equal((await command(action)).type, "refused");
     row.retriesBlocked++;
     const lose = !index && scenario !== "normal";
@@ -87,7 +105,7 @@ export async function exitTrial(plan: ExitPlan) {
     if (lose && scenario === "payer") binding.payer = payer(names[1]!);
     if (lose && scenario === "operation") binding.id = randomUUID();
     const request = { type: "launch", target, reference: launch.reference, deadline, lose,
-      recorded: lose && scenario === "unknown" ? null : exitReference("archive", recorded, index + 1, binding) };
+      recorded: lose && scenario === "unknown" ? null : exitReference("archive", recorded, generation, binding) };
     row.launched[index] = row.launched[index]! + 1;
     const exit = await receiver.ask(request) as { type: string; result?: unknown };
     assert.deepEqual(await receiver.ask(request), { type: "duplicate" });
@@ -100,6 +118,7 @@ export async function exitTrial(plan: ExitPlan) {
     const result = exit.result;
     const review = await host.ask({ type: "receipt", result }) as Response;
     assert.equal(review.type, "review");
+    decisions.publications++;
     const decision = await client.ask(review);
     const outcome = await command(decision);
     assert.ok(outcome.type === "posted" || outcome.type === "withheld");
@@ -121,30 +140,74 @@ export async function exitTrial(plan: ExitPlan) {
       pipes.delete(current.host);
       row.killed = true;
       current = await admit(1);
-      const { host, state, command } = current;
-      const before = await state();
-      assert.deepEqual(before.reserved, [true, false]);
+      const before = await current.state();
+      const originalCharge = names.map((_, i) => i === 0);
+      assert.deepEqual(before.reserved, originalCharge);
       assert.equal(before.view.commitment?.state, "pending");
       assert.deepEqual(before.view.records, []);
-      const reference = await host.ask({ type: "probe", id: lost.id });
+      assert.doesNotMatch(JSON.stringify(before.view), /account-|receiver|token|reference|run-|signature|canShare|turn/);
+      const reference = await current.host.ask({ type: "probe", id: lost.id });
       assert.equal(reference, lost.reference);
-      assert.deepEqual(await state(), before);
+      assert.deepEqual(await current.state(), before);
       row.probes++;
-      if (route === "lookup") {
-        row.lookups++;
-        const reply = await receiver.ask({ type: "lookup", reference }) as { proof: string | null };
-        assert.deepEqual(Object.keys(reply), ["proof"]);
-        row.accepted = await host.ask({ type: "acknowledge", proof: reply.proof }) as boolean;
+
+      async function recover(probeStaleOffer = false) {
+        const { host, client, state, command } = current;
+        let query = route === "lookup" || route === "immediate";
+        const revoke = async () => {
+          assert.equal(await host.ask({ type: "revoke" }), true);
+          assert.equal((await command({ type: "brief" })).type, "refused");
+          decisions.revoked = true;
+        };
+        if (route === "once" || route === "refresh") {
+          const input = await host.ask({ type: "prepare" }) as { view: InspectionView };
+          assert.deepEqual(input.view, before.view);
+          assert.doesNotMatch(JSON.stringify(input), /account-|receiver|token|reference|run-|signature/);
+          const choice = await client.ask(input) as Response;
+          decisions.turns++;
+          if (choice.type === "lookup") decisions.requested++;
+          else {
+            assert.equal(choice.type, "wait");
+            row.declined = true;
+          }
+          if (scenario === "revoked") await revoke();
+          const dispatch = await host.ask({ type: "dispatch", choice });
+          query = dispatch !== null;
+          if (query) assert.equal(dispatch, reference);
+          assert.deepEqual(await state(), before);
+        }
+        if (query) {
+          row.lookups++;
+          const reply = await receiver.ask({ type: "lookup", reference }) as { proof: string | null };
+          assert.deepEqual(Object.keys(reply), ["proof"]);
+          row.accepted = await host.ask({ type: "acknowledge", proof: reply.proof }) as boolean;
+        }
+        if (scenario === "revoked" && !decisions.revoked) await revoke();
+        if (probeStaleOffer) {
+          assert.equal((await command({ type: "offer", generation: 0 })).type, "refused");
+          row.retriesBlocked++;
+        }
+        if (row.accepted) {
+          const open = await state();
+          assert.deepEqual(open.reserved, originalCharge);
+          assert.deepEqual(open.view.records, []);
+          assert.equal(open.view.commitment, null);
+          if (!decisions.revoked) await attempt(current);
+        } else assert.deepEqual(await state(), before);
       }
-      assert.equal((await command({ type: "offer", generation: 0 })).type, "refused");
-      row.retriesBlocked++;
-      if (row.accepted) {
-        const open = await state();
-        assert.deepEqual(open.reserved, [true, false]);
-        assert.deepEqual(open.view.records, []);
-        assert.equal(open.view.commitment, null);
-        await attempt(current);
-      } else assert.deepEqual(await state(), before);
+      await recover(true);
+      if (scenario === "arrival") {
+        await current.host.close();
+        pipes.delete(current.host);
+        current = await admit(2);
+        if (row.accepted) await attempt(current);
+        else await recover();
+      } else if (scenario === "reconsider") {
+        assert.deepEqual(await current.client.ask({ type: "available" }), { type: "refresh" });
+        decisions.refreshed = true;
+        if (row.accepted) await attempt(current);
+        else if (route === "refresh") await recover();
+      }
     }
     const { view, reserved } = await current.state();
     assert.ok(view.records.length <= 1 && view.commitment?.state !== "offered");
@@ -153,7 +216,7 @@ export async function exitTrial(plan: ExitPlan) {
     row.authorIndex = view.author ? names.indexOf(view.author) : -1;
     row.result = view.records[0] ?? null;
     assert.deepEqual(await receiver.ask({ type: "counts" }), {
-      launches: row.launched[0]! + row.launched[1]!, queries: row.lookups,
+      launches: row.launched.reduce((sum, count) => sum + count, 0), queries: row.lookups,
     });
     await Promise.all([...pipes].map(p => p.close()));
   } catch (error) {
@@ -165,5 +228,5 @@ export async function exitTrial(plan: ExitPlan) {
     rmSync(root, { recursive: true, force: true });
     row.wallUs = Math.ceil((performance.now() - start) * 1000);
   }
-  return row;
+  return route === "wait" || route === "lookup" ? row : { ...row, ...decisions };
 }
