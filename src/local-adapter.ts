@@ -161,3 +161,46 @@ export function memberAdmission(room: DurableRoom, name: string, principal: stri
     },
   };
 }
+
+// The trusted host pins both keys and supplies a synchronous compare-and-swap
+// on its grant registry. The owner signs the replacement scope. The new member
+// proves possession separately before the host invalidates the previous grant.
+export function inspectionReentry(journal: InspectionJournal, member: string, options: {
+  ownerKey: KeyObject;
+  memberKey: KeyObject;
+  reviewMs: number;
+  expiresAt: number;
+  policy: "immediate" | "idle";
+  rotate: (expectedVersion: string, nextVersion: string) => boolean;
+  now?: () => number;
+}) {
+  const { ownerKey, memberKey, reviewMs, expiresAt, policy, rotate, now = Date.now } = options;
+  const pin = publicKey(memberKey);
+  if (pin === publicKey(ownerKey) || !Number.isSafeInteger(reviewMs) || reviewMs <= 0
+    || !Number.isSafeInteger(expiresAt) || (policy !== "immediate" && policy !== "idle")) {
+    throw new Error("Invalid inspection enrollment");
+  }
+  const scope = journal.enrollmentScope(member);
+  const original = journal.bind(member);
+  const next = randomBytes(32).toString("hex");
+  const statement = JSON.stringify(["Egen Swarm inspection replacement v1", scope, pin, next, policy, reviewMs, expiresAt]);
+  let consumed = false;
+  return {
+    statement, next,
+    admit(ownerSignature: unknown, memberSignature: unknown) {
+      if (consumed || !signed(ownerKey, statement, ownerSignature)
+        || !signed(memberKey, "Egen Swarm inspection key v1/" + next, memberSignature)) return;
+      consumed = true;
+      const time = now();
+      if (!Number.isSafeInteger(time) || time >= expiresAt) return;
+      const current = original.read();
+      if (!current || JSON.stringify(scope) !== JSON.stringify(journal.enrollmentScope(member))) return;
+      if (policy === "idle" && current.commitment?.holder === member && current.commitment.state === "pending") return;
+      if (!rotate(scope.version, next)) return;
+      if (JSON.stringify({ ...scope, version: next }) !== JSON.stringify(journal.enrollmentScope(member))) {
+        throw new Error("Unexpected replacement grant");
+      }
+      return inspectionAdapter(journal.bind(member), memberKey, reviewMs);
+    },
+  };
+}

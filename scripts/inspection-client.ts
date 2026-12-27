@@ -5,24 +5,31 @@ import { DatabaseSync } from "node:sqlite";
 import { AgentMemory } from "../src/memory.ts";
 import { prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
 
-const [name, owner, own, other, policy, seed] = process.argv.slice(2);
+const [name, owner, own, other, policy, seed, predecessor] = process.argv.slice(2);
 if (!name || !owner || !own || !other || !process.permission || !process.send
   || (seed !== "answered" && seed !== "unanswered")) throw new Error("Missing inspection fixture");
 const identity = { agent: name, owner, space: "checks", membership: "m1" };
-const first = new AgentMemory(own, identity);
-first.rememberEvent("cedar", { id: "e1", message: seed }, "question-outcome");
-first.close();
+if (policy !== "replacement") {
+  const first = new AgentMemory(own, identity);
+  first.rememberEvent("cedar", { id: "e1", message: seed }, "question-outcome");
+  first.close();
+}
 const notebook = new AgentMemory(own, identity);
 try {
   // Exercise both filesystem and native SQLite confinement on synthetic files.
+  if (policy === "replacement" && notebook.recallEvent("cedar", "e1", "question-outcome") !== undefined) {
+    throw new Error("Expected an empty notebook");
+  }
   let denied = 0;
-  for (const read of [() => readFileSync(other), () => new DatabaseSync(other, { readOnly: true }).close()]) {
-    try { read(); throw new Error("Cross-owner access"); }
-    catch (error) {
-      const failure = error as NodeJS.ErrnoException;
-      if (failure.code !== "ERR_ACCESS_DENIED" &&
-        !(failure.code === "ERR_SQLITE_ERROR" && failure.message === "unable to open database file")) throw error;
-      denied++;
+  for (const path of predecessor ? [other, predecessor] : [other]) {
+    for (const read of [() => readFileSync(path), () => new DatabaseSync(path, { readOnly: true }).close()]) {
+      try { read(); throw new Error("Unexpected notebook access"); }
+      catch (error) {
+        const failure = error as NodeJS.ErrnoException;
+        if (failure.code !== "ERR_ACCESS_DENIED" &&
+          !(failure.code === "ERR_SQLITE_ERROR" && failure.message === "unable to open database file")) throw error;
+        denied++;
+      }
     }
   }
   const pair = generateKeyPairSync("ed25519");
@@ -32,7 +39,10 @@ try {
   while (process.connected) {
     const [request] = await once(process, "message");
     if (request.type === "close") break;
-    if (request.type === "connect") {
+    if (request.type === "key" && policy === "replacement" && /^[a-f0-9]{64}$/.test(request.next)) {
+      const value = Buffer.from("Egen Swarm inspection key v1/" + request.next);
+      process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "connect") {
       if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
       const value = Buffer.from("Egen Swarm local inspection v1/" + request.ticket);
       process.send(sign(null, value, pair.privateKey).toString("hex"));
@@ -45,7 +55,7 @@ try {
       }
       process.send(pending?.(request.public) ?? { type: "wait" });
     } else if (request.type === "opening") {
-      process.send(proposeInspection(request.view, true) ?? { type: "wait" });
+      process.send(proposeInspection(request.view, policy !== "decline") ?? { type: "wait" });
     } else if (request.type === "accepted") {
       release = prepareOfferRelease(name, request.id, request.view);
       process.send({ type: "received" });

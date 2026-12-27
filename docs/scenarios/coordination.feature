@@ -228,3 +228,29 @@ Feature: Finding work and keeping commitments without a lead
     When the member reconnects after the review deadline without a receipt
     Then the original reservation stays pending and no second read starts
     And a later exact receipt can settle only once
+
+  @ES-01 @ES-04 @ES-06 @ES-07 @ES-19
+  Scenario: A new process has the same member name but a different key
+    Given a volunteer exited after offering to check a confirmed scope
+    And an equally capable peer declines to take over
+    When a fresh process attempts to resume the previous session
+    Then the fresh key cannot authenticate with the previous ticket
+    And only its owner can authorize a new binding for that check
+    And the new binding cannot start or release the previous offer
+    And the returning member can choose to volunteer on the new opening
+
+  @ES-07 @ES-09 @ES-19
+  Scenario: A replacement would invalidate a pending result
+    Given an archive read has started and the original client has exited
+    When the owner permits a new binding only while the member is idle
+    Then the pending read keeps the original grant and reservation
+    And no new client can dispatch the check again
+    And revocation still invalidates the original result immediately
+
+  @ES-04 @ES-09
+  Scenario: An accurate private wake still leaves a missing finding
+    Given a member correctly notices that two passes cover different targets
+    And one local archive read is permitted
+    When the read fails to return an exact citation
+    Then the assessment remains correct and the finding remains unresolved
+    And the attempted read and assessment still count toward the cost of delivered findings

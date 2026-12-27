@@ -13,13 +13,14 @@ const profile = `
 `;
 
 export function restrictedClient(folder: string, peer: string, args: string[],
-  kind: "member" | "approval" | "inspection" = "member") {
+  kind: "member" | "approval" | "inspection" | "inspection-owner" = "member") {
   if (process.platform !== "darwin") throw new Error("The restricted client fixture requires macOS");
-  const approval = kind === "approval";
+  const approval = kind === "approval" || kind === "inspection-owner";
+  const entry = { member: "owner-client.ts", approval: "decision-client.ts",
+    inspection: "inspection-client.ts", "inspection-owner": "inspection-owner.ts" }[kind];
   const paths = {
     PEER: realpathSync(peer), NODE: realpathSync(process.execPath), PRIVATE: realpathSync(folder),
-    ENTRY: resolve(import.meta.dirname, approval ? "decision-client.ts" : kind === "inspection"
-      ? "inspection-client.ts" : "owner-client.ts"),
+    ENTRY: resolve(import.meta.dirname, entry),
     SOURCE: resolve(import.meta.dirname, "../src"),
     MANIFEST: resolve(import.meta.dirname, "../package.json"),
   };
@@ -52,14 +53,14 @@ export function privatePipe(child: ChildProcess, signal: AbortSignal) {
     child.send(message);
     return response;
   }
-  return { ask, ready,
+  return { ask, ready, exited,
     async close() {
       if (child.connected) child.send({ type: "close" });
       assert.deepEqual(await exited, [0, null]);
     },
     async stop() {
       stopChild();
-      await exited;
+      return exited;
     },
   };
 }

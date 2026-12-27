@@ -33,6 +33,7 @@
     "measure:windows": "node scripts/measure-windows.ts",
     "measure:isolated": "node scripts/measure-isolated.ts",
     "measure:offers": "node scripts/measure-offers.ts",
+    "measure:reentry": "node scripts/measure-reentry.ts",
     "measure:threads": "node scripts/measure-threads.ts",
     "measure:handoff": "node scripts/measure-handoff.ts",
     "measure:reconnect": "node scripts/measure-reconnect.ts",

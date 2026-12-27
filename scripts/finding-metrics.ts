@@ -6,7 +6,7 @@ export const findingDeadlineMs = 5_000;
 const policies = ["wake-all", "fields", "stale", "rules"] as const;
 
 // Frozen review key. No answer or citation is sent to the member or the lookup process.
-const key = {
+export const findingKey = {
   A1: ["Offline launch", "Atlas 8", "ARM", "passed", "public-1"],
   A2: ["Offline launch", "Atlas 8", "ARM", "failed", "run-102"],
   B1: ["Restore", "Cedar 5", "full snapshot", "passed", "run-103"],
@@ -16,7 +16,7 @@ const key = {
   D1: ["Export", "Harbor 7", "PDF", "passed", "public-2"],
   D2: ["Export", "Harbor 7", "PDF", "passed", "run-108"],
 } as const;
-export type FindingPlan = { caseId: keyof typeof key; policy: typeof policies[number]; reverse: boolean };
+export type FindingPlan = { caseId: keyof typeof findingKey; policy: typeof policies[number]; reverse: boolean };
 export type FindingRow = FindingPlan & {
   decisions: [Decision, Decision];
   reads: [number, number];
@@ -26,7 +26,7 @@ export type FindingRow = FindingPlan & {
   wallUs: number;
 };
 
-export const findingPlan: FindingPlan[] = (Object.keys(key) as (keyof typeof key)[]).flatMap((caseId, i) =>
+export const findingPlan: FindingPlan[] = (Object.keys(findingKey) as (keyof typeof findingKey)[]).flatMap((caseId, i) =>
   [false, true].flatMap(reverse => policies.map((_, j) => ({
     caseId, reverse, policy: policies[(i + j + Number(reverse)) % policies.length]!,
   }))));
@@ -36,7 +36,7 @@ export function findingResults(rows: FindingRow[]) {
   const checked = rows.map((row, i) => {
     const { policy, reverse, caseId, decisions, reads, additions, result, errors, wallUs } = row;
     assert.deepEqual({ policy, reverse, caseId }, findingPlan[i]);
-    const [operation, revision, target, status, source] = key[caseId];
+    const [operation, revision, target, status, source] = findingKey[caseId];
     const missing = source.startsWith("run-");
     const query = policy === "wake-all" || (missing && policy !== "fields");
     assert.ok(decisions.length === 2 && decisions.every(d => ["wake", "wait", "uncertain"].includes(d)));
@@ -46,7 +46,7 @@ export function findingResults(rows: FindingRow[]) {
     assert.ok(reads.every(r => r === 0 || r === 1));
     const launches = reads[0] + reads[1];
     assert.ok(Number.isSafeInteger(errors) && errors >= 0 && errors <= launches);
-    const archive = "run-" + (101 + Object.keys(key).indexOf(caseId));
+    const archive = "run-" + (101 + Object.keys(findingKey).indexOf(caseId));
     assert.deepEqual(additions, launches > errors ? [archive] : []);
     if (result !== null) assert.deepEqual(result, { operation, revision, target, status, source });
     assert.ok(!missing || !result || additions.includes(source));

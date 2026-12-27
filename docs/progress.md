@@ -183,7 +183,23 @@ Decision Reconcile a redacted amount for every Pi request with the Jev tariff. R
 
 Retest The incomplete matrix now returns unknown. Restoring all 16 estimates yields zero savings. The offline release controls verified 6, 6, 6 and 0 of six deliveries with 0, 0, 6 and 24 missed assessments respectively. The mixed controls reproduced 4/8, 4/8 and 8/8.
 
-Next Test a real isolated client exit between offer and launch. Compare a fresh client with no key against explicit owner re-enrollment under a new grant. Reject any old handle, avoid reassigning pending work and count all launches. Keep live comparisons pending Jev access, pricing and authorized spend.
+Observed [Process exit](evidence/README.md#what-survives-a-volunteer-process-exit) tested whether a replacement key could restore progress when the peer declined. The unbound and immediate policies each delivered 8/16. Immediate replacement recovered four declined cases but lost four delayed receipts. A one-read probe confirmed that changing the grant invalidated the receipt and preserved its cost.
+
+Gap The two policies had the same delivery count and different costs. Replacing while work was pending spent 16 reads versus 12 for the unbound policy. Four missing receipts per policy remained unresolved.
+
+Decision Let an owner condition replacement on having no pending read. Require fresh key possession and signed consent for the exact scope. Preserve immediate revocation and require a new voluntary offer before launch.
+
+Retest The conditional policy delivered 12/16 at 1.33 local launches per verified finding. Repeated all 48 exits, 40 reconnects and 128 isolated questions with the same outcomes apart from timing. No old ticket admitted a fresh key. OpenClaw discarded competing and revoked replies.
+
+Observed [Decisions and findings](evidence/README.md#what-did-each-judgment-deliver) tested whether private accuracy predicts a delivered answer. Two controls each judged 4/8 correctly but delivered 8/8 and 4/8 respectively. Whole-receipt matching delivered 8/8 with four local reads.
+
+Gap The structured requests already have an exact local solution. Price per correct judgment can hide missing answers and unnecessary reads. Live estimates and independent remote enrollment remain unavailable.
+
+Decision Reuse each mixed assessment in a separate local delivery check. Price each cited answer with all attempts on its route, counting the original inference only once. Keep local reads separate.
+
+Retest All 24 decision outcomes, 64 two-member findings and 24 release controls reproduced apart from timing. Injecting a late assessment and a failed lookup left six cited answers and the full synthetic spend.
+
+Next Test whether the whole-receipt rule still works when the same evidence appears as a correction, a withdrawal or an unresolved contradiction. Freeze paired targets and citations, compare direct structured lookup with reading the latest message alone, and count unresolved answers, false claims and local reads. Preserve a model-blind input for later Pi and Jev comparison pending authorized access, pricing and spend.
 
 ## Stage 7 · Continuity
 

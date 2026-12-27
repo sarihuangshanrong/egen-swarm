@@ -27,7 +27,7 @@ export async function inspectionPair(
   for (const [i, name] of names.entries()) {
     const folder = join(root, name), peer = join(root, names[1 - i]!);
     const child = restrictedClient(folder, peer, [name, payer(name), join(folder, "own.db"), join(peer, "own.db"),
-      policy, name === withdraw ? "unanswered" : "answered"], "inspection");
+      policy === "decline" && name === withdraw ? "expiry" : policy, name === withdraw ? "unanswered" : "answered"], "inspection");
     pipes.push(privatePipe(child, signal));
   }
   return Promise.all(pipes.map(async (pipe, i) => {
@@ -41,6 +41,7 @@ export async function inspectionPair(
       const signature = await pipe.ask({ type: "connect", ticket });
       const connected = adapter.connect(ticket, signature);
       if (!connected) return;
+      void pipe.exited.then(connected.close, connected.close);
       row.proofs++;
       assert.ok(!adapter.connect(ticket, signature));
       row.refusedReplays++;
@@ -54,7 +55,7 @@ export async function inspectionPair(
       assert.deepEqual(response.view, requester.read());
       return response.view;
     };
-    return { name, session, pipe, read, connect };
+    return { name, session, pipe, read, connect, adapter };
   }));
 }
 

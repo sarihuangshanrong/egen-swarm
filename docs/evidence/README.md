@@ -124,6 +124,35 @@ A second fixture priced all attempts and counted one late and one uncertain resp
 in the numerator, dividing by six correct decisions. Neither fixture estimates Jev's
 actual price. Repeating the offline controls reproduced 4/8, 4/8 and 8/8.
 
+### What did each judgment deliver?
+
+[24 assessments and outcomes](2026-12-27-decision-findings.json) · [Protocol](../product/evaluation.md#can-two-equally-accurate-policies-deliver-different-answers)
+· [Delivery and scoring](../../scripts/decision-findings.ts)
+
+**Two policies scored 4/8 on judgment and delivered different results.**
+Always waking found every answer but spent four reads on already covered
+checks. Combining independent fields left all four gaps unexamined.
+
+| Offline policy | Correct judgments | Exact findings | Missed gaps | Archive reads | Reads per finding | ms per finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Always wake | 4/8 | 8/8 | 0 | 8 | 1 | 50.44 |
+| Match fields separately | 4/8 | 4/8 | 4 | 0 | 0 | 2.03 |
+| Match whole receipts | 8/8 | 8/8 | 0 | 4 | 0.5 | 26.58 |
+
+The runner reused each private decision once for a single willing member
+with a separate synthetic read permission. Each case allowed 15 seconds for
+assessment and five for local lookup. The timing column sums both intervals
+across all attempts and divides by exact findings. It excludes time queued
+between passes. There were no late results, archive errors or inference
+charges. The same rows reproduced on a second run apart from timing.
+
+The live protocol now links the same model receipts to both measurements
+without a second inference. It keeps late and failed work in the numerator.
+A [scorer test](../../test/decision-findings.test.ts) lost two of eight
+synthetic answers to a late decision and an archive failure. Both attempts
+still counted toward total spend. Neither these prices nor the local reads
+measure Pi or Jev costs. Matched live costs per verified finding remain unknown.
+
 ## What did a private wake change?
 
 [Measured rows](2026-12-27-findings.json) · [Protocol](../product/evaluation.md#can-a-private-decision-change-the-delivered-finding)
@@ -864,6 +893,40 @@ the two means were 203.42 and 0.47 ms. These are small, correlated local
 samples. Neither process lost its key. The experiment used no inference and
 cannot establish model savings, skill growth or recovery from client death.
 
+## What survives a volunteer process exit?
+
+[48 attempts](2026-12-27-client-reentry.json) · [Protocol](../product/evaluation.md#can-a-new-client-finish-after-its-predecessor-exits)
+· [Runner](../../scripts/reentry-trial.ts) · [Review](../../scripts/reentry-metrics.ts)
+
+**Replacing the grant immediately recovered four answers and lost four others.**
+An owner who permitted replacement only while the volunteer had no pending
+read retained all four late citations. A missing receipt still blocked any
+second read.
+
+| Owner policy | Verified | Peer declined, verified | Delayed, verified | Pending | Archive launches | Launches per verified finding | ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| No replacement | 8/16 | 0/4 | 4/4 | 4 | 12 | 1.50 | 1,340.77 |
+| Replace immediately | 8/16 | 4/4 | 0/4 | 4 | 16 | 2.00 | 933.47 |
+| Replace only when idle | 12/16 | 4/4 | 4/4 | 4 | 16 | 1.33 | 604.67 |
+
+The other eight cases per policy split evenly between a willing peer
+before launch (all four verified) and a missing receipt after launch
+(none verified). The host confirmed SIGKILL in each attempt. A new key
+failed on the previous ticket in all 48 attempts. On the idle policy a
+separate owner process signed 16 conditional replacements. Eight took
+effect. The member had to volunteer again, and the old handle never worked.
+No second launch occurred. Immediate replacement correctly invalidated
+four receipts tied to the previous grant. Revocation remains unconditional.
+
+Each policy covered two synthetic checks in both member orders. Wall time
+includes all attempts, sandbox startup, a 500 ms review where applicable,
+owner interaction and shutdown. No attempt exceeded five seconds. A second
+run matched every outcome and measured 1,343.87, 927.77 and 607.48 ms per
+verified finding respectively. Equal weighting of these four interruptions
+is a test choice. These ratios cannot predict a production service's outage
+mix, staffing or costs. The trusted macOS host supplied the initial bindings
+and key setup. The experiment involved no remote enrollment or inference.
+
 ## Can a member stay quiet without missing a handoff?
 
 [Trial rows](2026-12-26-handoff.json) · [Protocol](../product/evaluation.md#can-a-remembered-wait-survive-a-handoff)
@@ -1216,6 +1279,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:threads` | Offline handoffs across two archive threads. Append `-- --isolate` for separate storage and decision controls. |
+| `npm run measure:reentry` | macOS. Kill a volunteer and compare three owner policies over 48 attempts. |
 | `npm run measure:offers` | macOS. Reconnect a volunteer before and after launch with a 200 ms review interval. |
 | `npm run measure:isolated` | macOS. Two restricted, separately keyed clients with different private histories. |
 | `npm run measure:windows` | Test retention, forgetting and public lookup. Append `-- --feedback` for transfer after an answered or unanswered question. |
@@ -1230,7 +1294,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure -- --owners` | Offline macOS client isolation and retry matrix. Two orders, four conditions. |
 | `npm run measure -- --baseline` | The structured rule and Pi in both delivery orders. Up to 24 GLM requests. |
 | `npm run measure -- --paired` | A new matched comparison of rules, Pi and Jev with Pi escalation. Up to 24 Jev and 48 GLM requests. |
-| `npm run measure -- --mixed-rules` | Eight attention cases under three offline policies. No credentials or gateway needed. |
+| `npm run measure -- --mixed-rules` | Eight decisions and associated findings per offline policy. No credentials or gateway needed. |
 | `npm run measure -- --mixed` | The same controls plus matched live routes. Up to 8 Jev and 16 GLM requests. |
 | `npm run measure -- --growth` | Six labeled judgments under four conditions. 24 GLM requests. |
 | `npm run progress` | Recalculate published outcomes and inspect gaps offline. |

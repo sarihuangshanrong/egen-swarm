@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { decisionFindings } from "./decision-findings.ts";
 import { amendmentResults } from "./amendments.ts";
 import { clarificationResults } from "./clarification-metrics.ts";
 import { windowResults } from "./window-metrics.ts";
 import { isolatedResults } from "./isolated-metrics.ts";
 import { offerResults, reviewMs } from "./offer-metrics.ts";
+import { policies as reentryPolicies, reentryResults, reentryReviewMs } from "./reentry-metrics.ts";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
 import { overlapResults } from "./overlap-metrics.ts";
 import { inspectionResults } from "./inspection-metrics.ts";
@@ -40,6 +42,20 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "client-reentry") {
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.reentryReviewMs, reentryReviewMs);
+      assert.equal(data.model, null);
+      const { complete, summary } = reentryResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, reentryPolicies.map(policy => {
+        const s = summary[policy + "-all"]!;
+        return policy + " " + s.verified + "/" + s.attempted + " verified (" + s.pending
+          + " pending, " + s.discarded + " discarded, " + s.units + " launches)";
+      }).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "offer-recovery") {
       assert.equal(data.deadlineMs, findingDeadlineMs);
       assert.equal(data.reviewMs, reviewMs);
@@ -266,10 +282,17 @@ export function evidence(root: string, roadmap: string) {
       }
       assert.equal(data.complete, completeAttention(rows, live));
       assert.deepEqual(data.summary, attentionSummary(rows));
+      if (data.findings) {
+        const findings = decisionFindings(rows, data.findings.outcomes, live, data.jevUsdPerRequest);
+        assert.deepEqual(data.findings, findings);
+        console.log(file, Object.entries(findings.summary).map(([mode, item]) => mode + " " + item.verified
+          + "/" + item.attempted + " cited (" + item.reads + " reads, estimated USD/finding "
+          + (item.usdPerVerified ?? "unknown") + ")").join(" · "));
+      }
       if (live) {
         const prices = attentionPrices(rows, data.jevUsdPerRequest);
         assert.deepEqual(data.prices, prices);
-        if (prices.priced) mixed = true;
+        if (prices.priced && data.findings) mixed = true;
         console.log(file, "Estimated USD per correct on-time judgment · rules", prices.rules.usdPerCorrect ?? "unknown",
           "· Pi", prices.magpie.usdPerCorrect ?? "unknown", "· Jev with escalation", prices.jev.usdPerCorrect ?? "unknown");
       }

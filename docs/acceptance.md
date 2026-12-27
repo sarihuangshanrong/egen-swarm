@@ -305,10 +305,21 @@ journal restart and duplicate settlement. For cost comparisons run
 `node --test test/metrics.test.ts test/mixed.test.ts`. Dropping a single
 Pi estimate must prevent reporting savings even with full delivery.
 
+Run `npm run measure:reentry` on macOS for [process exit and owner re-enrollment](evidence/README.md#what-survives-a-volunteer-process-exit).
+Expect 48 confirmed exits and 48 denied attempts to reuse an old ticket with
+a fresh key. Check both declined and delayed cases. A missing receipt must
+never free the slot. Run `node --test test/inspection-reentry.test.ts` for
+scope changes, expiry, revocation, competing grants and cost accounting.
+
 ## Status reports from mixed evidence
 
-Run `npm run measure -- --mixed-rules` for private decisions and
-`npm run measure:findings` to [verify the resulting answers](evidence/README.md#what-did-a-private-wake-change).
+Run `npm run measure -- --mixed-rules` for [one finding per private assessment](evidence/README.md#what-did-each-judgment-deliver).
+Check the exact cited answers separately from the correct decisions. Use
+`node --test test/decision-findings.test.ts` for timeouts, failed reads and
+incomplete estimates. Live mixed trials use the same private decisions for
+this local pass without any additional provider requests.
+
+Run `npm run measure:findings` to [verify the resulting answers](evidence/README.md#what-did-a-private-wake-change).
 Both members decide from the initial two receipts. Compare the latest evidence with
 the stale view after the first member supplies a new source. Verify the launch count
 even when the thread contains only one additional reference. In the redacted rows,

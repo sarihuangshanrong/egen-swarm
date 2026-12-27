@@ -145,6 +145,34 @@ these fault injections from the 64 matched trials. A private decision, invocatio
 or lookup count alone cannot certify delivery. Do not project local inspection
 units onto a model bill.
 
+### Can two equally accurate policies deliver different answers?
+
+Keep each private assessment in the mixed protocol and exercise its decision
+once in a separate synthetic, read-only task. Do not repeat inference. Use
+the same excerpt, immutable archive and independent citation key as the
+two-member finding test. Here a single willing member has one local lookup.
+A timely wake uses it even if a public pass suffices. A wait relies on public
+evidence alone. An uncertain or late decision yields no answer. No write or
+external action is authorized.
+
+Count eight requests per route. Keep the 15-second assessment limit and add
+a five-second lookup and review limit. Sum the two measured intervals for
+each case. The sum excludes queue time between passes, model discovery and
+billing reconciliation. A finding must give the exact target, snapshot,
+status and source. Record unnecessary reads, misses, errors, elapsed time
+and every launch including failed work. Keep local launches separate from
+model estimates. Divide total model spend across all attempts by verified
+findings only for a complete, consistently priced route with a nonzero
+denominator. Use the same receipts as the decision report. Never sum the
+two reports as if they were separate purchases.
+
+Predict four correct judgments each for always waking and matching fields
+separately, but eight versus four verified answers and eight versus zero
+reads. Predict eight correct judgments and eight findings with four reads
+for whole-receipt matching. A failure to return an exact citation despite
+a correct wake must lower the delivery count. Do not attribute any scripted
+route's performance to Pi or Jev.
+
 ### Can volunteers avoid overlapping archive work?
 
 Repeat the four incomplete requests A2, B1, C1 and D2 in both member orders.
@@ -461,6 +489,41 @@ including unresolved outcomes. Count denied retries of stale drafts, old
 commands and repeated starts. Include pending cases in all denominators.
 Check both clients' isolation and reject replayed proofs. Do not infer
 real outage duration, model savings or autonomous recovery after process exit.
+
+## Can a new client finish after its predecessor exits?
+
+Kill the volunteering process with SIGKILL. Require confirmed exit and a
+new client with a different key and empty private directory. Keep the
+same synthetic inspection, owner, payer, local machine and peer. Check
+that the new key cannot resume the old session even with a valid ticket.
+Never reuse an old offer handle. A fresh connection grants no standing
+obligation to volunteer.
+
+Compare three policies on each interruption. With no enrollment, wait
+for the original offer to expire. With immediate enrollment, a separate
+owner process signs a fresh grant version for the new key. With conditional
+enrollment, the owner authorizes the same change only while no read by that
+member is pending. This restriction applies to voluntary replacement only.
+Revocation must always take effect immediately.
+
+| Interruption | Expected finding |
+| --- | --- |
+| Before start, willing peer | The peer can volunteer on a fresh opening under every policy. |
+| Before start, peer declines | Only a newly enrolled volunteer can finish. |
+| After start, delayed receipt | A changed grant invalidates the original citation. Preserve it under the original live grant if no rotation occurs. |
+| After start, missing receipt | One original reservation stays pending under all policies. |
+
+Exercise the Quartz 2 captions and Wren 9 sync checks in both member
+orders. Rotate policy order. Run 16 attempts per policy with a 500 ms offer
+review and a five-second deadline including startup, exit, signing and
+shutdown. The trusted receiver holds any delayed citation past review.
+A correct answer needs the exact failed check and source. Record pending
+and discarded receipts separately from an unfilled opening. Count every
+local archive launch, including failed and unresolved work. Report wall
+time and launches per verified finding. Fail the protocol on repeated
+spending, stale access, private fields in public views or wrong evidence.
+A correct refusal is still a missed delivery. No inference or money is
+involved. Do not infer general recovery rates from the case mix.
 
 ## Two local owners and a lost reply
 

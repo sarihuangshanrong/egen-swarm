@@ -101,6 +101,7 @@ function current(s: State, link: ReplyLink) {
 // change of grant. Never expose this store or its completion port to members.
 export class InspectionJournal {
   readonly #db: DatabaseSync;
+  readonly #space: string;
   readonly #packet: CheckPacket;
   readonly #grant: (member: string) => Grant | undefined;
   readonly #now: () => number;
@@ -108,6 +109,7 @@ export class InspectionJournal {
   constructor(file: string, space: string, packet: CheckPacket,
     grant: (member: string) => Grant | undefined, now = Date.now) {
     if (!space.trim()) throw new Error("Missing space");
+    this.#space = space;
     this.#packet = publicPacket(packet);
     this.#grant = grant;
     this.#now = now;
@@ -169,11 +171,18 @@ export class InspectionJournal {
     });
   }
 
-  bind(member: string) {
+  // Trusted enrollment channel only. Bind a replacement to the actual grant
+  // and immutable target without exposing the account in the public view.
+  enrollmentScope(member: string) {
     checkMember(member);
     const grant = this.#grant(member);
     if (!grant?.payer.trim() || !grant.version.trim()) throw new Error("No active grant");
-    const { payer, version } = grant;
+    return { space: this.#space, required: { ...this.#packet.required }, member,
+      payer: grant.payer, version: grant.version, ask: grant.ask === true, answerScope: grant.answerScope === true };
+  }
+
+  bind(member: string) {
+    const { payer, version } = this.enrollmentScope(member);
     const live = () => same({ payer, version }, this.#grant(member));
     const owns = (h: Commitment | null, id: string) =>
       h?.member === member && h.id === id && h.state === "offered" && same(h, { payer, version }) && live();

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { decisionFindings, deliverDecision } from "./decision-findings.ts";
 import { simulate, type SimulationReport } from "../src/simulation.ts";
 import { jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { MagpieError, magpieEngine } from "../src/magpie.ts";
@@ -101,6 +102,7 @@ async function attention() {
     deadlineMs: attentionDeadlineMs, jevUsdPerRequest: jevUsd ?? null,
     complete: completeAttention(trials, !offline),
     prices: offline ? undefined : attentionPrices(trials, jevUsd),
+    findings: decisionFindings(trials, trials.map(row => deliverDecision(row)), !offline, jevUsd),
     summary: attentionSummary(trials), trials,
   };
 }
@@ -110,7 +112,7 @@ const result = localOwners ? await owners(ownerMode)
   : offline || option === "--mixed" ? await attention() : await delivery();
 const report = { started, experiment: option.slice(2), model: offline ? null : "zhipu/glm-5.3-flash",
   scope: localOwners ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
-    : offline ? "Synthetic attention controls. No model calls or verified deliveries."
+    : offline ? "Synthetic attention controls and local archive readings. No inference."
     : "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };
 mkdirSync(".local", { recursive: true });
 const path = ".local/" + report.experiment + "-" + started.replaceAll(":", "-") + ".json";

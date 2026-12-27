@@ -170,6 +170,26 @@ separate file access and rejection of stale commands. Independent enrollment
 across machines, encrypted remote transport and arbitrary third-party clients
 remain outside this test.
 
+### Replacement after a client exits
+
+The host closes the local session when the inspection process exits. A
+replacement starts with a new key and empty notebook. The enrollment
+channel pins the owner and proposed member keys independently of the
+request. The [owner fixture](../../scripts/inspection-owner.ts) signs the
+exact space, check, member, payer, current permissions, old and new grant
+versions, member key, replacement condition, review interval and expiry.
+The member proves possession separately. Consent expires at admission.
+It cannot be used twice, even after an idle condition fails.
+
+[Reentry](../../src/local-adapter.ts) checks the live journal before a
+synchronous grant change in the trusted local registry. Only the grant
+version changes. An owner may condition replacement on having no pending
+read. Immediate replacement or revocation invalidates a late result but
+keeps its launch charged. A missing receipt still holds the slot. No
+owner signature assigns work or transfers an offer handle. The prototype
+assumes a single host serializes registry changes and journal operations.
+A distributed registry would need an atomic check across both.
+
 ### Approval client enrollment
 
 The experimental [local approval port](../../src/local-adapter.ts) can require
