@@ -319,7 +319,9 @@ Run `npm run measure -- --mixed-rules` for [one finding per private assessment](
 Check the exact cited answers separately from the correct decisions. Use
 `node --test test/decision-findings.test.ts` for timeouts, failed reads and
 incomplete estimates. Live mixed trials use the same private decisions for
-this local pass without any additional provider requests.
+this local pass without any additional provider requests. Check that
+equal totals with a different missed case suppress the savings estimate.
+A new unnecessary lookup also blocks it even with eight exact citations.
 
 Run `npm run measure:findings` to [verify the resulting answers](evidence/README.md#what-did-a-private-wake-change).
 Both members decide from the initial two receipts. Compare the latest evidence with
@@ -450,6 +452,20 @@ Include every lost and withheld read. Inspect pending operations and
 the time to public delivery separately. Run
 `node --test test/review-interest.test.ts` for replay, stale openings,
 owner limits, expiry, reconnects and changes to the recorded rows.
+
+## Concurrent status requests
+
+On macOS run `npm run measure:concurrent` offline. Check all
+[160 attempts](evidence/README.md#what-do-simultaneous-recovery-requests-cost)
+against the local rows in `.local/`. Four of the 40 attempts per route
+each contain two questions in different spaces. Require 28/44 verified
+answers with independent requests and 24/44 with shared requests in
+one round. With one opportunity to reconsider, require 32/44 on both
+routes. Expect 84 and 60 requests respectively. Verify deadlines
+separately. Count every retry and refusal even if a goal goes unanswered.
+Run `node --test test/review-interest.test.ts test/concurrent-metrics.test.ts`
+for receiver errors, independent operations, late posts, grant changes
+and accounting. Use `npm run progress` to compare matched outcomes.
 
 ## Independent archive receivers
 

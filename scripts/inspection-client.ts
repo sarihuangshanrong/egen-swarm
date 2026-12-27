@@ -61,6 +61,7 @@ try {
       process.send({ type: "refresh" });
     } else if (request.type === "recovery-interest") {
       process.send(recoveryInterest(request, available));
+      if (policy === "single-lookup") available = false;
     } else if (request.type === "review-attention") {
       process.send(policy === "decline" ? { type: "wait" }
         : deferred ? { type: "observe-if-open", afterMs: 25 } : { type: "observe" });

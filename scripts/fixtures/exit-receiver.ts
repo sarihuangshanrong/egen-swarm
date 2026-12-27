@@ -32,7 +32,11 @@ while (process.connected) {
     process.send!(msg.lose ? { type: "lost" } : { type: "receipt", result });
   } else if (msg.type === "lookup") {
     queries++;
-    process.send!({ proof: outcomes.get(msg.reference) ?? null });
+    const proof = outcomes.get(msg.reference) ?? null;
+    // Correlate concurrent synthetic probes without exposing a launch key.
+    if (Number.isSafeInteger(msg.sequence)) {
+      process.send!({ sequence: msg.sequence, proof: msg.hide ? null : proof });
+    } else process.send!({ proof });
   } else if (msg.type === "counts") {
     process.send!({ launches: outcomes.size, queries });
   } else throw new Error("Unknown receiver control");

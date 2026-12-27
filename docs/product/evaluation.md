@@ -173,6 +173,16 @@ for whole-receipt matching. A failure to return an exact citation despite
 a correct wake must lower the delivery count. Do not attribute any scripted
 route's performance to Pi or Jev.
 
+For the live mixed comparison, test whether equally sized sets of
+verified answers can hide a lost case. Before interpreting any price
+difference, compare each hybrid outcome against Pi on the same question.
+Use eight judgments per route, the same deadlines and all call estimates.
+Challenge the scorer with distinct missed cases at equal totals, a new
+unnecessary wake, an omitted escalation, an archive error and a truncated
+matrix. Withhold a savings percentage for a regression or unknown cost.
+Preserve negative percentages when the hybrid costs more at equal quality.
+Use fictional rates only to test this accounting rule.
+
 ### Can a correction or withdrawal change which citation is valid?
 
 Compare four local policies on the same public events. Use the Quartz 2
@@ -1135,6 +1145,49 @@ counters for deciding to offer, requesting recovery and deciding to share.
 Expect 40 additional recovery turns to displace 16 offer decisions with
 the same number of sharing decisions. Report these counts independently
 of model calls. Exclude acknowledgments and availability notifications.
+
+### Can simultaneous volunteers safely share one status request?
+
+Compare independent receiver requests, sharing only during a lookup,
+and sharing with one fresh round of voluntary decisions after a shared
+miss. Interleave all three on two new archive snapshots (116 and 117),
+both volunteer orders and eight situations. Each route has 32 attempts
+and 36 questions. Start before seeding each lost receipt. Time the exact
+public citation against 750 ms and cleanup against five seconds. Count
+every initial and replacement read at one simulated unit. Count status
+requests, missing replies, private choices, rejected offers, unanswered
+checks and retry work separately. No model calls or billing.
+
+| Situation | Expected behavior |
+| --- | --- |
+| Two volunteers | Only one new read and citation |
+| First declines | Second can still recover |
+| First revoked during lookup | Only the second can read |
+| Second arrives after an empty reply | New lookup on every route |
+| Only first status reply missing | Sharing alone can lose the second chance |
+| No confirmation | Stay pending even after a fresh decision |
+| First reader withholds | No public citation or automatic reassignment |
+| Two independent operations with identical targets | Both payers and results remain separate |
+
+Expect 28 verified questions with 60 independent lookups. Sharing alone
+should reduce requests to 40 but lose four answers. A fresh round after
+a shared miss should restore the 28 answers at 48 requests. Reject
+any cross-operation release, disclosure of peer intent, stale authorization,
+unsupported citation or duplicate archive launch. A retry needs a new
+opt-in. A missing proof alone never authorizes another archive read.
+
+The pilot only exercised retry after two requests. Challenge the
+assumption that every volunteer still wants to retry. Add a solo request
+after a peer declines, with its first reply missing, and a permanent
+miss followed by both volunteers withdrawing. A private refusal must
+not veto the other member's fresh turn. Compare the same single
+reconsideration opportunity with and without sharing, alongside both
+one-round policies. Re-run the original cases and both additions in
+one interleaved experiment, 40 attempts and 44 questions per policy.
+Expect 32 verified answers and 84 versus 60 status requests with the
+same retry opportunity. Compare all decision counts, including the
+cost of asking again when members decide to stop. Keep the deadlines,
+archive charge and rejection criteria above.
 
 ### OpenClaw process reuse
 

@@ -21,3 +21,7 @@
 114	Export	Marigold 6	HTML	passed	run-114a
 115	Backup	Linden 3	remote	passed	run-115
 115	Backup	Linden 3	local	failed	run-115a
+116	Transcode	Lark 8	Opus	failed	run-116
+116	Transcode	Lark 8	FLAC	passed	run-116a
+117	Restore	Pine 2	incremental	passed	run-117
+117	Restore	Pine 2	full	failed	run-117a

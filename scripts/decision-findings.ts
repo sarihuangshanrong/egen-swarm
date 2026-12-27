@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { finding, prepareInspection, type CheckResult } from "../src/check-evidence.ts";
 import { findingDeadlineMs, findingKey, type FindingPlan } from "./finding-metrics.ts";
 import { packet, queryArchive } from "./finding-trial.ts";
-import { modelPriceMatches, sum } from "./metrics.ts";
+import { compare, modelPriceMatches, sum } from "./metrics.ts";
 import { attentionDeadlineMs, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
 type Delivery = { caseId: string; mode: AttentionRow["mode"]; result: CheckResult | null;
@@ -69,5 +69,27 @@ export function decisionFindings(rows: AttentionRow[], outcomes: Delivery[], liv
       usdPerVerified: verified && cost !== null ? cost / verified : null,
       readsPerVerified: verified ? reads / verified : null, msPerVerified: verified ? timeUs / verified / 1000 : null }];
   }));
-  return { lookupDeadlineMs: findingDeadlineMs, summary, outcomes };
+  const report = { lookupDeadlineMs: findingDeadlineMs, summary, outcomes };
+  if (!live) return report;
+
+  // Equal counts can hide different missing citations. Reuse the same
+  // call estimates for the paired comparison without another assessment.
+  const deliveries = (mode: AttentionRow["mode"]) => checked.filter(r => r.row.mode === mode)
+    .map(r => ({ ...r.row, verified: r.verified, wallMs: r.timeUs / 1000, executions: r.launches }));
+  const base = compare(deliveries("magpie"), deliveries("jev"), rate);
+  const reasons = new Set(base.reasons);
+  if (!complete) reasons.add("Incomplete mixed matrix");
+  if (summary.rules?.estimatedModelUsd !== 0) reasons.add("Invalid rules baseline");
+  const pi = new Map(checked.filter(r => r.row.mode === "magpie").map(r => [r.row.caseId, r]));
+  for (const candidate of checked.filter(r => r.row.mode === "jev")) {
+    const baseline = pi.get(candidate.row.caseId);
+    if (!baseline) continue;
+    if (candidate.missed && !baseline.missed) reasons.add("Additional missed wake");
+    if (candidate.unnecessary && !baseline.unnecessary) reasons.add("Additional unnecessary read");
+    if (candidate.error && !baseline.error) reasons.add("Additional archive failure");
+    if (candidate.late && !baseline.late) reasons.add("Additional late result");
+    if (candidate.row.actual === "uncertain" && baseline.row.actual !== "uncertain") reasons.add("Additional uncertainty");
+  }
+  return { ...report, comparison: { reasons: [...reasons],
+    estimatedModelSavingsPct: reasons.size ? null : base.estimatedModelSavingsPct } };
 }

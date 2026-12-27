@@ -197,6 +197,20 @@ delivered by the structured control. A separate arithmetic test preserves
 the calculation when all three routes match. The live Pi and Jev comparison
 has no measurements yet. No learning effect was tested.
 
+**Can equal delivery counts support a savings claim?** In a
+[scorer control](../../test/decision-findings.test.ts) we reused the
+offline citations and supplied fictional charges for two eight-case
+routes. Each delivered seven answers. One missed the Atlas check and
+the other missed the Cedar check. Total estimates of USD 0.024 and
+USD 0.008 divided by seven looked comparable even though a previously
+answered question was now unresolved. No live request produced these
+prices. The live report now withholds a savings percentage on a lost
+citation, new miss, unnecessary read, late result, uncertainty or
+archive error on any matched question. Missing per-call prices or an
+incomplete matrix also block comparison. A higher model estimate at
+equal quality still yields a negative percentage. No Jev measurement
+is available yet.
+
 ## What did a private wake change?
 
 [Measured rows](2026-12-27-findings.json) · [Protocol](../product/evaluation.md#can-a-private-decision-change-the-delivered-finding)
@@ -779,6 +793,59 @@ requires an operation inherited when the journal opened. Both controls
 are covered by [regression tests](../../test/review-exit.test.ts).
 The supervisor must still stop the previous host before reopening.
 This trial did not exercise receiver loss or a network provider.
+
+## What do simultaneous recovery requests cost?
+
+[160 attempts](2026-12-27-review-concurrent.json) · [Protocol](../product/evaluation.md#can-simultaneous-volunteers-safely-share-one-status-request) · [Runner](../../scripts/measure-concurrent.ts) · [Scorer](../../scripts/concurrent-metrics.ts)
+
+**Sharing a request lost four answers when members had only one chance.**
+With one opportunity to reconsider, both policies delivered the same
+32 of 44 answers within 750 ms. Sharing then avoided 24 of 84 status
+requests (28.6%) and required eight additional decisions. Every verified
+answer required a new read, a matching citation and an explicit share.
+
+| Status policy | Verified | Pending | Requests | Empty replies | Retry rounds | Decisions | Reads | Median / p95 post ms | Total ms per answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Independent once | 28/44 | 12 | 72 | 28 | 0 | 160 | 76 | 315.6 / 416.3 | 452 |
+| Shared once | 24/44 | 16 | 48 | 20 | 0 | 148 | 72 | 317.4 / 415.2 | 518 |
+| Independent with reconsideration | 32/44 | 8 | 84 | 36 | 12 | 192 | 80 | 316.0 / 418.3 | 402 |
+| Shared with reconsideration | 32/44 | 8 | 60 | 24 | 16 | 200 | 80 | 316.3 / 417.9 | 402 |
+
+Two isolated clients and separate owner signers used a local review
+host. Each policy covered two fresh synthetic snapshots in both volunteer
+orders and ten situations. Four attempts included two independent spaces
+with identical targets. Each started with its own lost receipt. The
+harness closed and reopened SQLite after the initial read. A separate
+receiver process ran the archive commands and counted actual queries.
+The supervisor deliberately overlapped the status requests. All 160
+attempts ended within five seconds. Post percentiles include successes.
+Total time includes loss, startup, failures, blocked offers and cleanup.
+
+**Why an answer disappeared.** In four cases the receiver returned no
+proof on the first query only. An independent second query succeeded.
+Sharing gave both volunteers the same empty reply. A new voluntary turn
+restored the four answers. In another four cases one member declined
+from the start and the only request came back empty. Allowing the other
+member to reconsider recovered those answers on both retry routes.
+
+**Where another decision failed to help.** Eight operations per retry
+route remained unconfirmed. In four of them both volunteers declined a
+second attempt. In the other four, retrying still produced no proof.
+No replacement launched on these eight checks. Four more checks ended
+after a private read and a voluntary decision to withhold. A revoked
+volunteer never made the replacement read. No wrong author, repeated
+release or unsupported source was accepted.
+
+**Cost boundary.** Decisions count private recovery choices, offer
+decisions and sharing decisions by the two volunteers. Both retry routes
+used 2.5 simulated archive launches per verified answer, including lost
+and withheld reads. Queries per answer fell from 2.625 to 1.875.
+Assuming equal decision prices and all other costs equal, sharing
+reduces cost only if one query costs more than a third of a decision.
+The measured times do not establish a speed advantage. These scripted
+choices, forced overlaps and explicit empty responses give no estimate
+of real failure rates, network timeouts, Jev savings or agent growth.
+No model ran. Keep both options experimental.
 
 ## When should a member request recovery?
 
@@ -1818,6 +1885,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:concurrent` | Compare overlapping requests with and without a fresh private turn on macOS. Offline. |
 | `npm run measure:interest` | Compare immediate lookup with private decisions and reconsideration on macOS. Offline. |
 | `npm run measure:exit` | Reopen a lost review using an authenticated receiver exit on macOS. Offline. |
 | `npm run measure:receiver` | Two simultaneous archive reviews, grant loss and missing receipts on macOS. Offline. |

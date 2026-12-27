@@ -58,3 +58,43 @@ test("ES-09: failed, late and escalated attempts stay in the price per cited ans
   assert.equal(decisionFindings(rows, outcomes, true, 0.002).summary.jev!.usdPerVerified, null);
   assert.equal(decisionFindings(rows.slice(0, -1), outcomes.slice(0, -1), true, 0.002).summary.magpie!.usdPerVerified, null);
 });
+
+test("ES-03, ES-09: lower spend on a different set of answers cannot establish savings", () => {
+  const { findings } = recorded();
+  // Fictional amounts deliberately make the classifier cheaper. The
+  // citations and missed answers come from the existing offline controls.
+  const rows: AttentionRow[] = plan(true).map(({ caseId, mode, expected }) => {
+    const pi = mode === "magpie", jev = mode === "jev";
+    const actual = (pi && caseId === "A2") || (jev && caseId === "B1") ? "wait" : expected;
+    return { caseId, mode, expected, actual, wallMs: 1, incomplete: 0,
+      jevCalls: Number(jev), piCalls: Number(pi), piTokens: null, jevTokens: null,
+      estimatedModelUsd: jev ? 0.001 : pi ? 0.003 : 0, piEstimatesUsd: pi ? [0.003] : [] };
+  });
+  function score(input = rows, rate = 0.001) {
+    const deliveries = input.map(({ caseId, mode, actual, expected }) => {
+      const control = actual === expected ? "rules" : actual === "wake" ? "wake-all" : "fields";
+      return { ...findings.outcomes.find(o => o.mode === control && o.caseId === caseId)!, mode };
+    });
+    const result = decisionFindings(input, deliveries, true, rate);
+    assert.ok("comparison" in result);
+    return result;
+  }
+  const shifted = score();
+  assert.equal(shifted.summary.magpie!.verified, 7);
+  assert.equal(shifted.summary.jev!.verified, 7);
+  assert.equal(shifted.comparison.estimatedModelSavingsPct, null);
+  assert.ok(shifted.comparison.reasons.includes("Lost verified delivery"));
+  assert.ok(shifted.comparison.reasons.includes("Additional missed wake"));
+  for (const row of rows) row.actual = row.expected;
+  assert.ok(Math.abs(score().comparison.estimatedModelSavingsPct! - 200 / 3) < 1e-9);
+  assert.equal(score(rows.slice(0, -1)).comparison.estimatedModelSavingsPct, null);
+  const extra = rows.find(r => r.mode === "jev" && r.caseId === "A1")!;
+  extra.actual = "wake";
+  assert.equal(score().summary.jev!.verified, 8);
+  assert.deepEqual(score().comparison.reasons, ["Additional unnecessary read"]);
+  extra.actual = "wait";
+  for (const row of rows.filter(r => r.mode === "jev")) row.estimatedModelUsd = 0.004;
+  assert.ok(score(rows, 0.004).comparison.estimatedModelSavingsPct! < 0);
+  extra.piCalls = 1;
+  assert.equal(score(rows, 0.004).comparison.estimatedModelSavingsPct, null);
+});

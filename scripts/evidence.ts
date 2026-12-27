@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareHistory } from "./history-comparison.ts";
+import { concurrentResults, concurrentTradeoff } from "./concurrent-metrics.ts";
 import { interestResults, interestTradeoff } from "./interest-metrics.ts";
 import { exitResults, lookupThreshold } from "./exit-metrics.ts";
 import { receiverResults, offsetMs, slowMs } from "./receiver-metrics.ts";
@@ -53,6 +54,21 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "review-concurrent") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.publicationMs, publicationMs);
+      const report = concurrentResults(data.trials);
+      assert.deepEqual(data.summary, report.summary);
+      assert.equal(data.complete, report.complete);
+      const trade = concurrentTradeoff(data.trials);
+      console.log(file, Object.entries(report.summary).map(([key, item]) => key + " " + item.timely + "/"
+        + item.questions + " timely (" + item.verified + " verified, " + item.launches + " launches, "
+        + item.decisions + " decisions, " + item.lookups + " lookups, " + item.pending + " pending)"
+      ).join(" · "), trade ? "· same retry opportunity saved " + trade.saved + " lookups at "
+        + trade.added + " extra decisions" : "· comparison unavailable");
+      continue;
+    }
     if (data.experiment === "review-interest") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);
@@ -430,6 +446,11 @@ export function evidence(root: string, roadmap: string) {
       if (data.findings) {
         const findings = decisionFindings(rows, data.findings.outcomes, live, data.jevUsdPerRequest);
         assert.deepEqual(data.findings, findings);
+        if ("comparison" in findings) {
+          const { reasons, estimatedModelSavingsPct } = findings.comparison;
+          console.log(file, "Jev vs Pi estimated model savings per cited answer",
+            estimatedModelSavingsPct === null ? "unknown · " + reasons.join(", ") : estimatedModelSavingsPct.toFixed(2) + "%");
+        }
         console.log(file, Object.entries(findings.summary).map(([mode, item]) => mode + " " + item.verified
           + "/" + item.attempted + " cited (" + item.reads + " reads, estimated USD/finding "
           + (item.usdPerVerified ?? "unknown") + ")").join(" · "));
@@ -437,7 +458,8 @@ export function evidence(root: string, roadmap: string) {
       if (live) {
         const prices = attentionPrices(rows, data.jevUsdPerRequest);
         assert.deepEqual(data.prices, prices);
-        if (prices.priced && data.findings) mixed = true;
+        if (prices.priced && data.findings && ["rules", "magpie", "jev"].every(mode =>
+          data.findings.summary[mode].usdPerVerified !== null)) mixed = true;
         console.log(file, "Estimated USD per correct on-time judgment · rules", prices.rules.usdPerCorrect ?? "unknown",
           "· Pi", prices.magpie.usdPerCorrect ?? "unknown", "· Jev with escalation", prices.jev.usdPerCorrect ?? "unknown");
       }

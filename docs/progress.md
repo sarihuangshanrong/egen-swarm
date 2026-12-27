@@ -313,7 +313,25 @@ Retest The [96 attempts](evidence/2026-12-27-review-interest.json) reproduced ac
 
 Gap A separate five-second probe on snapshot 114 staged two willing sessions before applying either acknowledgment. The synthetic receiver counted one launch and two sequential status queries. Only the first acknowledgment released the slot. This single counterexample demonstrates redundant traffic. It did not measure the frequency of overlap or verify an in-flight solution.
 
-Next Test whether simultaneous volunteers can avoid duplicate receiver requests for the same inherited operation. Compare independent requests with sharing only an in-flight lookup on the trusted host. Include a missing confirmation followed by a fresh attempt, a revoked volunteer, distinct operations and a late arrival. Keep individual choices private and account for every request. The live model comparison still requires Jev access, rates and authorized spend.
+Observed The [overlapping lookup comparison](evidence/README.md#what-do-simultaneous-recovery-requests-cost) tested whether one receiver request could serve two privately authorized turns. In a 96-attempt pilot, sharing alone reduced queries from 60 to 40 and verified answers from 28/36 to 24/36. One voluntary reconsideration restored 28/36 with 48 requests.
+
+Gap The first response can omit its proof. Sharing that miss removed the independent second chance. The pilot also conditioned reconsideration on both volunteers having requested a lookup. That could let one private refusal block a willing peer. The control lacked the same retry opportunity.
+
+Decision Share only an outstanding lookup for the exact operation on one trusted receiver connection. Forget failures and completed replies. Offer one fresh private turn to each interested member independently in the experiment. Compare against independent requests with the same opportunity. Include a solo volunteer and a pair who decline further work.
+
+Retest The [160 attempts](evidence/2026-12-27-review-concurrent.json) reproduced on a second run including deadline outcomes. Both retry routes verified 32/44 within 750 ms, with eight unknown operations and four withholds. Sharing reduced queries from 84 to 60 and raised decisions from 192 to 200 at 80 archive launches on both routes. The price threshold is hypothetical. No charges were billed. The previous 96 private interest attempts also reproduced.
+
+Observed Equal delivery counts can obscure lost answers in the mixed model comparison. A [pricing counterexample](evidence/README.md#what-did-each-judgment-deliver) used fictional prices and existing citations. Each route delivered 7/8 and missed one wake, on different problems.
+
+Gap A lower cost per answer could be read as a saving even when the hybrid lost a particular citation or added an unnecessary read.
+
+Decision Compute a live savings percentage only after checking the matched problem set, every model estimate and case-level quality. Preserve negative savings at equal quality. Require a defined unit cost on each route for the mixed comparison milestone.
+
+Retest The shifted miss and an added unnecessary read both suppressed the percentage. The offline rerun reproduced 8/8 cited answers with four reads for the structured rule, 8/8 with eight reads for always waking and 4/8 with zero reads for independent fields. No live model ran. Jev access, pricing, quality and actual savings remain unknown.
+
+Gap Four matched pairs in the shared retry rows had the same target, order and initial empty reply. The next request recovered all four transient failures and none of the four persistent failures. The first empty reply alone cannot distinguish them in this fixture. These are independent attempts with no memory transfer.
+
+Next Test whether private experience of an empty status response helps on a different goal in a later session. Compare fresh, retained, forgotten and direct receiver checks at equal retry limits. Reverse transient and persistent failures, include a peer with different experience and count acquisition, retries and missed recoveries. Keep member choices independent. The live comparison still requires Jev access, rates and authorized spend.
 
 ## Stage 7 · Continuity
 

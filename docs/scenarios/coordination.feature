@@ -368,3 +368,20 @@ Feature: Finding work and keeping commitments without a lead
     Then a new private turn can request a status check
     And an earlier turn or a revoked session cannot trigger that request
     And a second pending operation cannot inherit the decision
+
+  @ES-04 @ES-06 @ES-07 @ES-19
+  Scenario: A shared status request gives neither volunteer a claim
+    Given two members separately request confirmation for the same pending launch
+    When one loses permission before the receiver replies
+    Then a valid confirmation can release the operation only once
+    And the remaining member can volunteer with its own allowance
+    And neither private decision appears in the public view
+    And another operation with the same target still needs its own proof
+
+  @ES-04 @ES-07 @ES-08
+  Scenario: An empty receiver response leaves the choice to try again private
+    Given two members received no confirmation for an interrupted review
+    When one member declines a second check
+    Then the other can request a fresh lookup without the first member's consent
+    And if both wait there is no automatic second request
+    And the pending commitment still blocks another archive launch

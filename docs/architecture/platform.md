@@ -291,8 +291,30 @@ checks the inherited operation, generation, sharing permission and unused
 payer in a transaction. The opaque reference stays on the trusted side.
 The supervisor still needs a signed exit, a fresh voluntary offer and
 a separate publication decision. Other members see the outstanding
-commitment until there is terminal evidence. Concurrent decisions from
-different sessions could still cause redundant status requests.
+commitment until there is terminal evidence.
+
+### Concurrent requests for the same exit
+
+The optional [recovery helper](../../src/review-recovery.ts) lives on
+one trusted receiver connection. The host passes a private turn and its
+reply for each caller. The turn checks the session before it can join an
+outstanding lookup. Requests for the same operation reference can await
+one promise. A different operation on the same archive target gets a
+separate lookup. Settlement still verifies the receiver signature
+inside the journal. Only one caller can release the reservation.
+
+The helper forgets each lookup on completion or failure. It stores no
+member identities or results beyond the outstanding request. A receiver
+transport must bound the lifetime of a request. There is no sharing
+between hosts or between receiver connections. A member's departure
+cannot cancel a lookup already sent for an outstanding operation.
+Reopening the slot authorizes no new read. The usual offer and grant
+checks still apply to every contender.
+
+The [experiment](../evidence/README.md#what-do-simultaneous-recovery-requests-cost)
+offers each still-interested member one more private decision when
+confirmation is absent. That retry policy belongs to the experiment.
+The helper never schedules another request by itself.
 
 ### Owner enrollment for private reviews
 
