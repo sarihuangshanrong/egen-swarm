@@ -259,6 +259,51 @@ returned and public changes. Expect the scoped check to discard obsolete results
 before escalation. Also test a formal release, replacement and revoked access.
 No provider calls, price comparison or language-quality claim are part of this probe.
 
+## Does asking in public recover a deferred check?
+
+Use the eight still-current [amendments](../../scripts/amendment-cases.ts) b, d, e, f,
+h, i, k and l. Hold the initial deferral constant. Two equally capable observers
+with different owners see the same parent and independently prepare the same
+question. Reverse their arrival order. Compare silence, an immediate question,
+and waiting one public turn before trying to post. Rotate policy order. One turn
+is an event boundary, with no simulated wall-clock sleep. Allow five seconds per
+attempt including every archive lookup. Freeze three response schedules per case.
+
+| Schedule | Who can respond if asked? |
+| --- | --- |
+| Available | The requester confirms the original scope in d, e, i and l. The holder releases in f. |
+| Brief | Same responses only before the next turn, except the requester reports a changed target in i. |
+| Absent | No response to a question. No implicit agreement on timeout. |
+
+In all schedules b and k release spontaneously on the next turn and the holder
+in h completes the lookup. These transitions can resolve an immediate question
+without an extra message. Count explicit scope answers as synthetic requester
+effort and prompted releases separately. Count public questions, unanswered
+questions, duplicate posts and attempted sends, including rejected drafts.
+Ask only about the public opening or commitment. A changed target stays unresolved
+in this immutable inspection. No volunteer is assigned by a question or an answer.
+
+Each policy gets 48 matched attempts. A qualified finding requires either a
+continuing holder, a formal release or a public confirmation of the open scope,
+followed by exactly one timely launch and the exact independently keyed citation.
+Count failures, unsafe reads, missed openings after confirmation or release,
+and all launch units and elapsed time per qualified finding. A justified stop
+still contributes no delivery. Compare against silence within each schedule.
+The counterexamples are a responder who leaves before a delayed question and
+a responder who never answers. Keep human time, understanding of the words,
+inference savings and the natural frequency of these schedules unknown.
+
+### Can an old confirmation still launch a check?
+
+Introduce an edit either after the member decides to volunteer or after the
+offer is accepted but before launch. For each arrival order and timing, compare
+ordinary voluntary reads with an offer explicitly tied to the confirmed public
+revision. Use one synthetic open scope, two equally capable observers and a
+five-second deadline. Record successful reservations separately from launches.
+Expect a stale draft or a superseded offer to spend nothing. A replacement
+can still volunteer after an explicit release and a fresh confirmation. A
+public question arriving during classification should stop obsolete inference.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

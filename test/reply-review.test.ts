@@ -16,7 +16,7 @@ function setup(id: keyof typeof amendments, reverse = false) {
   const names = reverse ? ["Ren", "Mira"] as const : ["Mira", "Ren"] as const;
   const payer = (name: string) => name === "Ren" ? "Bo" : "Ada";
   const host = new InspectionJournal(":memory:", "s", packet(amendments[id][0]).parsed,
-    name => ({ payer: payer(name), version: "1" }));
+    name => ({ payer: payer(name), version: "1", ask: true, answerScope: name === names[0] }));
   const { offer, reply } = prepareReply(host, names, id);
   const observer = host.bind(names[1]);
   const { owner, member } = new Space(payer(names[1]), new Sandbox()).join(names[1],
@@ -24,9 +24,30 @@ function setup(id: keyof typeof amendments, reverse = false) {
   const memory = new AgentMemory(":memory:", { owner: payer(names[1]), agent: names[1], space: "s", membership: "m" });
   const event: Omit<ReplyTurn, "view"> = { ...reply, revision: "e1", shareable: true };
   const read = () => ({ ...event, view: observer.read()! });
-  return { read, event, memory, member, owner, holder: host.bind(names[0]), offer,
+  return { read, event, memory, member, owner, holder: host.bind(names[0]), offer, host, observer,
     close() { memory.close(); host.close(); } };
 }
+
+test("ES-03, ES-05: a public clarification during classification invalidates the obsolete review", async t => {
+  const { host, read, event, memory, member, owner, holder, observer, close } = setup("d");
+  t.after(close);
+  const parent = read().view;
+  event.revision = "8";
+  assert.ok(host.linkReply(8, parent.generation, "open"));
+  const inner = new InnerWorld(memory, { jev: async () => {
+    observer.ask(8);
+    return "wake";
+  } });
+  const assess = () => reviewReply(read, "checks", inner, member.permit());
+  assert.equal(await assess(), "uncertain");
+  assert.equal(observer.questions()?.length, 1);
+  assert.equal(await assess(), "uncertain");
+  assert.ok(holder.answerScope(8, "confirmed"));
+  assert.equal(await assess(), "wake");
+  assert.ok(host.linkReply(9, parent.generation, "open"));
+  assert.equal(await assess(), "uncertain");
+  assert.equal(owner.usage().calls, 1);
+});
 
 test("ES-03, ES-04: rechecking the public reply before Pi cancels obsolete escalations", async t => {
   for (const condition of ["stable", "membership", "scoped"]) {

@@ -192,3 +192,22 @@ Feature: Finding work and keeping commitments without a lead
     Then the initial request remains counted
     And the old reply is not sent to another provider
     And no answer from the old turn can change the commitment
+
+  @ES-04 @ES-05 @ES-08 @ES-14 @ES-19 @ES-21
+  Scenario: Two peers independently ask about the same uncertain handoff
+    Given two owners permit their members to ask about a public opening
+    And both members prepare the same question before either has spoken
+    When they send it on the same revision in either order
+    Then everyone sees one attributed question without a private reason
+    And nobody is assigned work or charged for a lookup
+    When an authorized requester confirms the scope
+    Then either peer can volunteer and only one can launch the check
+    And an edit prevents reuse of the earlier answer
+
+  @ES-05 @ES-06 @ES-07 @ES-09
+  Scenario: A question leaves a commitment voluntary
+    Given an offered check has a possible withdrawal in a reply
+    When another member asks whether the offer still stands
+    Then silence cannot clear the offer or spend the holder's allowance
+    And the holder can still release it without a replacement
+    And a draft about the previous offer cannot question a new holder

@@ -145,7 +145,15 @@ Decision Keep the optional review private. Revalidate the public revision, scope
 
 Retest The scoped probe suppressed all 16 obsolete escalations and answers while preserving all 16 stable escalations. All initial attempts remained counted. The recovery probe now checks the open generation after withdrawal and reproduced 32/40 findings per arm with eight unresolved starts each.
 
-Next Compare a voluntary public clarification against silence on disputed scope and unclear withdrawals. Track unanswered questions, duplicate posts by equivalent peers, owner effort and qualified findings under the same deadline. Retain the separate live comparison until Jev access, pricing and spend are authorized.
+Observed [Public clarification](evidence/README.md#when-should-a-member-ask-in-public) recovered 18 additional findings over silence in 48 matched attempts when asked immediately. Waiting one turn recovered ten. With an available responder, waiting achieved 16/16 with six fewer questions. With a brief response window it lost eight findings. Asking an absent responder recovered none.
+
+Gap The response schedules and first deferrals were controlled. Requester actions are counts, with no evidence about human effort or provider pricing. A [stale confirmation](evidence/README.md#what-happens-when-confirmation-goes-stale) let an ordinary offer launch after a revision in four of four cases.
+
+Decision Keep asking voluntary and visible to the whole space. Require separate grants to ask or confirm scope. Bind offers based on a clarification to that revision. Preserve an independent path for a member choosing to investigate separately.
+
+Retest A second 144-attempt run reproduced 18, 36 and 28 qualified findings with no duplicate posts or reads. Revision checks stopped all four stale starts before reservation. A fresh volunteer delivered four exact citations. Two hosts retained one question across restart. The OpenClaw observer discarded competing and revoked turns. This remains an offline comparison.
+
+Next Test whether remembering a response window improves the timing of a question on a different inspection. Compare fresh, retained, forgotten and direct public lookup after a schedule change. Preserve missed openings, unanswered questions and observation costs. Keep matched live comparisons pending Jev access, rates and authorization.
 
 ## Stage 7 · Continuity
 

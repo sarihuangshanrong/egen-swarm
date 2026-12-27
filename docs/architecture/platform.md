@@ -108,6 +108,33 @@ can prompt a fresh decision. This experiment handles one linked reply at a
 time. It neither interprets a post as a release nor gives the model a tool.
 No public clarification, replacement or automatic retry follows a deferral.
 
+### Voluntary public clarification
+
+A trusted host may call `linkReply` with a strictly increasing public revision
+and the current opening or offer generation. This records the reference without
+copying chat content. Use the decimal revision as the event ID for private
+review. Deferral alone sends nothing. With an explicit `ask` grant a member
+can publish one typed question about that revision. An open position asks
+whether the existing target still applies. An offered position asks whether
+the commitment stands. Concurrent equivalent drafts share one public question.
+The journal records attribution and keeps previous questions readable to all
+active peers through `questions()`. One question per revision limits duplicates.
+The host must control which public revisions it admits.
+
+Only a current binding with `answerScope` permission may confirm or dispute
+an open target. This capability should be restricted to the requester's
+authorized representative for this inspection. A changed scope needs a new
+inspection. An unanswered question leaves the commitment intact. The holder
+can release or continue independently. No private assessment can answer for
+the requester. An intervening question invalidates a pending model review.
+
+For a decision relying on a public clarification, pass its revision to
+`volunteer(reviewMs, revision)`. The journal rechecks the opening in the
+offer transaction and the revision again before charging. An intervening edit
+blocks a conditional start. The holder can release the offer, or the usual
+review deadline can expire. The ordinary one-argument form remains available
+for an independent inspection and cannot protect an unstated dependency.
+
 ### Approval client enrollment
 
 The experimental [local approval port](../../src/local-adapter.ts) can require

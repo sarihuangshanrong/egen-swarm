@@ -11,7 +11,7 @@ import type { Command } from "./fixtures/inspection-host.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import type { InspectionPlan, InspectionRow } from "./inspection-metrics.ts";
 
-function open(file: string, initial: CheckPacket, timeout: number) {
+export function openInspectionHost(file: string, initial: CheckPacket, timeout: number) {
   const child = fork(join(import.meta.dirname, "fixtures/inspection-host.ts"), [file, JSON.stringify(initial)], {
     env: { SYSTEMROOT: process.env.SYSTEMROOT }, execArgv: [], stdio: ["ignore", "ignore", "inherit", "ipc"],
   });
@@ -50,7 +50,7 @@ export async function inspectionTrial(plan: InspectionPlan): Promise<InspectionR
   const file = join(dir, "host.db");
   const first = reverse ? 1 : 0, second = reverse ? 0 : 1;
   const readers: ReturnType<typeof startReader>[] = [];
-  let host = open(file, parsed, remaining());
+  let host = openInspectionHost(file, parsed, remaining());
   const view = () => host.ask<InspectionView>({ op: "view", index: second });
   const offer = async (index: number) => {
     const id = await host.ask<string>({ op: "offer", index });
@@ -88,7 +88,7 @@ export async function inspectionTrial(plan: InspectionPlan): Promise<InspectionR
     if (point === "published") receipt = await finish(reader!, id, true);
     if (route === "restart") {
       row.killed = await host.close(true);
-      host = open(file, parsed, remaining());
+      host = openInspectionHost(file, parsed, remaining());
     }
     const recovered = await view();
     row.observed = recovered.commitment?.state ?? (finding(recovered.required, recovered.records) ? "published" : null);

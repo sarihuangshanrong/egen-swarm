@@ -632,6 +632,60 @@ without cancelling the original request or paying for an automatic retry.
 No provider was contacted. These figures measure routing under forced edits,
 with no estimate of their frequency, language understanding or monetary savings.
 
+## When should a member ask in public?
+
+[Trial rows](2026-12-27-clarifications.json) · [Frozen schedules](../product/evaluation.md#does-asking-in-public-recover-a-deferred-check) · [Runner](../../scripts/clarification-trial.ts) · [Scorer](../../scripts/clarification-metrics.ts)
+
+When the requester stayed available, waiting one turn preserved all 16 qualified
+findings with **10 questions instead of 16**. When the opportunity to ask was
+brief, that same delay lost eight findings. When nobody could respond, asking
+recovered nothing. We kept the choice to ask separate from private deferral.
+
+Each cell below covers the same eight synthetic replies and both arrival orders.
+Two equally capable peers prepared the same question before seeing each other's
+draft. The journal checked their current permissions and the public revision at
+send time. The schedule determined whether the requester would answer or the
+holder would release. A launch ran an actual local archive process with a five-second
+deadline for the entire attempt. The result had to match the independent archive
+key after the question was resolved or a holder acted independently.
+
+| Response schedule | Silent | Ask immediately | Wait one turn |
+| --- | ---: | ---: | ---: |
+| Available | 6/16 | 16/16 | 16/16 |
+| Brief | 6/16 | 14/16 | 6/16 |
+| Absent | 6/16 | 6/16 | 6/16 |
+
+| Policy | Qualified | Send attempts | Questions | Unanswered | Requester answers | Prompted releases | Launches | Total time | Time per qualified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Silent | 18/48 | 0 | 0 | 0 | 0 | 0 | 18 | 912 ms | 50.7 ms |
+| Immediate | 36/48 | 96 | 48 | 10 | 16 | 4 | 36 | 1,805 ms | 50.1 ms |
+| Delayed | 28/48 | 96 | 30 | 20 | 8 | 2 | 28 | 1,441 ms | 51.5 ms |
+
+No attempt timed out, duplicated a question or launched twice. All confirmed
+openings and releases led to a read. Two immediate answers disputed the locale,
+so the original target stayed unresolved. A spontaneous release or completion
+can settle a question without a separate reply. In the delayed arm these same
+events prevented 18 questions. The 192 attempted sends yielded 78 posts. The
+remaining attempts were duplicate drafts or concerned a superseded position.
+
+Every qualified finding cost one local launch unit. There were no model calls.
+The times include unresolved attempts and exclude human thinking time. Answers
+count scripted requester actions, with no estimate of human minutes. The
+schedules have equal weight by design. These counts establish neither a natural
+response rate nor a general advantage for asking, Jev savings or skill growth.
+
+### What happens when confirmation goes stale?
+
+A separate [race test](../../test/clarification.test.ts) edited the public
+reply before an offer or between offer and launch, in both member orders.
+An ordinary offer had no record of the basis of the decision. All four stale
+decisions reserved an allowance and launched a read. Binding the offer to
+the confirmed revision prevented all four reservations and launches. After
+fresh confirmation another peer returned the exact citation in all four cases.
+These controlled reads are separate from the table above. Two competing local
+host processes also left one question visible after both processes were killed
+and the journal reopened. The process test uses host-controlled synthetic grants.
+
 ## Can a member stay quiet without missing a handoff?
 
 [Trial rows](2026-12-26-handoff.json) · [Protocol](../product/evaluation.md#can-a-remembered-wait-survive-a-handoff)
@@ -984,6 +1038,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:threads` | Offline handoffs across two archive threads. Append `-- --isolate` for separate storage and decision controls. |
+| `npm run measure:clarification` | Offline comparison of silence, immediate questions and delayed questions with three response schedules. |
 | `npm run measure:amendments` | Reply and release timing, with matched archive launches and no inference. |
 | `npm run measure:context` | Eight matched local Pi input pairs with unrelated same-topic events. Scripted responses. |
 | `npm run measure:handoff` | Two handoffs per route with the same installed macOS CLI and a local rule. No inference. |

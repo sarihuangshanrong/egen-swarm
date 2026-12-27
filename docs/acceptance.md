@@ -272,6 +272,14 @@ exports and receipt scoring. Only scripted model outputs are used. Run
 `npm run measure:inspection` to verify the public generation after a withdrawal
 and host restart.
 
+Run `npm run measure:clarification` to reproduce the [public question comparison](evidence/README.md#when-should-a-member-ask-in-public).
+Inspect all 144 rows including unanswered questions and disputed scope. Expect
+one launch per qualified finding, zero duplicated questions and no recovery from
+asking an absent responder. Run `node --test test/clarification.test.ts test/reply-review.test.ts`
+for two competing hosts, a restart, a changed grant, a superseded confirmation
+and an obsolete model turn. The ordinary offer control should reproduce the
+four stale reads. The conditional offer should reserve nothing for them.
+
 ## Status reports from mixed evidence
 
 Run `npm run measure -- --mixed-rules` for private decisions and

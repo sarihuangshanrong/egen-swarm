@@ -1,6 +1,6 @@
 import { sameCheck } from "./check-evidence.ts";
 import type { AttentionPermit, Decision, InnerWorld, Receipt } from "./inner-world.ts";
-import { replyAttention, type InspectionView } from "./inspection-journal.ts";
+import { clarificationAttention, replyAttention, type InspectionView } from "./inspection-journal.ts";
 import { canExport } from "./security.ts";
 
 // One trusted host read within a single inspection and member binding.
@@ -26,6 +26,10 @@ export async function reviewReply(read: () => ReplyTurn | undefined, thread: str
   if (!turn) return "uncertain";
   const { parent, revision, text, shareable } = turn;
   const view = structuredClone(turn.view);
+  if (view.reply) {
+    if (String(view.reply.revision) !== revision || !sameCheck(view.required, parent.required)) return "uncertain";
+    if (view.reply.question) return clarificationAttention(view, view.reply.revision);
+  }
   const local = replyAttention(view, parent);
   if (local !== "uncertain") return local;
   if (!thread.trim() || !revision.trim() || !text.trim() || !samePosition(view, parent)) return "uncertain";
@@ -36,6 +40,7 @@ export async function reviewReply(read: () => ReplyTurn | undefined, thread: str
     if (!permit.valid()) return false;
     const current = read();
     return !!current && current.revision === revision && current.shareable === shareable
+      && current.view.reply?.revision === view.reply?.revision && !current.view.reply?.question
       && samePosition(view, current.view) && samePosition(view, current.parent)
       && replyAttention(current.view, current.parent) === "uncertain" && replyExcerpt(current) === excerpt;
   };

@@ -7,6 +7,19 @@ import { checkMember, publicPacket } from "./inspection-thread.ts";
 interface Grant {
   payer: string;
   version: string;
+  ask?: boolean;
+  answerScope?: boolean;
+}
+
+interface ReplyLink {
+  revision: number;
+  generation: number;
+  position: "open" | "offered";
+}
+
+interface PublicQuestion extends ReplyLink {
+  askedBy: string;
+  answer?: { by: string; scope: "confirmed" | "changed" };
 }
 
 interface Commitment extends Grant {
@@ -14,6 +27,7 @@ interface Commitment extends Grant {
   id: string;
   reviewAt: number;
   state: "offered" | "pending";
+  afterReply?: number;
 }
 
 interface State {
@@ -21,6 +35,8 @@ interface State {
   held: Commitment | null;
   reserved: string[];
   result: CheckResult | null;
+  reply?: ReplyLink;
+  questions?: PublicQuestion[];
 }
 
 // The current public check takes precedence over any prior private response.
@@ -33,7 +49,20 @@ export function inspectionAttention(view: (CheckPacket & { commitment: unknown }
 export type InspectionView = CheckPacket & {
   generation: number;
   commitment: { holder: string; state: Commitment["state"]; reviewAt: number; generation: number } | null;
+  reply?: ReplyLink & { question?: PublicQuestion };
 };
+
+// A question about an offer never releases it. A scope answer applies only
+// to that opening. Members still decide separately whether to volunteer.
+export function clarificationAttention(view: InspectionView | undefined, revision: number) {
+  if (!view || !view.reply || view.reply.revision !== revision) return "uncertain";
+  const { generation, position, question } = view.reply;
+  if (question?.answer?.scope === "changed") return "uncertain";
+  if (view.commitment?.state === "pending" || finding(view.required, view.records)) return "wait";
+  if (generation !== view.generation) return view.commitment ? "wait" : "uncertain";
+  if (position !== (view.commitment?.state ?? "open")) return inspectionAttention(view);
+  return question?.answer?.scope === "confirmed" ? "wake" : "uncertain";
+}
 
 // The host links a free-form reply to its public parent in this same journal.
 // The member can defer locally without copying message text or changing the offer.
@@ -50,6 +79,10 @@ export function replyAttention(view: InspectionView | undefined, parent: Inspect
 
 function same(a: Grant | undefined, b: Grant | undefined) {
   return !!a && !!b && a.payer === b.payer && a.version === b.version;
+}
+
+function current(s: State, link: ReplyLink) {
+  return !s.result && s.generation === link.generation && (s.held?.state ?? "open") === link.position;
 }
 
 // Trusted local host, one journal file per space and immutable inspection.
@@ -111,6 +144,19 @@ export class InspectionJournal {
     }
   }
 
+  // Trusted host only. Sequence numbers come from the public thread, never
+  // from a member's private judgment. Store neither prose nor a model answer.
+  linkReply(revision: number, generation: number, position: ReplyLink["position"]) {
+    return this.#change(s => {
+      const link = { revision, generation, position };
+      if (!Number.isSafeInteger(revision) || revision <= (s.reply?.revision ?? 0)
+        || (position !== "open" && position !== "offered") || !current(s, link)
+        || finding(this.#packet.required, this.#packet.records)) return false;
+      s.reply = link;
+      return true;
+    });
+  }
+
   bind(member: string) {
     checkMember(member);
     const grant = this.#grant(member);
@@ -120,17 +166,44 @@ export class InspectionJournal {
     const owns = (h: Commitment | null, id: string) =>
       h?.member === member && h.id === id && h.state === "offered" && same(h, { payer, version }) && live();
     const { required, records } = this.#packet;
-    return {
-      read: (): InspectionView | undefined => this.#change(({ held, result, generation }) => live() ? structuredClone({
+    const view = ({ held, result, generation, reply, questions }: State): InspectionView => {
+      const question = questions?.at(-1);
+      return {
         required, records: result ? [...records, result] : records, generation,
         commitment: held && { holder: held.member, reviewAt: held.reviewAt, state: held.state, generation },
-      }) : undefined),
-      volunteer: (reviewMs: number) => this.#change(s => {
+        ...(reply && { reply: { ...reply, ...(question?.revision === reply.revision && { question }) } }),
+      };
+    };
+    return {
+      read: () => this.#change(s => live() ? structuredClone(view(s)) : undefined),
+      questions: () => this.#change(s => live() ? structuredClone(s.questions ?? []) : undefined),
+      ask: (revision: number) => this.#change(s => {
+        const link = s.reply;
+        const active = this.#grant(member);
+        if (!same({ payer, version }, active) || active?.ask !== true
+          || !link || link.revision !== revision || !current(s, link)
+          || s.questions?.at(-1)?.revision === revision) return false;
+        (s.questions ??= []).push({ ...link, askedBy: member });
+        return true;
+      }),
+      answerScope: (revision: number, scope: "confirmed" | "changed") => this.#change(s => {
+        const q = s.questions?.at(-1);
+        const active = this.#grant(member);
+        if (!same({ payer, version }, active) || active?.answerScope !== true
+          || (scope !== "confirmed" && scope !== "changed") || !q || q.position !== "open"
+          || q.revision !== revision || s.reply?.revision !== revision || q.answer || !current(s, q)) return false;
+        q.answer = { by: member, scope };
+        return true;
+      }),
+      // An independent volunteer does not need a question. A volunteer relying
+      // on a specific clarification must still have that opening at commit.
+      volunteer: (reviewMs: number, afterReply?: number) => this.#change(s => {
         const reviewAt = this.#now() + reviewMs;
         if (!Number.isSafeInteger(reviewMs) || reviewMs <= 0 || !Number.isSafeInteger(reviewAt)
           || !live() || s.held || s.result || s.reserved.includes(payer) || finding(required, records)) return;
+        if (afterReply !== undefined && clarificationAttention(view(s), afterReply) !== "wake") return;
         s.generation++;
-        s.held = { member, payer, version, reviewAt, state: "offered", id: randomUUID() };
+        s.held = { member, payer, version, reviewAt, state: "offered", id: randomUUID(), afterReply };
         return s.held.id;
       }),
       release: (id: string) => this.#change(s => {
@@ -141,6 +214,7 @@ export class InspectionJournal {
       // Only this transition authorizes a launch. A lost reply remains pending.
       start: (id: string) => this.#change(s => {
         if (!s.held || !owns(s.held, id)) return;
+        if (s.held.afterReply !== undefined && s.held.afterReply !== s.reply?.revision) return;
         s.held.state = "pending";
         s.reserved.push(payer);
         return { ...required };
