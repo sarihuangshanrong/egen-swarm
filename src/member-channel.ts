@@ -2,7 +2,7 @@ import type { DurableRoom } from "./durable-room.ts";
 import { validCommand } from "./security.ts";
 import type { Command, PublicEvent, View } from "./space.ts";
 
-type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send">;
+type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt">;
 
 export type Reply =
   | { type: "view"; view: View }
@@ -21,8 +21,13 @@ export function memberChannel(port: Port) {
         return { type: "view", view: port.read() };
       }
       if (fields.length === 3 && ["type", "id", "command"].every(k => fields.includes(k))
-        && request.type === "send" && typeof request.id === "string" && validCommand(request.command as Command)) {
-        return { type: "recorded", event: port.send(request.id, request.command as Command) };
+        && typeof request.id === "string") {
+        const command = request.command as Command;
+        if (!validCommand(command)) return refused;
+        if (request.type === "receipt" && command.type === "dispatch") {
+          return { type: "recorded", event: port.receipt(request.id, command) };
+        }
+        if (request.type === "send") return { type: "recorded", event: port.send(request.id, command) };
       }
     } catch {
       // Transport responses never include owner decisions, storage paths or private reasons.

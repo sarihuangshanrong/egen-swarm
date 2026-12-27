@@ -2,7 +2,7 @@ import { InnerWorld, type Classifier, type Decision, type PiEngine, type Receipt
 import { AgentMemory } from "../src/memory.ts";
 import { Sandbox } from "../src/sandbox.ts";
 import { Space } from "../src/space.ts";
-import { accuracy, sum, type Judgment, type usage } from "./metrics.ts";
+import { accuracy, hybridPriceMatches, sum, type Judgment, type usage } from "./metrics.ts";
 
 export const attentionDeadlineMs = 15_000;
 
@@ -97,4 +97,22 @@ export function completeAttention(rows: AttentionRow[], live: boolean) {
     if (r.mode === "jev") return r.jevCalls === 1 && (r.piCalls === 0 || r.piCalls === 1);
     return r.jevCalls === 0 && r.piCalls === (r.mode === "magpie" ? 1 : 0);
   });
+}
+
+// Response coverage, cost attribution and decision quality are separate questions.
+export function attentionPrices(rows: AttentionRow[], jevUsd?: number | null) {
+  const complete = completeAttention(rows, true);
+  function price(mode: "magpie" | "jev" | "rules") {
+    const group = rows.filter(r => r.mode === mode);
+    const known = complete && group.every(r => {
+      if (mode === "jev") return hybridPriceMatches(r, jevUsd);
+      if (mode === "rules") return r.estimatedModelUsd === 0;
+      return r.estimatedModelUsd !== null && Number.isFinite(r.estimatedModelUsd) && r.estimatedModelUsd > 0;
+    });
+    const cost = known ? sum(group.map(r => r.estimatedModelUsd)) : null;
+    const correct = group.filter(r => r.actual === r.expected && r.wallMs <= attentionDeadlineMs).length;
+    return { priced: cost !== null, usdPerCorrect: cost !== null && correct ? cost / correct : null };
+  }
+  const rules = price("rules"), magpie = price("magpie"), jev = price("jev");
+  return { priced: rules.priced && magpie.priced && jev.priced, rules, magpie, jev };
 }

@@ -73,7 +73,8 @@ under different synthetic owners. The host binds a separate [channel](../src/mem
 to each member. Each client reads the same initial facts and uses the same command ID. The
 test reverses delivery order, rejects impersonation and attempts to inspect approvals, and
 revokes the winner before a retry. Neither the revoked channel nor an old generation can
-start new work. The only accepted message types are a public read and a scoped command.
+start new work. The channel accepts a public read, a scoped command or a read-only
+[dispatch acknowledgment lookup](#writer-recovery-after-reply-loss).
 
 The [local reconnect adapter](../src/local-adapter.ts) keeps the original member port and
 rotates a single-use ticket on each connection. The child uses its private IPC pipe to
@@ -134,6 +135,16 @@ from a replaced client. Inspect the [measurements](evidence/README.md#can-a-disp
 and the redacted file under `.local/`. An interruption ends the series and leaves incomplete
 spend unknown. Run `node --test test/durable-room.test.ts` to check separate adapters
 connected to the same file on any supported platform.
+
+## Writer recovery after reply loss
+
+Run `node --test test/dispatch-journal.test.ts` to exercise private partitions and exact
+lookups. Run `npm run measure:receipt` on macOS for the [24 matched trials](evidence/README.md#does-a-private-dispatch-id-improve-recovery).
+Compare the event ID from the writer's confirmation with the host's original event.
+A returned dispatch acknowledgment must leave the reservation unchanged. A pending
+receiver outcome still blocks acceptance. A request missing from the room must never
+fall through to a new dispatch, even with unused approval. Check the revised grant
+and the other owner's separate channel. Inspect redacted totals under `.local/`.
 
 ## Six CLI cases
 

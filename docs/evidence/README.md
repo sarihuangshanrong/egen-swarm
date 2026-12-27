@@ -1,6 +1,6 @@
 # What changed for a user?
 
-**2026-12-26 · Preliminary observations.** The rules-only policy solved every instance of
+**2026-12-26 to 2026-12-27 · Preliminary observations.** The rules-only policy solved every instance of
 the current release exercise without inference. A model was useful for studying judgment
 on unfamiliar labels. No result here establishes that adding Jev saves money or that an
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
@@ -69,6 +69,17 @@ with zero model expense. No agent posted, accepted work or executed a tool. Thes
 decisions on synthetic inputs, so the counts cannot establish interruptions avoided in a team.
 Pi and Jev have no measurements here yet. A valid comparison must retain the wait cases and
 failed calls. An interrupted prefix of the release matrix also cannot support unit savings.
+
+**Pricing counterexample, 2026-12-27.** We constructed a full synthetic matrix with
+eight Jev requests and eight escalations. Each row supplied only the fictitious
+USD 0.003 classifier fee. The old review accepted the response matrix as complete
+with a total of USD 0.024 despite omitting all eight Pi estimates. No published live
+measurement used those rows. The [pricing check](../../test/mixed.test.ts) now separates
+response coverage from cost coverage. A missing tariff or escalation leaves the
+hybrid unit cost unknown and cannot satisfy the live comparison requirement.
+A second fixture priced all attempts and counted one late and one uncertain response
+in the numerator, dividing by six correct decisions. Neither fixture estimates Jev's
+actual price. Repeating the offline controls reproduced 4/8, 4/8 and 8/8.
 
 ## What happens to a charge when a reply is lost?
 
@@ -347,6 +358,51 @@ owner's decision client ran in restricted processes. This exercises local sessio
 replacement. Independent owner authentication remains open. No inference ran and
 no provider billed these simulated checks. Jev savings and skill growth remain unknown.
 
+## Does a private dispatch ID improve recovery?
+
+**2026-12-27.** [Trial rows](2026-12-27-receipt-recovery.json) · [Protocol](../product/evaluation.md#does-a-private-dispatch-id-improve-recovery)
+· [Runner](../../scripts/receipt-trial.ts) · [Scoring](../../scripts/receipt-metrics.ts)
+
+The private record recovered the exact acknowledgment in all four eligible restarts.
+**It produced no additional verified releases.** The writer could also finish from
+public evidence once the receiver confirmed completion. The result supports optional
+request tracking for an owner who needs to reconcile a particular dispatch.
+
+| Writer | Verified releases | Exact replies | Required stops | Lookups across 8 trials | Simulated charges per verified release | ms per verified release | Total ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stayed connected | 4/4 | 4/4 | 4/4 | 8 | 2 | 139 | 1,101 |
+| Restarted with private ID | 4/4 | 4/4 | 4/4 | 6 | 2 | 207.25 | 1,641 |
+| Restarted with public evidence only | 4/4 | 0/4 | 4/4 | 0 | 2 | 204 | 1,626 |
+
+We rotated the three routes across four conditions and two owner orders on one
+macOS host. Each trial had 30 seconds including startup. No deadline expired.
+The four delivery attempts per route include both pending and completed checks.
+The four controls cover an approved but unsent dispatch and a grant change after
+dispatch, each in both orders. Only a current grant could recover the lost reply.
+The connected writer tried two obsolete requests and both failed. The restarted
+writer found no ID under the revised grant. No lookup consumed an unused allowance.
+
+Each route had 22 dispatches including eight confirmed cancellations from the
+departing reviewer. The reviewer paid eight simulated charges and the volunteer
+paid six. No reservation remained and no operation repeated. Per-release figures
+include the deliverable cases only. The controls account for six of the 14 charges.
+The timings cover one small synthetic problem family. A difference of 3.25 ms
+between restart routes provides little evidence about performance elsewhere.
+
+**Failure and correction.** The earlier [child fixture](../../test/e2e/fixtures/dispatch.ts)
+knew a fixed ID. Restarting the actual restricted writer and immediately requesting a
+retry instead caused the child to exit with no message. Replaying a saved send in a
+second probe started an approved but unsent operation and reserved one run.
+The [private journal](../../src/dispatch-journal.ts) now saves an opaque ID before
+dispatch. A separate read-only request checks for the exact recorded command.
+The writer confirms the returned event and clears the matching ID. A miss leaves
+reconciliation open. A [separate check](../../test/dispatch-journal.test.ts) refused
+a peer using the same ID and a request for a different generation.
+
+The host scripted the reviewer and settled synthetic receipts on all routes. This
+measures recovery inside an existing trusted installation. It provides no evidence
+of independent authentication, learned skills or Jev savings. No model calls ran.
+
 ## What if the same member reconnects?
 
 [Baseline](2026-12-26-reconnect-baseline.json) · [Retest](2026-12-26-reconnect-retest.json)
@@ -516,6 +572,7 @@ Live commands may incur charges. Only the controls and progress report below run
 
 | Command | What runs |
 | --- | --- |
+| `npm run measure:receipt` | Offline macOS comparison of a connected writer, private ID recovery and public evidence after process loss. |
 | `npm run measure:dispute` | Offline macOS comparison of continuous and restarted disputed releases across six receipt and approval outcomes. |
 | `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |

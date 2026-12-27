@@ -48,7 +48,7 @@ selecting a worker.
 | Host and adapters | [simulation.ts](../../src/simulation.ts), [demo.ts](../../src/demo.ts) | Bind synthetic owners, deliver batches, inject a receipt failure, and simulate requester review. |
 | Shared state | [space.ts](../../src/space.ts) | Maintain the public event sequence, verify grants, arbitrate conflicting writes, and expose a copy of current facts. |
 | Durable host | [durable-room.ts](../../src/durable-room.ts) | Commit the public event sequence, private checkpoint, synthetic receiver and command acknowledgements together. |
-| Local member channel | [member-channel.ts](../../src/member-channel.ts) | Bind one member port to a trusted connection. Limit the request surface to reads and proposals. |
+| Local member channel | [member-channel.ts](../../src/member-channel.ts) | Bind one member port to a trusted connection. Allow public reads, scoped proposals and exact dispatch lookups. |
 | Member security | [security.ts](../../src/security.ts) | Enforce permissions, manage one-time approvals, filter excerpts and bound repeated posts. |
 | Personal agent | [peer.ts](../../src/peer.ts) | Apply the same fixture policy regardless of name. Prepare its own offer or objection from current observations. |
 | Inner World | [inner-world.ts](../../src/inner-world.ts) | Build private input, bound model calls, validate a decision, and discard stale output. |
@@ -230,6 +230,11 @@ and checks the current membership before consulting a cached reply. An identical
 returns its original event. A changed payload fails. A successful write commits new events,
 the reply and a checkpoint in the same transaction. A pending approval is a meaningful
 private change even when the dispatch itself is refused.
+
+A restarted client can use its [private dispatch ID](security.md#looking-up-a-missing-dispatch-acknowledgment)
+to ask whether a specific command was recorded. This lookup cannot start an operation
+when no matching reply exists. The client can still verify a final result from public
+evidence if its private ID is unavailable.
 
 The checkpoint contains goal revision 1, the draft version, virtual minute, member grant
 versions, per-member usage, owner decisions, bounded audit and the simulated receiver.

@@ -112,6 +112,16 @@ Feature: A member's authority stays with its owner
     Then a peer cannot start another check while the outcome is unknown
     And completion charges one run to the original owner and none to the peer
 
+  @ES-06 @ES-07 @ES-09 @ES-19 @ES-20
+  Scenario: A writer recovers a lost dispatch acknowledgment from its private store
+    Given a volunteer has approval for a replacement check
+    And its process exits before learning whether dispatch was recorded
+    When it asks the room to look up its private command ID
+    Then the lookup cannot dispatch work or consume approval
+    And only the same active membership and grant can recover a recorded dispatch
+    And the returned acknowledgment does not prove completion
+    And the command ID never enters the public thread
+
   @ES-01 @ES-07 @ES-09 @ES-19 @ES-20
   Scenario: Two local owners share the goal without sharing private notebooks
     Given two members with identical grants use separate local clients and private notebooks

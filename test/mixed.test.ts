@@ -86,3 +86,31 @@ test("An explicit live run checks Jev credentials before contacting Magpie", () 
   assert.equal(run.status, 1);
   assert.match(run.stderr, /No TYPESAFE_API_KEY/);
 });
+
+test("A complete matrix can omit escalation costs. Incorrect and late decisions still cost money", async () => {
+  const { plan, attentionPrices } = await import("../scripts/mixed.ts");
+  const rows: AttentionRow[] = plan(true).map(({ caseId, mode, expected }) => ({
+    caseId, mode, expected, actual: expected, wallMs: 1, incomplete: 0,
+    jevCalls: Number(mode === "jev"), piCalls: Number(mode === "magpie" || mode === "jev"),
+    piTokens: null, jevTokens: null, estimatedModelUsd: mode === "jev" ? 0.003 : mode === "magpie" ? 0.006 : 0,
+  }));
+  assert.ok(completeAttention(rows, true));
+  const omitted = attentionPrices(rows, 0.003);
+  assert.equal(omitted.priced, false);
+  assert.equal(omitted.jev.usdPerCorrect, null);
+  assert.equal(omitted.magpie.usdPerCorrect, 0.006);
+  const escalated = rows.filter(r => r.mode === "jev");
+  for (const row of escalated) row.estimatedModelUsd = 0.009;
+  escalated[0]!.wallMs = attentionDeadlineMs + 1;
+  escalated[1]!.actual = "uncertain";
+  const priced = attentionPrices(rows, 0.003);
+  assert.equal(priced.priced, true);
+  assert.equal(priced.jev.usdPerCorrect, 0.072 / 6);
+  assert.equal(priced.rules.usdPerCorrect, 0);
+  assert.equal(attentionPrices(rows.slice(1), 0.003).priced, false);
+  assert.equal(attentionPrices(rows, null).jev.usdPerCorrect, null);
+  for (const row of escalated) row.actual = "uncertain";
+  assert.equal(attentionPrices(rows, 0.003).jev.usdPerCorrect, null);
+  rows.find(r => r.mode === "magpie")!.estimatedModelUsd = 0;
+  assert.equal(attentionPrices(rows, 0.003).priced, false);
+});

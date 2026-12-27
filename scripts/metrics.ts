@@ -124,17 +124,26 @@ export function releaseGaps(rules: Delivery[], pi: Delivery[], hybrid: Delivery[
   return reasons;
 }
 
+// A classifier-only total must match the tariff. Every Pi escalation adds a positive estimate.
+export function hybridPriceMatches(row: Pick<Delivery, "piCalls" | "jevCalls" | "estimatedModelUsd">,
+  jevUsd?: number | null) {
+  if (jevUsd == null || !Number.isFinite(jevUsd) || jevUsd <= 0
+    || !Number.isSafeInteger(row.jevCalls) || row.jevCalls < 1
+    || !Number.isSafeInteger(row.piCalls) || row.piCalls < 0
+    || row.estimatedModelUsd === null || !Number.isFinite(row.estimatedModelUsd)) return false;
+  const minimum = Number((jevUsd * row.jevCalls).toPrecision(12));
+  return row.piCalls ? row.estimatedModelUsd > minimum : row.estimatedModelUsd === minimum;
+}
+
 export function compareRelease(rules: Delivery[], pi: Delivery[], hybrid: Delivery[], jevUsd?: number | null) {
   const comparison = compare(pi, hybrid);
   if (!hybrid.length) return comparison;
   const reasons = [...comparison.reasons, ...releaseGaps(rules, pi, hybrid)];
   if (jevUsd == null || !Number.isFinite(jevUsd) || jevUsd <= 0) {
     reasons.push("Missing positive Jev tariff");
-  } else if (hybrid.some(r => {
-    const minimum = Number((jevUsd * r.jevCalls).toPrecision(12));
-    if (r.estimatedModelUsd === null) return false; // Already unpriced in compare().
-    return r.piCalls ? r.estimatedModelUsd <= minimum : r.estimatedModelUsd !== minimum;
-  })) reasons.push("Total inconsistent with Jev tariff or Pi escalation");
+  } else if (hybrid.some(r => r.estimatedModelUsd !== null && !hybridPriceMatches(r, jevUsd))) {
+    reasons.push("Total inconsistent with Jev tariff or Pi escalation");
+  }
   return { reasons, estimatedModelSavingsPct: reasons.length ? null : comparison.estimatedModelSavingsPct };
 }
 

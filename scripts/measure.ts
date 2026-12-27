@@ -4,7 +4,7 @@ import { simulate, type SimulationReport } from "../src/simulation.ts";
 import { jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { MagpieError, magpieEngine } from "../src/magpie.ts";
 import { charges, compareRelease, summarize, usage } from "./metrics.ts";
-import { attentionDeadlineMs, attentionSummary, completeAttention, mixed } from "./mixed.ts";
+import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, mixed } from "./mixed.ts";
 import { owners } from "./two-owners.ts";
 import { transfer } from "./transfer.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
@@ -103,6 +103,7 @@ async function attention() {
   return {
     deadlineMs: attentionDeadlineMs, jevUsdPerRequest: jevUsd ?? null,
     complete: completeAttention(trials, !offline),
+    prices: offline ? undefined : attentionPrices(trials, jevUsd),
     summary: attentionSummary(trials), trials,
   };
 }

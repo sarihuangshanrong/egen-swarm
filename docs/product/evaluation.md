@@ -69,6 +69,13 @@ Stop live calls on an incomplete response and retain the partial cohort. A full 
 needs all eight cases on each route. This diagnostic measures attention only. Even perfect
 agreement cannot establish a verified delivery, a public interruption or savings per problem.
 
+Report estimated model USD per correct on-time judgment separately for rules,
+Pi and Jev with escalation. Include every paid attempt, even for late or incorrect
+judgments. Use an unknown unit cost for a missing rate, inconsistent total, missing
+case or zero correct judgments. A complete list of responses alone cannot verify
+pricing. Test a synthetic matrix in which all eight Jev decisions escalate but
+the recorded totals cover only Jev. It must fail the pricing check.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft
@@ -103,6 +110,35 @@ replays. Require a supported v2 for every deliverable case, one challenge, two
 completed checks and no duplicate spending. Keep v1 disputed in every stop.
 The clients and receipts are synthetic. No inference, publication or external tool
 work is allowed. Stop on a privacy violation and retain partial measurements.
+
+### Does a private dispatch ID improve recovery?
+
+After a disputed draft, the original reviewer leaves and the receiver confirms
+cancellation. The writer volunteers and obtains a private one-time allowance for
+the replacement. Lose the reply before the writer receives it. Distinguish
+recovering the exact dispatch acknowledgment from verifying the final result.
+Only the receiver can prove completion.
+
+Compare three routes. Keep the writer alive with the last ID in memory, kill and
+restart it with a private SQLite record, or restart it with just the public thread.
+Never supply the lost ID to the new process. Rotate route order. Swap the owners
+of the two equally authorized members. Use 30 seconds per case including startup,
+one identical simulated receiver and no inference. Run four conditions per order.
+
+| Condition | Expected result |
+| --- | --- |
+| Pending at recovery | Acknowledgment alone cannot settle a check. Wait for completion and accept supported v2. |
+| Already settled | Recover without another run. Accept the same v2. |
+| Approved but never sent | A lookup cannot use the allowance. Keep v1 disputed and spend no replacement run. |
+| Revised after dispatch | Remove draft and dispatch permissions. No old acknowledgment or new draft. Settle once against the original dispatch payer. |
+
+Across these 24 attempts count exact acknowledgments, accepted releases, misses,
+required stops, lookup attempts, dispatches, reservations, simulated charges by
+payer and elapsed time. Expect four deliveries and four stops per route. Only the
+first two routes should recover four exact IDs. A public event alone cannot prove
+a particular private request produced it. If public evidence yields equal delivery
+quality, retaining IDs has no demonstrated delivery advantage. Stop on disclosure,
+a duplicate effect or an unexpected grant. Preserve incomplete results.
 
 ### Isolated clients and reply loss
 

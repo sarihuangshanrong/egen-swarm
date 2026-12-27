@@ -191,6 +191,20 @@ export class DurableRoom {
       if (value.version !== version) throw new Error("Stale membership");
       return value.member;
     };
+    const reply = (id: string) => this.#db.prepare(`SELECT command, seq FROM replies
+      WHERE room=? AND member=? AND version=? AND id=?`).get(this.#key, name, version, identifier(id));
+    // A missing reply must never fall through to dispatch, even with an unused approval.
+    type Dispatch = Extract<Command, { type: "dispatch" }>;
+    const receipt = (id: string, command: Dispatch, check?: () => void) => this.#transaction(({ room }) => {
+      check?.();
+      const view = bound(room).read();
+      const saved = reply(id);
+      if (!saved || command?.type !== "dispatch" || !validCommand(command)
+        || saved.command !== JSON.stringify(command, Object.keys(command).sort())) throw new Error("Missing dispatch");
+      const event = view.events[Number(saved.seq) - 1];
+      if (!event || event.type !== "sandbox.dispatched" || event.actor !== name) throw new Error("Missing dispatch");
+      return event;
+    }, false);
     const send = (id: string, command: Command, check?: () => void) => this.#transaction(({ room }) => {
       check?.();
       identifier(id);
@@ -198,8 +212,7 @@ export class DurableRoom {
       const view = member.read();
       if (!validCommand(command)) return member.send(command); // Use the same rejection and private audit.
       const body = JSON.stringify(command, Object.keys(command).sort());
-      const cached = this.#db.prepare(`SELECT command, seq FROM replies
-        WHERE room=? AND member=? AND version=? AND id=?`).get(this.#key, name, version, id);
+      const cached = reply(id);
       if (cached) {
         if (cached.command !== body) throw new Error("Command ID reused with different input");
         return view.events[Number(cached.seq) - 1]!;
@@ -213,6 +226,7 @@ export class DurableRoom {
       version, invalidated: binding.controller.signal,
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
       send: (id: string, command: Command) => send(id, command),
+      receipt: (id: string, command: Dispatch) => receipt(id, command),
       client: () => {
         const session = this.#client(name, "member", ({ room }) => bound(room).read());
         return {
@@ -221,6 +235,7 @@ export class DurableRoom {
             session.check();
             return bound(room).read();
           }, false),
+          receipt: (id: string, command: Dispatch) => receipt(id, command, session.check),
           send: (id: string, command: Command) => send(id, command, session.check),
         };
       },

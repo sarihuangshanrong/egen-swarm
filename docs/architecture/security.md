@@ -50,6 +50,23 @@ queue. A reconnect preserves the original request, grant version and expiry. It 
 no additional authority. The trusted host still holds direct handles and issues tickets.
 These local checks do not authenticate an independent owner over a network.
 
+## Looking up a missing dispatch acknowledgment
+
+The optional [dispatch journal](../../src/dispatch-journal.ts) keeps one random command
+ID per owner, agent, membership, space, thread, grant version, check and generation.
+It lives in the member's private SQLite file outside the notes used for model context.
+The member writes the ID before proposing dispatch. The [member channel](../../src/member-channel.ts)
+accepts a read-only `receipt` request containing the ID and original dispatch command.
+The room checks the live connection, binding and exact saved command in one read
+transaction. A miss returns the same refusal as a stale request. Only an explicit
+`send` can request work.
+
+A client may clear the matching ID after confirming the acknowledgment. A late
+confirmation cannot clear a different pending ID. Unresolved IDs can remain in the
+private store under an old grant until the owner clears them. Possession of an ID
+grants no access. The thread exposes the dispatch event without that ID and still
+needs a terminal receiver result to settle the charge.
+
 ## Try an approval
 
 ```sh

@@ -122,3 +122,22 @@ test("Dispute results count only timely deliveries and stops with the correct pa
   assert.equal(partial.summary.restarted!.missed, 1);
   assert.throws(() => disputeResults([trials[0], stopped, ...trials.slice(2)]));
 });
+
+test("A replacement writer retrieves a dispatch acknowledgment without starting an unsent operation", {
+  skip: process.platform !== "darwin" && "Requires the macOS client harness",
+  timeout: 4 * limitMs + 2000,
+}, async () => {
+  const { receiptTrial } = await import("../../scripts/receipt-trial.ts");
+  for (const [condition, route] of [["pending", "journal"], ["unsent", "journal"],
+    ["revised", "journal"], ["settled", "public"]] as const) {
+    const row = await receiptTrial({ condition, route, reverse: true });
+    assert.ok(!("interrupted" in row));
+    assert.equal(row.restarts, 1);
+    assert.equal(row.recovered, condition === "pending");
+    assert.equal(row.accepted, condition === "pending" || condition === "settled");
+    assert.equal(row.writerSpent, Number(condition !== "unsent"));
+    assert.equal(row.reservedAtEnd, 0);
+    assert.equal(row.executions, row.writerSpent + 1);
+    assert.ok(row.wallMs <= limitMs);
+  }
+});

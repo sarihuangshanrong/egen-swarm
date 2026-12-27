@@ -25,6 +25,7 @@
     "measure:handoff": "node scripts/measure-handoff.ts",
     "measure:reconnect": "node scripts/measure-reconnect.ts",
     "measure:revisions": "node scripts/measure-revisions.ts",
+    "measure:receipt": "node scripts/measure-receipt.ts",
     "measure:dispute": "node scripts/measure-dispute.ts",
     "measure:methods": "node scripts/measure-methods.ts",
     "test:magpie": "node --test scripts/verify-magpie.ts",

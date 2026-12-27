@@ -17,7 +17,7 @@ const open = (root: string) => new DurableRoom(join(root, "room.db"), identity);
 const marker = (name: string) => "private-record-" + name;
 type Writer = ReturnType<typeof ownerClient>;
 
-async function submit(writer: Writer, type: string) {
+export async function submit(writer: Writer, type: string) {
   const proposal = await writer.propose();
   assert.equal(proposal.type, "send");
   assert.equal(proposal.command.type, type);
@@ -28,7 +28,7 @@ async function submit(writer: Writer, type: string) {
 
 // Identical prefix on both routes. The process that creates the disputed room
 // has no knowledge of the eventual receipt or replacement owner's answer.
-export async function startDispute(root: string, reverse: boolean, signal: AbortSignal) {
+export async function startDispute(root: string, reverse: boolean, signal: AbortSignal, journal = false) {
   const [a, b] = names(reverse);
   const room = open(root);
   for (const name of [a, b]) {
@@ -38,9 +38,10 @@ export async function startDispute(root: string, reverse: boolean, signal: Abort
     try { db.remember({ id: "seed", kind: "method", topic: "private", text: marker(name) }); }
     finally { db.close(); }
   }
-  const writer = ownerClient(room, root, a, b, signal);
+  const writer = ownerClient(room, root, a, b, signal, journal);
   try {
-    assert.equal(await writer.start(), 2);
+    const deniedReads = await writer.start();
+    assert.equal(deniedReads, 2);
     await submit(writer, "claim");
     const peer = room.member(b), reviewer = room.owner(b, principal(b));
     for (const scope of ["clean", "workaround"] as const) {
@@ -62,7 +63,7 @@ export async function startDispute(root: string, reverse: boolean, signal: Abort
     reviewer.revoke();
     assert.throws(() => peer.read(), /Stale|Inactive/);
     assert.equal(room.view().work.workaround.phase, "unknown");
-    return { room, writer };
+    return { room, writer, deniedReads };
   } catch (error) {
     await writer.stop();
     room.close();

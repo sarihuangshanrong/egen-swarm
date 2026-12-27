@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeTrials } from "./write-trials.ts";
 import { disputeDeadline, disputePlan, disputeResults, type Trial } from "./dispute-metrics.ts";
 import { disputeTrial } from "./dispute.ts";
 
@@ -13,11 +13,4 @@ for (const plan of disputePlan) {
 const { complete, summary } = disputeResults(trials);
 const report = { started, experiment: "dispute-recovery", deadlineMs: disputeDeadline, model: null, node: process.version,
   scope: "One macOS host. Synthetic clients, approvals and receipts. No inference.", complete, summary };
-mkdirSync(".local", { recursive: true });
-const path = ".local/dispute-" + started.replaceAll(":", "-") + ".json";
-const prefix = JSON.stringify(report, null, 2).slice(0, -2);
-writeFileSync(path, prefix + ',\n  "trials": [\n    ' + trials.map(t => JSON.stringify(t)).join(",\n    ")
-  + "\n  ]\n}\n", { flag: "wx" });
-console.table(summary);
-console.log(path);
-if (!complete) process.exitCode = 1;
+writeTrials("dispute", report, trials);

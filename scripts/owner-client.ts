@@ -2,14 +2,19 @@ import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { DispatchJournal } from "../src/dispatch-journal.ts";
 import { AgentMemory } from "../src/memory.ts";
 import { releaseProposal } from "../src/peer.ts";
-import type { View } from "../src/space.ts";
+import type { Command, View } from "../src/space.ts";
 
 // Synthetic local fixture. The parent gives this process access to one notebook.
-const [name, owner, own, other] = process.argv.slice(2);
+const [name, owner, own, other, version, mode] = process.argv.slice(2);
 if (!name || !owner || !own || !other || !process.send || !process.permission) throw new Error("Missing restricted client");
-const notebook = new AgentMemory(own, { owner, agent: name, space: "release", membership: "m1" });
+const binding = { owner, agent: name, space: "release", membership: "m1" };
+const notebook = new AgentMemory(own, binding);
+const journal = mode === "journal" ? new DispatchJournal(own, {
+  ...binding, thread: "offline", version: Number(version),
+}) : undefined;
 try {
   if (!notebook.recall("private")[0]?.text) throw new Error("Missing local marker");
   let deniedReads = 0;
@@ -26,7 +31,8 @@ try {
   }
 
   let ticket: string | undefined;
-  let last: unknown;
+  let requested: string | undefined;
+  let last: { type: "send"; id: string; command: Command } | undefined;
   process.send({ type: "ready", deniedReads });
   while (process.connected) {
     const [request] = await once(process, "message");
@@ -37,7 +43,21 @@ try {
       ticket = request.ticket;
       process.send({ type: "read" });
     } else if (request.type === "retry") {
-      process.send(last);
+      process.send(last ?? { type: "wait" });
+    } else if (request.type === "recover") {
+      const { scope, generation } = request;
+      const id = last?.command.type === "dispatch" && last.command.scope === scope
+        && last.command.generation === generation ? last.id : journal?.pending(scope, generation);
+      requested = id;
+      process.send(id ? { type: "receipt", id } : { type: "wait" });
+    } else if (request.type === "acknowledged") {
+      const { scope, generation, id, event } = request;
+      if (!requested || id !== requested || event?.type !== "sandbox.dispatched" || event.actor !== name
+        || event.scope !== scope) throw new Error("Unexpected dispatch acknowledgment");
+      requested = undefined;
+      if (journal && !journal.clear(scope, generation, id)) throw new Error("Stale acknowledgment");
+      if (last?.id === id) last = undefined;
+      process.send({ type: "cleared", event: event.id });
     } else if (request.type === "view") {
       const view: View = request.view;
       for (const event of view.events) {
@@ -47,12 +67,14 @@ try {
       }
       const command = await releaseProposal(name, view, view.events.some(e => e.type === "goal.opened"),
         async () => view.events[0]?.sources?.includes("run/41") === true);
-      // New processes must not reuse earlier command IDs. Retries resend the original message.
-      last = command ? { type: "send", id: randomUUID(), command } : { type: "wait" };
-      process.send(last);
+      // Only a retry of the same dispatch may keep the ID across processes.
+      const id = command?.type === "dispatch" ? journal?.prepare(command.scope, command.generation) : undefined;
+      last = command ? { type: "send", id: id ?? randomUUID(), command } : undefined;
+      process.send(last ?? { type: "wait" });
     } else throw new Error("Unknown message");
   }
 } finally {
+  journal?.close();
   notebook.close();
   if (process.connected) process.disconnect();
 }

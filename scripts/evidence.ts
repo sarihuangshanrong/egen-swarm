@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
+import { receiptDeadline, receiptResults } from "./receipt-metrics.ts";
 import { disputeDeadline, disputeResults } from "./dispute-metrics.ts";
 import { observerDeadline, observerResults } from "./observer-metrics.ts";
 import { handoffDeadline, handoffResults } from "./handoff-metrics.ts";
@@ -10,7 +11,7 @@ import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 import { reproducedRevisions, revisionDeadline, revisionResults } from "./revision-metrics.ts";
 import { methodDeadline, methodResults } from "./method-metrics.ts";
 import { limitMs, ownerResults } from "./two-owners.ts";
-import { attentionDeadlineMs, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
+import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
 type Run = Delivery & { mode: string };
 
@@ -26,6 +27,18 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "receipt-recovery") {
+      assert.equal(data.deadlineMs, receiptDeadline);
+      assert.equal(data.model, null);
+      const { summary, complete } = receiptResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([route, r]) =>
+        route + " " + r.verified + " verified, " + (r.exact ?? "unknown") + " exact replies, "
+          + r.stopped + " blocked, " + r.missed + " missed"
+      ).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "dispute-recovery") {
       assert.equal(data.deadlineMs, disputeDeadline);
       assert.equal(data.model, null);
@@ -93,7 +106,13 @@ export function evidence(root: string, roadmap: string) {
       }
       assert.equal(data.complete, completeAttention(rows, live));
       assert.deepEqual(data.summary, attentionSummary(rows));
-      if (live && data.complete) mixed = true;
+      if (live) {
+        const prices = attentionPrices(rows, data.jevUsdPerRequest);
+        assert.deepEqual(data.prices, prices);
+        if (prices.priced) mixed = true;
+        console.log(file, "Estimated USD per correct on-time judgment · rules", prices.rules.usdPerCorrect ?? "unknown",
+          "· Pi", prices.magpie.usdPerCorrect ?? "unknown", "· Jev with escalation", prices.jev.usdPerCorrect ?? "unknown");
+      }
       console.log(file, Object.entries(data.summary).map(([mode, value]) => {
         const s = value as ReturnType<typeof accuracy>;
         return mode + " " + s.correct + "/" + s.cases + " (" + s.missed + " missed, " + s.unnecessary + " false wakes)";
@@ -159,7 +178,7 @@ export function evidence(root: string, roadmap: string) {
   }
   if (/^\| 6 · [^|]+\| Verified /m.test(roadmap)) {
     assert.ok(paired, "Missing priced, matched Jev and Pi evidence");
-    assert.ok(mixed, "Missing complete mixed attention comparison");
+    assert.ok(mixed, "Missing complete priced mixed attention comparison");
   }
   if (/^\| 7 · [^|]+\| Verified /m.test(roadmap)) {
     assert.ok(transfer, "Missing complete transfer controls");

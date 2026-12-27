@@ -7,6 +7,7 @@ import { DurableRoom } from "../src/durable-room.ts";
 import { localAdapter } from "../src/local-adapter.ts";
 import { AgentMemory } from "../src/memory.ts";
 import { actions } from "../src/security.ts";
+import type { Check } from "../src/sandbox.ts";
 import type { Command } from "../src/space.ts";
 import { privateApproval } from "./private-approval.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
@@ -25,12 +26,14 @@ export function notebook(name: string, file: string) {
   return new AgentMemory(file, { owner: principal(name), agent: name, space: "release", membership: "m1" });
 }
 
-export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal) {
+export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal, journal = false) {
   const folder = join(root, name);
-  const args = [name, principal(name), join(folder, "private.db"), join(root, other, "private.db")];
+  const member = room.member(name);
+  const args = [name, principal(name), join(folder, "private.db"), join(root, other, "private.db"),
+    String(member.version), journal ? "journal" : "memory"];
   const child = restrictedClient(folder, join(root, other), args);
   const { ask, ready, close, stop } = privatePipe(child, signal);
-  const adapter = localAdapter(room.member(name));
+  const adapter = localAdapter(member);
   let channel: NonNullable<ReturnType<typeof adapter.connect>>;
   async function connect(initial: boolean) {
     const ticket = await ask(initial ? { type: "connect", ticket: adapter.ticket } : { type: "connect" });
@@ -57,6 +60,19 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
     },
     send: (p: Proposal) => channel.request(p),
     async retry() { return channel.request(await ask({ type: "retry" })); },
+    async recover(scope: Check, generation: number) {
+      const request = await ask({ type: "recover", scope, generation }) as { type: string; id?: string };
+      if (request.type === "wait") return;
+      assert.equal(request.type, "receipt");
+      assert.equal(typeof request.id, "string");
+      const reply = channel.request({ type: "receipt", id: request.id, command: { type: "dispatch", scope, generation } });
+      if (reply.type === "recorded") {
+        assert.equal(reply.event.scope, scope);
+        const confirmation = await ask({ type: "acknowledged", scope, generation, id: request.id, event: reply.event });
+        assert.deepEqual(confirmation, { type: "cleared", event: reply.event.id });
+      }
+      return { id: request.id, reply };
+    },
     async reconnect() {
       const old = channel;
       const success = await connect(false);

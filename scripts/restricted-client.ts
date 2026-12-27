@@ -20,7 +20,7 @@ export function restrictedClient(folder: string, peer: string, args: string[], a
     SOURCE: resolve(import.meta.dirname, "../src"),
     MANIFEST: resolve(import.meta.dirname, "../package.json"),
   };
-  const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...["space", "sandbox", "security", "peer", "memory", "database"]
+  const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...["space", "sandbox", "security", "peer", "memory", "database", "dispatch-journal"]
     .map(mod => resolve(paths.SOURCE, mod + ".ts"))];
   return spawn("/usr/bin/sandbox-exec", ["-D", "PEER=" + paths.PEER, "-p", profile, paths.NODE,
     "--permission", ...reads.map(path => "--allow-fs-read=" + path), ...(approval ? [] : ["--allow-fs-write=" + paths.PRIVATE]),
