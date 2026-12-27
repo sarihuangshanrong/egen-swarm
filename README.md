@@ -47,6 +47,7 @@ member take the first commitment. The replay embeds twelve public timelines and 
 | `npm run demo -- reminders` | Two standing permissions yield one attributed automatic reminder. |
 | `npm run demo -- unknown --json` | The group leaves an unresolved operation blocked. |
 | `npm run demo -- single --rules` | Run the same case with no model calls. |
+| `npm run measure:exit` | [Check what recovery costs](docs/evidence/README.md#can-a-lost-receipt-be-resolved-without-publishing-it) after a host loses a private receipt. Offline on macOS. |
 | `npm run measure:receiver` | [Test two independent reviews on one host](docs/evidence/README.md#can-a-slow-check-delay-an-unrelated-answer) during slow reads, revocation and missing receipts. Offline on macOS. |
 | `npm run measure:review-deadline` | [Measure when peers deliver evidence](docs/evidence/README.md#can-a-peer-deliver-while-an-observer-is-starting) while a private observer starts. Requires macOS and a local OpenClaw CLI. |
 | `npm run measure:openclaw` | [Compare fresh and reused OpenClaw processes](docs/evidence/README.md#does-keeping-an-observer-open-help) on synthetic observations. Requires macOS and a local CLI. |

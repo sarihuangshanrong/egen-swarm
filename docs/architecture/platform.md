@@ -247,6 +247,35 @@ uses separate journals and signing sessions per archive check. This
 isolates unrelated work on one host. A reservation applies to its own
 check. There is no shared allowance across these independent journals.
 
+### Terminal acknowledgment after review host loss
+
+The trusted host may configure an Ed25519 receiver key before launch.
+The journal commits that public key with the private reservation.
+Signed admission rejects reuse of the configured receiver key as
+the member or owner key. The [receiver reference](../../src/review-exit.ts)
+binds the space, exact archive target, generation, operation identifier,
+member, original payer and grant version. The host supplies the opaque
+reference to the receiver on launch. The receiver signs an exit
+statement only after terminal confirmation. It can return this existing
+statement on lookup without disclosing a result.
+
+After stopping the old host, the recovery supervisor opens the same
+journal. Only a pending private operation inherited at open can be
+recovered. For a previously confirmed receipt it can discard the lost
+decision. For an unknown outcome it can ask the original receiver via
+the trusted channel. The journal reconstructs the reference and verifies
+the acknowledgment against the launch key in the same transaction that
+clears the slot. No key supplied at restart can replace the original.
+Legacy reservations without a key stay unresolved on this path.
+
+The general settlement method rejects private operations. Neither
+recovery method refunds a payer, publishes evidence or issues a new
+offer. The member port exposes no lookup or recovery command.
+The [fixture](../../scripts/fixtures/exit-receiver.ts) retains terminal
+records in a separate process. It assumes the supervisor controls
+restart and the receiver survives. There is no distributed exclusion,
+external provider guarantee or recovery from loss of both stores.
+
 ### Owner enrollment for private reviews
 
 The optional [review admission](../../src/local-adapter.ts) requires

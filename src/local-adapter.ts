@@ -367,7 +367,8 @@ export function reviewAdmission(journal: InspectionJournal, member: string, opti
   const { ownerKey, memberKey, reviewMs, expiresAt, inspect } = options;
   const pin = publicKey(memberKey);
   const scope = journal.enrollmentScope(member);
-  if (publicKey(ownerKey) === pin || !Number.isSafeInteger(reviewMs) || reviewMs <= 0
+  if (publicKey(ownerKey) === pin || journal.isReceiver(ownerKey) || journal.isReceiver(memberKey)
+    || !Number.isSafeInteger(reviewMs) || reviewMs <= 0
     || (scope.review !== "share" && scope.review !== "withhold") || !Number.isSafeInteger(expiresAt)) {
     throw new Error("Invalid review admission");
   }

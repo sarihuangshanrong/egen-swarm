@@ -728,6 +728,58 @@ the comparison incomplete but still credited four verified releases. The
 scorer now credits three and retains all eight charges and all elapsed time.
 The two original reports passed rescoring unchanged.
 
+## Can a lost receipt be resolved without publishing it?
+
+[64 attempts](2026-12-27-review-exit.json) · [Protocol](../product/evaluation.md#can-a-terminal-acknowledgment-safely-reopen-a-lost-review) · [Runner](../../scripts/measure-exit.ts)
+
+**Four additional questions were answered after a host crash.** The
+receiver confirmed 12 exits without returning a private result. Four
+peers declined to read, four chose to withhold after reading and four
+volunteered, read and shared a fresh citation. Each new read used the
+volunteer's allowance. The original charge stayed with its owner.
+
+| Route | Verified | Pending | Archive launches | Status requests | Median / p95 post ms | Total ms per verified answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wait | 4/32 | 28 | 32 | 0 | 201.0 / 221.1 | 2572 |
+| Check once | 8/32 | 16 | 40 | 28 | 208.2 / 390.6 | 1334 |
+
+Each route covered two synthetic snapshots in both owner orders and
+eight situations. Four original reads returned normally. In the other
+28 cases a separate local receiver ran the archive command, kept the
+exit record if available and dropped the result. The supervisor killed
+the first review host, reopened SQLite in a fresh process without the
+original grant and admitted a peer with a separate owner signature.
+All verified posts met the illustrative 750 ms target. Every attempt
+finished within five seconds. The post percentiles cover successful
+answers. Total time includes all failures, setup, restart and cleanup.
+
+With lookup, four missing acknowledgments and 12 signed reports for
+another payer, snapshot or operation left the slot pending. No second
+read occurred on any of those 16 attempts. Duplicate launch probes
+were rejected for every operation. The surviving receiver recorded
+one archive command per launch. The first pilot kept the signer in
+the supervisor and gave the same four and eight verified results.
+Separate receiver processes reproduced those counts on repeat.
+
+**Cost sensitivity.** The lookup route used eight more reads and
+28 status requests for four additional answers. At one simulated unit
+per archive launch and a lookup price of *p* units, the average cost
+per verified answer is (40 + 28 × *p*) / 8, versus 32 / 4 for waiting.
+The break-even price is **6/7 of one launch**. At one full unit per
+lookup the cost rises to 8.5 versus 8. The actual lookup price is
+unknown. The calculation excludes infrastructure costs and assumes
+rejected duplicate probes have no fee. This deliberately crash-heavy
+mix cannot predict operational savings. No model calls were made.
+
+**Two failed controls.** A bare operation identifier initially cleared
+a private slot even while the settlement call returned false. After
+that fix, accepting an authentic exit on the launching host could
+still race delivery and remove the member's decision. Recovery now
+requires an operation inherited when the journal opened. Both controls
+are covered by [regression tests](../../test/review-exit.test.ts).
+The supervisor must still stop the previous host before reopening.
+This trial did not exercise receiver loss or a network provider.
+
 ## Can a slow check delay an unrelated answer?
 
 [40 simultaneous pairs](2026-12-27-receiver.json) · [Protocol](../product/evaluation.md#can-a-slow-read-freeze-another-review) · [Runner](../../scripts/measure-receiver.ts)
@@ -1709,6 +1761,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:exit` | Reopen a lost review using an authenticated receiver exit on macOS. Offline. |
 | `npm run measure:receiver` | Two simultaneous archive reviews, grant loss and missing receipts on macOS. Offline. |
 | `npm run measure:review-deadline` | Public delivery during observation, with and without a member-selected delay on macOS. Offline. |
 | `npm run measure:review-observer` | Admitted review with a local rule or fresh OpenClaw CLI on macOS. Offline. |

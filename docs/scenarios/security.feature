@@ -241,3 +241,18 @@ Feature: A member's authority stays with its owner
     When the receiver returns a result for another snapshot of the same check
     Then neither publication nor a replacement read is allowed
     And recovery keeps the uncertain operation and the original charge
+
+  @ES-06 @ES-07 @ES-19
+  Scenario: A terminal acknowledgment belongs to one interrupted launch
+    Given a restarted host inherited an unresolved private review
+    When a receiver reports an exit under a different payer, snapshot or operation
+    Then the slot remains blocked even if the receiver signed that report
+    And a bare offer identifier or a new receiver key cannot release the slot
+    And accepting a matching exit once cannot release a later operation
+
+  @ES-04 @ES-09 @ES-19
+  Scenario: Recovery cannot interrupt the original member's decision
+    Given an archive read has finished and the original host still owns the private delivery
+    When an exit acknowledgment arrives before or after the local receipt
+    Then recovery on that host cannot discard the member's pending decision
+    And the holder can still decide whether to share

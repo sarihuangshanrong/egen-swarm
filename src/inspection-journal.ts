@@ -1,4 +1,5 @@
-import { randomUUID } from "node:crypto";
+import { confirmedExit, exitReference, receiverPin } from "./review-exit.ts";
+import { randomUUID, type KeyObject } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { finding, sameCheck, type CheckPacket, type CheckResult, type CheckTarget } from "./check-evidence.ts";
 import { openStore } from "./database.ts";
@@ -34,6 +35,7 @@ interface Commitment extends Grant {
   admission?: string;
   expiresAt?: number;
   exited?: true;
+  receiver?: string;
 }
 
 interface State {
@@ -112,10 +114,13 @@ export class InspectionJournal {
   readonly #space: string;
   readonly #packet: CheckPacket;
   readonly #grant: (member: string) => Grant | undefined;
+  readonly #receiver: string | undefined;
+  readonly #pendingAtOpen: string | undefined;
   readonly #now: () => number;
 
   constructor(file: string, space: string, packet: CheckPacket,
-    grant: (member: string) => Grant | undefined, now = Date.now) {
+    grant: (member: string) => Grant | undefined, now = Date.now, receiver?: KeyObject) {
+    this.#receiver = receiver && receiverPin(receiver);
     if (!space.trim()) throw new Error("Missing space");
     this.#space = space;
     this.#packet = publicPacket(packet);
@@ -140,9 +145,12 @@ export class InspectionJournal {
       const scope = JSON.stringify([space, this.#packet]);
       this.#db.prepare("INSERT OR IGNORE INTO inspection VALUES(1, ?, ?)").run(scope,
         JSON.stringify({ generation: 0, held: null, reserved: [], result: null }));
-      if (this.#db.prepare("SELECT scope FROM inspection").get()?.scope !== scope) {
-        throw new Error("Inspection scope changed");
-      }
+      const initial = this.#db.prepare("SELECT scope, state FROM inspection WHERE id=1").get();
+      if (initial?.scope !== scope) throw new Error("Inspection scope changed");
+      // Recovery cannot displace a live delivery on this journal instance.
+      // The supervisor still has to stop the earlier host before reopening.
+      const { held } = JSON.parse(String(initial.state)) as State;
+      if (held?.privateRead && held.state === "pending") this.#pendingAtOpen = held.id;
     } catch (error) {
       this.close();
       throw error;
@@ -190,6 +198,11 @@ export class InspectionJournal {
       delete s.reopened;
       return true;
     });
+  }
+
+  // The receiver has separate authority from a member or enrollment signer.
+  isReceiver(key: KeyObject) {
+    return this.#receiver !== undefined && this.#receiver === receiverPin(key);
   }
 
   // Trusted enrollment channel only. Bind a replacement to the actual grant
@@ -258,6 +271,7 @@ export class InspectionJournal {
       if (privateRead ? mode !== "share" && mode !== "withhold" : mode !== undefined) return;
       if (s.held.afterReply !== undefined && s.held.afterReply !== s.reply?.revision) return;
       s.held.state = "pending";
+      if (privateRead && this.#receiver) s.held.receiver = this.#receiver;
       s.reserved.push(payer);
       return { ...required };
     });
@@ -354,17 +368,39 @@ export class InspectionJournal {
   discardExitedReview(generation: number) {
     return this.#change(s => {
       if (s.generation !== generation || s.held?.state !== "pending"
-        || !s.held.privateRead || !s.held.exited) return false;
+        || s.held.id !== this.#pendingAtOpen || !s.held.privateRead || !s.held.exited) return false;
       s.held = null;
       return true;
     });
   }
 
-  // Trusted receiver only. Call after confirmed exit, including on failure.
+  // Trusted host only. A receiver can look up a previously launched
+  // operation by its opaque reference. Never expose this on a member port.
+  pendingReview() {
+    return this.#change(({ held, generation }) => {
+      if (!held?.privateRead || held.state !== "pending" || held.exited || !held.receiver) return;
+      return exitReference(this.#space, this.#packet.required, generation, held);
+    });
+  }
+
+  // Recovery after stopping the original host. Recompute the exact binding
+  // inside the same write transaction that releases the unknown operation.
+  acknowledgeReview(proof: unknown) {
+    return this.#change(s => {
+      const h = s.held;
+      if (!h?.privateRead || h.id !== this.#pendingAtOpen || !h.receiver || h.state !== "pending" || h.exited) return false;
+      const ref = exitReference(this.#space, this.#packet.required, s.generation, h);
+      if (!confirmedExit(h.receiver, ref, proof)) return false;
+      s.held = null;
+      return true;
+    });
+  }
+
+  // Public inspections only. Private reviews require their own exit path.
   settle(id: string, result?: CheckResult) {
     return this.#change(s => {
       const h = s.held;
-      if (!h || h.id !== id || h.state !== "pending" || (h.privateRead && result !== undefined)) return false;
+      if (!h || h.id !== id || h.state !== "pending" || h.privateRead) return false;
       s.held = null;
       const { required, records } = this.#packet;
       const citation = result && finding(required, [result]);

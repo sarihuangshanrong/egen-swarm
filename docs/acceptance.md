@@ -426,6 +426,19 @@ Run `node --test test/review-deadline.test.ts test/review-observer.test.ts`
 to exercise timing boundaries, stale queued observations and charges.
 No model credentials or external accounts are used.
 
+## Terminal acknowledgment after a lost reply
+
+On macOS run `npm run measure:exit` without credentials. Compare
+the [64 paired-route attempts](evidence/README.md#can-a-lost-receipt-be-resolved-without-publishing-it)
+against the new rows in `.local/`. Count every launch, rejected
+duplicate, lookup, unresolved slot and public citation. Require four
+verified results on the wait route and eight with lookup. The latter
+must leave 16 unknown operations pending, four openings after a
+decline and four after withholding. No receipt or signing material
+may appear in the public view. Run `node --test test/review-exit.test.ts`
+for wrong signers, scope substitutions, live decisions and replay.
+Use `npm run progress` to recompute the simulated lookup threshold.
+
 ## Independent archive receivers
 
 Run `npm run measure:receiver` on macOS with no credentials. Each route

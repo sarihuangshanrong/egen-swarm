@@ -1065,6 +1065,48 @@ each route. Test whether the second review can meet 750 ms during
 all 16 slow reads. Keep full elapsed time and five-second overruns.
 The artificial delay is a stress condition. No model runs.
 
+### Can a terminal acknowledgment safely reopen a lost review?
+
+Replay the two archive questions in both owner orders. Compare waiting
+after restart with asking the original synthetic receiver once for a
+signed exit. Interleave 32 attempts per route. Use the same local
+receiver, member and signer processes and a fresh host process after
+each crash. Start timing before enrollment. Count public commits within
+750 ms separately from eventual results within five seconds, including
+shutdown. Charge every archive launch one simulated unit. Count status
+lookups separately. No inference or billing service is involved.
+
+| Situation | Wait | Ask once |
+| --- | --- | --- |
+| Normal first delivery | First reader posts | First reader posts |
+| Matching exit after lost reply | Pending | New volunteer can post |
+| Matching exit, peer declines | Pending | Open without a reader |
+| Matching exit, peer withholds | Pending | Open after a private read |
+| Unknown receiver outcome | Pending | Pending |
+| Other snapshot, payer or operation (three cases) | Pending | Pending |
+
+On a lost reply, terminate the host after the receiver reads the archive
+and before any private receipt reaches a member. Withdraw the original
+grant. Check the persisted charge and generation across restart. Try a
+bare identifier, a stale offer and a repeated acknowledgment. Reject a
+wrong signer, any leak of the first citation, reuse of a charge or an
+unconfirmed restart. An exit never posts a result. Require a new offer,
+separate authorization and an explicit decision to share.
+
+Expect four eventual citations on the control and eight on the lookup
+route. The latter should recover the four matching willing pairs at
+eight additional reads including four withheld results. Record all
+unresolved, late and voluntary outcomes. These cases measure a chosen
+failure mix with a surviving trusted receiver.
+
+The first 64 trials kept the receiver key and status in the supervisor.
+Repeat with a separate receiver process and an actual status request
+over a private pipe. Count receiver launches and queries independently,
+reject duplicate launch requests, and include process startup in both
+routes. Expect the same eventual outcomes. If a lookup has its own
+price, compare the routes over a range of prices before claiming any
+cost saving.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

@@ -341,3 +341,13 @@ Feature: Finding work and keeping commitments without a lead
     And the slow operation remains visibly pending with the original payer
     And a competing offer on that same check cannot start another read
     And each member can independently withhold its result
+
+  @ES-04 @ES-06 @ES-07 @ES-09
+  Scenario: The receiver can confirm exit after the original review host is lost
+    Given the first owner paid for an inspection but its receipt never reached the member
+    And the original host has stopped and the first grant has ended
+    When the new host checks a signed terminal acknowledgment for that exact launch
+    Then the public opening returns without a citation or a successor
+    And the original reservation remains spent
+    And the peer may decline, volunteer for a separate read or withhold its own result
+    And only the peer's explicit share can post the new citation

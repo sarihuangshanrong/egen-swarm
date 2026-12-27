@@ -295,7 +295,15 @@ Decision Commit the reservation before asynchronous I/O and recheck the operatio
 
 Retest All 40 pairs reproduced. Timely answers rose from 8/40 to 24/40. Both routes delivered 32/40 within five seconds at 44 launches, including four replacements after confirmed exits. Four unknown reads stayed blocked and four readers withheld their results. A wrong snapshot, invalid source or missing receipt kept the original reservation. Costs are simulated archive units. No inference ran.
 
-Next Test recovery of the four unresolved reads using a terminal acknowledgment from the original synthetic receiver after host restart. Compare waiting with voluntary reentry after a matching acknowledgment. Try another snapshot, payer and operation. Preserve unknown outcomes, the original charge and the member's disclosure choice. Live model comparison still requires Jev access, rates and authorized spend.
+Observed [Lost private receipts](evidence/README.md#can-a-lost-receipt-be-resolved-without-publishing-it) left 28 of 32 questions pending on restart. A bare operation identifier could clear a private reservation while the general settlement method returned false.
+
+Gap A valid terminal acknowledgment can establish that a launch ended. It cannot grant access to its result. An early acknowledgment on the original host also displaced a live delivery before its holder could decide.
+
+Decision Restrict general settlement to public inspections. Persist a separate receiver verification key at private launch. Accept exit evidence for the exact operation inherited when the journal opened, after the supervisor stops the original host. Require a new voluntary offer and sharing decision.
+
+Retest The [64 attempts](evidence/2026-12-27-review-exit.json) reproduced across separate receiver runs. A single lookup after restart raised verified answers from 4/32 to 8/32 at 40 archive launches versus 32 and 28 additional status requests. Four peers declined and four withheld. Sixteen unconfirmed operations remained pending. The simulated cost advantage disappears when a lookup costs 6/7 of one launch. Unknown fees, model quality and Jev savings remain open. No inference ran.
+
+Next Test whether a member can avoid status requests when it is unwilling or lacks permission to make a public contribution. Compare immediate lookup with a private opt-in on fresh goals, including a peer who changes its mind, a later willing arrival and a stale opening. Keep the public gap visible without disclosing private limits or preventing another member from requesting recovery. Live model comparison still needs Jev access, rates and authorized spend.
 
 ## Stage 7 · Continuity
 

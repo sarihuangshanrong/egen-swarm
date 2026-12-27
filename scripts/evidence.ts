@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareHistory } from "./history-comparison.ts";
+import { exitResults, lookupThreshold } from "./exit-metrics.ts";
 import { receiverResults, offsetMs, slowMs } from "./receiver-metrics.ts";
 import { deadlineResults, publicationMs } from "./review-deadline-metrics.ts";
 import { observationResults } from "./review-observation-metrics.ts";
@@ -51,6 +52,20 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "review-exit") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.publicationMs, publicationMs);
+      const report = exitResults(data.trials);
+      assert.deepEqual(data.summary, report.summary);
+      assert.equal(data.complete, report.complete);
+      const threshold = lookupThreshold(report);
+      console.log(file, Object.entries(report.summary).map(([key, item]) => key + " " + item.verified + "/"
+        + item.attempted + " verified (" + item.launches + " launches, " + item.lookups + " status requests, "
+        + item.pending + " pending)").join(" · "), threshold === null ? "· comparison unavailable"
+        : "· break-even " + threshold.toFixed(3) + " simulated launch units per lookup");
+      continue;
+    }
     if (data.experiment === "receiver") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);
