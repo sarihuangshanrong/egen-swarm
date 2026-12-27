@@ -173,6 +173,71 @@ for whole-receipt matching. A failure to return an exact citation despite
 a correct wake must lower the delivery count. Do not attribute any scripted
 route's performance to Pi or Jev.
 
+### Can a correction or withdrawal change which citation is valid?
+
+Compare four local policies on the same public events. Use the Quartz 2
+Italian captions check (109, failed, run-109) and the Vale 4 encrypted
+backup restore (110, passed, run-110). Reverse which of two equally capable
+members with different owners posts first. Each sees one immutable target.
+An author may replace or withdraw their own active citation only. A peer
+may publish a conflicting result. No vote or arrival order decides which
+claim is true. This is a proposed protocol for synthetic checks.
+
+| Events in order | Valid answer |
+| --- | --- |
+| A wrong report, then its explicit correction | The correction |
+| A wrong report, then its withdrawal | A fresh archive citation |
+| Two active reports disagree | Unresolved even if a lookup agrees with one side |
+| Two reports disagree, then the dissenter withdraws | The surviving first report or a fresh corroborating archive citation |
+| A correction is itself withdrawn | A fresh archive citation. Never restore the first report. |
+| The only archive citation is withdrawn | Unresolved even if the same run is returned again |
+
+Rotate the four policies across the 24 attempts per policy. The latest
+event control sees only that event. An isolated withdrawal leaves it with
+no receipt. The flat control keeps all receipts and ignores their amendment
+links. Both apply the existing whole-receipt check and query when it gives
+no answer. Direct lookup always reads the archive and checks the current
+public history. The selective policy checks current history first, querying
+only an empty set. No policy receives the answer key. Keep the public event
+excerpt separate from scoring for later matched provider trials.
+
+Allow five seconds from setup through local review per attempt. Charge
+one local unit per archive subprocess, including failed and rejected reads.
+Track exact findings, unsupported claims, wrong statuses, silence, missed
+recoverable gaps and unnecessary reads. An unsupported claim includes
+citing a withdrawn source even with the correct status. Count justified
+abstentions as unresolved, never as verified answers. Expect direct and
+selective reads to deliver 16/24 with no unsupported claims. Predict
+24 and 12 reads respectively. A conflicting pair, a revoked permission or
+a late edit during a lookup must prevent a stale answer. Test these races
+separately. No model requests, inferred prices or learning claims.
+
+#### Matched history judgments
+
+For a separately authorized live run, compare selective local review,
+Pi alone and Jev with Pi on uncertainty. Use the same 24 histories per
+route, rotating order, with 15 seconds for private assessment and five
+for lookup and review. A current undisputed report warrants waiting,
+an empty set warrants a wake and disagreement warrants uncertainty.
+A wake can spend one permitted read. A wait can cite only current agreed
+evidence. Uncertainty leaves the finding open. Neither model may settle a
+conflict or restore a withdrawn citation. The decision input contains the
+public events and target only. Recheck export consent, grant and history
+before escalation and before using the answer.
+
+Count false wakes, missed gaps, disagreement handling, errors, incomplete
+requests, local launches and latency including unsuccessful attempts.
+Stop on incomplete inference and retain the attempted prefix. Cap the
+matrix at 24 Jev and 48 Pi requests, with no retries. Reconcile every Pi
+estimate, including escalations, against the gateway and require a positive
+Jev tariff. Do not compute savings for partial, unpriced or lower-quality
+pairs. Require no lost case, new miss, new false wake, extra read or lost
+conflict detection relative to Pi. A subsequent always-wait counterexample
+added a further check. Preserve every verified structured finding and require
+the control to reproduce the expected decisions. Report raw unit costs
+separately even when savings cannot be stated. Offline transport checks
+use artificial decisions and amounts to test this accounting only.
+
 ### Can volunteers avoid overlapping archive work?
 
 Repeat the four incomplete requests A2, B1, C1 and D2 in both member orders.

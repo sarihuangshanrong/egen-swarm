@@ -27,6 +27,7 @@
     "measure:inspection": "node scripts/measure-inspection.ts",
     "measure:coverage": "node scripts/measure-coverage.ts",
     "measure:findings": "node scripts/measure-findings.ts",
+    "measure:history": "node scripts/measure-history.ts",
     "measure:context": "node scripts/measure-context.ts",
     "measure:amendments": "node scripts/measure-amendments.ts",
     "measure:clarification": "node scripts/measure-clarification.ts",

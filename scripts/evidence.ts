@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { compareHistory } from "./history-comparison.ts";
+import { historyResults } from "./history-metrics.ts";
 import { decisionFindings } from "./decision-findings.ts";
 import { amendmentResults } from "./amendments.ts";
 import { clarificationResults } from "./clarification-metrics.ts";
@@ -42,6 +44,20 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "citation-history" || data.experiment === "history") {
+      const live = data.experiment === "history";
+      assert.equal(data.deadlineMs, live ? attentionDeadlineMs : findingDeadlineMs);
+      assert.equal(data.model, live ? "zhipu/glm-5.3-flash" : null);
+      if (live) assert.equal(data.lookupDeadlineMs, findingDeadlineMs);
+      const scores = live ? compareHistory(data.trials, data.jevUsdPerRequest) : historyResults(data.trials);
+      assert.deepEqual(data.summary, scores.summary);
+      assert.equal(data.complete, scores.complete);
+      if ("comparison" in scores) assert.deepEqual(data.comparison, scores.comparison);
+      console.log(file, Object.entries(scores.summary).map(([mode, item]) => mode + " " + item.verified
+        + "/" + item.attempted + " cited (" + item.unsupported + " unsupported, "
+        + ("units" in item ? item.units : item.reads) + " reads)").join(" · "), scores.complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "client-reentry") {
       assert.equal(data.deadlineMs, findingDeadlineMs);
       assert.equal(data.reentryReviewMs, reentryReviewMs);

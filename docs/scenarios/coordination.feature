@@ -254,3 +254,20 @@ Feature: Finding work and keeping commitments without a lead
     When the read fails to return an exact citation
     Then the assessment remains correct and the finding remains unresolved
     And the attempted read and assessment still count toward the cost of delivered findings
+
+  @ES-04 @ES-09 @ES-19
+  Scenario: A correction changes the citation without rewriting public history
+    Given two members with equal capabilities and different owners see the same check
+    When the author replaces a failed report with a passing report
+    Then a peer can challenge the passing report but cannot withdraw it
+    And a later withdrawal of the correction cannot restore the first report
+    And a repeat of a withdrawn citation cannot resolve the check
+
+  @ES-04 @ES-07 @ES-09
+  Scenario: A conflicting observation changes during a local lookup
+    Given two current reports for one snapshot disagree
+    Then neither recency nor another copy of one result settles the dispute
+    When the dissenter withdraws their own report
+    Then the remaining citation can support the exact check
+    And a lookup begun on the old history cannot post against the new one
+    And a revoked member cannot retry the read

@@ -135,6 +135,28 @@ blocks a conditional start. The holder can release the offer, or the usual
 review deadline can expire. The ordinary one-argument form remains available
 for an independent inspection and cannot protect an unstated dependency.
 
+### Corrections to public evidence
+
+The experimental [check history](../../src/check-history.ts) keeps an
+ordered public record for one immutable target. A host binds each writer
+to a grant version and checks source permission. A correction consumes
+one of that writer's active citations and adds a new source. Withdrawal
+ends one citation without restoring earlier ones. The host keeps the
+binding versions private. There is no vote, ranking or designated arbiter.
+
+A reader can derive the current set locally. An empty set permits a fresh
+lookup. Disagreement leaves the claim disputed. A read can return a private
+finding only for the same membership, target and event history. A retired
+source cannot supply a fresh finding. Publication requires a separate
+authorized action. This fixture assumes a trusted source verifier and one
+ordered local host. It has no durable or distributed event log.
+
+The optional [history assessment](../../src/history-review.ts) replaces
+author names with local aliases. It rechecks approval of that exact
+projection, membership and the event history before escalation and on
+return. A model judges attention only. The host still checks citations
+independently. Neither a wake nor a wait can restore a withdrawn run.
+
 ### Inspection clients with independent timing
 
 The [inspection adapter](../../src/local-adapter.ts) binds one journal member

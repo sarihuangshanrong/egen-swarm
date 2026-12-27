@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+import { compareHistory, runHistory } from "../scripts/history-comparison.ts";
+import { usage } from "../scripts/metrics.ts";
+import type { CheckTarget } from "../src/check-evidence.ts";
+import { offlineEngine } from "../src/simulation.ts";
+
+const lookup = (target: CheckTarget) => ({ ...target, source: "run-" + target.snapshot,
+  status: target.snapshot === "109" ? "failed" as const : "passed" as const });
+
+test("ES-03: history accounting includes every escalation without revealing the review key", async () => {
+  const engine = offlineEngine();
+  const prompts: string[] = [];
+  const observations: string[] = [];
+  const rows = await runHistory({ ...engine, location: "remote", streamFn: (...args) => {
+    prompts.push(JSON.stringify(args[1]));
+    return engine.streamFn(...args);
+  } }, async (excerpt, _signal, receipt) => {
+    observations.push(excerpt);
+    receipt!.completed = true;
+    return "uncertain";
+  }, lookup);
+  assert.equal(rows.length, 72);
+  assert.equal(observations.length, 24);
+  assert.equal(prompts.length, 48);
+  assert.match(prompts[0]!, /withdrawal removes/);
+  assert.doesNotMatch(prompts.join("") + observations.join(""), /Mira|Ren|account-|expected|scenario|private-/);
+  const priced = rows.map(({ receipts, ...row }) => ({ ...row,
+    ...usage(receipts, new Map(receipts.map(receipt => [receipt, 0.005])), 0.001) }));
+  const { summary, complete, comparison } = compareHistory(priced, 0.001);
+  assert.ok(complete);
+  assert.equal(summary.rules!.verified, 16);
+  assert.equal(summary.rules!.reads, 12);
+  assert.equal(summary.jev!.piCalls, 24);
+  assert.equal(summary.jev!.jevCalls, 24);
+  assert.equal(summary.jev!.verified, 16);
+  assert.equal(summary.jev!.estimatedModelUsd, 0.144);
+  assert.equal(summary.jev!.usdPerVerified, 0.144 / 16);
+  assert.ok(comparison.estimatedModelSavingsPct! < 0);
+  assert.equal(compareHistory(priced.slice(0, -1), 0.001).comparison.estimatedModelSavingsPct, null);
+  assert.equal(compareHistory(priced, undefined).comparison.estimatedModelSavingsPct, null);
+  for (const damage of [{ piEstimatesUsd: [] }, { estimatedModelUsd: 0.001 }, { incomplete: 1 },
+    { error: true, result: null }, { result: null }, { deliveryMs: 5001 },
+    { actual: "wait", launches: 0, result: null }]) {
+    const copy = structuredClone(priced);
+    Object.assign(copy.find(r => r.mode === "jev" && r.scenario === "withdrawal")!, damage);
+    assert.equal(compareHistory(copy, 0.001).comparison.estimatedModelSavingsPct, null);
+  }
+});
+
+test("ES-03: a cheaper route cannot lose conflict detection or exchange misses across cases", async () => {
+  const rows = await runHistory({ ...offlineEngine("wait"), location: "remote" }, async (_s, _signal, receipt) => {
+    receipt!.completed = true;
+    return "wait";
+  }, lookup);
+  const priced = rows.map(({ receipts, ...row }) => ({ ...row,
+    ...usage(receipts, new Map(receipts.map(receipt => [receipt, 0.005])), 0.001) }));
+  const base = compareHistory(priced, 0.001);
+  assert.equal(base.summary.magpie!.verified, 8);
+  assert.equal(base.summary.jev!.verified, 8);
+  assert.equal(base.summary.rules!.verified, 16);
+  assert.equal(base.comparison.estimatedModelSavingsPct, null);
+  assert.ok(base.comparison.reasons.includes("Missing finding or invalid structured control"));
+  assert.equal(base.summary.jev!.missed, 12);
+  // A separate arithmetic fixture makes both model routes follow the
+  // structured decisions exactly. It must still permit a matched comparison.
+  const matched = priced.map(row => {
+    const control = priced.find(r => r.mode === "rules" && r.snapshot === row.snapshot
+      && r.scenario === row.scenario && r.reverse === row.reverse)!;
+    return { ...row, actual: control.actual, launches: control.launches, result: control.result };
+  });
+  assert.equal(compareHistory(matched, 0.001).comparison.estimatedModelSavingsPct, 80);
+  const dispute = priced.find(r => r.mode === "magpie" && r.scenario === "dispute")!;
+  dispute.actual = "uncertain";
+  const changed = compareHistory(priced, 0.001);
+  assert.equal(changed.summary.jev!.verified, changed.summary.magpie!.verified);
+  assert.equal(changed.comparison.estimatedModelSavingsPct, null);
+  assert.ok(changed.comparison.reasons.includes("Lost quality or extra work on a paired case"));
+});
+
+test("ES-03: incomplete classification stops the matrix and missing pricing stops before discovery", async () => {
+  const rows = await runHistory({ ...offlineEngine(), location: "remote" }, async () => {
+    throw new Error("Unavailable");
+  }, lookup);
+  assert.equal(rows.length, 3);
+  assert.equal(rows.at(-1)!.receipts[0]!.backend, "jev");
+  const attempts = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, new Map(), 0.001) }));
+  const partial = compareHistory(attempts, 0.001);
+  assert.equal(partial.complete, false);
+  assert.equal(partial.summary.jev!.incomplete, 1);
+  assert.equal(partial.comparison.estimatedModelSavingsPct, null);
+  const run = spawnSync(process.execPath, ["scripts/measure.ts", "--history"], {
+    env: { TYPESAFE_API_KEY: "synthetic", MAGPIE_BASE_URL: "invalid" }, encoding: "utf8",
+  });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /requires JEV_USD_PER_REQUEST/);
+});

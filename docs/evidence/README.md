@@ -153,6 +153,50 @@ synthetic answers to a late decision and an archive failure. Both attempts
 still counted toward total spend. Neither these prices nor the local reads
 measure Pi or Jev costs. Matched live costs per verified finding remain unknown.
 
+## Can a correct status still be unsupported?
+
+[96 attempts](2026-12-27-citation-history.json) · [Protocol](../product/evaluation.md#can-a-correction-or-withdrawal-change-which-citation-is-valid)
+· [Runner](../../scripts/history-trial.ts) · [Review key](../../scripts/history-metrics.ts)
+
+**Reading the latest event alone returned the right status 24 times but
+made eight unsupported claims.** In four cases another member still disputed
+the result. In four more the archive returned the exact run that the author
+had withdrawn. Matching a status alone concealed both problems.
+
+| Policy | Verified | Unsupported | Unresolved | Missed recoverable gaps | Archive reads | Reads per verified finding | ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Latest event only | 16/24 | 8 | 0 | 0 | 16 | 1.00 | 50.23 |
+| All receipts without amendment links | 0/24 | 8 | 16 | 8 | 16 | Unknown | Unknown |
+| Always look up and check current evidence | 16/24 | 0 | 8 | 0 | 24 | 1.50 | 74.82 |
+| Check current evidence and look up only if empty | 16/24 | 0 | 8 | 0 | 12 | 0.75 | 37.60 |
+
+Each policy saw two checks, six histories and both assignments of the first
+author. The checks were Quartz 2 Italian captions (failed) and Vale 4 restore
+from encrypted backup (passed). All cases finished within five seconds.
+A public correction and a conflicting report could contain exactly the same
+two statuses. Only the explicit link to the earlier report and its author
+distinguished replacement from dissent. Ignoring the links also kept four
+incorrect statuses after withdrawal. The two control policies never posted
+their proposed answers.
+
+Both policies that checked current evidence withheld eight answers. Those
+stops count as unresolved. Both spent four reads rediscovering a withdrawn
+run. Selective lookup avoided twelve other launches, including four against
+an active dispute that another matching receipt could not resolve. Wall time
+includes setup and failed or unresolved work. A repeat matched all 96 outcomes
+apart from timing, with 74.71 and 37.29 ms per verified finding for direct
+and selective lookup. One unit is one local archive process. The histories
+are synthetic and correlated. There were no model calls or provider charges.
+
+**Pricing counterexample.** In a [scripted comparison](../../test/history-comparison.test.ts)
+two routes that always waited both delivered 8/24 and missed 12 calls for
+review. At invented rates of USD 0.005 and 0.001 per request, their relative
+cost suggested an 80% saving while the local rule delivered 16/24. The
+comparison now withholds savings when the candidate loses any finding
+delivered by the structured control. A separate arithmetic test preserves
+the calculation when all three routes match. The live Pi and Jev comparison
+has no measurements yet. No learning effect was tested.
+
 ## What did a private wake change?
 
 [Measured rows](2026-12-27-findings.json) · [Protocol](../product/evaluation.md#can-a-private-decision-change-the-delivered-finding)
@@ -1294,6 +1338,8 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure -- --owners` | Offline macOS client isolation and retry matrix. Two orders, four conditions. |
 | `npm run measure -- --baseline` | The structured rule and Pi in both delivery orders. Up to 24 GLM requests. |
 | `npm run measure -- --paired` | A new matched comparison of rules, Pi and Jev with Pi escalation. Up to 24 Jev and 48 GLM requests. |
+| `npm run measure:history` | Offline correction, withdrawal and disagreement over two checks. |
+| `npm run measure -- --history` | Optional live history comparison. Requires a positive Jev tariff. Up to 24 Jev and 48 GLM requests. |
 | `npm run measure -- --mixed-rules` | Eight decisions and associated findings per offline policy. No credentials or gateway needed. |
 | `npm run measure -- --mixed` | The same controls plus matched live routes. Up to 8 Jev and 16 GLM requests. |
 | `npm run measure -- --growth` | Six labeled judgments under four conditions. 24 GLM requests. |

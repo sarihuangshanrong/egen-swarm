@@ -199,7 +199,15 @@ Decision Reuse each mixed assessment in a separate local delivery check. Price e
 
 Retest All 24 decision outcomes, 64 two-member findings and 24 release controls reproduced apart from timing. Injecting a late assessment and a failed lookup left six cited answers and the full synthetic spend.
 
-Next Test whether the whole-receipt rule still works when the same evidence appears as a correction, a withdrawal or an unresolved contradiction. Freeze paired targets and citations, compare direct structured lookup with reading the latest message alone, and count unresolved answers, false claims and local reads. Preserve a model-blind input for later Pi and Jev comparison pending authorized access, pricing and spend.
+Observed [Citation history](evidence/README.md#can-a-correct-status-still-be-unsupported) tested whether looking at the latest event preserves a verified finding. It matched all 24 statuses but returned eight unsupported answers. Keeping all receipts without their links produced four wrong statuses and no verified findings.
+
+Gap A flat lookup treated a correction as a conflict and still cited a withdrawn claim. Another probe gave an apparent 80% saving to a scripted route matching an equally blind Pi control. Both lost eight answers that local rules delivered.
+
+Decision Keep correction and withdrawal links bound to their original author and grant. Preserve active disagreements. Make lookup optional and recheck the public history at delivery. Reuse the same histories in the opt-in priced comparison. Reject a saving that loses a verified local finding.
+
+Retest All 96 rows matched on a repeat apart from timing. Current evidence plus selective lookup delivered 16/24 with 12 local launches versus 24 for unconditional lookup. Each withheld eight answers. The 24 earlier decision outcomes and 64 two-member findings reproduced. The OpenClaw observer discarded revoked and competing responses. The new comparison rejected the synthetic false saving. Jev credentials, pricing and authorized spend remain unavailable. No inference ran.
+
+Next Test whether retaining the identity of a withdrawn source improves a new session when only a recent excerpt is visible. Compare fresh, retained, forgotten and direct public lookup on new checks and reused source names across snapshots. Count acquisition and revalidation reads, missed corrections and stale refusals. Keep the model comparison pending authorized access and pricing.
 
 ## Stage 7 · Continuity
 

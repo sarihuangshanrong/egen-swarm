@@ -331,6 +331,24 @@ Use `node --test test/check-evidence.test.ts` for the independent refusal, late 
 revocation and stale citation cases. Each measurement writes under `.local/` and
 requires only the synthetic archive and local Node runtime. No model keys are needed.
 
+## Corrections and withdrawals
+
+Run `npm run measure:history` to [compare citation policies](evidence/README.md#can-a-correct-status-still-be-unsupported).
+Check unsupported claims even when the status matches. Expect 16 exact
+findings and eight unresolved cases per policy that checks current evidence.
+Inspect the full 96 rows under `.local/`. Use
+`node --test test/check-history.test.ts test/history-comparison.test.ts`
+to exercise stale grants, consent loss, stale readings, missing prices
+and the two always-wait routes. These checks need no live credentials.
+
+The [optional live comparison](product/evaluation.md#matched-history-judgments)
+uses `npm run measure -- --history` with authorized Magpie access,
+`TYPESAFE_API_KEY` and a positive `JEV_USD_PER_REQUEST`. It can incur
+charges for up to 24 Jev and 48 GLM calls. Check the approved budget
+before running it. It is excluded from automated acceptance. Inspect
+route costs separately from the comparison verdict. An incomplete or
+unpriced run cannot support a saving.
+
 ## Concurrent archive readers
 
 Run `npm run measure:overlap` and `npm run measure:overlap -- --interruptions`.

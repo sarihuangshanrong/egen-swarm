@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { compareHistory, runHistory } from "./history-comparison.ts";
+import { findingDeadlineMs } from "./finding-metrics.ts";
 import { decisionFindings, deliverDecision } from "./decision-findings.ts";
 import { simulate, type SimulationReport } from "../src/simulation.ts";
 import { jevClassifier, type Receipt } from "../src/inner-world.ts";
@@ -15,11 +17,11 @@ const option = process.argv[2];
 const ownerMode = option?.startsWith("--") ? ownerExperiments.get(option.slice(2)) : undefined;
 const localOwners = ownerMode !== undefined;
 if (!option || process.argv.length !== 3
-  || (!localOwners && !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed"].includes(option))) {
-  console.error("Choose --mixed-rules, --owners, --approvals, --proof, --membership or --parallel offline or --baseline, --paired, --mixed or --growth with live models.");
+  || (!localOwners && !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed", "--history"].includes(option))) {
+  console.error("Choose --mixed-rules, --owners, --approvals, --proof, --membership or --parallel offline or --baseline, --paired, --mixed, --history or --growth with live models.");
   process.exit(1);
 }
-const usesJev = option === "--paired" || option === "--mixed";
+const usesJev = option === "--history" || option === "--paired" || option === "--mixed";
 if (usesJev && !process.env.TYPESAFE_API_KEY?.trim()) {
   console.error("No TYPESAFE_API_KEY. No paired trial or savings claim can be made.");
   process.exit(1);
@@ -27,6 +29,8 @@ if (usesJev && !process.env.TYPESAFE_API_KEY?.trim()) {
 const rate = process.env.JEV_USD_PER_REQUEST;
 const jevUsd = usesJev && rate?.trim() ? Number(rate) : undefined;
 if (jevUsd !== undefined && (!Number.isFinite(jevUsd) || jevUsd <= 0)) throw new Error("Invalid Jev request rate");
+
+if (option === "--history" && !jevUsd) throw new Error("History comparison requires JEV_USD_PER_REQUEST");
 
 function reconcile(attempts: Receipt[]) {
   try {
@@ -107,7 +111,16 @@ async function attention() {
   };
 }
 
+async function history() {
+  const rows = await runHistory(await magpieEngine(), jevClassifier(process.env.TYPESAFE_API_KEY!));
+  const prices = reconcile(rows.flatMap(r => r.receipts));
+  const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
+  return { deadlineMs: attentionDeadlineMs, lookupDeadlineMs: findingDeadlineMs, jevUsdPerRequest: jevUsd,
+    ...compareHistory(trials, jevUsd), trials };
+}
+
 const result = localOwners ? await owners(ownerMode)
+  : option === "--history" ? await history()
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
 const report = { started, experiment: option.slice(2), model: offline ? null : "zhipu/glm-5.3-flash",
@@ -121,4 +134,4 @@ const { trials, ...summary } = report;
 console.log(summary, path);
 if (("complete" in report && !report.complete)
   || trials.some(r => ("incomplete" in r && r.incomplete) || ("interrupted" in r && r.interrupted))
-  || ("comparison" in report && option === "--paired" && report.comparison.reasons.length)) process.exitCode = 1;
+  || ("comparison" in report && (option === "--paired" || option === "--history") && report.comparison.reasons.length)) process.exitCode = 1;
