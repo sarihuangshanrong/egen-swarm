@@ -51,8 +51,25 @@ export function prepareQuestion(initial: PublicTurn, options: {
 // offer. An unanswered question about a continuing commitment cannot transfer it.
 export function proposeInspection(view: InspectionView, willing: boolean) {
   const link = view.reply;
-  if (!willing || !link || view.commitment || view.generation !== link.generation
+  if (!willing || !link || view.commitment || (!view.reopened && view.generation !== link.generation)
     || finding(view.required, view.records)) return;
   if (link.position === "open" && link.question?.answer?.scope !== "confirmed") return;
-  return { type: "volunteer", revision: link.revision } as const;
+  return { type: "volunteer", revision: link.revision,
+    ...(view.reopened && { generation: view.generation }) } as const;
+}
+
+// Keep the handle in this process only. A returning client can decline its
+// own unstarted offer after a fresh read. Silence leaves normal expiry intact.
+export function prepareOfferRelease(member: string, id: string, initial: InspectionView) {
+  const held = initial.commitment;
+  if (!id || !held || held.holder !== member || held.state !== "offered") return;
+  const { generation } = held;
+  const required = { ...initial.required };
+  return (view: InspectionView, willing: boolean) => {
+    const current = view.commitment;
+    if (willing && current?.state === "offered" && current.holder === member
+      && current.generation === generation && sameCheck(required, view.required)) {
+      return { type: "release", id } as const;
+    }
+  };
 }

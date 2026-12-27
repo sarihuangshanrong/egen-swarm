@@ -3,7 +3,7 @@ import { finding, parseCheckPacket } from "../src/check-evidence.ts";
 import { AgentMemory } from "../src/memory.ts";
 import { Sandbox } from "../src/sandbox.ts";
 import { Space } from "../src/space.ts";
-import { accuracy, hybridPriceMatches, sum, type Judgment, type usage } from "./metrics.ts";
+import { accuracy, modelPriceMatches, sum, type Judgment, type usage } from "./metrics.ts";
 
 export const attentionDeadlineMs = 15_000;
 
@@ -107,11 +107,7 @@ export function attentionPrices(rows: AttentionRow[], jevUsd?: number | null) {
   const complete = completeAttention(rows, true);
   function price(mode: "magpie" | "jev" | "rules") {
     const group = rows.filter(r => r.mode === mode);
-    const known = complete && group.every(r => {
-      if (mode === "jev") return hybridPriceMatches(r, jevUsd);
-      if (mode === "rules") return r.estimatedModelUsd === 0;
-      return r.estimatedModelUsd !== null && Number.isFinite(r.estimatedModelUsd) && r.estimatedModelUsd > 0;
-    });
+    const known = complete && group.every(r => modelPriceMatches(r, jevUsd));
     const cost = known ? sum(group.map(r => r.estimatedModelUsd)) : null;
     const correct = group.filter(r => r.actual === r.expected && r.wallMs <= attentionDeadlineMs).length;
     return { priced: cost !== null, usdPerCorrect: cost !== null && correct ? cost / correct : null };

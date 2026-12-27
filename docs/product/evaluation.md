@@ -102,6 +102,13 @@ and no additional missed wakes on any paired case before reporting a savings
 percentage. Preserve the original baseline without inferring missing judgments
 from successful delivery.
 
+For new paired releases and mixed judgments, retain one estimated USD
+amount per Pi request without a response ID or prompt. Match the count to
+the number of calls and reconcile their sum plus the Jev tariff against
+the reported total. Test partial omission by pricing only one escalation
+per release when every assessment escalates. A missing amount must leave
+the comparison unknown even if the reported total exceeds the Jev charge.
+
 ## Can a private decision change the delivered finding?
 
 Use the eight fixed requests in the [mixed attention protocol](#mixed-attention-protocol-v1).
@@ -420,6 +427,40 @@ the response window to this turn. Keep the same deadline and exact Wren
 citation. A message about another inspection, a superseded opening or a
 notice from another calendar cannot revive a draft. Count early posts,
 launches and missed windows. No inspection occurs merely because time changes.
+
+## Can a returning volunteer unblock a peer?
+
+Compare waiting until an offer expires with an explicit release by the
+original volunteer on authenticated reconnection. Use the same two sandboxed
+macOS clients, the same local inspection and a single public confirmation.
+Disconnect the signed session while keeping its process and key. Neither the
+host nor the peer may supply a lost private handle. A release requires a
+willing holder, the original handle, live grant and an unstarted offer.
+
+Before changing the protocol, test whether a fresh peer can volunteer on
+the original confirmed revision after expiry or release. Also replay the
+peer's draft from before the original offer. Only a newly observed opening
+may permit a new offer. An intervening scope edit must invalidate that path.
+
+| Interruption | Required outcome |
+| --- | --- |
+| Offered, handle retained | An explicit release may reopen early. Otherwise wait for expiry. |
+| Offer acknowledgment lost | The holder has no handle. Wait for expiry under both policies. |
+| Grant revoked | Deny reconnection. The original offer cannot spend. A peer may volunteer. |
+| Started, delayed receipt | Preserve the reservation past review. Accept one original result. |
+| Started, missing receipt | Keep the slot pending with one reservation and no replacement. |
+
+Use the Quartz 2 Italian captions and Wren 9 two-device sync checks. Both
+require a failed citation with the exact target and source, run-109 or
+run-111 respectively. Reverse the first volunteer and rotate policy order.
+Each policy gets 20 attempts with a five-second deadline including startup,
+disconnection, review and shutdown. Set review at 200 ms for both clients.
+This is a fixture setting. Measure time to reopen separately from total
+time per qualified finding. Charge every archive launch one local unit,
+including unresolved outcomes. Count denied retries of stale drafts, old
+commands and repeated starts. Include pending cases in all denominators.
+Check both clients' isolation and reject replayed proofs. Do not infer
+real outage duration, model savings or autonomous recovery after process exit.
 
 ## Two local owners and a lost reply
 

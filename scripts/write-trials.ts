@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
 export function writeTrials<T extends { started: string; complete: boolean; summary: object }>(
-  name: "dispute" | "receipt" | "findings" | "snapshots" | "overlap" | "inspection" | "coverage" | "threads" | "context" | "amendments" | "clarifications" | "windows" | "isolated", report: T, trials: object[],
+  name: "dispute" | "receipt" | "findings" | "snapshots" | "overlap" | "inspection" | "coverage" | "threads" | "context" | "amendments" | "clarifications" | "windows" | "isolated" | "offers", report: T, trials: object[],
 ) {
   const { started, complete, summary } = report;
   mkdirSync(".local", { recursive: true });

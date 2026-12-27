@@ -5,6 +5,7 @@ import { amendmentResults } from "./amendments.ts";
 import { clarificationResults } from "./clarification-metrics.ts";
 import { windowResults } from "./window-metrics.ts";
 import { isolatedResults } from "./isolated-metrics.ts";
+import { offerResults, reviewMs } from "./offer-metrics.ts";
 import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
 import { overlapResults } from "./overlap-metrics.ts";
 import { inspectionResults } from "./inspection-metrics.ts";
@@ -39,6 +40,21 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "offer-recovery") {
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.reviewMs, reviewMs);
+      assert.equal(data.model, null);
+      const { complete, summary } = offerResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, ["expiry", "return"].map(policy => {
+        const s = summary[policy + "-all"]!;
+        const ms = summary[policy + "-retained"]!.meanReopenMs;
+        return policy + " " + s.verified + "/" + s.attempted + " verified (" + s.pending
+          + " pending, " + s.units + " launches, retained mean reopen " + (ms?.toFixed(2) ?? "unknown") + " ms)";
+      }).join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
     if (data.experiment === "isolated-questions") {
       assert.equal(data.deadlineMs, findingDeadlineMs);
       assert.equal(data.model, null);

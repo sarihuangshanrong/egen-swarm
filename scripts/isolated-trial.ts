@@ -11,6 +11,53 @@ import { queryArchive } from "./finding-trial.ts";
 import type { IsolatedPlan, IsolatedRow } from "./isolated-metrics.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
+// The fixture controls enrollment. A reconnect reuses the same client key
+// and rotates the session ticket without issuing another member binding.
+export async function inspectionPair(
+  root: string, names: string[], policy: string, withdraw: string, journal: InspectionJournal,
+  requester: ReturnType<InspectionJournal["bind"]>, reviewMs: number, signal: AbortSignal,
+  pipes: ReturnType<typeof privatePipe>[], row: Pick<IsolatedRow, "proofs" | "refusedReplays" | "denied">,
+) {
+  const payer = (name: string) => "account-" + name;
+  for (const name of names) {
+    mkdirSync(join(root, name));
+    // The peer file must exist even if its process has not started yet.
+    writeFileSync(join(root, name, "own.db"), "", { flag: "wx" });
+  }
+  for (const [i, name] of names.entries()) {
+    const folder = join(root, name), peer = join(root, names[1 - i]!);
+    const child = restrictedClient(folder, peer, [name, payer(name), join(folder, "own.db"), join(peer, "own.db"),
+      policy, name === withdraw ? "unanswered" : "answered"], "inspection");
+    pipes.push(privatePipe(child, signal));
+  }
+  return Promise.all(pipes.map(async (pipe, i) => {
+    const name = names[i]!;
+    const ready = await pipe.ready as { denied: number; pin: string };
+    assert.deepEqual(ready, { denied: 2, pin: ready.pin });
+    row.denied += ready.denied;
+    const key = createPublicKey({ key: Buffer.from(ready.pin, "base64"), type: "spki", format: "der" });
+    const adapter = inspectionAdapter(journal.bind(name), key, reviewMs);
+    async function connect(ticket: string) {
+      const signature = await pipe.ask({ type: "connect", ticket });
+      const connected = adapter.connect(ticket, signature);
+      if (!connected) return;
+      row.proofs++;
+      assert.ok(!adapter.connect(ticket, signature));
+      row.refusedReplays++;
+      return connected;
+    }
+    const session = await connect(adapter.ticket);
+    assert.ok(session);
+    const read = () => {
+      const response = session.request({ type: "read" });
+      assert.equal(response.type, "view");
+      assert.deepEqual(response.view, requester.read());
+      return response.view;
+    };
+    return { name, session, pipe, read, connect };
+  }));
+}
+
 export async function isolatedTrial(plan: IsolatedPlan, shortenNotice = false): Promise<IsolatedRow> {
   const start = performance.now();
   const { scenario, policy, swap, reverse, revoked } = plan;
@@ -33,38 +80,7 @@ export async function isolatedTrial(plan: IsolatedPlan, shortenNotice = false): 
     const requester = journal.bind("Requester"), holder = journal.bind("Jules");
     const offer = released ? holder.volunteer(findingDeadlineMs) : undefined;
     assert.ok(journal.linkReply(1, released ? 1 : 0, released ? "offered" : "open"));
-    for (const name of names) {
-      mkdirSync(join(root, name));
-      // The peer file must exist even if its process has not started yet.
-      writeFileSync(join(root, name, "own.db"), "", { flag: "wx" });
-    }
-    for (const [i, name] of names.entries()) {
-      const folder = join(root, name), peer = join(root, names[1 - i]!);
-      const child = restrictedClient(folder, peer, [name, payer(name), join(folder, "own.db"), join(peer, "own.db"),
-        policy, name === withdraw ? "unanswered" : "answered"], "inspection");
-      pipes.push(privatePipe(child, signal));
-    }
-    const members = await Promise.all(pipes.map(async (pipe, i) => {
-      const name = names[i]!;
-      const ready = await pipe.ready as { denied: number; pin: string };
-      assert.deepEqual(ready, { denied: 2, pin: ready.pin });
-      row.denied += ready.denied;
-      const key = createPublicKey({ key: Buffer.from(ready.pin, "base64"), type: "spki", format: "der" });
-      const adapter = inspectionAdapter(journal.bind(name), key, findingDeadlineMs);
-      const signature = await pipe.ask({ type: "connect", ticket: adapter.ticket });
-      const session = adapter.connect(adapter.ticket, signature);
-      assert.ok(session);
-      row.proofs++;
-      assert.ok(!adapter.connect(adapter.ticket, signature));
-      row.refusedReplays++;
-      const read = () => {
-        const response = session.request({ type: "read" });
-        assert.equal(response.type, "view");
-        assert.deepEqual(response.view, requester.read());
-        return response.view;
-      };
-      return { name, session, pipe, read };
-    }));
+    const members = await inspectionPair(root, names, policy, withdraw, journal, requester, findingDeadlineMs, signal, pipes, row);
     const present = () => members.filter(m => active.has(m.name));
     let notice = { thread: "hours", event: "e1", until: 11 };
     async function observe(turn: number, remove = false) {

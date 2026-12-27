@@ -154,6 +154,14 @@ A member can also reconsider when the public membership changes. Neither event
 identifies a successor or reveals who had planned to ask. The host must supply
 fresh public snapshots and use a separate binding for each inspection.
 
+When an unstarted conditional offer ends, the journal may reopen the same
+reply revision. A peer must supply the current generation with its fresh
+offer. The journal checks both values in the write transaction. It clears
+the reopening on a new offer or revision. A holder may keep its private
+handle in memory and choose to release on reconnect. The adapter still
+checks the holder, grant and offer. A lost handle leaves expiry in force.
+Neither silence nor expiry can release a pending launch.
+
 The [local trial](../../scripts/isolated-trial.ts) uses macOS process confinement
 and Node file permissions. Each process receives a synthetic seed, reopens its
 own notebook and generates its own session key. The host knows the synthetic

@@ -42,12 +42,17 @@ export function charges(csv: string, attempts: Receipt[]) {
 export function usage(attempts: Receipt[], prices: Map<Receipt, number>, jevUsd?: number) {
   const pi = attempts.filter(r => r.backend === "remote");
   const jev = attempts.filter(r => r.backend === "jev");
+  const piEstimatesUsd = pi.map(r => prices.get(r) ?? null);
+  const classifierCost = jev.length === 0 ? 0
+    : jevUsd && jevUsd > 0 && jev.every(r => r.completed) ? jev.length * jevUsd : null;
   const incomplete = attempts.filter(r => !r.completed).length;
   return {
+    ...(pi.length && { piEstimatesUsd }),
     piCalls: pi.length, jevCalls: jev.length, incomplete,
     piTokens: sum(pi.map(r => r.tokens)), jevTokens: sum(jev.map(r => r.tokens)),
     // A truncated stream can still be billed. A failed classifier has no confirmed tariff.
-    estimatedModelUsd: sum(attempts.map(r => r.backend === "jev" ? (r.completed ? jevUsd : null) : prices.get(r))),
+    estimatedModelUsd: pi.length + jev.length !== attempts.length ? null
+      : sum([...piEstimatesUsd, classifierCost]),
   };
 }
 
@@ -83,7 +88,7 @@ export function summarize(rows: Delivery[]) {
   };
 }
 
-export function compare(pi: Delivery[], hybrid: Delivery[]) {
+export function compare(pi: Delivery[], hybrid: Delivery[], jevUsd?: number | null) {
   if (!hybrid.length) return { estimatedModelSavingsPct: null, reasons: ["Jev was not measured"] };
   const baseline = summarize(pi);
   const candidate = summarize(hybrid);
@@ -95,6 +100,11 @@ export function compare(pi: Delivery[], hybrid: Delivery[]) {
   }
   if (pi.some(r => r.piCalls < 1 || r.jevCalls) || hybrid.some(r => !r.jevCalls)) reasons.push("Route not exercised");
   if ([...pi, ...hybrid].some(r => r.estimatedModelUsd === 0)) reasons.push("Unpriced live request");
+  if (jevUsd == null || !Number.isFinite(jevUsd) || jevUsd <= 0) {
+    reasons.push("Missing positive Jev tariff");
+  } else if ([...pi, ...hybrid].some(r => !modelPriceMatches(r, jevUsd))) {
+    reasons.push("Missing or inconsistent per-call estimates");
+  }
   if (pi.some(r => r.verified && !matched.get(r.caseId)?.verified)) reasons.push("Lost verified delivery");
   if ([...pi, ...hybrid].some(r => r.incomplete || r.executions > 2)) reasons.push("Incomplete calls or duplicate work");
   const a = baseline.usdPerVerified;
@@ -151,30 +161,29 @@ export function releaseGaps(rules: Delivery[], pi: Delivery[], hybrid: Delivery[
   return reasons;
 }
 
-// A classifier-only total must match the tariff. Every Pi escalation adds a positive estimate.
-export function hybridPriceMatches(row: Pick<Delivery, "piCalls" | "jevCalls" | "estimatedModelUsd">,
+// Check one redacted estimate per Pi request, including each escalation.
+// A positive difference over the Jev tariff can still hide missing charges.
+export function modelPriceMatches(row: Pick<Delivery, "piCalls" | "piEstimatesUsd" | "jevCalls" | "estimatedModelUsd">,
   jevUsd?: number | null) {
-  if (jevUsd == null || !Number.isFinite(jevUsd) || jevUsd <= 0
-    || !Number.isSafeInteger(row.jevCalls) || row.jevCalls < 1
-    || !Number.isSafeInteger(row.piCalls) || row.piCalls < 0
-    || row.estimatedModelUsd === null || !Number.isFinite(row.estimatedModelUsd)) return false;
-  const minimum = Number((jevUsd * row.jevCalls).toPrecision(12));
-  return row.piCalls ? row.estimatedModelUsd > minimum : row.estimatedModelUsd === minimum;
+  const { piCalls, jevCalls, estimatedModelUsd, piEstimatesUsd = [] } = row;
+  if (!Number.isSafeInteger(jevCalls) || jevCalls < 0 || !Number.isSafeInteger(piCalls)
+    || !Array.isArray(piEstimatesUsd) || piEstimatesUsd.length !== piCalls
+    || piEstimatesUsd.some(n => n === null || !Number.isFinite(n) || n <= 0)
+    || estimatedModelUsd === null || !Number.isFinite(estimatedModelUsd)) return false;
+  const rate = jevUsd ?? 0;
+  if (jevCalls && (!Number.isFinite(rate) || rate <= 0)) return false;
+  return estimatedModelUsd === sum([...piEstimatesUsd, jevCalls ? rate * jevCalls : 0]);
 }
 
 export function compareRelease(rules: Delivery[], pi: Delivery[], hybrid: Delivery[], jevUsd?: number | null) {
-  const comparison = compare(pi, hybrid);
+  const comparison = compare(pi, hybrid, jevUsd);
   if (!hybrid.length) return comparison;
   const reasons = [...comparison.reasons, ...releaseGaps(rules, pi, hybrid)];
   if (pi.some(r => {
     const candidate = hybrid.find(h => h.caseId === r.caseId);
     return r.attention && candidate?.attention && candidate.attention.missed > r.attention.missed;
   })) reasons.push("Additional missed wakes");
-  if (jevUsd == null || !Number.isFinite(jevUsd) || jevUsd <= 0) {
-    reasons.push("Missing positive Jev tariff");
-  } else if (hybrid.some(r => r.estimatedModelUsd !== null && !hybridPriceMatches(r, jevUsd))) {
-    reasons.push("Total inconsistent with Jev tariff or Pi escalation");
-  }
+  if (rules.some(r => !modelPriceMatches(r))) reasons.push("Invalid rules estimate");
   return { reasons, estimatedModelSavingsPct: reasons.length ? null : comparison.estimatedModelSavingsPct };
 }
 

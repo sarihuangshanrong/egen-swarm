@@ -47,6 +47,17 @@ requires a positive flat rate, reconciles classifier-only totals to the rate and
 additional cost for Pi escalation. Missing prices and inconsistent totals leave savings
 unknown. Even a consistent estimate still requires provider records to verify the bill.
 
+### Can a positive escalation total still omit charges?
+
+Yes. A [synthetic counterexample](../../test/metrics.test.ts) kept all six
+deliveries and 16 escalations but included only six Pi estimates. With a
+fictional USD 0.003 per Jev decision and USD 0.002 per escalation, the
+previous comparison accepted USD 0.060 against USD 0.080 for Pi alone and
+reported **25% savings**. Restoring the ten omitted estimates makes both
+totals USD 0.080 and the difference zero. The scorer now returns unknown on
+the incomplete input and zero on the restored one. This tests arithmetic
+and coverage only. No provider billed these amounts.
+
 ## Can a successful release hide missed interventions?
 
 [24 attempts](2026-12-27-release-coverage.json) · [Protocol](../product/evaluation.md#can-a-verified-delivery-hide-missed-interventions)
@@ -810,6 +821,49 @@ question and one verified launch in each of four retries. These additional
 paired runs are outside the table. A missing or tardy update can still
 leave both clients waiting.
 
+## Can a returning volunteer unblock a peer?
+
+[40 trials](2026-12-27-offer-recovery.json) · [Protocol](../product/evaluation.md#can-a-returning-volunteer-unblock-a-peer)
+· [Runner](../../scripts/offer-trial.ts) · [Scoring](../../scripts/offer-metrics.ts)
+
+**A voluntary release shortened the wait only when the returning client
+still held its private offer handle.** It recovered no extra findings within
+five seconds. Both policies include the fix below.
+
+Before the fix, an unstarted offer disappeared on release, expiry or
+revocation. A fresh volunteer stalled in all three probes. The confirmation
+still pointed to the previous generation. The journal now marks the opening
+explicitly and checks the current generation when a member volunteers again.
+This keeps one public confirmation, rejects the old draft and lets a peer
+decline. A new revision cancels reliance on that confirmation.
+
+Two macOS clients took turns offering to inspect one of two synthetic archive
+records. Each interruption occurred four times per policy. The host closed
+the authenticated session while keeping the process alive. A returning
+client could release an unstarted offer on a new signed connection. The
+review interval was fixed at 200 ms. The table shows mean time from the
+first offer attempt to observing and checking the new opening.
+
+| Interruption | Verified per policy | Wait for expiry | Allow voluntary release |
+| --- | ---: | ---: | ---: |
+| Handle retained | 4/4 | 202.64 ms | 0.47 ms |
+| Acknowledgment lost | 4/4 | 202.10 ms | 202.90 ms |
+| Grant revoked | 4/4 | 0.40 ms | 0.39 ms |
+| Started, delayed receipt | 4/4 | Stayed reserved | Stayed reserved |
+| Started, missing receipt | 0/4 | Stayed reserved | Stayed reserved |
+
+Both policies verified 16/20 exact findings with no late trials. Each paid
+20 local archive launches, **1.25 launches per verified finding**. Total
+wall time divided by verified findings was 354.24 ms for expiry and 298.03 ms
+for voluntary release, including startup, unresolved work and shutdown.
+Each policy rejected 192 replayed proofs and stale or repeated commands.
+No replacement launched for a pending read. Revocation blocked reconnection.
+
+A repeat matched all 40 outcomes apart from timing. With a retained handle
+the two means were 203.42 and 0.47 ms. These are small, correlated local
+samples. Neither process lost its key. The experiment used no inference and
+cannot establish model savings, skill growth or recovery from client death.
+
 ## Can a member stay quiet without missing a handoff?
 
 [Trial rows](2026-12-26-handoff.json) · [Protocol](../product/evaluation.md#can-a-remembered-wait-survive-a-handoff)
@@ -1162,6 +1216,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |
 | `npm run measure:reconnect` | Four macOS releases with overlapping observer sessions and a deterministic CLI. No inference. |
 | `npm run measure:threads` | Offline handoffs across two archive threads. Append `-- --isolate` for separate storage and decision controls. |
+| `npm run measure:offers` | macOS. Reconnect a volunteer before and after launch with a 200 ms review interval. |
 | `npm run measure:isolated` | macOS. Two restricted, separately keyed clients with different private histories. |
 | `npm run measure:windows` | Test retention, forgetting and public lookup. Append `-- --feedback` for transfer after an answered or unanswered question. |
 | `npm run measure:clarification` | Offline comparison of silence, immediate questions and delayed questions with three response schedules. |

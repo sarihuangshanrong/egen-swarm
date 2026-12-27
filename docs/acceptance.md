@@ -296,6 +296,15 @@ Run `node --test test/isolated-questions.test.ts` for the purpose of a proof,
 reconnection, withdrawal, mismatched snapshots, a revised notice and rescoring.
 Only the two-process cases require the macOS sandbox.
 
+Run `npm run measure:offers` on macOS for [volunteer reconnection](evidence/README.md#can-a-returning-volunteer-unblock-a-peer).
+Expect 20 attempts per policy with a five-second deadline. Count missing
+receipts as unresolved and include their launches in cost. Compare time
+to reopen only within a given interruption. Use
+`node --test test/offer-recovery.test.ts` to check stale offers, scope edits,
+journal restart and duplicate settlement. For cost comparisons run
+`node --test test/metrics.test.ts test/mixed.test.ts`. Dropping a single
+Pi estimate must prevent reporting savings even with full delivery.
+
 ## Status reports from mixed evidence
 
 Run `npm run measure -- --mixed-rules` for private decisions and

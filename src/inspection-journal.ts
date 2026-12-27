@@ -37,6 +37,16 @@ interface State {
   result: CheckResult | null;
   reply?: ReplyLink;
   questions?: PublicQuestion[];
+  reopened?: true;
+}
+
+// Only an unstarted, conditional offer can carry the existing clarification
+// into another opening. Keep the original reply and question immutable.
+function dropOffer(s: State) {
+  const offer = s.held;
+  if (offer?.state !== "offered") return;
+  if (offer.afterReply !== undefined && offer.afterReply === s.reply?.revision) s.reopened = true;
+  s.held = null;
 }
 
 // The current public check takes precedence over any prior private response.
@@ -48,6 +58,7 @@ export function inspectionAttention(view: (CheckPacket & { commitment: unknown }
 
 export type InspectionView = CheckPacket & {
   generation: number;
+  reopened?: true;
   commitment: { holder: string; state: Commitment["state"]; reviewAt: number; generation: number } | null;
   reply?: ReplyLink & { question?: PublicQuestion };
 };
@@ -59,7 +70,7 @@ export function clarificationAttention(view: InspectionView | undefined, revisio
   const { generation, position, question } = view.reply;
   if (question?.answer?.scope === "changed") return "uncertain";
   if (view.commitment?.state === "pending" || finding(view.required, view.records)) return "wait";
-  if (generation !== view.generation) return view.commitment ? "wait" : "uncertain";
+  if (generation !== view.generation) return view.commitment ? "wait" : view.reopened ? "wake" : "uncertain";
   if (position !== (view.commitment?.state ?? "open")) return inspectionAttention(view);
   return question?.answer?.scope === "confirmed" ? "wake" : "uncertain";
 }
@@ -131,7 +142,7 @@ export class InspectionJournal {
       if (s.generation === undefined) s.generation = s.held ? 1 : 0;
       const held = s.held;
       if (held?.state === "offered" && (this.#now() >= held.reviewAt || !same(held, this.#grant(held.member)))) {
-        s.held = null;
+        dropOffer(s);
       }
       const result = apply(s);
       const updated = JSON.stringify(s);
@@ -153,6 +164,7 @@ export class InspectionJournal {
         || (position !== "open" && position !== "offered") || !current(s, link)
         || finding(this.#packet.required, this.#packet.records)) return false;
       s.reply = link;
+      delete s.reopened;
       return true;
     });
   }
@@ -166,10 +178,11 @@ export class InspectionJournal {
     const owns = (h: Commitment | null, id: string) =>
       h?.member === member && h.id === id && h.state === "offered" && same(h, { payer, version }) && live();
     const { required, records } = this.#packet;
-    const view = ({ held, result, generation, reply, questions }: State): InspectionView => {
+    const view = ({ held, result, generation, reply, questions, reopened }: State): InspectionView => {
       const question = questions?.at(-1);
       return {
         required, records: result ? [...records, result] : records, generation,
+        ...(reopened && { reopened }),
         commitment: held && { holder: held.member, reviewAt: held.reviewAt, state: held.state, generation },
         ...(reply && { reply: { ...reply, ...(question?.revision === reply.revision && { question }) } }),
       };
@@ -197,18 +210,23 @@ export class InspectionJournal {
       }),
       // An independent volunteer does not need a question. A volunteer relying
       // on a specific clarification must still have that opening at commit.
-      volunteer: (reviewMs: number, afterReply?: number) => this.#change(s => {
+      volunteer: (reviewMs: number, afterReply?: number, generation?: number) => this.#change(s => {
         const reviewAt = this.#now() + reviewMs;
         if (!Number.isSafeInteger(reviewMs) || reviewMs <= 0 || !Number.isSafeInteger(reviewAt)
           || !live() || s.held || s.result || s.reserved.includes(payer) || finding(required, records)) return;
-        if (afterReply !== undefined && clarificationAttention(view(s), afterReply) !== "wake") return;
+        if (generation !== undefined && generation !== s.generation) return;
+        if (afterReply !== undefined) {
+          if (s.reopened && generation !== s.generation) return;
+          if (clarificationAttention(view(s), afterReply) !== "wake") return;
+        }
+        delete s.reopened;
         s.generation++;
         s.held = { member, payer, version, reviewAt, state: "offered", id: randomUUID(), afterReply };
         return s.held.id;
       }),
       release: (id: string) => this.#change(s => {
         if (!owns(s.held, id)) return false;
-        s.held = null;
+        dropOffer(s);
         return true;
       }),
       // Only this transition authorizes a launch. A lost reply remains pending.

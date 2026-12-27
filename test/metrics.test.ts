@@ -6,8 +6,8 @@ import { offlineEngine, simulate } from "../src/simulation.ts";
 import type { Receipt } from "../src/inner-world.ts";
 
 const trial: Delivery = { caseId: "one", verified: true, wallMs: 500, executions: 2, piCalls: 2,
-  jevCalls: 0, incomplete: 0, piTokens: 200, jevTokens: 0, estimatedModelUsd: 0.01 };
-const gated = { ...trial, piCalls: 1, jevCalls: 2, estimatedModelUsd: 0.008 };
+  piEstimatesUsd: [0.005, 0.005], jevCalls: 0, incomplete: 0, piTokens: 200, jevTokens: 0, estimatedModelUsd: 0.01 };
+const gated = { ...trial, piEstimatesUsd: [0.002], piCalls: 1, jevCalls: 2, estimatedModelUsd: 0.008 };
 
 test("Cost includes failed delivery and fallback. Empty and unpriced groups have no unit price", () => {
   const failure = { ...trial, caseId: "two", verified: false, estimatedModelUsd: 0.005 };
@@ -21,18 +21,22 @@ test("Cost includes failed delivery and fallback. Empty and unpriced groups have
   assert.equal(usage([pi, jev], prices).estimatedModelUsd, null);
   assert.equal(usage([pi, jev], prices, 0.002).estimatedModelUsd, 0.005);
   assert.equal(usage([pi, jev], prices, 0.002).jevTokens, null);
+  const missing = usage([pi, jev, { ...pi }], prices, 0.002);
+  assert.deepEqual(missing.piEstimatesUsd, [0.003, null]);
+  assert.equal(missing.estimatedModelUsd, null);
 });
 
 test("No savings claims on missing cases, lost quality, duplicate work, route failure or unknown cost", () => {
-  assert.equal(compare([trial], [gated]).estimatedModelSavingsPct, 20);
-  assert.equal(compare([trial], [{ ...gated, estimatedModelUsd: 0 }]).estimatedModelSavingsPct, null);
-  assert.ok(compare([trial], [{ ...gated, estimatedModelUsd: 0.012 }]).estimatedModelSavingsPct! < 0);
+  assert.equal(compare([trial], [gated]).estimatedModelSavingsPct, null);
+  assert.equal(compare([trial], [gated], 0.003).estimatedModelSavingsPct, 20);
+  assert.equal(compare([trial], [{ ...gated, estimatedModelUsd: 0 }], 0.003).estimatedModelSavingsPct, null);
+  assert.ok(compare([trial], [{ ...gated, piEstimatesUsd: [0.006], estimatedModelUsd: 0.012 }], 0.003).estimatedModelSavingsPct! < 0);
   for (const candidate of [[], [{ ...gated, caseId: "other" }], [gated, gated], [{ ...gated, incomplete: 1 }],
     [{ ...gated, jevCalls: 0 }], [{ ...gated, executions: 3 }], [{ ...gated, estimatedModelUsd: null }]]) {
-    assert.equal(compare([trial], candidate).estimatedModelSavingsPct, null);
+    assert.equal(compare([trial], candidate, 0.003).estimatedModelSavingsPct, null);
   }
   assert.equal(compare([trial, { ...trial, caseId: "two" }],
-    [gated, { ...gated, caseId: "two", verified: false, estimatedModelUsd: 0.0001 }]).estimatedModelSavingsPct, null);
+    [gated, { ...gated, caseId: "two", verified: false }], 0.003).estimatedModelSavingsPct, null);
 });
 
 test("A gateway estimate must match one exact response and route, including a billed truncation", () => {
@@ -107,13 +111,29 @@ test("Matching early results cannot price the full release matrix", () => {
   const ids = ["single", "open", "reminders"].flatMap(s => [s + "-forward", s + "-reverse"]);
   const counts = (id: string) => ({ assessed: id.startsWith("open-") ? 4 : 2, missed: 0, uncertain: 0 });
   const pi = ids.map(caseId => ({ ...trial, caseId, attention: counts(caseId),
+    piEstimatesUsd: Array<number>(counts(caseId).assessed).fill(0.005),
     piCalls: counts(caseId).assessed, estimatedModelUsd: counts(caseId).assessed * 0.005 }));
   const hybrid = ids.map(caseId => ({ ...gated, caseId, attention: counts(caseId),
+    piEstimatesUsd: [counts(caseId).assessed * 0.001],
     jevCalls: counts(caseId).assessed, estimatedModelUsd: counts(caseId).assessed * 0.004 }));
-  const rules = pi.map(row => ({ ...row, piCalls: 0, piTokens: 0, estimatedModelUsd: 0 }));
+  const rules = pi.map(row => ({ ...row, piEstimatesUsd: [], piCalls: 0, piTokens: 0, estimatedModelUsd: 0 }));
   const tariff = 0.003;
   assert.ok(compareRelease(rules, pi, hybrid, tariff).estimatedModelSavingsPct! > 0);
-  for (const damage of [{ attention: undefined }, { attention: { assessed: 2, missed: 1, uncertain: 0 } },
+  // All 16 decisions escalate, but only six Pi estimates survive. The old
+  // aggregate check accepted a synthetic 25% saving on this exact matrix.
+  const partial = hybrid.map(r => ({ ...r, piCalls: r.jevCalls, piEstimatesUsd: [0.002],
+    estimatedModelUsd: r.jevCalls * tariff + 0.002 }));
+  assert.equal(summarize(partial).estimatedModelUsd, 0.06);
+  assert.equal(summarize(pi).estimatedModelUsd, 0.08);
+  assert.equal(compare(pi, partial, tariff).estimatedModelSavingsPct, null);
+  assert.equal(compareRelease(rules, pi, partial, tariff).estimatedModelSavingsPct, null);
+  const restored = partial.map(r => ({ ...r, piEstimatesUsd: Array<number>(r.piCalls).fill(0.002),
+    estimatedModelUsd: r.jevCalls * tariff + r.piCalls * 0.002 }));
+  assert.equal(compareRelease(rules, pi, restored, tariff).estimatedModelSavingsPct, 0);
+  assert.equal(compareRelease(rules, pi.map(r => ({ ...r, piEstimatesUsd: [] })), restored, tariff)
+    .estimatedModelSavingsPct, null);
+  for (const damage of [{ piEstimatesUsd: [0.001] }, { piEstimatesUsd: [null] },
+    { piEstimatesUsd: [0] }, { piEstimatesUsd: [] }, { attention: undefined }, { attention: { assessed: 2, missed: 1, uncertain: 0 } },
     { attention: { assessed: 2, missed: 0, uncertain: 1 } }, { wallMs: -1 },
     { piCalls: 3 }, { attention: { assessed: 3, missed: 0, uncertain: 0 } }]) {
     const masked = [{ ...hybrid[0]!, ...damage }, ...hybrid.slice(1)];
@@ -134,7 +154,7 @@ test("Matching early results cannot price the full release matrix", () => {
   for (const bad of [undefined, null, 0, -1, Infinity, 0.004, 0.005]) {
     assert.equal(compareRelease(rules, pi, hybrid, bad).estimatedModelSavingsPct, null);
   }
-  const noFallback = hybrid.map(row => ({ ...row, piCalls: 0, piTokens: 0 }));
+  const noFallback = hybrid.map(row => ({ ...row, piEstimatesUsd: [], piCalls: 0, piTokens: 0 }));
   assert.equal(compareRelease(rules, pi, noFallback, tariff).estimatedModelSavingsPct, null);
   assert.ok(compareRelease(rules, pi, noFallback, 0.004).estimatedModelSavingsPct! > 0);
   assert.equal(replacementLimits(pi.slice(1)), null);

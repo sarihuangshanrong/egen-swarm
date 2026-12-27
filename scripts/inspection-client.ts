@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { AgentMemory } from "../src/memory.ts";
-import { prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
+import { prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
 
 const [name, owner, own, other, policy, seed] = process.argv.slice(2);
 if (!name || !owner || !own || !other || !process.permission || !process.send
@@ -28,6 +28,7 @@ try {
   const pair = generateKeyPairSync("ed25519");
   process.send({ denied, pin: pair.publicKey.export({ type: "spki", format: "der" }).toString("base64") });
   let pending: ReturnType<typeof prepareQuestion>;
+  let release: ReturnType<typeof prepareOfferRelease>;
   while (process.connected) {
     const [request] = await once(process, "message");
     if (request.type === "close") break;
@@ -45,6 +46,11 @@ try {
       process.send(pending?.(request.public) ?? { type: "wait" });
     } else if (request.type === "opening") {
       process.send(proposeInspection(request.view, true) ?? { type: "wait" });
+    } else if (request.type === "accepted") {
+      release = prepareOfferRelease(name, request.id, request.view);
+      process.send({ type: "received" });
+    } else if (request.type === "resumed") {
+      process.send(release?.(request.view, policy === "return") ?? { type: "wait" });
     } else if (request.type === "offered") {
       process.send({ type: "start", id: request.id });
     } else throw new Error("Unexpected inspection message");

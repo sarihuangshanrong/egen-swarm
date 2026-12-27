@@ -92,6 +92,7 @@ test("A complete matrix can omit escalation costs. Incorrect and late decisions 
   const rows: AttentionRow[] = plan(true).map(({ caseId, mode, expected }) => ({
     caseId, mode, expected, actual: expected, wallMs: 1, incomplete: 0,
     jevCalls: Number(mode === "jev"), piCalls: Number(mode === "magpie" || mode === "jev"),
+    piEstimatesUsd: mode === "rules" ? [] : [0.006],
     piTokens: null, jevTokens: null, estimatedModelUsd: mode === "jev" ? 0.003 : mode === "magpie" ? 0.006 : 0,
   }));
   assert.ok(completeAttention(rows, true));

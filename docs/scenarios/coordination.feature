@@ -211,3 +211,20 @@ Feature: Finding work and keeping commitments without a lead
     Then silence cannot clear the offer or spend the holder's allowance
     And the holder can still release it without a replacement
     And a draft about the previous offer cannot question a new holder
+
+  @ES-04 @ES-06 @ES-07 @ES-19
+  Scenario: A returning volunteer releases an unstarted check
+    Given two peers saw the same public confirmation
+    And the first offered to check it before losing its connection
+    When the same member reconnects and voluntarily releases the original offer
+    Then the second peer can see a new opening without another confirmation
+    And the second peer's draft from the previous opening is refused
+    And no old session can start or clear a replacement's offer
+    And a scope edit invalidates reliance on the original confirmation
+
+  @ES-06 @ES-07 @ES-09
+  Scenario: A connection drops after an archive read starts
+    Given a volunteer already reserved a read and started it
+    When the member reconnects after the review deadline without a receipt
+    Then the original reservation stays pending and no second read starts
+    And a later exact receipt can settle only once

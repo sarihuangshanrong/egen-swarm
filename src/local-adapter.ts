@@ -100,6 +100,12 @@ export function inspectionAdapter(port: ReturnType<InspectionJournal["bind"]>, k
       const view = port.read();
       return view ? { type: "view", view } as const : refused;
     }
+    if (req.type === "volunteer" && keys.length === 3 && keys.includes("generation")
+      && keys.includes("revision") && typeof req.revision === "number" && Number.isSafeInteger(req.revision)
+      && typeof req.generation === "number" && Number.isSafeInteger(req.generation)) {
+      const id = port.volunteer(reviewMs, req.revision, req.generation);
+      return id ? { type: "offered", id } as const : refused;
+    }
     if (keys.length !== 2) return refused;
     if (keys.includes("revision") && typeof req.revision === "number" && Number.isSafeInteger(req.revision)) {
       if (req.type === "ask" && port.ask(req.revision)) return { type: "posted" } as const;

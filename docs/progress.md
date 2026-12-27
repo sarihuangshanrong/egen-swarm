@@ -169,7 +169,21 @@ Decision Bind drafts to the thread, target, generation and revision. Give member
 
 Retest All 128 rows matched on a second run apart from timing. Four corrected notices recovered four findings in eight additional paired attempts. No stale post or repeated launch succeeded. The separate OpenClaw observer discarded competing and revoked results.
 
-Next Test loss of an isolated client's connection after volunteering and before start. Compare ordinary expiry with a narrowly authorized voluntary release on reconnect. Check that an old client cannot start or clear the replacement's offer and that a pending launch stays reserved. Keep live comparisons pending Jev access, pricing and authorized spend.
+Observed [Volunteer reconnection](evidence/README.md#can-a-returning-volunteer-unblock-a-peer) tested whether a returning holder could shorten a peer's wait. Under a 200 ms review interval the retained-handle mean fell from 202.64 to 0.47 ms. Both policies verified 16/20 findings and used 1.25 archive launches per verified finding. Four missing receipts per policy stayed unresolved.
+
+Gap Before the fix, a fresh peer stalled in all three probes after release, expiry or revocation. The original confirmation referred to an older opening. The new comparison keeps both processes alive. It cannot show the effect of losing a private key.
+
+Decision Reopen only an unchanged conditional offer before launch. Check the current generation and revision before accepting a fresh volunteer. Keep release voluntary and private. Preserve reservations through missing receipts.
+
+Retest All 40 outcomes and the earlier 128 isolated question rows matched apart from timing. A SQLite restart retained both the new opening and the later pending launch. OpenClaw discarded revoked and competing responses.
+
+Observed A [partial pricing counterexample](evidence/README.md#can-a-positive-escalation-total-still-omit-charges) falsely showed a 25% saving after ten escalation estimates went missing from six synthetic deliveries.
+
+Decision Reconcile a redacted amount for every Pi request with the Jev tariff. Report unknown for a missing amount. These synthetic prices establish no Jev benefit.
+
+Retest The incomplete matrix now returns unknown. Restoring all 16 estimates yields zero savings. The offline release controls verified 6, 6, 6 and 0 of six deliveries with 0, 0, 6 and 24 missed assessments respectively. The mixed controls reproduced 4/8, 4/8 and 8/8.
+
+Next Test a real isolated client exit between offer and launch. Compare a fresh client with no key against explicit owner re-enrollment under a new grant. Reject any old handle, avoid reassigning pending work and count all launches. Keep live comparisons pending Jev access, pricing and authorized spend.
 
 ## Stage 7 · Continuity
 
