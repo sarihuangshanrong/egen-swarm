@@ -238,6 +238,70 @@ the control to reproduce the expected decisions. Report raw unit costs
 separately even when savings cannot be stated. Offline transport checks
 use artificial decisions and amounts to test this accounting only.
 
+### Does remembering a withdrawn source help on a new request?
+
+Test whether a member can decline a repeated inspection from a short
+public request without missing a new finding. In session one, run the
+local archive, have a peer cite the result, then withdraw it. Observe the
+public history once. Optionally retain only a private reference to the
+withdrawal. Close SQLite. In session two, reopen the notebook and show
+only the required target, proposed archive source, history identity and
+event count. The public log remains available to both owners. The count
+alone cannot establish that the log is the same.
+
+Use two starting checks, both assignments of first author, and the seven
+follow-ups below. Rotate six policies across these 28 attempts each.
+Always charge the acquisition read and archive launch, including for the
+fresh control. Allow five seconds per pair of sessions, including setup
+and cleanup. No inference, external requests or retries.
+
+| Follow-up | Required outcome |
+| --- | --- |
+| Unchanged withdrawal | Withhold the retired source |
+| Corrected report in the same log | Cite the new correction |
+| New log with identical target and count | Cite the live run in the new log |
+| Two active reports disagree | Recognize the dispute and withhold a result |
+| New snapshot, same operation, revision, target and source name | Read the archive and cite the new status |
+| Same snapshot and source name, new target | Read the archive and cite the new status |
+| Different check and source | Read the archive and cite the new status |
+
+Start with 109 Italian captions (failed) or 110 encrypted backup restore
+(passed). Use 112 and 113 for new snapshots, French and plain backup for
+new targets, and reverse the starting status in all four cases. For the
+unrelated check use 111 two-device sync (failed) or 108 PDF export (passed).
+The surviving correction must cite recheck-b. A new log has two events,
+a preliminary report and a correction citing run-109 or run-110.
+
+Compare an empty notebook, a retained withdrawal bound to the exact
+history version, a selectively forgotten reference, direct public lookup
+without recall, full log replay and blind refusal on source name alone.
+Fresh, forgotten and retained use the same public lookup on a cache miss.
+Count current public evidence reads separately from the common request
+header, private recall and archive launches. Measure serialized response
+bytes as a local payload size, never as a network bill or token count.
+
+Predict 20 exact findings, eight unresolved requests and 40 total
+archive launches per safe policy. Blind refusal should miss 16 reachable
+findings. Retention can avoid four public reads on unchanged requests but
+should save none on the twelve new archive checks. Count an unjustified
+refusal and a missed dispute separately. A correct stop earns no delivery
+credit. A new grant, an intervening edit or a different history with the
+same count must never authorize stale work. Replaying a forgotten event
+must not restore the private note. Test those boundaries separately.
+
+#### Can a current request avoid a redundant read without memory?
+
+The first run exposed an extra read in all twelve new checks. When the
+authenticated request reports zero events, fetching empty history adds
+no evidence. Compare direct public lookup with an optional fast path on
+the same 28 pairs per policy. Keep both sessions, deadline, counting
+rules and archive charges unchanged. Neither policy consults the notebook.
+Expect 28 versus 16 additional evidence reads, identical visible outcomes
+and 40 archive launches each. Invalidate the shortcut on any change to the
+log, scope or authorization before launch or during the read. A header
+supplies no authority to inspect or speak. Never equate fewer serialized
+responses with lower inference charges.
+
 ### Can volunteers avoid overlapping archive work?
 
 Repeat the four incomplete requests A2, B1, C1 and D2 in both member orders.

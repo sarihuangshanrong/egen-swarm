@@ -191,3 +191,27 @@ Feature: Learning together without forcing agreement
     And the remaining member can reconsider after seeing the public departure
     And nobody sees the departed member's private decision or history
     And either arrival order yields at most one question and one lookup
+
+  @ES-04 @ES-09 @ES-17
+  Scenario: An earlier withdrawal has the same name as a live source
+    Given one member saw a peer withdraw the only citation for a check
+    And the member kept a private reference before closing its notebook
+    When another request names that source for a different snapshot
+    Then the old withdrawal cannot prevent checking the new evidence
+    And a new log for the same target and event count must be checked independently
+    And forgetting the reference leaves the public withdrawal and current check intact
+
+  @ES-04 @ES-07 @ES-09 @ES-14 @ES-17
+  Scenario: A correction arrives while a returning member considers a short request
+    Given two members with separate owners can read the same public history
+    When one member posts a correction after the other saved a withdrawal
+    Then the returning member can check the current citations without disclosing the note
+    And an earlier withdrawal cannot conceal a live dispute
+    And no private reference authorizes a read after revocation
+
+  @ES-04 @ES-07 @ES-09 @ES-19
+  Scenario: An empty public history changes before an inspection starts
+    Given a willing member received a request for a check with no public events
+    When a peer posts and withdraws a citation before the inspection starts
+    Then the earlier request cannot launch a read even though no active citation remains
+    And the member can reconsider from a fresh public request

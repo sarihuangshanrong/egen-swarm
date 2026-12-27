@@ -23,7 +23,8 @@ export async function reviewHistory(read: () => CheckHistoryView | undefined, ap
   }
   const valid = () => {
     const current = read();
-    return !!current && permit.valid() && historyExcerpt(current) === excerpt && approved(excerpt);
+    return !!current && current.history === view.history && permit.valid()
+      && historyExcerpt(current) === excerpt && approved(excerpt);
   };
   return inner.assess({ topic: "history", excerpt, shareable: true },
     { valid, reserve: backend => valid() && permit.reserve(backend), blocked: () => permit.blocked() },

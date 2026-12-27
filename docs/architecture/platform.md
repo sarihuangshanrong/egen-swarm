@@ -157,6 +157,29 @@ projection, membership and the event history before escalation and on
 return. A model judges attention only. The host still checks citations
 independently. Neither a wake nor a wait can restore a withdrawn run.
 
+### Returning to a withdrawn source
+
+A short public request identifies the target, proposed source, host log
+and event count. Each new log gets a fresh opaque ID, even after a rebuild
+of identical events. The ID grants no access. A current reader can ask
+for all active citations plus the retirement state of the proposed source.
+This projection excludes grant versions, keeps both sides of a dispute
+and leaves the decision to the reader. The full public log remains available.
+
+A member can [remember a withdrawal](../../src/withdrawal-memory.ts) when
+it leaves no active report. The private note stores the source name under
+the log and event reference in that membership's notebook. It can only
+inform a private wait. The reader rechecks the log identity, count and
+exact target before relying on the note. Forgetting removes the note body
+and leaves a marker against event replay. A changed log requires a fresh
+review. The log identifier stays out of external assessment inputs.
+
+With no events a reader can skip the initial evidence query. Preparing a
+lookup still checks the current request, grant and target. The single-use
+lookup rejects intervening edits before launch and before returning a
+result, even if an addition and withdrawal leave the active set empty.
+A private result does not authorize publication.
+
 ### Inspection clients with independent timing
 
 The [inspection adapter](../../src/local-adapter.ts) binds one journal member

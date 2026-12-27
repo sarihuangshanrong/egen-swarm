@@ -207,7 +207,15 @@ Decision Keep correction and withdrawal links bound to their original author and
 
 Retest All 96 rows matched on a repeat apart from timing. Current evidence plus selective lookup delivered 16/24 with 12 local launches versus 24 for unconditional lookup. Each withheld eight answers. The 24 earlier decision outcomes and 64 two-member findings reproduced. The OpenClaw observer discarded revoked and competing responses. The new comparison rejected the synthetic false saving. Jev credentials, pricing and authorized spend remain unavailable. No inference ran.
 
-Next Test whether retaining the identity of a withdrawn source improves a new session when only a recent excerpt is visible. Compare fresh, retained, forgotten and direct public lookup on new checks and reused source names across snapshots. Count acquisition and revalidation reads, missed corrections and stale refusals. Keep the model comparison pending authorized access and pricing.
+Observed [Withdrawal recall](evidence/README.md#does-remembering-a-withdrawal-improve-a-new-check) tested whether remembering a withdrawn citation helped on a later request. Retention, forgetting, fresh memory, direct lookup and full replay each verified 12/12 new checks and 20/28 overall. Each used 40 archive launches including acquisition. Name-only refusal lost 16 reachable findings.
+
+Gap Four successful recalls saved four evidence queries but still needed four version checks. Equal-length logs had indistinguishable counters. A later probe also suppressed a request after its target was altered without changing its counter or log ID. Public reads were local. No evidence shows autonomous growth or lower provider costs.
+
+Decision Bind a private wait to the source, exact target, history identity and event count. Expose the same current evidence to both members. Let a volunteer skip fetching an empty history only after the host verifies the request again. Keep forgetting independent from public history.
+
+Retest The 168 session pairs reproduced apart from timing. The [56-case follow-up](evidence/README.md#can-the-public-request-avoid-an-empty-response) reduced additional public queries from 28 to 16 at 20/28 verified findings per policy. Timing reversed on repeat. A changed target or rebuilt history invalidated the previous wait. The earlier 96 history, 20 snapshot and 64 finding outcomes matched. OpenClaw discarded revoked and competing responses.
+
+Next Test the empty-history shortcut through authenticated isolated client processes. Compare public exchanges and verified findings against direct lookup. Change the grant or add and withdraw a report between observation and launch. Keep the live model comparison pending Jev access, tariff and authorized spend.
 
 ## Stage 7 · Continuity
 

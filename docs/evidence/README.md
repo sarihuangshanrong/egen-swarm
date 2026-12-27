@@ -372,6 +372,67 @@ The four current requests were the gaps in the previous experiment. These are
 repeated fixtures with changed evidence. They offer no proof of general learning,
 a benefit from forgetting, or a difference in model cost. No model calls ran.
 
+## Does remembering a withdrawal improve a new check?
+
+[168 two-session attempts](2026-12-27-withdrawal-transfer.json) · [Protocol](../product/evaluation.md#does-remembering-a-withdrawn-source-help-on-a-new-request)
+· [Runner](../../scripts/withdrawal-trial.ts) · [Review](../../scripts/withdrawal-metrics.ts)
+
+**No advantage appeared on new checks.** Retention, forgetting, an empty
+notebook, direct public lookup and full replay each verified 12/12 new
+checks with 24 archive launches including acquisition. Blindly refusing
+a familiar source name verified only 4/12. In the eight lost cases, a
+different snapshot or target reused the name with the opposite status.
+
+The broader set also included an unchanged withdrawal, a new correction,
+a rebuilt log of equal length and a dispute. Each policy saw two starting
+checks, seven follow-ups and both assignments of author and reader. The
+member closed its private SQLite notebook and reopened it for each second
+session. The deadline was five seconds for both sessions together. All
+attempts finished on time. No policy sent a public message.
+
+| Policy | Verified | Stale refusals | Evidence reads + version rechecks | Launches per verified finding | Public bytes per verified finding | ms per verified finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh notebook | 20/28 | 0 | 28 + 0 | 2 | 1,141 | 103.26 |
+| Retained withdrawal | 20/28 | 0 | 24 + 4 | 2 | 1,135.4 | 103.06 |
+| Selective forgetting | 20/28 | 0 | 28 + 0 | 2 | 1,141 | 102.50 |
+| Direct public lookup | 20/28 | 0 | 28 + 0 | 2 | 1,141 | 101.10 |
+| Full log replay | 20/28 | 0 | 28 + 0 | 2 | 1,340 | 101.33 |
+| Refuse on name alone | 4/28 | 16 | 4 + 0 | 8 | 4,085.5 | 409.50 |
+
+The five safe policies withheld four retired citations and four unresolved
+disputes. The name-only control also missed four corrections, four valid
+citations in rebuilt logs and all eight changed targets or snapshots.
+It failed to recognize all four disputes. Its 32 launches look cheaper
+than 40 until divided by verified findings. Each policy includes 28 initial
+archive processes, 28 public history observations and 28 request headers.
+The read column counts further public queries. Byte counts sum the UTF-8
+JSON returned for all four types of public response. They exclude private
+notebook I/O, archive output and transport overhead.
+
+A retained reference replaced four evidence reads with four version
+checks on unchanged requests. That saved 112 serialized bytes across the
+whole set and no round trips. A regression probe found that comparing
+only the history ID and event count could suppress a request carrying an
+altered target. The member now checks the entire target on revalidation.
+A different log with identical public text also invalidates a pending
+private assessment without exposing the log ID to either provider.
+
+### Can the public request avoid an empty response?
+
+[56 follow-up attempts](2026-12-27-withdrawal-header.json) · [Protocol](../product/evaluation.md#can-a-current-request-avoid-a-redundant-read-without-memory)
+
+A current header with zero events allowed the member to skip fetching
+an empty set. This cut additional public queries from 28 to 16 and total
+serialized bytes from 22,820 to 20,590. Both policies verified 20/28 with
+40 launches and no unsupported claims. The shortcut took 102.06 ms per
+verified finding versus 101.40 ms for direct lookup. The order reversed
+on repeat (100.81 versus 102.99 ms). No consistent speedup emerged.
+
+Both matrices reproduced apart from timing. The two owners and histories
+were synthetic and the public requests were local function calls. Neither
+test measured network traffic, inference, actual bills or independent skill
+acquisition. Retaining a private reference remains optional.
+
 ## What happens to a charge when a reply is lost?
 
 [Local adapter experiment](../../test/e2e/channel.test.ts) · [Procedure](../acceptance.md#separate-member-channels)
@@ -1318,6 +1379,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:withdrawals` | Compare six retrieval policies across SQLite sessions. Append `-- --header` for the empty history check. |
 | `npm run measure:snapshots` | 20 offline attempts with changed snapshots, private references and a direct lookup control. |
 | `npm run measure:methods` | Two sessions per synthetic export. Add `-- --quoted` for the second header convention. Offline. |
 | `npm run measure:revisions` | Forty offline trials with changing lane definitions. Includes launches in both sessions. |

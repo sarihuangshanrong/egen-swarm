@@ -13,3 +13,7 @@
 109	Captions	Quartz 2	Italian	failed	run-109
 110	Restore	Vale 4	encrypted backup	passed	run-110
 111	Sync	Wren 9	two devices	failed	run-111
+112	Captions	Quartz 2	Italian	passed	run-109
+113	Restore	Vale 4	encrypted backup	failed	run-110
+109	Captions	Quartz 2	French	passed	run-109
+110	Restore	Vale 4	plain backup	failed	run-110

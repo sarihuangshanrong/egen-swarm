@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { finding, sameCheck, type CheckResult, type CheckTarget } from "./check-evidence.ts";
 import { checkMember, publicPacket } from "./inspection-thread.ts";
 
@@ -7,8 +8,15 @@ type Entry =
   | { author: string; kind: "withdraw"; previous: string };
 
 export interface CheckHistoryView {
+  history: string;
   required: CheckTarget;
   events: Entry[];
+}
+
+export interface HistoryHead {
+  history: string;
+  sequence: number;
+  required: CheckTarget;
 }
 
 interface Access {
@@ -52,10 +60,12 @@ export function historyExcerpt(view: CheckHistoryView) {
 // One immutable target on a trusted local host. The authority verifies source
 // provenance and changes the version on departure, rejoin or grant revision.
 export class CheckHistory {
+  // A rebuilt log must not inherit a withdrawal from another log of equal length.
+  readonly #history = randomUUID();
   readonly #required: CheckTarget;
   readonly #access: (member: string) => Access | undefined;
   readonly #events: Entry[] = [];
-  readonly #active = new Map<string, { member: string; version: string }>();
+  readonly #active = new Map<string, { member: string; version: string; result: CheckResult }>();
   readonly #used = new Set<string>();
 
   constructor(required: CheckTarget, access: (member: string) => Access | undefined) {
@@ -75,10 +85,17 @@ export class CheckHistory {
       const holder = this.#active.get(source);
       return holder?.member === member && holder.version === version;
     };
+    const header = (): HistoryHead => ({ history: this.#history, sequence: this.#events.length, required: { ...this.#required } });
+    const active = () => Array.from(this.#active.values(), item => ({ ...item.result }));
+    const retired = (source: string) => this.#used.has(source) && !this.#active.has(source);
     const read = (): CheckHistoryView | undefined => live()
-      ? structuredClone({ required: this.#required, events: this.#events }) : undefined;
+      ? structuredClone({ history: this.#history, required: this.#required, events: this.#events }) : undefined;
     return {
       read,
+      head: () => live() ? header() : undefined,
+      // Same facts for every current member. Include both sides of a dispute.
+      evidence: (source: string) => live() && typeof source === "string" && /^[A-Za-z0-9._-]{1,64}$/.test(source)
+        ? { ...header(), records: active(), retired: retired(source) } : undefined,
       report: (record: CheckResult, previous?: string) => {
         const result = finding(this.#required, [record]);
         if (!result || !live()?.mayCite({ ...result }) || this.#used.has(result.source)) return false;
@@ -87,7 +104,7 @@ export class CheckHistory {
           this.#active.delete(previous);
           this.#events.push({ author: member, kind: "correct", previous, result });
         } else this.#events.push({ author: member, kind: "report", result });
-        this.#active.set(result.source, { member, version });
+        this.#active.set(result.source, { member, version, result });
         this.#used.add(result.source);
         return true;
       },
@@ -99,18 +116,20 @@ export class CheckHistory {
       },
       // A member explicitly opts into a read. The result is private and grants
       // no right to publish. A later edit invalidates both delay and delivery.
-      prepareLookup: (inspect: (target: CheckTarget) => CheckResult | undefined, always = false) => {
-        const initial = read();
-        if (!initial || !live()?.mayInspect) return;
-        const { records, retired } = currentEvidence(initial);
+      prepareLookup: (inspect: (target: CheckTarget) => CheckResult | undefined, always = false, expected?: HistoryHead) => {
+        if (!live()?.mayInspect) return;
+        const initial = header();
+        if (expected && (expected.history !== initial.history || expected.sequence !== initial.sequence
+          || !sameCheck(expected.required, initial.required))) return;
+        const records = active();
         if (!always && records.length) return;
-        const valid = () => live()?.mayInspect && initial.events.length === this.#events.length;
+        const valid = () => live()?.mayInspect && initial.sequence === this.#events.length;
         let used = false;
         return () => {
           if (used || !valid()) return;
           used = true;
           const result = inspect({ ...initial.required });
-          if (!valid() || !result || !sameCheck(initial.required, result) || retired.has(result.source)) return;
+          if (!valid() || !result || !sameCheck(initial.required, result) || retired(result.source)) return;
           const existing = records.find(record => record.source === result.source);
           if (existing && existing.status !== result.status) return;
           return finding(initial.required, existing ? records : [...records, result]);
@@ -118,4 +137,24 @@ export class CheckHistory {
       },
     };
   }
+}
+
+// Decide locally from the public request. Only the holder of the bound port
+// can prepare an inspection, and preparation alone never launches it.
+export function reviewSource(port: Pick<ReturnType<CheckHistory["bind"]>, "evidence" | "prepareLookup">,
+  request: HistoryHead, source: string, inspect: (target: CheckTarget) => CheckResult | undefined,
+  skipEmpty = true) {
+  if (typeof source !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(source)) return;
+  if (!skipEmpty || request.sequence !== 0) {
+    const view = port.evidence(source);
+    if (!view || view.history !== request.history || view.sequence !== request.sequence
+      || !sameCheck(view.required, request.required)) return;
+    if (view.records.length) {
+      const result = finding(view.required, view.records);
+      return result ? { kind: "cite", result } as const : { kind: "disputed" } as const;
+    }
+    if (view.retired) return { kind: "retired" } as const;
+  }
+  const run = port.prepareLookup(inspect, false, request);
+  if (run) return { kind: "inspect", run } as const;
 }

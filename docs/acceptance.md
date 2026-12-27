@@ -349,6 +349,16 @@ before running it. It is excluded from automated acceptance. Inspect
 route costs separately from the comparison verdict. An incomplete or
 unpriced run cannot support a saving.
 
+Run `npm run measure:withdrawals` to [compare recall with public lookup](evidence/README.md#does-remembering-a-withdrawal-improve-a-new-check).
+Review all 168 attempts and the twelve new checks per policy separately.
+Include initial launches and version checks. Repeat with
+`npm run measure:withdrawals -- --header` to compare 56 attempts without
+recall. The two policies should deliver the same 20/28 each. Compare
+the number of additional public reads before comparing timing.
+Run `node --test test/withdrawal-memory.test.ts` for forgetting, rebuilt
+logs, permission loss and an edit just before or during a lookup.
+All three commands use only synthetic data and local processes.
+
 ## Concurrent archive readers
 
 Run `npm run measure:overlap` and `npm run measure:overlap -- --interruptions`.
