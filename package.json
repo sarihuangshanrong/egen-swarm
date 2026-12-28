@@ -60,6 +60,7 @@
     "measure:methods": "node scripts/measure-methods.ts",
     "test:magpie": "node --test scripts/verify-magpie.ts",
     "progress": "node scripts/progress.ts",
+    "verify:archive": "node scripts/verify-archive.ts",
     "upgrade:room": "node scripts/upgrade-room.ts",
     "test:recovery": "node --test test/e2e/recovery.test.ts",
     "measure": "node scripts/measure.ts"

@@ -43,6 +43,23 @@ The restricted subprocesses require macOS. Linux, Windows, other hardware,
 other browser builds and other Node.js versions are outside this matrix.
 A skipped platform test leaves that configuration unverified.
 
+## Source archive rehearsal
+
+Run `npm run verify:archive` once under each Node.js version above.
+Use a full Git checkout containing the prior host and populate the local
+npm cache with `npm ci --ignore-scripts` first. The command checks committed
+HEAD. It excludes uncommitted changes and local state. It checks file modes,
+paths, selected credential patterns, extracted bytes against Git blobs and
+the npm registry and integrity fields. Review the contents manually too.
+Pattern checks cannot establish that an archive contains no private material.
+
+Each run uses a fresh temporary home and offline install, requires three
+complete acceptance summaries and runs the earlier host recovery separately.
+On success it saves `source.tar.gz` and `checks.json` under a new ignored
+`.local/rehearsal-*` directory. Compare revision, SHA-256 digest, test
+counts and the digest of each file with `shasum -a 256`. Discard a candidate
+on any mismatch or skip. A passing archive remains local and unreleased.
+
 ## Deployment boundaries
 
 Use synthetic records on one trusted local host. Keep plaintext databases,

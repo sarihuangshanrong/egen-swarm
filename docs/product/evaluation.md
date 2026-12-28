@@ -1864,3 +1864,16 @@ copy alongside the stale-reference trials. Repeat with a mismatched
 price and with missing token counts. The controls must remain ineligible
 and must not change or replace any actual observation. Run offline in
 under ten seconds. No inference, launches or billable requests.
+
+## Does the source archive reproduce the checkout?
+
+Audit the exact committed tree, including file type, lockfile and
+credential-shaped strings. Reject a local database, a private profile,
+an unrecognized link, an unsafe path and a test credential marker.
+Extract a source archive outside the working tree. Install locked
+packages without lifecycle scripts and run the full offline suite under
+each supported local Node.js version. Compare the archive digest, require
+all three suites without skips and rerun the prior-host recovery cases.
+Allow five minutes per command. Retain an aggregate summary only when
+checks succeed. Flag missing coverage even if the test command exits zero.
+No external publication, model provider or personal agent session.

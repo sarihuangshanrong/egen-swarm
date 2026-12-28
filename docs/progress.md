@@ -497,4 +497,12 @@ Retest Both [clean exports](evidence/README.md#clean-installation-matrix) passed
 
 Gap Release checks cover one macOS arm64 machine. A verified private reporting route and a rerun at the release revision remain necessary. Neither live collaboration nor continuity has exited.
 
-Next Recheck private reporting when authorized. After further runtime changes repeat the clean installations, interrupted upgrade and release file audit on the exact revision being considered.
+Observed A successful test command can omit platform coverage. The previous manual export had no repeatable file audit tied to its test results.
+
+Decision Build from committed HEAD and verify extracted files against Git. Require full acceptance and prior-version summaries in an isolated temporary installation. Keep generated archives local.
+
+Retest The [pilot archive](evidence/README.md#can-a-clean-source-archive-lose-a-check) passed 401 acceptance checks and four prior-host checks. Synthetic skipped summaries, local state and fake credential markers failed the new controls.
+
+Gap The pilot predates the final file checks. Release still requires both live stages, a confirmed private reporting route and identical tested source on the supported configurations.
+
+Next Compare the archive and verification summaries under Node.js 22.19.0 and 26.15.0 on the same revision. Recheck the private reporting route when authorized.

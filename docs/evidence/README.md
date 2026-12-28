@@ -2481,3 +2481,21 @@ The current Stage 6 and 7 reports were checked against in-memory copies
 of the roadmap with each stage marked verified. Both checks refused
 verification. Stage 6 lacked the priced matched comparison and Stage 7
 lacked complete transfer controls.
+
+## Can a clean source archive lose a check?
+
+A preliminary rehearsal of `978b053` on Node.js 26.15.0 extracted 346
+tracked files. One offline install took 1,351 ms. One acceptance run
+passed 358 unit and integration checks, 41 CLI checks and 2 browser
+checks in 25,877 ms. The separate prior-host run passed four checks
+in 404 ms. No provider was called and no inference charges applied.
+
+A simulated zero exit with a skipped test would satisfy a shell-only
+gate. The [rehearsal tests](../../test/release-archive.test.ts) reject
+that transcript as well as missing suites, incomplete pass totals,
+private paths, symlinks and synthetic credential markers. The
+[rehearsal](../release-readiness.md#source-archive-rehearsal) also
+compares each exported file with its committed blob. The preliminary
+run predates this last check. Only a rerun on the intended revision
+can verify its archive. Keep the archive and machine-specific summaries
+outside version control.

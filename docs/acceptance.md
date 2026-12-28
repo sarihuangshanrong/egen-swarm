@@ -25,6 +25,11 @@ no model account or external service.
 | `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence on desktop and mobile layouts without network access. |
 | `npm run accept` | Entire offline suite | All of the above exit successfully. A missing browser is a failure. |
 
+For a local source rehearsal, use `npm run verify:archive` from a Git
+checkout with a warm npm cache, Chrome and the [previous host](#upgrade-and-rollback)
+in Git history. It tests committed HEAD only. Follow the [release checklist](release-readiness.md#source-archive-rehearsal)
+to compare installations. No publishing command runs.
+
 The documentation checker parses scenario examples for structure and coverage. Executable
 tests implement a subset of those examples. See the [evaluation plan](product/evaluation.md)
 for the comparisons needed to evaluate autonomous behavior.
