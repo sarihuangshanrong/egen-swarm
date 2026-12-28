@@ -8,6 +8,7 @@ import { interestResults, interestTradeoff } from "./interest-metrics.ts";
 import { exitResults, lookupThreshold } from "./exit-metrics.ts";
 import { receiverResults, offsetMs, slowMs } from "./receiver-metrics.ts";
 import { deadlineResults, publicationMs } from "./review-deadline-metrics.ts";
+import { runtimeResults } from "./runtime-metrics.ts";
 import { survivalResults } from "./survival-metrics.ts";
 import { pendingResults } from "./pending-observer-metrics.ts";
 import { observationResults } from "./review-observation-metrics.ts";
@@ -146,6 +147,17 @@ export function evidence(root: string, roadmap: string) {
         + item.launches + " launches, " + item.requests + " observations, "
         + (item.msPerTimely === null ? "no timely result" : item.msPerTimely.toFixed(2) + " ms per timely result")
         + ")").join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
+    if (data.experiment === "runtimes") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, limitMs);
+      const { complete, summary } = runtimeResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([mode, item]) => mode + " " + item.verified
+        + " verified, " + item.blocked + " blocked, " + item.requests + " scripted requests, "
+        + item.failed + " failed attempts").join(" · "), complete ? "" : "· incomplete");
       continue;
     }
     if (data.experiment === "observer-survival") {

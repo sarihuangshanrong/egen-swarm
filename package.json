@@ -34,6 +34,7 @@
     "measure:admission": "node scripts/measure-admission.ts",
     "measure:review-deadline": "node scripts/measure-review-deadline.ts",
     "measure:receiver": "node scripts/measure-receiver.ts",
+    "measure:runtimes": "node scripts/measure-runtimes.ts",
     "measure:survival": "node scripts/measure-survival.ts",
     "measure:pending-observer": "node scripts/measure-pending-observer.ts",
     "measure:private-transfer": "node scripts/measure-private-transfer.ts",

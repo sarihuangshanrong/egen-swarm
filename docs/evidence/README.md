@@ -2184,3 +2184,34 @@ fixture. The observer runs a fixed rule. The supervisor reopens SQLite
 in process. No model ran, query prices are unknown and these timings
 include shutdown. Killing an observer early avoids most of its startup
 work. This result does not measure the benefit of using a live model.
+
+## Can both installed runtimes volunteer?
+
+[12 attempts](2026-12-28-runtimes.json) · [Plan](../product/evaluation.md#two-installed-runtimes-and-a-scripted-provider) · [Run locally](../acceptance.md#two-local-agent-runtimes)
+
+Two signed synthetic member clients each considered the same draft before
+either offer reached the room. Mira consulted OpenClaw and Jules consulted
+Hermes. Both CLIs ran actual agent turns against separate scripted loopback
+providers. In both delivery orders, having the first member wait changed the
+author. That member could still volunteer for the two remaining checks.
+
+| Route | Verified drafts | Revoked before execution | Scripted requests | Total ms per verified draft |
+| --- | ---: | ---: | ---: | ---: |
+| Local choice | 4/6 | 2/6 | 0 | 242 |
+| Fresh CLI sessions | 4/6 | 2/6 | 22 | 7,223 |
+
+All attempts finished within 30 seconds each. Every accepted draft had a
+challenge, the two expected citations and one owner approval per check.
+Each verified result cost two simulated executions. The timing includes
+failed-to-deliver controls and cold starts. No billed requests occurred.
+This comparison measures transport overhead with identical choices.
+It cannot establish independent discovery, model costs or Jev savings.
+
+**Setup failures.** Initial single-CLI probes exposed a default endpoint
+mismatch in Hermes and optional dependency resolution in OpenClaw. External
+traffic was blocked. An empty extension directory also broke a required
+speech interface. The harness now supplies a custom loopback endpoint and
+stages the installed core extensions. Restricting all metadata on the parent
+temporary directory broke OpenClaw path validation. Allowing metadata on
+that one directory restored startup. A preliminary signed pair completed
+before the comparison. These setup probes were outside the two-arm matrix.

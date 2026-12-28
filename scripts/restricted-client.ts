@@ -26,7 +26,7 @@ export function restrictedClient(folder: string, peer: string, args: string[],
   };
   const modules = kind === "private-owner" ? ["memory", "database", "private-retry", "response-window", "inspection-peer", "check-evidence", "methods"]
     : kind === "inspection" ? ["private-retry", "memory", "database", "response-window", "inspection-peer", "history-peer", "check-evidence", "methods"]
-    : ["space", "sandbox", "security", "peer", "memory", "database", "dispatch-journal"];
+    : ["space", "sandbox", "security", "peer", "memory", "database", "dispatch-journal", "claim-choice"];
   const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...modules
     .map(mod => resolve(paths.SOURCE, mod + ".ts"))];
   return spawn("/usr/bin/sandbox-exec", ["-D", "PEER=" + paths.PEER, "-D", "SECOND=" + realpathSync(second),

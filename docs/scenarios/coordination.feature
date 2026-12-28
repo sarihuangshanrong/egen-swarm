@@ -413,3 +413,11 @@ Feature: Finding work and keeping commitments without a lead
     And only confirmed exit and a fresh voluntary offer permit a replacement read
     And reopening the journal preserves the citation and both payers after delivery
     And a voluntary stop or missing proof leaves only the original reservation
+
+  @ES-01 @ES-04 @ES-06 @ES-09 @ES-19
+  Scenario: Two runtimes have equal opportunities to volunteer
+    Given two independently admitted members can offer the same draft
+    When the first member waits and the second offers
+    Then the second member can draft and the first may offer a separate check
+    And neither member can reuse a choice from the other turn
+    And a volunteer still needs a current grant before acting

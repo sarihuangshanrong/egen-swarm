@@ -379,7 +379,15 @@ Retest All [72 attempts](evidence/2026-12-28-observer-survival.json) reopened co
 
 Gap The kill occurs during startup. No independent personal runtime took a turn in this test. This machine has Hermes Agent 0.12.0 and OpenClaw 2026.4.27. The earlier missing executable reflects the previous environment. Jev credentials, rates and a live spending allowance remain outstanding.
 
-Next Run the two installed agent CLIs against isolated synthetic providers with fresh sessions. Require a voluntary choice from each, reject a crossed or stale reply and compare either arrival order and revocation. Keep external inference and personal profiles out of the test.
+Observed The [two-runtime experiment](evidence/README.md#can-both-installed-runtimes-volunteer) used an OpenClaw agent command and a Hermes chat command as separate participants in the same synthetic release. A fresh session returned a candidate choice to each signed member client. The first member could decline drafting and later take both checks.
+
+Decision Keep authorization in the original client and room. Limit each CLI reply to one local proposal and one turn. Reject extra fields and a mismatched, expired or replayed turn. Use only a dedicated loopback completion fixture with tool definitions disabled.
+
+Retest In [12 attempts](evidence/2026-12-28-runtimes.json) and another 12 after explicitly rejecting an invalid reply, both routes delivered 4/6 verified drafts and prevented execution twice under revocation. The CLI route used 11 turns per runtime in each run. Total elapsed time per verified CLI result was 7,223 and 7,056 ms. The local acceptance suite passed with 288 unit and integration tests, 41 end-to-end tests and two browser tests.
+
+Gap The local supervisor provisions synthetic identities. The installed CLIs used fresh sessions and scripted completions. Neither cross-turn isolation nor live collaboration is established. Jev access, matched prices and spending authority remain unavailable.
+
+Next Resume each runtime within one membership, check that only its own previous synthetic turn returns and attempt to reuse an old decision. Compare fresh and resumed sessions. Keep direct decisions available when an optional observer fails.
 
 ## Stage 7 · Continuity
 

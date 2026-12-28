@@ -1,3 +1,4 @@
+import { claimChoice } from "../src/claim-choice.ts";
 import { once } from "node:events";
 import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -35,7 +36,7 @@ try {
   let ticket: string | undefined;
   let requested: string | undefined;
   let last: { type: "send"; id: string; command: Command } | undefined;
-  const pair = mode === "membership" ? generateKeyPairSync("ed25519") : undefined;
+  const pair = mode === "membership" || mode === "runtime" ? generateKeyPairSync("ed25519") : undefined;
   const pin = pair?.publicKey.export({ type: "spki", format: "der" }).toString("base64");
   process.send({ type: "ready", deniedReads, pin });
   while (process.connected) {
@@ -74,6 +75,22 @@ try {
       }
       const command = await releaseProposal(name, view, view.events.some(e => e.type === "goal.opened"),
         async () => view.events[0]?.sources?.includes("run/41") === true);
+      if (command?.type === "claim" && mode === "runtime") {
+        const choice = claimChoice(command, 20_000);
+        process.send(choice.input);
+        const [reply] = await once(process, "message");
+        const decision = choice.settle(reply);
+        if (!decision) {
+          last = undefined;
+          process.send({ type: "refused" });
+          continue;
+        }
+        if (decision === "wait") {
+          last = undefined;
+          process.send({ type: "wait" });
+          continue;
+        }
+      }
       // Only a retry of the same dispatch may keep the ID across processes.
       const id = command?.type === "dispatch" ? journal?.prepare(command.scope, command.generation) : undefined;
       last = command ? { type: "send", id: id ?? randomUUID(), command } : undefined;

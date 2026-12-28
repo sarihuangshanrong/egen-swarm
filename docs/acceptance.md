@@ -660,3 +660,31 @@ Each arm should reopen 24 journals, post 16 verified citations and keep
 eight original reservations pending. Inspect startup failures and killed
 processes separately. Run `node --test test/observer-survival.test.ts` to
 check that losing a payer, changing an author or adding a read removes credit.
+
+## Two local agent runtimes
+
+On macOS run `npm run measure:runtimes` with Node outside the home directory.
+The tested setup used Homebrew Node 26.15.0, OpenClaw 2026.4.27 and Hermes
+Agent 0.12.0. The launcher expects `/opt/homebrew/bin/openclaw` and
+`~/.local/bin/hermes` pointing into a `hermes-agent/venv/bin` installation.
+Use `OPENCLAW_CLI` and `HERMES_CLI` to select other paths with those layouts.
+The OpenClaw harness expects its installed core extensions under `dist`.
+Other layouts are unverified. No model key, external service or personal
+agent profile is needed.
+
+The [runner](../scripts/measure-runtimes.ts) starts two local member clients
+and two approval clients per attempt. Each CLI receives a fresh synthetic
+profile and a single private candidate. The macOS profile blocks the user's
+home except for Hermes code and its Python installation, excludes the project
+dotenv file and restricts outbound traffic to a temporary loopback provider.
+The provider requires a separate one-use completion per turn and refuses
+tool definitions. The Hermes fixture names an empty, unregistered toolset.
+The OpenClaw fixture loads only installed core surfaces to avoid optional
+plugin installations. Never supply personal inputs to this test.
+
+Compare the [trial rows](evidence/2026-12-28-runtimes.json) and run
+`node --test test/claim-choice.test.ts`. Expect four accepted second drafts
+and two revocations without execution on each route, 11 turns through
+each CLI, and zero external inference. The harness controls choices and
+approval policy. A new process and session on each turn cannot establish
+long-term identity, model judgment or learning.

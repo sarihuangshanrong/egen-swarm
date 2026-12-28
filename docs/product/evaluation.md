@@ -1661,3 +1661,18 @@ and unexpected failures separately. Charge one simulated unit per archive
 launch including the lost first read. Query prices and cash cost are unknown.
 No live inference. This tests loss of an observer process and reopening the
 database in the same supervisor, not a simultaneous host and receiver crash.
+
+## Two installed runtimes and a scripted provider
+
+Run the existing signed two-owner release exercise with the local policy,
+then add one tool-free CLI turn per candidate claim. Mira uses OpenClaw and
+Jules uses Hermes. Both get the same options. Reverse delivery, have the
+first member wait on the draft, and revoke the checker before tool approval.
+Freeze both first choices before delivery. Use 30 seconds per attempt
+including cold starts. Expect version two with the challenge, two citations
+and exactly two owner-approved executions except under revocation, when
+neither execution nor acceptance is permitted. A wait by the first member
+must change who drafts. A rejected, crossed, expired or repeated answer
+cannot authorize an offer. Count failed attempts, CLI turns, local requests,
+wall time and simulated checks. No external provider, price or model claim.
+This measures transport through real CLIs against scripted local completions.

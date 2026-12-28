@@ -1,3 +1,4 @@
+import type { ClaimQuestion } from "../src/claim-choice.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
@@ -38,12 +39,15 @@ export function notebook(name: string, file: string) {
   return new AgentMemory(file, { owner: principal(name), agent: name, space: "release", membership: "m1" });
 }
 
-export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal, journal = false, membership = false) {
+export type RuntimeChoice = (name: string, input: ClaimQuestion, signal: AbortSignal) => Promise<unknown>;
+
+export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal, journal = false, membership = false, choose?: RuntimeChoice) {
+  if (choose) assert.ok(membership);
   const folder = join(root, name);
   const scope = room.memberScope(name, principal(name));
   const member = room.member(name, scope.version);
   const args = [name, principal(name), join(folder, "private.db"), join(root, other, "private.db"),
-    String(member.version), membership ? "membership" : journal ? "journal" : "memory", scope.space, scope.thread];
+    String(member.version), choose ? "runtime" : membership ? "membership" : journal ? "journal" : "memory", scope.space, scope.thread];
   const child = restrictedClient(folder, join(root, other), args);
   const { ask, ready, close, stop } = privatePipe(child, signal);
   const plain = membership ? undefined : localAdapter(member);
@@ -92,7 +96,14 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
     async propose() {
       const facts = channel.request({ type: "read" });
       assert.equal(facts.type, "view");
-      return await ask(facts) as Proposal;
+      const reply = await ask(facts) as Proposal | ClaimQuestion;
+      if (reply.type !== "egen.claim.v1") return reply;
+      assert.ok(choose);
+      const answer = await choose(name, reply, signal);
+      if (!answer || typeof answer !== "object") throw new Error("Missing runtime reply");
+      const result = await ask(answer) as Proposal;
+      if (result.type !== "send" && result.type !== "wait") throw new Error("Rejected runtime reply");
+      return result;
     },
     send: (p: Proposal) => channel.request(p),
     async retry() { return channel.request(await ask({ type: "retry" })); },
@@ -120,7 +131,7 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
 }
 
 // Both peers decide independently before the host delivers proposals in the selected order.
-export async function twoOwners(condition: Condition, reverse: boolean, route: Route = "host") {
+export async function twoOwners(condition: Condition, reverse: boolean, route: Route = "host", choose?: RuntimeChoice) {
   const start = performance.now();
   const signal = AbortSignal.timeout(limitMs);
   const root = mkdtempSync(join(realpathSync(tmpdir()), "egen-owners-"));
@@ -141,7 +152,7 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
     const membership = signedMember(route);
     const protectedApprovals = route === "proof" || membership;
     for (const [i, name] of names.entries()) {
-      clients.push(ownerClient(room, root, name, names[1 - i]!, signal, false, membership));
+      clients.push(ownerClient(room, root, name, names[1 - i]!, signal, false, membership, choose));
     }
     const enrollments = route === "membership" ? await Promise.all(clients.map(c => c.enrollment())) : [];
     if (route !== "host") for (const [i, name] of names.entries()) {
@@ -160,7 +171,11 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
     let retries = 0;
     let blocked = false;
     rounds: for (let turn = 0; turn < 14; turn++) {
-      const proposals = await Promise.all(clients.map(c => c.propose()));
+      const turns = await Promise.allSettled(clients.map(c => c.propose()));
+      const proposals = turns.map(result => {
+        if (result.status === "rejected") throw result.reason;
+        return result.value;
+      });
       for (const [i, proposal] of proposals.entries()) {
         if (proposal.type === "wait") continue;
         const actor = clients[i]!;
@@ -236,15 +251,19 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
         assert.equal(db.recall("offline").length, room.executions);
       } finally { db.close(); }
     }
-    // First proposal wins the draft in each order. Only the other member runs checks.
-    assert.equal(view.work.draft.holder, names[0]);
+    // A member can pass on the draft and still volunteer for checks.
+    if (!choose) assert.equal(view.work.draft.holder, names[0]);
+    else {
+      assert.ok(names.includes(view.work.draft.holder!));
+      assert.ok(dispatches.every(e => e.actor !== view.work.draft.holder));
+    }
     const last = view.events.at(-1)!;
     const wallMs = Math.ceil(performance.now() - start);
     const verified = wallMs <= limitMs && view.accepted === 2 && last.actor === "Ada"
       && last.type === "draft.accepted" && last.sources?.join(",") === "run/42,run/43"
       && view.events.filter(e => e.type === "draft.challenged").length === 1
       && room.executions === 2 && runs === 2 && approvals === 2 && dispatches.length === 2;
-    return { condition, reverse, wallMs, verified, blocked, approvals, retries, dispatches: dispatches.length,
+    return { ...(choose && { draftHolder: view.work.draft.holder }), condition, reverse, wallMs, verified, blocked, approvals, retries, dispatches: dispatches.length,
       replayRefusals, privateDecisions: decisions.length ? privateIds.length : 0, peerRuns: usage[0]!.spent,
       executions: room.executions, runs, calls, deniedReads,
       ...(protectedApprovals ? { checked: decisions.reduce((n, d) => n + d.checked, 0) } : {}),

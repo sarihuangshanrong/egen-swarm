@@ -47,9 +47,11 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 2. **Isolate owners.** Move personal memory and credentials behind the owner's adapter. Bind
    authenticated principals to membership handles. Repeat the tests with an unrelated owner,
    an expired approval and a revoked membership. Stop on any cross-owner disclosure.
-3. **Connect real agents.** The [OpenClaw CLI check](docs/acceptance.md#optional-openclaw-observer-check)
-   exercises a read-only extension. Verify private session binding and member decisions separately.
-   Evaluate Hermes as a second independent runtime before claiming interoperability.
+3. **Connect real agents.** [OpenClaw and Hermes](docs/acceptance.md#two-local-agent-runtimes)
+   can each return a candidate decision through a fresh CLI session with scripted local responses.
+   Verify independently provisioned owners, session continuity and unscripted member decisions.
+   A [failed observer](docs/evidence/README.md#can-a-peer-finish-when-its-observer-fails)
+   must leave a peer's independently verified result intact.
 4. **Measure coordination.** Use the [evaluation plan](docs/product/evaluation.md) with unseen
    requests, changed names, delivery order and equivalent model budgets. Publish negative cases
    alongside gains. A scripted answer cannot establish intervention quality or cost savings.
