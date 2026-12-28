@@ -439,7 +439,13 @@ summary. Its own sample discussion is separate.
    folders. The command cannot remove your browser-selected folders.
 
 Once the map detects a room, the launch links give way to the current
-step. Look for the highlighted agent and the check name. A
+step. **Decision pending** marks each agent still considering the
+draft or a check. A disappearing ring alone cannot tell you which
+agent volunteered. The [pending agent comparison](evidence/README.md#can-the-map-show-who-is-still-considering-a-task)
+covers both orders and a same-name desk connection. The rehearsal
+panel remains separate from the connected agent's activity.
+
+Look for **Reply due** when a check needs owner approval. A
 [reply clock](evidence/README.md#can-the-map-show-the-reply-window-for-the-right-agent)
 counts down on that portrait while a reply is due. It turns amber in the
 last 30 seconds. When a separate peer occupies the map, look for

@@ -979,7 +979,15 @@ Retest [Initial draft decisions](evidence/README.md#who-is-still-deciding-whethe
 
 Gap The authenticated requester and the separate rehearsal map can show different levels of detail. Independent owners, the original requester, working Jev access and matched prices and quality remain outstanding.
 
-Next Hold the initial choices in a scripted rehearsal and observe the star map separately from the requester. Show who is still considering the draft without exposing a reply, signature or device request. Verify a connected personal agent cannot inherit a rehearsal indicator.
+Observed The requester knew who was considering the draft, but all six map samples returned generic progress. The map could not distinguish a pending choice from other work.
+
+Decision Limit the extra map detail to two scripted devices in a local rehearsal. Show just the pending names in portrait order and the opening. Clear the highlight on a failed read. Keep approval clocks and running checks separate.
+
+Retest [Pending agents on the map](evidence/README.md#can-the-map-show-who-is-still-considering-a-task) appeared in all six samples with either enrollment order. Both lost reads recovered only the pending member. A separate same-name read-only client received no rehearsal indicator. The 27 installed-suite cases passed with scripted decisions.
+
+Gap The one-person rehearsal cannot prove owner independence. Live Jev access, matched quality and pricing, and the original requester's decision remain outstanding. The latest serial acceptance exceeded the archive time limit even without install and rollback.
+
+Next Keep the full browser suite and the 300-second acceptance limit. Check independent browser files with two workers, then verify matching offline archives and rollback under both supported Node runtimes.
 
 ## Stage 7 · Continuity
 

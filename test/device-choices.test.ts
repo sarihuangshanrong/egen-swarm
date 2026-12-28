@@ -52,6 +52,7 @@ for (const condition of ["wait", "expire", "withdraw", "bad-response", "lost-cli
     const questions = room.questions()!.questions;
     assert.equal(questions.length, 2);
     assert.ok(questions.every(q => !q.cleanVerified));
+    assert.deepEqual(room.rehearsalStatus(), { phase: "working" });
     const q = questions.find(item => item.name === a.name)!;
     const other = questions.find(item => item.name === b.name)!;
     const raw = q.request;
@@ -258,6 +259,8 @@ test("Only a local scripted device can retire a consent and discard a late choic
     for (let i = 0; i < 250 && s.room.questions()!.questions.length < 2; i++) await sleep(10);
     const questions = s.room.questions()!.questions;
     assert.equal(questions.length, 2);
+    assert.deepEqual(s.room.rehearsalStatus(), { phase: "considering", scope: "draft", members: ["Mira", "Jules"] });
+    assert.deepEqual(s.room.progress(), { phase: "working" });
     return { pending, question: questions.find(q => q.name === "Mira")!.request };
   }
   const prior = await opening(previous);

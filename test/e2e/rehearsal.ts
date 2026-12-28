@@ -581,3 +581,154 @@ for (const reverse of [false, true]) {
     assert.ok(shownMs < 2000 && ms < 20_000);
   });
 }
+
+if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [false, true]) {
+  const first = reverse ? "Jules" : "Mira", second = reverse ? "Mira" : "Jules";
+  test("Pending on map / " + first + " first", {
+    skip: process.platform !== "darwin", timeout: 65_000,
+  }, async t => {
+    const start = performance.now();
+    const launches: string[] = [];
+    const app = await startRehearsal((scope, signal) => {
+      launches.push(scope);
+      return checkBrowser(scope, signal);
+    });
+    t.after(app.close);
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const desk = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 860 }, reducedMotion: "reduce" });
+    desk.setDefaultTimeout(4000);
+    const errors: string[] = [];
+    desk.on("pageerror", e => errors.push(e.name));
+    desk.on("request", r => {
+      if (new URL(r.url()).origin !== app.url) errors.push("Unexpected origin");
+    });
+    await desk.goto(app.url + (reverse ? "/#zh" : "/#en"));
+    const agents = { Mira: owner("Mira"), Jules: owner("Jules") };
+    type Name = keyof typeof agents;
+    const call = async (target: keyof typeof app.links, action: string, value: unknown, token?: string) => {
+      const origin = app.links[target];
+      const response = await fetch(origin + (target === "requester" ? "/room" : "/agent"), {
+        method: "POST", headers: { origin, "sec-fetch-site": "same-origin", "content-type": "application/json",
+          ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]),
+      });
+      assert.ok(response.ok, action + " failed with " + response.status);
+      return response.json();
+    };
+    const { invitations, token } = await call("requester", "devices", { protocol: deviceProtocol,
+      pins: [agents.Mira.pin, agents.Jules.pin], routes: { Mira: "rehearsal", Jules: "rehearsal" } });
+    const send = (action: string, value: unknown) => call("requester", action, value, token);
+    const invite = (name: Name) => invitations.find((v: { name: string }) => v.name === name).request;
+    const devices = new Map<Name, string>();
+    for (const name of [first, second] as const) {
+      const login = agents[name].enroll(invite(name));
+      const enabled = await call(name, "enable", [invite(name), agents[name].pin, JSON.parse(login)[2][2], false]);
+      devices.set(name, enabled.token);
+    }
+    await send("reply", agents[first].enroll(invite(first)));
+    const joining = send("reply", agents[second].enroll(invite(second))).catch(() => undefined);
+    const observations: { scope: string; count: number; ms: number }[] = [];
+    let calls = 0, restoredMs = 0;
+    async function hold(scope: string, pending: Name[], release: Name | null) {
+      type Question = { name: Name; scope: string; request: string };
+      let questions: Question[] = [];
+      for (let n = 0; n < 200; n++) {
+        questions = (await send("questions", null)).questions;
+        if (questions.length === pending.length) break;
+        await new Promise(done => setTimeout(done, 20));
+      }
+      assert.deepEqual(questions.map(q => q.name).sort(), [...pending].sort());
+      assert.ok(questions.every(q => q.scope === scope));
+      const start = performance.now();
+      const response = await desk.waitForResponse(async r => {
+        if (r.url() !== app.url + "/desk" || !r.ok()) return false;
+        const { rehearsal } = await r.json();
+        return rehearsal.phase === "considering" && rehearsal.scope === scope && rehearsal.members.length === pending.length;
+      });
+      const { rehearsal } = await response.json();
+      assert.deepEqual(Object.keys(rehearsal).sort(), ["members", "phase", "scope"]);
+      assert.deepEqual(rehearsal.members, pending);
+      const panel = desk.locator('#rehearsalInfo[data-phase="considering"][data-scope="' + scope + '"]');
+      await panel.waitFor();
+      await desk.waitForFunction(count => document.querySelectorAll("#discover .considering").length === count, pending.length);
+      assert.deepEqual(await desk.locator("#discover .considering strong").allTextContents(), pending);
+      assert.equal(await desk.locator("#discover :is(.attention,.executing,[role=timer])").count(), 0);
+      const info = await panel.innerText();
+      for (const member of pending) assert.ok(info.includes(member));
+      assert.doesNotMatch(info, /[a-f0-9]{64}|signature|volunteered|已认领/);
+      assert.ok(await desk.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      observations.push({ scope, count: pending.length, ms: Math.ceil(performance.now() - start) });
+      if (scope === "draft" && pending.length === 1) {
+        await desk.route("**/desk", route => route.abort(), { times: 1 });
+        await desk.waitForSelector('#rehearsalInfo[data-phase="offline"]');
+        const lost = performance.now();
+        assert.equal(await desk.locator(".considering").count(), 0);
+        await panel.waitFor();
+        assert.deepEqual(await desk.locator("#discover .considering strong").allTextContents(), pending);
+        restoredMs = Math.ceil(performance.now() - lost);
+        assert.ok(restoredMs < 4000);
+      }
+      if (!release) return;
+      const request = questions.find(q => q.name === release)!.request;
+      const { choice } = await call(release, "choose", request, devices.get(release));
+      calls++;
+      assert.equal(choice, "offer");
+      await send("choice", agents[release].vote(invite(release), request, choice));
+    }
+    await hold("draft", ["Mira", "Jules"], second);
+    await hold("draft", [first], reverse ? null : first);
+    if (reverse) {
+      await desk.click("#connect");
+      await desk.fill("#name", first);
+      await desk.click("#json");
+      const config = JSON.parse(await desk.innerText("#code")).mcpServers["egen-jules"];
+      await desk.keyboard.press("Escape");
+      const reader = new Client({ name: "egen-test", version: "1" });
+      t.after(() => reader.close());
+      await reader.connect(new StdioClientTransport({ ...config, env: {} }));
+      await desk.locator(".peer .primary").click();
+      await desk.locator(".peer .state.read").waitFor();
+      await desk.waitForSelector("#nodes [data-member]");
+      assert.ok(await desk.isHidden("#discover"));
+      assert.equal(await desk.locator("#nodes .considering").count(), 0);
+      assert.doesNotMatch(await desk.innerText("#nodes"), /决策|演练|considering/i);
+      assert.match(await desk.innerText("#rehearsalInfo"), /Jules/);
+      for (const name of ["egen_status", "egen_read"]) {
+        const result = await reader.callTool({ name, arguments: {} });
+        assert.ok(!result.isError);
+        const content = JSON.stringify(result.content);
+        assert.ok(!/considering|rehearsal|signature|invitation|ticket/i.test(content) && !content.includes(token));
+      }
+      await send("withdraw", agents[second].stop(invite(second)));
+      await joining;
+    } else {
+      await hold("clean", [second], second);
+      const initial = await joining;
+      assert.equal(initial.pending.name, second);
+      const checking = send("reply", agents[second].allow(initial.pending.request));
+      await hold("workaround", [second], second);
+      const next = await checking;
+      assert.equal(next.pending.name, second);
+      await send("reply", agents[second].allow(next.pending.request));
+      await send("accept", 2);
+    }
+    await desk.waitForSelector('#rehearsalInfo[data-phase="' + (reverse ? "withdrawn" : "accepted") + '"]');
+    assert.equal(await desk.locator(".considering").count(), 0);
+    const report = await send("report", null);
+    const wallMs = Math.ceil(performance.now() - start);
+    t.diagnostic(JSON.stringify({ first, observations, restoredMs, launches, calls, wallMs, elapsedMs: report.elapsedMs,
+      missing: report.checks.missing, verified: report.verifiedDeliveries, usd: report.inference.usd }));
+    assert.deepEqual(errors, []);
+    assert.equal(report.verifiedDeliveries, reverse ? 0 : 1);
+    assert.equal(report.checks.missing, reverse ? 2 : 0);
+    assert.equal(report.decisions.cancelled, Number(reverse));
+    assert.equal(report.decisions.turns, reverse ? 2 : 4);
+    assert.equal(report.exercise.otherStatusReads, 0);
+    assert.equal(report.exercise.statusAfterClean, false);
+    assert.equal(report.inference.pricing, "device-fixture");
+    assert.equal(report.inference.usd, 0);
+    assert.deepEqual(launches, reverse ? [] : ["clean", "workaround"]);
+    assert.equal(calls, reverse ? 1 : 4);
+    assert.ok(observations.every(o => o.ms < 4000));
+  });
+}

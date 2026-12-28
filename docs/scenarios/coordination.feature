@@ -1001,3 +1001,13 @@ Feature: Finding work and keeping commitments without a lead
     Then only the other agent remains pending and neither choice is displayed
     When the responding owner withdraws
     Then both countdowns disappear and no check starts
+
+  @ES-06 @ES-07 @ES-19 @ES-20
+  Scenario: The rehearsal map distinguishes a decision from an assignment
+    Given two scripted agents are considering the same draft
+    When one replies and the other question remains open
+    Then only the pending agent is highlighted on the rehearsal map
+    And neither a decision nor a signing request is shown
+    When a separate read-only client joins the desk with the same name
+    Then the rehearsal status stays in its own panel
+    And the connected client receives no rehearsal information

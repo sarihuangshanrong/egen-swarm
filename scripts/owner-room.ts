@@ -1,5 +1,5 @@
 import { deviceChoices, type Devices } from "./device-choices.ts";
-import { deviceRoute, stoppedStatement } from "../src/owner-device.ts";
+import { deviceRoute, stoppedStatement, type DeviceScope } from "../src/owner-device.ts";
 import { createPublicKey, generateKeyPairSync, randomUUID, sign, verify } from "node:crypto";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,6 +32,7 @@ function pin(value: string) {
 export type RehearsalStatus =
   | { phase: "ready" | "working" | "expired" | "failed" | "accepted" | "review" | "idle" }
   | { phase: "enroll"; member: Member | null }
+  | { phase: "considering"; scope: DeviceScope; members: Member[] }
   | { phase: "check"; member: Member; scope: Check; remainingMs: number }
   | { phase: "running"; member: Member; scope: Check }
   | { phase: "withdrawn" | "denied"; member: Member };
@@ -345,6 +346,15 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       if (phase === "stopped") return denial ? { phase: "denied", member: denial.name }
         : { phase: "withdrawn", member: receipts[0]!.name };
       const active = progress();
+      // Only the paired, scripted rehearsal can identify pending devices
+      // outside the requester tab. Keep the order independent of reply timing.
+      if (active?.phase === "working" && queue && names.every(name => devices?.[name] === "rehearsal")) {
+        const questions = queue.questions();
+        const scope = questions[0]?.scope;
+        if (scope && questions.every(q => q.scope === scope)) {
+          return { phase: "considering", scope, members: names.filter(name => questions.some(q => q.name === name)) };
+        }
+      }
       if (active) return active;
       if (phase === "enroll") return { phase, member: order.length ? peers.find(p => !p.session)!.name : null };
       if (phase === "check") {

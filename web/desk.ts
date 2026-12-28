@@ -210,6 +210,13 @@ function describeCue(cue: Cue): [string, string] {
     "回到 " + name + " 的原标签页，核对本次请求。");
   switch (cue.phase) {
     case "enroll": return [tr("Waiting for signatures", "等待签署"), cue.member ? ownerTab(cue.member) : both];
+    case "considering": return [
+      cue.scope === "draft" ? tr("Who will draft?", "谁来起草？")
+        : cue.scope === "clean" ? tr("Who will test first use?", "谁来检查首次启动？")
+        : tr("Who will retest offline?", "谁来复测离线启动？"),
+      tr("Waiting for ", "等待 ") + cue.members.join(tr(" and ", "、")) +
+        tr(" to decide. Each agent can volunteer or wait.", " 回复。每位智能体都可以认领或等待。"),
+    ];
     case "check":
     case "running": return [cue.scope === "clean" ? tr("First offline launch", "首次离线启动")
       : tr("Offline after setup", "设置后离线启动"), cue.phase === "running"
@@ -277,7 +284,8 @@ function showCue(cue: Cue, elapsed = 0) {
     stale = window.setTimeout(() => showCue({ phase: remaining <= ttl ? "expired" : "offline" }), Math.min(remaining, ttl));
   }
   const actor = "member" in cue ? cue.member : null;
-  const key = [cue.phase, actor, "scope" in cue && cue.scope].join("/");
+  const deciding = cue.phase === "considering" ? cue.members : [];
+  const key = [cue.phase, actor, "scope" in cue && cue.scope, ...deciding].join("/");
   if (lastCue === key) return;
   lastCue = key;
   const active = cue.phase !== "ready";
@@ -290,6 +298,7 @@ function showCue(cue: Cue, elapsed = 0) {
   const info = el("rehearsalInfo");
   info.dataset.phase = cue.phase;
   info.dataset.member = actor ?? "";
+  info.dataset.scope = "scope" in cue ? cue.scope : "";
   info.hidden = !active;
   document.body.classList.toggle("rehearsing", active);
   el("rehearsal").hidden = requester.hidden = active;
@@ -302,9 +311,11 @@ function showCue(cue: Cue, elapsed = 0) {
     const face = el("discover").querySelector<HTMLButtonElement>('[data-client="' + runtime + '"]')!;
     const needed = waiting && (!actor || actor === member);
     const running = cue.phase === "running" && actor === member;
+    const pending = deciding.includes(member);
+    face.classList.toggle("considering", pending);
     face.classList.toggle("attention", needed);
     face.classList.toggle("executing", running);
-    face.querySelector("small")!.textContent = running ? tr("Running", "检查中") : needed
+    face.querySelector("small")!.textContent = pending ? tr("Decision pending", "等待决策") : running ? tr("Running", "检查中") : needed
       ? cue.phase === "check" ? tr("Reply due", "待收回复") : tr("Sign", "待签署")
       : cue.phase === "enroll" ? tr("Signed", "已签署") : client;
     face.title = active ? headline : tr("Rehearse with ", "演练接入 ") + member;
@@ -323,6 +334,7 @@ function showCue(cue: Cue, elapsed = 0) {
     const current = "scope" in cue ? cue.scope : cue.phase;
     for (const [step, title, detail] of [
       ["enroll", tr("Owner consent", "接入授权"), tr("Each owner signs separately.", "两位所有者分别签署。")],
+      ["draft", tr("Draft", "起草说明"), tr("Write the first version of the release note.", "写出第一版发布说明。")],
       ["clean", tr("First launch", "首次启动"), tr("Can the app start offline with an empty cache?", "清空缓存，离线启动能成功吗？")],
       ["workaround", tr("After setup", "完成设置后"), tr("Set up online once, then try again offline.", "先联网设置一次，再断网重试。")],
       ["review", tr("Review", "审阅"), tr("Compare the revised claim with both checks.", "对照两次检查，审阅修订稿。")],

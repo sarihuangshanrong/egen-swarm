@@ -5341,3 +5341,72 @@ result. The reverse-order repeat and all four acceptance cases
 checked both clocks against the host within one second. The second
 clock kept its original deadline. These scripted Chrome profiles
 on one Mac do not demonstrate voluntary behavior by live agents.
+
+## Can the map show who is still considering a task?
+
+The [map trial](../product/evaluation.md#does-the-rehearsal-map-identify-a-pending-agent)
+held real device questions before returning any reply. At `f276ab1`
+all six sampled responses contained only a generic working phase.
+Even with a known pending question the rehearsal map could name
+neither the agent nor the task. The signed exercise still worked.
+
+Only the two-device scripted rehearsal can now project the opening
+and the names still awaiting a decision. The list uses portrait
+order. It contains no answer, signed request, invitation, token
+or deadline. The authenticated requester retains the individual
+clocks. On the rehearsal map a broken ring marks a pending
+decision. A reply clock appears when a check needs owner approval.
+A separate state marks a dispatched check.
+
+Each row comprises two rooms on one Mac with isolated OpenClaw
+and Hermes installations, scripted offers and automated signatures.
+The English room at 1280 px enrolled Mira first and verified a v2
+after two Chrome checks. At 320 px in Chinese Jules enrolled first
+and one owner withdrew while a draft response was outstanding.
+Two checks were missing. Each pair had six questions, five local
+choices, one cancellation, two launches, no extra requester reads
+and one verified delivery. Device fixture model cost was USD 0
+per verified result. This excludes operator time and equipment.
+
+| Run | Map observations correct | Display ms | Recovery ms | Total room ms | Total wall ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Generic working phase | 0/6 | Absent | — | 17,453 | 21,251 |
+| First enrollee answers first | 6/6 | 429–1,112 | — | 17,575 | 21,311 |
+| Second enrollee answers first | 6/6 | 371–1,135 | 1,295–1,296 | 23,781 | 27,595 |
+| Installed rehearsal suite | 6/6 | 308–1,164 | 1,298–1,301 | 23,744 | 26,844 |
+
+Display time starts once the requester observes the held question
+list. The first two pairs sampled the next successful refresh. The
+last two waited for matching scope and members and dropped one
+refresh in each room. Recovery measures from showing the offline
+state to restoring the remaining agent. Wall time includes setup
+through the room report. Room time comes from the two reports.
+
+A read-only MCP client sharing the remaining agent's name occupied
+the map during withdrawal trials. No rehearsal indicator appeared
+on its node or in its two tool results. The independent rehearsal
+panel still named the outstanding member. Simulated paid routes
+kept generic progress. No live client accounts were tested.
+
+All 27 installed-suite tests passed on Node 26. The eight separate
+return-to-map rounds took 181,110 ms in total, including 32 scripted
+choices and 14 launches. Six deliveries verified. Two withdrawals
+each left one check missing. Fixture inference cost was USD 0 per
+verified delivery. The browser operator and signatures were automated.
+
+## Does the full browser suite fit the archive budget?
+
+The three serial-suite times observed during working-tree acceptance
+at `f276ab1` were 33,669.75 ms, 5,761.58 ms and 265,321.63 ms.
+The sum was 304,752.96 ms before npm overhead. This was a passing
+working-tree run outside the archive wrapper. The existing
+300-second limit would have been exceeded.
+
+The [two-worker trial](../product/evaluation.md#can-the-complete-browser-suite-stay-inside-the-archive-deadline)
+ran the same browser files with at most two at once. Each uses
+temporary Chrome profiles and separate loopback services. Public
+replay generation still precedes all browser tests. The Node 26
+working tree passed 483 unit and integration, 41 CLI and recovery
+and 41 browser cases without skips. Browser time was 149,748 ms
+and complete acceptance took 192,933 ms. No deadline changed.
+This measures one machine. Archive runs require separate evidence.

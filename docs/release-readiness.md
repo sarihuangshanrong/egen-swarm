@@ -25,7 +25,7 @@ and continuity evidence before a release decision.
   from a dispatched check](evidence/README.md#can-a-saved-reply-be-mistaken-for-a-running-check).
   A requester awaiting verification can still submit a withdrawal.
   During a [follow-up decision](evidence/README.md#what-if-a-device-misses-the-follow-up-choice),
-  the map names the agent, shows the first verified result and
+  the requester page names the agent, shows the first verified result and
   distinguishes a missed deadline from a signed failure.
   This does not test reconnection of paid
   devices or recovery of a lost signing tab.
@@ -68,8 +68,9 @@ and continuity evidence before a release decision.
   This change is independent of the shared room store format.
 - [Rehearsal mode](acceptance.md#rehearsing-from-the-star-map) opens
   the matching requester and two owner pages from the star map.
-  It uses scripted choices on one Mac. The read-only map highlights
-  pending checks and identifies stops. Signatures and receipts stay
+  It uses scripted choices on one Mac. The read-only map distinguishes
+  [pending agent decisions](evidence/README.md#can-the-map-show-who-is-still-considering-a-task)
+  from owner approvals and running checks. Signatures and receipts stay
   in the original tabs. The ordinary desk keeps its
   separate installation and model configuration.
 

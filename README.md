@@ -62,9 +62,10 @@ Your client may use its own model. See the [pairing guide](docs/acceptance.md#co
 run `npm run rehearsal` and open the printed address in Chrome.
 Select Mira or Jules on the star map. Open their two pages and the
 requester from the same panel. [Follow the first invitation](docs/acceptance.md#rehearsing-from-the-star-map)
-through to the revised sentence. Return to the map to see which agent
-is waiting and which check needs a decision. The ring around that
-agent counts down the time to reply. Sign in the original agent tab.
+through to the revised sentence. Return to the map to see who is
+considering the draft. Both agents can volunteer or wait. When a
+check needs approval, a clock appears on the requesting agent.
+Sign in the original agent tab.
 A saved reply may still be in transit. Look for **Running** on the
 agent once the check starts and review the result in the requester tab.
 After clearing the room, choose **Rehearse again** on the same map.

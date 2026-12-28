@@ -3481,3 +3481,54 @@ Repeat the same two timings with the enrollment order reversed.
 Check the narrow Chinese and wide English layouts with two timers
 and again with one. Require each countdown to match the host deadline
 within one second and no controls for the previous enrollment.
+
+### Does the rehearsal map identify a pending agent?
+
+At `f276ab1`, compare the authenticated question list with the
+separate local star map. Use Chrome, two temporary signing identities,
+OpenClaw and Hermes in disposable profiles with scripted decisions,
+and the offline browser fixture. No inference. Allow 65 seconds per
+room. Hold the first two draft questions, then return one answer.
+Within four seconds of each hold the map must name just the agents
+still considering that opening. It must not imply that either
+agent has volunteered, is checking a claim or needs owner approval.
+Never expose a signed request, key, decision or room token.
+
+Enroll Mira first at 1280 px in English. Inspect the pending first
+and second checks before each decision and accept the verified v2.
+Expect four local choices, two launches, no missing checks and one
+delivery. Reverse enrollment and first response at 320 px in Chinese.
+With one reply pending connect an unrelated read-only MCP client
+using the same display name. Only the rehearsal panel may describe
+the outstanding decision. Withdraw before any launches, leaving two
+missing checks, one cancellation and zero deliveries. Require no
+extra requester reads or automatic retries. Count every room and
+record map latency, wall time and fixture cost per verified delivery.
+
+Retest the same holds with the second enrollee answering first.
+Drop a map refresh after one reply, require the old highlights to
+clear and recover only the outstanding member within four seconds.
+A same-name peer still gets no indicator. Verify the entire public
+status shape for the paired rehearsal. Require ordinary progress
+with no names for simulated ZCode decisions. Keep timing of an
+interrupted read separate from the initial display measurement.
+
+### Can the complete browser suite stay inside the archive deadline?
+
+The working-tree acceptance for `f276ab1` on Node 26 passed all
+three suites but the measured suite durations alone sum to over
+300 seconds. The earlier `653984b` archive had four fewer browser
+cases. Do not change the 300-second limit, skip tests or remove
+the concurrent draft cases. Compare the single browser worker
+with up to two independent browser test files at once. Use fresh
+Chrome profiles and isolated loopback services. Build the offline
+replay first. Keep installed-device rehearsals separate. Reject
+a schedule that loses a test, changes a deadline or produces a
+timing failure. Preserve failed results even if a rerun passes.
+
+Measure working-tree acceptance with no other active test run,
+then export the same committed code under Node 26.15.0 and Node
+22.19.0, sequentially. Require 483 unit and integration cases,
+41 CLI and recovery cases, 41 browser cases and four earlier
+host rollback checks under both runtimes. Inspect archive file
+lists and digests against Git. No live inference or publication.
