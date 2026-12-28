@@ -27,7 +27,7 @@ export async function chooseFolder(member: string, ownerPin?: string, device?: "
       throw e;
     }
   }
-  async function create(path: string, text: string, current: () => boolean) {
+  async function create(path: string, text: string, current: () => boolean, expectedOwner?: string) {
     try {
       await dir.getFileHandle(path);
       throw new Error("Occupied");
@@ -40,6 +40,9 @@ export async function chooseFolder(member: string, ownerPin?: string, device?: "
     const stream = await handle.createWritable();
     try {
       await stream.write(text);
+      // The owner file can change while Chrome stages a write. Check again
+      // just before close, then recheck cancellation after the async read.
+      if (expectedOwner !== undefined && await read(keyFile) !== expectedOwner) throw new Error("Folder changed");
       if (!current()) throw new Error("Cancelled");
       await stream.close();
     } catch (e) {
@@ -86,7 +89,7 @@ export async function chooseFolder(member: string, ownerPin?: string, device?: "
     async send(topic: Topic, text: string, current: () => boolean) {
       if (!open || used.has(topic)) return;
       if (await read(keyFile) !== data) throw new Error("Folder changed");
-      await create(path(topic), wrap(topic, text), () => open && current());
+      await create(path(topic), wrap(topic, text), () => open && current(), data);
       used.add(topic);
     },
     async take(topic: Topic, current: () => boolean) {

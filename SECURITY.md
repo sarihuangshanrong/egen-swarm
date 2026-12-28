@@ -218,6 +218,10 @@ or interfere with the exercise. The files contain a public key, private
 invitation, grant, individual requests, signed replies, any stop receipt,
 accepted text and any signed review. No signing private key or room bearer token belongs there.
 The requester submits received answers automatically for validation.
+The sender checks the owner file before opening an envelope and again
+before committing the staged write. A detected change aborts delivery.
+The two files cannot be updated atomically. A change after the final
+read or a copy made by a provider may go undetected.
 Signatures and the host deadline still apply. A file write cannot
 confirm that the host acted. Do not use a public folder, a shared
 team directory or a provider you do not trust. Files persist after

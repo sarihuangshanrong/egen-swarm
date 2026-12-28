@@ -119,10 +119,10 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     let busy = false;
     let reason: Failure = "room-error";
     const order: Peer[] = [];
-    let statusAfterClean = false, withdrawnCheck: Check | null = null;
+    let statusAfterClean = false, otherStatusReads = 0, withdrawnCheck: Check | null = null;
     function exercise(): Exercise {
       return { order: order.length !== 2 ? null : order[0]!.name === names[0] ? "forward" : "reverse",
-        statusAfterClean, withdrawnCheck,
+        statusAfterClean, otherStatusReads, withdrawnCheck,
         expiredCheck: pending && now() >= pending.deadline ? pending.scope : null };
     }
     function current(deadline = until) {
@@ -300,6 +300,11 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       if (outcome && now() < until) return { failure: outcome.failure!, until };
     }
     const updating = () => busy && !withdrawal.signal.aborted;
+    function progress() {
+      if (!updating()) return;
+      return running ? { phase: "running" as const, member: running.member, scope: running.scope }
+        : { phase: "working" as const };
+    }
     function report() {
       if (failure()) return structuredClone(outcome);
       current();
@@ -339,8 +344,8 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       if (closed) return { phase: "expired" };
       if (phase === "stopped") return denial ? { phase: "denied", member: denial.name }
         : { phase: "withdrawn", member: receipts[0]!.name };
-      if (running) return { phase: "running", ...running };
-      if (busy) return { phase: "working" };
+      const active = progress();
+      if (active) return active;
       if (phase === "enroll") return { phase, member: order.length ? peers.find(p => !p.session)!.name : null };
       if (phase === "check") {
         if (!pending || time >= pending.deadline) return { phase: "expired" };
@@ -354,16 +359,17 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       if (devices?.[name] !== "rehearsal" || phase !== "enroll" || now() >= until || work.aborted) return;
       if (peers.some(p => p.name === name && !p.session && p.invite === invite)) return work;
     }
-    return { state, respond, review, requestEvidence, close, report, failure, rehearsalStatus, bindRehearsal,
+    return { state, respond, review, requestEvidence, close, report, failure, progress, rehearsalStatus, bindRehearsal,
       expired: expired.signal,
       questions: () => queue && { questions: queue.questions() },
       answer: (raw: string) => queue?.answer(raw) ? { ok: true } : undefined,
     snapshot() {
-      if (updating()) return;
       current();
-      // A status read is observable. The reason for it is not.
-      if (pending?.scope === "workaround" && now() < pending.deadline
+      // A read is observable even when no snapshot is ready. Its cause is unknown.
+      if (!updating() && pending?.scope === "workaround" && now() < pending.deadline
         && room.view().work.clean.phase === "verified") statusAfterClean = true;
+      else if (phase !== "accepted" && phase !== "stopped" && phase !== "failed") otherStatusReads++;
+      if (updating()) return;
       return state();
     }, async usage() {
       current();

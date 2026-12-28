@@ -28,7 +28,8 @@ const exported = fields({
   origin: one("local", "scripted", "automated-gateway"), independentOwners: one("unverified"),
   phase: one("enroll", "check", "review", "accepted", "stopped", "idle", "failed"),
   elapsedMs: count(600_000), enrolled: count(2), withdrawals: count(2),
-  exercise: fields({ order: one(null, "forward", "reverse"), statusAfterClean: flag, expiredCheck: scope, withdrawnCheck: scope }),
+  exercise: fields({ order: one(null, "forward", "reverse"), statusAfterClean: flag, expiredCheck: scope, withdrawnCheck: scope },
+    { otherStatusReads: count(Number.MAX_SAFE_INTEGER) }),
   checks: fields({ clean: check("run/42"), workaround: check("run/43"), missing: count(2) }),
   draft: fields({ version: one(null, 1, 2), challenged: flag, supported: flag, accepted: flag }),
   verifiedDeliveries: count(1),
@@ -75,6 +76,7 @@ function classify(r: Outcome) {
   const trial = r.exercise!;
   if (!trial.order || r.decisions.cancelled || r.decisions.failed || !r.elapsedMs) return;
   if (r.verifiedDeliveries && !trial.expiredCheck && !trial.withdrawnCheck) {
+    if (trial.otherStatusReads) return;
     return trial.statusAfterClean ? "recovered" : "accepted";
   }
   if (r.phase === "accepted" || r.draft.version !== 1 || r.draft.accepted || r.draft.challenged || r.draft.supported
@@ -128,6 +130,7 @@ export function reviewedField(value: unknown) {
   if (!isDeepStrictEqual(record, result)) throw new Error("Owner field summary mismatch");
   const { summary, complete, basis } = result;
   const reviewed = complete && !summary.automated && summary.usd !== null && summary.twoClientDeliveries > 0
+    && result.trials.every(r => !r.verifiedDeliveries || r.exercise?.otherStatusReads === 0)
     && isDeepStrictEqual(review, {
       basis, authenticatedOwners: 2, independentlyProvisioned: true, isolatedRuntimes: true,
       unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,

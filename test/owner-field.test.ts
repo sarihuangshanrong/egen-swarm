@@ -25,6 +25,15 @@ test("Owner field review keeps automated observations separate from the human as
     assert.equal(reviewedField({ started, ...report }).reviewed, false);
     assert.deepEqual(ownerField(trials.slice(1)).summary.missing, ["forward/accepted"]);
     assert.deepEqual(ownerField([...trials, trials[0]]).summary.repeated, ["forward/accepted"]);
+    const extraReads = structuredClone(trials);
+    for (const trial of extraReads.slice(0, 2)) trial.exercise!.otherStatusReads = 1;
+    const unmatched = ownerField(extraReads);
+    assert.deepEqual(unmatched.summary.missing, ["forward/accepted", "forward/recovered"]);
+    assert.equal(unmatched.summary.invalid, 2);
+    assert.equal(unmatched.summary.verified, 4);
+    assert.equal(unmatched.summary.elapsedMs, report.summary.elapsedMs);
+    extraReads[0]!.exercise!.otherStatusReads = -1;
+    assert.throws(() => ownerField(extraReads), /Invalid owner/);
     const swapped = structuredClone(trials);
     swapped[1]!.exercise!.order = "reverse";
     assert.ok(!ownerField(swapped).complete);
@@ -55,6 +64,10 @@ test("Owner field review keeps automated observations separate from the human as
     local[0]!.decisions = { configuredClients: 2, turns: 4, failed: 0, cancelled: 0 };
     local[0]!.inference = { attempts: 4, matched: 4, pricing: "gateway-estimate", usd: 0.004, usdPerVerifiedDelivery: 0.004 };
     assert.ok(assess(local).reviewed);
+    const legacy = structuredClone(local);
+    delete legacy[0]!.exercise!.otherStatusReads;
+    assert.ok(ownerField(legacy).complete);
+    assert.throws(() => assess(legacy), /Unsubstantiated/);
     for (const field of Object.keys(review)) assert.throws(() => assess(local, { [field]: false }));
     assert.throws(() => assess(local, { basis: report.basis }));
     assert.throws(() => assess(local.slice(1)));

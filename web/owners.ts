@@ -144,6 +144,16 @@ function countdown(member: string, deadline: number) {
   ticking = window.setInterval(update, 500);
 }
 let token = "", state: State | undefined, uncertain = false;
+type Progress = ReturnType<Awaited<ReturnType<typeof ownerRoom>>["progress"]>;
+let lastSeen: Progress;
+function readProgress(value: unknown): Progress {
+  if (!value || typeof value !== "object" || !("phase" in value)) return;
+  if (value.phase === "working") return { phase: "working" };
+  if (value.phase !== "running" || !("member" in value) || !("scope" in value)) return;
+  const { member, scope } = value;
+  if ((member === "Mira" || member === "Jules") && (scope === "clean" || scope === "workaround"))
+    return { phase: "running", member, scope };
+}
 let revision = 0;
 let actorFilter = "All";
 let failure: ReturnType<Awaited<ReturnType<typeof ownerRoom>>["failure"]>;
@@ -175,9 +185,14 @@ async function exchangeRoom(action: string, value: unknown) {
   const result = await fetch("/room", { method: "POST", headers: { "content-type": "application/json",
     ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]) }).catch(() => undefined);
   const data = result?.ok && await result.json().catch(() => undefined);
-  // An earlier enrollment or check response can arrive after a stop.
+  const conflict = action === "state" && result?.status === 409
+    ? await result.json().catch(() => undefined) : undefined;
+  // An earlier enrollment, check or status response can arrive after a stop.
   if (before !== revision) return;
-  if (result && !result.ok && (action !== "state" || result.status !== 409)) throw new Error();
+  if (result && !result.ok && (action !== "state" || result.status !== 409)) {
+    if (action === "state" && lastSeen) { lastSeen = undefined; render(); }
+    throw new Error();
+  }
   if (action === "report") {
     if (data?.format !== "egen.owner-room.v1") throw new Error();
     const file = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
@@ -196,10 +211,12 @@ async function exchangeRoom(action: string, value: unknown) {
     if (!token || action === "close") throw new Error();
     // Keep the capability in this tab only. A lost reply may follow a
     // successful write. Read the room before showing any further actions.
+    lastSeen = readProgress(conflict?.progress);
     uncertain = true;
     render();
     return;
   }
+  lastSeen = undefined;
   uncertain = false;
   if (data.receipts?.length > (state?.receipts.length ?? 0)) {
     withdrawal.value = "";
@@ -901,12 +918,24 @@ function requester() {
     return;
   }
   if (uncertain) {
-    add(main, "h2", say("Waiting for room status", "等待同步房间状态"));
-    add(main, "p", say("The last action may have succeeded. Keep this tab open. Check the room before sending another reply.",
-      "上一步可能已生效。请保留此标签页，先同步房间状态，再决定是否提交回复。"));
+    if (lastSeen) {
+      const notice = add(main, "section", "", "lastCheck");
+      notice.setAttribute("role", "status");
+      add(notice, "small", say("LAST ROOM UPDATE", "上次同步"));
+      if (lastSeen.phase === "running") {
+        notice.dataset.member = lastSeen.member;
+        add(notice, "h2", lastSeen.member + say(" was running a check", " 正在检查"));
+        add(notice, "strong", describe(lastSeen.scope));
+      } else add(notice, "h2", say("The room was processing a reply", "房间正在处理回复"));
+      add(notice, "p", say("No result yet. Check again in a moment. You can still withdraw.",
+        "尚未收到结果。稍后可再次同步，也可以撤回。"));
+    } else {
+      add(main, "h2", say("Waiting for room status", "等待同步房间状态"));
+      add(main, "p", say("The last action may have succeeded. Keep this tab open. Check the room before sending another reply.",
+        "上一步可能已生效。请保留此标签页，先同步房间状态，再决定是否提交回复。"));
+    }
     button(main, "recover", say("Check room status", "同步房间状态"), () => post("state", null));
-    add(main, "p", say("If the room is busy, try the status check again. Room expires at ",
-      "若房间仍在处理，请稍后再次同步。房间到期时间 ") + time(state.until));
+    add(main, "p", say("Room expires at ", "房间到期时间 ") + time(state.until));
     add(details, "h2", say("Read only", "只读同步"));
     add(details, "p", say("This reads the current room without resending a signature, calling a model or running Chrome.",
       "只读取房间当前进度，不会重发签名、调用模型或执行浏览器检查。"));
@@ -1582,6 +1611,8 @@ function memberStatus(member: string) {
     return say("Selected", "已选择");
   }
   if (failure) return say("Stopped", "已停止");
+  if (uncertain && lastSeen?.phase === "running" && lastSeen.member === member)
+    return say("Last seen checking", "上次在检查");
   if (!state || uncertain) return "";
   const { phase, invitations, pending, view } = state;
   if (phase === "accepted") return verdictLabel(state.outcomes.find(o => o.name === member)?.verdict);
@@ -1642,6 +1673,7 @@ function render() {
     byId(side).classList.remove("keyIssue", "keyEntered", "waiting", "sending");
     byId(side).classList.toggle("disputed", signer ? member === name && accepted?.verdict === "disputed"
       : !uncertain && !!state?.outcomes.some(o => o.name === member && o.verdict === "disputed"));
+    byId(side).classList.toggle("lastSeen", uncertain && lastSeen?.phase === "running" && lastSeen.member === member);
     byId(side).classList.toggle("pending", !uncertain && state?.pending?.name === member && submitted !== state.pending);
     byId(side).classList.toggle("denied", signer ? name === member && !!denied && verified : !uncertain && state?.denial?.name === member);
     byId(side).classList.toggle("confirming", signer && member === name && !!ended && !verified);

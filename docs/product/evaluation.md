@@ -3289,3 +3289,79 @@ zero model charges. Preserve the first failure even if all four pass.
 Count a missing initial approval as two missing checks. Record only
 public phase and counts on timeout. This is a controlled source of
 load, not a reconstruction of the earlier machine state.
+
+### Can the requester recover a lost final check without repeating it?
+
+Use ec5c171 on macOS with two synthetic signing keys, the local rules
+route and real Chrome checks. Run Mira first at 1280 px in English
+and Jules first at 320 px in Chinese. Abort the requester fetch after
+the server has dispatched the second check. Hold the result. The
+page must not infer execution from a broken connection. A single
+authenticated status read within four seconds must distinguish an
+outstanding browser check from unknown status. Allow only the public
+check name and member with the progress indication. No draft, answer,
+ticket, cost or signing material should appear in a busy response.
+
+Release the result. A second read must recover the same supported v2
+for explicit acceptance, with exactly two starts and no resubmission.
+A verified delivery after that read must not fill the no-read or
+first-check recovery slot in the ten-case comparison. Retain its
+real delivery, elapsed time and cost. A status read cannot establish
+why a connection failed. Preserve historical automated packets.
+
+Vary both signing orders. Withdraw before releasing the outstanding
+result, then try a late status response captured at review but delivered
+after withdrawal. Require a stopped room, no acceptance, respectively
+one or zero missing observations and no repeat launch. Count every
+attempt and all status reads. Allow 30 seconds per room and zero model
+charges for rules. Keep real multi-owner evidence separate.
+
+Repeat with the second read going offline after a successful busy
+response. Require the earlier portrait highlight and progress message
+to disappear. A third read after the result arrives must recover the
+same v2 under the same deadlines and launch count. Count failed browser
+requests separately from reads that reached the authenticated host.
+Also try a read with no room token during dispatch. Expect HTTP 403,
+an empty body and no change to the room's measurements.
+
+### Can the mobile requester still return after closing the desk?
+
+The concurrent browser regression recorded 55,035 ms in the mobile
+desk return case with a 25-second deadline. Preserve that attempt.
+Repeat the case three times without another installed field rehearsal,
+then in the usual serial suite. Keep the original deadlines. Require
+two holders, four response entries, a disabled second connection and
+no horizontal overflow at 390 px. This tests a scripted native route
+in a browser context. It produces no verified draft and no billable
+inference. A passing repeat cannot identify why the earlier run stalled.
+
+### Can the requester recover acceptance and a later dispute?
+
+Use the same macOS rules fixture with Chrome and real cache checks.
+Keep the connection through both approvals. Drop the response only
+after the browser receives a successful acceptance. Compare the two
+recovered private receipt strings in memory, without printing them.
+Submit a confirmation and a dispute. Drop the reply to the dispute
+and read again. Repeat in reverse enrollment order. Allow four seconds
+for each read and 30 seconds per room. Require one acceptance, two
+starts, no missing check, one verified v2 with both sources, unchanged
+comparison eligibility and zero model charges. A read before acceptance
+is the counterexample in the final reply experiment. A dispute must
+remain visible after recovery and must never alter the draft.
+
+### Can one broken folder redirect an accepted outcome?
+
+Start with the current sender which checks the owner file before
+creating an envelope. Use the installed Chrome filesystem in three
+disposable contexts. Mirror committed files for each owner separately.
+Use rules and the fixed offline app. Run Mira first then Jules first.
+Hold the writer's outcome after writing the temporary bytes but before
+commit. Allow nine seconds for the peer to receive its receipt and
+dispute it. Remove the writer's owner file in one order, replace it with
+a different pin in the other. Release the stream. Within nine seconds
+the original private receipt should be available for manual return.
+Require zero committed bytes in the changed folder, no copy to the
+signer, a visible dispute, one acceptance and two checks. Repeat by
+swapping the two changes. Limit each room to 35 seconds and no model
+charges. This measures changes observable before close, not atomicity
+across files or the trustworthiness of a sync provider.

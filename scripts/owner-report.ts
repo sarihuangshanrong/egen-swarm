@@ -9,6 +9,8 @@ export type Origin = "scripted" | "automated-gateway" | "local";
 export type Exercise = {
   order: "forward" | "reverse" | null;
   statusAfterClean: boolean;
+  // Absent in historical v1 exports.
+  otherStatusReads?: number;
   expiredCheck: Check | null;
   withdrawnCheck: Check | null;
 };

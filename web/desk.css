@@ -717,3 +717,13 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .owners #awaitingRoom h2{display:flex;align-items:center;gap:10px;color:var(--aqua);margin:0 0 16px}
 .owners #awaitingRoom h2:before{content:"";flex:none;width:15px;height:15px;border:2px solid #72eed33b;border-top-color:currentColor;border-right-color:currentColor;border-radius:50%}
 @media(prefers-reduced-motion:no-preference){.owners #awaitingRoom h2:before{animation:spin 1.5s linear infinite}}
+.owners .link-art:has(.lastSeen){align-items:start}
+.owners .link-art .lastSeen{outline:2px dashed var(--tint);outline-offset:5px;box-shadow:0 0 38px color-mix(in srgb,var(--tint) 35%,transparent)}
+.owners .link-art:has(.lastSeen) b{margin-top:12px}
+.owners #lastCheck{--accent:var(--aqua);position:relative;isolation:isolate;overflow:hidden;padding:20px;margin-bottom:18px;border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 10%,#091627),#0e1a2c)}
+.owners #lastCheck[data-member=Mira]{--accent:#ff998c}
+.owners #lastCheck[data-member=Jules]{--accent:#c3afff}
+.owners #lastCheck:before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(circle at 100% 0,transparent 0 18px,color-mix(in srgb,var(--accent) 14%,transparent) 19px,transparent 20px);mask-image:linear-gradient(115deg,transparent 55%,#000)}
+.owners #lastCheck small{font:600 12px ui-monospace,monospace;letter-spacing:.13em;color:var(--accent)}
+.owners #lastCheck h2{margin:8px 0 14px}
+.owners #lastCheck p{margin-bottom:0}

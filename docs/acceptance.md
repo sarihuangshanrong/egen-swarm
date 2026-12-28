@@ -705,7 +705,10 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    sentence and both results. Select either portrait to follow its
    contribution. Each signer can choose **Confirm result**, **Flag
    discrepancy** or neither. Manually return any signed review to
-   **Verify review** if the folder is unavailable. A discrepancy
+   **Verify review** if the folder is unavailable. If an owner file
+   disappears or changes during a receipt write, check the original
+   owner's identity again and use the private code displayed for that
+   owner. Leave the changed folder disconnected. A discrepancy
    remains visible alongside acceptance. Resolve it with the owners
    before relying on the result.
 7. For model routes use **Check usage** before **Save outcome · JSON**.
@@ -724,8 +727,14 @@ other owner. Rejection restores the original request and deadline.
 Do not submit a second answer while waiting.
 
 If a response disappears after the room opens, keep the requester
-tab open. Use **Check room status** to read the latest completed step.
-Repeat that read if the room is busy. This recovers the same
+tab open. Use **Check room status**. A highlighted portrait and
+**Last room update** identify whose check was outstanding when the
+host answered. A room processing a reply can still be waiting for a
+member decision. A lost status read clears the highlight. Keep the
+tab open and check again to recover the revised draft for explicit
+acceptance. Either owner can still withdraw before acceptance.
+
+A status read can also recover the same
 [withdrawal receipts](evidence/README.md#can-the-owner-check-a-withdrawal-offline)
 without resending the action. Verify the current holder and deadline
 before continuing. This cannot recover a lost initial session,
@@ -846,6 +855,15 @@ field or invalid amount rejects the input without echoing its contents.
 Retain incomplete sets separately when repeating a full experiment.
 An expired approval accounts for two missing checks, as do a timely
 withdrawal and a denial. No recheck can extend a deadline.
+
+For a verified delivery, `exercise.statusAfterClean` identifies a read
+between the first verified check and the second approval deadline.
+`exercise.otherStatusReads` counts other authenticated requester reads
+before completion, including a busy response. A positive count keeps
+the delivery, time and price in totals but leaves both comparison
+slots open. Passive map updates and reads after completion do not
+count. Historical packets remain readable. Independent review requires
+an explicit zero for each delivery.
 
 The command never confirms who used a key. A complete automated set
 still fails the live review. A human reviewer must separately compare

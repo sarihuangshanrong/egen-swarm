@@ -923,7 +923,39 @@ Retest [Four concurrent-launcher rooms](evidence/README.md#can-a-saved-reply-be-
 
 Gap Real independent owners, the original requester, working Jev access and matched live quality and cost evidence are still missing. The controlled load was limited to one Mac.
 
-Next Interrupt the connection immediately after the final signed check reaches the server. Test whether the requester can distinguish an in-progress check from a lost result and recover the same revised draft without a second launch. Try both enrollment orders and a withdrawal during recovery.
+Observed An authenticated status read during a final check looked like a lost connection in six rooms. Both recovered deliveries filled the no-read comparison slot despite two status reads each.
+
+Decision Highlight the last observed member and check only after authenticated dispatch feedback. Clear that indication on further loss. Record other requester reads, including busy responses. Keep delivery and cost totals while excluding unmatched deliveries from both comparison slots.
+
+Retest [Final check recovery](evidence/README.md#can-the-requester-recover-a-lost-final-check-without-repeating-it) recovered v2 with both sources in both signing orders. Delayed status responses could not undo withdrawal. All ten installed cases matched with four verified deliveries, twelve missing checks and zero model charges.
+
+Gap Installed choices were scripted. Independent owners, original requester acceptance, working Jev access and matched live prices and quality remain open. Four baseline attempts lack reports.
+
+Observed The new counter must distinguish a read during execution from one after acceptance. A lost response to a dispute can hide a disagreement from the requester.
+
+Decision Lose the acceptance and dispute responses in both orders. Compare private receipt bytes in memory. Check both verdicts, the draft, the original sources and the comparison slot after recovery.
+
+Retest [Four accepted rooms](evidence/README.md#can-a-requester-recover-both-receipts-and-a-dispute) on two Node versions recovered both receipts and the dispute. All four retained the original draft and their ordinary acceptance slot. No operation or acceptance was repeated.
+
+Gap No human reviewed those disagreements. Independent owners, original requester acceptance, working Jev access and matched quality and cost data remain outstanding.
+
+Observed A mobile desk return exceeded the 25-second limit while an installed rehearsal was also running. The runner reported 55 seconds including cleanup.
+
+Decision Keep the original timeouts and repeat without the installed exercise. Preserve the failure separately.
+
+Retest [Three individual runs and a serial acceptance run](evidence/README.md#can-the-mobile-requester-still-return-after-closing-the-desk) completed that case in under three seconds each.
+
+Gap The cause remains unknown. No live member behavior follows from scripted mobile responses.
+
+Observed All four requester folders committed outcome bytes after their owner file disappeared or changed. The corresponding draft verifications masked the transfer failures.
+
+Decision Recheck the original owner file before closing each staged envelope. Recheck cancellation after the read. Keep the other owner's review and allow manual delivery of the original private receipt.
+
+Retest [Both owner orders](evidence/README.md#can-one-broken-folder-redirect-an-accepted-outcome) with a missing and a replaced file committed zero bytes in all four changed folders. Four disputes stayed visible. Both browser checks ran exactly once per room.
+
+Gap A folder provider can still copy data or change a file after the last check. Independent owners, the original requester, working Jev access and matched live prices and quality remain outstanding.
+
+Next Test the same interruption on a signed single-use approval. Confirm that aborting a staged reply leaves the exact original signature available to the owner, that expiry still blocks it, and that the other owner can withdraw before any browser launch.
 
 ## Stage 7 · Continuity
 

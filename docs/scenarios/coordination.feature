@@ -931,3 +931,38 @@ Feature: Finding work and keeping commitments without a lead
     And submitting the reply alone cannot confirm the check started
     And withdrawal remains available
     And a rejected reply leaves the original deadline intact
+
+  @ES-06 @ES-07 @ES-19 @ES-20
+  Scenario: The connection drops during the last approved browser check
+    Given the room started the final check and its result is outstanding
+    When the requester loses the reply and checks room status
+    Then the last observed check and member are visible without an approval prompt
+    And the requester can still withdraw on behalf of an owner with a signed withdrawal
+    When the check finishes and the requester checks room status again
+    Then the same revised draft can be reviewed without repeating either check
+    And this delivery cannot fill the acceptance case that required no intermediate read
+
+  @ES-07 @ES-20
+  Scenario: The requester receives an older draft after a withdrawal
+    Given a status response with a revised draft is delayed
+    When an owner withdraws and the requester verifies the receipt
+    Then the old status response cannot restore acceptance controls
+    And a check interrupted by withdrawal remains unresolved
+
+  @ES-07 @ES-20
+  Scenario: The requester loses the acknowledgement of acceptance
+    Given the host accepted the supported second draft
+    When the requester recovers the room after losing that response
+    Then both owners can receive their original private receipts
+    And the requester cannot accept the draft again
+    When a signed dispute arrives and the acknowledgement is lost
+    Then a further read reveals the dispute without changing the draft
+
+  @ES-07 @ES-19
+  Scenario: A private reply folder changes during receipt delivery
+    Given one accepted outcome is waiting for its file write to commit
+    And the other owner has received and disputed their outcome
+    When the first folder loses its owner file or changes to another owner key
+    Then the pending write is aborted without publishing any receipt bytes
+    And the requester can return the original receipt privately
+    And the other owner's dispute remains visible

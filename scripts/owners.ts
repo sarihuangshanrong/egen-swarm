@@ -79,7 +79,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     }
     if (req.method !== "POST" || req.url !== (agent ? "/agent" : "/room") || req.headers.origin !== "http://" + host
       || req.headers["sec-fetch-site"] !== "same-origin" || req.headers["content-type"] !== "application/json") return fail();
-    const send = (data: object) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(data));
+    const send = (data: object, status = 200) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(data));
     try {
       let body = "";
       for await (const chunk of req) {
@@ -147,6 +147,10 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         const data = action === "choice" ? room.answer(value) : value === null && room.questions();
         return data ? send(data) : fail(409);
       }
+      if (action === "state" && value === null) {
+        const state = room.failure() ?? room.snapshot();
+        return state ? send(state) : send({ progress: room.progress() }, 409);
+      }
       const interrupted = () => room.failure();
       const result = action === "reply" ? await room.respond(value).catch(interrupted)
         : action === "withdraw" ? await room.respond(value, true)
@@ -154,7 +158,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         : action === "report" && value === null ? room.report()
         : action === "usage" && value === null ? await room.usage()
         : action === "review" ? room.review(value)
-        : action === "accept" ? room.accept(value) : action === "state" && value === null ? room.failure() ?? room.snapshot() : undefined;
+        : action === "accept" ? room.accept(value) : undefined;
       return result ? send(result) : fail(409);
     } catch { fail(400); }
   });

@@ -5049,3 +5049,130 @@ checkpoint](#can-the-new-request-counters-be-reproduced-offline)
 contained 417 files and 556 acceptance checks. This is a local
 development revision with no publication, live model comparison or
 independent delivery measurement.
+
+## Can the requester recover a lost final check without repeating it?
+
+The [final reply experiment](../product/evaluation.md#can-the-requester-recover-a-lost-final-check-without-repeating-it)
+ran on macOS with real Chrome cache checks and two scripted owners.
+We interrupted the requester fetch after dispatch, while withholding
+the second result from the room. The browser had finished its work.
+The host could still only report that it was awaiting the result.
+
+At `ec5c171`, all six measured rooms showed identical feedback for
+unknown status and an authenticated busy response. Both accepted
+deliveries counted as having no status reads despite two reads each.
+Four additional baseline attempts yielded no final report. Two
+intercepted requests returned no JSON. Two attempts that held an unread
+response timed out at 30 seconds. Their delivery, elapsed room time
+and missing counts are unknown. The revised test lets Chrome read
+the authenticated response, then delays its return to the page.
+
+| Run | Rooms | Verified | Missing checks | Starts | Status requests | Total room ms | First update ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline with reports | 6 | 2 | 2 | 12 | 10 | 8,761 | 52–75 |
+| First correction | 6 | 2 | 2 | 12 | 10 | 19,241 | 54–124 |
+| Node 22.19.0 with repeated loss | 8 | 4 | 2 | 16 | 16 | 15,452 | 54–77 |
+| Node 26.15.0 with repeated loss | 8 | 4 | 2 | 16 | 16 | 14,337 | 54–86 |
+| Aligned portraits on Node 26 | 8 | 4 | 2 | 16 | 16 | 12,692 | 51–108 |
+| Final narrow and wide screenshots | 2 | 2 | 0 | 4 | 6 | 4,270 | 64–73 |
+| Aligned portraits on Node 22 | 8 | 4 | 2 | 16 | 16 | 11,278 | 49–66 |
+| After folder correction on Node 26 | 8 | 4 | 2 | 16 | 16 | 11,623 | 53–74 |
+
+First update measures from cutting the connection until the status
+button reappeared after one explicit read. Each eight-room run
+included two failed browser reads among the sixteen and two additional
+unauthenticated probes. The failed reads cleared the portrait and
+the probes received empty 403 responses. Only fourteen authenticated
+reads reached the host. Busy responses carried only the phase, member
+and check. No interrupted approval was resent. Recovered deliveries
+retained both sources and required explicit acceptance. None filled
+either matched delivery slot after correction.
+
+Withdrawal before the host received the result left one unresolved
+check. Withdrawal after review left zero missing checks. An older
+review response never displaced the receipt in either order. At
+320 px the original label wrapped one Chinese character onto a new
+line and misaligned the portraits. The final test checks both top
+coordinates and the label height. Run `npm run verify:rehearsal`.
+
+The separate installed OpenClaw and Hermes run took 220,375 ms
+with overlapping rooms. Its ten reports totaled 377,618 ms, four
+verified deliveries, eight confirmations, eight launches and twelve
+missing checks across six negative controls. Both unrelated signers
+refused. Two first-check recoveries still matched, as did both
+ordinary acceptances. All ten cases matched exactly once. Installed
+client choices were scripted. Rules and device fixtures each used
+zero inference requests, so model cost was USD 0 per verified
+delivery. This excludes machine and operator time. No independent
+owner, original requester or paid route was measured.
+
+## Can a requester recover both receipts and a dispute?
+
+The [acceptance response test](../product/evaluation.md#can-the-requester-recover-acceptance-and-a-later-dispute)
+dropped two successful responses per room. The first acknowledged
+acceptance, the second a signed dispute. Unlike losing the final check,
+both losses happened after the delivery decision. In both orders the
+page restored the same two private receipts byte for byte. One owner
+confirmed and the other disputed. Both verdicts and both sources
+remained visible. No second acceptance was offered.
+
+| Runtime | Rooms | Verified | Missing checks | Starts | Reads | Total room ms | Recovery ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Node 26.15.0 | 2 | 2 | 0 | 4 | 4 | 3,548 | 59–61 |
+| Node 22.19.0 | 2 | 2 | 0 | 4 | 4 | 3,020 | 57–58 |
+| Node 26 after folder correction | 2 | 2 | 0 | 4 | 4 | 3,016 | 53–61 |
+
+Room time ends at acceptance. Recovery measures from requesting a
+read until the review controls appeared. Both reads left the delivery
+eligible for the ordinary acceptance comparison. A dispute still
+requires investigation before independent review. These scripted
+rules trials used real Chrome checks on a synthetic app and no models.
+Inference was USD 0 per verified delivery, excluding operator time
+and equipment.
+
+## Can the mobile requester still return after closing the desk?
+
+A [mobile desk return](../product/evaluation.md#can-the-mobile-requester-still-return-after-closing-the-desk)
+timed out at the unchanged 25-second deadline in a browser run
+overlapping installed client exercises. The runner recorded 55,035 ms
+including cleanup. Thirty-six other browser cases passed. Three
+individual repetitions without the installed exercise passed in
+2,674, 2,725 and 2,497 ms. The serial acceptance run passed in
+about 284 seconds including 483 unit and integration checks, 41 CLI
+and recovery cases and 37 browser cases. This case took 2,130 ms.
+No result identifies the original stall. These five mobile probes
+used scripted native responses with zero model charges. They measured
+a return to the desk, with no final delivery or cache check expected.
+
+## Can one broken folder redirect an accepted outcome?
+
+In the [folder interruption](../product/evaluation.md#can-one-broken-folder-redirect-an-accepted-outcome)
+a real Chrome stream held the writer's temporary outcome bytes.
+The peer received its own receipt and disputed it. The requester
+profile then removed or replaced the writer's owner file before
+releasing the stream. Both orders used each change. The browser
+contexts, pins, app and decisions were disposable. Only committed
+files were mirrored between the paired contexts.
+
+| Sender | Rooms | Verified drafts | Missing checks | Starts | Room ms | Bytes committed in changed folder | Bytes mirrored |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Check before opening | 4 | 4 | 0 | 8 | 22,678 | 1,236 | 1,236 |
+| Check again before closing | 4 | 4 | 0 | 8 | 21,162 | 0 | 0 |
+
+All four initial transfers failed the privacy condition despite
+verified drafts. The earlier key check allowed the staged data to
+commit after the file changed. With the second check all four streams
+aborted. The peer's dispute appeared in 806–895 ms. The requester
+regained the exact original receipt for manual return in 8–11 ms
+after release. No second acceptance or browser check was needed.
+Rules cost USD 0 per verified draft in model charges. Machine and
+operator time are excluded. No human resolved a dispute. These tests
+cannot cover provider copies, changes after the last read or a real
+shared filesystem. Keep each folder private.
+
+The final Node 26 run passed all 21 rehearsal cases followed by
+483 unit and integration checks, 41 CLI and recovery checks and 37
+browser cases without skips. Mobile desk return took 2,141 ms.
+The earlier concurrent timeout remains unexplained. These are
+working tree checks. The last paired offline archive result still
+belongs to `c2e41a2`.
