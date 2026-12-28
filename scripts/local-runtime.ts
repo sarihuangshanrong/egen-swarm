@@ -189,12 +189,22 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
       (allow file-read-metadata (literal (param "BASE")))
       (allow file-read* (subpath (param "TEMP")))
       ${spec.reads}`;
-    const { stdout, stderr } = await run("/usr/bin/sandbox-exec", ["-D", "HOME=" + realpathSync(homedir()),
+    // The built-in signal path may reject before a CLI which handles
+    // SIGTERM exits. Wait for execFile to drain and close before cleanup.
+    signal.throwIfAborted();
+    const pending = run("/usr/bin/sandbox-exec", ["-D", "HOME=" + realpathSync(homedir()),
       "-D", "BASE=" + base, "-D", "TEMP=" + dir, ...spec.params, "-p", profile, ...spec.args], {
-      cwd: dir, timeout: 18_000, signal, killSignal: "SIGKILL", maxBuffer: 262144,
+      cwd: dir, timeout: 18_000, killSignal: "SIGKILL", maxBuffer: 262144,
       env: { HOME: dir, TMPDIR: dir, PATH: "/opt/homebrew/bin:/usr/bin:/bin",
         NO_COLOR: "1", LANG: "en_US.UTF-8", ...spec.env },
     });
+    function stop() {
+      const child = pending.child;
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    }
+    signal.addEventListener("abort", stop, { once: true });
+    const { stdout, stderr } = await pending.finally(() => signal.removeEventListener("abort", stop));
+    signal.throwIfAborted();
     assert.ok(ok());
     const result = spec.answer(stdout, stderr);
     assert.equal(result, text);

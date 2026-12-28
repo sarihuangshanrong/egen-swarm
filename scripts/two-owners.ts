@@ -94,12 +94,33 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
       return status.deniedReads;
     },
     async propose() {
-      const facts = channel.request({ type: "read" });
-      assert.equal(facts.type, "view");
+      const session = channel;
+      const facts = session.request({ type: "read" });
+      if (facts.type !== "view") throw new Error("Inactive member connection");
       const reply = await ask(facts) as Proposal | ClaimQuestion;
       if (reply.type !== "egen.claim.v1") return reply;
       assert.ok(choose);
-      const answer = await choose(name, reply, signal);
+      const invalidated = admitted?.invalidated;
+      assert.ok(invalidated);
+      const turn = AbortSignal.any([signal, invalidated]);
+      const current = () => {
+        if (session !== channel || turn.aborted) return false;
+        const latest = session.request({ type: "read" });
+        return latest.type === "view" && latest.view.events.length === facts.view.events.length;
+      };
+      let answer: unknown;
+      try {
+        if (current()) answer = await choose(name, reply, turn);
+      } catch (error) {
+        if (!invalidated.aborted) throw error;
+      }
+      signal.throwIfAborted();
+      if (!current()) {
+        // Consume the outstanding candidate without exposing a late reply
+        // to the worker or leaving it queued for a replacement.
+        assert.deepEqual(await ask({ type: "discard" }), { type: "refused" });
+        return { type: "wait" } as const;
+      }
       if (!answer || typeof answer !== "object") throw new Error("Missing runtime reply");
       const result = await ask(answer) as Proposal;
       if (result.type !== "send" && result.type !== "wait") throw new Error("Rejected runtime reply");

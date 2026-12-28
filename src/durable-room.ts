@@ -45,7 +45,7 @@ export class DurableRoom {
   readonly #db: DatabaseSync;
   readonly #key: string;
   readonly #requester: string;
-  readonly #bindings = new Map<string, { version: number; controller: AbortController }>();
+  readonly #bindings = new Map<string, { version: number; controller: AbortController; client?: AbortController }>();
 
   constructor(file: string, identity: Identity) {
     this.#key = JSON.stringify([identifier(identity.space), identifier(identity.thread)]);
@@ -248,8 +248,17 @@ export class DurableRoom {
           checkAdmission?.();
           session.check();
         };
+        let invalidated: AbortSignal | undefined;
         return {
-          connect: session.connect,
+          connect: () => {
+            // A failed connection must leave the current turn intact.
+            session.connect();
+            const previous = binding.client;
+            binding.client = new AbortController();
+            invalidated = AbortSignal.any([binding.controller.signal, binding.client.signal]);
+            previous?.abort();
+          },
+          get invalidated() { return invalidated; },
           read: () => this.#transaction(({ room }) => {
             check();
             return bound(room).read();

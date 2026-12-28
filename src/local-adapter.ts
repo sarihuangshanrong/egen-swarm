@@ -165,7 +165,8 @@ export function memberAdmission(room: DurableRoom, name: string, principal: stri
       if (consumed || !signed(approvalKey, statement, signature)) return;
       check();
       consumed = true;
-      return requireProof(adapter, memberKey, "member");
+      return { ...requireProof(adapter, memberKey, "member"),
+        get invalidated() { return client.invalidated; } };
     },
   };
 }

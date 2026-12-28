@@ -395,7 +395,15 @@ Retest The [12 attempts](evidence/2026-12-28-runtime-sessions.json) and a repeat
 
 Gap The tests revoke a grant during approval, after the candidate session replied. An in-flight turn might survive a revocation or client replacement. The synthetic host supplies the identity association and scripted provider. No priced, authorized Jev comparison is available.
 
-Next Revoke a membership or replace the active client while a candidate reply is pending. Verify that a late answer cannot create a proposal, access a fresh snapshot or cause another CLI turn. Confirm that the independent peer can still volunteer. Repeat with the two owners reversed.
+Observed Four of six [candidate interruption cases](evidence/README.md#what-if-access-ends-before-an-offer-returns) produced a late proposal that the room would refuse. A first cancellation fix passed the assertions while leaving two OpenClaw children alive.
+
+Decision Signal cancellation only after a committed replacement or grant change. Revalidate the connection and event sequence around the turn. Await actual CLI closure before profile removal. Preserve the peer's independent choice.
+
+Retest Six cases with local callbacks, six with installed CLIs and the failed-replacement control passed. Both CLIs received scripted turns. The corrected runner exited cleanly and left no test processes or profiles. No archive launches or billed requests occurred.
+
+Gap Signal delivery is local to one host. A change on another SQLite connection is checked on the next read, and the CLI may already have received its authorized input. The fixture still relies on synthetic provisioning, scripted replies and a trusted supervisor. Jev access, rates and authorized spend remain outstanding.
+
+Next Replace a member from a second SQLite connection while a signed choice is pending. Test a same-name substitution, a failed enrollment and a new owner-approved session. Require fresh authority and a fresh profile when the original grant ends. Keep cross-host cancellation separate from durable rejection.
 
 ## Stage 7 · Continuity
 

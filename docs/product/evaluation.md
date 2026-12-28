@@ -1689,3 +1689,15 @@ Fresh profiles must contain no earlier turn. Expect ten checks of returning
 sessions per six attempts, four verified drafts and two revocations. Count
 all launches, script requests and wall time including failures. One simulated
 unit per execution. Neither profile may consult a paid provider.
+
+## Can an old candidate survive a new connection?
+
+Use the two signed local members with the same grant and no dispatch rights.
+Control the instant between receiving a draft question and returning the
+offer. Revoke its owner grant, replace the client's connection, or leave
+it unchanged. Reverse which member is affected. The unaffected peer must
+be able to claim the draft. In the two interrupted cases require a local
+cancellation signal, no late proposal and no later question from the old
+connection. A refused final write alone can hide wasted runtime work.
+Limit each case to ten seconds. Count proposals, calls and effects. These
+are scripted fault controls without inference, billable services or reads.

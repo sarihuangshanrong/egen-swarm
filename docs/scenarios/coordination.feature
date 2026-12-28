@@ -421,3 +421,10 @@ Feature: Finding work and keeping commitments without a lead
     Then the second member can draft and the first may offer a separate check
     And neither member can reuse a choice from the other turn
     And a volunteer still needs a current grant before acting
+
+  @ES-04 @ES-07 @ES-19
+  Scenario: A member loses its connection while considering an opening
+    Given two agents can write the same draft and one is considering an offer
+    When that member loses its grant or another client replaces its connection
+    Then the original local turn is cancelled and its late answer cannot become a proposal
+    And the peer may still volunteer without a new grant

@@ -701,3 +701,15 @@ drafts per schedule. All ten resumed calls must include that member's prior
 questions and answers. Check the simulated revocations separately. Run
 `node --test test/runtime-session.test.ts test/claim-choice.test.ts` for
 crossed sessions, malformed output and reuse of an old offer.
+
+## Revocation during a candidate turn
+
+Run `node --test test/candidate-exit.test.ts`. On macOS the tests use the
+signed member and approval processes. To repeat with the installed
+[runtimes](#two-local-agent-runtimes), run
+`EGEN_TEST_CANDIDATE_CLI=1 node --test test/candidate-exit.test.ts`.
+The local fixture revokes or replaces the first member when its synthetic
+completion reaches the server. The peer still volunteers through the local
+policy. Check that the runner exits, both old connections refuse another
+turn and no pending CLI survives the test. Each case gets ten seconds.
+The last control checks a failed replacement without a CLI.

@@ -2240,3 +2240,28 @@ simulated sandbox units per verified result, with no billable inference.
 These repeated synthetic tasks provide no evidence of learning or lower
 model cost. The host still controls the association between a signed client
 and the local profile. The sessions end with the trial.
+
+## What if access ends before an offer returns?
+
+[Plan](../product/evaluation.md#can-an-old-candidate-survive-a-new-connection) · [Regression](../../test/candidate-exit.test.ts) · [Run locally](../acceptance.md#revocation-during-a-candidate-turn)
+
+Before the fix both unchanged controls passed. All four interruption
+cases returned a local send proposal after revocation or client replacement.
+The channel would still refuse the write. The old client now drops the
+reply and the host cancels its active local runtime after a successful
+replacement or grant change. A failed replacement leaves the original
+connection active. Another room process can invalidate the persisted
+binding without firing a local signal, so the host also checks the original
+connection and event sequence before and after waiting.
+
+The first installed-CLI run passed the assertions but left two OpenClaw
+children alive after the abort callback. We stopped those test children
+and removed the residual test directories. The fixture now signals the
+specific child and waits for process closure before removing its profile.
+On retest the two controls and all four interruption cases finished within
+three seconds each. The unaffected member could volunteer in all six.
+No stale proposal surfaced in the four interruptions. Six synthetic
+requests reached the two CLI providers in total. The runner exited without
+a remaining test child or temporary profile. The failed-replacement control
+also passed. The task ended at a commitment with zero sandbox executions
+or paid inference. No cost per verified release follows from this probe.
