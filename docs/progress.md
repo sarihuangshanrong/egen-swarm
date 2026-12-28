@@ -803,7 +803,15 @@ Retest All [four delayed approvals](evidence/README.md#can-an-earlier-approval-o
 
 Gap These manual tabs share a test machine. Independent owners, distinct charge records, live Jev access and the original requester decision remain outstanding.
 
-Next Interrupt the private folder after signing and before delivery. Check whether the owner can recover the original reply manually without another signature or a new deadline. Compare both orders with a withdrawal while the folder is unavailable.
+Observed A stalled folder write held the signer action lock. The owner saw both controls but could neither recover the signed code nor withdraw during the three-second probe.
+
+Decision Keep the original signing window and let the owner interrupt the transfer. Limit a device handoff to one reply. Preserve later offers and stop notices on the original channel.
+
+Retest The [interrupted write controls](evidence/README.md#can-an-owner-act-while-a-signed-file-is-stuck) preserved the signature with zero bytes committed on resumption. Both installed batches verified three simulated drafts, six launches and six missing checks. A withdrawal reached its owner despite a second write failure.
+
+Gap One machine with synthetic directories cannot confirm synchronization or independently provisioned operators. Matched billing, Jev access and the original requester decision are still missing.
+
+Next Delay replication after a successful file commit, then switch to a code for one check. Deliver the late file during the second check and verify that no new turn, duplicate launch or stale approval appears in either order.
 
 ## Stage 7 · Continuity
 

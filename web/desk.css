@@ -601,3 +601,20 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
  .approving .link-art i{top:45px}
  .approving #wave{height:90px;top:0}
 }
+
+/* A committed file still needs confirmation from the requester. */
+.owners #relayNotice,.owners #manualNotice{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #375373;border-radius:12px;background:linear-gradient(110deg,#102e3c,#112039);color:#c6e5ff}
+.owners #relayNotice:before,.owners #manualNotice:before{content:"";flex:none;width:9px;height:9px;margin:4px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px #77ddff26,0 0 18px currentColor}
+.owners #relayNotice[data-transfer=writing]{color:#ffda96;border-color:#67513d;background:linear-gradient(110deg,#322831,#172137)}
+@media(prefers-reduced-motion:no-preference){
+ #relayNotice[data-transfer=writing]:before{animation:transferPulse 1.2s ease-in-out infinite alternate}
+ @keyframes transferPulse{to{opacity:.58;transform:scale(.75)}}
+}
+.owners .link-art .sending{outline:1px solid var(--tint);outline-offset:5px;box-shadow:0 0 35px color-mix(in srgb,currentColor 35%,transparent)}
+.link-art .sending:after{content:"";position:absolute;inset:-11px;border:2px solid currentColor;border-color:currentColor transparent;border-radius:50%;transform:rotate(32deg)}
+.link-art .sending~b{margin-top:13px}
+.link-art .sending~small{color:#ffda96}
+@media(prefers-reduced-motion:no-preference){
+ .link-art .sending:after{animation:turnKey 6s linear infinite}
+ .link-art:has(.sending) #wave path:nth-child(5n){animation:traceSignal 6s linear infinite}
+}

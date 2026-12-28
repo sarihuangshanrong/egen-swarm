@@ -2829,3 +2829,45 @@ report with two missing checks and no browser launch or paid turn.
 Count every room, browser launch, model turn and verified result.
 Time limit 30 seconds per room including cleanup. No live operators,
 personal sessions or paid providers. Use the rules fixture for price.
+
+### A signed check stalls before the folder commits it
+
+Compare the pre-signing cutover and confirmed withdrawals at 1c5dd28
+with the same synthetic room after signing. Hold the first approval's
+file write before commit in a disposable Chrome directory. For each
+enrollment order, ask the owner to recover the exact signed reply by
+hand or withdraw while the write is still held. Time each room from
+browser setup through cleanup. Require action within 3 s of a click
+and completion within 30 s. Treat visible buttons that ignore clicks,
+a replacement signature, a reset deadline, unconfirmed withdrawal,
+a late file containing proof, a signer network request or duplicate
+execution as failures. Keep the negative controls.
+
+Expect one verified delivery with two check launches on manual
+recovery, no launches and two missing checks on withdrawal. Count
+all signatures separately from deliveries and record timing and
+inference cost per verified result from the rules fixture. Simulate
+a failed write as well as a pause. No paid model or real shared
+directory. An already committed file can still be delivered.
+
+Repeat a blocked approval on the installed OpenClaw and Hermes
+rehearsal devices. In the forward order move only the first signed
+reply to manual entry. Require the next offer and check to use the
+original folder. In reverse order also fail the withdrawal write,
+submit the withdrawal manually and verify its receipt while the
+other agent receives the stop notice. Keep the existing device
+limits of 60 s per trial and 65 s including cleanup. Count calls,
+approvals, deliveries, launches and missing checks under device-fixture
+pricing. Use the normal four installed cases as controls. Neither
+a clock change nor a model route change is permitted.
+
+### Reproduce the interrupted transfer checkpoint
+
+Use the committed checkpoint with the interrupted approval controls
+on the two supported Node.js versions. Compare both source archives
+with the previous 07916c9 rehearsal. Require identical source bytes
+across the two new exports, an offline dependency installation and
+all 476 unit and integration tests, 41 CLI checks, 27 browser checks
+and four previous-host checks per installation. Reject skips or a
+command exceeding the existing 300 s limit. Record failed attempts.
+No operator review, paid requests or external publication.

@@ -620,11 +620,31 @@ can use two folders on one trusted Mac.
    Save the outcome on the requester page. Remove the folders from
    all devices after clearing. Room deletion does not delete files.
 
-If the folder picker is absent, permissions fail, a folder changes or
-sync stalls, use **Switch to manual** on both pages. Check the current
-state before copying anything. Files already written can still arrive.
-An expired grant cannot be restored. See the [folder trial](evidence/README.md#can-private-folders-carry-the-exchange)
-for the exact test boundary.
+If the folder picker is absent, ordinary signers can exchange codes
+privately. If a write stalls, check the requester's screen first. A
+file saved on one computer can still arrive on another. It cannot
+confirm that the requester accepted the reply. Keep the original tabs
+open and verify the current member, check and deadline before sharing
+anything. An expired grant cannot be restored.
+
+- With ordinary signers, select **Switch to manual** for the affected
+  member on both pages. Return the existing signed reply privately
+  if the requester is still waiting for it. The signature and deadline
+  stay the same. Continue with manual codes for this member.
+- On an owner device with an otherwise working folder, select **Use a
+  code for this reply**. The requester selects **Enter signed reply**
+  for that member and verifies the code. This pauses automatic pickup
+  for one check. Future offers need the original folder. A disconnected
+  device cannot make new choices through a manual approval code.
+- To withdraw while a reply is being written, select **Sign withdrawal**.
+  If the withdrawal also stalls, switch to manual transfer. Send only
+  the withdrawal code. The requester uses **Submit an owner’s withdrawal**,
+  then switches that member to manual transfer to return the receipt.
+  Verify it in the original signing tab. A local signature alone does
+  not stop the room.
+
+See the [folder trial](evidence/README.md#can-private-folders-carry-the-exchange)
+and [interrupted writes](evidence/README.md#can-an-owner-act-while-a-signed-file-is-stuck).
 
 Run `node --test --test-concurrency=1 test/owner-room.test.ts test/e2e/owners-web.test.ts test/e2e/owner-folder.test.ts`
 for the [automated controls](evidence/README.md#can-an-owner-sign-with-their-browser-offline).

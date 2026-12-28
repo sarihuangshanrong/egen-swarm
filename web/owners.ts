@@ -80,7 +80,7 @@ class AlreadySigned extends Error {}
 // This tab has one admission. Keep only operation IDs after clearing
 // a reply so a repeated request cannot prompt for another decision.
 const allowedChecks = new Set<string>();
-let replyWindow: { raw: string; operation: string; deadline: number; end: number; expired: boolean } | undefined;
+let replyWindow: { raw: string; operation: string; scope: string; deadline: number; end: number; expired: boolean } | undefined;
 let refreshClock: (() => void) | undefined;
 let ticking: number | undefined;
 function validWindow() {
@@ -111,7 +111,7 @@ function countdown(member: string, deadline: number) {
       ? say("Check device time", "请核对设备时间") : say("Check expired", "检查授权已过期");
     if (!seconds) {
       clearInterval(ticking);
-      if (!signer || dial) {
+      if (!signer || dial || (replyWindow && !ended)) {
         const face = byId(member === "Mira" ? "leftFace" : "rightFace");
         face.classList.remove("pending", "waiting");
         byId(face.id + "State").textContent = say("Window closed", "授权窗口已关闭");
@@ -127,6 +127,7 @@ function countdown(member: string, deadline: number) {
         byId("deny")?.remove();
         if (output) {
           output = "";
+          if (!ended) signedCheckHeader();
           details.replaceChildren();
           add(details, "h2", say("Reply unavailable", "回复已失效"));
           add(details, "p", denied ? say("The reply window closed. You can still verify a receipt for a denial the host received in time.",
@@ -183,6 +184,7 @@ async function post(action: string, value: unknown) {
   if (failure) { state = undefined; revision++; }
   else if (action === "close") { token = ""; state = undefined; actorFilter = "All"; }
   else { token = data.token ?? token; state = data; }
+  if (state?.pending?.request !== manualCheck) manualCheck = undefined;
   render();
 }
 // A separate control stays usable during a request or a lost response.
@@ -218,6 +220,9 @@ function withdrawalControl() {
 type Link = Awaited<ReturnType<typeof chooseFolder>>;
 const links = new Map<string, Link>();
 const reading = new Set<Link>();
+// A device still needs its folder for future offers and stop notices.
+// Manual transfer of one check must not change its model route.
+let manualCheck: string | undefined;
 let delivering = false, stopping = false;
 function unlink(member: string) {
   links.get(member)?.close();
@@ -264,7 +269,17 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
     }
     if (link) {
       add(wrap, "strong", member + say(" · Private folder connected", " · 已连接私密文件夹"));
-      if (link.mode && !input) return;
+      if (link.mode && !input) {
+        const pending = state?.pending;
+        if (pending?.name === member && manualCheck !== pending.request) {
+          button(wrap, "manualCheck", say("Enter signed reply", "手动输入签名回复"), () => {
+            manualCheck = pending.request;
+            render();
+            byId("reply").focus();
+          }, "secondary");
+        }
+        if (!ended && state?.denial?.name !== member && !state?.receipts.some(r => r.name === member)) return;
+      }
       button(wrap, "unlink" + member, say("Switch to manual", "改用手动传码"), () => {
         unlink(member);
         if (input) { input.value = ""; show(); }
@@ -293,7 +308,9 @@ function folderStatus() {
   if (!links.size) return;
   const box = add(main, "section", "", "folderStatus");
   for (const member of links.keys()) connectFolder(box, member);
-  add(box, "p", say("Signed replies travel automatically. Keep both tabs open. Files remain until you remove them.",
+  const manualReply = signer ? transfer === "manual" && !!output && !!replyWindow : !!manualCheck;
+  add(box, "p", manualReply ? say("Using a code for this reply. Keep the folder connected for other messages.",
+    "本次回复改用手动传码。请保留文件夹连接以收发其他消息。") : say("Signed replies travel automatically. Keep both tabs open. Files remain until you remove them.",
     "已签署的回复会自动传递。请保持双方页面打开，文件需自行清理。"));
 }
 
@@ -571,9 +588,10 @@ async function exchange(link: Link) {
         && (check ? state.pending?.request === check.request && Date.now() < check.deadline
           : state.invitations.some(i => i.request === invite?.request)));
   }
-  if (!ready()) return;
-  const raw = await link.take(scope ? `${scope}-answer` : "join", ready);
-  if (raw) deliver(link, raw, scope ? "check" : "join");
+  const automatic = () => ready() && (!check || check.request !== manualCheck);
+  if (!automatic()) return;
+  const raw = await link.take(scope ? `${scope}-answer` : "join", automatic);
+  if (raw && automatic()) deliver(link, raw, scope ? "check" : "join");
 }
 function pollFolders() {
   void relayChoices();
@@ -773,12 +791,14 @@ function requester() {
       }, "secondary");
     }
     if (!links.has(pending.name)) field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
+    else if (manualCheck === pending.request) add(main, "p", say("Automatic pickup paused for this check only. Verify the owner and the original deadline.",
+      "仅暂停本次检查的自动收取。请核对所有者和原截止时间。"), "manualNotice");
   }
   if (phase === "review") {
     add(main, "p", view.draft!.text);
     button(main, "accept", say("Accept v2 locally", "本地验收 v2"), () => post("accept", view.draft!.version));
   }
-  if (links.size < 2 && ["enroll", "check", "review", "idle"].includes(phase)) {
+  if ((links.size < 2 || (pending && manualCheck === pending.request)) && ["enroll", "check", "review", "idle"].includes(phase)) {
     const reply = field(main, "reply", phase === "idle" ? say("Signed withdrawal", "签名撤回码") : say("Signed reply or withdrawal", "签名回复或撤回码"));
     button(main, "submit", say("Verify reply", "验证回复"), () => post("reply", reply.value.trim()));
   }
@@ -926,6 +946,30 @@ function activityText(event: State["view"]["events"][number]) {
 }
 
 let key: CryptoKey, pin = "", name = "", output = "";
+let transfer: "writing" | "saved" | "manual" = "manual";
+function signedCheckHeader() {
+  if (!replyWindow || proposal || ended) return;
+  const mode = replyWindow.expired ? "expired" : links.has(name) ? transfer : "manual";
+  const face = byId(name === "Mira" ? "leftFace" : "rightFace");
+  face.classList.toggle("sending", mode === "writing");
+  byId("context").textContent = "EGEN / " + (replyWindow.scope === "clean" ? "01" : "02") + " · " + say("SIGNED", "已签署");
+  byId("title").textContent = name + {
+    writing: say("’s reply is being sent", " 的回复正在传递"),
+    saved: say("’s reply is in the folder", " 的回复已写入文件夹"),
+    manual: say("’s reply is ready to share", " 的回复待手动传递"),
+    expired: say("’s reply window closed", " 的回复已过期"),
+  }[mode];
+  byId("intro").textContent = describe(replyWindow.scope) + say(" · Check delivery with the requester. Keep this tab open.",
+    " · 请向请求人确认是否送达，并保持本页打开。");
+}
+function relayStatus() {
+  const notice = byId("relayNotice");
+  if (!notice) return;
+  notice.dataset.transfer = transfer;
+  notice.textContent = transfer === "writing"
+    ? say("Writing to the private folder. Delivery is unconfirmed.", "正在写入私密文件夹，尚未确认送达。")
+    : say("Saved in the private folder. Check delivery with the requester.", "已写入私密文件夹，请向请求人确认是否送达。");
+}
 let accepted: { writer: string; text: string; code: string; verdict?: Verdict } | undefined;
 let admission: { id: string; invite: string; host: CryptoKey; deadline: number } | undefined;
 let denied: { scope: string; statement: string } | undefined;
@@ -953,7 +997,8 @@ async function inspect(raw: string) {
     if (input[1] !== admission.id) throw new WrongAdmission();
     if (allowedChecks.has(input[2])) throw new AlreadySigned();
     fresh(input[5], 120_000);
-    replyWindow = { raw, operation: input[2], deadline: input[5], end: performance.now() + (input[5] - Date.now()), expired: false };
+    replyWindow = { raw, operation: input[2], scope: input[3], deadline: input[5],
+      end: performance.now() + (input[5] - Date.now()), expired: false };
     proposal = { raw, deadline: input[5], scope: input[3], id: admission.id };
   } else throw new Error();
   output = "";
@@ -998,21 +1043,23 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
   if (action === "deny") denied = { scope: request!.scope!, statement: JSON.stringify(
     ["Egen Swarm denial receipt v1", admission!.invite, subject, output, "stopped"]) };
   proposal = undefined;
-  render();
   const link = links.get(name);
+  transfer = link ? "writing" : "manual";
+  render();
   if (link) {
     const topic = action === "join" || action === "stop" ? action
       : request!.scope === "clean" ? "clean-answer" : "workaround-answer";
     const signed = output;
-    try {
-      await link.send(topic, signed, () => signed === output && validWindow());
-      if (links.get(name) === link && signed === output) {
-        const notice = byId("relayNotice");
-        if (notice) notice.textContent = ended ? say("Saved in the private folder. Waiting for confirmation.",
-          "已写入私密文件夹，等待主机确认。") : say("Saved in the private folder. Check receipt on the requester’s screen.",
-          "签名已写入私密文件夹。请在请求人页面确认是否生效。");
-      }
-    } catch { manual(name); }
+    // A stalled filesystem must not hold the signing UI lock. A later
+    // withdrawal or manual handoff invalidates an uncommitted write.
+    const current = () => links.get(name) === link && signed === output && transfer === "writing" && validWindow();
+    void link.send(topic, signed, current).then(() => {
+      if (!current()) return;
+      transfer = "saved";
+      relayStatus();
+      signedCheckHeader();
+      byId(name === "Mira" ? "leftFaceState" : "rightFaceState").textContent = memberStatus(name);
+    }, () => { if (current()) manual(name); });
   }
 }
 async function verifyReceipt(code: string) {
@@ -1173,9 +1220,9 @@ function owner() {
         }
       });
     }
-  } else if (linked && !proposal && !ended) {
+  } else if (linked && !proposal && !ended && !replyWindow) {
     add(main, "p", admission ? say("Waiting for a check or the final draft.", "等待检查请求或最终文稿。") : say("Waiting for a private invitation.", "等待私密邀请。"));
-  } else if (!ended && !proposal) {
+  } else if (!linked && !ended && !proposal) {
     if (pairing) {
       add(main, "p", say("Choose a new empty folder synced privately with the requester. Your public key and client type will appear there.",
         "选择仅与请求人同步的新空文件夹。公钥和客户端类型将自动写入。"));
@@ -1258,8 +1305,20 @@ function owner() {
     if (replyWindow) add(details, "p", denied ? describe(denied.scope) + say(" · Denial signed locally", " · 已在本机签署拒绝")
       : say("Signed locally. Only the requester can confirm delivery.",
       "已在本机签名。请在请求人页面确认是否生效。"), "signedLocally");
-    if (linked) add(details, "p", ended ? say("Waiting for host confirmation.", "等待主机确认。") : say("Check receipt on the requester’s screen.", "请在请求人页面确认是否生效。"), "relayNotice");
-    else field(details, "output", say("Return privately to the requester", "私下发回给请求人"), output);
+    if (linked && transfer !== "manual") {
+      add(details, "p", "", "relayNotice").setAttribute("role", "status");
+      relayStatus();
+      if (deviceMode && replyWindow && !ended) button(details, "showReply", say("Use a code for this reply", "本次改用手动传码"), () => {
+        if (!validWindow()) return;
+        transfer = "manual";
+        render();
+        byId("output")?.focus();
+      }, "secondary");
+    } else {
+      if (linked) add(details, "p", say("Ask the requester to select Enter signed reply for this check. Check delivery first. The folder stays connected.",
+        "先确认是否已送达。请让请求人选择“手动输入签名回复”。文件夹保持连接。"));
+      field(details, "output", say("Return privately to the requester", "私下发回给请求人"), output);
+    }
   }
   add(details, "p", linked ? say("Each check runs against the host’s local demo. Only the host can confirm a signed reply. Closing this tab loses your key.",
     "每次检查仅在主机上运行演示应用。签名回复需主机核验后才生效，关闭此标签页会丢失密钥。")
@@ -1284,6 +1343,10 @@ function memberStatus(member: string) {
     if (verified || halted) return say("Stopped", "已停止");
     if (ended) return say("Awaiting receipt", "等待回执");
     if (proposal) return proposal.scope ? say("Awaiting approval", "待批准检查") : say("Invited", "收到邀请");
+    if (output && replyWindow) {
+      if (!links.has(member) || transfer === "manual") return say("Reply ready", "待手动传码");
+      return transfer === "writing" ? say("Sending reply", "正在传递回复") : say("Check delivery", "待核对送达");
+    }
     if (admission) return say("Signed", "已签署");
     if (deviceMode && links.has(member)) return say("Folder connected", "文件夹已连接");
     return say("Selected", "已选择");
@@ -1344,7 +1407,7 @@ function render() {
       jump.setAttribute("aria-label", say("Choose ", "选择 ") + member);
       jump.onclick = () => byId(member).click();
     }
-    byId(side).classList.remove("keyIssue", "keyEntered", "waiting");
+    byId(side).classList.remove("keyIssue", "keyEntered", "waiting", "sending");
     byId(side).classList.toggle("disputed", signer ? member === name && accepted?.verdict === "disputed"
       : !uncertain && !!state?.outcomes.some(o => o.name === member && o.verdict === "disputed"));
     byId(side).classList.toggle("pending", !uncertain && state?.pending?.name === member);
@@ -1363,6 +1426,7 @@ function render() {
   const scope = signer && !ended && !halted && !accepted && proposal?.scope;
   document.body.classList.toggle("approving", !!scope);
   if (scope) approvalHero(scope);
+  else if (signer) signedCheckHeader();
   validWindow();
 }
 byId("language").onclick = () => {

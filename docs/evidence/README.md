@@ -4175,3 +4175,85 @@ launches, zero model turns and zero verified deliveries. The rules
 fixture cost USD 0. Price per verified result is undefined. Real
 synchronization, independent operators and paid routes were outside
 these trials.
+
+## Can an owner act while a signed file is stuck?
+
+The [earlier cutover](#does-a-lost-folder-force-another-approval)
+disconnected before signing. The new [fault injection](../../test/e2e/fixtures/held-approval.ts)
+paused the first check reply after writing the envelope to Chrome's
+temporary stream and before closing it. A separate control rejected
+the write. No personal directory or remote sync service was involved.
+
+At 1c5dd28 the buttons were visible but both clicks were ignored for
+3,026 ms. Switching Jules to manual and withdrawing Mira took 7,340
+and 6,666 ms through teardown. The signer waited for the filesystem
+while holding the page's action lock. After moving delivery outside
+that lock the same probes reached their local controls in 42 and
+26 ms, with wall times of 4,869 and 3,772 ms. These four probes ended
+without submitting an approval, with eight missing checks, zero
+launches and no delivery. All used rules with zero inference spend.
+
+The [ordinary signing cases](../../test/e2e/owner-folder.test.ts)
+then ran through the requester. The paused write resumed only after
+the manual switch or verified withdrawal. The stream aborted with
+zero bytes. The failure case threw before close. Each manual recovery
+matched the signed envelope exactly, used the original check deadline
+and required one new signature for the separate second check.
+Withdrawals also encountered an unavailable folder and returned a
+verified receipt by hand. The signer made no POST. Times include
+profile setup and cleanup.
+
+| First batch, ms | Mira checks | Jules checks |
+| --- | ---: | ---: |
+| Switch to manual | 7,801 | 6,002 |
+| Write rejected | 5,941 | 6,141 |
+| Withdraw during write | 4,591 | 5,443 |
+
+The six rooms produced four verified drafts, eight launches, four
+missing checks and twelve owner decisions after enrollment, including
+two withdrawals. Each completed room used one approval per operation.
+The rules fixture cost USD 0 per verified delivery. No inference ran.
+
+The [device exercise](../../test/e2e/owner-device.test.ts) introduced
+a narrower option for a stalled approval. The owner can share the
+original code for one reply while the requester pauses automatic pickup
+for that check. The device route stays attached for later offers and
+stop notices. A broken or untrusted directory still disables device
+choices. The test cannot recall an already committed file or establish
+remote replication, independent decisions or actual model spend.
+
+The full acceptance repeat passed 476 unit and integration tests,
+41 CLI checks and 27 browser checks without skips. The six ordinary
+cases repeated with the same counts, taking 5,481 and 5,461 ms for
+switching, 6,391 and 5,538 ms for a rejected write and 4,029 and
+4,826 ms for withdrawal, Mira first in each pair. The device cases
+inside acceptance used stand-ins. The two handoff cases there took
+10,793 and 7,459 ms to the final assertions, with one scripted
+delivery, two launches, two missing checks and seven scripted choices.
+
+Two additional batches used the installed client executables in
+separate temporary copies and scripted offers. The elapsed times below
+run through final assertions. The batch duration includes cleanup.
+
+| Runtime | Forward ms | Reverse ms | Deny ms | Withdraw ms | Code ms | Code and stop ms | Batch ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Node 26.15 | 19,184 | 21,092 | 15,779 | 6,546 | 19,393 | 12,591 | 96,388 |
+| Node 22.19 | 21,840 | 23,632 | 15,592 | 6,754 | 21,548 | 17,885 | 109,177 |
+
+Each installed batch had twenty scripted choices, six launches, three
+verified drafts and six missing checks. Each stalled approval was
+signed once. Jules recovered the reply in 23 and 29 ms respectively.
+The next offer and approval arrived through the original folder. With
+enrollment reversed, Mira obtained a withdrawal code in 50 and 61 ms.
+The requester stopped the room, Mira verified the receipt and Jules
+received the stop notice. Both batches cost USD 0 per simulated
+delivery under device-fixture pricing.
+
+Separate Node 22.19 visual probes exercised each member at 1280,
+390 and 320 px. Switching languages kept the same 55 seconds on a
+controlled clock. Expiry removed access to the signature and retained
+withdrawal. The first two probes took 6,370 and 4,369 ms. The header
+initially reverted to generic permission text while still sending.
+Showing the actual operation and transfer state gave the same timing
+and expiry behavior in 5,524 and 4,413 ms. These four probes launched
+nothing, missed eight checks and attempted no model calls.

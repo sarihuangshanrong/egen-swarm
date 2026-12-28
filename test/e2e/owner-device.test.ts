@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { outcome, select } from "./fixtures/device-pages.ts";
+import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Page } from "playwright-core";
 import { launchChrome } from "../../scripts/chrome.ts";
@@ -66,8 +67,8 @@ function pairedReaders(reverse: boolean) {
 }
 
 const installed = process.env.EGEN_TEST_INSTALLED_DEVICES === "1";
-for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse"] as const) {
-  const reverse = trial === "reverse" || trial === "pair-reverse";
+for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop"] as const) {
+  const reverse = trial === "reverse" || trial === "pair-reverse" || trial === "handoff-stop";
   const paired = trial === "pair" || trial === "pair-reverse";
   const hasUsage = paired || trial === "meter";
   if (installed && hasUsage) continue;
@@ -201,9 +202,41 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
           await second.click("#deny");
           await second.locator("#verified").waitFor();
           await first.locator("#deviceStopped").waitFor();
+        } else if (trial === "handoff-stop") {
+          await holdApproval(second, "Mira");
+          const stopMs = await withdrawManually(second, requester, "Mira");
+          await first.locator("#deviceStopped").waitFor();
+          t.diagnostic(JSON.stringify({ trial, stopMs }));
         } else {
-          await second.click("#allow");
-          await second.locator("#allow").waitFor({ state: "detached" });
+          if (trial === "handoff") {
+            const deadline = await holdApproval(second, "Jules");
+            const start = performance.now();
+            await second.click("#showReply");
+            await second.locator("#output").waitFor({ timeout: 3000 });
+            const handoffMs = Math.ceil(performance.now() - start);
+            assert.ok(handoffMs < 3000);
+            await requester.click("#manualCheck");
+            await requester.locator("#manualNotice").waitFor();
+            for (const page of [requester, second]) {
+              await page.click("#language");
+              assert.match(await page.innerText("#folderStatus"), /本次回复改用手动传码/);
+              assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+              await page.click("#language");
+            }
+            await resumeWrite(second, "Jules", false);
+            assert.deepEqual(launches, []);
+            await requester.fill("#reply", await second.inputValue("#output"));
+            assert.ok(Date.now() < deadline);
+            await requester.click("#submit");
+            await second.getByText("Offline launch after online setup", { exact: false }).waitFor();
+            assert.equal(await requester.locator("#manualNotice,#reply").count(), 0);
+            assert.equal(await second.locator("#output").count(), 0);
+            assert.deepEqual(launches, ["clean"]);
+            t.diagnostic(JSON.stringify({ trial, handoffMs }));
+          } else {
+            await second.click("#allow");
+            await second.locator("#allow").waitFor({ state: "detached" });
+          }
           await second.click("#allow");
           await requester.click("#accept");
           await first.locator("#acceptedOutcome").waitFor();
@@ -213,7 +246,8 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       const report = await outcome(requester);
       if (pair) assert.deepEqual(report, stopped);
       const summary = ownerField([report]).summary;
-      const success = trial === "forward" || trial === "reverse";
+      const success = trial === "forward" || trial === "reverse" || trial === "handoff";
+      if (trial === "handoff-stop") assert.equal(report.withdrawals, 1);
       assert.equal(report.origin, "scripted");
       assert.equal(report.inference.pricing, hasUsage ? "owner-unknown" : "device-fixture");
       assert.doesNotMatch(JSON.stringify(report), /private-|0\.00(?:246|031|123)|readToken/);

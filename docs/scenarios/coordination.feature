@@ -736,3 +736,17 @@ Feature: Finding work and keeping commitments without a lead
     Then the delayed approval cannot launch the check or reopen the room
     And the withdrawal receipt still verifies for its original signer
     And both checks remain missing
+
+  @ES-07 @ES-19 @ES-20
+  Scenario: A signature is ready but its private folder stalls
+    Given the owner has signed one approval and the folder has not committed the reply
+    When the owner switches to manual transfer
+    Then the owner can retrieve the same signature within its original window
+    And resuming the unfinished write cannot deliver the reply again
+
+  @ES-07 @ES-20
+  Scenario: An owner withdraws while a signed approval is waiting to be written
+    Given the first check approval is waiting in an uncommitted write
+    When the owner signs a withdrawal and submits it privately
+    Then the host stops the room and returns a verifiable receipt
+    And resuming the interrupted write cannot start either check

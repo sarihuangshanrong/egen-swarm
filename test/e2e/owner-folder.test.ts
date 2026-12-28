@@ -1,3 +1,5 @@
+import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
+import { outcome, select } from "./fixtures/device-pages.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
@@ -295,3 +297,104 @@ test("Private folder transport keeps decisions with the two signers",
       await context.close();
     }
   });
+
+for (const name of ["Mira", "Jules"] as const) {
+  for (const action of ["switch", "failure", "withdraw"] as const) {
+    test("Uncommitted approval / " + name + " / " + action,
+      { skip: process.platform !== "darwin", timeout: 35_000 }, async t => {
+        const start = performance.now();
+        const checks: string[] = [], actions: string[] = [], problems: string[] = [];
+        const app = await startOwners(0, async (scope, signal) => {
+          checks.push(scope);
+          return checkBrowser(scope, signal);
+        });
+        const browser = await launchChrome();
+        let actionMs = 0;
+        try {
+          const open = async (path: string) => {
+            const page = await browser.newPage({ locale: "en-US", viewport: { width: 390, height: 844 } });
+            page.setDefaultTimeout(6000);
+            page.on("pageerror", e => problems.push(e.name));
+            page.on("request", r => {
+              if (new URL(r.url()).origin !== app.url) problems.push("Outside origin");
+              if (r.method() === "POST") {
+                if (path === "/sign") problems.push("Signer POST");
+                actions.push(r.postDataJSON()[0]);
+              }
+            });
+            await page.goto(app.url + path);
+            return page;
+          };
+          const host = await open("/");
+          const connect = async (member: "Mira" | "Jules") => {
+            const page = await open("/sign");
+            await page.click("#" + member);
+            await select(page, member, host);
+            await page.locator("#unlink" + member).waitFor();
+            await select(host, member, page);
+            await host.locator("#unlink" + member).waitFor();
+            return page;
+          };
+          const first = await connect(name === "Mira" ? "Jules" : "Mira");
+          const second = await connect(name);
+          await host.click("#start");
+          await first.click("#join");
+          await host.getByText(/joined. Waiting/).waitFor();
+          await second.click("#join");
+          await second.locator("#allow").waitFor();
+          const deadline = await holdApproval(second, name, action === "failure");
+          assert.deepEqual(actions, ["start", "reply", "reply"]);
+          assert.deepEqual(checks, []);
+          if (action === "withdraw") {
+            actionMs = await withdrawManually(second, host, name);
+            assert.deepEqual(actions, ["start", "reply", "reply", "withdraw"]);
+            assert.deepEqual(checks, []);
+          } else {
+            const at = performance.now();
+            if (action === "switch") await second.click("#unlink" + name);
+            else await second.locator("#error").waitFor();
+            await second.locator("#output").waitFor({ timeout: 3000 });
+            actionMs = Math.ceil(performance.now() - at);
+            assert.ok(actionMs < 3000);
+            await host.click("#unlink" + name);
+            const original = await host.inputValue("#request");
+            assert.equal(JSON.parse(original)[5], deadline);
+            await second.fill("#code", original);
+            await second.click("#inspect");
+            assert.equal(await second.locator("#allow,#deny").count(), 0);
+            await resumeWrite(second, name, false);
+            assert.ok(await second.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+            assert.deepEqual(checks, []);
+            await host.fill("#reply", await second.inputValue("#output"));
+            assert.ok(Date.now() < deadline);
+            await host.click("#submit");
+            await host.waitForFunction(() => document.querySelector<HTMLTextAreaElement>("#request")?.value.includes("workaround"));
+            assert.deepEqual(checks, ["clean"]);
+            await second.fill("#code", await host.inputValue("#request"));
+            await second.click("#inspect");
+            await second.click("#allow");
+            await host.fill("#reply", await second.inputValue("#output"));
+            await host.click("#submit");
+            await host.click("#accept");
+            await host.getByText("Draft accepted locally").waitFor();
+            assert.equal(await second.getAttribute("body", "data-signatures"), "2");
+            assert.deepEqual(checks, ["clean", "workaround"]);
+            assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "accept"]);
+          }
+          const report = await outcome(host);
+          assert.equal(report.origin, "scripted");
+          assert.equal(report.verifiedDeliveries, Number(action !== "withdraw"));
+          assert.equal(report.checks.missing, action === "withdraw" ? 2 : 0);
+          assert.equal(report.withdrawals, Number(action === "withdraw"));
+          assert.equal(report.inference.pricing, "rules");
+          assert.equal(report.inference.attempts, 0);
+          assert.deepEqual(problems, []);
+        } finally {
+          await Promise.all([app.close(), browser.close()]);
+          const wallMs = Math.ceil(performance.now() - start);
+          t.diagnostic(JSON.stringify({ name, action, wallMs, actionMs, checks, actions, problems }));
+          assert.ok(wallMs < 30_000);
+        }
+      });
+  }
+}
