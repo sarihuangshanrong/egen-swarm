@@ -7,7 +7,9 @@ The first measured structured task needed no inference. Jev savings remain unkno
 
 Each stage has a reproducible exit check. [Local acceptance](docs/acceptance.md) covers
 the synthetic fixture and a separate Pi model check. The live portion of M1 still needs
-independent agents and authenticated owners.
+independent agents and authenticated owners. The live comparison is blocked on
+owner provisioning, authorized inference and verified Jev pricing. Independent
+continuity work can proceed while M1 remains open.
 
 Run `npm run progress` to see the current experiment, the exit check and any blockers.
 Read the [stage reviews](docs/progress.md) for evidence and decisions. Verified applies only
@@ -22,8 +24,8 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 | 3 · Offline prototype | Verified | Run a TypeScript room, five equal members, private notebooks, Pi with a scripted provider and a simulated tool receiver. | [Unit and integration tests](test/) pass, including single-use approval, memory isolation, revocation and an unresolved operation. |
 | 4 · End-to-end acceptance | Verified | Drive the published commands from clean processes and inspect the resulting event histories in a browser. | The [acceptance suite](docs/acceptance.md) passes in a clean checkout. The public replay omits private records and shows evidence only up to the current step. |
 | 5 · Durable operations | Verified | Restart the local host with a pending approval or a missing receipt. | A process restart preserves the single holder, original payer, unresolved slot, and final decision. No operation or charge repeats. See [recovery](docs/acceptance.md#restart-and-recovery). |
-| 6 · Live collaboration · M1 | Active | Connect two independent adapters. Compare rules, Pi and Jev with Pi escalation. | Two owners reproduce the hard cases in authenticated, isolated runtimes. Publish matched costs per verified problem, quality, misses, latency and failures. Keep a more expensive or worse route disabled by default. |
-| 7 · Continuity · M2 | Queued | Measure transfer across goals. Preserve dissent, voluntary Gatherings and founding purpose. | Compare fresh, retained, forgotten and direct-lookup results on unseen problems and stale evidence. Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including founder departure. |
+| 6 · Live collaboration · M1 | Blocked | Connect two independent adapters. Compare rules, Pi and Jev with Pi escalation. | Two owners reproduce the hard cases in authenticated, isolated runtimes. Publish matched costs per verified problem, quality, misses, latency and failures. Keep a more expensive or worse route disabled by default. |
+| 7 · Continuity · M2 | Active | Measure transfer across goals. Preserve dissent, voluntary Gatherings and founding purpose. | Compare fresh, retained, forgotten and direct-lookup results on unseen problems and stale evidence. Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including founder departure. |
 | 8 · Release | Queued | Reproduce the supported configurations, upgrade an earlier installation and recover from a failed upgrade. | Publish supported versions, deployment boundaries, migration and rollback evidence, known limitations, private reporting instructions and release notes. |
 
 ## Prototype acceptance checklist

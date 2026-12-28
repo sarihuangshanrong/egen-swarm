@@ -427,7 +427,15 @@ Retest In [40 offline trials](evidence/2026-12-26-revisions.json), each policy c
 
 A [changed snapshot](evidence/README.md#can-a-familiar-pass-hide-a-new-failure) exposed a false pass from matching operation, revision and target across sessions. Binding the evidence to its snapshot preserved 4/4 answers after retention, forgetting, fresh start or direct lookup. Each used four reads. Blind reuse supplied four obsolete citations and two wrong statuses. This measures evidence freshness. A learning advantage remains unproven.
 
-Next Replay a disputed practice after founder departure and verify that the shared record persists while personal authorization ends.
+Observed The original per-thread store had no common record. An initial attempt at sharing let an older host erase the purpose link on its next write.
+
+Decision Require a distinct checkpoint format and an explicit, roster-bound organization. Keep public evidence with its original thread. Make sharing an explicit grant. Order practices by later goals since cited use and retain each reservation.
+
+Retest Both [founder departure orders](evidence/README.md#what-survives-the-founder) preserved the accepted first draft, purpose, original payer and objection. The older reader rejected the new format and updated ordinary rooms. No inherited permission started a new task.
+
+Gap The owners are synthetic. A shared account has a fixed audience of participating rooms and a fixed owner roster. Voluntary Gatherings and practice retirement remain untested. The earlier live transfer judgment remains incomplete.
+
+Next Test a voluntary Gathering across restart with two identical concerns, a listener and an absentee. Make transcript access separate from work, preserve silence and require deliberate sharing before one outcome reaches the account. Revoke consent during publication.
 
 ## Stage 8 · Release
 

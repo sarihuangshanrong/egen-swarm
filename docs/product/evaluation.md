@@ -1722,3 +1722,25 @@ runtime after the new enrollment. Require exactly two first requests with
 no earlier turn marker and one continuation in the old profile in each
 case. Reject inherited text even if the final choice matches. Keep the
 ten-second deadline and the same no-spend boundary.
+
+## What remains when the founder leaves?
+
+Use two signed rooms, two equally capable owners and both arrival orders.
+First inspect what survives the ordinary per-thread checkpoint. Then opt
+both threads into a shared founding purpose. Record a scoped practice
+with a citation and a peer's objection. Reopen after the founder leaves,
+pause the peer, restart, and let the peer explicitly resume. Open a new
+thread with only the peer enrolled. Require the purpose and both accounts
+to survive, even when event numbers repeat. Require zero automatic work,
+zero inherited grants, no access for the former binding and no practice
+edits by a read-only peer. Try a second roster and a different space with
+the same thread names. Stop on disclosure. Use a ten-second limit per
+order, zero paid calls and no sandbox executions in the handoff itself.
+Count verified handoffs separately from verified releases.
+
+Use the previous signed-room implementation at `1e69c02` as an older
+reader. Open a newly created shared room, apply a harmless clock update
+if permitted, then inspect whether its purpose survives reopening with the
+current reader. The old reader must reject unsupported formats before a
+write. Unchanged formats must keep working in both directions. Use only
+disposable stores and no external services.

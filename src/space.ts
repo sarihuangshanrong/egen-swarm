@@ -265,7 +265,12 @@ export class Space {
       audit: () => security.audit(),
       usage: () => ({ spent: binding.spent, reserved: binding.reserved, calls: binding.calls }),
     };
-    return { member, owner, version: binding.version };
+    const authorizeShare = () => {
+      requireLive(binding.version);
+      security.authorize("share", binding.grant, this.#minute);
+      security.posted("share");
+    };
+    return { member, owner, version: binding.version, authorizeShare };
   }
 
   #release(scope: Scope) {

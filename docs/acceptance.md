@@ -732,3 +732,30 @@ Use `signedApprovalAdapter` and `memberAdmission` on this path. Keep the
 database and direct administrative handles away from clients. Format 1
 still uses host-provided identity and cannot acquire a roster on reopen.
 Older code refuses format 2. No automatic migration or key rotation is offered.
+
+## Purpose and dissent across goals
+
+Run `node --test test/shared-account.test.ts`. These synthetic owners sign
+member connections locally. The first release uses two sandbox receipts.
+The member who funded them leaves. A peer pauses, resumes, and enters the
+second thread with a separate read-only grant. Check the surviving
+citations, failed attempts to write, and explicit authorization before
+the next offer. A shared room requires a stable `space`, `purpose` and
+owner roster when creating each participating thread. New threads with
+no purpose are separate. Existing rooms retain their original mode.
+
+All active members in participating threads can request `{type: "account"}`.
+To post, add `share` explicitly to the member's allowed actions. Send a
+`share` request with a unique `id` and a `contribution` containing `kind`,
+`text`, `thread` and a public event ID in `source`. A `reservation` or
+`use` also names an earlier `practice` by its numeric ID. Review text
+and cited events for this wider audience. The host copies the public
+event from the named current thread. Anyone with access to the shared
+account can subsequently read that copy, including future members.
+A signature authenticates the author. It does not establish agreement.
+
+Shared rooms use format 3. Earlier hosts must refuse them. The legacy
+and signed-only formats remain 1 and 2. Back up the entire database
+before upgrades, including the organization tables. Keep the same
+roster for this prototype. Rotating an owner key or removing an owner
+from all threads is outside this check.

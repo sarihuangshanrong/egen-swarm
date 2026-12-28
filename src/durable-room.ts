@@ -1,5 +1,6 @@
 import { createPublicKey, randomUUID, type KeyObject } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
+import { sharedAccount } from "./shared-account.ts";
 import { openStore } from "./database.ts";
 import { Sandbox, type ReceiverState } from "./sandbox.ts";
 import { SecurityError, validCommand, validatePolicy, type Grant, type SpacePolicy } from "./security.ts";
@@ -12,13 +13,15 @@ interface Identity {
   policy?: SpacePolicy;
   /** Trusted provisioning at room creation. Existing rooms retain their original mode. */
   ownerKeys?: ReadonlyMap<string, KeyObject>;
+  purpose?: string;
 }
 
 export class ObserverReplaced extends Error {}
 
 interface Checkpoint {
-  format: 1 | 2;
+  format: 1 | 2 | 3;
   ownerKeys?: [string, string][];
+  purpose?: string;
   goalRevision: 1;
   requester: string;
   policy: SpacePolicy;
@@ -52,7 +55,7 @@ function roster(keys: ReadonlyMap<string, KeyObject>) {
 
 function readRoster(saved: Checkpoint) {
   if (saved.format === 1 && saved.ownerKeys === undefined) return;
-  if (saved.format !== 2 || !Array.isArray(saved.ownerKeys)) throw new Error("Invalid owner roster");
+  if (saved.format === 1 || !Array.isArray(saved.ownerKeys)) throw new Error("Invalid owner roster");
   const keys = new Map(saved.ownerKeys.map(([name, pin]) =>
     [name, createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" })]));
   const pins = roster(keys);
@@ -71,6 +74,9 @@ export class DurableRoom {
   readonly #key: string;
   readonly #requester: string;
   #pins?: [string, string][];
+  #account?: ReturnType<typeof sharedAccount>;
+  #purpose?: string;
+  get #format() { return this.#account ? 3 : this.#pins ? 2 : 1; }
   readonly #bindings = new Map<string, { version: number; controller: AbortController; client?: AbortController }>();
 
   constructor(file: string, identity: Identity) {
@@ -116,15 +122,22 @@ export class DurableRoom {
       const row = db.prepare("SELECT checkpoint FROM rooms WHERE room=?").get(this.#key);
       const saved: Checkpoint | undefined = row ? JSON.parse(String(row.checkpoint)) : undefined;
       if (!saved && !initial) throw new Error("Missing room");
-      if (saved && ((saved.format !== 1 && saved.format !== 2) || saved.goalRevision !== 1 || saved.requester !== this.#requester)) {
+      if (saved && (![1, 2, 3].includes(saved.format) || (saved.format === 3) !== (saved.purpose !== undefined)
+        || saved.goalRevision !== 1 || saved.requester !== this.#requester)) {
         throw new Error("Incompatible room");
       }
       if (initial) {
         const requested = initial.ownerKeys && roster(initial.ownerKeys);
         this.#pins = saved ? readRoster(saved) : requested;
         if (requested && JSON.stringify(requested) !== JSON.stringify(this.#pins)) throw new Error("Owner roster differs");
-      } else if (saved?.format !== (this.#pins ? 2 : 1)
-        || JSON.stringify(saved.ownerKeys) !== JSON.stringify(this.#pins)) throw new Error("Owner roster changed");
+        this.#purpose = saved ? saved.purpose : initial.purpose;
+        if (initial.purpose !== undefined && initial.purpose !== this.#purpose) throw new Error("Different purpose");
+        if (this.#purpose !== undefined) {
+          if (!this.#pins) throw new Error("Owner roster required");
+          this.#account = sharedAccount(db, initial.space, initial.thread, this.#purpose, JSON.stringify(this.#pins), !saved);
+        }
+      } else if (saved?.format !== this.#format
+        || saved.purpose !== this.#purpose || JSON.stringify(saved.ownerKeys) !== JSON.stringify(this.#pins)) throw new Error("Owner roster changed");
       const policy = validatePolicy(saved?.policy ?? initial?.policy ?? {});
       if (initial?.policy && JSON.stringify(policy) !== JSON.stringify(initial.policy)) {
         throw new Error("Existing policy differs");
@@ -151,7 +164,8 @@ export class DurableRoom {
         const append = db.prepare("INSERT INTO events(room, seq, event) VALUES (?, ?, ?)");
         for (let i = events.length; i < all.length; i++) append.run(this.#key, i + 1, JSON.stringify(all[i]));
         const checkpoint: Checkpoint = {
-          format: this.#pins ? 2 : 1, ownerKeys: this.#pins, goalRevision: 1, requester: this.#requester, policy, eventCount: all.length,
+          format: this.#format, ownerKeys: this.#pins, purpose: this.#purpose,
+          goalRevision: 1, requester: this.#requester, policy, eventCount: all.length,
           state: room.checkpoint(), receiver: receiver.checkpoint(), owners: [...owners],
         };
         db.prepare(`INSERT INTO rooms(room, checkpoint) VALUES (?, ?)
@@ -244,6 +258,18 @@ export class DurableRoom {
       if (value.version !== version) throw new Error("Stale membership");
       return value.member;
     };
+    const account = (check?: () => void) => this.#transaction(({ room }) => {
+      check?.();
+      bound(room).read();
+      if (!this.#account) throw new Error("No shared account");
+      return this.#account.read();
+    }, false);
+    const share = (id: string, input: unknown, check?: () => void) => this.#transaction(({ room }) => {
+      check?.();
+      const view = bound(room).read();
+      if (!this.#account) throw new Error("No shared account");
+      return this.#account.share(name, version, identifier(id), input, view.events, room.handles(name).authorizeShare);
+    });
     const reply = (id: string) => this.#db.prepare(`SELECT command, seq FROM replies
       WHERE room=? AND member=? AND version=? AND id=?`).get(this.#key, name, version, identifier(id));
     // A missing reply must never fall through to dispatch, even with an unused approval.
@@ -278,6 +304,8 @@ export class DurableRoom {
     return {
       version, invalidated: binding.controller.signal,
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
+      account: () => account(),
+      share: (id: string, input: unknown) => share(id, input),
       send: (id: string, command: Command) => send(id, command),
       receipt: (id: string, command: Dispatch) => receipt(id, command),
       client: (checkAdmission?: () => void, ownerKey?: KeyObject) => {
@@ -306,6 +334,8 @@ export class DurableRoom {
             return bound(room).read();
           }, false),
           receipt: (id: string, command: Dispatch) => receipt(id, command, check),
+          account: () => account(check),
+          share: (id: string, input: unknown) => share(id, input, check),
           send: (id: string, command: Command) => send(id, command, check),
         };
       },

@@ -1,10 +1,13 @@
+import type { Account } from "./shared-account.ts";
 import type { DurableRoom } from "./durable-room.ts";
 import { validCommand } from "./security.ts";
 import type { Command, PublicEvent, View } from "./space.ts";
 
-type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt">;
+type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt" | "account" | "share">;
 
 export type Reply =
+  | { type: "account"; account: Account }
+  | { type: "shared"; id: number }
   | { type: "view"; view: View }
   | { type: "recorded"; event: PublicEvent }
   | { type: "refused" };
@@ -17,6 +20,13 @@ export function memberChannel(port: Port) {
     const request = message as Record<string, unknown>;
     const fields = Object.keys(request);
     try {
+      if (fields.length === 1 && fields.includes("type") && request.type === "account") {
+        return { type: "account", account: port.account() };
+      }
+      if (fields.length === 3 && fields.includes("type") && fields.includes("id") && fields.includes("contribution")
+        && request.type === "share" && typeof request.id === "string") {
+        return { type: "shared", id: port.share(request.id, request.contribution) };
+      }
       if (fields.length === 1 && fields.includes("type") && request.type === "read") {
         return { type: "view", view: port.read() };
       }

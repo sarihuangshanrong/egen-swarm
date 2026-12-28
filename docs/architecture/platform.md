@@ -778,10 +778,21 @@ IDs on load. It assumes trusted storage and reads the full thread per transactio
 clock advances only through explicit review. Personal notebooks and model sessions stay out
 of the checkpoint. See the [interruption tests](../acceptance.md#restart-and-recovery).
 
+## An organization across local rooms
+
+A [shared account](../acceptance.md#purpose-and-dissent-across-goals) is optional.
+The host provisions the same founding purpose and owner roster for each participating
+thread at creation. Each thread keeps its own grants and event numbers. An explicit
+contribution copies one local public event with its thread into an append-only account.
+The caller's grant, connection and source are checked inside the same SQLite transaction.
+A member can read the account through a separate request. It is never automatically
+included in the work view, CLI prompt or personal notebook. The current prototype
+assumes a fixed audience across goals and a trusted host.
+
 ## Beyond the local receiver
 
 A live adapter will need an independent receiver with durable operation IDs, external
 receipt verification, a privacy boundary around each owner, a real grant and budget service, and
 an authorized transport. The relational Space Profile, long-term consensus, collective mood,
-Gatherings, and continuity of purpose still belong to later work. The [roadmap](../../ROADMAP.md)
+and Gatherings still need further work. The [roadmap](../../ROADMAP.md)
 separates those experiments from the offline prototype.

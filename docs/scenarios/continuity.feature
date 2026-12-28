@@ -266,3 +266,14 @@ Feature: Learning together without forcing agreement
     Then a resumed session can contain its own previous answer
     And no earlier answer or peer session can accept the new offer
     And a fresh session contains no earlier turn
+
+  @ES-07 @ES-11 @ES-18 @ES-19
+  Scenario: A disputed practice survives a founder leaving between goals
+    Given a signed member cites a public event when proposing a practice
+    And another member records a reservation without sharing private belief
+    When the founder leaves and the remaining member pauses
+    And the remaining member later joins another thread under an independent grant
+    Then the original purpose and both accounts remain visible with their original thread
+    And neither a reused event number nor an inactive period establishes agreement
+    And no old member handle can read or amend the later account
+    And neither the purpose nor a practice grants permission to volunteer

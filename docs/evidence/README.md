@@ -2296,3 +2296,30 @@ simulated execution units per verified result. Ten resumed exchanges
 matched their expected history. This measures local integration on one
 machine. No independent human owners, paid inference or price comparison
 were involved.
+
+## What survives the founder?
+
+The initial two-thread probe exposed only work and events. There was no
+way to read a common purpose. In the [new test](../acceptance.md#purpose-and-dissent-across-goals),
+a signed member funded the checks behind an accepted draft and proposed
+a practice. A peer cited the first-use failure in dissent. Both orders
+preserved the purpose, the first thread's evidence and the reservation
+across departure, pause and restart. Both first releases consumed two
+simulated execution units each. The two handoffs used no additional
+executions, grants or model calls until the peer's explicit new grant.
+Both finished within 30 ms on the focused retest against a ten-second
+limit. The peer's new thread still required a voluntary offer. A read-only
+peer, a different roster, an incorrect thread and a forged author could
+not update the account. The synthetic keys were held by the test process.
+
+The first implementation reused format 2. The host at `1e69c02` opened
+the new room, advanced its clock and silently dropped the link to the
+purpose. With format 3 the same host refused the new room before writing.
+The current host recovered the purpose. The two ordinary test rooms
+using formats 1 and 2 survived the old host's update in both runs.
+
+The account orders practices by the number of later participating goals
+since their proposal or most recent cited use. Reservations remain beside
+each practice. This provisional display order measures neither belief nor
+consensus. The founder's grant ended in the original thread. The fixed
+roster still lists the founder's key and cannot confer a new membership.

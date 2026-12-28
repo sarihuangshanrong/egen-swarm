@@ -8,7 +8,9 @@ export const actions = [
   "request", "challenge", "draft", "remind",
 ] as const satisfies readonly (Command["type"] | "remind")[];
 Object.freeze(actions);
-export type Action = typeof actions[number];
+// An existing work-thread grant must never opt a member into sharing across goals.
+export type Action = typeof actions[number] | "share";
+const isAction = (value: Action) => value === "share" || actions.includes(value);
 
 export interface SpacePolicy {
   deny?: readonly Action[];
@@ -21,7 +23,7 @@ const isBackend = (value: unknown) => value === "local" || value === "remote" ||
 export function validatePolicy(input: SpacePolicy): SpacePolicy {
   const policy = structuredClone(input);
   if (!policy || Object.keys(policy).some(k => !["deny", "denyBackends", "postsPerMinute"].includes(k))
-    || (policy.deny !== undefined && (!Array.isArray(policy.deny) || !policy.deny.every(a => actions.includes(a))))
+    || (policy.deny !== undefined && (!Array.isArray(policy.deny) || !policy.deny.every(isAction)))
     || (policy.denyBackends !== undefined && (!Array.isArray(policy.denyBackends) || !policy.denyBackends.every(isBackend)))
     || (policy.postsPerMinute !== undefined && (!Number.isSafeInteger(policy.postsPerMinute) || policy.postsPerMinute < 0))) {
     throw new Error("Invalid space policy");
@@ -45,7 +47,7 @@ export function validateGrant(input: Grant): Grant {
   const g = structuredClone(input);
   if (!g || Object.keys(g).some(k => !["actions", "execution", "runs", "modelCalls", "backends", "reminder"].includes(k))
     || ![g.runs, g.modelCalls].every(n => Number.isSafeInteger(n) && n >= 0)
-    || !Array.isArray(g.actions) || !g.actions.every(a => actions.includes(a))
+    || !Array.isArray(g.actions) || !g.actions.every(isAction)
     || !Array.isArray(g.backends) || !g.backends.every(isBackend)
     || (g.execution !== undefined && g.execution !== "ask" && g.execution !== "allow")
     || (g.reminder !== undefined && (!isCheck(g.reminder?.check) || !Number.isSafeInteger(g.reminder.until)
