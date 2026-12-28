@@ -11,12 +11,15 @@ import { deskInstaller, desktopOptions, type InstallOptions } from "./desk-insta
 import { deskEngine } from "./desk-model.ts";
 import { jevClassifier } from "../src/inner-world.ts";
 import { checkBrowser } from "./desk-browser.ts";
+import type { RehearsalStatus } from "./owner-room.ts";
 import { deskRoom } from "./desk-room.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(resolve(root, file));
 export async function startDesk(port = 4317, configured = !!jevConfig().key, settings?: InstallOptions,
-  options: Parameters<typeof deskRoom>[0] = {}, rehearsal?: { requester: string; Mira: string; Jules: string }) {
+  options: Parameters<typeof deskRoom>[0] = {}, rehearsal?: {
+    requester: string; Mira: string; Jules: string; status: () => RehearsalStatus;
+  }) {
   let page = portraits(read("web/desk.html").toString());
   if (rehearsal) {
     const { requester, Mira, Jules } = rehearsal;
@@ -114,7 +117,8 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
       } else if (action !== "state") return fail(400);
 
       res.writeHead(200, { "content-type": "application/json" })
-        .end(JSON.stringify({ ...room.state(), usage: options.native?.usage?.state(), configured, bridge, setup: installer?.status(), result }));
+        .end(JSON.stringify({ ...room.state(), rehearsal: rehearsal?.status(),
+          usage: options.native?.usage?.state(), configured, bridge, setup: installer?.status(), result }));
     } catch { fail(400); }
   });
   app.on("upgrade", (req, socket, head) => {

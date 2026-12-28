@@ -4713,3 +4713,65 @@ The complete local acceptance suite passed 481 unit and integration,
 device protocol change and on Node 22.19.0 with the launcher added.
 The rehearsal navigation and installed-client runs above are separate.
 The reproduction matrix still describes the earlier archived revision.
+
+## Can a returning operator find the correct agent?
+
+**2026-12-28 · One Mac, installed OpenClaw and Hermes, scripted
+offers.** The [return trial](../product/evaluation.md#can-a-returning-operator-find-the-right-signing-tab)
+used Chrome with separate loopback origins and mirrored test folders.
+At `5609d81` the map displayed zero desk connections and the same
+three launch links at all six observations. It identified neither
+approval nor either final state. No links were followed a second time.
+
+| Version | First signer | End | First check / second check / end ms | Total ms | Missing | Verified |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| Baseline | Jules | Withdrawal | 380 / 669 / 1089 | 20905 | 1 | 0 |
+| Baseline | Mira | Acceptance | 404 / 465 / 743 | 18337 | 0 | 1 |
+| Updated | Jules | Withdrawal | 1044 / 577 / 1026 | 23226 | 1 | 0 |
+| Updated | Jules | Acceptance | 923 / 354 / 220 | 22074 | 0 | 1 |
+| Updated | Mira | Withdrawal | 662 / 586 / 1037 | 20824 | 1 | 0 |
+| Updated | Mira | Acceptance | 49 / 97 / 930 | 20843 | 0 | 1 |
+
+Jules first used Chinese at 320 px. Mira first used English at 1280 px.
+The baseline timings include inspecting the unchanged dialog. Updated
+timings run from bringing the map forward through the next successful
+desk response and matching panel. The operator then inspected the
+highlight and dialog. These are observations within the four-second
+bound, not measurements of human reaction or a speed comparison.
+
+On return the updated map identified the second signer and correct
+check eight times and identified the outcome four times. Waiting
+for either check exposed no second launch link. Each case kept four
+pages, four scripted choices and a false requester status-read flag.
+Both successful cases verified the draft with both signed receipts.
+Each withdrawal interrupted the second check after the first receipt.
+Across six cases, 24 scripted decisions yielded three verified
+deliveries and three intentional stops. Model cost was USD 0 per
+verified result by construction. Compute and operator time were
+unpriced. No paid route, independent owner or live judgment was tested.
+
+At 320 px the first design pushed the return instructions below the
+client controls. Moving the panel up put the action in the first
+viewport. A separate synthetic browser case reloaded during a pending
+check, dropped a status response, recovered to a denial, expired a
+different check and restored launch links only after clearing the
+room. Both that case and the two-map navigation control passed on
+Node 22.19.0 and 26.15.0. Room tests advanced a controlled clock
+to the exact approval deadline and verified that reading the cue
+for the second check leaves the requester observation unchanged.
+
+The isolation control passed in 7,765 ms on Node 26 and 7,274 ms
+on Node 22. A read-only MCP process received byte-identical status
+and view responses before and during the pending check. The paired
+desk identified Jules. The other rehearsal remained ready. Neither
+desk nor the MCP responses contained either test key, the requester
+credential or the pending request. No check started and there was
+no delivery to price. The full Node 26 acceptance run passed 481
+unit and integration, 41 CLI and recovery, and 37 browser tests.
+The rehearsal cases ran separately.
+
+A final Chinese desktop visual check used the installed scripted
+clients at 1360 px. With screenshot capture, returns took 620,
+1,163 and 1,092 ms. Jules withdrew after the first receipt. The
+run took 21,362 ms with four scripted choices, one missing check,
+no requester status read and no delivery. No model charge applied.

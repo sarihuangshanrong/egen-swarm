@@ -44,10 +44,13 @@ for (const condition of ["bad-login", "expired", "disagree", "double-submit"] as
     assert.equal(pending?.name, "Jules");
     assert.equal(room.accept(1), undefined);
     const request = pending!.request, signed = b.allow(request);
+    assert.deepEqual(room.rehearsalStatus(), { phase: "check", member: "Jules", scope: "clean", remainingMs: 120_000 });
     assert.equal(await room.respond(b.allow(request.replace("clean", "workaround"))), undefined);
     if (condition === "expired") {
       now = pending!.deadline;
+      assert.deepEqual(room.rehearsalStatus(), { phase: "expired" });
       await assert.rejects(room.respond(signed), /Expired/);
+      assert.deepEqual(room.rehearsalStatus(), { phase: "expired" });
       assert.throws(() => room.state());
       assert.equal(room.report()!.failure, "check-expired");
       assert.equal(room.report()!.checks.clean.started, 0);
@@ -64,6 +67,8 @@ for (const condition of ["bad-login", "expired", "disagree", "double-submit"] as
       const [first, second] = await Promise.all([room.respond(signed), room.respond(signed)]);
       assert.equal(second, undefined);
       assert.match(first!.pending!.request, /workaround/);
+      assert.deepEqual(room.rehearsalStatus(), { phase: "check", member: "Jules", scope: "workaround", remainingMs: 120_000 });
+      assert.equal(room.report()?.exercise?.statusAfterClean, false);
       assert.equal(await room.respond(signed), undefined);
     }
     assert.equal(launches, Number(condition === "disagree" || condition === "double-submit"));

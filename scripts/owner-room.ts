@@ -10,7 +10,7 @@ import { evidenceGap } from "../src/space.ts";
 import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
 import { notebook, ownerClient, principal } from "./two-owners.ts";
-import { ownerChoices, type OwnerModels } from "./owner-choices.ts";
+import { ownerChoices, type Member, type OwnerModels } from "./owner-choices.ts";
 import { ownerReport, type Exercise, type Failure, type Origin, type Phase } from "./owner-report.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 
@@ -26,6 +26,14 @@ function pin(value: string) {
   }
   return key;
 }
+
+// Only the single-process rehearsal uses this projection. Never include
+// room objects, credentials, model decisions or owner-supplied strings.
+export type RehearsalStatus =
+  | { phase: "ready" | "working" | "expired" | "failed" | "accepted" | "review" | "idle" }
+  | { phase: "enroll"; member: Member | null }
+  | { phase: "check"; member: Member; scope: Check; remainingMs: number }
+  | { phase: "withdrawn" | "denied"; member: Member };
 
 // One disposable release discussion. The host only receives the two public
 // keys and signed answers. Each member key stays inside its restricted worker.
@@ -309,7 +317,24 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       result.verdict = verdict;
       return state();
     }
-    return { state, respond, review, requestEvidence, close, report, failure,
+    // Unlike a requester snapshot, observing the map never records a
+    // status read, signs a message or advances the room.
+    function rehearsalStatus(): RehearsalStatus {
+      const time = now();
+      if (time >= until) return { phase: "expired" };
+      if (outcome) return { phase: outcome.failure === "check-expired" ? "expired" : "failed" };
+      if (closed) return { phase: "expired" };
+      if (phase === "stopped") return denial ? { phase: "denied", member: denial.name }
+        : { phase: "withdrawn", member: receipts[0]!.name };
+      if (busy) return { phase: "working" };
+      if (phase === "enroll") return { phase, member: order.length ? peers.find(p => !p.session)!.name : null };
+      if (phase === "check") {
+        if (!pending || time >= pending.deadline) return { phase: "expired" };
+        return { phase, member: pending.peer.name, scope: pending.scope, remainingMs: pending.deadline - time };
+      }
+      return { phase };
+    }
+    return { state, respond, review, requestEvidence, close, report, failure, rehearsalStatus,
       questions: () => queue && { questions: queue.questions() },
       answer: (raw: string) => queue?.answer(raw) ? { ok: true } : undefined,
     snapshot() {

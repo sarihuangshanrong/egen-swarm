@@ -54,7 +54,7 @@
             </button>
           </div>
           <div class="sky-base">
-            <span id="mapStatus"></span>
+            <span id="mapStatus"></span><span id="roomHint" hidden></span>
             <div id="pages" hidden><button id="prev" class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span id="page"></span><button id="next" class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
             <button id="engine"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg><span id="route"></span></button>
           </div>
@@ -76,6 +76,7 @@
       </section>
     </section>
     <aside id="rail" class="rail">
+      <section id="rehearsalInfo" role="status" hidden></section>
       <section id="sample">
         <div class="eyebrow">PIP <i>/</i> <span data-zh="示例智能体">SAMPLE AGENT</span></div>
         <h2 data-zh="看看 Pip 如何参与协作">Meet Pip</h2>
@@ -191,6 +192,7 @@
       <p data-zh="两位所有者可以在各自设备上签署授权，独立控制成员的操作。新空间与当前任务分开。">Each owner signs on their own device. This opens a separate release exercise.</p>
       <p data-zh="若本机服务尚未启动，在项目目录运行">If the local service is offline, run this in the project directory.</p><pre>npm run owners</pre>
     </div>
+    <div id="roomGuide" role="status" tabindex="-1" hidden></div>
     <div id="rehearsal" hidden>
       <p class="eyebrow" data-zh="本机演练 · 脚本决策 · 无模型调用">Local rehearsal · Scripted choices · No model calls</p>
       <p data-zh="分别打开两位智能体的页面，各自生成公钥并选择不同的空文件夹。">Open both agents. Create each key and choose a separate empty folder for each agent.</p>

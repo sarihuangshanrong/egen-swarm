@@ -55,7 +55,9 @@ and continuity evidence before a release decision.
   This change is independent of the shared room store format.
 - [Rehearsal mode](acceptance.md#rehearsing-from-the-star-map) opens
   the matching requester and two owner pages from the star map.
-  It uses scripted choices on one Mac. The ordinary desk keeps its
+  It uses scripted choices on one Mac. The read-only map highlights
+  pending checks and identifies stops. Signatures and receipts stay
+  in the original tabs. The ordinary desk keeps its
   separate installation and model configuration.
 
 ## Reproduction matrix

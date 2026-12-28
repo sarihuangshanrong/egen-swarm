@@ -111,6 +111,13 @@ an avatar does not authorize inference. The requester retains administrative acc
 invitation and reply over an authenticated private channel. Distinct
 keys alone cannot establish two independent people.
 
+**One-person rehearsal.** The rehearsal desk can read the phase,
+a fixed member name, a check type and the remaining approval interval
+from its own requester in the same process. This view is advisory.
+The map has no room credential, signs no messages and records no
+requester status read. Keep the original signing tabs open. The
+ordinary desk and MCP transport receive no rehearsal projection.
+
 **Owner-operated choices.** A separate `npm run owner-agent` process
 exposes a single-member loopback service. Its page can call that local
 origin. The offline signing file and `/sign` still prohibit connections.

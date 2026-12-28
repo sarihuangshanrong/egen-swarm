@@ -410,10 +410,10 @@ For a single-operator walkthrough, use a trusted Mac with Chrome,
 OpenClaw and Hermes installed as described below. Run `npm run rehearsal`
 from the project directory. Open the printed loopback address. The
 command starts four local web services in one process on fresh ports.
-It leaves the normal desk and any running requester alone. The map
-is a launcher. The release discussion, checks and receipts appear in
-the requester and owner tabs. The local map's own sample discussion
-is separate.
+It leaves the normal desk and any running requester alone.
+The release discussion, approvals and signed receipts stay in the
+requester and owner tabs. Return to the map for a read-only progress
+summary. Its own sample discussion is separate.
 
 1. Select **Open rehearsal** or either agent on the map. Each portrait
    takes keyboard focus to the corresponding link. Choose **Mira** and
@@ -431,9 +431,25 @@ is separate.
    the command with Ctrl+C and remove the two rehearsal folders.
    The command cannot remove your browser-selected folders.
 
-Use `npm run verify:rehearsal` for the local navigation and shutdown
-test. It opens two concurrent maps and checks their destinations,
-language, keyboard focus and absence of enrollment on navigation.
+Once the map detects a room, the launch links give way to the current
+step. Look for the highlighted agent and the check name. Return to
+that agent's original tab to approve or decline. The map cannot restore
+a signing key, approve a request or confirm receipt. If a tab is lost,
+check the requester's current state before ending the exercise.
+Never recreate a key to answer an outstanding invitation.
+
+The visible desk polls every 1.2 seconds and checks again on return.
+An unavailable status replaces the last prompt on a failed refresh
+or after three seconds without a fresh result. Browser suspension can
+delay updates. An owner decision still needs to reach the requester.
+Use the requester tab for the latest confirmed state.
+
+Run `npm run verify:rehearsal` to check concurrent launches, navigation,
+shutdown, keyboard focus, MCP isolation, loss of contact and expiry.
+With both clients
+installed, run `EGEN_TEST_INSTALLED_DEVICES=1 npm run verify:rehearsal`
+to [return to the map](evidence/README.md#can-a-returning-operator-find-the-correct-agent)
+in each enrollment order at both approvals and after withdrawal or acceptance.
 The [observed results](evidence/README.md#can-one-star-map-open-the-right-rehearsal)
 also include separately timed deliveries. This exercise uses one
 operator and does not test independent owners.

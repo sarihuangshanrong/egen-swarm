@@ -3116,3 +3116,33 @@ and both owner receipts within 65 s per order. Vary language and first
 owner. Count attempts, observed turns, missing checks and verified
 outcomes. Model price is zero by construction. Keep all submissions
 local. Operator independence is outside this trial.
+
+### Can a returning operator find the right signing tab?
+
+Use the star map in 5609d81 as the baseline. Launch fresh rehearsals
+on one Mac with installed clients, Chrome test folders and scripted
+offers. Sign Jules first at 320 px in Chinese and Mira first at
+1280 px in English. Return to the map at the first pending approval,
+after the first check and after the other owner withdraws or the
+requester accepts v2. Use both outcomes in both orders on retest.
+Measure each return within 4 s and the room within 65 s. Count
+decisions, missing checks, verified deliveries and model cost per
+delivery. Scripted turns have zero model cost.
+
+A map showing the ordinary desk's agent count or generic links alone
+fails. Require the agent and the current check or stop reason on the
+map. No second signing tab, new approval, direct request to a device,
+public key, model data, ticket, folder, grant, text of the discussion
+or manufactured requester status read can follow from map inspection.
+The ordinary desk, MCP and other rehearsals must receive no room data.
+Repeat with a dropped desk response, a reloaded map and an expired
+check. A stale approval prompt after withdrawal is a failure.
+
+As a separation control use two simultaneous maps and a read-only
+MCP process on the first. Hold a synthetic offline room at the first
+approval. Within 20 s require the first desk to identify the correct
+agent, the other desk to stay ready, and the MCP view and status to
+remain identical to their values before enrollment. No approval,
+browser launch, decision request or delivery is expected. Reject any
+signer material on the desk or MCP path. This trial has no price per
+delivery.

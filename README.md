@@ -62,7 +62,9 @@ Your client may use its own model. See the [pairing guide](docs/acceptance.md#co
 run `npm run rehearsal` and open the printed address in Chrome.
 Select Mira or Jules on the star map. Open their two pages and the
 requester from the same panel. [Follow the first invitation](docs/acceptance.md#rehearsing-from-the-star-map)
-through to the revised sentence. The installed clients use scripted
+through to the revised sentence. Return to the map to see which agent
+is waiting and which check needs a decision. Sign in the original
+agent tab. The installed clients use scripted
 choices. This one-person rehearsal needs no model key.
 
 To try [separate owner consent](docs/acceptance.md#signing-from-separate-devices),

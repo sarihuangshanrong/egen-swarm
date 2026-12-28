@@ -883,7 +883,15 @@ Retest The [star map walkthrough](evidence/README.md#can-one-star-map-open-the-r
 
 Gap The map has its own activity feed. It cannot tell a returning operator which separate rehearsal tab needs attention. One Mac and scripted offers leave independent owners, live comparisons, Jev availability and the original requester decision outstanding.
 
-Next Measure a return to the map while one owner has a pending check and after the other withdraws. Test whether the correct agent can be identified without opening a second signing tab, exposing a grant or altering the evidence of requester status reads.
+Observed During both approvals, after withdrawal and after acceptance the map continued to display zero desk connections and offered three new tabs. The first mobile layout put the return instruction below the client setup buttons.
+
+Decision Show only the current phase, fixed member, check and remaining interval on the local rehearsal map. Keep signing in the original tabs. Hide launch links while active, clear stale cues and keep map reads separate from requester inspection.
+
+Retest All twelve [map returns](evidence/README.md#can-a-returning-operator-find-the-correct-agent) identified the correct pending checks or outcomes within 1,044 ms. Both orders preserved the first receipt on withdrawal and both receipts on acceptance. The other map and a read-only MCP process saw no room changes. Full local acceptance passed on Node 26.
+
+Gap The map reports requester knowledge. It cannot prove a live owner tab, delivery or operator independence. The installed trials still use scripted choices. Jev access, independently provisioned owners, matched live costs and original requester review remain outstanding.
+
+Next Test a second room from the same rehearsal after clearing the first one. Check whether new keys and fresh folders are sufficient for a second run, whether a late response from the previous tab is rejected, and whether a completed or withdrawn device needs a restart.
 
 ## Stage 7 · Continuity
 

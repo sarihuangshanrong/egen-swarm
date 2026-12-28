@@ -666,3 +666,34 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #ownerLinks a:is(:focus-visible,:hover){border-color:var(--tint);color:var(--tint)}
 #ownerLinks a:is(:focus-visible,:hover) svg{animation:driftAgent 1.6s ease-in-out infinite alternate}
 #rehearsal:not([hidden])+#dualLink{margin-top:18px}
+
+/* Only the local rehearsal uses this read-only signal. */
+#rehearsalInfo,#roomGuide{--tint:var(--aqua);border-radius:18px;padding:22px;background:radial-gradient(ellipse at 98% 3%,color-mix(in srgb,var(--tint) 13%,transparent),transparent 72%),#111c30;border:1px solid color-mix(in srgb,var(--tint) 35%,#1c2e45)}
+#roomGuide{margin-top:18px}
+#rehearsalInfo{margin:20px;flex:none}
+#rehearsalInfo[data-member=Mira]{--tint:#ff9d8a}
+#rehearsalInfo[data-member=Jules]{--tint:#bea6ff}
+#rehearsalInfo .eyebrow{color:var(--tint)}
+#rehearsalInfo h2,#roomGuide h2{font-size:21px;margin-top:13px}
+#rehearsalInfo p,#roomGuide p{font-size:15px;color:#d3e0f4;margin:10px 0}
+#rehearsalInfo small,#roomGuide small{color:var(--sub)}
+#roomHint{color:var(--aqua);font:12px Menlo,monospace}
+.rehearsing:has(#discover[hidden]) #roomHint{display:none}
+.rehearsing:has(#discover:not([hidden])) :is(#mapStatus,#sample,.mission,.stream){display:none}
+.beacon.attention small{background:var(--tint);color:#091426;border-color:var(--tint);font-weight:650}
+.beacon.attention .avatar:before{box-shadow:0 0 32px currentColor,inset 0 0 11px currentColor}
+#sky:not(.paused) .attention .avatar:after{animation:cuePulse 1.6s ease-out infinite}
+@keyframes cuePulse{from{transform:scale(1);opacity:1}to{transform:scale(1.8,2);opacity:0}}
+@media(max-width:780px){#rehearsalInfo{margin:14px;padding:16px}}
+.routeSteps{padding:16px 0 0;margin-top:22px;border-top:1px solid #44516a;counter-reset:steps;list-style:none}
+.routeSteps li{position:relative;padding:9px 0 16px 42px;color:#c4d2e8;counter-increment:steps}
+.routeSteps li:before{content:counter(steps,decimal-leading-zero);position:absolute;left:0;top:8px;border-radius:50%;border:1px solid #435672;font:12px/28px Menlo,monospace;text-align:center;width:28px;height:28px;box-shadow:none;background:#111c30}
+.routeSteps li:not(:last-child):after{content:"";position:absolute;left:14px;top:38px;bottom:-8px;border-left:1px dashed #465372}
+.routeSteps li[aria-current]{color:var(--tint)}
+.routeSteps li[aria-current]:before{border-color:var(--tint);box-shadow:0 0 16px color-mix(in srgb,var(--tint) 25%,transparent)}
+#rehearsalInfo .routeSteps p{font-size:13px;color:#adbed7;margin:5px 0 0}
+@media(max-width:780px){
+ .rehearsing:has(#discover:not([hidden])) .atlas{display:contents}
+ .rehearsing:has(#discover:not([hidden])) .space{display:flex;flex-direction:column}
+ .rehearsing:has(#discover:not([hidden])) .roster{order:1}
+}

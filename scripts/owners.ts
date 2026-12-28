@@ -13,7 +13,7 @@ import { clientsAvailable } from "./desk-mlx.ts";
 import { zcodeEngine } from "./desk-model.ts";
 import { runtimes, type Member } from "./owner-choices.ts";
 import type { Origin } from "./owner-report.ts";
-import { ownerRoom } from "./owner-room.ts";
+import { ownerRoom, type RehearsalStatus } from "./owner-room.ts";
 import { checkBrowser, type BrowserCheck } from "./desk-browser.ts";
 
 type Host = { confirm: InstallOptions["confirm"]; engine: () => ReturnType<typeof zcodeEngine> };
@@ -53,7 +53,11 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     ["/desk.css", ["text/css", style]], ["/owners.js", ["text/javascript", script]],
   ]);
   let host = "";
-  let active: { token: string; ready: ReturnType<typeof ownerRoom> } | undefined;
+  type Session = { token: string; ready: ReturnType<typeof ownerRoom>; status?: () => RehearsalStatus };
+  let active: Session | undefined;
+  function rehearsalStatus(): RehearsalStatus {
+    return active ? active.status?.() ?? { phase: "working" } : { phase: "ready" };
+  }
   const app = createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Referrer-Policy", "no-referrer");
@@ -113,9 +117,13 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
           if (!native || !await native.confirm(prompt)) throw new Error("Cancelled");
           return ownerRoom(pins, check, Date.now, { members, engine: native.engine() }, origin);
         }
-        const session = { token: randomBytes(32).toString("hex"), ready: prepare() };
+        const session: Session = { token: randomBytes(32).toString("hex"), ready: prepare() };
         active = session;
-        const room = await session.ready;
+        const room = await session.ready.catch(error => {
+          if (active === session) active = undefined;
+          throw error;
+        });
+        session.status = room.rehearsalStatus;
         return send({ token: session.token, ...room.state() });
       }
       const session = active;
@@ -146,7 +154,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   const address = app.address();
   if (!address || typeof address === "string") throw new Error("No loopback address");
   host = "127.0.0.1:" + address.port;
-  return { url: "http://" + host, async close() {
+  return { url: "http://" + host, rehearsalStatus, async close() {
     agent?.stop();
     app.close();
     app.closeAllConnections();

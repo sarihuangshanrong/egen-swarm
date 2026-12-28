@@ -1,3 +1,9 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { owner } from "../fixtures/owner-field.ts";
+import type { RehearsalStatus } from "../../scripts/owner-room.ts";
+import { select, outcome } from "./fixtures/device-pages.ts";
+import { ownerField } from "../../scripts/owner-field.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launchChrome } from "../../scripts/chrome.ts";
@@ -13,7 +19,7 @@ test("Star maps open only their own local rehearsal pages", {
   t.after(second.close);
   const origins = [first, second].flatMap(app => [app.url, ...Object.values(app.links)]);
   assert.equal(new Set(origins).size, 8);
-  await assert.rejects(startDesk(0, false, undefined, {}, { ...first.links, Mira: "https://example.invalid" }));
+  await assert.rejects(startDesk(0, false, undefined, {}, { ...first.links, Mira: "https://example.invalid", status: () => ({ phase: "ready" }) }));
   const browser = await launchChrome();
   t.after(() => browser.close());
   for (const [app, width, lang] of [[first, 1280, "en"], [second, 320, "zh"]] as const) {
@@ -77,8 +83,248 @@ test("Star maps open only their own local rehearsal pages", {
   const normal = await startDesk(0, false);
   t.after(normal.close);
   const desk = await browser.newPage();
+  const ordinary = desk.waitForResponse(r => r.url() === normal.url + "/desk");
   await desk.goto(normal.url + "/#en");
+  assert.ok(!("rehearsal" in await (await ordinary).json()));
   await desk.click("#owners");
   assert.ok(await desk.isHidden("#rehearsal"));
   assert.equal(await desk.getAttribute("#dualLink", "href"), "http://127.0.0.1:4318/#en");
 });
+
+test("A rehearsal loses contact, recovers and expires without a second signing tab", { timeout: 20_000 }, async t => {
+  let status: RehearsalStatus = { phase: "check", member: "Mira", scope: "workaround", remainingMs: 70_000 };
+  const desk = await startDesk(0, false, undefined, {}, { requester: "http://127.0.0.1:1",
+    Mira: "http://127.0.0.1:2", Jules: "http://127.0.0.1:3", status: () => status });
+  t.after(desk.close);
+  const browser = await launchChrome();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 780 }, reducedMotion: "reduce" });
+  page.setDefaultTimeout(4000);
+  const unexpected: string[] = [];
+  page.on("request", req => {
+    if (new URL(req.url()).origin !== desk.url || req.method() === "POST" && req.postDataJSON().action !== "state") {
+      unexpected.push("unexpected action");
+    }
+  });
+  const state = async (phase: string) => {
+    await page.waitForSelector('#rehearsalInfo[data-phase="' + phase + '"]');
+    if (phase !== "check" && phase !== "enroll") assert.ok(await page.isHidden("#discover .attention"));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  };
+  await page.goto(desk.url + "/#en");
+  await state("check");
+  await page.reload();
+  await state("check");
+  await page.click("#discover .attention");
+  assert.match(await page.innerText("#roomGuide"), /Mira.*Offline after setup/);
+  assert.equal(await page.locator("#dual a:visible").count(), 0);
+  await page.route("**/desk", route => route.abort(), { times: 1 });
+  await state("offline");
+  assert.doesNotMatch(await page.innerText("#roomGuide"), /Mira|Offline after setup/);
+  status = { phase: "denied", member: "Mira" };
+  await state("denied");
+  assert.match(await page.innerText("#roomGuide"), /Check denied/);
+  await page.keyboard.press("Escape");
+  status = { phase: "check", member: "Jules", scope: "clean", remainingMs: 600 };
+  await state("check");
+  assert.equal(await page.innerText("#discover .attention strong"), "Jules");
+  status = { phase: "expired" };
+  await state("expired");
+  await page.click("#pairSetup");
+  assert.match(await page.innerText("#roomGuide"), /Time expired/);
+  assert.equal(await page.locator("#dual a:visible").count(), 0);
+  status = { phase: "ready" };
+  await page.waitForSelector("#dualLink");
+  assert.equal(await page.locator("#dual a:visible").count(), 3);
+  await page.keyboard.press("Escape");
+  status = { phase: "enroll", member: null };
+  await state("enroll");
+  assert.equal(await page.locator("#discover .attention").count(), 2);
+  status = { phase: "enroll", member: "Jules" };
+  await page.waitForSelector('#rehearsalInfo[data-member="Jules"]');
+  assert.equal(await page.innerText("#discover .attention strong"), "Jules");
+  assert.deepEqual(unexpected, []);
+});
+
+test("An active room is visible only on its own map and stays outside MCP", {
+  skip: process.platform !== "darwin", timeout: 20_000,
+}, async t => {
+  const first = await startRehearsal();
+  t.after(first.close);
+  const second = await startRehearsal();
+  t.after(second.close);
+  const browser = await launchChrome();
+  t.after(() => browser.close());
+  const desk = await browser.newPage({ locale: "en-US" });
+  const other = await browser.newPage({ locale: "en-US" });
+  const requester = await browser.newPage({ locale: "en-US" });
+  for (const page of [desk, other, requester]) page.setDefaultTimeout(5000);
+  await desk.goto(first.url);
+  await other.goto(second.url);
+  await requester.goto(first.links.requester);
+  await desk.click("#connect");
+  await desk.fill("#name", "Reader");
+  await desk.click("#json");
+  const config = JSON.parse(await desk.innerText("#code")).mcpServers["egen-reader"];
+  await desk.keyboard.press("Escape");
+  const reader = new Client({ name: "egen-test", version: "1" });
+  t.after(() => reader.close());
+  await reader.connect(new StdioClientTransport({ ...config, env: {} }));
+  await desk.locator(".peer .primary").click();
+  await desk.locator(".peer .state.read").waitFor();
+  async function inspect() {
+    const result = [];
+    for (const name of ["egen_status", "egen_read"]) {
+      const reply = await reader.callTool({ name, arguments: {} });
+      assert.ok(!reply.isError);
+      const text = (reply.content as { text: string }[])[0]!.text;
+      assert.ok(!/rehearsal|remainingMs|invitation|signature|ticket/i.test(text));
+      result.push(text);
+    }
+    return result;
+  }
+  const before = await inspect();
+  const host = (action: string, value: unknown, token?: string) =>
+    requester.evaluate(async ({ action, value, token }) => {
+      const response = await fetch("/room", {
+        method: "POST", headers: { "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) },
+        body: JSON.stringify([action, value]),
+      });
+      if (!response.ok) throw new Error("Room rejected the synthetic request");
+      return response.json();
+    }, { action, value, token });
+  const a = owner("Mira"), b = owner("Jules");
+  const { token, invitations } = await host("start", [a.pin, b.pin]);
+  await host("reply", a.enroll(invitations[0].request), token);
+  const pending = await host("reply", b.enroll(invitations[1].request), token);
+  assert.equal(pending.pending.name, "Jules");
+  await desk.waitForSelector('#rehearsalInfo[data-phase="check"][data-member="Jules"]');
+  const [local, remote] = await Promise.all([desk, other].map(async p =>
+    (await p.waitForResponse(r => r.url().endsWith("/desk") && r.ok(), { timeout: 4000 })).json()));
+  assert.deepEqual(remote.rehearsal, { phase: "ready" });
+  assert.equal(local.rehearsal.phase, "check");
+  assert.equal(local.rehearsal.member, "Jules");
+  assert.ok(await other.isHidden("#rehearsalInfo"));
+  const after = await inspect();
+  assert.ok(JSON.stringify(before) === JSON.stringify(after));
+  const exposed = JSON.stringify([local, remote, after]);
+  for (const value of [token, a.pin, b.pin, pending.pending.request]) assert.ok(!exposed.includes(value));
+  const report = await host("report", null, token);
+  assert.equal(report.checks.clean.started, 0);
+  assert.equal(report.verifiedDeliveries, 0);
+  await host("close", null, token);
+  await desk.waitForSelector("#rehearsalInfo", { state: "hidden" });
+});
+
+if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true, false]) {
+  for (const stop of [true, false]) {
+    const first = reverse ? "Jules" : "Mira", second = reverse ? "Mira" : "Jules";
+    test("Return to map / " + first + " first / " + (stop ? "withdraw" : "accept"), {
+      skip: process.platform !== "darwin", timeout: 65_000,
+    }, async t => {
+      const browser = await launchChrome();
+      t.after(() => browser.close());
+      const start = performance.now();
+      const app = await startRehearsal();
+      t.after(app.close);
+      const context = await browser.newContext({ viewport: { width: reverse ? 320 : 1280, height: 844 } });
+      context.setDefaultTimeout(20_000);
+      let choices = 0, unexpected = 0;
+      context.on("request", request => {
+        const origin = new URL(request.url()).origin;
+        if (![app.url, ...Object.values(app.links)].includes(origin)) unexpected++;
+        if (request.method() === "POST" && request.postDataJSON()[0] === "choose") choices++;
+      });
+      context.on("page", page => page.on("pageerror", () => unexpected++));
+      const desk = await context.newPage();
+      desk.on("request", r => {
+        if (new URL(r.url()).origin !== app.url || (r.method() === "POST" && r.postDataJSON().action !== "state")) unexpected++;
+      });
+      await desk.goto(app.url + (reverse ? "/#zh" : "/#en"));
+      await desk.click("#pairSetup");
+      async function open(name: keyof typeof app.links) {
+        const link = name === "requester" ? desk.locator("#dualLink") : desk.locator("#ownerLinks a", { hasText: name });
+        const opened = context.waitForEvent("page");
+        await link.click();
+        const page = await opened;
+        await page.waitForURL(app.links[name] + (reverse ? "/#zh" : "/#en"));
+        return page;
+      }
+      const a = await open(first), b = await open(second), host = await open("requester");
+      await desk.keyboard.press("Escape");
+      for (const [member, page] of [[first, a], [second, b]] as const) {
+        await page.click("#jump" + member);
+        await select(page, member, host);
+        await page.locator("#folderKey").waitFor({ state: "attached" });
+        await select(host, member, page);
+        await host.waitForSelector("#unlink" + member);
+      }
+      await host.click("#start");
+      const joined = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply" && r.ok());
+      await a.click("#join");
+      await joined;
+      assert.equal(choices, 0);
+      await b.click("#join");
+      const returns: number[] = [];
+      async function inspect(phase: "clean" | "workaround" | "withdrawn" | "accepted") {
+        const begin = performance.now();
+        const pending = phase === "clean" || phase === "workaround";
+        const actor = pending ? second : phase === "withdrawn" ? first : "";
+        const response = desk.waitForResponse(r => r.url() === app.url + "/desk" && r.ok(), { timeout: 4000 });
+        await desk.bringToFront();
+        const { rehearsal } = await (await response).json();
+        if (pending) {
+          assert.deepEqual(rehearsal, { phase: "check", member: second, scope: phase, remainingMs: rehearsal.remainingMs });
+          assert.ok(rehearsal.remainingMs > 0 && rehearsal.remainingMs <= 120_000);
+        } else assert.deepEqual(rehearsal, actor ? { phase, member: actor } : { phase });
+        const selector = '#rehearsalInfo[data-phase="' + rehearsal.phase + '"][data-member="' + actor + '"]';
+        await desk.locator(selector).waitFor({ timeout: 4000 });
+        const ms = Math.ceil(performance.now() - begin);
+        returns.push(ms);
+        assert.ok(ms < 4000);
+        assert.ok(await desk.isHidden("#mapStatus"));
+        assert.equal(await desk.locator("#discover .attention").count(), Number(pending));
+        if (pending) {
+          assert.equal(await desk.innerText("#discover .attention strong"), second);
+          assert.equal(await desk.innerText("#rehearsalInfo [aria-current] strong"), phase === "clean"
+            ? reverse ? "首次启动" : "First launch" : reverse ? "完成设置后" : "After setup");
+        }
+        assert.ok(await desk.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await desk.click(pending ? "#discover .attention" : "#pairSetup");
+        assert.ok(await desk.isVisible("#roomGuide"));
+        assert.equal(await desk.locator("#dual a:visible").count(), 0);
+        assert.equal(context.pages().length, 4);
+        await desk.keyboard.press("Escape");
+      }
+      await b.waitForSelector("#allow");
+      await inspect("clean");
+      await b.click("#allow");
+      await b.locator("#allow").waitFor({ state: "detached" });
+      await b.waitForSelector("#allow");
+      await inspect("workaround");
+      if (stop) {
+        await a.click("#stop");
+        await a.waitForSelector("#verified");
+        await b.waitForSelector("#deviceStopped");
+        await inspect("withdrawn");
+      } else {
+        await b.click("#allow");
+        await host.click("#accept");
+        for (const page of [a, b]) await page.waitForSelector("#acceptedOutcome");
+        await inspect("accepted");
+      }
+      const report = await outcome(host);
+      const { verified, usd, missingChecks } = ownerField([report]).summary;
+      const elapsed = Math.ceil(performance.now() - start);
+      t.diagnostic(JSON.stringify({ first, stop, returns, elapsed, choices, unexpected, verified, usd, missingChecks,
+        statusAfterClean: report.exercise.statusAfterClean }));
+      assert.equal(report.exercise.statusAfterClean, false);
+      assert.equal(verified, Number(!stop));
+      assert.equal(missingChecks, Number(stop));
+      assert.equal(usd, 0);
+      assert.equal(choices, 4);
+      assert.equal(unexpected, 0);
+      assert.ok(elapsed < 65_000);
+    });
+  }
+}

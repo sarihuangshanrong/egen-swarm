@@ -1,7 +1,10 @@
 import { constellation } from "./constellation.ts";
 import type { View } from "../src/space.ts";
 
+import type { RehearsalStatus } from "../scripts/owner-room.ts";
+
 type State = {
+  rehearsal?: RehearsalStatus;
   configured: boolean;
   persistent: boolean;
   checks?: ReturnType<ReturnType<typeof import("../scripts/desk-checks.ts").deskChecks>["state"]>;
@@ -170,13 +173,12 @@ const language = zh ? "/#zh" : "/#en";
 const requester = el<HTMLAnchorElement>("dualLink");
 requester.href = (dual.requester ?? "http://127.0.0.1:4318") + language;
 if (dual.requester && dual.mira && dual.jules) {
-  button("pairSetup").querySelector("span")!.textContent = tr("Open rehearsal", "打开双智能体演练");
   button("pairSetup").onclick = () => show("dual");
   el("owners").querySelector("span")!.textContent = tr("Rehearsal", "双智能体演练");
   button("owners").ariaLabel = button("owners").title = el("owners").textContent!.trim();
   el("dual").querySelector("h2")!.textContent = tr("Mira and Jules", "Mira 与 Jules 的协作演练");
   el("dualSetup").hidden = true;
-  el("rehearsal").hidden = false;
+  requester.hidden = true;
   requester.textContent = tr("Open requester ↗", "打开请求人页面 ↗");
   for (const [member, client, runtime, url] of [["Mira", "OpenClaw", "openclaw", dual.mira],
     ["Jules", "Hermes", "hermes", dual.jules]] as const) {
@@ -192,9 +194,98 @@ if (dual.requester && dual.mira && dual.jules) {
     const beacon = el("discover").querySelector<HTMLButtonElement>('[data-client="' + runtime + '"]')!;
     beacon.querySelector("strong")!.textContent = member;
     beacon.querySelector("small")!.textContent = client;
-    beacon.title = tr("Rehearse with ", "演练接入 ") + member;
-    beacon.onclick = () => { show("dual"); link.focus(); };
+    beacon.onclick = () => {
+      show("dual");
+      (el("rehearsal").hidden ? el("roomGuide") : link).focus();
+    };
   }
+}
+// The desk and the rehearsal have separate membership and activity.
+// A cue can direct the operator back to a tab, never authorize a step.
+type Cue = RehearsalStatus | { phase: "offline" };
+function describeCue(cue: Cue): [string, string] {
+  const requesterTab = tr("Return to the original requester tab.", "请回到原来的请求人标签页。");
+  const both = tr("Return to the original agent tabs to sign separately.", "回到两位智能体的原标签页，分别核对并签署。");
+  const ownerTab = (name: string) => tr("Return to the original " + name + " tab to review this request.",
+    "回到 " + name + " 的原标签页，核对本次请求。");
+  switch (cue.phase) {
+    case "enroll": return [tr("Waiting for signatures", "等待签署"), cue.member ? ownerTab(cue.member) : both];
+    case "check": return [cue.scope === "clean" ? tr("First offline launch", "首次离线启动")
+      : tr("Offline after setup", "设置后离线启动"), ownerTab(cue.member)];
+    case "working": return [tr("Agents at work", "协作进行中"), tr("Keep both agent tabs open.", "请保持两位智能体的页面打开。")];
+    case "review": return [tr("Draft v2 ready", "修订稿待审阅"), requesterTab];
+    case "accepted": return [tr("Draft v2 accepted", "修订稿已验收"), tr("Check both agent tabs for signed receipts.", "请到两位智能体的原标签页核验回执。")];
+    case "denied": return [tr("Check denied", "检查已拒绝"), requesterTab];
+    case "withdrawn": return [tr("Owner withdrew", "所有者已撤回"), requesterTab];
+    case "expired": return [tr("Time expired", "已超时"), tr("Check the requester tab before starting over.", "重新开始前，请核对请求人页面。")];
+    case "failed": return [tr("Interrupted", "协作中断"), requesterTab];
+    case "idle": return [tr("No volunteer", "暂时无人认领"), requesterTab];
+    case "offline": return [tr("Status unavailable", "状态暂不可用"), tr("Check the rehearsal service and the original tabs.", "请检查演练服务和原标签页。")];
+    case "ready": return [tr("Open rehearsal", "打开双智能体演练"), ""];
+  }
+}
+let lastCue = "", stale: number | undefined;
+function showCue(cue: Cue, elapsed = 0) {
+  if (!dual.requester) return;
+  window.clearTimeout(stale);
+  // A failed or stalled request cannot leave an old approval on screen.
+  const remaining = cue.phase === "check" ? cue.remainingMs - elapsed : Infinity;
+  if (remaining <= 0) cue = { phase: "expired" };
+  if (cue.phase !== "offline") {
+    const ttl = 3000 - elapsed;
+    stale = window.setTimeout(() => showCue({ phase: remaining <= ttl ? "expired" : "offline" }), Math.min(remaining, ttl));
+  }
+  const actor = "member" in cue ? cue.member : null;
+  const key = [cue.phase, actor, "scope" in cue && cue.scope].join("/");
+  if (lastCue === key) return;
+  lastCue = key;
+  const active = cue.phase !== "ready";
+  const waiting = cue.phase === "check" || cue.phase === "enroll";
+  const [title, note] = describeCue(cue);
+  const headline = (actor ? actor + " · " : "") + title;
+  const info = el("rehearsalInfo");
+  info.dataset.phase = cue.phase;
+  info.dataset.member = actor ?? "";
+  info.hidden = !active;
+  document.body.classList.toggle("rehearsing", active);
+  el("rehearsal").hidden = requester.hidden = active;
+  el("roomGuide").hidden = !active;
+  const badge = tr("Scripted rehearsal", "本机脚本演练");
+  el("roomHint").hidden = !active;
+  el("roomHint").textContent = badge;
+  button("pairSetup").querySelector("span")!.textContent = headline;
+  for (const [member, runtime, client] of [["Mira", "openclaw", "OpenClaw"], ["Jules", "hermes", "Hermes"]] as const) {
+    const face = el("discover").querySelector<HTMLButtonElement>('[data-client="' + runtime + '"]')!;
+    const needed = waiting && (!actor || actor === member);
+    face.classList.toggle("attention", needed);
+    face.querySelector("small")!.textContent = needed
+      ? cue.phase === "check" ? tr("Review check", "待批准检查") : tr("Sign", "待签署")
+      : cue.phase === "enroll" ? tr("Signed", "已签署") : client;
+    face.title = active ? headline : tr("Rehearse with ", "演练接入 ") + member;
+  }
+  for (const panel of [info, el("roomGuide")]) {
+    panel.replaceChildren();
+    if (!active) continue;
+    panel.append(node("span", badge, "eyebrow"), node("h2", headline), node("p", note));
+    if (waiting) panel.append(node("small", tr("Your signing key stays in the original tab.", "签名私钥只保存在原标签页。")));
+  }
+  if (active) {
+    const steps = node("ol", "", "routeSteps");
+    const current = cue.phase === "check" ? cue.scope : cue.phase;
+    for (const [step, title, detail] of [
+      ["enroll", tr("Owner consent", "接入授权"), tr("Each owner signs separately.", "两位所有者分别签署。")],
+      ["clean", tr("First launch", "首次启动"), tr("Can the app start offline with an empty cache?", "清空缓存，离线启动能成功吗？")],
+      ["workaround", tr("After setup", "完成设置后"), tr("Set up online once, then try again offline.", "先联网设置一次，再断网重试。")],
+      ["review", tr("Review", "审阅"), tr("Compare the revised claim with both checks.", "对照两次检查，审阅修订稿。")],
+    ] as const) {
+      const item = node("li", "");
+      if (step === current) item.setAttribute("aria-current", "step");
+      item.append(node("strong", title), node("p", detail));
+      steps.append(item);
+    }
+    info.append(steps);
+  }
+  if (el<HTMLDialogElement>("dual").open) (active ? el("roomGuide") : requester).focus();
 }
 button("log").onclick = button("more").onclick = () => show("activity");
 button("home").onclick = () => { selectPeer(""); window.scrollTo({ top: 0 }); };
@@ -605,6 +696,7 @@ let version = 0;
 let busy = false;
 async function send(action = "state", id?: string, mode?: string) {
   if (busy) return;
+  const started = performance.now();
   const request = ++version;
   busy = action !== "state";
   button("example").disabled = busy;
@@ -648,10 +740,15 @@ async function send(action = "state", id?: string, mode?: string) {
       joining.hidden = !data.result;
       if (data.result === "cancelled") joining.textContent = tr("Cancelled. No new agents joined.", "已取消，没有新增成员。");
     }
+    if (dual.requester) {
+      const elapsed = performance.now() - started;
+      showCue(data.rehearsal && elapsed < 3000 ? data.rehearsal : { phase: "offline" }, elapsed);
+    }
     render(data, setup);
     if (action === "native" && !data.result) el<HTMLDialogElement>("joinPanel").close();
   } catch {
     if (request !== version) return;
+    showCue({ phase: "offline" });
     if (setup) el("feedback").hidden = true;
     if (action === "native") joining.hidden = true;
     el("server").textContent = tr("Check desk", "请检查连接");
@@ -680,5 +777,8 @@ button("usage").onclick = () => send("usage");
 button("native").onclick = () => send("native");
 button("example").onclick = () => send("example");
 config();
+if (dual.requester) document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void send();
+});
 await send();
 setInterval(() => { if (!document.hidden) void send(); }, 1200);

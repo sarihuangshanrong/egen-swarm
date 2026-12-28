@@ -852,3 +852,18 @@ Feature: Finding work and keeping commitments without a lead
     Then each page opens on the matching local service in the selected language
     And navigation starts no enrollment or model call
     And stopping one rehearsal leaves the other available
+
+  @ES-01 @ES-07 @ES-19 @ES-20
+  Scenario: A returning operator checks the star map during a local rehearsal
+    Given one agent needs a separately signed check in its original tab
+    When the operator returns to the rehearsal map
+    Then the map identifies the waiting agent and the check
+    And the map cannot approve, create a second signing tab or record a requester status read
+    And a withdrawal replaces the pending check with a stopped state
+
+  @ES-07 @ES-19 @ES-20
+  Scenario: A rehearsal can no longer confirm a pending action
+    Given a check was waiting for an owner decision
+    When the map loses contact or the check expires
+    Then it must no longer present the previous approval as current
+    And other desks and agents receive no room credentials or rehearsal updates
