@@ -1,10 +1,11 @@
-import { createPublicKey, verify } from "node:crypto";
+import { deskUsage } from "../scripts/desk-usage.ts";
+import { generateKeyPairSync, createPublicKey, randomUUID, sign, verify } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ownerRoom } from "../scripts/owner-room.ts";
 import { ownerAgent } from "../scripts/device-runtime.ts";
-import { parseInvitation, stoppedStatement } from "../src/owner-device.ts";
+import { deviceRoute, deviceStatement, parseInvitation, stoppedStatement } from "../src/owner-device.ts";
 import { ownerField } from "../scripts/owner-field.ts";
 import { owner } from "./fixtures/owner-field.ts";
 
@@ -38,7 +39,9 @@ for (const condition of ["wait", "expire", "withdraw", "bad-response"] as const)
     assert.equal(await enable(), undefined);
     confirmed = true;
     assert.equal(await device.handle("enable", [i, a.pin, JSON.parse(b.enroll(j))[2][2], false]), undefined);
-    const auth = "Bearer " + (await enable())!.token;
+    const enabled = await enable();
+    assert.ok(enabled && "token" in enabled);
+    const auth = "Bearer " + enabled.token;
     assert.equal(await enable(), undefined);
     assert.ok(await room.respond(login));
     assert.deepEqual(room.questions()!.questions, []);
@@ -96,5 +99,74 @@ for (const condition of ["wait", "expire", "withdraw", "bad-response"] as const)
     assert.equal(ownerField([report]).summary.usd, null);
     assert.throws(() => ownerField([{ ...report, inference: { ...report.inference, usd: 0 } }]));
     assert.doesNotMatch(JSON.stringify(report), /Bearer|private|signature|ticket|proof|MCowBQ/);
+  });
+}
+
+for (const condition of ["cancelled", "malformed", "before-provider"] as const) {
+  test("Local device estimates / " + condition, { timeout: 10_000 }, async () => {
+    let now = Date.now(), reads = 0, launches = 0;
+    const a = owner("Mira"), host = generateKeyPairSync("ed25519");
+    const hostPin = host.publicKey.export({ format: "der", type: "spki" }).toString("base64");
+    const statement = JSON.stringify(["Egen Swarm local enrollment v2", "release", "offline", "Owner-A",
+      a.name, 1, owner("member").pin, now + 600_000, "a".repeat(64),
+      { actions: ["claim", "dispatch", "challenge", "draft"], execution: "ask", runs: 2,
+        modelCalls: 3, backends: ["remote"], cleanEnvironments: null, reminder: null }]);
+    const invite = JSON.stringify(["join", a.pin, statement, "b".repeat(64), deviceRoute(a.name, "zcode"), hostPin]);
+    const question = (scope: "draft" | "clean") => {
+      const turn = randomUUID(), deadline = now + 30_000;
+      const proof = sign(null, Buffer.from(deviceStatement(invite, turn, scope, deadline)), host.privateKey);
+      return JSON.stringify([turn, scope, deadline, proof.toString("hex")]);
+    };
+    const header = "response_id,requested_model,provider,served_model,swapped,status,cost_usd,other\n";
+    const row = "synthetic-id,zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.00023,private-account\n";
+    let rows = "", receive: ((id: string) => void) | undefined;
+    const usage = deskUsage(async () => { reads++; return header + rows; });
+    const device = ownerAgent({ name: "Mira", mode: "zcode", usage, confirm: async () => true,
+      async choose(_runtime, input, signal, count) {
+        launches++;
+        if (condition === "before-provider") throw new Error("No client");
+        count();
+        receive = usage.begin();
+        if (condition === "cancelled") await new Promise(resolve => signal.addEventListener("abort", resolve));
+        else receive("synthetic-id");
+        return { turn: input.turn, choice: "offer", extra: true };
+      },
+    }, () => now);
+    const enabled = await device.handle("enable", [invite, a.pin, JSON.parse(a.enroll(invite))[2][2], false]);
+    assert.ok(enabled && "token" in enabled && enabled.readToken && enabled.token !== enabled.readToken);
+    const write = "Bearer " + enabled.token, read = "Bearer " + enabled.readToken;
+    const refresh = () => device.handle("usage", null, read);
+    const raw = question("draft");
+    assert.equal(await device.handle("choose", raw, read), undefined);
+    assert.equal(await device.handle("stop", null, read), undefined);
+    const pending = device.handle("choose", raw, write);
+    assert.equal(await device.handle("usage", null), undefined);
+    assert.equal(await device.handle("usage", null, write), undefined);
+    assert.equal(await device.handle("usage", { id: "synthetic-id" }, read), undefined);
+    if (condition === "cancelled") {
+      assert.deepEqual(await refresh(), { turns: 1, attempts: 1, matched: 0, usd: null, checked: false });
+    }
+    assert.ok(await device.handle("stop", null, write));
+    assert.deepEqual(await pending, { choice: "failed" });
+    assert.equal(reads, 0);
+    const attempted = condition !== "before-provider";
+    const unknown = { turns: 1, attempts: Number(attempted), matched: 0, usd: null, checked: attempted };
+    assert.deepEqual(await refresh(), unknown);
+    rows = row;
+    if (condition === "cancelled") {
+      assert.deepEqual(await refresh(), unknown);
+      receive!("synthetic-id");
+    }
+    const one = refresh();
+    assert.deepEqual(await refresh(), { ...unknown, checked: false });
+    assert.deepEqual(await one, attempted ? { ...unknown, matched: 1, usd: 0.00023 } : unknown);
+    rows += row;
+    assert.deepEqual(await refresh(), unknown);
+    assert.equal(await device.handle("choose", question("clean"), read), undefined);
+    assert.equal(await device.handle("choose", question("clean"), write), undefined);
+    now += 3_600_000;
+    assert.equal(await refresh(), undefined);
+    assert.equal(launches, 1);
+    assert.equal(reads, attempted ? (condition === "cancelled" ? 4 : 3) : 0);
   });
 }

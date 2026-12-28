@@ -448,6 +448,19 @@ generation to zcode/GLM-5.3-Flash. The requester cannot reconcile
 device billing. The report records unknown attempts and cost for any
 paid device. Any scripted device keeps the exercise scripted.
 
+On a device page, choose **Create public key** for the displayed
+agent. Generating the key does not call a model. After signing, follow
+the agent's draft, first launch and after-setup decisions. An offer
+does not imply selection or permission to launch a check.
+
+In paid mode, choose **Check local usage** before closing the tab.
+This reads the last hour of ZCode usage from that Mac's Magpie CLI.
+You can check again after withdrawal or denial for up to one hour
+after enrollment. Keep the device process running. Attempts can
+include unsuccessful route discovery. Only complete, unique matches
+produce a USD estimate. Check late or repeated records with the
+provider. No price or response ID travels to the requester.
+
 Run `npm run verify:devices` on a test Mac with both clients installed.
 It uses separate source copies, isolated Chrome profiles, automated
 signatures and a scripted loopback provider. The directory sync is a

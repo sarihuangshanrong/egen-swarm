@@ -11,9 +11,10 @@ if (process.argv.length !== 4 || !mac || (name !== "Mira" && name !== "Jules")
   || (option !== "--rehearsal" && option !== "--zcode")) {
   throw new Error("On macOS use npm run owner-agent -- Mira|Jules --rehearsal|--zcode");
 }
-const device: Device = { name, mode: option === "--zcode" ? "zcode" : "rehearsal", confirm: mac.confirm,
-  choose: option === "--zcode" ? zcodeEngine("opening").choose
-    : (runtime, input, signal, count) => scriptedTurn(runtime, input, "offer", signal, count) };
+const engine = option === "--zcode" ? zcodeEngine("opening") : undefined;
+const device: Device = { name, mode: engine ? "zcode" : "rehearsal", confirm: mac.confirm,
+  usage: engine?.usage, choose: engine?.choose ??
+    ((runtime, input, signal, count) => scriptedTurn(runtime, input, "offer", signal, count)) };
 const app = await startOwners(0, undefined, undefined, "local", device);
 console.log("Egen Swarm · " + name + " / " + runtimes[name] + " · " + device.mode + " · " + app.url);
 process.once("SIGINT", () => void app.close());

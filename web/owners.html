@@ -16,7 +16,7 @@
   </header>
   <main>
     <section class="hero">
-      <div><span class="eyebrow">EGEN / DUAL</span><h1 id="title"></h1><p id="intro"></p></div>
+      <div><span class="eyebrow" id="context">EGEN / DUAL</span><h1 id="title"></h1><p id="intro"></p><div id="deviceStart" hidden></div></div>
       <div class="link-art" aria-live="polite">
         <div><span id="leftFace" class="avatar" aria-hidden="true"></span><b id="leftFaceName"></b><small id="leftFaceState"></small><button id="jumpMira" hidden aria-describedby="leftFaceState"></button></div>
         <svg id="wave" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
@@ -38,6 +38,19 @@
       <textarea class="exchange" id="withdrawCode" rows="2" autocomplete="off" spellcheck="false" maxlength="600"></textarea>
       <button class="secondary remove" id="withdrawNow"></button>
     </details>
+    <section id="deviceTrack" aria-labelledby="trackTitle" hidden>
+      <h2 id="trackTitle"></h2>
+      <div id="localDecisions" role="status">
+        <div id="step-draft"><b></b><small></small></div>
+        <div id="step-clean"><b></b><small></small></div>
+        <div id="step-workaround"><b></b><small></small></div>
+      </div>
+      <div id="deviceMeter" hidden>
+        <div role="status"><strong id="localPrice"></strong><span id="matchedUsage"></span></div>
+        <button class="secondary" id="checkUsage" aria-describedby="meterNote"></button>
+        <p id="meterNote"></p>
+      </div>
+    </section>
     <div class="columns">
       <section class="panel setup" id="main"></section>
       <section class="panel setup" id="details" aria-live="polite"></section>

@@ -2638,3 +2638,48 @@ are expected. Recheck the original four-turn simulated pair with
 missing, repeated, non-decimal and withheld data. Keep the aggregate
 unknown when the two independent reports cannot establish distinct
 billing. Do not transfer response IDs.
+
+### Can an owner check a stopped agent's usage privately?
+
+On 37aa992 the owner process discarded access to its usage reader.
+The requester has no evidence of distinct bills. Use a synthetic signed
+opening, a local export and a delayed response. Check a cancelled turn,
+a malformed reply and a failure before provider dispatch within 10 s
+per case. In a separate three-origin browser withdrawal within 60 s,
+let the owner explicitly match a late price, then repeat the row.
+Expect one estimate only with a unique positive match per attempted
+opening. Fail on an automatic export read, stale or zero price, shared
+identifier, extra model turn, blocked withdrawal, launch or combined
+estimate. A stopped owner's read credential must never start a turn.
+Expect no paid requests, checks or verified deliveries in these cases.
+
+In all four scripted device controls, show only local choices for the
+selected agent. Highlight a pending choice, retain the earlier choices
+and mark interrupted ones without implying a successful dispatch.
+No price control should appear for scripted devices or on the requester.
+Check Chinese and English narrow layouts for overflow.
+
+The device welcome screen previously showed both members and asked
+the owner to choose even when only one client was available. Before
+enrollment show one configured agent, its client and spending terms.
+Test both device names at 390 px. Generating a key must cause no
+provider or usage call. Keep both agents available for a final review.
+
+For an additional adapter control, connect the installed OpenClaw and
+Hermes clients to two isolated device ledgers through the ZCode engine.
+Use scripted HTTP completions on loopback and an in-memory export
+containing both clients' synthetic rows. With Mira joining first, expect
+one and three matched attempts respectively, four completions, two
+browser launches and one verified simulated result within 60 s. A price
+from the other client, any automatic read or a combined estimate fails
+this control. Use no personal profiles, real Magpie export or paid call.
+
+### Can a delayed estimate overwrite a new decision?
+
+The previous three-origin test read usage only after withdrawal.
+In a separate synthetic run, delay the browser response for the first
+matched estimate, then let a second opening arrive. Require the signed
+stop and both devices' confirmations before releasing the delayed
+response. Within 60 s, retain no stale price or count, allow a fresh
+read, launch no browser check and keep combined spend unknown. Expect
+three local choices, no paid calls and no delivery.

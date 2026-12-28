@@ -3823,3 +3823,87 @@ summaries still look identical. Keep device costs unknown at the
 requester until there is separate billing evidence. These parser probes
 had no real provider requests, browser checks or verified deliveries.
 Actual spend was zero and unit cost is undefined.
+
+## Can an owner check a stopped agent's usage privately?
+
+On 37aa992 the owner launcher kept the decision callback and discarded
+the engine's usage reader. Only the latest local decision appeared.
+The welcome screen showed two agents even for a one-client device.
+Both entry pages now name one client. Across 20 Chrome combinations
+(two agents, two languages, 320, 390, 768, 790 and 1440 px), keyboard
+activation advanced to the folder picker control without a POST,
+horizontal overflow or animation under reduced motion.
+
+[Three unit controls](../../test/device-choices.test.ts) exercised a
+cancelled opening, a malformed reply and a pre-provider failure. All
+three passed in 3.23, 0.93 and 0.54 ms on the first run. Only the first
+two had attempts. Neither a missing receipt, a duplicate nor a second
+concurrent read yielded a price. A late response could match after
+withdrawal. The separate read token could never start a choice and
+expired after one hour. No provider traffic or browser checks occurred.
+
+[The three-origin browser exercise](../../test/e2e/owner-device.test.ts)
+interrupted Jules during the second choice. The draft offer remained
+visible. Three manual reads of a synthetic export produced one of two
+matches, both matches at estimated USD 0.00246 and then only one match
+when the second row was repeated. The first and last prices stayed
+unknown. No automated reads, new turns or browser launches occurred
+during reconciliation. Each of the first three runs (8,644, 8,090 and
+7,965 ms) and the acceptance run (6,501 ms) used three scripted choices,
+missed both checks by design and delivered nothing. Actual spend was
+zero. Cost per verified delivery is undefined.
+
+A separate local probe used the installed OpenClaw and Hermes clients
+through the ZCode engine with synthetic loopback completions and two
+in-memory ledgers. Both read the same four-row fixture. Mira matched
+only one row at USD 0.001 and Jules only three at USD 0.003. Both checks
+ran and one simulated result was verified in 21,891 ms, with no misses.
+The requester report retained unknown cost. This probe used one host
+with isolated profiles, automated confirmations and one process for
+both services. Its installation-copy flag was off. No real gateway
+records, provider charges or independent judgments were involved.
+
+Full Node 26 acceptance passed 475 unit, 41 integration and 16 browser
+tests. The two ordinary scripted device deliveries took 12,042 and
+13,378 ms with four choices and two checks each. Denial (7,202 ms)
+and withdrawal (4,944 ms) stopped before either check. Node 22.19
+passed 16 targeted checks. Its five browser runs took 10,854, 10,376,
+6,695, 5,450 and 6,412 ms in forward, reverse, denial, withdrawal and
+meter order. The same two ordinary cases delivered, the other three
+each missed both checks. All scripted runs used zero paid requests.
+
+The first separate installation rerun delivered forward in 18,440 ms
+with four choices and two checks. The runner then stalled during the
+reverse case. Chrome had exited but its crash handler and updater held
+the test's stderr pipe. The run was terminated at 244,550 ms. Count
+reverse as incomplete, with no verified delivery or known launch count.
+Denial and withdrawal did not run in that batch.
+
+With Chrome stderr redirected away from the inherited pipe through
+`EGEN_CHROME_PATH`, the same installed controls passed 4/4. Forward
+and reverse each made four scripted decisions, ran both checks and
+verified one simulated result in 17,387 and 18,236 ms respectively.
+Denial and withdrawal took 12,896 and 5,992 ms with three and two
+decisions respectively, zero launches, two missed checks each and
+zero deliveries. Scripted pricing was USD 0 per verified delivery.
+The cleanup workaround was local to this rerun.
+
+## Can a delayed estimate overwrite a new decision?
+
+Three local browser probes used a synthetic first price of USD 0.00123.
+The first intercepted request returned an empty body and the harness
+failed after 4,237 ms. No complete outcome was recorded. The second
+held the response before consuming its stream and waited for its body
+from the harness. It timed out at 65,060 ms with two choices and no
+launch. These failures provide no evidence of safe withdrawal.
+
+The third read the original browser response body before holding it
+back from the application. Jules offered to draft. While the first
+price was delayed, a second choice started and Jules withdrew.
+Both devices verified the stop within 1,336 ms of withdrawal. Releasing
+the old estimate restored neither the price nor the old count. Three
+subsequent reads reproduced the missing, matched and repeated cases.
+The run took 7,051 ms for three choices, no launches, two missing
+checks and no delivery. The requester price remained unknown. Across
+the three probes there were no paid calls or verified deliveries,
+so cost per verified result is undefined.

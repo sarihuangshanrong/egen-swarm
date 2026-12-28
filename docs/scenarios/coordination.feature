@@ -657,3 +657,27 @@ Feature: Finding work and keeping commitments without a lead
     When its USD amount uses a non-decimal literal or a duplicate column
     Then the local estimate and the comparison both remain unpriced
     And the owner keeps the response identifier private
+
+  @ES-03 @ES-07 @ES-19 @ES-21
+  Scenario: An owner checks a delayed charge after withdrawal
+    Given a signed device choice was cancelled after provider dispatch
+    When the owner checks the local gateway before the charge appears
+    Then the device shows the attempt with no estimate
+    When the owner checks again after one matching row appears
+    Then the owner can see a local estimate without restarting the choice
+    And a repeated row removes the estimate
+    And the other owner and requester receive no price or provider identifier
+
+  @ES-07 @ES-19
+  Scenario: An owner follows their own agent through several openings
+    Given the agent has already volunteered to draft
+    When a later decision is interrupted
+    Then the draft offer stays visible alongside the interrupted decision
+    And neither decision is shown as permission to launch a check
+
+  @ES-19
+  Scenario: A device has one configured agent
+    Given a local client can only speak for Jules
+    When the owner opens the device page
+    Then the page offers to create a key for Jules and explains the route
+    And creating the key alone does not authorize a model call

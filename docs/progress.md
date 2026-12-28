@@ -739,7 +739,23 @@ Retest [Device price preflight](evidence/README.md#can-two-local-price-summaries
 
 Gap No independent operator or live provider pricing has been verified. The Jev route, original requester approval and matched live trials are still outstanding.
 
-Next Give each owner an explicit local usage check for its own signed choices, including late or cancelled attempts. Test missing and repeated matches. Keep provider IDs private and withhold combined prices until distinct billing can be established.
+Observed The device showed two members at startup and lost earlier local choices. Withdrawal left the owner unable to check a delayed charge. Two independent ledgers still cannot prove distinct bills.
+
+Decision Show one configured agent on entry and keep its three local decisions visible. Give the enrolled owner a separate one-hour, read-only capability for explicit local estimates. Do not send billing data with a signed reply.
+
+Retest [Private usage after withdrawal](evidence/README.md#can-an-owner-check-a-stopped-agents-usage-privately) matched one delayed row after cancellation, then removed the estimate on duplication. Installed OpenClaw and Hermes matched their own one and three synthetic rows. A separate installed browser batch stalled on Chrome cleanup and passed 4/4 with the inherited stderr pipe isolated.
+
+Gap The local price is an estimate. Independent reviews, distinct provider billing, the original requester decision, Jev access and matched live outcomes remain unresolved.
+
+Observed Two attempts to delay a usage response failed in the browser harness. The second waited for a response stream the page had not consumed.
+
+Decision Hold a fully read synthetic response until both owners verify the stop. Invalidate displayed estimates as soon as another opening starts.
+
+Retest [Delayed estimate](evidence/README.md#can-a-delayed-estimate-overwrite-a-new-decision) verified both stops in 1,336 ms before releasing the old price. The page kept the new decision and showed no stale amount.
+
+Gap The browser observation is a controlled local probe. Distinct charges, real operators, live decisions and matched Jev outcomes remain unverified.
+
+Next Verify that two already enrolled owners can each inspect their own usage after a signed host stop, including a failing export on one machine. Check that a retry cannot reopen the room or change the other owner's estimate.
 
 ## Stage 7 · Continuity
 

@@ -2,10 +2,12 @@ import { createPublicKey, randomBytes, verify } from "node:crypto";
 import { deviceStatement, parseInvitation, type DeviceMode } from "../src/owner-device.ts";
 import { runtimes, type Member } from "./owner-choices.ts";
 import type { NativeOptions } from "./native-listener.ts";
+import type { deskUsage } from "./desk-usage.ts";
 
 export type Device = {
   name: Member; mode: DeviceMode; choose: NativeOptions["choose"];
   confirm: (message: string) => Promise<boolean>;
+  usage?: Pick<ReturnType<typeof deskUsage>, "state" | "refresh">;
 };
 function verifies(pin: string, statement: string, proof: unknown) {
   const key = createPublicKey({ key: Buffer.from(pin, "base64"), format: "der", type: "spki" });
@@ -21,6 +23,9 @@ export function ownerAgent(device: Device, now = Date.now) {
   const lifetime = new AbortController();
   const used = new Set<string>();
   const token = randomBytes(32).toString("hex");
+  const usage = mode === "zcode" ? device.usage : undefined;
+  const readToken = usage && randomBytes(32).toString("hex");
+  let readUntil = 0, turns = 0;
   let admission: ReturnType<typeof parseInvitation> | undefined;
   let confirming = false, busy = false;
   const stop = () => lifetime.abort();
@@ -42,10 +47,25 @@ export function ownerAgent(device: Device, now = Date.now) {
         if (mode === "zcode" && !await device.confirm(message)) return;
         if (!valid(invite.deadline, 600_000)) return;
         admission = invite;
-        return { token };
+        readUntil = now() + 3_600_000;
+        return { token, ...(readToken && { readToken }) };
       } finally { confirming = false; }
     }
-    if (!admission || authorization !== "Bearer " + token) return;
+    if (!admission) return;
+    // A delayed charge may outlive withdrawal. This credential has no
+    // decision authority and the reader never accepts a supplied ID.
+    if (action === "usage") {
+      if (!usage || input !== null || authorization !== "Bearer " + readToken || now() >= readUntil) return;
+      const before = turns;
+      const checked = !busy && await usage.refresh();
+      if (now() >= readUntil) return;
+      const { attempts, matched, usd, refreshing } = usage.state();
+      const current = checked && !busy && !refreshing && before === turns;
+      const complete = current && attempts > 0 && attempts === turns && matched === attempts
+        && usd !== null && Number.isFinite(usd) && usd > 0;
+      return { turns, attempts, matched: current ? matched : 0, usd: complete ? usd : null, checked: current };
+    }
+    if (authorization !== "Bearer " + token) return;
     if (action === "stop" && input === null) { stop(); return { stopped: true }; }
     if (action !== "choose" || busy || typeof input !== "string" || input.length > 350) return;
     const items = JSON.parse(input);
@@ -57,6 +77,7 @@ export function ownerAgent(device: Device, now = Date.now) {
       || !verifies(admission.hostPin, deviceStatement(admission.raw, turn, scope, deadline), proof)) return;
     used.add(scope);
     used.add(turn);
+    turns++;
     const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(Math.max(0, deadline - now()))]);
     busy = true;
     let count = 0;

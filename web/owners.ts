@@ -265,7 +265,7 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
         error.textContent = member + (signer ? say(" · Choose a new empty private folder.", " · 请选择新的空白私密文件夹。")
           : say(" · Choose this owner’s folder containing only their new key.", " · 请选择仅含这位所有者新公钥的文件夹。"));
       }
-    }, "secondary");
+    }, deviceMode ? "primary" : "secondary");
   }
   show();
 }
@@ -279,15 +279,75 @@ function folderStatus() {
 
 // Only an owner-operated loopback page can invoke a local client. The
 // downloadable page and /sign retain their no-network policy.
-let capability = "", deviceActivity = "";
-function localStatus(text: string) {
-  deviceActivity = text;
-  if (byId("deviceActivity")) byId("deviceActivity").textContent = text;
+const openings = ["draft", "clean", "workaround"] as const;
+type Opening = typeof openings[number];
+type Decision = "deciding" | "offer" | "wait" | "failed" | "interrupted";
+const decisions = new Map<Opening, Decision>();
+type Estimate = { turns: number; attempts: number; matched: number; usd: number | null; checked: boolean };
+let capability = "", readToken = "", readingUsage = false, usageRevision = 0;
+let estimate: Estimate | undefined, readError = false;
+function renderDevice() {
+  const track = byId("deviceTrack");
+  track.hidden = !deviceMode || !admission;
+  if (track.hidden) return;
+  byId("trackTitle").textContent = name + say(" · Local decisions", " · 本机决策");
+  const labels = {
+    draft: say("Draft", "起草"), clean: say("First launch", "首次启动"), workaround: say("After setup", "设置后复测"),
+    deciding: say("Deciding", "决策中"), offer: say("Offered", "愿意认领"), wait: say("Waiting", "选择等待"),
+    failed: say("Failed", "失败"), interrupted: say("Interrupted", "已中断"), idle: say("No decision", "暂无决策"),
+  };
+  for (const scope of openings) {
+    const node = byId("step-" + scope);
+    const status = decisions.get(scope) ?? "idle";
+    node.dataset.status = status;
+    node.querySelector("b")!.textContent = labels[scope];
+    node.querySelector("small")!.textContent = labels[status];
+  }
+  const meter = byId("deviceMeter");
+  meter.hidden = !readToken;
+  if (!readToken) return;
+  const check = byId("checkUsage") as HTMLButtonElement;
+  check.disabled = readingUsage || !decisions.size || [...decisions.values()].includes("deciding");
+  check.textContent = readingUsage ? say("Checking…", "核对中…") : say("Check local usage", "核对本机用量");
+  byId("localPrice").textContent = estimate?.usd != null ? say("Estimated USD ", "预估 USD ") + estimate.usd
+    : say("Price unknown", "费用未知");
+  byId("matchedUsage").textContent = estimate
+    ? say(`${estimate.turns} decisions · ${estimate.attempts} requests · ${estimate.matched} matched`,
+      `${estimate.turns} 次决策 · ${estimate.attempts} 次请求 · ${estimate.matched} 条匹配`)
+    : say("Only on this device", "仅本机可见");
+  byId("meterNote").textContent = readError ? say("Usage unavailable. Keep this tab and the local service open. Access lasts one hour after joining.",
+    "无法核对，请保持此页面和本机服务运行。接入后一小时内可查。")
+    : say("Read the last hour of Magpie usage on this Mac. Late or duplicate rows can affect estimates. No model call or sharing.",
+      "仅在本机读取 Magpie 近一小时用量。延迟或重复入账会影响估算。不会调用模型或共享费用。");
 }
-async function localCall(action: "enable" | "choose" | "stop", value: unknown) {
+function decision(scope: Opening, value: Decision) {
+  decisions.set(scope, value);
+  usageRevision++;
+  estimate = undefined;
+  readError = false;
+  renderDevice();
+}
+byId("checkUsage").onclick = async () => {
+  if (!readToken || readingUsage) return;
+  const version = usageRevision;
+  readingUsage = true;
+  estimate = undefined;
+  readError = false;
+  renderDevice();
+  try {
+    const result: Estimate = await localCall("usage", null);
+    if (version === usageRevision) {
+      estimate = result;
+      readError = !result.checked && result.attempts > 0;
+    }
+  } catch { readError = version === usageRevision; }
+  finally { readingUsage = false; renderDevice(); }
+};
+async function localCall(action: "enable" | "choose" | "stop" | "usage", value: unknown) {
   if (!deviceMode) throw new Error();
+  const auth = action === "usage" ? readToken : capability;
   const response = await fetch("/agent", { method: "POST", keepalive: action === "stop",
-    headers: { "content-type": "application/json", ...(capability && { authorization: "Bearer " + capability }) },
+    headers: { "content-type": "application/json", ...(auth && { authorization: "Bearer " + auth }) },
     body: JSON.stringify([action, value]) });
   if (!response.ok) throw new Error();
   return response.json();
@@ -296,7 +356,7 @@ function disableDevice() {
   if (!capability) return;
   void localCall("stop", null).catch(() => {});
   capability = "";
-  localStatus("");
+  for (const [scope, value] of decisions) if (value === "deciding") decision(scope, "interrupted");
 }
 window.addEventListener("pagehide", disableDevice);
 
@@ -329,27 +389,25 @@ async function localTurn(link: Link) {
   const consent = admission;
   const active = () => !!capability && !ended && !accepted && !busy && links.get(name) === link;
   if (!consent || !active()) return;
-  for (const scope of ["draft", "clean", "workaround"] as const) {
+  for (const scope of openings) {
     const raw = await link.take(`ask-${scope}`, active);
     if (!raw) continue;
     const [, target, deadline] = JSON.parse(raw);
     if (scope !== target) throw new Error();
     fresh(deadline, 50_000);
-    const label = scope === "draft" ? say("Draft", "起草") : describe(scope);
-    localStatus(label + say(" · Deciding on this device…", " · 本机决策中…"));
-    // The service verifies the host signature against the approved
-    // invitation before starting its one disposable client turn.
-    const result = await localCall("choose", raw);
-    if (!active()) return;
-    const choice = result.choice;
-    if (!["offer", "wait", "failed"].includes(choice)) throw new Error();
-    const proof = await sign(answerStatement(consent.invite, raw, choice));
-    const current = () => active() && Date.now() < deadline;
-    if (!current()) return;
-    await link.send(`vote-${scope}`, JSON.stringify([name, scope, choice, proof]), current);
-    if (!current()) return;
-    localStatus(label + " · " + (choice === "offer" ? say("Offered", "愿意认领")
-      : choice === "wait" ? say("Waiting", "选择等待") : say("Failed", "失败")));
+    decision(scope, "deciding");
+    try {
+      const { choice } = await localCall("choose", raw);
+      const current = () => active() && Date.now() < deadline;
+      if (!current()) return;
+      if (choice !== "offer" && choice !== "wait" && choice !== "failed") throw new Error();
+      const proof = await sign(answerStatement(consent.invite, raw, choice));
+      if (!current()) return;
+      await link.send(`vote-${scope}`, JSON.stringify([name, scope, choice, proof]), current);
+      if (current()) decision(scope, choice);
+    } finally {
+      if (decisions.get(scope) === "deciding") decision(scope, "interrupted");
+    }
     return;
   }
 }
@@ -894,6 +952,7 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
     const result = await localCall("enable", [subject, pin, proof[2], zh]);
     if (!result.token) throw new Error();
     capability = result.token;
+    readToken = result.readToken ?? "";
   }
   if (action === "stop" || action === "deny") disableDevice();
   if (action === "stop") replyWindow = undefined;
@@ -1013,12 +1072,23 @@ function showOutcome(result: NonNullable<typeof accepted>, linked: boolean) {
   } else add(main, "p", say("The review window has closed.", "复核已截止。"));
 }
 function owner() {
-  add(main, "h2", name || say("Choose your member", "选择你的成员"));
+  const start = byId("deviceStart");
+  const welcome = !!deviceMode && !name;
+  document.body.classList.toggle("welcome", welcome);
+  start.hidden = !welcome;
+  start.replaceChildren();
+  byId("context").textContent = welcome ? "EGEN / " + (localOwner === "Mira" ? "OPENCLAW" : "HERMES") : "EGEN / DUAL";
+  if (welcome) {
+    byId("title").textContent = localOwner!;
+    byId("intro").textContent = say("Let " + localOwner + " decide whether to volunteer. You approve each browser check.",
+      "让 " + localOwner + " 自主决定是否认领任务。每次浏览器检查都由你单独批准。");
+  }
   const linked = links.has(name);
+  const pairing = deviceMode && name && !admission && !linked && !proposal && !ended;
+  add(main, "h2", pairing ? say("Connect " + name, "连接 " + name) : name || say("Choose your member", "选择你的成员"));
   if (deviceMode) {
-    add(main, "strong", localOwner + " / " + (localOwner === "Mira" ? "OpenClaw" : "Hermes")
-      + " · " + deviceLabel(deviceMode), "deviceLabel");
-    add(main, "p", deviceActivity, "deviceActivity").setAttribute("role", "status");
+    add(welcome ? start : main, "strong", (welcome ? "" : (localOwner === "Mira" ? "OpenClaw" : "Hermes")
+      + " · ") + deviceLabel(deviceMode), "deviceLabel");
   }
   if (linked && !verified) {
     folderStatus();
@@ -1035,13 +1105,20 @@ function owner() {
   }
   if (accepted) return showOutcome(accepted, linked);
   if (!name) {
-    for (const member of (localOwner ? [localOwner] : ["Mira", "Jules"])) button(main, member, member, async () => {
+    for (const member of (localOwner ? [localOwner] : ["Mira", "Jules"])) button(welcome ? start : main, member,
+      welcome ? say("Create " + member + "’s public key", "为 " + member + " 生成公钥") : member, async () => {
       const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]) as CryptoKeyPair;
       key = pair.privateKey;
       pin = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("spki", pair.publicKey))));
       name = member;
       render();
+      if (welcome) (byId("folder" + member) ?? byId("pin")).focus();
     });
+    if (welcome) {
+      add(start, "p", say("The private key stays in this tab. Creating it makes no model calls.",
+        "私钥留在当前标签页。生成密钥不会调用模型。"));
+      return;
+    }
   } else if (verified) {
     add(main, "p", denied ? describe(denied.scope) + say(" · Denial verified. The host stopped the room before this check started.",
       " · 拒绝已核验。主机已停止协作，本次检查未启动。") : say("Verified · The room host confirmed your withdrawal and stopped this exercise.",
@@ -1068,16 +1145,20 @@ function owner() {
   } else if (linked && !proposal && !ended) {
     add(main, "p", admission ? say("Waiting for a check or the final draft.", "等待检查请求或最终文稿。") : say("Waiting for a private invitation.", "等待私密邀请。"));
   } else if (!ended && !proposal) {
+    if (pairing) {
+      add(main, "p", say("Choose a new empty folder synced privately with the requester. Your public key and client type will appear there.",
+        "选择仅与请求人同步的新空文件夹。公钥和客户端类型将自动写入。"));
+      connectFolder(main, name);
+      add(details, "h2", say("Verify your public key", "核对公钥"));
+      field(details, "pin", say("Compare this key with the requester", "与请求人核对完整公钥"), pin);
+      add(details, "p", say("Use Chrome with folder access. Keep this tab open.", "请使用允许访问文件夹的 Chrome，并保持页面打开。"));
+      return;
+    }
     if (!admission) field(main, "pin", say("Give this public key to the requester", "把此公钥交给请求人"), pin);
     if (!admission && folderPicker()) {
-      if (deviceMode) add(main, "p", say("Choose a new private folder synced only with your requester. Verify the key together.", "选择仅与请求人同步的新空文件夹，双方核对公钥。"));
-      else add(main, "p", say("Optional · Use a new empty folder shared only with the requester. Your public key and signed replies will be sent automatically. Your private key stays here.",
+      add(main, "p", say("Optional · Use a new empty folder shared only with the requester. Your public key and signed replies will be sent automatically. Your private key stays here.",
         "可选 · 使用仅与请求人共享的新空文件夹。公钥与签名回复会自动传递，私钥留在本页。"));
       connectFolder(main, name);
-    }
-    if (deviceMode && !admission) {
-      add(details, "p", say("Use Chrome with folder access. Keep this page open during the exercise.", "请使用允许访问文件夹的 Chrome，演练期间请保持页面打开。"));
-      return;
     }
     const input = field(main, "code", admission ? say("Check request or final receipt", "检查请求码或最终回执") : say("Private invitation", "私密邀请"));
     button(main, "inspect", say("Review request", "查看请求"), async () => {
@@ -1119,6 +1200,8 @@ function owner() {
   if (!ended && (admission || proposal)) button(main, "stop", say("Sign withdrawal", "签署撤回"), () => answer("stop"), "remove");
   if (verified) {
     add(details, "h2", say("Receipt verified offline", "回执已离线核验"));
+    if (readToken) add(details, "p", say("Check local usage before closing this tab. Access ends one hour after joining.",
+      "可在关闭页面前核对本机用量。接入一小时后查询权限失效。"));
     add(details, "p", denied ? say("The receipt matches this invitation, check and denial. You can now close this tab.",
       "回执与本次邀请、检查和拒绝签名一致。现在可以关闭此标签页。") : say("The receipt matches this invitation and withdrawal. You can now close this tab.",
       "回执与本次邀请和撤回签名一致。现在可以关闭此标签页。"));
@@ -1154,6 +1237,9 @@ function memberStatus(member: string) {
     if (verified && denied) return say("Check denied", "检查被拒绝");
     if (verified || halted) return say("Stopped", "已停止");
     if (ended) return say("Awaiting receipt", "等待回执");
+    if (deviceMode && proposal) return proposal.scope ? say("Awaiting approval", "待批准检查") : say("Invited", "收到邀请");
+    if (deviceMode && admission) return say("Signed", "已签署");
+    if (deviceMode && links.has(member)) return say("Folder connected", "文件夹已连接");
     return say("Selected", "已选择");
   }
   if (failure) return say("Stopped", "已停止");
@@ -1182,6 +1268,7 @@ function render() {
   for (const [side, member] of [["leftFace", "Mira"], ["rightFace", "Jules"]] as const) {
     const status = memberStatus(member);
     const jump = byId("jump" + member);
+    jump.parentElement!.hidden = !!localOwner && !name && localOwner !== member;
     jump.hidden = signer ? !!name || (!!localOwner && localOwner !== member) : !!state || !!failure;
     jump.onclick = null;
     jump.removeAttribute("aria-pressed");
@@ -1203,6 +1290,7 @@ function render() {
   main.replaceChildren();
   details.replaceChildren();
   withdrawalControl();
+  renderDevice();
   if (signer) owner(); else requester();
   validWindow();
 }

@@ -123,6 +123,15 @@ is consumed before client launch. A time limit or client error cannot
 create an offer. The local capability and provider credentials never
 belong in a folder. No client can submit an arbitrary command.
 
+Paid enrollment also returns a separate, tab-local read credential.
+For one hour after enrollment it allows explicit inspection of that
+process's aggregate usage, even after the action credential stops.
+It cannot authorize another decision, specify an ID or choose a route.
+The local CLI reads the past hour of ZCode rows on demand. The matcher
+keeps process-keyed digests of response IDs. Only counts, match status
+and a possible estimate reach the owner tab. Do not sum estimates
+across devices. Two exports may include the same charge.
+
 Use an authenticated, trusted requester and a private directory for each
 pair. The host still controls the room and could misrepresent its state.
 A host stop invalidates pending replies immediately. A separate signed
