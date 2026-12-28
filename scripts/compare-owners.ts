@@ -1,0 +1,20 @@
+import { lstatSync, readFileSync } from "node:fs";
+import { compareOwners } from "./owner-field.ts";
+
+// Read only explicitly supplied, redacted packets. Do not inspect the
+// neighboring source folders, signer state or usage records.
+try {
+  const comparison = compareOwners(process.argv.slice(2).map(path => {
+    if (!path.endsWith(".json") || !lstatSync(path).isFile()) throw new Error();
+    return JSON.parse(readFileSync(path, "utf8"));
+  }));
+  console.log(JSON.stringify(comparison, null, 2));
+  console.error("Case coverage only. Verify owner independence, problem quality and pricing separately.");
+  if (comparison.distinctConfigurations < 2) console.error("Supply at least two distinct configurations.");
+  if (!comparison.completeCoverage) console.error("Check repeated packets and the coverage fields for each group.");
+  if (!comparison.pricesComplete) console.error("Some prices are missing. The known subtotal excludes unpriced rooms.");
+  if (!comparison.completeCoverage || comparison.distinctConfigurations < 2) process.exitCode = 1;
+} catch {
+  console.error("Use npm run compare:owners -- <packet.json> <packet.json> ... with valid owner review packets.");
+  process.exitCode = 1;
+}

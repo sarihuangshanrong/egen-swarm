@@ -5474,3 +5474,108 @@ and a fresh compressed export. Both SHA-256 digests were
 `5cf4eecc344731b520827ca04fc6eace67f7ad34c44b7bf2158c4caf9612893f`.
 This development checkpoint does not cover subsequent revisions.
 It provides no live quality or price comparison.
+
+## Do the same cases appear on both sides?
+
+The [coverage trial](../product/evaluation.md#do-equal-delivery-counts-cover-the-same-owner-cases)
+used the ten public scripted rules observations at `3891b4c`.
+In one split, all Mira-first records went into one group and all
+Jules-first records into the other. In another, the direct deliveries
+went into one group and both recovered deliveries into the other.
+Both splits produced a complete aggregate packet. Neither group
+listed any coverage gaps in the original cost report.
+
+Each split reused the same ten rooms. Each group had two deliveries,
+four launches and six missing checks. The rules cost was USD 0.
+The other group had synthetic charges of USD 0.004 per delivery
+and USD 0.003 for each of three stopped rooms. The resulting
+USD 0.0085 per verified delivery is an illustration of accounting.
+The two groups do not establish a price difference on matched work.
+
+| Split | Rules room ms | Fixture room ms | Original review ms | Updated review ms |
+| --- | ---: | ---: | ---: | ---: |
+| Enrollment order | 123,970 | 122,324 | 2 | 2 |
+| Direct or recovered | 123,961 | 122,333 | 1 | 1 |
+
+The updated report names the five missing cases in each group.
+A separate comparison of the [historical rules](2026-12-28-owner-field.json)
+and [installed devices](2026-12-28-installed-device-field.json)
+identified only six common cases with established read counts where
+required. Each set had four deliveries predating the counter for
+extra status reads. The command kept those outcomes in totals,
+identified the four gaps and returned an incomplete result.
+
+The failure controls retained eleven attempts including a repeated
+delivery, three unclassified observations, one unavailable price,
+one failed and one cancelled choice, and an expiry 500 ms later.
+All ten launches, five deliveries and twelve missing checks counted.
+The known subtotal was USD 0.035 in synthetic charges. The total
+and price per delivery stayed unknown. Neither altered packet fields
+nor an invented review passed validation.
+
+### Checking the clocks
+
+The [first rule set](2026-12-28-coverage-virtual-rules.json) and
+[first installed set](2026-12-28-coverage-initial-devices.json) each had
+ten distinct cases with explicit read counts. Comparison took
+211 ms including npm. Both had four verified deliveries, eight
+launches, twelve missing checks and eight confirmations. Prices
+were USD 0 per result from the rules and device fixtures. No
+inference ran. The installed set made 34 scripted choices.
+
+The first set recorded 245,961 room ms in 5,991 summed wall ms.
+Its two simulated expiries took only 107 and 101 wall ms. The
+second set recorded 366,611 room ms in 415,300 summed wall ms.
+A complete case list alone cannot validate a latency comparison.
+
+### Offline signer counterexample
+
+The [real-clock control](../product/evaluation.md#can-two-complete-sets-use-different-clocks)
+first failed all ten rooms on the network assertion. The four
+deliveries, eight launches and twelve missing checks satisfied
+the outcome assertions, and all elapsed times including cleanup
+were within limit. The summed wall time was 312,061 ms. There
+were 20 unexpected requests after navigation. No result packet
+was accepted. These rules incurred zero model cost.
+
+Two additional empty signing tabs each fetched `/brand.png` on
+loopback after the page loaded. Both requests were GETs with
+no query or body. One occurred before key selection. The other
+overlapped it. Both stopped after embedding the small SVG mark.
+The repeat kept the network assertion and also disabled the
+network for each rule signer after navigation.
+
+### Same ten cases with real deadlines
+
+The [browser rules](2026-12-28-coverage-rules.json) and
+[installed devices](2026-12-28-coverage-devices.json) each covered
+all ten cases once, including recovery after the first response
+was lost. The read-only comparison took 192 ms with npm. The two
+first signers are listed separately. Times below are room durations
+in milliseconds, including the real two-minute wait for expiry.
+Setup and teardown are excluded from room time.
+
+| Condition | Rules, Mira first | Devices, Mira first | Rules, Jules first | Devices, Jules first |
+| --- | ---: | ---: | ---: | ---: |
+| Accepted | 5,451 | 18,834 | 6,147 | 16,182 |
+| Recovered | 5,150 | 15,782 | 5,098 | 14,865 |
+| Expired | 121,960 | 131,879 | 121,873 | 130,260 |
+| Withdrawn | 2,693 | 9,559 | 2,721 | 10,024 |
+| Denied | 2,610 | 9,375 | 3,112 | 10,514 |
+
+Each set had four verified deliveries, eight starts, eight confirmations,
+twelve missing checks in the six expected stops and zero disputes.
+No extra status read, failed choice, cancellation or repeat launch
+occurred. Unrelated signers refused both misdirected checks per set.
+Rules made no client choices. The installed OpenClaw and Hermes
+clients made 34 scripted choices. Both fixtures reported USD 0 per
+verified delivery in model charges, excluding equipment and labor.
+
+For the four delivered rooms, mean room time was 5.46 seconds with
+rules and 16.42 seconds with installed clients. Total room times
+including stops were 276,815 and 367,274 ms. Summing wall time per
+case including setup and teardown gave 304,763 and 408,275 ms.
+Some cases ran concurrently. The clients used different processes
+and exchange steps. These figures cannot isolate inference latency.
+The two sets were automated on one host and establish no live
+quality, savings or owner independence.

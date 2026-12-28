@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import type { ownerReport } from "../scripts/owner-report.ts";
-import { ownerCosts, ownerField, reviewedField } from "../scripts/owner-field.ts";
+import { compareOwners, ownerCosts, ownerField, reviewedField } from "../scripts/owner-field.ts";
 import { fieldTrials } from "./fixtures/owner-field.ts";
 
 test("Owner field review keeps automated observations separate from the human assessment",
@@ -104,7 +104,10 @@ test("Owner field review keeps automated observations separate from the human as
     const [priced, rules] = ownerCosts(combined);
     assert.deepEqual(priced, { origin: "scripted", pricing: "fixture", clients: 2, devices: undefined,
       rooms: 2, verified: 1, missingChecks: 2, launches: 2, elapsedMs: mixed[0]!.elapsedMs + mixed[2]!.elapsedMs,
-      failedDecisions: 0, cancelledDecisions: 0, unpricedRooms: 0, usd: 0.007, usdPerVerifiedDelivery: 0.007 });
+      disputed: 0, confirmed: 2, coverage: { missing: ["forward/recovered", "forward/withdrawn", "forward/denied",
+        "reverse/accepted", "reverse/recovered", "reverse/expired", "reverse/withdrawn", "reverse/denied"],
+        repeated: [], unclassified: 0, unknownReads: [] },
+      failedDecisions: 0, cancelledDecisions: 0, unpricedRooms: 0, knownUsd: 0.007, usd: 0.007, usdPerVerifiedDelivery: 0.007 });
     assert.equal(rules!.usdPerVerifiedDelivery, 0);
     assert.equal(rules!.verified, 3);
     assert.equal(rules!.missingChecks, 10);
@@ -113,7 +116,7 @@ test("Owner field review keeps automated observations separate from the human as
     withheld[2]!.inference.matched--;
     withheld[2]!.inference.usd = null;
     assert.deepEqual(ownerCosts(ownerField(withheld)), [
-      { ...priced, usd: null, usdPerVerifiedDelivery: null, unpricedRooms: 1 }, rules,
+      { ...priced, knownUsd: 0.004, usd: null, usdPerVerifiedDelivery: null, unpricedRooms: 1 }, rules,
     ]);
     const separate = [{ Mira: "zcode", Jules: "rehearsal" }, { Jules: "zcode", Mira: "rehearsal" }]
       .map(devices => ({ ...mixed[0], devices, inference: { pricing: "owner-unknown", attempts: null,
@@ -127,4 +130,96 @@ test("Owner field review keeps automated observations separate from the human as
     assert.match(result.stdout, /Independent operation unverified/);
     assert.match(result.stdout, /Costs by configuration/);
     assert.match(result.stdout, /"usdPerVerifiedDelivery":0\.007}/);
+  });
+
+test("Owner comparisons expose unmatched conditions without trimming outcomes or combining packets",
+  { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
+    const rows: ReturnType<typeof ownerReport>[] = [];
+    for await (const { data } of fieldTrials(async scope => scope === "clean" ? "empty-offline" : "cached-offline")) {
+      rows.push(data);
+    }
+    const packet = (set: unknown[]) => ({ started: new Date().toISOString(), ...ownerField(set) });
+    const priced = structuredClone(rows);
+    for (const r of priced) {
+      const turns = r.verifiedDeliveries ? 4 : 3;
+      r.decisions = { configuredClients: 2, turns, failed: 0, cancelled: 0 };
+      r.inference = { attempts: turns, matched: turns, pricing: "fixture", usd: turns / 1000,
+        usdPerVerifiedDelivery: r.verifiedDeliveries ? 0.004 : null };
+    }
+    const rules = packet(rows), clients = packet(priced);
+    const both = compareOwners([rules, clients]);
+    assert.ok(both.completeCoverage && both.pricesComplete);
+    assert.equal(both.distinctConfigurations, 2);
+    assert.equal(both.sharedOnce.length, 10);
+    assert.deepEqual(both.groups.map(g => g.verified), [4, 4]);
+    const duplicate = compareOwners([clients, rules, { ...clients, started: rules.started }]);
+    assert.deepEqual(duplicate.repeatedPackets, [3]);
+    assert.ok(!duplicate.completeCoverage);
+    assert.equal(duplicate.groups.length, 3);
+    const halves = compareOwners([packet(rows.slice(0, 5)), packet(priced.slice(5))]);
+    assert.deepEqual(halves.groups.map(g => g.verified), [2, 2]);
+    assert.deepEqual(halves.sharedOnce, []);
+    assert.ok(halves.groups[0]!.coverage.missing.every(id => id.startsWith("reverse/")));
+    const split = compareOwners([packet(rows.filter(r => !r.exercise!.statusAfterClean)),
+      packet(priced.filter(r => r.exercise!.statusAfterClean || !r.verifiedDeliveries))]);
+    assert.equal(split.sharedOnce.length, 6);
+    assert.deepEqual(split.groups[0]!.coverage.missing, ["forward/recovered", "reverse/recovered"]);
+    assert.deepEqual(split.groups[1]!.coverage.missing, ["forward/accepted", "reverse/accepted"]);
+    assert.ok(!split.completeCoverage);
+    const unpriced = structuredClone(priced);
+    unpriced[2]!.inference.matched--;
+    unpriced[2]!.inference.usd = null;
+    const prices = compareOwners([rules, packet(unpriced)]);
+    assert.ok(prices.completeCoverage && !prices.pricesComplete);
+    assert.equal(prices.groups[1]!.usd, null);
+    assert.equal(prices.groups[1]!.unpricedRooms, 1);
+    const abnormal = structuredClone(unpriced);
+    delete abnormal[0]!.exercise!.otherStatusReads;
+    abnormal[1]!.exercise!.otherStatusReads = 1;
+    abnormal[2]!.elapsedMs += 500;
+    abnormal[3]!.decisions.cancelled++;
+    abnormal[4]!.decisions.failed++;
+    abnormal.push(priced[5]!);
+    const altered = packet(abnormal);
+    const failed = compareOwners([altered, rules]);
+    const group = failed.groups[0]!;
+    assert.equal(group.rooms, 11);
+    assert.deepEqual(group.coverage.unknownReads, ["forward/accepted"]);
+    assert.deepEqual(group.coverage.repeated, ["reverse/accepted"]);
+    assert.deepEqual(group.coverage.missing, ["forward/recovered", "forward/withdrawn", "forward/denied"]);
+    assert.equal(group.coverage.unclassified, 3);
+    assert.equal(failed.sharedOnce.length, 5);
+    assert.ok(failed.sharedOnce.includes("forward/expired"));
+    assert.equal(group.failedDecisions, 1);
+    assert.equal(group.cancelledDecisions, 1);
+    assert.equal(group.missingChecks, 12);
+    assert.equal(group.verified, 5);
+    assert.equal(group.launches, 10);
+    assert.equal(group.elapsedMs, rules.summary.elapsedMs + 500 + priced[5]!.elapsedMs);
+    assert.ok(Math.abs(group.knownUsd! - 0.035) < 1e-10);
+    assert.equal(group.usdPerVerifiedDelivery, null);
+    const extra = compareOwners([rules, packet([...priced, abnormal[3]])]);
+    assert.equal(extra.sharedOnce.length, 10);
+    assert.ok(!extra.completeCoverage);
+    assert.throws(() => compareOwners([rules, { ...clients, review: {} }]), /Unsubstantiated/);
+
+    const root = mkdtempSync(join(tmpdir(), "egen-comparison-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const command = join(import.meta.dirname, "../scripts/compare-owners.ts");
+    const run = (value: unknown) => {
+      writeFileSync(join(root, "one.json"), JSON.stringify(rules));
+      writeFileSync(join(root, "two.json"), JSON.stringify(value));
+      return spawnSync(process.execPath, [command, "one.json", "two.json"], { cwd: root, encoding: "utf8", timeout: 5000 });
+    };
+    const ok = run(clients);
+    assert.equal(ok.status, 0);
+    assert.deepEqual(JSON.parse(ok.stdout), JSON.parse(JSON.stringify(both)));
+    assert.equal(run(altered).status, 1);
+    for (const invalid of [{ ...clients, summary: { ...clients.summary, verified: 100 } }, { ...clients, code: "hidden-code" }]) {
+      const bad = run(invalid);
+      assert.equal(bad.status, 1);
+      assert.equal(bad.stdout, "");
+      assert.doesNotMatch(bad.stderr, /hidden-code|one.json|two.json/);
+    }
+    assert.deepEqual(readdirSync(root).sort(), ["one.json", "two.json"]);
   });

@@ -938,6 +938,40 @@ review, the redacted copy can be evaluated in `docs/evidence` by
 `npm run progress`. The digest detects mismatched records. It
 does not authenticate authors or certify their statements.
 
+### Comparing owner cases
+
+Start with the [two automated packets](evidence/README.md#do-the-same-cases-appear-on-both-sides)
+to see how the comparison works. This command reads only the
+supplied JSON files and prints a report. It makes no model calls.
+
+```sh
+npm run --silent compare:owners -- docs/evidence/2026-12-28-coverage-rules.json docs/evidence/2026-12-28-coverage-devices.json
+```
+
+For a fresh rehearsal on macOS run `npm run verify:rule-field` with
+Chrome, then `npm run verify:device-field` with both clients installed.
+Use the two printed packet paths in the command above. Both exercises
+now wait for the actual deadlines in Chrome. The rule signer pages
+go offline after loading. The installed devices run scripted choices.
+Older records can contain simulated expiry times. Check how the
+clocks were driven before comparing latency.
+For operator trials supply the redacted packets from separate
+`review:owners` runs. Keep the individual room downloads separate.
+
+Each group is identified by packet number and configuration. Look
+for the same five cases in each enrollment order. `sharedOnce`
+lists cases present exactly once in every group. An older delivery
+without an explicit count of extra status reads stays in the totals
+and appears under `unknownReads`. The comparison returns a nonzero
+status on invalid input, a repeated packet basis, fewer than two
+configurations, or missing, repeated or unclassified cases.
+
+Check `pricesComplete` separately. When any price is missing,
+`knownUsd` counts only priced rooms in the group. The total and
+cost per verified delivery remain unknown. Passing coverage cannot
+establish a fair price comparison, human participation or an actual
+lost reply. The command never creates or signs a review.
+
 ## Browser checks with two test owners
 
 Run `npm run verify:browser-owners` on macOS with Chrome. This separate

@@ -23,6 +23,8 @@ test("The private owner room requires a local requester session", async t => {
     body: JSON.stringify(["report", null]) })).status, 403);
   const page = await fetch(app.url + "/sign");
   assert.match(page.headers.get("content-security-policy")!, /connect-src 'none'/);
+  // Chrome may request a linked favicon after the signing page has loaded.
+  assert.match(await page.text(), /<link rel="icon" href="data:image\/svg\+xml,/);
 });
 
 for (const condition of ["bad-login", "expired", "disagree", "double-submit"] as const) {

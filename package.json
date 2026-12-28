@@ -42,7 +42,8 @@
     "measure:receiver": "node scripts/measure-receiver.ts",
     "verify:installations": "node scripts/verify-installations.ts",
     "verify:device-approval": "node --test test/e2e/device-approval.ts",
-    "verify:device-field": "node --test test/e2e/device-field.ts",
+    "verify:device-field": "EGEN_TEST_RULE_FIELD=0 node --test test/e2e/device-field.ts",
+    "verify:rule-field": "EGEN_TEST_RULE_FIELD=1 node --test test/e2e/device-field.ts",
     "verify:devices": "EGEN_TEST_INSTALLED_DEVICES=1 node --test test/e2e/owner-device.test.ts",
     "verify:device-failures": "node --test test/e2e/device-failures.ts",
     "measure:runtimes": "node scripts/measure-runtimes.ts",
@@ -76,6 +77,7 @@
     "test:recovery": "node --test test/e2e/recovery.test.ts",
     "measure": "node scripts/measure.ts",
     "review:owners": "node scripts/review-owners.ts",
+    "compare:owners": "node scripts/compare-owners.ts",
     "owners": "node scripts/owners.ts",
     "owner-agent": "node scripts/owner-agent.ts",
     "verify:owner-models": "node scripts/verify-owner-models.ts"

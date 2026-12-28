@@ -1007,7 +1007,25 @@ Retest [Mixed cost archives](evidence/README.md#are-the-mixed-cost-archives-repr
 
 Gap Reproducibility does not resolve unequal case mixes. Live pricing, verified Jev access, independent operators and the original requester remain outstanding. Private reporting is still disabled.
 
-Next Compare two synthetic configurations with equal delivery counts but different enrollment orders or missing recovery controls. Identify the unmatched conditions without dropping any charge, failure or late result. Keep the independent operator review separate from any claim of matched quality.
+Observed The same aggregate packet was complete with both a split by enrollment order and a split by recovery. Each configuration had two deliveries and six missing checks. The cost breakdown identified none of the five missing cases per group.
+
+Decision Report coverage for each configuration inside each original packet. Compare exact cases in both orders without merging packets or creating a new review. Keep unavailable charges separate from the known subtotal. Keep all unsuccessful and unclassified attempts.
+
+Retest [Owner case coverage](evidence/README.md#do-the-same-cases-appear-on-both-sides) identified every missing case in both splits. Only six slots were comparable in the older packets because four deliveries lacked extra-read counts. All ten cases appeared once in the first new sets.
+
+Gap A simulated expiry and a two-minute browser wait can both satisfy the same room-time check. Coverage alone cannot demonstrate comparable latency or independent operation.
+
+Observed The virtual clock expired in 101–107 wall ms. The first real-time control then failed all ten network assertions. Two isolated probes reproduced a late site icon request after navigation.
+
+Decision Run the rule control in the same Chrome exercise as installed scripted devices. Inline the icon and disable signer networking after navigation while still rejecting any attempted request.
+
+Retest [Offline signing](evidence/README.md#offline-signer-counterexample) passed ten cases including two real two-minute waits. Four supported drafts were verified. Six stops left twelve checks missing.
+
+Gap A shared local rehearsal cannot stand in for independently operated accounts, verified Jev access, matched model quality and pricing or the original requester's decision.
+
+Retest [Real approval windows](evidence/README.md#same-ten-cases-with-real-deadlines) paired ten cases in both orders. The four verified rooms averaged 5.46 seconds on rules and 16.42 seconds on installed scripted clients. Both sets included all six stops and no repeated launch. These observations cannot establish model latency or savings.
+
+Next Verify both offline source archives and run the read-only comparison from each runtime on the included packets. Check the earliest outstanding live evidence before advancing.
 
 ## Stage 7 · Continuity
 

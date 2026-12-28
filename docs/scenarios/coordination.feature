@@ -1022,3 +1022,20 @@ Feature: Finding work and keeping commitments without a lead
     When the expired room lacks a matching charge
     Then the review withholds that configuration's cost and the overall total
     And the rule cost and every missing check remain visible
+
+  @ES-07 @ES-09 @ES-20 @ES-21
+  Scenario: Equal delivery totals come from different owner exercises
+    Given two configurations each delivered two verified drafts
+    And only one group recovered after a missing reply
+    When the reviewer inspects the two sets together
+    Then each group shows the missing enrollment orders and exercises
+    And repeats and unclassified attempts stay in the totals
+    And the operator review remains independent of coverage
+
+  @ES-07 @ES-19 @ES-20
+  Scenario: Rules and scripted devices exercise the same approval window
+    Given two signing pages loaded for the rules control
+    When both lose network access and exchange signed files locally
+    Then each can review a check without any further network requests
+    And the request expires only after the same two minutes as the device exercise
+    And neither room starts a check after expiry

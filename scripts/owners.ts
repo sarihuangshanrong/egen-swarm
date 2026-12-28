@@ -23,7 +23,6 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   const agent = device && ownerAgent(device);
   const read = (path: string) => readFileSync(resolve(import.meta.dirname, "../" + path));
   const html = portraits(read("web/owners.html").toString());
-  const logo = read("docs/assets/egen-swarm.png");
   const style = read("web/desk.css").toString();
   // Keep the downloadable signing page self-contained under its script hash.
   const source = read("web/owners.ts").toString().replace(
@@ -42,14 +41,13 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     + digest(style) + "; script-src " + digest(script);
   const portable = html
     .replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '">')
-    .replace('<link rel="icon" href="/brand.png">', "")
     .replace('<link rel="stylesheet" href="/desk.css">', () => "<style>" + style + "</style>")
     .replace('<script type="module" src="/owners.js"></script>', () => '<script type="module">' + script + "</script>");
   const assets = new Map<string, [string, Buffer | string]>([
     ["/", ["text/html", device ? html.replace("<body ", '<body data-owner="' + device.name + '" data-mode="' + device.mode + '" '
       + (device.installation ? "data-check-client " : ""))
       : native ? html.toString().replace("<body ", "<body data-zcode ") : html]], ["/sign", ["text/html", html]],
-    ["/owner.html", ["text/html", portable]], ["/brand.png", ["image/png", logo]],
+    ["/owner.html", ["text/html", portable]],
     ["/desk.css", ["text/css", style]], ["/owners.js", ["text/javascript", script]],
   ]);
   let host = "";

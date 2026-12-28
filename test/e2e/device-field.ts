@@ -11,6 +11,9 @@ import { ownerField, reviewedField } from "../../scripts/owner-field.ts";
 import { installedDevice } from "./fixtures/installed-device.ts";
 import { outcome, select } from "./fixtures/device-pages.ts";
 
+// The control signs offline. Both arms use the same browser checks,
+// folder relay, lost reply, enrollment orders and real approval deadline.
+const rules = process.env.EGEN_TEST_RULE_FIELD === "1";
 const cases = ["expired", "accepted", "recovered", "withdrawn", "denied"] as const;
 type Condition = typeof cases[number];
 
@@ -105,22 +108,27 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
       const before = requests.length;
       await unrelated(request);
       assert.equal(requests.length, before);
-      assert.equal(count("choose"), 3);
+      assert.equal(count("choose"), rules ? 0 : 3);
       assert.equal(count("reply"), 2);
       assert.deepEqual(launches, []);
       refusalMs = Math.ceil(performance.now() - began);
       refusals++;
     };
     const connect = async (name: "Mira" | "Jules") => {
-      const app = await installedDevice(name, limit + 5000);
-      close.push(app.close);
-      const page = await open(app.url);
+      const app = rules ? undefined : await installedDevice(name, limit + 5000);
+      if (app) close.push(app.close);
+      const page = app ? await open(app.url) : await open(host.url, "/sign");
+      if (rules) {
+        page.on("request", () => problems.push("Offline signer request"));
+        await page.context().setOffline(true);
+        assert.equal(await page.evaluate(() => navigator.onLine), false);
+      }
       await page.click("#" + name);
       await select(page, name, requester);
       await page.locator("#folderKey").waitFor({ state: "attached" });
       await select(requester, name, page, { beforeClean: name === checker ? beforeClean : undefined });
       await requester.locator("#unlink" + name).waitFor();
-      assert.match(await requester.innerText("#mode" + name), /scripted rehearsal/);
+      assert.match(await requester.innerText("#mode" + name), rules ? /Rules · 0 model calls/ : /scripted rehearsal/);
       return page;
     };
     const first = await connect(reverse ? "Jules" : "Mira");
@@ -143,11 +151,12 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
       await second.click("#language");
     }
     assert.deepEqual(launches, []);
-    assert.equal(count("choose"), 3);
+    assert.equal(count("choose"), rules ? 0 : 3);
     if (condition === "expired") {
       // Keep the real two-minute check deadline and observe both clocks.
       await second.getByText("Check expired", { exact: true }).waitFor({ timeout: 130_000 });
       await requester.getByText("Check expired", { exact: true }).waitFor();
+      assert.ok(performance.now() - start >= 120_000, "Expiry ended early");
       assert.equal(await second.locator("#allow, #deny").count(), 0);
       assert.equal(await second.innerText(face + "State"), "Window closed");
       assert.equal(await requester.innerText(face + "State"), "Window closed");
@@ -155,7 +164,8 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
     } else if (!success) {
       await second.click(condition === "denied" ? "#deny" : "#stop");
       await second.locator("#verified").waitFor();
-      await first.locator("#deviceStopped").waitFor();
+      if (rules) assert.equal(await first.locator("#verified").count(), 0);
+      else await first.locator("#deviceStopped").waitFor();
     } else {
       if (condition === "recovered") await loseApprovalResponse(requester);
       await second.click("#allow");
@@ -177,11 +187,14 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
     }
     const report = await outcome(requester);
     assert.equal(report.origin, "scripted");
-    assert.equal(report.inference.pricing, "device-fixture");
+    assert.equal(report.inference.pricing, rules ? "rules" : "device-fixture");
+    assert.equal(report.decisions.configuredClients, rules ? 0 : 2);
+    assert.equal(report.exercise.otherStatusReads, 0);
+    assert.equal(report.exercise.statusAfterClean, condition === "recovered");
     assert.equal(report.exercise.order, order);
     assert.equal(report.verifiedDeliveries, Number(success));
     assert.equal(report.checks.missing, success ? 0 : 2);
-    assert.equal(report.decisions.turns, success ? 4 : 3);
+    assert.equal(report.decisions.turns, rules ? 0 : success ? 4 : 3);
     assert.equal(report.decisions.turns, count("choose"));
     assert.equal(count("state"), Number(condition === "recovered"));
     assert.equal(count("reply"), success ? 4 : condition === "denied" ? 3 : 2);
@@ -203,8 +216,8 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
   }
 }
 
-test("Installed device field rehearsal", { concurrency: 2, timeout: 650_000 }, async t => {
-  assert.equal(process.platform, "darwin", "This rehearsal needs macOS and both installed clients");
+test(rules ? "Browser rules field rehearsal" : "Installed device field rehearsal", { concurrency: 2, timeout: 650_000 }, async t => {
+  assert.equal(process.platform, "darwin", "This rehearsal requires macOS");
   const started = new Date().toISOString();
   const trials: unknown[] = [];
   await Promise.all([false, true].flatMap(reverse => cases.map(condition => {
@@ -224,7 +237,7 @@ test("Installed device field rehearsal", { concurrency: 2, timeout: 650_000 }, a
   assert.equal(summary.missingChecks, 12);
   assert.equal(summary.launches, 8);
   assert.equal(summary.usdPerVerifiedDelivery, 0);
-  const file = ".local/device-field-" + started.replaceAll(":", "-") + ".json";
+  const file = (rules ? ".local/rule-field-" : ".local/device-field-") + started.replaceAll(":", "-") + ".json";
   mkdirSync(".local", { recursive: true });
   writeFileSync(file, JSON.stringify(packet, null, 2) + "\n", { flag: "wx", mode: 0o600 });
   t.diagnostic(file);

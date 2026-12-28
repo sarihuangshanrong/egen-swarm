@@ -89,12 +89,14 @@ function classify(r: Outcome) {
   if (!trial.withdrawnCheck && r.deniedCheck === "clean" && !r.withdrawals) return "denied";
 }
 
+function caseId(r: Outcome) {
+  const kind = classify(r);
+  return kind && r.exercise!.order + "/" + kind;
+}
+
 export function ownerField(inputs: unknown[]) {
   if (!inputs.length || !inputs.every(valid)) throw new Error("Invalid owner outcome set");
-  const cases = inputs.map(r => {
-    const kind = classify(r);
-    return kind && r.exercise!.order + "/" + kind;
-  });
+  const cases = inputs.map(caseId);
   const missing = expected.filter(id => !cases.includes(id));
   const repeated = expected.filter(id => cases.filter(c => c === id).length > 1);
   const invalid = cases.filter(c => !c).length;
@@ -117,34 +119,47 @@ export function ownerField(inputs: unknown[]) {
   return { experiment: "owner-field", basis, trials: inputs, complete, summary };
 }
 
+function configuration(trial: Outcome) {
+  return JSON.stringify([trial.origin, trial.inference.pricing, trial.decisions.configuredClients,
+    trial.devices?.Mira, trial.devices?.Jules]);
+}
+
 // A mixed packet can be useful for operator review. Its pooled denominator
 // cannot price an individual route. Keep these diagnostics outside the
 // persisted packet so historical reviews and their basis stay unchanged.
 export function ownerCosts(report: ReturnType<typeof ownerField>) {
   const groups = new Map<string, Outcome[]>();
   for (const trial of report.trials) {
-    const key = JSON.stringify([trial.origin, trial.inference.pricing, trial.decisions.configuredClients,
-      trial.devices?.Mira, trial.devices?.Jules]);
+    const key = configuration(trial);
     const group = groups.get(key) ?? [];
     group.push(trial);
     groups.set(key, group);
   }
   return [...groups.values()].map(trials => {
     const { origin, inference, decisions, devices } = trials[0]!;
-    const { attempts, verified, missingChecks, launches, elapsedMs, usd, usdPerVerifiedDelivery } = ownerField(trials).summary;
+    const { attempts, verified, missingChecks, launches, elapsedMs, usd, usdPerVerifiedDelivery,
+      disputed, confirmed, missing, repeated, invalid } = ownerField(trials).summary;
+    // Historical deliveries with no read count still contribute to costs.
+    // They cannot establish that a direct or recovered case was isolated.
+    const unknownReads = new Set(trials.filter(r => r.verifiedDeliveries && r.exercise?.otherStatusReads === undefined)
+      .map(caseId));
+    const priced = trials.filter(r => r.inference.usd !== null);
+    const knownUsd = priced.length ? priced.reduce((n, r) => n + r.inference.usd!, 0) : null;
+    if (knownUsd !== null && !Number.isFinite(knownUsd)) throw new Error("Invalid priced subtotal");
     return {
       origin, pricing: inference.pricing, clients: decisions.configuredClients, devices,
-      rooms: attempts, verified, missingChecks, launches, elapsedMs,
+      rooms: attempts, verified, missingChecks, launches, elapsedMs, disputed, confirmed,
+      coverage: { missing, repeated, unclassified: invalid, unknownReads: expected.filter(id => unknownReads.has(id)) },
       failedDecisions: trials.reduce((n, r) => n + r.decisions.failed, 0),
       cancelledDecisions: trials.reduce((n, r) => n + r.decisions.cancelled, 0),
-      unpricedRooms: trials.filter(r => r.inference.usd === null).length, usd, usdPerVerifiedDelivery,
+      unpricedRooms: attempts - priced.length, knownUsd, usd, usdPerVerifiedDelivery,
     };
   });
 }
 
 // The maintainer records the out-of-band review separately, tied to the
 // exact observations. This checks consistency, never human identity.
-export function reviewedField(value: unknown) {
+function validatePacket(value: unknown) {
   const packet = value as ReturnType<typeof ownerField> & { started: string; review?: unknown };
   if (!packet || !Array.isArray(packet.trials) || typeof packet.started !== "string"
     || !Number.isFinite(Date.parse(packet.started)) || new Date(packet.started).toISOString() !== packet.started) {
@@ -162,5 +177,32 @@ export function reviewedField(value: unknown) {
       noDisclosure: true, disputes: summary.disputed ? "resolved" : "none",
     });
   if (review !== undefined && !reviewed) throw new Error("Unsubstantiated independent owner review");
-  return { reviewed, summary };
+  return { reviewed, result };
+}
+
+export function reviewedField(value: unknown) {
+  const { reviewed, result } = validatePacket(value);
+  return { reviewed, summary: result.summary };
+}
+
+// Never splice complementary fragments into a new operator packet.
+// A common case is observed once per group, regardless of its price.
+export function compareOwners(packets: unknown[]) {
+  if (packets.length < 2) throw new Error("Expected two or more owner packets");
+  const records = packets.map(packet => validatePacket(packet).result);
+  const groups = records.flatMap((result, index) =>
+    ownerCosts(result).map(group => ({ packet: index + 1, ...group })));
+  const sharedOnce = expected.filter(id => groups.every(({ coverage: c }) =>
+    !c.missing.includes(id) && !c.repeated.includes(id) && !c.unknownReads.includes(id)));
+  const distinctConfigurations = new Set(records.flatMap(r => r.trials.map(configuration))).size;
+  const seen = new Set<string>();
+  const repeatedPackets: number[] = [];
+  records.forEach(({ basis }, index) => {
+    if (seen.has(basis)) repeatedPackets.push(index + 1);
+    seen.add(basis);
+  });
+  const completeCoverage = !repeatedPackets.length && sharedOnce.length === expected.length
+    && groups.every(g => !g.coverage.unclassified);
+  return { distinctConfigurations, repeatedPackets, completeCoverage, sharedOnce,
+    pricesComplete: groups.every(g => g.unpricedRooms === 0), groups };
 }

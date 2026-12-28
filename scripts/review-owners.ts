@@ -16,14 +16,14 @@ try {
     return JSON.parse(readFileSync(path, "utf8"));
   });
   const report = ownerField(records);
+  const groups = ownerCosts(report);
   const path = ".local/owner-field-" + started.replaceAll(":", "-") + ".json";
   mkdirSync(".local", { recursive: true });
   writeFileSync(path, JSON.stringify({ started, ...report }, null, 2) + "\n", { flag: "wx", mode: 0o600 });
   console.log(path);
   console.log("All rooms combined", report.summary);
-  const groups = ownerCosts(report);
   if (groups.length > 1) {
-    console.log("Costs by configuration. Case mixes may differ.");
+    console.log("Costs by configuration. Check missing and repeated cases before comparing.");
     for (const group of groups) console.log(JSON.stringify(group));
   }
   console.log("Independent operation unverified. Review the original observations separately.");

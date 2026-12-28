@@ -3557,3 +3557,71 @@ Repeat the offline paired archive checks after the cost display change.
 Require the same test counts, 300-second acceptance limit, prior-host
 rollback and exact Git checks as the two-worker trial. Include the
 expanded owner field assertions in both installations. No live inference.
+
+### Do equal delivery counts cover the same owner cases?
+
+At `3891b4c`, replay the public ten-room rules records. First split
+by enrollment order, then by direct acceptance versus recovery.
+Use synthetic fixture prices of USD 0.004 for each two-client
+delivery and USD 0.003 for each two-client stop. Leave the other
+records on rules. Keep every attempt and all original times. Each
+split has two verified deliveries per configuration. The current
+cost report should identify which orders and which conditions the
+groups lack. Fail if only the combined packet exposes gaps. Allow
+five seconds per review. No model use or invented operator review.
+
+Repeat with a duplicate, an extra status read, an unavailable price,
+a failed turn, a late expiry and a cancellation. Compare two saved
+packets without merging the original observations into a new operator
+review. Identify missing, repeated and unclassified outcomes per
+configuration, and missing historical read counts on verified
+deliveries. Require both orders of all five controls for an exact
+coverage result. Show unresolved pricing separately. Preserve all
+costs, failures, time, disputes, launches and missing checks even
+when a row cannot fill a slot. Reject a changed summary and unknown
+fields without printing the input. Require no packet writes in
+comparison mode. Coverage cannot prove actual loss, independent
+operation, equal quality or savings.
+
+Use two fresh automated sets for the positive case. Run ten installed
+device rooms with the existing 180-second expiry and 60-second
+remaining case limits, including teardown. Run ten rule rooms with
+the same Chrome offline fixture and signed test identities, allowing
+30 seconds per room and using the fixture clock for expiry. Each
+set must preserve four verified deliveries, 12 missing checks and
+eight launches. Neither qualifies for independent review. Exclude
+equipment and labor from the USD 0 fixture model costs. These sets
+use different clocks and cannot compare live latency.
+
+### Can two complete sets use different clocks?
+
+The first rule rehearsal took only 107 ms and 101 ms for its two
+expiry cases. Both simulated waits still counted as two-minute
+room deadlines. Keep that result. Run the rules control again
+through the same isolated Chrome profiles, signed folder relay,
+unrelated signer refusal and lost response as the installed devices.
+Wait at least two actual minutes for each expiry. Allow 180 seconds
+including cleanup for expiry and 60 seconds for each other room.
+The offline signer must never post a network request. Require zero
+model choices with rules. Repeat the installed cases with the same
+harness, keeping the expected 34 scripted choices, both enrollment
+orders and no extra launches. Repeat ten-case coverage and compare
+the measured times only as end-to-end rehearsal observations.
+No live quality, price or causal speed claim.
+
+The first real-clock rules run failed all ten network assertions
+even though the room outcomes were correct. Separate empty signing
+tabs fetched the site icon after navigation. Repeat both connection
+orders with a small embedded brand mark. Keep the assertion that
+any signer request after loading fails a room. Disable networking
+in each rule signer context after navigation. Require the same
+checks, owner receipts and recovery without changing browser
+policy. Record failures separately from usable field packets.
+
+For the owner comparison checkpoint, verify the same Git tree in
+offline source archives under Node 26.15.0 and 22.19.0 with no
+competing browser work. Require 484 unit and integration, 41 CLI
+and recovery and 41 browser cases without skips, all four prior
+host controls, the original 300-second acceptance limit and exact
+archive contents and digest. Check the published comparison
+command on the included redacted records in each runtime.
