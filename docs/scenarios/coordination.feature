@@ -1066,3 +1066,20 @@ Feature: Finding work and keeping commitments without a lead
     Then the comparison flags the repeated set and retains all thirty attempts
     And a review for the original order cannot be transferred to the new packet
     And an extra attempt or a changed elapsed time remains visible
+
+  @ES-01 @ES-07 @ES-09 @ES-19 @ES-20
+  Scenario: A requester checks an incomplete exercise without another room
+    Given the requester opened a separate local review tab
+    And the network became unavailable
+    When a saved outcome shows a disputed receipt and an unknown device charge
+    Then the matching first member and case show the dispute
+    And the missing opposite order stays visible without inferring any charge
+    And no room action or signed approval follows
+
+  @ES-09 @ES-19 @ES-21
+  Scenario: An invalid or late file cannot replace a cleared review
+    Given a scripted example showed all ten cases without an operator review
+    When the requester selects packets with inconsistent summaries or a stale review
+    Then the prior results disappear without exposing the input
+    When the requester clears a new selection while it is still loading
+    Then no late read restores a result or saves a copy

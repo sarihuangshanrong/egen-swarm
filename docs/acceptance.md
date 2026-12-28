@@ -950,6 +950,37 @@ review, the redacted copy can be evaluated in `docs/evidence` by
 `npm run progress`. The digest detects mismatched records. It
 does not authenticate authors or certify their statements.
 
+### Checking saved outcomes in the browser
+
+Open **Check saved outcomes** on the requester page. Keep the
+original room and signing tabs open. The new tab starts with two
+[scripted examples](evidence/README.md#same-ten-cases-with-real-deadlines)
+marked **Example**. No room is opened and no approval is sent.
+
+1. Select **Open JSON files**. Choose one or more redacted **Save
+   outcome** downloads as one set, or select one or more packets
+   produced by `review:owners`. Never mix the two formats, select a
+   private exchange folder or supply a bill, key, message or signature.
+   The browser accepts up to 100 JSON files and 5 MiB per selection.
+2. Find the configuration and first member. Each column shows one
+   enrollment order. Select a case to inspect the elapsed time, model
+   cost, checks and disputes. A recorded stop can correctly leave both
+   checks missing. Locate the original record before repeating a case.
+3. Check prices, disagreements and operator review separately. A
+   disputed receipt remains visible even when the draft passed the
+   checks. A gateway estimate is provisional. An unknown device
+   price leaves the total and unit cost unknown. A scripted zero
+   gives no evidence of actual charges.
+4. Choose **Clear** or close the tab. The [local reader](evidence/README.md#can-a-requester-check-the-records-offline)
+   processes files in memory. Its page policy blocks network connections.
+   It cannot create a review, update a grant or change a room. An invalid
+   selection clears the previous results. The original files stay on disk.
+
+The browser and CLI share the outcome rules, including equivalent
+sets, missing read counts and review checks. A browser can inspect
+a single incomplete set. A comparison requires two distinct
+configurations. Neither verifies that different people held the keys.
+
 ### Comparing owner cases
 
 Start with the [two automated packets](evidence/README.md#do-the-same-cases-appear-on-both-sides)

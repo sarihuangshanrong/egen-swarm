@@ -37,6 +37,26 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
   const digest = (text: string) => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
+  // The requester can inspect downloads in a separate, network-free tab.
+  // Only the two public fixtures are bundled. No room or signer state.
+  function reviewPage() {
+    const examples = ["rules", "devices"].map(name =>
+      JSON.parse(read("docs/evidence/2026-12-28-coverage-" + name + ".json").toString()));
+    const review = read("web/review.ts").toString()
+      .replace('import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes } from "../scripts/owner-observations.ts";',
+        () => read("scripts/owner-observations.ts").toString());
+    const code = ts.transpileModule(review, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+    }).outputText;
+    const css = read("web/review.css").toString();
+    const body = portraits(read("web/review.html").toString())
+      .replace("/* styles */", () => css)
+      .replace("<!-- examples -->", () => JSON.stringify(examples).replaceAll("<", "\\u003c"))
+      .replace("/* script */", () => code);
+    return { body, policy: "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
+      + "connect-src 'none'; img-src data:; style-src " + digest(css) + "; script-src " + digest(code) };
+  }
+  let review: ReturnType<typeof reviewPage> | undefined;
   const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src "
     + digest(style) + "; script-src " + digest(script);
   const portable = html
@@ -69,6 +89,12 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
       + (req.url === "/sign" ? "'none'" : "'self'"));
     const fail = (code = 403) => res.writeHead(code).end();
     if (req.headers.host !== host) return fail();
+    if (!agent && req.method === "GET" && req.url === "/review") {
+      try { review ??= reviewPage(); } catch { return fail(500); }
+      res.setHeader("Content-Security-Policy", review.policy);
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(review.body);
+      return;
+    }
     const asset = assets.get(req.url!);
     if (req.method === "GET" && asset) {
       if (req.url === "/owner.html") res.setHeader("Content-Disposition", 'attachment; filename="egen-owner.html"');

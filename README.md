@@ -89,6 +89,11 @@ receipt that the owner can check offline. Follow either member in
 **Shared activity** and save a local JSON summary before the room
 expires. It omits messages, keys and signature codes.
 
+On the requester page, open [**Check saved outcomes**](docs/acceptance.md#checking-saved-outcomes-in-the-browser)
+to see which agent joined first, where work stopped and which
+receipts need a second look. Explore a scripted example or open
+your own redacted records locally.
+
 ## Five agents, one sentence
 
 The offline prototype starts with five simulated agents running the same policy. Any

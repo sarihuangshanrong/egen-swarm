@@ -1,0 +1,245 @@
+import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes } from "../scripts/owner-observations.ts";
+
+type Report = ReturnType<typeof summarizeOutcomes>;
+type Group = ReturnType<typeof compareObservations>["groups"][number];
+type Input = "example" | "packets" | "rooms";
+type Review = ReturnType<typeof compareObservations> & { rows: Report["trials"][]; kind: Input; count: number };
+
+// Parsed JSON only. Compare every own field, including unexpected ones,
+// without trusting object key order or coercing a string to a number.
+function sameJSON(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  if (!left || !right || typeof left !== "object" || typeof right !== "object"
+    || Array.isArray(left) !== Array.isArray(right)) return false;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key)
+    && sameJSON(Reflect.get(left, key), Reflect.get(right, key)));
+}
+
+async function inspectRecords(values: unknown[], example = false): Promise<Review> {
+  const rooms = values.every(v => (v as { format?: string })?.format === "egen.owner-room.v1");
+  const entries = rooms ? [{ result: summarizeOutcomes(values), reviewed: false }]
+    : await Promise.all(values.map(async value => {
+      const packet = preparePacket(value);
+      const bytes = new TextEncoder().encode(JSON.stringify(packet.trials));
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      const basis = Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
+      return packet.verify(basis, sameJSON);
+    }));
+  return { ...compareObservations(entries), rows: entries.flatMap(entry => groupOutcomes(entry.result)),
+    kind: example ? "example" : rooms ? "rooms" : "packets", count: values.length };
+}
+
+let chinese = location.hash ? location.hash === "#zh" : navigator.language.startsWith("zh");
+const tr = (en: string, zh: string) => chinese ? zh : en;
+const get = (id: string) => document.getElementById(id)!;
+const input = get("files") as HTMLInputElement;
+function append<K extends keyof HTMLElementTagNameMap>(parent: Element, tag: K, text = "", css = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (css) element.className = css;
+  parent.append(element);
+  return element;
+}
+function portrait(parent: Element, index: number) {
+  const template = get(index ? "face-hermes" : "face-openclaw") as HTMLTemplateElement;
+  parent.prepend(template.content.cloneNode(true));
+}
+document.querySelectorAll(".art span").forEach(portrait);
+const amount = (usd: number | null) => usd === null ? tr("Unknown", "未知") : "USD " + usd;
+const duration = (ms: number) => (ms / 1000).toFixed(3) + " s";
+const orders = ["forward", "reverse"];
+const members = ["Mira", "Jules"];
+function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], review: Review) {
+  const skip = group.coverage;
+  const article = append(parent, "article");
+  const label = append(article, "div", "", "groupTitle");
+  const titles: Record<string, string> = {
+    rules: tr("Rules", "规则组"), fixture: tr("Scripted choices", "脚本决策"),
+    "device-fixture": tr("Scripted devices", "设备脚本演练"),
+    "gateway-estimate": tr("Gateway estimate", "网关估算"),
+    "owner-unknown": tr("Owner devices", "所有者设备"),
+  };
+  const coverage = new Set([...skip.missing, ...skip.repeated, ...skip.unknownReads]);
+  append(label, "h3", (review.kind === "rooms" ? "" : "#" + group.packet + "  ") + titles[group.pricing]);
+  append(label, "strong", (10 - coverage.size) + tr("/10 cases", "/10 个场景"));
+  const routes = (["Mira", "Jules"] as const).flatMap(name => {
+    const route = group.devices?.[name];
+    return route ? [name + " / " + (route === "zcode" ? "ZCode" : tr("scripted", "脚本"))] : [];
+  });
+  const origin = group.origin === "scripted" ? tr("Automated", "自动演练")
+    : group.origin === "automated-gateway" ? tr("Automated gateway", "自动网关测试") : tr("Local report", "本机记录");
+  append(article, "p", [origin, group.clients + tr(" clients", " 个客户端"), ...routes].join(" · "), "route");
+  const metrics = append(article, "div", "", "metrics");
+  for (const [name, value] of [
+    [tr("Verified / rooms", "核验交付 / 房间"), group.verified + " / " + group.rooms],
+    [tr("Missing checks", "缺少检查"), group.missingChecks],
+    [tr("Total room time", "房间总耗时"), duration(group.elapsedMs)],
+  ] as const) {
+    const metric = append(metrics, "span");
+    append(metric, "b", String(value));
+    metric.append(name);
+  }
+  const table = append(article, "table");
+  const header = append(append(table, "thead"), "tr");
+  append(header, "th", tr("First to join", "先加入者"));
+  members.forEach((member, i) => portrait(append(append(header, "th"), "div", member), i));
+  const body = append(table, "tbody");
+  const detail = append(article, "p", "", "insight");
+  detail.setAttribute("role", "status");
+  detail.hidden = true;
+  const cases = chinese ? ["正常验收", "回执恢复", "超时", "撤回", "拒绝"] : ["Accepted", "Recovery", "Expiry", "Withdrawal", "Denial"];
+  conditions.forEach((condition, i) => {
+    const row = append(body, "tr");
+    append(row, "th", cases[i]).scope = "row";
+    orders.forEach((order, j) => {
+      const id = order + "/" + condition;
+      const matched = rows.filter(r => caseId(r) === id);
+      const disputed = matched.some(r => r.reviews?.disputed);
+      const stop = condition !== "accepted" && condition !== "recovered";
+      const state = !matched.length ? tr("Missing", "缺记录")
+        : matched.length > 1 ? tr("Repeated", "重复") : skip.unknownReads.includes(id) ? tr("Check reads", "待核对")
+          : disputed ? tr("Disputed", "有争议") : stop ? tr("Stopped", "已停止") : tr("Verified", "已核验");
+      const cell = append(append(row, "td"), "button", state);
+      if (stop) cell.classList.add("stop");
+      if (matched.length === 1) append(cell, "span", duration(matched[0]!.elapsedMs));
+      cell.dataset.case = id;
+      cell.dataset.issue = String(disputed || coverage.has(id));
+      cell.ariaLabel = members[j] + " · " + cases[i] + " · " + state;
+      cell.setAttribute("aria-pressed", "false");
+      cell.onclick = () => {
+        const open = cell.getAttribute("aria-pressed") !== "true";
+        table.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
+        cell.setAttribute("aria-pressed", String(open));
+        detail.hidden = !open;
+        if (!open) return;
+        const lines = [cell.ariaLabel!];
+        if (!matched.length) lines.push(tr("Look for a saved outcome for this case and order before requesting another run.",
+          "先查找对应加入顺序与场景的已保存记录，再考虑是否需要重跑。"));
+        for (const trial of matched) {
+          lines.push([duration(trial.elapsedMs), amount(trial.inference.usd),
+            tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2",
+            tr("Disputes ", "争议 ") + (trial.reviews?.disputed ?? 0)].join(" · "));
+        }
+        if (matched.length && stop) lines.push(tr("This case should stop before either check starts.", "按预期，本场景应在两次检查启动前停止。"));
+        if (matched.length && condition === "recovered") lines.push(tr("A status read alone cannot prove a reply was lost.", "仅凭状态读取无法证实回执曾丢失。"));
+        detail.textContent = lines.join("\n");
+      };
+    });
+  });
+  const notes = append(article, "div", "", "notes");
+  const note = (message: string, warn = false) => append(notes, "p", message, warn ? "attention" : "");
+  if (review.repeatedPackets.includes(group.packet)) note(tr("Same trials as an earlier set. Check the originals before counting a separate run.",
+    "与前一组记录等同。请核对原始记录，不能据此认定为独立演练。"), true);
+  if (skip.unclassified) note(skip.unclassified + tr(" unclassified attempts. Time and cost are retained.", " 次无法分类的尝试，耗时和费用仍计入。"), true);
+  if (skip.unknownReads.length) note(tr("Check the status read counts in older exports.", "请核对旧版记录中的状态读取次数。"), true);
+  if (group.disputed) note(group.disputed + tr(" disputed receipts. Check their resolution with both owners.", " 份回执有争议，请与双方核对处理结果。"), true);
+  if (group.unpricedRooms) note(group.unpricedRooms + tr(" rooms have no price. Total and cost per delivery are unknown.",
+    " 个房间缺少价格。总费用与单次核验交付费用未知。") + (group.knownUsd !== null
+    ? tr(" Priced subtotal ", " 已知小计 ") + amount(group.knownUsd) : ""), true);
+  const price = group.pricing === "gateway-estimate" ? tr("Gateway estimate", "网关估算")
+    : group.pricing === "owner-unknown" ? tr("Device cost unknown", "设备费用未知")
+      : group.pricing === "rules" ? tr("Rules · no inference", "规则组 · 无推理") : tr("Fixture cost", "演练设定费用");
+  note(price + " · " + amount(group.usd) + tr(" total", " 合计") + (group.verified
+    ? " · " + amount(group.usdPerVerifiedDelivery) + tr(" per verified delivery", " / 核验交付")
+    : tr(" · No verified delivery", " · 无核验交付")));
+  note([tr("Launches ", "启动 ") + group.launches, tr("Confirmed ", "确认 ") + group.confirmed,
+    tr("Failed decisions ", "决策失败 ") + group.failedDecisions, tr("Cancelled ", "取消 ") + group.cancelledDecisions].join(" · "));
+  note(review.recordedReviews.includes(group.packet)
+    ? tr("Operator review recorded. Verify identity and provisioning separately.", "已附人工评审，身份与独立配置仍需另行核实。")
+    : tr("No operator review recorded.", "未附人工评审。"), !review.recordedReviews.includes(group.packet));
+}
+
+let current: Review | undefined;
+let revision = 0;
+let state: "empty" | "loading" | "invalid" | "ready" = "empty";
+function paint() {
+  document.documentElement.lang = chinese ? "zh-CN" : "en";
+  get("language").textContent = chinese ? "EN" : "中文";
+  get("offline").textContent = tr("Local only", "仅本机");
+  const title = tr("Check saved outcomes", "核对协作记录");
+  document.title = title + " · Egen Swarm";
+  document.querySelector("h1")!.textContent = title;
+  get("guide").textContent = tr("See which cases Mira and Jules covered in each order. Select a cell to inspect the recorded checks.",
+    "对照 Mira 和 Jules 的加入顺序，查找缺少的场景。点击表格中的记录，查看检查结果。");
+  get("choose").textContent = tr("Open JSON files", "选择 JSON 记录");
+  get("example").textContent = tr("View example", "查看演练示例");
+  get("example").hidden = current?.kind === "example";
+  get("clear").textContent = tr("Clear", "清空");
+  get("clear").hidden = state === "empty";
+  get("privacy").textContent = tr("Read in this tab only. No upload, model call or room action.", "记录只在本标签页读取，不上传、不调用模型、不操作房间。");
+  document.querySelector("#help summary")!.textContent = tr("Which files can I open?", "可以选择哪些文件？");
+  const help = document.querySelectorAll("#help p");
+  help[0]!.textContent = tr("Select redacted Save outcome downloads together as one set, or select separate review:owners packets. Keep these two formats separate. Use JSON files only, up to 100 files and 5 MiB total.",
+    "将「保存协作记录」下载的脱敏文件作为一组选择，或选择多份 review:owners 生成的汇总文件。两种格式请分开核对。仅支持 JSON，最多 100 份，合计不超过 5 MiB。");
+  help[1]!.textContent = tr("Never select private messages, keys, codes or billing exports. Counts cannot establish separate operators, actual charges or equal quality. Expiry, withdrawal and denial can leave expected gaps in browser checks.",
+    "请勿选择私人消息、密钥、签署码或账单。记录数量无法证明独立操作、实际扣费或质量一致。超时、撤回和拒绝可能按预期留下未完成的检查。");
+  get("message").textContent = state === "invalid" ? tr(
+    "Could not verify these records. Check the file types, size, totals and original review. No results retained.",
+    "记录未通过核对。请检查文件类型、大小、汇总和原始评审。旧结果已清空。")
+    : state === "loading" ? tr("Checking files…", "正在核对文件…") : "";
+  get("results").hidden = !current;
+  get("groups").replaceChildren();
+  get("headline").textContent = get("next").textContent = get("source").textContent = "";
+  if (!current) return;
+  const data = current;
+  const sample = data.kind === "example";
+  get("source").parentElement!.dataset.example = String(sample);
+  get("source").textContent = sample ? tr("EXAMPLE / SCRIPTED ON ONE MAC", "示例 · 单机脚本演练")
+    : data.count + (data.kind === "rooms" ? tr(" ROOM FILES / ONE SET", " 份房间记录 · 合并为一组") : tr(" REVIEW PACKETS", " 份汇总记录"));
+  const count = data.sharedOnce.length;
+  get("headline").textContent = data.repeatedPackets.length ? tr("Repeated sets found", "发现等同的记录组")
+    : count + (data.groups.length === 1 ? tr("/10 cases recorded once", "/10 个场景有唯一记录")
+      : tr("/10 cases recorded once in every group", "/10 个场景在每组各有一份记录"));
+  const actions: string[] = [];
+  if (data.repeatedPackets.length) actions.push(tr("Check repeated exports before counting runs.", "先核对重复导出，避免重复计数。"));
+  if (data.groups.some(g => g.disputed)) actions.push(tr("Check disputed receipts with both owners.", "请双方核对有争议的回执。"));
+  if (!data.completeCoverage && !data.repeatedPackets.length) actions.push(tr("Check missing or ambiguous records by enrollment order before repeating a case.", "按加入顺序核对缺失或无法归类的记录，再考虑是否需要补测。"));
+  if (!data.pricesComplete) actions.push(tr("Ask each owner to check missing charges locally.", "请各所有者在本机核对缺失的费用。"));
+  if (data.groups.some(g => g.origin !== "local")) actions.push(tr("Automated runs cannot verify independent operators.", "自动演练无法证明两位所有者独立操作。"));
+  if (data.groups.some(g => g.missingChecks)) actions.push(tr("Expiry, withdrawal and denial leave checks unfinished by design.", "超时、撤回和拒绝会按预期留下未完成的检查。"));
+  if (data.distinctConfigurations < 2) actions.push(tr("Only one configuration is present.", "仅有一种配置。"));
+  if (data.recordedReviews.length < (data.kind === "rooms" ? 1 : data.count)) actions.push(tr("Operator review is missing.", "尚缺人工评审。"));
+  actions.push(tr("Verify actual charges and quality separately.", "实际扣费与质量需另行核实。"));
+  get("next").textContent = actions.join(chinese ? "" : " ");
+  data.groups.forEach((group, i) => showGroup(get("groups"), group, data.rows[i]!, data));
+}
+
+async function openRecords(files?: File[]) {
+  const request = ++revision;
+  current = undefined;
+  state = "loading";
+  paint();
+  try {
+    if (files && (files.length > 100 || files.some(f => !/\.json$/i.test(f.name))
+      || files.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024)) throw new Error();
+    const records = files ? await Promise.all(files.map(async f => JSON.parse(await f.text())))
+      : JSON.parse(get("fixtures").textContent!);
+    const result = await inspectRecords(records, !files);
+    if (revision !== request) return;
+    current = result;
+    state = "ready";
+  } catch {
+    if (revision !== request) return;
+    state = "invalid";
+  }
+  paint();
+}
+get("language").onclick = () => { chinese = !chinese; paint(); };
+get("choose").onclick = () => input.click();
+get("example").onclick = () => void openRecords();
+function clearReview() {
+  revision++;
+  input.value = "";
+  current = undefined;
+  state = "empty";
+  paint();
+}
+get("clear").onclick = clearReview;
+window.addEventListener("pagehide", clearReview);
+input.onchange = () => {
+  const files = Array.from(input.files ?? []);
+  input.value = "";
+  if (files.length) void openRecords(files);
+};
+void openRecords();

@@ -9,6 +9,7 @@ import { launchChrome } from "../../scripts/chrome.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { zcodeModel } from "../../src/magpie.ts";
 import { startOwners } from "../../scripts/owners.ts";
+import { compareOwners, ownerField } from "../../scripts/owner-field.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
 test("Two browser signers control an isolated release task", { timeout: 90_000, skip: process.platform !== "darwin" }, async t => {
@@ -794,3 +795,149 @@ test("Requester partial pricing agrees with the room report in both orders",
       } finally { await page.close(); }
     });
   });
+
+for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
+  test("Requester checks saved evidence offline / " + lang, { timeout: 30_000 }, async t => {
+    const begin = performance.now();
+    const app = await startOwners(0);
+    t.after(app.close);
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const context = await browser.newContext({ viewport: { width, height: 810 }, reducedMotion: "reduce" });
+    const unexpected: string[] = [];
+    let loaded = false;
+    context.on("request", r => {
+      if (loaded || r.method() !== "GET" || new URL(r.url()).origin !== app.url) unexpected.push(r.method());
+    });
+    context.on("weberror", () => unexpected.push("script error"));
+    const host = await context.newPage();
+    host.setDefaultTimeout(4000);
+    await host.goto(app.url + "/sign#" + lang);
+    assert.ok(await host.isHidden("#reviewLink"));
+    assert.equal(await host.getAttribute("#reviewLink", "href"), null);
+    await host.goto(app.url + "/#" + lang);
+    const tab = context.waitForEvent("page", { timeout: 5000 });
+    const response = context.waitForEvent("response", { predicate: r => r.url() === app.url + "/review", timeout: 5000 });
+    await host.click("#reviewLink");
+    const page = await tab;
+    page.setDefaultTimeout(4000);
+    assert.match((await response).headers()["content-security-policy"]!, /connect-src 'none'/);
+    await page.waitForSelector("article");
+    assert.equal(await page.evaluate(() => window.opener === null), true);
+    assert.equal(new URL(page.url()).hash, "#" + lang);
+    loaded = true;
+    await context.setOffline(true);
+    const content = () => page.innerText("#results");
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
+      && [...document.querySelectorAll("td button")].every(b => b.scrollWidth <= b.clientWidth + 1));
+    assert.ok(await fits());
+    assert.equal(await page.locator("[data-example=true]").count(), 1);
+    assert.equal(await page.locator("td button.stop").count(), 12);
+    assert.match(await content(), /10\/10/);
+    assert.match(await content(), /Operator review is missing|尚缺人工评审/);
+    type Packet = ReturnType<typeof ownerField> & { started: string };
+    const fixture = (name: string): Packet => JSON.parse(readFileSync(join(import.meta.dirname,
+      "../../docs/evidence/2026-12-28-coverage-" + name + ".json"), "utf8"));
+    const rules = fixture("rules"), devices = fixture("devices");
+    const pick = async (...records: unknown[]) => {
+      await page.setInputFiles("#files", records.map((record, index) => ({
+        name: "private-name-" + index + ".json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(record)),
+      })));
+      await page.waitForFunction(() => !document.getElementById("results")!.hidden ||
+        /Could not verify|未通过/.test(document.getElementById("message")!.textContent!));
+      assert.equal(await page.inputValue("#files"), "");
+      assert.doesNotMatch(await page.innerText("body"), /private-name|private-value/);
+    };
+    const control = compareOwners([rules, devices]);
+    await pick(rules, devices);
+    assert.equal(await page.locator("[data-example=true]").count(), 0);
+    for (const [i, group] of control.groups.entries()) {
+      const card = page.locator("article").nth(i);
+      assert.deepEqual(await card.locator(".metrics b").allTextContents(),
+        [group.verified + " / " + group.rooms, String(group.missingChecks), (group.elapsedMs / 1000).toFixed(3) + " s"]);
+      assert.deepEqual(await card.locator("td button").evaluateAll(list => list.map(el => el.getAttribute("data-case")).sort()),
+        control.sharedOnce.slice().sort());
+      assert.equal(await card.locator('td button[data-issue=true]').count(), 0);
+      assert.match(await card.locator(".notes").innerText(), /USD 0/);
+    }
+    const first = page.locator("article").first();
+    await first.locator('[data-case="reverse/expired"]').click();
+    assert.match(await first.locator(".insight").innerText(), /Jules.*\n121\.873 s/);
+    const again = { started: rules.started, ...ownerField(devices.trials.slice().reverse()) };
+    await pick(rules, devices, again);
+    assert.match(await page.innerText("#headline"), /Repeated|等同/);
+    assert.equal(await page.locator("article").count(), 3);
+    assert.match(await page.locator("article").last().innerText(), /Same trials|等同/);
+
+    const disputed = { ...devices.trials[0]!, reviews: { confirmed: 1, disputed: 1 } };
+    const unknown = { ...disputed, origin: "local", devices: { Mira: "zcode", Jules: "zcode" },
+      inference: { attempts: null, matched: 0, pricing: "owner-unknown", usd: null, usdPerVerifiedDelivery: null } };
+    const partial = { started: devices.started, ...ownerField([unknown]) };
+    await pick(partial);
+    assert.equal(await first.locator('td button[data-issue=true]').count(), 10);
+    assert.match(await page.innerText("#headline"), /1\/10/);
+    assert.match(await content(), /disputed receipts|回执有争议/);
+    assert.match(await content(), /Device cost unknown|设备费用未知/);
+    assert.doesNotMatch(await content(), /USD 0/);
+    await first.locator('[data-case="reverse/denied"]').click();
+    assert.match(await first.locator(".insight").innerText(), /Jules.*\n.*(saved outcome|已保存记录)/);
+    assert.ok(await fits());
+    await pick(disputed, disputed, devices.trials[1]);
+    assert.match(await first.locator('[data-case="forward/accepted"]').innerText(), /Repeated|重复/);
+    assert.equal(await first.locator(".metrics b").first().innerText(), "3 / 3");
+    await page.click("#language");
+    assert.match(await page.innerText("#source"), lang === "en" ? /房间记录/ : /ROOM FILES/);
+    await page.click("#language");
+    // Constructed pricing and review fields exercise the schema only.
+    // Never persist them or present them as observations from owners.
+    const local = rules.trials.map(row => ({ ...row, origin: "local" }));
+    const priced = local[0]!;
+    priced.decisions = { configuredClients: 2, turns: 4, failed: 0, cancelled: 0 };
+    priced.inference = { attempts: 4, matched: 4, pricing: "gateway-estimate", usd: 0.004, usdPerVerifiedDelivery: 0.004 };
+    const missing = { ...priced, inference: { ...priced.inference, usd: null, usdPerVerifiedDelivery: null, matched: 3 } };
+    await pick(priced, missing);
+    assert.match(await content(), /Gateway estimate|网关估算/);
+    assert.match(await content(), /(Priced subtotal|已知小计) USD 0\.004/);
+    assert.match(await content(), /cost per delivery are unknown|交付费用未知/);
+    const reviewed = { started: rules.started, ...ownerField(local) };
+    const review = { basis: reviewed.basis, authenticatedOwners: 2, independentlyProvisioned: true,
+      isolatedRuntimes: true, unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,
+      noDisclosure: true, disputes: "none" };
+    await pick({ ...reviewed, review });
+    assert.equal(await page.locator("article").count(), 2);
+    assert.match(await content(), /Operator review recorded|已附人工评审/);
+    assert.match(await page.innerText("#headline"), /0\/10/);
+    const reordered = { started: rules.started, ...ownerField(local.slice().reverse()), review };
+    for (const records of [[partial, disputed], [{ ...rules, basis: devices.basis }],
+      [{ ...rules, summary: { ...rules.summary, verified: 10 } }], [{ ...rules, review: {} }],
+      [{ ...disputed, secret: "private-value" }], [reordered]]) {
+      await pick(...records);
+      assert.ok(await page.isHidden("#results"));
+      assert.equal(await page.locator("article").count(), 0);
+      assert.match(await page.innerText("#message"), /Could not verify|未通过/);
+    }
+    await page.click("#example");
+    await page.waitForSelector("article");
+    // A late read cannot bring a cleared result back.
+    await page.evaluate(async record => {
+      const file = new File([JSON.stringify(record)], "late.json");
+      let release!: () => void;
+      const wait = new Promise<void>(resolve => { release = resolve; });
+      const read = file.text.bind(file);
+      file.text = () => wait.then(read);
+      const files = new DataTransfer();
+      files.items.add(file);
+      const input = document.querySelector<HTMLInputElement>("#files")!;
+      input.files = files.files;
+      input.dispatchEvent(new Event("change"));
+      document.getElementById("clear")!.click();
+      release();
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }, disputed);
+    assert.ok(await page.isHidden("#results"));
+    assert.equal(await page.locator("article").count(), 0);
+    assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+    assert.deepEqual(unexpected, []);
+    t.diagnostic(JSON.stringify({ width, ms: Math.ceil(performance.now() - begin), unexpected: unexpected.length }));
+  });
+}

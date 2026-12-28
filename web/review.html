@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Check saved outcomes · Egen Swarm</title>
+  <link rel="icon" href="data:,">
+  <style>/* styles */</style>
+</head>
+<body>
+  <!-- portraits -->
+  <header><nav>
+    <strong><svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#70f3d1" d="M3 18 19 2l10 1-6 7L11 21zM1 28l6-7 10 3L35 5l5 6L21 32z"/><path fill="#69b1ff" d="m11 34 10 2 17-18-1 10-13 13-10-2z"/></svg>Egen Swarm</strong>
+    <span id="offline"></span><button id="language"></button>
+  </nav></header>
+  <main>
+    <section class="hero">
+      <div>
+        <small>EGEN &nbsp;/&nbsp; MIRA + JULES</small>
+        <h1></h1><p id="guide"></p>
+        <div class="actions">
+          <button id="choose"></button>
+          <input type="file" accept=".json,application/json" id="files" multiple hidden>
+          <button id="example"></button>
+          <button id="clear" hidden></button>
+        </div>
+        <p id="privacy"></p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <i></i><i></i><span></span><span></span>
+      </div>
+    </section>
+    <p id="message" role="status"></p>
+    <section id="results" hidden>
+      <div class="overview"><small id="source"></small><h2 id="headline"></h2><p id="next"></p></div>
+      <div id="groups"></div>
+    </section>
+    <details id="help"><summary></summary><p></p><p></p></details>
+  </main>
+  <script id="fixtures" type="application/json"><!-- examples --></script>
+  <script type="module">/* script */</script>
+</body>
+</html>

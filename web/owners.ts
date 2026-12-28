@@ -1778,6 +1778,12 @@ function render() {
   document.documentElement.lang = zh ? "zh" : "en";
   byId("language").textContent = zh ? "English" : "中文";
   byId("role").textContent = signer ? say("Owner", "所有者") : say("Requester", "请求人");
+  if (!signer) {
+    const review = byId("reviewLink") as HTMLAnchorElement;
+    review.href = "/review#" + (zh ? "zh" : "en");
+    review.textContent = say("Check saved outcomes ↗", "核对协作记录 ↗");
+    review.hidden = false;
+  }
   byId("title").textContent = accepted ? say("The final draft", "最终文稿") : signer ? say("Your agent’s permissions", "你的智能体权限") : say("Mira and Jules", "Mira 与 Jules 的协作空间");
   byId("intro").textContent = accepted ? say("Select an agent to follow its contribution.", "点击智能体头像，查看它如何改变结论。") : verified ? (denied ? say("Denial confirmed.", "拒绝已确认。") : say("Withdrawal confirmed.", "撤回已确认。")) : signer ? say("The signing key stays in this tab. Keep it open.", "签名私钥只保留在此标签页，请保持页面打开。")
     : say("Can we say the app works offline? Let the agents test the claim and draft a release note.", "应用能离线使用吗？让两位智能体检验这句话，共同起草发布说明。");

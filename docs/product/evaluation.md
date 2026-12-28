@@ -3687,3 +3687,28 @@ polling require a new status within 20 seconds, no extra client
 launch and no changed access. Check for overflow in both languages
 from 320 to 1,440 pixels. Repeat the layout check on the rehearsal
 map. Use scripted inputs only and never move an installed file.
+
+### What evidence should a requester collect next?
+
+On the requester page at `c80f1df`, look for a way to review
+downloaded outcomes without leaving the browser. Use the archived
+rules and scripted device sets, a partial set with a dispute, an
+unknown owner charge and a reordered copy. Compare every group and
+case with the CLI and vary enrollment order. The browser must keep
+the ten case slots separate, preserve repeated and unclassified
+attempts, distinguish absent reviews from disputed receipts and avoid
+describing estimated, missing or scripted prices as actual charges.
+Reject inconsistent summaries, disclosures, mixed input types and
+reviews for a different basis. After an error or reset no previous
+result may look current. Allow 30 seconds per layout. Test English
+desktop and Chinese mobile offline after page load. Fail on a write,
+file upload, extra network request, storage of the selected data,
+exposure to a signer, inferred operator independence or changed
+approval. Use no live inference, real participants or private records.
+
+Repeat the offline archive check at the browser review revision.
+Require the same 300-second limit on each runtime with 484 unit
+and integration tests, 41 CLI cases, 43 browser cases and four
+previous host controls. Compare the extracts with Git, the earlier
+two-packet CLI output and each other. Repeat the requester exercise
+separately and keep real and scripted observations distinct.

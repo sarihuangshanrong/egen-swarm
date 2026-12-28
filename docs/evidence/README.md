@@ -5751,3 +5751,38 @@ no repeated set and no recorded operator review. A separate
 requester from the Chinese map at 1,360 and 320 pixels.
 The archives remain local. No new inference or live operator
 review resulted from these checks.
+
+## Can a requester check the records offline?
+
+**2026-12-28 · Chrome with synthetic evidence.** The
+[baseline](../product/evaluation.md#what-evidence-should-a-requester-collect-next)
+at `c80f1df` had no review link or file picker on either requester
+page. The proposed route returned HTTP 403. Neither visit sent a
+room command.
+
+| Check including setup (ms) | English desktop | Chinese phone |
+| --- | ---: | ---: |
+| Baseline | 273 | 139 |
+| First browser run | 2,514 | 1,065 |
+| Corrected field assertions | 2,326 | 911 |
+| Extended controls | 2,311 | 1,065 |
+
+Type checking caught four initial assertions reading a whole card
+instead of the specified field. Those assertions were narrowed and
+repeated. The extended runs opened the new tab, cut network access
+and checked both archived sets against the CLI. Each set showed
+four verified deliveries, six expected stops, twelve missing checks
+and zero recorded operator reviews. Both reported USD 0 per verified
+delivery under fixture pricing. A reordered export remained visible
+as a repeat. A partial set showed a dispute in the correct order
+and kept the owner price unknown.
+
+Additional in-memory controls kept a USD 0.004 estimated subtotal
+separate from an unpriced attempt. A constructed review was accepted
+only for its original basis. Four incorrect packet forms, a mixed
+selection and an extra private field left no prior result on screen.
+A delayed file read could not restore the cleared result. Both
+layouts reported zero unexpected requests or script errors, no
+room action and no local or session storage entries. These probes
+executed no new checks, deliveries, model calls or operator reviews.
+The constructed review and charge are schema controls only.

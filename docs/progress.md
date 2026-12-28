@@ -1055,7 +1055,15 @@ Gap Local tests cannot establish independent participation, operator judgments o
 
 Retest [The discovery archives](evidence/README.md#can-the-discovery-revision-be-reproduced-offline) matched on both Node versions. The two extracted comparisons agreed on ten shared cases and no recorded operator review.
 
-Next Test whether the requester can tell which evidence is still missing before asking two operators to repeat anything. Compare an unreviewed complete set, a partial set with a dispute, and two equivalent exports. Keep private room data on the original devices and distinguish measured charges from missing prices and fixture zeros.
+Observed Neither requester layout could check prior outcomes in the browser. The terminal comparison already identified different case mixes, prices and reordered sets.
+
+Decision Open a separate local tab from the requester. Share the CLI validation and grouping rules. Load only the chosen redacted files, label the built-in example and keep approvals in the original tabs.
+
+Retest [Offline browser checks](evidence/README.md#can-a-requester-check-the-records-offline) distinguished expected stops, missing cases, disputes, repeated sets, unknown prices and incomplete estimates. A stale review or delayed file could not restore a prior result. The 22 rehearsal tests passed in 84,032 ms.
+
+Gap A recorded review is a claim by the reviewer. Independent provisioning, live pricing, equal quality, verified Jev access and the original requester's decision remain outstanding. The no-inference plan still reports a one-request shortfall for the smallest Jev comparison.
+
+Next Reproduce the browser review on both offline archives. Check that the earlier CLI result still matches and that the requester can use the reader without modifying an active room.
 
 ## Stage 7 · Continuity
 
