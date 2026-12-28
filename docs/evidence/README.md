@@ -6,6 +6,44 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Which agent stopped the check?
+
+**2026-12-28 · Synthetic owner rooms on one Mac.** The prior page
+hid the two portraits during setup and submitted a repeated key for
+server rejection. The baseline probe took 263 ms. Two retests took
+586 and 178 ms. Each showed the missing key on Jules, moved keyboard
+focus to that field, blocked the duplicate locally and kept the two
+corrected keys across a language change. Neither retest sent a POST.
+Reduced motion left the portraits still. At 320, 390, 790 and 1,360
+pixels the page fit the viewport.
+
+The previous room stopped on denial but the signer could not tell a
+lost reply from a stopped room. In each pair below the second trial
+reversed enrollment order and allowed the first check before denying
+the second.
+
+| Rules-only attempt | Time (ms) | Confirmations available | Starts | Missing checks |
+| --- | ---: | ---: | ---: | ---: |
+| Before, deny first | 114 | 0 | 0 | 2 |
+| Before, deny second | 91 | 0 | 1 | 1 |
+| After, deny first | 108 | 1 | 0 | 2 |
+| After, deny second | 99 | 1 | 1 | 1 |
+
+A substituted invitation, modified check and different decision did
+not match. The host retained the earlier observation, counted zero
+withdrawals and exported only the denied scope for this decision.
+
+In a first concurrent Chrome run the offline tab verified in 23 ms.
+The folder test process did not exit and was stopped after 121 seconds.
+An isolated repeat confirmed the denial in 814 ms. In the regular
+serial run the offline file verified in 25 ms after a lost host reply,
+local expiry and an altered code. The full manual case took 1,337 ms.
+The folder case took 3,879 ms including 823 ms from refusal to private
+confirmation. Only Jules received the file. Both cases left two checks
+missing and launched nothing. These denial cases produced zero verified
+deliveries. Local rules cost $0 in inference and cost per delivery is
+undefined. No independent operator or external sync was measured.
+
 ## Does the remaining allowance cover the run?
 
 **2026-12-28 · Local previews and disposable fixture processes.**

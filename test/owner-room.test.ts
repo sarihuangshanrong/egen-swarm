@@ -605,3 +605,55 @@ for (const fault of ["Mira", "Jules", "second check", "room deadline"] as const)
       assert.equal(room.failure(), undefined);
     });
 }
+
+for (const scope of ["clean", "workaround"] as const) {
+  test("Recover a denied check / " + scope, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const started = performance.now();
+    const owners = [owner("Mira"), owner("Jules")], launches: string[] = [];
+    const room = await ownerRoom(owners.map(o => o.pin), async check => {
+      launches.push(check);
+      return "empty-offline";
+    });
+    t.after(room.close);
+    const { invitations } = room.state();
+    const invitation = (name: string) => invitations.find(i => i.name === name)!.request;
+    const holder = (name: string) => owners.find(o => o.name === name)!;
+    if (scope === "workaround") owners.reverse();
+    for (const o of owners) await room.respond(o.enroll(invitation(o.name)));
+    if (scope === "workaround") {
+      const first = room.state().pending!;
+      await room.respond(holder(first.name).allow(first.request));
+    }
+    const { name, request } = room.state().pending!;
+    const invite = invitation(name), answer = holder(name).allow(request, "deny");
+    const allow = holder(name).allow(request);
+    assert.equal(await room.respond(allow.replace("allow-once", "deny")), undefined);
+    assert.equal(room.state().denial, undefined);
+    const stopped = await room.respond(answer);
+    assert.equal(stopped?.phase, "stopped");
+    assert.equal(await room.respond(allow), undefined);
+    assert.deepEqual(launches, scope === "clean" ? [] : ["clean"]);
+    const report = room.report()!;
+    assert.equal(report.withdrawals, 0);
+    assert.equal(report.verifiedDeliveries, 0);
+    assert.equal(report.checks.missing, 2 - launches.length);
+    const proof = room.snapshot()!.denial;
+    t.diagnostic(JSON.stringify({ scope, ms: Math.ceil(performance.now() - started), launches,
+      confirmed: !!proof, missing: report.checks.missing, usd: report.inference.usd }));
+    assert.ok(proof);
+    assert.equal(proof.name, name);
+    assert.equal(proof.scope, scope);
+    assert.equal(report.deniedCheck, scope);
+    assert.ok(!JSON.stringify([report, stopped.view]).includes(proof.code));
+    const key = createPublicKey({ key: Buffer.from(JSON.parse(invite)[5], "base64"), format: "der", type: "spki" });
+    const matches = (join: string, check: string, reply: string) => verify(null, Buffer.from(JSON.stringify(
+      ["Egen Swarm denial receipt v1", join, check, reply, "stopped"])), key, Buffer.from(proof.code, "hex"));
+    assert.ok(matches(invite, request, answer));
+    assert.ok(!matches(invitation(name === "Mira" ? "Jules" : "Mira"), request, answer));
+    assert.ok(!matches(invite, request + " ", answer));
+    assert.ok(!matches(invite, request, allow));
+    proof.code = "";
+    assert.deepEqual(room.snapshot()!.denial, stopped.denial);
+    assert.deepEqual(stopped.receipts, []);
+  });
+}

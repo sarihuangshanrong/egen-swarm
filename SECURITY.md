@@ -127,7 +127,11 @@ The trusted host generates one ephemeral Ed25519 key per room. Its
 public key travels inside each private invitation. Authenticate that
 invitation independently of any receipt. A verified withdrawal gets a
 host signature covering the exact invitation, the signed withdrawal
-and the stopped state. Each code goes only to its intended owner
+and the stopped state. A verified denial uses a distinct receipt
+covering the invitation, exact check request, signed denial and stopped
+state. The original tab can verify it after the reply deadline. That
+does not extend the deadline or allow a new reply. Only the denied
+check type can appear in an exported outcome. Each code goes only to its intended owner
 through the requester. No proof enters the shared discussion. The
 original signing tab verifies locally. An untrusted host can misstate
 its own behavior. The receipt makes no claim about provider billing,

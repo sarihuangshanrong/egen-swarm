@@ -105,7 +105,8 @@ function countdown(member: string, deadline: number) {
           output = "";
           details.replaceChildren();
           add(details, "h2", say("Reply unavailable", "回复已失效"));
-          add(details, "p", say("The host has not confirmed this decision. Check the requester’s screen.",
+          add(details, "p", denied ? say("The reply window closed. You can still verify a receipt for a denial the host received in time.",
+            "回复已过期。若主机已及时收到拒绝，仍可在此核验回执。") : say("The host has not confirmed this decision. Check the requester’s screen.",
             "此页无法确认决定是否生效，请查看请求人页面。"));
         }
       }
@@ -215,6 +216,7 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
     if (input) {
       input.readOnly = !!link;
       if (link) input.value = link.pin;
+      updateKeys();
     }
     if (link) {
       add(wrap, "strong", member + say(" · Private folder connected", " · 已连接私密文件夹"));
@@ -253,8 +255,8 @@ function folderStatus() {
 async function receiveOwner(link: Link) {
   if (busy || verified) return;
   const ready = () => !busy && !proposal && !ended && !verified;
-  if (ended === "stop") {
-    const receipt = await link.take("receipt", () => !busy && !verified);
+  if (ended) {
+    const receipt = await link.take(ended === "deny" ? "denial" : "receipt", () => !busy && !verified);
     if (receipt) await verifyReceipt(receipt);
     return;
   }
@@ -290,13 +292,17 @@ function deliver(link: Link, raw: string, expected: "join" | "check" | "stop") {
 
 async function exchange(link: Link) {
   if (signer) {
-    if (verified || ended === "deny") return;
+    if (verified) return;
     await link.check();
     return receiveOwner(link);
   }
   const before = state;
   if (!before || before.until <= Date.now()) return;
   const current = () => state === before && !uncertain && before.until > Date.now();
+  const denial = before.denial;
+  if (denial?.name === link.member) return link.send("denial", denial.code, () =>
+    state?.until === before.until && before.until > Date.now()
+    && state.denial?.name === link.member && state.denial.code === denial.code);
   const receipt = before.receipts.find(r => r.name === link.member);
   // Another withdrawal or a status read can replace the snapshot
   // while this immutable receipt is still being written.
@@ -346,6 +352,22 @@ function outcomeControls() {
     "仅含检查、决策、用量和审阅状态，不含密钥、消息正文或签名码。"));
   button(main, "close", say("End and clear room", "结束并清除房间"), () => post("close", null), "remove");
 }
+// A key in a field has not been authenticated or enrolled.
+function updateKeys() {
+  const keys = ["a", "b"].map(id => (byId(id) as HTMLTextAreaElement | null)?.value.trim());
+  const duplicate = !!keys[0] && keys[0] === keys[1];
+  for (const [index, side] of ["leftFace", "rightFace"].entries()) {
+    const value = keys[index];
+    const label = byId(side + "State");
+    const valid = !!value && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(value);
+    const status = duplicate ? say("Same key", "公钥重复") : !value ? say("Needs key", "等待公钥")
+      : !valid ? say("Check format", "核对格式") : say("Verify key", "待核对公钥");
+    if (label.textContent !== status) label.textContent = status;
+    byId(side).classList.toggle("keyIssue", duplicate || (!!value && !valid));
+    byId(side).classList.toggle("keyEntered", !duplicate && valid);
+  }
+  return duplicate;
+}
 function requester() {
   if (failure) {
     const message = {
@@ -377,9 +399,6 @@ function requester() {
       const card = add(pair, "section", "", "card" + member);
       const row = add(card, "div", "");
       row.className = "row";
-      const portrait = add(row, "span", "");
-      portrait.className = "avatar";
-      portrait.append((byId("face-" + cli.toLowerCase()) as HTMLTemplateElement).content.cloneNode(true));
       const summary = add(row, "div", "");
       add(summary, "h3", member);
       const mode = add(summary, "small", "", "mode" + member);
@@ -399,12 +418,23 @@ function requester() {
       }
       const pin = field(card, id, member + say(" · Owner public key", " · 所有者公钥"));
       pin.placeholder = say("Paste the complete public key", "粘贴完整公钥");
+      const jump = byId("jump" + member);
+      jump.setAttribute("aria-label", member + say(" · Go to owner key", " · 前往所有者公钥"));
+      jump.onclick = () => pin.focus();
+      pin.oninput = () => { error.hidden = true; updateKeys(); };
       keys.push(pin);
       connectFolder(card, member, pin);
     }
+    updateKeys();
     if (available) add(main, "p", say("Optional clients use Magpie zcode/GLM-5.3-Flash to decide whether to volunteer. Paid calls require Mac and owner approval.",
       "开启客户端后，由 Magpie 的 zcode/GLM-5.3-Flash 决定是否认领。付费调用需本机和所有者确认。"));
     button(main, "start", say("Create a 10-minute room", "创建 10 分钟房间"), () => {
+      if (updateKeys()) {
+        error.hidden = false;
+        error.textContent = say("Mira and Jules need different owner keys.", "Mira 和 Jules 需要不同的所有者公钥。");
+        keys[1]!.focus();
+        return;
+      }
       const pins = keys.map(pin => pin.value.trim());
       for (const [i, member] of ["Mira", "Jules"].entries()) {
         const link = links.get(member);
@@ -442,8 +472,9 @@ function requester() {
   }
   const { phase, until, view, pending, invitations, clarification } = state;
   add(main, "h2", {
-    enroll: say("2 · Collect consent", "2 · 获取接入授权"), check: say("3 · Request one check", "3 · 单次检查授权"),
-    review: say("4 · Review draft", "4 · 审阅草稿"), accepted: say("Draft accepted locally", "已在本地验收草稿"),
+    enroll: invitations.map(i => i.name).join(" · ") + say(" · Awaiting owner consent", " · 等待所有者签署"),
+    check: pending?.name + say(" is asking to run a check", " 正在申请检查"),
+    review: view.work.draft.holder + say(" revised the draft", " 已修订草稿"), accepted: say("Draft accepted locally", "已在本地验收草稿"),
     stopped: say("Room stopped", "房间已停止"),
     idle: say("No further offers", "暂无人继续认领"),
     failed: say("Decision unavailable", "未获得有效决策"),
@@ -486,6 +517,14 @@ function requester() {
   if (links.size < 2 && ["enroll", "check", "review", "idle"].includes(phase)) {
     const reply = field(main, "reply", phase === "idle" ? say("Signed withdrawal", "签名撤回码") : say("Signed reply or withdrawal", "签名回复或撤回码"));
     button(main, "submit", say("Verify reply", "验证回复"), () => post("reply", reply.value.trim()));
+  }
+  if (state.denial) {
+    const { name, scope, code } = state.denial;
+    const box = add(main, "section", "", "returnDenial");
+    add(box, "strong", name + say(" · Owner denied this check", " · 所有者已拒绝本次检查"));
+    add(box, "p", describe(scope) + say(" · Never started", " · 未启动"));
+    if (!links.has(name)) field(box, "denial" + name, say("Return privately to ", "私下发回给 ") + name + say("’s owner", " 的所有者"), code);
+    add(box, "p", say("Keep the room open until the owner verifies the receipt.", "请等待所有者核验回执后再清除房间。"));
   }
   if (state.receipts.length) {
     const box = add(main, "section", "", "returnReceipt");
@@ -579,6 +618,7 @@ function activityText(event: State["view"]["events"][number]) {
 
 let key: CryptoKey, pin = "", name = "", output = "";
 let admission: { id: string; invite: string; host: CryptoKey } | undefined;
+let denied: { scope: string; statement: string } | undefined;
 let ended: "stop" | "deny" | undefined, verified = false;
 let proposal: { raw: string; deadline: number; scope?: string; runtime?: string; ticket?: string; statement?: string; host?: CryptoKey; id: string } | undefined;
 const challenge = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
@@ -644,6 +684,9 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
   if (request?.host) admission = { id: request.id, host: request.host, invite: request.raw };
   output = JSON.stringify([name, action, proof]);
   if (action === "stop" || action === "deny") ended = action;
+  // The reply can expire before the host confirmation reaches this tab.
+  if (action === "deny") denied = { scope: request!.scope!, statement: JSON.stringify(
+    ["Egen Swarm denial receipt v1", admission!.invite, subject, output, "stopped"]) };
   proposal = undefined;
   render();
   const link = links.get(name);
@@ -655,17 +698,20 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
       await link.send(topic, signed, () => signed === output && validWindow());
       if (links.get(name) === link && signed === output) {
         const notice = byId("relayNotice");
-        if (notice) notice.textContent = say("Saved in the private folder. Check receipt on the requester’s screen.",
+        if (notice) notice.textContent = ended ? say("Saved in the private folder. Waiting for confirmation.",
+          "已写入私密文件夹，等待主机确认。") : say("Saved in the private folder. Check receipt on the requester’s screen.",
           "签名已写入私密文件夹。请在请求人页面确认是否生效。");
       }
     } catch { manual(name); }
   }
 }
 async function verifyReceipt(code: string) {
-  if (!admission || ended !== "stop" || !/^[0-9a-f]{128}$/.test(code)) throw new Error();
+  if (!admission || !ended || !/^[0-9a-f]{128}$/.test(code)) throw new Error();
   const bytes = Uint8Array.from(code.match(/../g)!, byte => Number.parseInt(byte, 16));
-  const text = JSON.stringify(["Egen Swarm withdrawal receipt v1", admission.invite, output, "stopped"]);
+  const text = denied?.statement ?? JSON.stringify(["Egen Swarm withdrawal receipt v1", admission.invite, output, "stopped"]);
   if (!await crypto.subtle.verify("Ed25519", admission.host, bytes, new TextEncoder().encode(text))) throw new Error();
+  replyWindow = undefined;
+  output = "";
   verified = true;
   render();
 }
@@ -689,11 +735,14 @@ function owner() {
       render();
     });
   } else if (verified) {
-    add(main, "p", say("Verified · The room host confirmed your withdrawal and stopped this exercise.",
+    add(main, "p", denied ? describe(denied.scope) + say(" · Denial verified. The host stopped the room before this check started.",
+      " · 拒绝已核验。主机已停止协作，本次检查未启动。") : say("Verified · The room host confirmed your withdrawal and stopped this exercise.",
       "验证通过 · 房间主机已确认你的撤回，本次协作已停止。"), "verified");
     add(main, "p", say("Earlier requests may still be billed.", "此前已发出的请求仍可能收费。"));
-  } else if (ended === "stop") {
+  } else if (ended) {
     add(main, "p", linked ? say("Waiting for the host receipt. Keep this tab open.", "等待主机回执，请保留此标签页。")
+      : denied ? say("Awaiting confirmation. Keep this tab open to verify the host’s reply to your denial.",
+        "等待主机确认拒绝。请保留此页面以核验回执。")
       : say("Awaiting confirmation. Return the signed withdrawal privately and keep this tab open.",
       "等待确认。请私下发回撤回码，并保留此标签页。"), "awaitReceipt");
     if (!linked) {
@@ -753,15 +802,17 @@ function owner() {
   if (!ended && (admission || proposal)) button(main, "stop", say("Sign withdrawal", "签署撤回"), () => answer("stop"), "remove");
   if (verified) {
     add(details, "h2", say("Receipt verified offline", "回执已离线核验"));
-    add(details, "p", say("The receipt matches this invitation and withdrawal. You can now close this tab.",
+    add(details, "p", denied ? say("The receipt matches this invitation, check and denial. You can now close this tab.",
+      "回执与本次邀请、检查和拒绝签名一致。现在可以关闭此标签页。") : say("The receipt matches this invitation and withdrawal. You can now close this tab.",
       "回执与本次邀请和撤回签名一致。现在可以关闭此标签页。"));
     return;
   }
   add(details, "h2", linked ? say("Private exchange", "私密传递") : output ? say("Send your reply", "发送你的回复") : say("Your consent", "你的授权"));
   if (output && !replyWindow?.expired) {
-    if (replyWindow) add(details, "p", say("Signed locally. Only the requester can confirm delivery.",
+    if (replyWindow) add(details, "p", denied ? describe(denied.scope) + say(" · Denial signed locally", " · 已在本机签署拒绝")
+      : say("Signed locally. Only the requester can confirm delivery.",
       "已在本机签名。请在请求人页面确认是否生效。"), "signedLocally");
-    if (linked) add(details, "p", say("Check receipt on the requester’s screen.", "请在请求人页面确认是否生效。"), "relayNotice");
+    if (linked) add(details, "p", ended ? say("Waiting for host confirmation.", "等待主机确认。") : say("Check receipt on the requester’s screen.", "请在请求人页面确认是否生效。"), "relayNotice");
     else field(details, "output", say("Return privately to the requester", "私下发回给请求人"), output);
   }
   add(details, "p", linked ? say("Each check runs against the host’s local demo. Only the host can confirm a signed reply. Closing this tab loses your key.",
@@ -769,19 +820,28 @@ function owner() {
     : say("Each check runs only against the host’s local demo in Chrome. A reply or withdrawal takes effect when the requester submits it. Closing this tab loses your key.",
     "检查仅在主机的 Chrome 上运行演示应用。回复或撤回需请求人提交后才生效。关闭此标签页会丢失密钥。"));
 }
+// The wave is decorative. Only signed room state drives consent.
+for (let i = 0; i < 23; i++) {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  const height = 78 * Math.cos(i * Math.PI / 22);
+  path.setAttribute("d", `M0 80 C115 ${80 - height},165 ${80 + height * 1.6},300 80 S485 ${80 - height},600 80`);
+  byId("wave").append(path);
+}
 for (const [side, id] of [["leftFace", "openclaw"], ["rightFace", "hermes"]] as const) {
   byId(side).append((byId("face-" + id) as HTMLTemplateElement).content.cloneNode(true));
 }
 function memberStatus(member: string) {
   if (signer) {
     if (member !== name) return "";
+    if (verified && denied) return say("Check denied", "检查被拒绝");
     if (verified) return say("Stopped", "已停止");
-    if (ended === "stop") return say("Awaiting receipt", "等待回执");
+    if (ended) return say("Awaiting receipt", "等待回执");
     return say("Selected", "已选择");
   }
   if (failure) return say("Stopped", "已停止");
   if (!state || uncertain) return "";
   const { phase, invitations, pending, view } = state;
+  if (state.denial?.name === member) return say("Check denied", "检查被拒绝");
   if (phase === "stopped") return say("Stopped", "已停止");
   if (invitations.some(i => i.name === member)) return say("Awaiting consent", "待签署");
   if (pending?.name === member) return say("Awaiting approval", "待批准检查");
@@ -796,13 +856,23 @@ function render() {
   byId("language").textContent = zh ? "English" : "中文";
   byId("role").textContent = signer ? say("Owner", "所有者") : say("Requester", "请求人");
   byId("title").textContent = signer ? say("Your agent’s permissions", "你的智能体权限") : say("Mira and Jules", "Mira 与 Jules 的协作空间");
-  byId("intro").textContent = verified ? say("Withdrawal confirmed.", "撤回已确认。") : signer ? say("The signing key stays in this tab. Keep it open.", "签名私钥只保留在此标签页，请保持页面打开。")
+  byId("intro").textContent = verified ? (denied ? say("Denial confirmed.", "拒绝已确认。") : say("Withdrawal confirmed.", "撤回已确认。")) : signer ? say("The signing key stays in this tab. Keep it open.", "签名私钥只保留在此标签页，请保持页面打开。")
     : say("Can we say the app works offline? Let the agents test the claim and draft a release note.", "应用能离线使用吗？让两位智能体检验这句话，共同起草发布说明。");
   byId("foot").textContent = verified ? say("Local exercise · No publication", "本地演练 · 不对外发布")
     : say("Local exercise · Keep this tab open · No publication", "本地演练 · 请保持页面打开 · 不对外发布");
   for (const [side, member] of [["leftFace", "Mira"], ["rightFace", "Jules"]] as const) {
     const status = memberStatus(member);
+    const jump = byId("jump" + member);
+    jump.hidden = signer ? !!name : !!state || !!failure;
+    jump.onclick = null;
+    if (signer && !name) {
+      jump.setAttribute("aria-label", say("Choose ", "选择 ") + member);
+      jump.onclick = () => byId(member).click();
+    }
+    byId(side).classList.remove("keyIssue", "keyEntered");
     byId(side).classList.toggle("pending", !uncertain && state?.pending?.name === member);
+    byId(side).classList.toggle("denied", signer ? name === member && !!denied && verified : !uncertain && state?.denial?.name === member);
+    byId(side).classList.toggle("confirming", signer && member === name && !!ended && !verified);
     byId(side + "Name").textContent = member;
     byId(side + "State").textContent = status;
   }
@@ -826,5 +896,6 @@ byId("language").onclick = () => {
     }
     else if (dest) dest.value = field.value;
   }
+  if (document.body.classList.contains("pairing")) updateKeys();
 };
 render();

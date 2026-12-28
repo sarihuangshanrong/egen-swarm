@@ -2,6 +2,7 @@ import { createPublicKey, generateKeyPairSync, randomUUID, sign, verify } from "
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Check } from "../src/sandbox.ts";
 import { evidenceGap } from "../src/space.ts";
 import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
@@ -86,7 +87,8 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     }));
     type Peer = typeof peers[number];
     let phase: Phase = "enroll";
-    let pending: { peer: Peer; id: string; request: string; deadline: number } | undefined;
+    let denial: { name: typeof names[number]; scope: Check; code: string } | undefined;
+    let pending: { peer: Peer; scope: Check; id: string; request: string; deadline: number } | undefined;
     const receipts: { name: typeof names[number]; code: string }[] = [];
     let busy = false;
     let reason: Failure = "room-error";
@@ -101,7 +103,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       const view = room.view();
       const gap = phase === "idle" ? evidenceGap(view) : undefined;
-      return { phase, until, view, receipts: structuredClone(receipts),
+      return { phase, until, view, receipts: structuredClone(receipts), denial: denial && { ...denial },
         clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(),
         invitations: peers.filter(p => phase === "enroll" && !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
@@ -138,7 +140,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
             }
             const deadline = Math.min(until, now() + 120_000);
             const request = JSON.stringify(["check", peer.identity, item.id, item.check, item.generation, deadline]);
-            pending = { peer, id: item.id, request, deadline };
+            pending = { peer, scope: item.check, id: item.id, request, deadline };
           } else {
             if (pending?.peer !== peer) throw new Error("Unapproved operation");
             current(pending.deadline);
@@ -213,8 +215,15 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
           && signed(pending.request)) {
           const reply = peer.session!.request({ type: "decide", id: pending.id, answer: action });
           if (reply.type !== "decided") throw new Error("No decision");
-          if (action === "deny") { phase = "stopped"; finished = now(); pending = undefined; }
-          else await advance();
+          if (action === "deny") {
+            phase = "stopped";
+            finished = now();
+            const statement = JSON.stringify(["Egen Swarm denial receipt v1", peer.invite, pending.request,
+              JSON.stringify(message), "stopped"]);
+            denial = { name: peer.name, scope: pending.scope,
+              code: sign(null, Buffer.from(statement), host.privateKey).toString("hex") };
+            pending = undefined;
+          } else await advance();
         } else return;
         return state();
       } catch (error) {
@@ -256,7 +265,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       if (updating()) return;
       return ownerReport(room.view(), phase, decisions.state(), origin, order.length,
-        receipts.length, Math.max(0, (finished ?? now()) - started));
+        receipts.length, Math.max(0, (finished ?? now()) - started), undefined, denial?.scope);
     }
     return { state, respond, requestEvidence, close, report, failure, snapshot: () => updating() ? undefined : state(), async usage() {
       current();

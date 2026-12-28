@@ -1,6 +1,6 @@
 // Each directory is private to one signer and the trusted requester.
 // No paths, directory handles or filesystem access go to the server.
-type Topic = "invitation" | "join" | "clean" | "workaround" | "clean-answer" | "workaround-answer" | "stop" | "receipt";
+type Topic = "invitation" | "join" | "clean" | "workaround" | "clean-answer" | "workaround-answer" | "stop" | "receipt" | "denial";
 type Picker = (options: { mode: "readwrite" }) => Promise<FileSystemDirectoryHandle>;
 export function folderPicker() {
   return (window as Window & { showDirectoryPicker?: Picker }).showDirectoryPicker;

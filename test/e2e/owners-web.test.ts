@@ -138,7 +138,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   };
   const confirmReceipt = async (page: Page, outcome: string) => {
     const before = [posts, choices.length, calls.length];
-    const code = await host.inputValue(page === a ? "#receiptMira" : "#receiptJules");
+    const code = await host.inputValue(outcome === "deny" ? "#denialJules" : page === a ? "#receiptMira" : "#receiptJules");
     assert.match(code, /^[a-f0-9]{128}$/);
     assert.ok(!(await host.innerText("#details")).includes(code));
     assert.equal(await page.locator("#verified").count(), 0);
@@ -189,15 +189,24 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     const signedRoom = outcome === "signed" || outcome === "idle" || outcome === "clarify" || blocking;
     await Promise.all([host.goto(app.url), a.goto(app.url + "/sign"), b.goto(offline ? file : remote.url + "/sign")]);
     assert.equal(await b.evaluate(() => navigator.onLine), !offline);
-    await a.click("#Mira");
-    await b.click("#Jules");
+    await a.click(outcome === "allow" ? "#jumpMira" : "#Mira");
+    await b.click(outcome === "portable" ? "#jumpJules" : "#Jules");
     const pa = await a.inputValue("#pin"), pb = await b.inputValue("#pin");
     assert.notEqual(pa, pb);
+    const beforePairing = posts;
     await host.fill("#a", pa);
+    assert.equal(await host.innerText("#leftFaceState"), "Verify key");
+    assert.equal(await host.innerText("#rightFaceState"), "Needs key");
+    await host.focus("#jumpJules");
+    await host.keyboard.press("Enter");
+    assert.equal(await host.evaluate(() => document.activeElement?.id), "b");
     await host.fill("#b", pa);
+    assert.equal(await host.innerText("#leftFaceState"), "Same key");
     await host.click("#start");
     await host.locator("#error").waitFor();
+    assert.equal(posts, beforePairing);
     await host.fill("#b", pb);
+    assert.equal(await host.innerText("#rightFaceState"), "Verify key");
     if (outcome === "signed") {
       const before = posts;
       await host.setViewportSize({ width: 390, height: 844 });
@@ -207,6 +216,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await host.click("#language");
       assert.equal(await host.inputValue("#a"), pa);
       assert.equal(await host.inputValue("#b"), pb);
+      assert.equal(await host.innerText("#rightFaceState"), "待核对公钥");
       assert.equal(await host.innerText("#modeMira"), "固定规则 · 0 次模型调用");
       assert.equal(await host.innerText("#modeJules"), "最多 3 次付费调用");
       assert.equal(await host.isChecked("#useJules"), true);
@@ -405,12 +415,26 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     assert.ok(await holder.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (outcome === "revoke" || outcome === "deny") {
       await holder.click(outcome === "revoke" ? "#stop" : "#deny");
-      if (outcome === "revoke") await loseResponse();
+      await loseResponse();
       await submit(await holder.inputValue("#output"));
-      if (outcome === "revoke") await recover();
+      await recover();
       await host.getByText("Room stopped", { exact: true }).waitFor();
-      if (outcome === "deny") assert.equal(await host.locator("#returnReceipt").count(), 0);
-      else {
+      if (outcome === "deny") {
+        assert.equal(await host.locator("#returnReceipt,#denialMira").count(), 0);
+        assert.equal(await host.innerText("#rightFaceState"), "Check denied");
+        assert.match(await holder.innerText("#rightFaceState"), /Awaiting receipt|等待回执/);
+        await holder.evaluate(() => {
+          const wall = Date.now;
+          Date.now = () => wall() + 121_000;
+          window.dispatchEvent(new Event("focus"));
+          Date.now = wall;
+        });
+        assert.equal(await holder.locator("#output,#verified").count(), 0);
+        await confirmReceipt(holder, outcome);
+        assert.match(await holder.innerText("#verified"), /empty cache|空缓存/);
+        assert.match(await holder.innerText("#rightFaceState"), /Check denied|检查被拒绝/);
+        assert.equal(await holder.locator("#deadline").count(), 0);
+      } else {
         await a.click("#stop");
         await rejectReceipt(a, await host.inputValue("#receiptJules"));
         await confirmReceipt(holder, outcome);
@@ -424,7 +448,9 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.equal(await host.locator("#interrupt").isVisible(), false);
         await confirmReceipt(a, "second withdrawal");
       }
-      assert.equal((await save("stopped", 2)).withdrawals, outcome === "deny" ? 0 : 2);
+      const saved = await save("stopped", 2);
+      assert.equal(saved.withdrawals, outcome === "deny" ? 0 : 2);
+      assert.equal(saved.deniedCheck, outcome === "deny" ? "clean" : undefined);
       assert.deepEqual(calls, []);
     } else {
       await holder.click("#allow");

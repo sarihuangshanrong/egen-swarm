@@ -2415,3 +2415,30 @@ commands with scripted uncertainty on every classifier request and
 a scripted wait on every Pi turn. Count actual simulated sends and
 redacted attempts per backend. Reject any excess or missing count.
 The fixture has no price meter and must not support a savings claim.
+
+### Can the denying owner see which check stopped?
+
+Compare the existing local signature and generic stopped room with a
+check-specific host confirmation on the two agent portraits. In two
+scripted release rooms deny the first check or allow it and deny the
+second, reversing enrollment order. Use 15 seconds per room. Count
+recoverable confirmations, launches, missing checks, deliveries, time
+and inference cost (local rules). A modified answer, wrong invitation
+or changed check must not verify. Fail if a denial counts as withdrawal
+or if earlier evidence disappears.
+
+In Chrome exercise a lost host reply, an altered receipt, expiration
+of the local reply and automatic folder exchange. Allow nine seconds
+for offline verification. Fail on extra posts, a premature success
+indicator, proof in the exported outcome or a receipt on the other
+owner's page. These are automated signers, not independent operators.
+
+### Can I find the agent missing an owner key?
+
+Compare the two plain key inputs with portrait shortcuts in the
+requester header. In one local Chrome setup, enter only one key, repeat
+it for the second member, then correct it. Check keyboard focus,
+independent key status, language switch, mobile width and reduced
+motion. Give the probe ten seconds. Fail on a request for a duplicate
+key, an implied enrollment, lost input, wrong focus or horizontal
+overflow. No enrollment, inference, check or delivery is expected.

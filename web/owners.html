@@ -18,9 +18,16 @@
     <section class="hero">
       <div><span class="eyebrow">EGEN / DUAL</span><h1 id="title"></h1><p id="intro"></p></div>
       <div class="link-art" aria-live="polite">
-        <div><span id="leftFace" class="avatar" aria-hidden="true"></span><b id="leftFaceName"></b><small id="leftFaceState"></small></div>
+        <div><span id="leftFace" class="avatar" aria-hidden="true"></span><b id="leftFaceName"></b><small id="leftFaceState"></small><button id="jumpMira" hidden aria-describedby="leftFaceState"></button></div>
+        <svg id="wave" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="spectrum" x1="0" x2="1">
+              <stop stop-color="#ff9181"/><stop offset=".48" stop-color="#75f7f0"/><stop offset="1" stop-color="#b09aff"/>
+            </linearGradient>
+          </defs>
+        </svg>
         <i aria-hidden="true"></i>
-        <div><span id="rightFace" class="avatar" aria-hidden="true"></span><b id="rightFaceName"></b><small id="rightFaceState"></small></div>
+        <div><span id="rightFace" class="avatar" aria-hidden="true"></span><b id="rightFaceName"></b><small id="rightFaceState"></small><button id="jumpJules" hidden aria-describedby="rightFaceState"></button></div>
       </div>
     </section>
     <div id="error" role="alert" hidden></div>

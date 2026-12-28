@@ -397,6 +397,8 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    running its own copy. A loopback URL always points to the local machine.
 2. One owner chooses Mira and the other chooses Jules. Each gives the
    requester their public key through an authenticated private channel.
+   Select a portrait to focus its key field. A repeated key blocks
+   creation locally. **Verify key** means that a key still needs review.
    Verify both keys and their intended members. Choose **Create a 10-minute room**.
 3. Return each private invitation only to the corresponding owner.
    Each checks the member, grant and deadline, chooses **Sign enrollment**
@@ -423,6 +425,11 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    the room. The owner pastes it into the original signing tab and
    chooses **Verify offline**. A pending confirmation means the tab
    has no proof yet. A denial alone produces no withdrawal receipt.
+   For **Deny**, return the separate [check confirmation](evidence/README.md#which-agent-stopped-the-check)
+   to the denying owner. The private folder can deliver it automatically.
+   Confirm the named check never started. The original signing tab can
+   still verify a timely denial after its reply expires. A lost host
+   response calls for **Check room status** before any further action.
    If the other owner also withdraws, use **Confirm the other owner’s
    withdrawal** and send the second code separately. Check usage before
    clearing the room. A cancellation cannot undo a request the provider

@@ -659,7 +659,15 @@ Retest [Five scripted maximums](evidence/README.md#does-the-remaining-allowance-
 
 Gap No valid tariff or restored Jev access is established. The original review, two independent operators, live transfer and release reviews are outstanding.
 
-Next Verify the same archive on both Node versions. Check the two-owner evidence against the stated live exit conditions, preserving the distinction between automated signers and independent people. Do not spend the remaining requests on unchanged trials.
+Observed The setup hid both agents and sent repeated keys to the server. The signer could not distinguish a rejected check from a lost reply, even after the room stopped.
+
+Decision Make the portraits point to each owner's key and distinguish missing, duplicate and unverified keys. Return a separate private denial receipt bound to the check. Keep expired replies unavailable.
+
+Retest [Two denial cases](evidence/README.md#which-agent-stopped-the-check) recovered both confirmations. Offline and folder signers verified only their own denial. A repeated key made zero requests. The regular serial browser run passed after a concurrent process failed to exit.
+
+Gap These automated rooms do not establish independent people, provider access or live prices. The original requester review remains open.
+
+Next Verify the archive on both Node versions and check the local entry points and portable page. Preserve the unanswered review and the remaining allowance for a change in provider access.
 
 ## Stage 7 · Continuity
 

@@ -203,7 +203,22 @@ test("Private folder transport keeps decisions with the two signers",
             await first.click("#stop");
             await first.locator("#verified").waitFor();
             assert.equal(await second.locator("#verified").count(), 0);
-          } else await second.click("#deny");
+          } else {
+            const start = performance.now();
+            await second.click("#deny");
+            await second.locator("#verified").waitFor({ timeout: 9000 });
+            t.diagnostic("Private denial verified in " + Math.ceil(performance.now() - start) + " ms");
+            assert.match(await second.innerText("#verified"), /empty cache/);
+            assert.equal(await first.locator("#verified").count(), 0);
+            assert.deepEqual(await host.evaluate(async () => {
+              const root = await navigator.storage.getDirectory();
+              return Promise.all(["Mira", "Jules"].map(async name => {
+                const directory = await root.getDirectoryHandle(name);
+                for await (const path of directory.keys()) if (path === "egen-denial.json") return true;
+                return false;
+              }));
+            }), [false, true]);
+          }
           await host.getByText("Room stopped", { exact: true }).waitFor();
           assert.deepEqual(checks, []);
           assert.deepEqual(actions, ["start", "reply", "reply", trial === "withdraw" ? "withdraw" : "reply"]);

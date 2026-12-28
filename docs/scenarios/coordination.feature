@@ -497,6 +497,23 @@ Feature: Finding work and keeping commitments without a lead
     And a different owner, changed receipt or previous room cannot confirm the stop
     And neither the receipt nor a signing key enters the shared conversation
 
+  @ES-19 @ES-20
+  Scenario: A requester chooses an agent before starting a room
+    Given Mira has a public key and Jules still needs one
+    When the requester selects Jules by keyboard
+    Then the matching key input receives focus
+    And repeating Mira's key for Jules cannot send a room request
+    And two distinct keys still need owner verification and signed enrollment
+
+  @ES-09 @ES-19 @ES-20 @ES-21
+  Scenario: The denying owner sees the check the host stopped
+    Given both owners joined and one agent asked to run a check
+    When its owner denies the check and the requester loses the reply
+    Then the requester can recover a private confirmation for that agent and check
+    And the original signer can verify it offline even after the reply window closes
+    And the denied check never starts and earlier observations remain
+    And the outcome names the denied check without a withdrawal or private proof
+
   @ES-07 @ES-19 @ES-21
   Scenario: Both owners request confirmation in the same stopped room
     Given the room stopped after the first owner's verified withdrawal
