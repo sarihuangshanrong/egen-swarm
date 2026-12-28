@@ -3459,3 +3459,25 @@ and require both the notice and any global relay error to be absent
 once progress resumes. Recheck the same deadline and screenshot the
 320 px view. Repeat the original approval cases after sharing the
 installation setup.
+
+### Who is still deciding whether to draft?
+
+At `81b9ec3`, hold both scripted device decisions in Chrome after
+enrollment. Release Mira's offer first at 1280 px in English, then
+repeat with Jules choosing to wait first at 320 px in Chinese. Use
+the same enrollment order. Each owner signs in a separate profile.
+Allow 30 seconds per room. Use no external service or model.
+
+Within three seconds of each authenticated question list, require
+the map to show both agents deciding, then only the remaining one.
+Show a timer for each pending agent with its own original deadline.
+No stale consent instructions, exposed answers or premature claims.
+The responding owner withdraws while the other decision is pending.
+Require a verified receipt within five seconds, one cancellation,
+two client calls, no check launches, two missing checks and zero
+deliveries. Report time and fixture cost across every attempt.
+
+Repeat the same two timings with the enrollment order reversed.
+Check the narrow Chinese and wide English layouts with two timers
+and again with one. Require each countdown to match the host deadline
+within one second and no controls for the previous enrollment.

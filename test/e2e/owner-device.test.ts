@@ -70,14 +70,18 @@ function pairedReaders(reverse: boolean) {
 
 const installed = process.env.EGEN_TEST_INSTALLED_DEVICES === "1";
 for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
-  "lost-Mira", "lost-Jules"] as const) {
+  "lost-Mira", "lost-Jules", "draft-Mira", "draft-Jules", "draft-Mira-reverse", "draft-Jules-reverse"] as const) {
   const loss = trial.startsWith("lost-");
-  const reverse = trial === "reverse" || trial === "pair-reverse" || trial === "handoff-stop" || trial === "lost-Jules";
+  const reverse = trial === "reverse" || trial === "handoff-stop" || trial === "lost-Jules"
+    || trial.endsWith("-reverse");
   const paired = trial === "pair" || trial === "pair-reverse";
   const hasUsage = paired || trial === "meter";
-  if (installed && (hasUsage || loss)) continue;
+  const responder = trial.startsWith("draft-Mira") ? "Mira" : trial.startsWith("draft-Jules") ? "Jules" : undefined;
+  if (installed && (hasUsage || loss || responder)) continue;
   test("Owner devices / " + trial, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
+    let release!: () => void;
+    const gate = new Promise<void>(done => { release = done; });
     let reads = 0, delayed: ((id: string) => void) | undefined;
     const pair = paired ? pairedReaders(reverse) : undefined;
     const delayedUsage = deskUsage(async () => header + row("draft") + row("clean").repeat(reads++));
@@ -104,6 +108,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       return page;
     };
     const requester = await open(host.url);
+    if (responder) await requester.setViewportSize({ width: responder === "Mira" ? 1280 : 320, height: 860 });
     const owners = new Map<Member, Page>();
     for (const name of ["Mira", "Jules"] as const) {
       const usage = pair?.reader(name) ?? (trial === "meter" && name === "Jules" ? delayedUsage : undefined);
@@ -125,9 +130,13 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
               if (input.scope === "draft") receive("private-draft");
               else delayed = receive;
             }
-            if (trial === "withdraw" || (trial === "meter" && metered && input.scope === "clean")) {
+            if (responder && name === responder) {
+              await gate;
+              return { choice: name === "Mira" ? "offer" : "wait", turn: input.turn };
+            }
+            if (responder || trial === "withdraw" || (trial === "meter" && metered && input.scope === "clean")) {
               signal.addEventListener("abort", () => aborted.add(name), { once: true });
-              await sleep(10_000, undefined, { signal });
+              await sleep(responder ? 30_000 : 10_000, undefined, { signal });
             }
             return { choice: "offer", turn: input.turn };
           },
@@ -164,10 +173,67 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       const choosing = first.waitForRequest(r => r.method() === "POST" && r.postDataJSON()[0] === "choose");
       const peerChoosing = second.waitForRequest(r => r.method() === "POST" && r.postDataJSON()[0] === "choose");
       if (loss) unavailable = reverse ? "Jules" : "Mira";
+      if (responder === "Jules") await requester.click("#language");
       await second.click("#join");
       await Promise.all([choosing, peerChoosing]);
       assert.ok(await requester.isHidden("#deviceTrack"));
       assert.equal(await first.isHidden("#deviceMeter"), !paired);
+      if (responder) {
+        const remaining = responder === "Mira" ? "Jules" : "Mira";
+        const sample = async (names: Member[]) => {
+          const response = await requester.waitForResponse(async r => {
+            if (r.request().postDataJSON()?.[0] !== "questions" || !r.ok()) return false;
+            return (await r.json()).questions.length === names.length;
+          });
+          const { questions } = await response.json() as { questions: { name: Member; deadline: number }[] };
+          const deadline = (name: Member) => questions.find(q => q.name === name)!.deadline;
+          const due = deadline(remaining);
+          const panel = requester.locator("#initialDecisions");
+          const visible = await requester.waitForFunction(count =>
+            document.querySelectorAll('#initialDecisions [role=timer]').length === count, names.length, { timeout: 3000 })
+            .then(() => true, () => false);
+          if (!visible) return { visible, due };
+          assert.equal(await requester.locator(".deciding").count(), names.length);
+          for (const name of names) {
+            const row = panel.locator('[data-member="' + name + '"]');
+            assert.ok((await row.innerText()).includes(name));
+            const time = await row.locator('[role=timer]').innerText();
+            assert.match(time, /0:[0-5][0-9]$/);
+            assert.ok(Math.abs(Number(time.slice(-2)) - Math.ceil((deadline(name) - Date.now()) / 1000)) <= 1);
+          }
+          assert.doesNotMatch(await requester.innerText("#main"), /consent|signature|offered|declined|签署|已认领|已拒绝|[a-f0-9]{64}/i);
+          assert.ok(await requester.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          return { visible, due };
+        };
+        const both = await sample(["Mira", "Jules"]);
+        release();
+        const one = await sample([remaining]);
+        const start = performance.now();
+        const page = owners.get(responder)!;
+        await page.click("#stop");
+        await page.locator("#verified").waitFor({ timeout: 5000 });
+        const stopMs = Math.ceil(performance.now() - start);
+        await owners.get(remaining)!.locator("#deviceStopped").waitFor();
+        const report = await outcome(requester);
+        const elapsedMs = Math.ceil(performance.now() - started);
+        t.diagnostic(JSON.stringify({ trial, both: both.visible, one: one.visible, stopMs, elapsedMs,
+          calls: calls.length, launches, verified: report.verifiedDeliveries, missing: report.checks.missing,
+          cancelled: report.decisions.cancelled, usd: report.inference.usd }));
+        assert.equal(await requester.locator("#initialDecisions,.deciding").count(), 0);
+        assert.equal(report.phase, "stopped");
+        assert.equal(report.decisions.cancelled, 1);
+        assert.equal(report.verifiedDeliveries, 0);
+        assert.equal(report.checks.missing, 2);
+        assert.equal(report.inference.pricing, "device-fixture");
+        assert.equal(report.inference.usd, 0);
+        assert.deepEqual(errors, []);
+        assert.deepEqual(launches, []);
+        assert.equal(calls.length, 2);
+        assert.equal(one.due, both.due);
+        assert.ok(stopMs < 5000 && elapsedMs < 30_000);
+        assert.ok(both.visible && one.visible);
+        return;
+      }
       if (loss) {
         await requester.locator("#gap").waitFor();
         const report = await outcome(requester);

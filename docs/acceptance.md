@@ -855,6 +855,13 @@ before the follow-up choice. Allow time for two 50-second waits.
 Use the [device comparison](evidence/README.md#what-if-a-device-misses-the-follow-up-choice)
 to interpret unanswered questions separately from completed choices.
 
+Run `node --test --test-name-pattern='Owner devices / draft-' test/e2e/owner-device.test.ts`
+for the four [initial decision cases](evidence/README.md#who-is-still-deciding-whether-to-draft).
+The requester should see two clocks, then one, then the withdrawal
+receipt. Neither the offer nor the decision to wait should appear
+on the requester's screen. These cases use scripted devices in
+separate Chrome profiles on one Mac.
+
 ### Reviewing the owner exercise
 
 Create a separate folder for **outcome downloads only**. Never select

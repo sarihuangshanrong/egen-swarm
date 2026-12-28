@@ -5304,3 +5304,40 @@ eight missing checks across the two withdrawals and two expiries.
 There were four launches and 20 local choices. Scripted device
 inference was USD 0 per verified result. These trials used one
 Mac and cannot establish how two independent owners respond.
+
+## Who is still deciding whether to draft?
+
+Two signed devices can be considering the draft even though the
+requester still sees an invitation. At `81b9ec3`, both rooms missed
+both display deadlines. Neither showed the two pending decisions or
+the remaining one within three seconds. A signed withdrawal still
+worked in each case.
+
+The requester now uses the host's existing question list to replace
+the enrollment prompt. A ring marks each pending agent. Once a
+reply is received, the corresponding clock disappears and the
+member remains joined. The screen never infers that a faster
+response won the draft.
+
+Each pair below released Mira's offer first in English at 1280 px
+and Jules's decision to wait first in Chinese at 320 px. The
+responding owner then withdrew. Wall time sums setup through
+reading the room report. The initial measurements include waiting
+for the absent controls. Stop measures selection to verified receipt.
+
+| Version and first signer | Both clocks | One clock | Wall ms | Stop ms |
+| --- | ---: | ---: | ---: | ---: |
+| Enrollment prompt, Mira | 0/2 | 0/2 | 25,463 | 1,310–1,312 |
+| Agent clocks, Mira | 2/2 | 2/2 | 13,561 | 1,296–1,299 |
+| Agent clocks, Jules | 2/2 | 2/2 | 13,155 | 1,292–1,308 |
+| Full acceptance, Mira | 2/2 | 2/2 | 12,474 | 1,301–1,313 |
+| Full acceptance, Jules | 2/2 | 2/2 | 12,977 | 1,303–1,307 |
+
+In every pair four scripted choices started. Two outstanding
+decisions were cancelled. No checks launched, four were missing
+and neither room delivered. Fixture inference cost was USD 0 in
+total. With zero verified outcomes there is no cost per verified
+result. The reverse-order repeat and all four acceptance cases
+checked both clocks against the host within one second. The second
+clock kept its original deadline. These scripted Chrome profiles
+on one Mac do not demonstrate voluntary behavior by live agents.

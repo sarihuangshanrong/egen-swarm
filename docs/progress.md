@@ -971,7 +971,15 @@ Retest [Follow-up decisions](evidence/README.md#what-if-a-device-misses-the-foll
 
 Gap One Mac with scripted decisions cannot establish independent owner behavior. Working Jev access, matched live quality and prices and a decision from the original requester remain outstanding.
 
-Next Delay both devices during the initial draft decision. Reverse which reply arrives first. Verify the requester sees each pending member and its own deadline, without revealing either answer. Withdraw with one reply outstanding and check that no work starts.
+Observed Two enrolled devices could be deciding whether to volunteer while the requester still saw an invitation. Neither trial identified both pending members or the one still deciding after the first reply.
+
+Decision Replace the obsolete consent prompt once the host reports a question. Mark each deciding agent and count down its own deadline. Keep the reply private and remove its clock independently of the other agent.
+
+Retest [Initial draft decisions](evidence/README.md#who-is-still-deciding-whether-to-draft) covered both enrollment orders with an offer or a wait arriving first. All four withdrawals cancelled exactly one pending choice and launched no checks. The no-inference plans listed ZCode but required 8 or 24 Jev requests with 7 remaining and no configured positive rate.
+
+Gap The authenticated requester and the separate rehearsal map can show different levels of detail. Independent owners, the original requester, working Jev access and matched prices and quality remain outstanding.
+
+Next Hold the initial choices in a scripted rehearsal and observe the star map separately from the requester. Show who is still considering the draft without exposing a reply, signature or device request. Verify a connected personal agent cannot inherit a rehearsal indicator.
 
 ## Stage 7 · Continuity
 

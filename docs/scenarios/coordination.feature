@@ -991,3 +991,13 @@ Feature: Finding work and keeping commitments without a lead
     When the original decision deadline passes without an answer
     Then the requester can identify the unanswered question and the first verified result
     And the host cannot retry, switch clients or start the second check
+
+  @ES-06 @ES-07 @ES-19 @ES-20
+  Scenario: Two agents independently consider the same draft
+    Given both owners have enrolled their devices
+    When each agent has a pending decision about drafting
+    Then each has its own countdown on the requester map
+    When one agent responds
+    Then only the other agent remains pending and neither choice is displayed
+    When the responding owner withdraws
+    Then both countdowns disappear and no check starts

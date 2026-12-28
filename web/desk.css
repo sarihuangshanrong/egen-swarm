@@ -744,3 +744,10 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .owners #firstObservation small{font:600 12px ui-monospace,monospace;letter-spacing:.08em;color:var(--aqua)}
 .owners #firstObservation h2{margin:9px 0}
 .owners #choiceIssue{padding:12px 15px;border-left:2px solid #ffc18e;background:#ffbd8212;color:#ffd2ab}
+.owners #initialDecisions small{color:var(--aqua);font:600 12px ui-monospace,monospace;letter-spacing:.1em}
+.owners #initialDecisions h2{margin:9px 0 18px}
+.owners #decisionMira{--tone:#ff998c}
+.owners #decisionJules{--tone:#c3afff}
+.owners #initialDecisions div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:14px;margin-top:9px;border-radius:13px;background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 12%,transparent),#0b1423);border:1px solid color-mix(in srgb,var(--tone) 26%,transparent)}
+.owners #initialDecisions strong{color:var(--tone)}
+.owners #initialDecisions [role=timer]{font-variant-numeric:tabular-nums;font-size:14px}

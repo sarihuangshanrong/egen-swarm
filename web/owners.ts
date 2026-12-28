@@ -621,9 +621,54 @@ async function localTurn(link: Link) {
 type Questions = NonNullable<ReturnType<Awaited<ReturnType<typeof ownerRoom>>["questions"]>>["questions"];
 const openingLabel = (scope: Opening) => scope === "draft" ? say("Draft release note", "起草发布说明") : describe(scope);
 
+function decisionTime(clock: HTMLElement, remaining: number) {
+  const text = say("Time left ", "剩余 ") + "0:" + String(remaining).padStart(2, "0");
+  if (clock.textContent !== text) clock.textContent = text;
+}
+
+// An opening means both enrollments were accepted. The snapshot in this
+// tab still precedes the second signature until the first round settles.
+function showInitialDecisions(questions: Questions) {
+  const now = Date.now();
+  const pending = questions.filter(q => state?.devices?.routes[q.name] && now < q.deadline && q.deadline <= now + 50_000);
+  let panel = byId("initialDecisions");
+  if (!panel) {
+    if (!pending.length) return;
+    main.replaceChildren();
+    details.replaceChildren();
+    panel = add(main, "section", "", "initialDecisions");
+    add(panel, "small", say("BOTH AGENTS JOINED", "两位智能体已加入"));
+    add(panel, "h2", "", "decisionTitle").setAttribute("role", "status");
+    add(details, "h2", say("Independent decisions", "独立决策"));
+    add(details, "p", say("Each agent can volunteer or wait. Reply order does not assign the task. Either owner can withdraw.",
+      "每位智能体都可以认领或等待。回复先后不决定任务归属。任一所有者都可以撤回。"));
+    add(details, "p", say("Room expires at ", "房间到期时间 ") + time(state!.until));
+  }
+  const title = byId("decisionTitle");
+  const label = pending.length ? openingLabel(pending[0]!.scope) : say("Waiting for the room", "等待房间回应");
+  if (title.textContent !== label) title.textContent = label;
+  for (const [id, member] of [["leftFace", "Mira"], ["rightFace", "Jules"]] as const) {
+    const q = pending.find(item => item.name === member);
+    byId(id).classList.toggle("deciding", !!q);
+    const status = q ? say("Decision pending", "等待决策") : say("Joined", "已加入");
+    const caption = byId(id + "State");
+    if (caption.textContent !== status) caption.textContent = status;
+    let row = byId("decision" + member);
+    if (!q) { row?.remove(); continue; }
+    if (!row) {
+      row = add(panel, "div", "", "decision" + member);
+      row.dataset.member = member;
+      add(row, "strong", member);
+      add(row, "span", "", "timer" + member).setAttribute("role", "timer");
+    }
+    decisionTime(byId("timer" + member), Math.ceil((q.deadline - now) / 1000));
+  }
+}
+
 // Reuse the authenticated relay read. A pending question proves neither
 // delivery to the client nor that a model or browser is running.
 function showDeviceWait(questions: Questions) {
+  if (state?.phase === "enroll" && !uncertain) return showInitialDecisions(questions);
   const notice = byId("awaitingRoom");
   if (!notice) return;
   const q = questions.length === 1 ? questions[0] : undefined;
@@ -664,9 +709,7 @@ function showDeviceWait(questions: Questions) {
     byId(face).classList.add("deciding");
     byId(face + "State").textContent = say("Decision pending", "等待决策");
   }
-  const clock = byId("choiceTime");
-  const text = say("Time left ", "剩余 ") + "0:" + String(remaining).padStart(2, "0");
-  if (clock.textContent !== text) clock.textContent = text;
+  decisionTime(byId("choiceTime"), remaining);
 }
 
 // Enrollment or review can be waiting for a worker. Poll its public
