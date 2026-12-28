@@ -821,3 +821,19 @@ Shared rooms require [format 4](../acceptance.md#upgrade-and-rollback).
 Use a stopped copy for migration. The earlier reader cannot interpret
 the new practice state. Updating a checkpoint alone would still let an
 older client open another thread against the same organization.
+
+## Private profile refresh
+
+The [profile fixture](../acceptance.md#private-space-profile-and-belief-factor)
+reads a bounded directory separately from work and Gathering history.
+It exposes member-selected counts to active participants in the current
+thread. There is no default capability disclosure. A revision check
+prevents a delayed post from undoing a withdrawal. Retracting a count
+cannot erase a copy that an authorized peer has already read.
+
+The personal adapter compares private skills, the disclosed counts
+and open work. Its suggested options stay in the adapter and have no
+effect on delivery order or the room's work queue. The private notebook
+stores exploration usage and practice-specific beliefs in separate tables
+outside automatic recall. A trusted owner adapter supplies the window
+and ceiling. Paid exploration remains outside this fixture.

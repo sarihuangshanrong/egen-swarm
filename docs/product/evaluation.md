@@ -1806,3 +1806,25 @@ Use a local Chrome with a fresh profile. Count all failed setups, skipped
 tests and timeouts as incomplete attempts. A missing required browser
 must fail its check. Allow five minutes per configuration. No live model
 or private adapter account belongs in this trial.
+
+## How does coverage change a private Space Profile?
+
+Start with a stale snapshot where one member has a clean environment.
+Then let a peer disclose three environments, replace the private method,
+withdraw the disclosure or lose the grant. Hold the first member's skills
+constant. Compare its private suggestions before and after coverage and
+after the clean check has a holder. Reverse names and owners. Try too
+many environments, extra fields, a stale repost after withdrawal and
+a request outside the owner's reflection window. A skipped window must
+create no debt. Restart the notebook before retrying a spent allowance.
+
+A permitted disclosure must reveal only the selected capability. Fail
+if any training example, private belief or private intention appears in
+the room, if silence creates work or if an exhausted window starts an
+exploration. Use ten seconds per order, one synthetic local exploration
+per permitted window, no sandbox calls and no inference. Evaluate the
+member's options separately from task completion.
+
+Revoke the member after the first coverage read while its personal
+adapter refreshes a skill. The earlier facts must neither return as a
+current suggestion nor authorize a local exploration or spend the window.

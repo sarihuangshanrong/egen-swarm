@@ -9,8 +9,8 @@ export const actions = [
 ] as const satisfies readonly (Command["type"] | "remind")[];
 Object.freeze(actions);
 // An existing work-thread grant must never opt a member into sharing across goals.
-export type Action = typeof actions[number] | "share" | "gather";
-const isAction = (value: Action) => value === "share" || value === "gather" || actions.includes(value);
+export type Action = typeof actions[number] | "share" | "gather" | "disclose";
+const isAction = (value: Action) => value === "share" || value === "gather" || value === "disclose" || actions.includes(value);
 
 export interface SpacePolicy {
   deny?: readonly Action[];
@@ -38,6 +38,8 @@ export interface Grant {
   runs: number;
   modelCalls: number;
   backends: readonly Backend[];
+  /** Maximum public count of cache-free environments. No private examples. */
+  cleanEnvironments?: number;
   reminder?: { check: Check; until: number };
 }
 
@@ -45,10 +47,12 @@ const isCheck = (value: unknown): value is Check => value === "clean" || value =
 
 export function validateGrant(input: Grant): Grant {
   const g = structuredClone(input);
-  if (!g || Object.keys(g).some(k => !["actions", "execution", "runs", "modelCalls", "backends", "reminder"].includes(k))
+  if (!g || Object.keys(g).some(k => !["actions", "execution", "runs", "modelCalls", "backends", "reminder", "cleanEnvironments"].includes(k))
     || ![g.runs, g.modelCalls].every(n => Number.isSafeInteger(n) && n >= 0)
     || !Array.isArray(g.actions) || !g.actions.every(isAction)
     || !Array.isArray(g.backends) || !g.backends.every(isBackend)
+    || (g.cleanEnvironments !== undefined && (!Number.isSafeInteger(g.cleanEnvironments)
+      || g.cleanEnvironments < 0 || g.cleanEnvironments > 1000))
     || (g.execution !== undefined && g.execution !== "ask" && g.execution !== "allow")
     || (g.reminder !== undefined && (!isCheck(g.reminder?.check) || !Number.isSafeInteger(g.reminder.until)
       || Object.keys(g.reminder).some(k => !["check", "until"].includes(k))))) {

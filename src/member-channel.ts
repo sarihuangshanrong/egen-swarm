@@ -5,9 +5,10 @@ import type { DurableRoom } from "./durable-room.ts";
 import { validCommand } from "./security.ts";
 import type { Command, PublicEvent, View } from "./space.ts";
 
-type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt" | "account" | "share" | "discuss" | "consider">;
+type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt" | "account" | "share" | "discuss" | "consider" | "coverage" | "disclose">;
 
 export type Reply =
+  | { type: "coverage"; coverage: ReturnType<Port["coverage"]> }
   | { type: "account"; account: Account }
   | GatheringReply
   | ReviewReply
@@ -23,6 +24,13 @@ export function memberChannel(port: Port) {
     const request = message as Record<string, unknown>;
     const fields = Object.keys(request);
     try {
+      if (fields.length === 1 && fields.includes("type") && request.type === "coverage") {
+        return { type: "coverage", coverage: port.coverage() };
+      }
+      if (fields.length === 3 && ["type", "revision", "clean"].every(k => fields.includes(k))
+        && request.type === "disclose" && typeof request.revision === "number" && typeof request.clean === "number") {
+        return { type: "coverage", coverage: port.disclose(request.revision, request.clean) };
+      }
       if (fields.length === 2 && fields.includes("type") && fields.includes("action")) {
         if (request.type === "practice") return port.consider(request.action);
         if (request.type === "gathering") return port.discuss(request.action);

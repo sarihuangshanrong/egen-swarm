@@ -6,6 +6,8 @@ export const kinds = [
   "skill", "method", "relationship", "impression", "consensus", "experience", "business",
 ] as const;
 
+export type Belief = "support" | "skeptical" | "undecided";
+
 export interface Note {
   /** Stable, opaque identity of this observation within one membership. */
   id: string;
@@ -44,6 +46,14 @@ export class AgentMemory {
         kind TEXT, topic TEXT, body TEXT, UNIQUE(partition, id)
       );
       CREATE INDEX IF NOT EXISTS recall ON notes(partition, topic, seq);
+      CREATE TABLE IF NOT EXISTS private_beliefs (
+        partition TEXT NOT NULL, practice INTEGER NOT NULL, view TEXT NOT NULL,
+        PRIMARY KEY(partition, practice)
+      );
+      CREATE TABLE IF NOT EXISTS exploration_windows (
+        partition TEXT NOT NULL, window TEXT NOT NULL, spent INTEGER NOT NULL,
+        PRIMARY KEY(partition, window)
+      );
     `);
   }
 
@@ -104,6 +114,35 @@ export class AgentMemory {
       if (JSON.stringify([...entries, next]).length <= budget) entries.push(next);
     }
     return JSON.stringify(entries);
+  }
+
+  // These entries never enter automatic memory recall or a provider snapshot.
+  belief(practice: number): Belief | undefined {
+    if (!Number.isSafeInteger(practice) || practice < 1) throw new Error("Invalid practice");
+    return this.#db.prepare("SELECT view FROM private_beliefs WHERE partition=? AND practice=?")
+      .get(this.#partition, practice)?.view as Belief | undefined;
+  }
+
+  reviseBelief(practice: number, view: Belief | undefined) {
+    if (!Number.isSafeInteger(practice) || practice < 1) throw new Error("Invalid practice");
+    if (view === undefined) {
+      this.#db.prepare("DELETE FROM private_beliefs WHERE partition=? AND practice=?").run(this.#partition, practice);
+      return;
+    }
+    if (!["support", "skeptical", "undecided"].includes(view)) throw new Error("Invalid belief");
+    this.#db.prepare(`INSERT INTO private_beliefs VALUES (?,?,?)
+      ON CONFLICT(partition,practice) DO UPDATE SET view=excluded.view`).run(this.#partition, practice, view);
+  }
+
+  // Only the owner-side adapter supplies the window identity and ceiling.
+  // Reserve before invoking a local exercise, including one that later fails.
+  reserveExploration(window: string, limit: number) {
+    if (!window.trim() || window.length > 128 || !Number.isSafeInteger(limit) || limit < 0) {
+      throw new Error("Invalid exploration budget");
+    }
+    return limit > 0 && this.#db.prepare(`INSERT INTO exploration_windows VALUES (?,?,1)
+      ON CONFLICT(partition,window) DO UPDATE SET spent=spent+1 WHERE spent<?`)
+      .run(this.#partition, window, limit).changes === 1;
   }
 
   close(): void {

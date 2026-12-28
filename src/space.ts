@@ -69,6 +69,8 @@ interface Binding {
   reserved: number;
   calls: number;
   security: MemberSecurity;
+  disclosedClean?: number;
+  disclosureRevision?: number;
 }
 
 /** Trusted host state only. Public events are kept separately in sequence order. */
@@ -171,8 +173,13 @@ export class Space {
         throw new Error("Inactive or stale membership");
       }
     };
+    const clearDisclosure = () => {
+      delete binding.disclosedClean;
+      binding.disclosureRevision = (binding.disclosureRevision ?? 0) + 1;
+    };
     const suspend = (state: "paused" | "left") => {
       if (binding.active === "left") throw new Error("Membership ended");
+      clearDisclosure();
       binding.active = state;
       binding.version++;
       security.invalidate(this.#minute);
@@ -256,6 +263,7 @@ export class Space {
       revise: (next: Grant) => {
         if (binding.active === "left") throw new Error("Membership ended");
         binding.grant = validateGrant(next);
+        clearDisclosure();
         security.invalidate(this.#minute);
         binding.version++;
       },
@@ -270,7 +278,33 @@ export class Space {
       security.authorize(action, binding.grant, this.#minute);
       security.posted(action);
     };
-    return { member, owner, version: binding.version, authorizeShare };
+    const coverage = () => {
+      requireLive(binding.version);
+      const { work, accepted } = this.#state;
+      const disclosed = [...this.#members.values()].flatMap(m => m.active === "joined" && m.disclosedClean
+        ? [{ actor: m.name, clean: m.disclosedClean }] : []);
+      return { minute: this.#minute, self: name, revision: binding.disclosureRevision ?? 0,
+        clean: work.clean.phase, draft: work.draft.phase, accepted: !!accepted, disclosed };
+    };
+    const disclose = (revision: number, clean: number) => {
+      requireLive(binding.version);
+      if (revision !== (binding.disclosureRevision ?? 0) || !Number.isSafeInteger(clean) || clean < 0) {
+        throw new Error("Invalid disclosure");
+      }
+      // Withdrawal must remain available even at the posting limit.
+      if (!clean) {
+        if (!binding.disclosedClean) throw new Error("No disclosure");
+        clearDisclosure();
+      } else {
+        security.authorize("disclose", binding.grant, this.#minute);
+        if (clean > (binding.grant.cleanEnvironments ?? 0)) security.block(this.#minute, "disclose", "policy_denied");
+        clearDisclosure();
+        binding.disclosedClean = clean;
+        security.posted("disclose");
+      }
+      return coverage();
+    };
+    return { member, owner, version: binding.version, authorizeShare, coverage, disclose };
   }
 
   #release(scope: Scope) {

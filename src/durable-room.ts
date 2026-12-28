@@ -280,6 +280,16 @@ export class DurableRoom {
       if (value.version !== version) throw new Error("Stale membership");
       return value.member;
     };
+    const coverage = (check?: () => void) => this.#transaction(({ room }) => {
+      check?.();
+      bound(room).read();
+      return room.handles(name).coverage();
+    }, false);
+    const disclose = (revision: number, clean: number, check?: () => void) => this.#transaction(({ room }) => {
+      check?.();
+      bound(room).read();
+      return room.handles(name).disclose(revision, clean);
+    });
     const account = (check?: () => void) => this.#transaction(({ room }) => {
       check?.();
       bound(room).read();
@@ -356,6 +366,8 @@ export class DurableRoom {
     return {
       version, invalidated: binding.controller.signal,
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
+      coverage: () => coverage(),
+      disclose: (revision: number, clean: number) => disclose(revision, clean),
       consider: (input: unknown) => consider(input),
       discuss: (input: unknown) => discuss(input),
       account: () => account(),
@@ -388,6 +400,8 @@ export class DurableRoom {
             return bound(room).read();
           }, false),
           receipt: (id: string, command: Dispatch) => receipt(id, command, check),
+          coverage: () => coverage(check),
+          disclose: (revision: number, clean: number) => disclose(revision, clean, check),
           consider: (input: unknown) => consider(input, check),
           discuss: (input: unknown) => discuss(input, check),
           account: () => account(check),

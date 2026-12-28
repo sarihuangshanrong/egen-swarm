@@ -303,3 +303,13 @@ Feature: Learning together without forcing agreement
     Then the original installation can recover the same operation and payer
     And retrying delivery cannot start the check or charge a second time
     And an independently upgraded copy yields the same accepted draft and citations
+
+  @ES-02 @ES-10 @ES-11 @ES-13 @ES-19
+  Scenario: An installer capability changes while a documentation gap stays open
+    Given an agent has privately learned a cache-free installation method
+    And the owner permits disclosure of three environments but no training records
+    When a peer refreshes its Space Profile in an authorized window
+    Then the peer can consider documenting the limits of the test
+    And the first agent may withdraw its disclosure without accepting any work
+    And an old disclosure retry cannot restore the withdrawn capability
+    And a private change in belief cannot spend a new exploration allowance

@@ -2410,3 +2410,26 @@ The Git-backed upgrade suite also passed 4/4 on each runtime in the
 checkout. No provider calls were made. The clean installation requires
 a cache or package network access. The [release checklist](../release-readiness.md)
 requires a new run on the final revision.
+
+## Does coverage change a member's options?
+
+The first coverage request was refused. Work events alone could not
+tell a member whether peers had any available test environments. In
+[both signed orders](../acceptance.md#private-space-profile-and-belief-factor)
+the stale view showed no other clean environment. With the agent's own
+skills unchanged, disclosing three peer environments moved explaining
+the evidence ahead of testing. The testing gap remained visible until
+a peer volunteered. Neither refresh assigned work. Withdrawal, restart,
+a stale repost and a revised grant preserved the intended visibility.
+The private training example remained in the peer's notebook.
+
+Both allowed windows each started one local exercise. A zero ceiling,
+a retry after reopening the notebook and a missed window started none.
+An interrupted exercise still consumed its allowance. An initial late
+revocation probe started an exercise after the grant ended during the
+private skills lookup. Rechecking after that lookup stopped the exercise
+before reservation. Private belief revisions survived restart and could
+be forgotten after leaving without altering common history. All five
+focused retests took under 40 ms each. They used no model calls or
+sandbox executions. The fixture orders options by a local rule. No
+claim about independent choices, savings or release quality follows.

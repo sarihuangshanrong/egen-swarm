@@ -451,7 +451,15 @@ Retest [Sixteen controls and one receipt case](evidence/README.md#can-the-group-
 
 Gap The prototype uses owner plus name for cross-thread identity and an experimental unanimity rule. Space Profile refresh, private beliefs, interpretation of collective mood and one live transfer judgment remain open. The Stage 6 prerequisites are unchanged.
 
-Next Give one member a clean test environment, then add three peer environments and shift the goal to documentation. Keep the skill unchanged. Compare authorized refresh with a stale view, exhausted budget and withdrawn disclosure. Check for a private example or an automatic assignment in the shared record.
+Observed The work view lacked selected capability information. The first private refresh continued into exploration when an owner revoked the member during the skills lookup.
+
+Decision Separate explicit, revocable capability counts from the private profile. Read authorization again after private lookup. Keep practice beliefs and window consumption out of the automatic memory snapshot.
+
+Retest Both [coverage orders](evidence/README.md#does-coverage-change-a-members-options) preserved the testing gap and exposed a documentation option. Five focused tests covered disclosure, revocation, private belief and bounded exploration. No extra work was assigned.
+
+Gap These are rule-based options in one thread, with a trusted owner-side window. The product still needs a contested interpretation of collective mood. The live transfer gap and Stage 6 costs remain open.
+
+Next Record three installation failures, then let a peer challenge an interpretation of collective caution with evidence that all three used the same fixture. Preserve observations separately from the description and objection. Check that no emotion, private score or role is assigned.
 
 ## Stage 8 · Release
 

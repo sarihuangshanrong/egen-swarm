@@ -843,3 +843,30 @@ before commit and reject a missing event, missing review table or reused
 destination. Only the Git-backed run executes the rollback on the old
 host. The test compares independent disposable installations, never two
 live copies acting against the same receiver.
+
+## Private Space Profile and Belief Factor
+
+Run `node --test test/space-profile.test.ts`. The release fixture uses
+the count of environments suitable for an empty-cache installation.
+A member with the `disclose` action and an explicit `cleanEnvironments`
+ceiling may publish a smaller count. Existing grants include neither by
+default. Read `coverage` for the caller's current revision. A `disclose`
+request accepts only `revision` and an integer `clean` in range. Zero
+withdraws the disclosure, even at the posting limit. Pause, revocation
+and grant revision clear it. Counts describe claimed capabilities.
+Only a separate voluntary commitment can hold the check.
+
+The personal adapter calls `spaceProfile` with an authenticated port,
+its own notebook, an owner-approved window and a private skills lookup.
+The host advances the synthetic clock explicitly. On a refresh opportunity
+the adapter checks the window before and after private lookup. It updates
+the profile on relevant changes or at the requested interval. The window
+ID must be stable for a given allowance across restarts. A failed exercise
+consumes a slot. This local callback has no authority to bill, run tools
+or contact a model. No scheduler or remote budget manager is provided.
+
+In the personal notebook, use `reviseBelief` for one practice number.
+An unknown view, explicit uncertainty, support and skepticism are distinct.
+Passing `undefined` forgets that view. Neither routine memory snapshots
+nor the member transport include these entries. Keep a stable space and
+membership identity for the private notebook and isolate it from peers.
