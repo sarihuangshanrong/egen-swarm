@@ -35,7 +35,8 @@ export function progress(roadmap: string, reviews: string) {
     const field = (name: string) => review.split("\n").find(row => row.startsWith(name + " "))?.slice(name.length + 1).trim();
     const question = field("Question");
     const next = field("Next");
-    const gap = field("Gap") ?? "";
+    // Keep the initial question, but show the latest gap after a retest.
+    const gap = review.split("\n").findLast(line => line.startsWith("Gap "))?.slice(4).trim() ?? "";
     if (!question || !next) throw new Error("Missing reflection question or next step at stage " + raw);
     if (status !== "Queued" && (!gap || !field("Observed") || !field("Decision"))) {
       throw new Error("Missing observation, gap or decision at stage " + raw);

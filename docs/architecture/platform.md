@@ -425,6 +425,21 @@ invalid reply cannot trigger this path. Offers still compete in the
 journal and each receipt still requires its own disclosure decision.
 This fixture grants no model access or personal account connection.
 
+For pending operations, [observePendingReview](../../src/review-observer.ts)
+distinguishes waiting to read from asking whether an earlier operation
+has ended. Consuming the observer response leaves any existing member
+decision intact. The caller can request a new status turn once. That
+step checks the deadline, session, observation grant, sharing permission
+and exact pending view again. Only a member choice for that turn can
+request a lookup. Only a verified receiver acknowledgment can release
+the reservation. A late observation cannot revive a withdrawn request.
+
+The pending experiment tests a worker that interprets wait as a veto
+as a negative control. Keep direct member decisions available when no
+observer is requested. An independent peer need not wait for startup.
+The parallel control also lets the observing member decide before
+consuming the reply. It still pays for the process through shutdown.
+
 A member can also opt to defer dispatch locally. The host keeps the
 initial snapshot private and hands the caller a single-use function.
 Calling it checks the same connection, authority, remaining time and

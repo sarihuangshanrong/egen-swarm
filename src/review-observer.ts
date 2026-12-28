@@ -41,7 +41,7 @@ function prepareReview(session: Pick<Session, "request">, timeoutMs: number) {
     if (!isDeepStrictEqual(view, current.view)) return "changed";
     return "current";
   }
-  return { input, settle, check };
+  return { input, settle, check, matches: (candidate: unknown) => isDeepStrictEqual(view, candidate) };
 }
 
 export function observeReview(session: Pick<Session, "request">, timeoutMs: number) {
@@ -62,5 +62,31 @@ export function deferOpenReview(session: Pick<Session, "request">, timeoutMs: nu
     if (state !== "current") return state;
     if (turn.input.phase !== "open") return "wait" as const;
     return { input: turn.input, settle: turn.settle };
+  };
+}
+
+// Pending work cannot be read again. A member may still ask for proof
+// that the earlier operation finished. Only a fresh member turn can
+// request that lookup. No observer response is a recovery command.
+export function observePendingReview(session: Pick<Session, "request" | "prepareRecovery">, timeoutMs: number) {
+  const observation = prepareReview(session, timeoutMs);
+  if (observation?.input.phase !== "pending") return;
+  return {
+    input: observation.input,
+    settle(value: unknown) {
+      const attention = observation.settle(value);
+      if (attention !== "wake" && attention !== "wait") return attention;
+      // prepareRecovery supersedes a prior member decision. Settling a
+      // read-only observation must never do that as a side effect.
+      let used = false;
+      const prepare = () => {
+        if (used) return;
+        used = true;
+        if (observation.check() !== "current") return;
+        const turn = session.prepareRecovery();
+        if (turn?.input.canShare && observation.matches(turn.input.view)) return turn;
+      };
+      return { attention, prepare };
+    },
   };
 }

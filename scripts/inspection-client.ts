@@ -92,9 +92,12 @@ try {
       if (observations.length >= 2) throw new Error("Unexpected extra opportunity");
       const advised = !!preference;
       const direct = policy === "retry-direct" || seed === "acquire" || (advised && request.retry === true);
-      const willing = available && (seed === "acquire" || policy !== "retry-veto");
-      const response = observations[0] ? retryInterest(observations[0], request, willing,
-        direct ? "direct" : "experience", direct || advised ? undefined : prior()) : recoveryInterest(request, available);
+      // Negative control only. Ordinary workers decide whether to ask for
+      // status separately from attention to a new archive read.
+      const willing = available && (policy !== "pending-gate" || request.attention !== "wait");
+      const response = observations[0] ? retryInterest(observations[0], request,
+        willing && (seed === "acquire" || policy !== "retry-veto"),
+        direct ? "direct" : "experience", direct || advised ? undefined : prior()) : recoveryInterest(request, willing);
       if (transfer) observations.push(request.view);
       process.send(response);
       if (policy === "single-lookup") available = false;

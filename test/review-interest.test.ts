@@ -7,6 +7,8 @@ import test, { type TestContext } from "node:test";
 import { InspectionJournal } from "../src/inspection-journal.ts";
 import { recoveryInterest } from "../src/inspection-peer.ts";
 import { reviewAdapter } from "../src/local-adapter.ts";
+import { observePendingReview } from "../src/review-observer.ts";
+import { assess } from "../adapters/openclaw/index.ts";
 import { reviewRecovery } from "../src/review-recovery.ts";
 import { exitStatement } from "../src/review-exit.ts";
 import { interestResults, interestTradeoff, type InterestRow } from "../scripts/interest-metrics.ts";
@@ -19,6 +21,7 @@ async function restart(t: TestContext) {
   const packet = { required: { snapshot: "114", operation: "Export", revision: "Marigold 6", target: "EPUB" }, records: [] };
   let now = 10;
   const grant = (member: string) => ({ payer: member === "Same" ? "Mira" : member, version: "1",
+    localObserver: member === "Observer" || member === "Private",
     review: member === "Private" ? "withhold" as const : "share" as const });
   const open = () => new InspectionJournal(file, "archive", packet, grant, () => now, receiver.publicKey);
   const original = open();
@@ -182,4 +185,69 @@ test("ES-06, ES-09: simultaneous identical goals never borrow another operation'
   assert.deepEqual(await Promise.all([run(left), run(right)]), [true, false]);
   assert.equal(seen.size, 2);
   assert.equal(right.journal.pendingReview(), right.reference);
+});
+
+test("ES-03, ES-04: settling a pending observation cannot cancel an earlier member decision", async t => {
+  const { login, reference, journal } = await restart(t);
+  const { session } = login("Observer");
+  const pending = session.prepareRecovery()!;
+  const seen = observePendingReview(session, 1000)!;
+  assert.deepEqual(Object.keys(seen.input).sort(), ["phase", "turn", "type"]);
+  assert.equal(seen.input.phase, "pending");
+  const answer = assess(seen.input);
+  assert.equal(answer.attention, "wait");
+  const settled = seen.settle(answer);
+  assert.ok(settled && typeof settled !== "string");
+  assert.equal(seen.settle(answer), undefined);
+  assert.equal(pending.dispatch(recoveryInterest(pending.input, true)), reference);
+  assert.equal(journal.pendingReview(), reference);
+  assert.equal(journal.reserved("Observer"), false);
+});
+
+test("ES-03, ES-19: a current wait permits an independent, voluntary status decision once", async t => {
+  const { login, reference } = await restart(t);
+  assert.equal(observePendingReview(login("Ren").session, 1000), undefined);
+  const { session } = login("Observer");
+  for (const attention of ["wake", "wait"]) {
+    const observation = observePendingReview(session, 1000)!;
+    const reply = { turn: observation.input.turn, attention };
+    const next = observation.settle(reply);
+    assert.ok(next && typeof next !== "string");
+    const decision = next.prepare()!;
+    assert.equal(next.prepare(), undefined);
+    assert.equal(decision.dispatch(reply), undefined);
+    const fresh = observePendingReview(session, 1000)!;
+    const prompt = fresh.settle({ ...reply, turn: fresh.input.turn });
+    assert.ok(prompt && typeof prompt !== "string");
+    const turn = prompt.prepare()!;
+    const willing = attention === "wait";
+    assert.equal(turn.dispatch(recoveryInterest(turn.input, willing)), willing ? reference : undefined);
+    assert.equal(turn.dispatch(recoveryInterest(turn.input, true)), undefined);
+  }
+});
+
+test("ES-07, ES-19: changed permission, connection or operation retires unconsumed advice", async t => {
+  const { login, journal, proof, expire } = await restart(t);
+  const { session, connect } = login("Observer");
+  const prepare = (client: typeof session) => {
+    const seen = observePendingReview(client, 1000)!;
+    const decision = seen.settle(assess(seen.input));
+    assert.ok(decision && typeof decision !== "string");
+    return decision.prepare;
+  };
+  const malformed = observePendingReview(session, 1000)!;
+  assert.equal(malformed.settle({ ...assess(malformed.input), type: "lookup" }), undefined);
+  assert.equal(malformed.settle(assess(malformed.input)), undefined);
+  assert.equal(prepare(login("Private").session)(), undefined);
+  const replaced = prepare(session);
+  const fresh = connect(session.ticket);
+  assert.equal(replaced(), undefined);
+  const changed = prepare(fresh);
+  assert.ok(journal.acknowledgeReview(proof));
+  const next = journal.bind("Ari");
+  await next.inspectLater(next.reviewOffer(50, 1)!, async () => undefined);
+  assert.equal(changed(), undefined);
+  const late = prepare(fresh);
+  expire();
+  assert.equal(late(), undefined);
 });

@@ -1306,6 +1306,61 @@ delivered after a change during processing. A completed observation
 cannot be undone by dropping its response. Recheck the matched matrix
 after adding the checks.
 
+### Can waiting to read suppress a useful status query?
+
+A pending review blocks a new read. The operation may already have
+ended. Test whether applying the observer's decision about reading to
+the separate choice of requesting terminal proof loses answers.
+
+Run 24 attempts per policy using two new archive checks, both owner
+orders and six receiver or member conditions. Compare direct member
+decisions, a worker using a fresh OpenClaw wait as a veto, a worker
+treating that same wait as advice and advice from the same local rule.
+Interleave policies. Only the first member may request observation.
+The observer sees a random turn and public phase. No model, notebook,
+private recommendation, receiver handle or member identity enters its
+frame. Give the peer an independent chance to check and volunteer
+before consuming the first response on every route.
+
+| Condition | Expected behavior with direct or advisory decisions |
+| --- | --- |
+| Confirmation available | The only willing member recovers the check |
+| Delayed confirmation | A second status request succeeds |
+| Absent confirmation | Two empty responses keep the operation pending |
+| Withdrawal after one empty reply | The second request would succeed but the member stops |
+| Willing peer | The peer can publish before the first reply is used |
+| Revoked first member | Only the peer can publish |
+
+Expect 16/24 verified citations from direct decisions and both advisory
+routes, versus 8/24 when the worker treats wait as a veto. Expect 32
+queries and 40 launches versus eight queries and 32 launches. Count the
+lost initial read in every attempt. One launch costs one simulated unit.
+Separate misses, withdrawal, queries with no proof, discarded replies,
+CLI starts and wall time including shutdown. Check exact citations,
+authors, reservations, replay and owner isolation. Give each attempt
+five seconds including setup and cleanup. Measure publication within
+750 ms separately. Even if it delivers 16 citations, CLI advice may
+miss that target when the peer declines. Reject a forced lookup,
+duplicate read, stale reply or unauthorized observation. No priced
+inference is part of this experiment.
+
+**Follow-up during the first run.** Start with an outstanding member
+decision on the same pending operation. Merely consuming a valid wait
+invalidated that decision in a local journal control. Require the
+earlier decision to remain usable until the member asks for a new turn.
+Test a changed operation, reconnection and expiration between reply and
+new decision. Repeat the matrix after separating these steps.
+
+**Timing follow-up.** The first 96 attempts delivered all 16 eligible
+citations with CLI advice, but eight arrived after 750 ms. Add 24
+separate cases where the first member requests the same observation
+and makes its own status decision while the CLI runs. Consume the reply
+after the voluntary decision, including any withdrawal, without
+starting another turn. Expect 16 timely answers, eight more stale
+replies than with sequential advice and the same 24 CLI starts.
+Count process shutdown in total time. Repeat the original cases first
+and keep the additional arm separate from their interleaved schedule.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

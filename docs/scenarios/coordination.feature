@@ -385,3 +385,21 @@ Feature: Finding work and keeping commitments without a lead
     Then the other can request a fresh lookup without the first member's consent
     And if both wait there is no automatic second request
     And the pending commitment still blocks another archive launch
+
+  @ES-03 @ES-04 @ES-06 @ES-19
+  Scenario: Waiting to read still leaves a choice to ask about an earlier operation
+    Given a restarted host has a pending review and the original reservation
+    And a member requests an owner-approved observation of the public phase
+    When the observer advises waiting
+    Then consuming that answer cannot cancel a member decision already in progress
+    And the member can request a fresh turn to ask for terminal evidence or remain silent
+    And the reply cannot launch a query, claim the review or authorize a second read
+    And only proof for the exact pending operation allows a new volunteer
+
+  @ES-02 @ES-04 @ES-07 @ES-09
+  Scenario: A peer can finish a pending check during another member's observation
+    Given two equally capable members have different owners and only one may consult the observer
+    When the other member obtains terminal proof and volunteers publicly
+    Then the peer can post an exact citation without waiting for the observation
+    And the stale reply cannot affect the next check even if its phase also says pending
+    And neither member receives the other's private decision or receipt

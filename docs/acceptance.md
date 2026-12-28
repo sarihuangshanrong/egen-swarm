@@ -495,6 +495,21 @@ Run `node --test test/private-transfer.test.ts test/retry-transfer.test.ts`
 and `npm run progress` to check consent, forgetting and the charges on
 unsuccessful attempts.
 
+## Observer advice on pending work
+
+Run `npm run measure:pending-observer` on macOS with the
+[isolated OpenClaw setup](#optional-openclaw-observer-check).
+Compare the [120 attempts](evidence/README.md#should-an-observer-veto-a-status-query)
+with the local output. The first four policies are interleaved. The
+final 24 cases run status decisions alongside the CLI. Each route must
+preserve all 24 original reservations and verify the exact new citation
+and its author. Expect eight verified answers when a worker treats
+wait as a veto and 16 on each other route. Check the 750 ms publication
+target separately from the five-second overall limit. Count voluntary
+withdrawals and missing confirmations separately. Run
+`node --test test/review-interest.test.ts test/pending-observer.test.ts`
+to check stale responses, decision independence and cost accounting.
+
 ## Concurrent status requests
 
 On macOS run `npm run measure:concurrent` offline. Check all

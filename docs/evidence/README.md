@@ -1116,6 +1116,57 @@ observations the median time to recheck a 25 ms timer fell from
 50.2 to 26.6 ms. That change alone produced no additional timely
 citation in the single-question exercise.
 
+## Should an observer veto a status query?
+
+[120 attempts](2026-12-28-pending-observer.json) · [Protocol](../product/evaluation.md#can-waiting-to-read-suppress-a-useful-status-query) · [Runner](../../scripts/measure-pending-observer.ts) · [Scorer](../../scripts/pending-observer-metrics.ts)
+
+**Treating a wait as a veto lost eight recoverable answers.** A pending
+review prevents a second read. The receiver might already have proof
+that the first operation ended. When the only willing worker skipped
+the status query, it missed four immediate confirmations and four
+available on retry. The peer still answered eight other questions,
+including four after the first member lost permission.
+
+| Policy | Verified | Within 750 ms | Queries / empty | Reads | CLI starts | Median / p95 post ms | Total ms per verified answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct member decision | 16/24 | 16 | 32 / 16 | 40 | 0 | 317 / 449 | 468 |
+| CLI wait as veto | 8/24 | 8 | 8 / 0 | 32 | 24 | 320 / 324 | 4,822 |
+| CLI advice before deciding | 16/24 | 8 | 32 / 16 | 40 | 24 | 348 / 1,274 | 2,417 |
+| Local advice before deciding | 16/24 | 16 | 32 / 16 | 40 | 0 | 321 / 371 | 467 |
+| CLI alongside member decisions | 16/24 | 16 | 32 / 16 | 40 | 24 | 324 / 368 | 2,419 |
+
+Each policy used two synthetic questions, both owner orders and six
+conditions. The tests launched separate member and signer processes
+and used a local receiver. Four cases had no proof even after retry.
+In four more the member could have obtained proof but declined a
+second request. The veto control never reached that choice. One read
+costs one simulated unit, including each lost initial read. The veto
+used four units per verified answer versus 2.5 elsewhere. Query prices
+are unknown. All attempts finished within five seconds. The post
+percentiles include verified answers only. Total time includes failures
+and shutdown. The veto's low p95 excludes all eight lost answers.
+
+**Latency and cost differ.** The first 96 interleaved attempts reproduced
+with identical outcomes and deadline classifications. In a separate
+24-attempt follow-up, all 16 successful posts preceded the CLI reply.
+The host discarded 16 changed or inactive replies and never retried a
+withdrawn lookup. Running in parallel recovered eight timely answers
+compared with waiting for advice. It still required 24 CLI starts and
+took about five times as much total time per verified answer as direct
+decisions. Keep direct decisions available for this structured case.
+The local extension ran a fixed rule through OpenClaw 2026.3.12. It
+received no notebook or tool authority. No live model ran. This sample
+cannot establish Jev savings or the quality of independent agents.
+
+**Two failures outside the matrix.** First, consuming a wait used to
+invalidate an outstanding member decision. A [journal regression](../../test/review-interest.test.ts)
+now keeps that choice usable until the member requests another turn.
+Second, interrupting a sandboxed observer let the harness start cleanup
+before a synthetic 150 ms peer callback finished. After the
+[cleanup change](../../test/pending-observer.test.ts), the callback
+completed first and the interrupted observer still failed. Each probe
+started one CLI. Neither measured a verified citation after a crash.
+
 ## Can a peer deliver while an observer is starting?
 
 [120 attempts](2026-12-27-review-deadline.json) · [Protocol](../product/evaluation.md#can-a-private-observation-delay-another-owners-citation) · [Runner](../../scripts/measure-review-deadline.ts)
@@ -2041,6 +2092,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:pending-observer` | Status decisions with direct, local and sandboxed OpenClaw policies on macOS. Offline. |
 | `npm run measure:private-transfer` | Owner-local memory, renewed member proofs and voluntary withdrawals on macOS. Offline. |
 | `npm run measure:retry-transfer` | Compare retry choices across two sessions and a separate cold start on macOS. Offline. |
 | `npm run measure:concurrent` | Compare overlapping requests with and without a fresh private turn on macOS. Offline. |

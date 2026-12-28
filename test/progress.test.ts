@@ -31,3 +31,11 @@ test("A blocker stays visible while independent work continues and cannot count 
   assert.equal(progress(plan("Blocked", "Verified"), reviews).blocked.length, 1);
   assert.equal(progress(plan("Verified", "Verified"), reviews).current, undefined);
 });
+
+test("A later finding supersedes an earlier gap in the active handoff", () => {
+  const updated = reviews.replace("Next Restart after the claim.",
+    "Gap Restart passed. Live pricing is still missing.\nNext Compare the same outcomes.");
+  const current = progress(plan("Active", "Queued"), updated).current!;
+  assert.equal(current.gap, "Restart passed. Live pricing is still missing.");
+  assert.equal(current.next, "Compare the same outcomes.");
+});

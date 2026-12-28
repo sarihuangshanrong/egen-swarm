@@ -8,6 +8,8 @@ import type { CheckResult, CheckTarget } from "../src/check-evidence.ts";
 import { InspectionJournal } from "../src/inspection-journal.ts";
 import { reviewAdmission } from "../src/local-adapter.ts";
 import { reviewRecovery } from "../src/review-recovery.ts";
+import { observationCounts, type PendingPlan, type PendingRow } from "./pending-observer-metrics.ts";
+import { pendingObserver, type PendingChoice } from "./pending-observer.ts";
 import { privateTransfer } from "./private-transfer.ts";
 import { acquisition, privateCounts, type PrivatePlan, type PrivateRow, type RetryPlan, type RetryRow } from "./retry-transfer-metrics.ts";
 import { concurrentRow, question, type ConcurrentRow, type ConcurrentPlan } from "./concurrent-metrics.ts";
@@ -20,7 +22,11 @@ const clean = (value: object) => assert.doesNotMatch(JSON.stringify(value), /acc
 export function concurrentTrial(plan: ConcurrentPlan): Promise<ConcurrentRow>;
 export function concurrentTrial(plan: RetryPlan): Promise<RetryRow>;
 export function concurrentTrial(plan: PrivatePlan): Promise<PrivateRow>;
-export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | PrivatePlan) {
+export function concurrentTrial(plan: PendingPlan, version: (version: string) => void): Promise<PendingRow>;
+export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | PrivatePlan | PendingPlan,
+  version?: (version: string) => void) {
+  const pending = plan.snapshot === "124" || plan.snapshot === "125" ? plan : undefined;
+  const observed = observationCounts();
   const isolated = plan.snapshot === "122" || plan.snapshot === "123";
   const counts = privateCounts();
   let custody: Awaited<ReturnType<typeof privateTransfer>> | undefined;
@@ -37,11 +43,14 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
     : snapshot === "119" ? { snapshot, operation: "Export", revision: "Aster 3", target: "Markdown" }
     : snapshot === "122" ? { snapshot, operation: "Compress", revision: "Jade 7", target: "lossless" }
     : snapshot === "123" ? { snapshot, operation: "Restore", revision: "Maple 5", target: "annotations" }
+    : snapshot === "124" ? { snapshot, operation: "Export", revision: "Rowan 6", target: "footnotes" }
+    : snapshot === "125" ? { snapshot, operation: "Render", revision: "Sable 3", target: "diagrams" }
     : priorTarget(snapshot);
   const root = realpathSync(mkdtempSync(join(tmpdir(), "egen-concurrent-")));
   const names = reverse ? ["Ren", "Mira"] : ["Mira", "Ren"];
   const payer = (name: string) => "account-" + name;
-  const members = join(root, "members"), host = isolated ? join(root, "host") : root;
+  const observerGrant = (name: string) => pending && name === names[0] ? { localObserver: true } : {};
+  const members = join(root, "members"), host = isolated || pending ? join(root, "host") : root;
   const pipes = new Set<ReturnType<typeof privatePipe>>();
   const stores = new Set<InspectionJournal>();
   function track(child: ReturnType<typeof fork>) {
@@ -83,7 +92,7 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
     const open = () => {
       const journal = new InspectionJournal(join(host, index + ".db"), space, { required: target, records: [] }, member => {
         if (member === "Original" && !initial || member === names[0] && row.revoked) return;
-        return { payer: payer(member), version: "1", review: "share" };
+        return { payer: payer(member), version: "1", review: "share", ...observerGrant(member) };
       }, Date.now, receiverKey);
       stores.add(journal);
       return journal;
@@ -91,7 +100,7 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
     async function launch(journal: InspectionJournal, lose: boolean) {
       const reference = journal.pendingReview();
       assert.ok(reference);
-      if (lose && (prior || scenario === "delayed")) hideOnce.add(reference);
+      if (lose && (prior || scenario === "delayed" || scenario === "withdraw-retry")) hideOnce.add(reference);
       const unknown = prior ? !prior.clears : scenario === "unknown" || scenario === "withdraw" || scenario === "absent";
       const payload = { type: "launch", target, reference, deadline, lose, recorded: lose && unknown ? null : reference };
       q.launches++;
@@ -123,20 +132,22 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
   async function enroll(index: number, room: Awaited<ReturnType<typeof seed>>) {
     const { journal, space, launch, target, prior } = room;
     const name = names[index]!, own = join(members, name), other = join(members, names[1 - index]!);
-    const policy = transfer ? "retry-" + (route === "cold" ? "direct" : route)
+    const policy = pending ? (index ? scenario === "backup" || scenario === "revoked-first" ? "public" : "decline"
+      : route === "cli-gate" ? "pending-gate" : scenario === "withdraw-retry" ? "single-lookup" : "public")
+      : transfer ? "retry-" + (route === "cold" ? "direct" : route)
       : scenario === "withdraw" ? "single-lookup" : index ? "public"
       : scenario === "solo" || scenario === "decline" ? "decline" : scenario === "withhold" ? "withhold" : "public";
     const file = !prior && (route === "fresh" || route === "direct") ? "fresh.db" : "own.db";
     const phase = transfer ? prior ? "acquire" : "apply" : "answered";
     const person = custody?.people[index];
     const client = person?.worker(!!prior) ?? track(restrictedClient(own, other, [name, payer(name), join(own, file),
-      join(other, file), policy, phase], "inspection"));
+      join(other, file), policy, phase], "inspection", pending ? host : other));
     const dir = join(root, phase + "-signer-" + index);
     if (!person) mkdirSync(dir);
     const scope = { space, required: target, member: name, payer: payer(name), version: "1",
-      ask: false, answerScope: false, review: "share" };
+      ask: false, answerScope: false, review: "share", ...observerGrant(name) };
     const signer = person?.signer ?? track(restrictedClient(dir, members, [JSON.stringify(scope), "review",
-      String(findingDeadlineMs), String(deadline)], "inspection-owner"));
+      String(findingDeadlineMs), String(deadline)], "inspection-owner", pending ? host : members));
     const ready = await client.ready as { pin: string; denied: number };
     assert.equal(ready.denied, person ? 8 : 2);
     row.denied += ready.denied;
@@ -167,9 +178,10 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
   }
   type Peer = Awaited<ReturnType<typeof enroll>>;
 
-  async function wave(peers: Peer[]) {
+  async function wave(peers: Peer[], observedTurn?: PendingChoice, attention?: "wake" | "wait") {
+    if (observedTurn) assert.equal(peers.length, 1);
     const prepared = await Promise.all(peers.map(async ({ session, client, room, consult, views }) => {
-      const turn = session.prepareRecovery()!;
+      const turn = observedTurn ?? session.prepareRecovery()!;
       clean(turn.input);
       assert.deepEqual(turn.input.view, room.before);
       row.turns++;
@@ -184,7 +196,7 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
         assert.equal(session.request({ type: "brief" }).type, "brief");
       }
       if (consult) views.push(turn.input.view);
-      const choice = await client.ask({ ...turn.input, ...advice }) as { type: string };
+      const choice = await client.ask({ ...turn.input, ...advice, ...(attention && { attention }) }) as { type: string };
       if (choice.type === "wait") row.waits++;
       else assert.equal(choice.type, "lookup");
       return { turn, choice, room };
@@ -297,8 +309,8 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
       writeFileSync(join(members, name, "own.db"), "", { flag: "wx" });
       if (isolated || route === "fresh" || route === "direct") writeFileSync(join(members, name, "fresh.db"), "", { flag: "wx" });
     }
+    if (isolated || pending) mkdirSync(host);
     if (isolated) {
-      mkdirSync(host);
       custody = await privateTransfer(root, names, names.map(name => priorTarget(name === "Mira" ? "116" : "117")),
         currentTarget, route, deadline, track, counts);
     }
@@ -313,13 +325,38 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
     }
     const second = await enroll(1, b);
     const peers = scenario === "late" ? [second] : [first, second];
-    const interested = await wave(peers);
-    if ((transfer || route === "reconsider" || route === "separate-retry") && interested.length) {
-      row.retried++;
-      await wave(interested);
-    }
-    for (const room of new Set([a, b])) {
-      await compete(room, peers.filter(p => p.room === room && !(row.revoked && !p.index)));
+    if (pending && version) {
+      await pendingObserver({ root, start, signal, plan: pending, counts: observed, version,
+        first: first.session, second: second.session,
+        request: () => first.client.ask({ type: "review-attention" }),
+        async peer() {
+          if (scenario === "revoked-first") {
+            row.revoked = true;
+            assert.equal(first.session.request({ type: "brief" }).type, "refused");
+          }
+          await wave([second]);
+          if (!a.q.released) return false;
+          await compete(a, [second]);
+          return true;
+        },
+        async member(turn, attention) {
+          const interested = await wave([first], turn, attention);
+          if (interested.length) {
+            row.retried++;
+            await wave(interested);
+          }
+          await compete(a, [first]);
+        },
+      });
+    } else {
+      const interested = await wave(peers);
+      if ((transfer || route === "reconsider" || route === "separate-retry") && interested.length) {
+        row.retried++;
+        await wave(interested);
+      }
+      for (const room of new Set([a, b])) {
+        await compete(room, peers.filter(p => p.room === room && !(row.revoked && !p.index)));
+      }
     }
     for (const peer of peers) peer.session.close();
     assert.deepEqual(await receiver.ask({ type: "counts" }), {
@@ -337,5 +374,5 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
     rmSync(root, { recursive: true, force: true });
     row.wallUs = Math.ceil((performance.now() - start) * 1000);
   }
-  return isolated ? { ...row, ...earlier, ...counts } : transfer ? { ...row, ...earlier } : row;
+  return pending ? { ...row, ...observed } : isolated ? { ...row, ...earlier, ...counts } : transfer ? { ...row, ...earlier } : row;
 }

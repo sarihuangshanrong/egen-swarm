@@ -37,3 +37,7 @@
 122	Compress	Jade 7	lossy	failed	run-122a
 123	Restore	Maple 5	annotations	failed	run-123
 123	Restore	Maple 5	attachments	passed	run-123a
+124	Export	Rowan 6	footnotes	failed	run-124
+124	Export	Rowan 6	endnotes	passed	run-124a
+125	Render	Sable 3	diagrams	passed	run-125
+125	Render	Sable 3	tables	failed	run-125a
