@@ -9,7 +9,7 @@ elapsed times and Magpie usage records are real.
 ## Did the two browser checks reach review?
 
 **2026-12-28 · One owner, two installed clients.** The
-[check plan](../product/evaluation.md#can-a-desk-volunteer-return-a-check-receipt)
+[check plan](../product/evaluation.md#can-a-volunteer-return-a-check-receipt)
 started with the existing release discussion. Both model decisions used
 the public check description and generation. Both adapters volunteered
 for each check. Their faster offer won in each case. The late offers

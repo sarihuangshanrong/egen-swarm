@@ -1949,7 +1949,7 @@ of a client transcript fails the check. Test those cases offline. Report
 gateway estimates separately from bills. This trial checks routing and
 leaves both actual release checks unexecuted.
 
-## Can a desk volunteer return a check receipt?
+## Can a volunteer return a check receipt?
 
 The ZCode desk recorded a claim but could not execute either check.
 Use the same synthetic offline question, two disposable clients and the
