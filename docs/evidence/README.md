@@ -6,6 +6,55 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can a withdrawal interrupt a pending decision?
+
+**2026-12-28 · One Mac, automated owners.** A valid withdrawal
+worked during enrollment before a turn began. While processing a turn,
+both the requester page and the host suppressed withdrawals. In the
+[predeclared comparison](../product/evaluation.md#can-either-owner-stop-a-pending-turn),
+all eight original attempts advanced to the next approval after the
+delayed result. The correction accepts a verified withdrawal separately
+from the pending operation and cancels the two local workers.
+
+The [process tests](../../test/owner-room.test.ts) ran each case once
+per owner, with a wrong signer first. Counts below sum each pair.
+The browser operation and provider in this table were scripted.
+
+| Point of withdrawal | Requests before fix | Requests after fix | Checks started after fix | Prior observations retained |
+| --- | ---: | ---: | ---: | ---: |
+| Two pending draft decisions | 6 | 4 | 0 | 0 |
+| First-launch clarification | 8 | 8 | 0 | 0 |
+| First-launch result pending | 8 | 6 | 2 | 0 |
+| Configured-use decision pending | 8 | 8 | 2 | 2 |
+
+All eight corrected withdrawals returned a stopped room within 1 ms
+each on this run. The late answers produced no additional action.
+Of 16 expected observations, 14 were missing at stop. Both unfinished
+checks stayed unresolved. Neither the earlier room's signature nor
+an approval submitted as a withdrawal succeeded. A valid withdrawal
+survived expiry of a check ticket while the room remained open.
+
+The [installed-client exercise](../../scripts/verify-owner-models.ts)
+used OpenClaw and Hermes with a temporary loopback provider. Four
+scripted offers reached review in 8353 ms, with both real Chrome
+observations. The control's USD 0.004 was an artificial fixture total.
+In the interruption run, the provider held two draft requests. From
+the signing click, the host stopped in 8 ms and both HTTP connections
+closed with the pending turn settled by 208 ms. Total wall time was
+3178 ms. Both requests counted as cancelled, with zero matches and
+unknown cost. Both checks were missing. Neither run accepted a draft,
+so cost per verified delivery is undefined. No paid provider ran.
+
+In [ten Chrome discussions](../../test/e2e/owners-web.test.ts), five
+reached local acceptance with 10 verified checks. The mobile requester
+saw a stop in 51 ms while two choices were outstanding. In a separate
+room the first Chrome run finished but the host had no receipt when
+the other owner withdrew. The stop acknowledgement was dropped.
+One read restored the unresolved status in 46 ms. Delivering that
+result late started no new operation. Attempts already received by an
+external provider could still be billed. A trusted requester still has
+to relay each owner's withdrawal.
+
 ## What happens when the requester misses a reply?
 
 **2026-12-28 · Chrome with automated signing tabs.** In the

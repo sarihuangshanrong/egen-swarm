@@ -21,20 +21,25 @@ function run(task: () => unknown) {
       "操作未通过。请核对成员、完整代码和有效时间，或检查是否已有房间。");
   });
 }
-let busy = false;
+let busy: HTMLButtonElement | undefined;
 function button(parent: HTMLElement, id: string, label: string, task: () => unknown, style = "primary") {
   const el = add(parent, "button", label, id);
   el.className = style;
   el.onclick = () => {
-    if (busy) return;
-    busy = el.disabled = true;
+    if (busy || withdraw.disabled) return;
+    busy = el;
+    el.disabled = true;
     const old = el.textContent;
     if (id === "clarify") el.textContent = say("Waiting for volunteers…", "正在等待成员自愿认领…");
     if (id === "submit") el.textContent = say("Verifying and waiting for members…", "正在验证并等待成员响应…");
     if (id === "start" && document.querySelector("input:checked")) el.textContent = say("Confirm on your Mac…", "请在本机确认…");
     run(async () => {
       try { await task(); }
-      finally { busy = el.disabled = false; el.textContent = old; }
+      finally {
+        if (busy === el) busy = undefined;
+        el.disabled = false;
+        el.textContent = old;
+      }
     });
   };
 }
@@ -63,11 +68,19 @@ const time = (deadline: number) => new Date(deadline).toLocaleTimeString(zh ? "z
 const describe = (scope: string) => scope === "clean" ? say("First launch offline with an empty cache", "空缓存首次离线启动")
   : say("Offline launch after online setup", "完成联网设置后离线启动");
 let token = "", state: State | undefined, uncertain = false;
+let revision = 0;
 async function post(action: string, value: unknown) {
+  const before = revision;
   const result = await fetch("/room", { method: "POST", headers: { "content-type": "application/json",
     ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]) }).catch(() => undefined);
-  if (result && !result.ok && (action !== "state" || result.status !== 409)) throw new Error();
   const data = result?.ok && await result.json().catch(() => undefined);
+  // An earlier enrollment or check response can arrive after a stop.
+  if (before !== revision) return;
+  if (result && !result.ok && (action !== "state" || result.status !== 409)) throw new Error();
+  if (action === "withdraw" || data?.phase === "stopped" || action === "close") {
+    revision++;
+    busy = undefined;
+  }
   if (!data) {
     if (!token || action === "close") throw new Error();
     // Keep the capability in this tab only. A lost reply may follow a
@@ -80,6 +93,31 @@ async function post(action: string, value: unknown) {
   if (action === "close") { token = ""; state = undefined; }
   else { token = data.token ?? token; state = data; }
   render();
+}
+// A separate control stays usable during a request or a lost response.
+// It only accepts a withdrawal, never a second approval or enrollment.
+const interrupt = byId("interrupt") as HTMLDetailsElement;
+const withdrawal = byId("withdrawCode") as HTMLTextAreaElement;
+const withdraw = byId("withdrawNow") as HTMLButtonElement;
+withdraw.onclick = () => {
+  withdraw.disabled = true;
+  run(async () => {
+    try { await post("withdraw", withdrawal.value.trim()); }
+    finally { withdraw.disabled = false; }
+  });
+};
+function withdrawalControl() {
+  interrupt.hidden = !state || !["enroll", "check", "review", "idle"].includes(state.phase);
+  if (interrupt.hidden) {
+    withdrawal.value = "";
+    interrupt.open = false;
+    return;
+  }
+  byId("withdrawLabel").textContent = say("Submit an owner’s withdrawal", "提交所有者撤回码");
+  byId("withdrawNote").textContent = say("Available while agents are working. A verified withdrawal stops the room. Requests already sent may still be billed.",
+    "智能体工作时也可提交。验证撤回签名后，房间会停止。已发出的请求仍可能收费。");
+  byId("withdrawPrompt").textContent = say("Signed withdrawal from either owner", "任一所有者签署的撤回码");
+  withdraw.textContent = say("Verify and stop", "验证并停止");
 }
 function requester() {
   if (!state) {
@@ -196,10 +234,16 @@ function requester() {
     const reply = field(main, "reply", phase === "idle" ? say("Signed withdrawal", "签名撤回码") : say("Signed reply or withdrawal", "签名回复或撤回码"));
     button(main, "submit", say("Verify reply", "验证回复"), () => post("reply", reply.value.trim()));
   }
+  if (phase === "stopped" && [view.work.clean, view.work.workaround].some(
+    item => item.phase === "unknown" || item.phase === "in-flight")) {
+    add(main, "p", say("A check had already started. Its outcome is unknown. No retry.",
+      "检查已启动，结果尚未确认，不会重试。"), "unresolved");
+  }
   if (state.models) {
-    const { members, turns, failed, usage } = state.models;
+    const { members, turns, failed, cancelled, usage } = state.models;
     add(main, "p", "ZCode · " + members.join(" + ") + " · " + turns + say(" decisions", " 次决策")
-      + " · " + failed + say(" failed", " 次失败"), "turns");
+      + " · " + failed + say(" failed", " 次失败")
+      + (cancelled ? " · " + cancelled + say(" cancelled", " 次已取消") : ""), "turns");
     if (usage.attempts) {
       add(main, "p", say("Matched ", "已匹配 ") + usage.matched + "/" + usage.attempts + " · "
         + (usage.usd === null ? say("Cost unknown", "费用未知") : say("Gateway estimate USD ", "网关估算 USD ") + usage.usd), "cost");
@@ -341,11 +385,12 @@ function render() {
   document.body.classList.toggle("pairing", !signer && !state);
   main.replaceChildren();
   details.replaceChildren();
+  withdrawalControl();
   if (signer) owner(); else requester();
 }
 byId("language").onclick = () => {
   if (busy) return;
-  const fields = [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea:not([readonly])")];
+  const fields = [...main.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea:not([readonly])")];
   zh = !zh;
   render();
   for (const field of fields) {

@@ -31,6 +31,9 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
   const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada", ownerKeys: keys });
   const root = mkdtempSync(join(realpathSync(tmpdir()), "egen-consent-"));
   const lifetime = new AbortController();
+  // Stopping work leaves the requester able to inspect evidence and costs.
+  const withdrawal = new AbortController();
+  const work = AbortSignal.any([lifetime.signal, withdrawal.signal]);
   const clients: Client[] = [];
   const until = now() + 600_000;
   let closed: Promise<void> | undefined;
@@ -59,7 +62,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       finally { db.close(); }
     }
     for (const name of names) clients.push(ownerClient(room, root, name, name === "Mira" ? "Jules" : "Mira",
-      lifetime.signal, false, true, decisions.choice(name), 60_000));
+      work, false, true, decisions.choice(name), 60_000));
     const peers = await Promise.all(names.map(async (name, i) => {
       const client = clients[i]!, owner = principal(name), key = keys.get(owner)!;
       const member = await client.enrollment();
@@ -91,6 +94,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     async function advance() {
       for (let round = 0; round < 14; round++) {
         const turns = await Promise.allSettled(order.map(p => p.client.propose()));
+        work.throwIfAborted();
         current(pending?.deadline);
         const proposals = turns.map(turn => {
           if (turn.status === "rejected") throw turn.reason;
@@ -121,7 +125,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
             const scope = command.scope, operation = room.view().work[scope].operation;
             if (!operation) throw new Error("No operation");
             pending = undefined;
-            const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(30_000)]);
+            const signal = AbortSignal.any([work, AbortSignal.timeout(30_000)]);
             const observed = await check(scope, signal);
             signal.throwIfAborted();
             current();
@@ -135,25 +139,33 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       }
       throw new Error("No progress");
     }
-    async function respond(raw: string) {
-      if (busy || closed || !["enroll", "check", "review", "idle"].includes(phase) || typeof raw !== "string" || raw.length > 600) return;
+    async function respond(raw: string, withdrawalOnly = false) {
+      if (closed || !["enroll", "check", "review", "idle"].includes(phase) || typeof raw !== "string" || raw.length > 600) return;
       let message;
       try { message = JSON.parse(raw); } catch { return; }
       if (!Array.isArray(message) || message.length !== 3) return;
       const [name, action, proof] = message;
       const peer = peers.find(p => p.name === name);
       if (!peer || typeof action !== "string") return;
+      const valid = (value: string, signature: unknown) => typeof signature === "string" && /^[0-9a-f]{128}$/.test(signature)
+        && verify(null, Buffer.from(value), peer.key, Buffer.from(signature, "hex"));
+      const signed = (request: string) => valid(JSON.stringify(["Egen Swarm owner reply v1", request, action]), proof);
+      // A withdrawal is bound to this admission, independent of any short-lived
+      // check ticket. It never acquires or releases the active writer's lock.
+      if (action === "stop") {
+        if (!signed(peer.identity)) return;
+        current();
+        phase = "stopped";
+        pending = undefined;
+        withdrawal.abort();
+        peer.client.owner.revoke();
+        return state();
+      }
+      if (withdrawalOnly || busy) return;
       busy = true;
       try {
         current(pending?.deadline);
-        const valid = (value: string, signature: unknown) => typeof signature === "string" && /^[0-9a-f]{128}$/.test(signature)
-          && verify(null, Buffer.from(value), peer.key, Buffer.from(signature, "hex"));
-        const signed = (request: string) => valid(JSON.stringify(["Egen Swarm owner reply v1", request, action]), proof);
-        if (action === "stop" && signed(peer.identity)) {
-          peer.client.owner.revoke();
-          pending = undefined;
-          phase = "stopped";
-        } else if (phase === "enroll" && action === "join" && !peer.session && Array.isArray(proof) && proof.length === (peer.route ? 3 : 2)) {
+        if (phase === "enroll" && action === "join" && !peer.session && Array.isArray(proof) && proof.length === (peer.route ? 3 : 2)) {
           // Generic remote permission alone cannot authorize a provider.
           if (peer.route && !valid(JSON.stringify(["Egen Swarm model consent v1", peer.invite]), proof[2])) return;
           // Check both halves before consuming either one-use challenge.
@@ -163,6 +175,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
           peer.session = peer.port.connect(peer.port.ticket, proof[1]);
           if (!peer.session) throw new Error("Missing approval proof");
           if (await peer.client.start({ admit: async () => port }) !== 2) throw new Error("Isolation failed");
+          work.throwIfAborted();
           order.push(peer);
           if (order.length === 2) await advance();
         } else if (phase === "check" && pending?.peer === peer && (action === "allow-once" || action === "deny")
@@ -174,6 +187,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         } else return;
         return state();
       } catch (error) {
+        if (withdrawal.signal.aborted && !closed) return state();
         await close();
         throw error;
       } finally { busy = false; }
@@ -189,13 +203,15 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         await advance();
         return state();
       } catch (error) {
+        if (withdrawal.signal.aborted && !closed) return state();
         await close();
         throw error;
       } finally { busy = false; }
     }
-    return { state, respond, requestEvidence, close, snapshot: () => busy ? undefined : state(), async usage() {
+    const updating = () => busy && !withdrawal.signal.aborted;
+    return { state, respond, requestEvidence, close, snapshot: () => updating() ? undefined : state(), async usage() {
       current();
-      if (busy || !models) return;
+      if (updating() || !models) return;
       await decisions.refresh();
       return state();
     }, accept(version: number) {

@@ -311,3 +311,10 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
  #pair .avatar{width:36px;height:36px}
  #pair section{padding:12px}
 }
+
+#interrupt{margin:0 0 18px;padding:10px 16px;border:1px solid #533941;background:#211b28;border-radius:13px}
+#interrupt summary{margin:0;color:#ffb7aa}
+#interrupt p{margin-top:8px;font-size:14px}
+#interrupt textarea{display:block;max-width:560px}
+#withdrawNow{margin:12px 0 4px}
+#unresolved{color:#ffd598}

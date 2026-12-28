@@ -24,6 +24,13 @@
       </div>
     </section>
     <div id="error" role="alert" hidden></div>
+    <details id="interrupt" hidden>
+      <summary id="withdrawLabel"></summary>
+      <p id="withdrawNote"></p>
+      <label for="withdrawCode" id="withdrawPrompt"></label>
+      <textarea class="exchange" id="withdrawCode" rows="2" autocomplete="off" spellcheck="false" maxlength="600"></textarea>
+      <button class="secondary remove" id="withdrawNow"></button>
+    </details>
     <div class="columns">
       <section class="panel setup" id="main"></section>
       <section class="panel setup" id="details" aria-live="polite"></section>

@@ -2106,3 +2106,36 @@ nine seconds, with no additional model or Chrome activity. Fail on
 an automatic write retry, stale request, new authority or missing
 challenge. Drop a withdrawal response in another room and require
 a stopped room on recovery. Do not persist session credentials.
+
+## Can either owner stop a pending turn?
+
+Use the signed offline room with disposable workers. Compare a signed
+withdrawal before both admissions with one delivered during a blocked
+decision. Simulate two concurrent draft answers, a first-launch offer
+after clarification, an already dispatched Chrome check and a decision
+after one verified check. Reverse who withdraws, submit a mismatched
+proof first and let the delayed answers arrive after the stop. Require
+an authenticated stop before releasing the fixture, within one second
+in the process test and nine seconds in Chrome. Preserve every started
+request and any completed observation. Never attribute an unmatched
+request a zero price. Fail on a stale turn, extra dispatch, acceptance,
+disclosure, hidden withdrawal control or a stopped room that reopens.
+Report the pre-fix failure, decision and check counts, timing and
+missing evidence. Use scripted providers with no paid calls.
+
+Extend the pending-turn test to both installed CLIs. Hold the
+loopback provider's two draft requests without sending a response.
+After both arrive, sign a withdrawal in one of the test browsers.
+Within nine seconds require a visible stop, both HTTP connections
+closed, two cancelled decisions, no offers, zero checks and two
+unmatched attempts with no price. Compare with the ordinary scripted
+offer control. Keep the live provider disabled for this test.
+
+For a dispatched check, delay delivery of a real Chrome result until
+the other owner stops the discussion. Drop the stop acknowledgement.
+A single read must show a stopped room and an unresolved outcome
+before releasing that delayed result. Require the same outcome after
+delivery, without another check. Also test an expired check ticket
+while the admission remains valid and an earlier room's signature
+with the same two public keys. No expired approval or stale signer
+may regain authority.

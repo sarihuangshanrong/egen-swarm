@@ -11,7 +11,7 @@ export type OwnerModels = { members: Member[]; engine: ReturnType<typeof zcodeEn
 // for new work without paying to reconsider the same question each round.
 export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined, current: () => void) {
   const asked = new Set<string>();
-  let failed = 0, elapsedMs = 0;
+  let failed = 0, cancelled = 0, elapsedMs = 0;
   function route(name: Member) {
     if (models?.members.includes(name)) return [runtimes[name], zcodeModel, "public-scope-generation", 3];
   }
@@ -32,6 +32,8 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
       asked.add(id);
       let requests = 0;
       const start = performance.now();
+      const cancel = () => { cancelled++; };
+      signal.addEventListener("abort", cancel, { once: true });
       const limit = AbortSignal.any([signal, AbortSignal.timeout(60_000)]);
       try {
         const reply = await engine.choose(runtimes[name], question, limit, () => requests++);
@@ -42,14 +44,17 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
           || (reply.choice !== "wait" && reply.choice !== "offer")) throw new Error("Invalid candidate");
         return reply;
       } catch {
-        failed++;
+        if (!signal.aborted) failed++;
         return wait;
-      } finally { elapsedMs += Math.ceil(performance.now() - start); }
+      } finally {
+        signal.removeEventListener("abort", cancel);
+        elapsedMs += Math.ceil(performance.now() - start);
+      }
     };
   }
   return {
     choice, route,
-    state: () => models && ({ members: models.members, turns: asked.size, failed, elapsedMs,
+    state: () => models && ({ members: models.members, turns: asked.size, failed, cancelled, elapsedMs,
       usage: models.engine.usage.state() }),
     refresh: () => models?.engine.usage.refresh(),
   };

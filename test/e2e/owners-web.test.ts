@@ -14,10 +14,24 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   const calls: string[] = [], errors: string[] = [];
   let confirmations = 0;
   const choices: string[] = [];
-  let posts = 0;
-  const app = await startOwners(0, (scope, signal) => {
+  let posts = 0, blocking = false;
+  let pending!: () => void, finish!: () => void;
+  const waiting = new Promise<void>(resolve => { pending = resolve; });
+  const released = new Promise<void>(resolve => { finish = resolve; });
+  t.after(() => finish());
+  let delayReceipt = false;
+  let observed!: () => void, deliver!: () => void;
+  const completed = new Promise<void>(resolve => { observed = resolve; });
+  const delayedReceipt = new Promise<void>(resolve => { deliver = resolve; });
+  t.after(() => deliver());
+  const app = await startOwners(0, async (scope, signal) => {
     calls.push(scope);
-    return checkBrowser(scope, signal);
+    const result = await checkBrowser(scope, signal);
+    if (delayReceipt) {
+      observed();
+      await delayedReceipt;
+    }
+    return result;
   }, {
     async confirm(prompt) {
       assert.match(prompt, /Mira \/ openclaw, Jules \/ hermes/);
@@ -29,7 +43,11 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       return { remoteModel: zcodeModel, usage, async choose(runtime, input, _signal, count) {
         count();
         choices.push(runtime + "-" + input.scope);
-        usage.begin()(choices.at(-1)!);
+        const receipt = usage.begin();
+        if (blocking) {
+          if (choices.length === 2) pending();
+          await released;
+        } else receipt(choices.at(-1)!);
         return { turn: input.turn, choice: confirmations >= 3 && input.scope === "clean" && runtime === "hermes" ? "wait" : "offer" };
       } };
     },
@@ -39,7 +57,10 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   const began = performance.now();
   const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
     ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
-  t.after(() => browser.close());
+  t.after(async () => {
+    t.diagnostic("Closing signing browser at " + Math.ceil(performance.now() - began) + " ms");
+    await browser.close();
+  });
   const host = await browser.newPage({ locale: "en-US" });
   const a = await browser.newPage({ locale: "en-US" });
   const b = await browser.newPage({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
@@ -98,14 +119,19 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   await asset.saveAs(path);
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
   const file = pathToFileURL(path).href;
-  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "signed", "idle", "clarify"] as const) {
-    offline = outcome !== "allow";
-    await b.context().setOffline(offline);
+  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "signed", "idle", "clarify", "unresolved", "interrupt"] as const) {
     const start = performance.now();
+    if (outcome === "portable") {
+      await b.context().setOffline(true);
+      offline = true;
+    }
     calls.length = 0;
     choices.length = 0;
-    const signedRoom = outcome === "signed" || outcome === "idle" || outcome === "clarify";
+    blocking = outcome === "interrupt";
+    delayReceipt = outcome === "unresolved";
+    const signedRoom = outcome === "signed" || outcome === "idle" || outcome === "clarify" || blocking;
     await Promise.all([host.goto(app.url), a.goto(app.url + "/sign"), b.goto(offline ? file : remote.url + "/sign")]);
+    assert.equal(await b.evaluate(() => navigator.onLine), !offline);
     await a.click("#Mira");
     await b.click("#Jules");
     const pa = await a.inputValue("#pin"), pb = await b.inputValue("#pin");
@@ -166,8 +192,43 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await submit(JSON.stringify(wrong), true);
       assert.deepEqual(choices, []);
       await submit(signed);
+      if (blocking && name === "Jules") break;
       await host.locator(selector).waitFor({ state: "detached" });
       await submit(signed, true);
+    }
+    if (blocking) {
+      await waiting;
+      assert.ok(await host.isDisabled("#submit"));
+      await host.setViewportSize({ width: 390, height: 844 });
+      await b.click("#stop");
+      const withdrawal = await b.inputValue("#output");
+      await host.click("#withdrawLabel");
+      await host.fill("#withdrawCode", withdrawal.replace("Jules", "Mira"));
+      await host.click("#withdrawNow");
+      await host.locator("#error").waitFor();
+      await host.fill("#withdrawCode", withdrawal);
+      const at = performance.now();
+      await host.click("#withdrawNow");
+      await host.getByText("Room stopped", { exact: true }).waitFor();
+      const stopMs = Math.ceil(performance.now() - at);
+      assert.ok(stopMs < 9000);
+      assert.equal(await host.inputValue("#withdrawCode"), "");
+      assert.match(await host.innerText("#turns"), /2 cancelled/);
+      assert.match(await host.innerText("#cost"), /0\/2.*Cost unknown/);
+      assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const late = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
+      finish();
+      assert.equal((await late).status(), 200);
+      await host.click("#usage");
+      await host.getByText("Room stopped", { exact: true }).waitFor();
+      assert.equal(await host.locator("#accept,#request,#submit").count(), 0);
+      assert.deepEqual(choices.sort(), ["hermes-draft", "openclaw-draft"]);
+      assert.deepEqual(calls, []);
+      assert.deepEqual(errors, []);
+      await host.click("#close");
+      await host.locator("#start").waitFor();
+      t.diagnostic(JSON.stringify({ outcome, stopMs, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
+      continue;
     }
     if (outcome === "idle" || outcome === "clarify") {
       assert.match(await host.innerText("#gap"), /empty cache/);
@@ -222,6 +283,29 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       assert.deepEqual(calls, []);
       if (outcome === "clarify") await loseResponse();
       await submit(first);
+      if (delayReceipt) {
+        await completed;
+        await a.click("#stop");
+        await host.click("#withdrawLabel");
+        await host.fill("#withdrawCode", await a.inputValue("#output"));
+        await loseResponse();
+        await host.click("#withdrawNow");
+        await recover();
+        await host.getByText("Room stopped", { exact: true }).waitFor();
+        assert.match(await host.innerText("#unresolved"), /unknown/);
+        const late = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
+        deliver();
+        assert.equal((await late).status(), 200);
+        assert.match(await host.innerText("#unresolved"), /unknown/);
+        assert.equal(await host.locator("#request,#accept").count(), 0);
+        assert.deepEqual(calls, ["clean"]);
+        assert.deepEqual(choices, []);
+        assert.deepEqual(errors, []);
+        await host.click("#close");
+        await host.locator("#start").waitFor();
+        t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
+        continue;
+      }
       if (outcome === "clarify") await recover();
       await host.waitForFunction(() => (document.querySelector<HTMLTextAreaElement>("#request")?.value ?? "").includes("workaround"));
       await submit(first, true);

@@ -515,7 +515,15 @@ Retest The [browser exercise](evidence/README.md#what-happens-when-the-requester
 
 Gap The requester must keep the original tab open and relay withdrawals. The reply recovery is local. Independent owners, matched live comparisons, billing, Jev availability and requester review remain outstanding.
 
-Next Test withdrawal during a pending model decision in the signed room. Require a visible stop and no further work after a verified withdrawal. Count any request already sent. Keep the live comparison separate and resume Jev only after the access condition changes.
+Observed The normal busy lock rejected valid owner withdrawals in eight out of eight pending-turn tests. Four attempts made an additional model request after the rejected withdrawal.
+
+Decision Verify withdrawal separately against the owner's current admission. Stop both workers and cancel local requests immediately. Leave prior observations and attempted usage available to the requester. Keep interrupted checks unresolved.
+
+Retest The [withdrawal matrix](evidence/README.md#can-a-withdrawal-interrupt-a-pending-decision) stopped all eight rooms and preserved both prior observations. The installed clients closed two outstanding local HTTP requests. Chrome recovered a lost withdrawal acknowledgement with the receipt still unresolved.
+
+Gap Tests used synthetic owners and local providers. A trusted requester still relays stop messages. A closed local connection cannot establish a remote refund. Independent owners, live comparisons, actual pricing, Jev availability and requester review remain outstanding.
+
+Next Check whether an owner can verify receipt of a withdrawal when a requester loses the acknowledgement or relays a stale confirmation. Keep proof limited to the current signed admission and avoid sharing either member's private data. Resume Jev only after its access condition changes.
 
 ## Stage 7 · Continuity
 

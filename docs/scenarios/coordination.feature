@@ -478,3 +478,12 @@ Feature: Finding work and keeping commitments without a lead
     Then the requester can read the current state without repeating the operation
     And no additional paid choice or browser check runs
     And a withdrawn room stays stopped
+
+  @ES-07 @ES-09 @ES-20
+  Scenario: An owner withdraws while the requester is waiting for decisions
+    Given both members have consented and a model request is outstanding
+    When the requester submits either owner's signed withdrawal before the reply
+    Then the room reports the stop without waiting for the model
+    And a late offer cannot trigger another decision, check or draft
+    And a started request still counts even when its price is unknown
+    And an earlier observation remains visible while a missing receipt stays unresolved

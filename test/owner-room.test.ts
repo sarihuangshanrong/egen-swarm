@@ -252,3 +252,117 @@ for (const scenario of ["control", "offer", "reverse", "two gaps", "wait again",
     assert.equal(review.models!.turns, calls.size);
   });
 }
+
+function barrier() {
+  let resolve!: () => void;
+  const promise = new Promise<void>(done => { resolve = done; });
+  return { promise, resolve };
+}
+
+for (const during of ["draft", "clarification", "browser", "workaround"] as const) {
+  for (const signer of ["Mira", "Jules"] as const) {
+    test("Signed withdrawal during " + during + " by " + signer,
+      { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const a = owner("Mira"), b = owner("Jules");
+      const atBarrier = barrier(), release = barrier();
+      const held: AbortSignal[] = [], checks: string[] = [];
+      async function hold(signal: AbortSignal) {
+        held.push(signal);
+        if (held.length === (during === "draft" ? 2 : 1)) atBarrier.resolve();
+        // A slow provider may ignore cancellation and still answer successfully.
+        await release.promise;
+      }
+      const usage = deskUsage(async () => "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n");
+      const room = await ownerRoom([a.pin, b.pin], async (scope, signal) => {
+        checks.push(scope);
+        if (during === "browser") await hold(signal);
+        return scope === "clean" ? "empty-offline" : "cached-offline";
+      }, Date.now, {
+        members: ["Mira", "Jules"],
+        engine: { remoteModel: zcodeModel, usage, async choose(runtime, input, signal, count) {
+          count();
+          usage.begin();
+          const gap = during === "clarification" && input.scope === "clean";
+          if (input.scope === during || (gap && runtime === "openclaw")) await hold(signal);
+          return { turn: input.turn, choice: gap && runtime === "hermes" ? "wait" : "offer" };
+        } },
+      });
+      t.after(async () => { release.resolve(); await room.close(); });
+      const [first, second] = room.state().invitations;
+      const login = b.enroll(second!.request);
+      await room.respond(a.enroll(first!.request));
+      const pending = (async () => {
+        const joined = (await room.respond(login))!;
+        if (during === "draft") return joined;
+        if (during === "clarification") return room.requestEvidence(joined.clarification!.after);
+        return room.respond(b.allow(joined.pending!.request));
+      })();
+      await Promise.race([atBarrier.promise, pending.then(() => { throw new Error("Missed barrier"); })]);
+      const withdraw = signer === "Mira" ? a.stop(first!.request) : b.stop(second!.request);
+      const forged = JSON.parse(withdraw);
+      forged[0] = signer === "Mira" ? "Jules" : "Mira";
+      assert.equal(await room.respond(JSON.stringify(forged)), undefined);
+      assert.equal(await room.respond(login), undefined);
+      assert.ok(held.every(s => !s.aborted));
+      const start = performance.now();
+      const stopped = await room.respond(withdraw);
+      const elapsed = performance.now() - start;
+      const snapshot = room.snapshot();
+      const aborted = held.every(s => s.aborted);
+      release.resolve();
+      const late = await pending;
+      t.diagnostic(JSON.stringify({ during, signer, stopMs: Math.ceil(elapsed), stopped: stopped?.phase ?? false,
+        phaseAfterReply: late?.phase, requests: usage.state().attempts, checks }));
+      assert.equal(stopped?.phase, "stopped");
+      assert.ok(elapsed < 1000);
+      assert.ok(aborted);
+      assert.deepEqual(snapshot, stopped);
+      assert.equal(stopped.models!.cancelled, during === "browser" ? 0 : held.length);
+      assert.equal(late?.phase, "stopped");
+      assert.equal(late?.pending, undefined);
+      assert.equal(room.accept(2), undefined);
+      assert.equal(await room.respond(withdraw), undefined);
+      assert.deepEqual(late?.view, stopped!.view);
+      assert.equal(stopped!.view.accepted, undefined);
+      const expected = { draft: 2, clarification: 4, browser: 3, workaround: 4 }[during];
+      assert.equal(stopped!.models!.usage.attempts, expected);
+      const final = (await room.usage())!;
+      assert.equal(final.models!.turns, expected);
+      assert.equal(final.models!.failed, 0);
+      assert.equal(final.models!.cancelled, stopped.models!.cancelled);
+      assert.equal(final.models!.usage.attempts, expected);
+      assert.equal(final.models!.usage.usd, null);
+      assert.deepEqual(checks, during === "browser" || during === "workaround" ? ["clean"] : []);
+      assert.equal(final.view.events.filter(e => e.type === "sandbox.observed").length, Number(during === "workaround"));
+      assert.doesNotMatch(JSON.stringify(final.view), /[0-9a-f]{64}|zcode|hermes|openclaw/i);
+    });
+  }
+}
+
+test("Withdrawal requires the current admission and survives expiry of a check ticket",
+  { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const a = owner("Mira"), b = owner("Jules");
+    let now = Date.now(), runs = 0;
+    const open = () => ownerRoom([a.pin, b.pin], async () => { runs++; return "empty-offline"; }, () => now);
+    const first = await open();
+    const old = a.stop(first.state().invitations[0]!.request);
+    await first.close();
+    const room = await open();
+    t.after(room.close);
+    const [ma, mb] = room.state().invitations;
+    const enrollment = a.enroll(ma!.request);
+    assert.equal(await room.respond(enrollment, true), undefined);
+    assert.equal(await room.respond(old, true), undefined);
+    assert.equal(room.state().invitations.length, 2);
+    await room.respond(enrollment);
+    const joined = (await room.respond(b.enroll(mb!.request)))!;
+    const ticket = joined.pending!;
+    const approval = b.allow(ticket.request);
+    assert.equal(await room.respond(approval, true), undefined);
+    assert.equal(runs, 0);
+    now = ticket.deadline;
+    assert.ok(now < joined.until);
+    assert.equal((await room.respond(a.stop(ma!.request), true))?.phase, "stopped");
+    assert.equal(await room.respond(approval), undefined);
+    assert.equal(runs, 0);
+  });

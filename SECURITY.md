@@ -114,6 +114,11 @@ room, expose either service externally or forward these ports.
 
 Each approval covers one member, check, generation, request and deadline.
 Delivery is manual. A signed denial or withdrawal takes effect when
-submitted to the host. It cannot undo a previous launch. Closing a
-signing tab loses the key and does not revoke an earlier grant.
+verified by the host. Either owner's withdrawal can interrupt a
+pending turn. This stops both workers in the disposable room and
+requests cancellation of local inference and browser activity. It
+cannot undo a previous launch, guarantee cancellation at a provider
+or erase a charge. An outcome without a confirmed receipt remains
+unknown. Closing a signing tab loses the key and does not revoke an
+earlier grant.
 This disposable exercise has no restart recovery or automatic delivery.

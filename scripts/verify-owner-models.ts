@@ -16,7 +16,9 @@ const args = process.argv.slice(2);
 const live = args.length === 1 && args[0] === "--live";
 const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
-assert.ok(!args.length || live || control || clarify, "Use --control, --clarify or --live separately");
+const withdraw = args.length === 1 && args[0] === "--withdraw";
+assert.ok(!args.length || live || control || clarify || withdraw, "Use --control, --clarify, --withdraw or --live separately");
+let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
 const checks: string[] = [];
@@ -35,6 +37,13 @@ const gateway = createServer(async (req, res) => {
   const wait = (control || clarify) && prompts.length === 2;
   if (wait) assert.match(prompt, /fresh installation/);
   prompts.push(prompt);
+  if (withdraw) {
+    res.once("close", () => {
+      if (!res.writableEnded && ++disconnected === 2) gateway.emit("cancelled");
+    });
+    if (prompts.length === 2) gateway.emit("waiting");
+    return;
+  }
   res.end(JSON.stringify({ id: "fixture-" + prompts.length, model: zcodeModel,
     choices: [{ finish_reason: "stop", message: { content: wait ? "wait" : "offer" } }] }));
 });
@@ -78,7 +87,27 @@ try {
     assert.match(await page.innerText("#grant"), /zcode\/GLM-5.3-Flash/);
     await page.click("#join");
     assert.equal(usage.state().attempts, 0);
-    assert.ok(await room.respond(await page.inputValue("#output")));
+    const signed = await page.inputValue("#output");
+    if (!withdraw || name !== "Jules") {
+      assert.ok(await room.respond(signed));
+      continue;
+    }
+    const waiting = once(gateway, "waiting", { signal: AbortSignal.timeout(60_000) });
+    const enrollment: ReturnType<Awaited<ReturnType<typeof ownerRoom>>["respond"]> = room.respond(signed);
+    await Promise.race([waiting, enrollment.then(() => { throw new Error("No pending decisions"); })]);
+    assert.equal(disconnected, 0);
+    const cancelled = once(gateway, "cancelled", { signal: AbortSignal.timeout(9000) });
+    const at = performance.now();
+    await page.click("#stop");
+    const result = await room.respond(await page.inputValue("#output"), true);
+    assert.equal(result?.phase, "stopped");
+    const stopMs = Math.ceil(performance.now() - at);
+    const [late] = await Promise.all([enrollment, cancelled]);
+    assert.equal(late?.phase, "stopped");
+    assert.deepEqual(late.view, result.view);
+    const drainMs = Math.ceil(performance.now() - at);
+    console.log({ stopMs, drainMs, disconnected });
+    assert.ok(drainMs < 9000);
   }
   if (control || clarify) {
     const idle = room.state();
@@ -110,9 +139,16 @@ try {
   assert.equal(view.accepted, undefined);
   assert.doesNotMatch(JSON.stringify(view), /owner-|[a-f0-9]{64}|ticket|signature|private-id|zcode/i);
   console.log({ phase, claims: view.events.filter(e => e.type === "work.claimed").map(e => [e.actor, e.scope]),
-    decisions: models!.turns, failed: models!.failed, elapsedDecisionMs: models!.elapsedMs,
+    decisions: models!.turns, cancelled: models!.cancelled, failed: models!.failed, elapsedDecisionMs: models!.elapsedMs,
     draft: view.draft?.version ?? null, citations: view.draft?.sources, accepted: false });
-  if (!live) {
+  if (withdraw) {
+    assert.equal(prompts.length, 2);
+    assert.equal(models!.turns, 2);
+    assert.equal(models!.cancelled, 2);
+    assert.equal(models!.failed, 0);
+    assert.equal(view.events.length, 1);
+    assert.deepEqual(checks, []);
+  } else if (!live) {
     assert.equal(prompts.length, control ? 3 : clarify ? 5 : 4);
     assert.equal(models!.failed, 0);
     assert.equal(reachedReview, !control);
@@ -124,8 +160,11 @@ try {
 } finally {
   const wallMs = Math.ceil(performance.now() - start);
   await usage.refresh();
-  console.log({ live, control, clarify, reachedReview, checks, wallMs, usage: usage.state() });
-  if (reachedReview === control || usage.state().matched !== usage.state().attempts || usage.state().usd === null) process.exitCode = 1;
+  const totals = usage.state();
+  console.log({ live, control, clarify, withdraw, reachedReview, checks, wallMs, usage: totals });
+  const accounted = withdraw ? totals.attempts === 2 && totals.matched === 0 && totals.usd === null
+    : totals.matched === totals.attempts && totals.usd !== null;
+  if (reachedReview !== (!control && !withdraw) || !accounted) process.exitCode = 1;
   await room?.close();
   await browser?.close();
   await app.close();

@@ -347,7 +347,11 @@ the requester sees the aggregate estimate.
 Run `npm run verify:owner-models` to use both installed clients with
 a temporary scripted provider. Compare the same initial wait with
 `npm run verify:owner-models -- --control` and
-`npm run verify:owner-models -- --clarify`. Only with separate authorization,
+`npm run verify:owner-models -- --clarify`. To check cancellation
+with two outstanding requests to that temporary provider, use
+`npm run verify:owner-models -- --withdraw`. Expect two cancellations,
+no browser checks, and unknown cost for both unmatched attempts.
+Only with separate authorization,
 `npm run verify:owner-models -- --live` uses the host's Magpie account
 for up to six paid completions. This standalone experiment automates
 the two browser signers against a disposable room. It never accepts a
@@ -369,7 +373,13 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    Submit the reply within two minutes. A fresh holder dispatch starts
    Chrome on the requester machine. No new permission carries over to
    the next check. **Sign withdrawal** produces a separate stop message.
-   The requester must submit it before further work to stop the exercise.
+   The requester opens **Submit an owner’s withdrawal**, pastes the
+   signed code and selects **Verify and stop**. This works during a
+   pending model choice or browser check, even when the usual reply
+   button is busy. Confirm **Room stopped**. An outstanding check
+   without a confirmed receipt stays unresolved. Do not repeat it.
+   Check usage before clearing the room. A cancellation cannot undo
+   a request the provider already received.
 5. Check the first version, challenge, two observations and v2 wording.
    **Accept v2 locally** is available only after both observations.
    **End and clear room** discards the exercise. Reloading a page loses
