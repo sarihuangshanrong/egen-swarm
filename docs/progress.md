@@ -771,7 +771,15 @@ Retest [Installed owner field](evidence/README.md#can-separate-client-installati
 
 Gap Separate installations used a single machine, automated approvals, mirrored files and scripted choices. Independent owners, matched private billing, Jev access and the original requester decision remain outstanding.
 
-Next Test the offline cost review against synthetic itemized provider records. Vary a repeated charge across devices and across rooms, a missing attempt, an unrelated line and a conflicting amount. Keep identifiers off all room and public records and do not accept aggregate estimates as distinct bills.
+Observed Gateway-only lookups returned the same synthetic amount for distinct invoices, a shared line and a withheld statement. Omitting one attempt produced a plausible lower total.
+
+Decision Compare all expected turns and itemized charges in a private synthetic preflight. Keep the field report unpriced and leave the operator review requirements intact.
+
+Retest [Twelve itemized controls](evidence/README.md#can-an-itemized-rehearsal-establish-actual-billing) retained only the distinct and unrelated-line cases. No price in this test came from a real statement.
+
+Gap No established billing source links disjoint charges to all turns. Two independently provisioned owners, live Jev access, matched costs and the original requester review remain outstanding.
+
+Next Deliver the first check request to an unrelated signing tab during the installed exercise. Require refusal with no new turn or launch, then recover through the intended device before the original deadline. Vary the enrollment order and preserve both reports.
 
 ## Stage 7 · Continuity
 
@@ -888,5 +896,13 @@ Decision Report the recorded status without inferring that work is exhausted. En
 Retest The [sequence check](evidence/README.md#can-release-verification-skip-the-live-reviews) rejected five premature release decisions. Independent preparation and the fully verified control passed.
 
 Gap Independent owners, authorized metering and the incomplete transfer comparison still block the live reviews. The private reporting route and release revision remain unconfirmed.
+
+Observed The earlier release matrix predated owner-device checks. An installed test could finish its work but hang in browser cleanup.
+
+Decision Repeat the offline source rehearsal for the corrected launcher and compare the complete archives. Check the private reporting route without changing repository settings.
+
+Retest The [installed checkpoint](evidence/README.md#can-the-installed-device-checkpoint-be-reproduced) passed 536 acceptance and four prior-host checks per runtime with identical source. Private vulnerability reporting remained disabled.
+
+Gap The two live milestones, confirmed reporting route and a reviewed release revision remain outstanding.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

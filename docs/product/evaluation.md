@@ -2746,3 +2746,26 @@ the corrected launch to close before the helper, retaining normal
 browser control and failing on a missing executable. Repeat the ten
 cases with teardown inside the same 60 and 180 second limits. Do not
 accept a packet if any cleanup fails. No live accounts or paid calls.
+
+### Offline pricing preflight
+
+Use only the public ten-case scripted packet at 07916c9 for the number
+of turns and whether a draft was verified. Create a hypothetical separate
+receipt, gateway amount and provider billing line for each of 34 turns,
+including those in the six rooms with no delivery. No actual statement,
+identifier or customer data may be read. The baseline is the single
+synthetic gateway snapshot interpreted by the comparison reader. It
+cannot establish invoice coverage.
+
+In 10 s, compare that baseline with a proposed private consistency
+check. Test twelve synthetic sets including an unrelated invoice line,
+a reused line across devices and across rooms, a repeated response,
+a missing attempt, a duplicate row, a withheld bill, a missing price,
+a price disagreement, a switched route and the distinct control.
+Require unique attempts and distinct charge lines priced at exactly
+1,000 microdollars per turn, except when injecting a disagreement.
+Only the distinct and unrelated controls should total USD 0.034 for
+four hypothetical verified deliveries. An ambiguous partial price,
+requester-visible ID, extra call or change to the original packet
+fails. The extra invoice fields are proposals and do not establish
+that any real provider offers this evidence.

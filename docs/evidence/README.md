@@ -3996,3 +3996,56 @@ finished in 982 ms on Node 26.15 and 1,445 ms on Node 22.19. A missing
 browser executable failed both probes. No model requests or task
 deliveries were involved. The field runner now awaits resource cleanup
 before checking the deadline or including the outcome in its packet.
+
+## Can an itemized rehearsal establish actual billing?
+
+This offline preflight used the number of turns and delivery counts
+from the [installed packet](2026-12-28-installed-device-field.json).
+It constructed hypothetical prices for all 34 turns across the ten
+rooms, including the six without deliveries. None of the amounts came
+from an account. Each synthetic gateway charge was USD 0.001, with a
+separate invented billing line for comparison. The original automated
+packet stayed unchanged.
+
+Twelve synthetic sets took 9 ms. The ordinary gateway lookup matched
+USD 0.034 in the distinct set and with one unrelated invoice line.
+It also matched USD 0.034 when a billing line was reused across devices
+or rooms, the statement was absent, a price disagreed or one bill was
+missing. Omitting a turn returned USD 0.033. Duplicate responses or
+gateway rows, a missing price and a route substitution each prevented
+a full gateway estimate. These are limits of using gateway matching
+alone to infer an invoice total.
+
+A separate consistency check required all expected turns, unique
+response and invoice lines and agreement on each amount. It accepted
+only the two intended controls at hypothetical USD 0.0085 per
+simulated delivery. This does not establish that a real statement
+contains the required fields or that any two bills are distinct.
+No provider call, launch, new delivery or public billing record was
+created. No production price or review gate changed.
+
+## Can the installed device checkpoint be reproduced?
+
+The source at `07916c9` was exported twice on macOS 15.2 arm64 with
+Google Chrome 159.0.8154.113. Both independent offline installations
+passed 476 unit and integration tests, 41 CLI checks, 19 browser tests
+and four additional previous-host recovery tests. No skips occurred.
+
+| Runtime | Offline install | Acceptance | Previous host |
+| --- | ---: | ---: | ---: |
+| Node 22.19.0 with npm 10.9.3 | 1,550 ms | 216,157 ms | 387 ms |
+| Node 26.15.0 with npm 11.21.3 | 1,675 ms | 205,910 ms | 359 ms |
+
+Both 412-file archives matched each other byte for byte. SHA-256 was
+`322eaa86680e1a8df2a31becadb7135b0b34d89389077c1f59a328ac3dffbd75`.
+A separate checksum pass covered the local source bundle and both
+check reports. These tests use no paid inference. The [installed
+exercise](#can-separate-client-installations-reproduce-the-field-review)
+ran separately. Injecting an otherwise complete maintainer review
+into its automated packet was rejected. In-memory attempts to mark
+Stages 6 and 7 verified still failed for missing priced comparisons
+and incomplete transfer controls, respectively.
+
+A read-only GitHub check returned disabled for private vulnerability
+reporting. No setting changed. The source rehearsal provides no
+authorization to publish and no evidence of a confidential contact.
