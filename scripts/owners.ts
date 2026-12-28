@@ -44,7 +44,8 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     .replace('<link rel="stylesheet" href="/desk.css">', () => "<style>" + style + "</style>")
     .replace('<script type="module" src="/owners.js"></script>', () => '<script type="module">' + script + "</script>");
   const assets = new Map<string, [string, Buffer | string]>([
-    ["/", ["text/html", device ? html.replace("<body ", '<body data-owner="' + device.name + '" data-mode="' + device.mode + '" ')
+    ["/", ["text/html", device ? html.replace("<body ", '<body data-owner="' + device.name + '" data-mode="' + device.mode + '" '
+      + (device.installation ? "data-check-client " : ""))
       : native ? html.toString().replace("<body ", "<body data-zcode ") : html]], ["/sign", ["text/html", html]],
     ["/owner.html", ["text/html", portable]], ["/brand.png", ["image/png", logo]],
     ["/desk.css", ["text/css", style]], ["/owners.js", ["text/javascript", script]],

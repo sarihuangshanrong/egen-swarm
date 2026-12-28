@@ -1,3 +1,5 @@
+import { owner } from "../fixtures/owner-field.ts";
+import type { Installation } from "../../scripts/client-installation.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { outcome, select } from "./fixtures/device-pages.ts";
@@ -124,6 +126,10 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
         });
       t.after(app.close);
       const page = await open(app.url);
+      if (installed) {
+        await page.locator('#clientStatus[data-state="found"]').waitFor();
+        assert.equal(await page.locator("#clientIssue").count(), 0);
+      }
       assert.ok(await page.isHidden("#deviceTrack"));
       owners.set(name, page);
       assert.equal(await page.innerText("#title"), name);
@@ -271,5 +277,99 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
         elapsedMs: Math.ceil(performance.now() - started) }));
       throw error;
     }
+  });
+}
+
+if (!installed) for (const name of ["Mira", "Jules"] as const) {
+  test("Client repair / " + name, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    let status: Installation = "missing";
+    const posts: string[] = [];
+    const unexpected = async () => { throw new Error("Unexpected work"); };
+    const host = await startOwners(0, unexpected, undefined, "local");
+    t.after(host.close);
+    const app = await startOwners(0, undefined, undefined, "local", {
+      name, mode: "rehearsal", installation: () => status, confirm: unexpected, choose: unexpected,
+    });
+    t.after(app.close);
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const page = await browser.newPage({ locale: "en-US", viewport: { width: 320, height: 780 } });
+    const requester = await browser.newPage({ locale: "en-US" });
+    for (const p of [page, requester]) p.setDefaultTimeout(5000);
+    page.on("request", r => {
+      if (r.method() === "POST") posts.push(r.postDataJSON()[0]);
+    });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.route("**/agent", route => route.abort(), { times: 1 });
+    await page.goto(app.url);
+    const visible = (value: string) => page.locator('#clientStatus[data-state="' + value + '"]').waitFor();
+    await visible("unavailable");
+    assert.ok(await page.isHidden("#jump" + name));
+    const art = page.locator(".link-art .avatar:visible svg");
+    assert.equal(await art.evaluate(e => getComputedStyle(e).animationName), "none");
+    await page.click("#retryClient");
+    await visible("missing");
+    assert.match(await page.innerText("#clientIssue"), name === "Mira" ? /OPENCLAW_CLI/ : /HERMES_CLI/);
+    assert.ok(await page.isHidden("#jump" + name));
+    assert.ok(await page.isHidden("#" + name));
+    await page.click("#language");
+    assert.match(await page.innerText("#clientStatus"), /未找到客户端/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    status = "layout";
+    await page.click("#retryClient");
+    await visible(status);
+    assert.ok(await page.isHidden("#" + name));
+    status = "found";
+    await page.click("#retryClient");
+    await visible(status);
+    assert.equal(await page.locator("#clientIssue").count(), 0);
+    const shortcut = page.locator("#jump" + name);
+    assert.ok(await shortcut.isVisible());
+    assert.equal(await shortcut.getAttribute("aria-label"), await page.innerText("#" + name));
+    await page.click("#language");
+    assert.equal(await shortcut.getAttribute("aria-label"), await page.innerText("#" + name));
+    await shortcut.focus();
+    await page.mouse.move(205, 170);
+    const eyes = art.locator(".gaze");
+    assert.match(await eyes.getAttribute("transform") ?? "", /^translate/);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.mouse.move(220, 195);
+    await art.locator(".gaze[transform]").waitFor({ state: "detached" });
+    await shortcut.press("Enter");
+    await requester.goto(host.url);
+    await select(page, name, requester);
+    await page.locator("#folderKey").waitFor({ state: "attached" });
+    const pin = await page.inputValue("#folderKey");
+    await select(requester, name, page);
+    await requester.locator("#unlink" + name).waitFor();
+    await requester.fill(name === "Mira" ? "#b" : "#a", owner(name === "Mira" ? "Jules" : "Mira").pin);
+    await requester.click("#start");
+    await page.locator("#join").waitFor();
+    await page.evaluate(() => {
+      const sign = crypto.subtle.sign.bind(crypto.subtle);
+      let signatures = 0;
+      crypto.subtle.sign = (...args) => {
+        document.body.dataset.signatures = String(++signatures);
+        return sign(...args);
+      };
+    });
+    status = "unusable";
+    await page.click("#join");
+    await visible(status);
+    assert.ok(await page.isHidden("#join"));
+    assert.ok(await page.isVisible("#stop"));
+    status = "found";
+    await page.click("#retryClient");
+    await page.locator("#join").waitFor();
+    assert.ok(await page.inputValue("#folderKey") === pin);
+    assert.equal(await page.getAttribute("body", "data-signatures"), null);
+    assert.deepEqual(posts, Array(6).fill("installation"));
+    await page.click("#join");
+    await requester.getByText(/joined. Waiting/).waitFor();
+    // One enrollment signs the member statement, local ticket and invitation consent.
+    assert.equal(await page.getAttribute("body", "data-signatures"), "3");
+    assert.deepEqual(posts, [...Array(7).fill("installation"), "enable"]);
+    assert.ok(await page.isHidden("#clientStatus"));
+    assert.ok(await page.isVisible("#stop"));
   });
 }

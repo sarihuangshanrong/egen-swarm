@@ -3,10 +3,12 @@ import { deviceStatement, parseInvitation, type DeviceMode } from "../src/owner-
 import { runtimes, type Member } from "./owner-choices.ts";
 import type { NativeOptions } from "./native-listener.ts";
 import type { deskUsage } from "./desk-usage.ts";
+import type { Installation } from "./client-installation.ts";
 
 export type Device = {
   name: Member; mode: DeviceMode; choose: NativeOptions["choose"];
   confirm: (message: string) => Promise<boolean>;
+  installation?: () => Installation;
   usage?: Pick<ReturnType<typeof deskUsage>, "state" | "refresh">;
 };
 function verifies(pin: string, statement: string, proof: unknown) {
@@ -32,6 +34,9 @@ export function ownerAgent(device: Device, now = Date.now) {
   const valid = (deadline: number, ms: number) =>
     !lifetime.signal.aborted && Number.isSafeInteger(deadline) && deadline > now() && deadline <= now() + ms;
   async function handle(action: string, input: unknown, authorization?: string) {
+    if (action === "installation" && input === null && !authorization && !admission && device.installation) {
+      return { installation: device.installation() };
+    }
     if (action === "enable") {
       if (confirming || admission || !Array.isArray(input) || input.length !== 4) return;
       const [raw, pin, proof, zh] = input;
@@ -41,10 +46,12 @@ export function ownerAgent(device: Device, now = Date.now) {
         || !verifies(pin, JSON.stringify(["Egen Swarm invitation consent v1", raw]), proof)) return;
       confirming = true;
       try {
+        if (device.installation && device.installation() !== "found") return;
         const message = name + " / " + runtime + " · Magpie zcode/GLM-5.3-Flash\n" + (zh
           ? "允许使用本机账户发送公开任务类型和轮次？本次授权最多 3 次付费调用。"
           : "Send public scope and generation using this Mac's account? Up to 3 paid calls for this room.");
         if (mode === "zcode" && !await device.confirm(message)) return;
+        if (mode === "zcode" && device.installation && device.installation() !== "found") return;
         if (!valid(invite.deadline, 600_000)) return;
         admission = invite;
         readUntil = now() + 3_600_000;

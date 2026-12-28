@@ -2,10 +2,13 @@ import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-o
 import { chooseFolder, folderPicker } from "./owner-folder.ts";
 import { answerStatement, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";
 import type { ownerRoom } from "../scripts/owner-room.ts";
+import type { Installation } from "../scripts/client-installation.ts";
 
 type State = ReturnType<Awaited<ReturnType<typeof ownerRoom>>["state"]>;
 const deviceMode = document.body.dataset.mode as DeviceMode | undefined;
 const localOwner = document.body.dataset.owner;
+const checkClient = !!deviceMode && document.body.hasAttribute("data-check-client");
+let installation: Installation | "checking" | "unavailable" = "checking";
 const signer = !!deviceMode || location.protocol === "file:" || location.pathname === "/sign";
 let zh = location.hash ? location.hash === "#zh" : navigator.language.startsWith("zh");
 const say = (en: string, cn: string) => zh ? cn : en;
@@ -385,14 +388,66 @@ byId("checkUsage").onclick = async () => {
   } catch { readError = version === usageRevision; }
   finally { readingUsage = false; renderDevice(); }
 };
-async function localCall(action: "enable" | "choose" | "stop" | "usage", value: unknown) {
+async function localCall(action: "enable" | "choose" | "stop" | "usage" | "installation", value: unknown) {
   if (!deviceMode) throw new Error();
   const auth = action === "usage" ? readToken : capability;
   const response = await fetch("/agent", { method: "POST", keepalive: action === "stop",
+    signal: action === "installation" ? AbortSignal.timeout(3000) : undefined,
     headers: { "content-type": "application/json", ...(auth && { authorization: "Bearer " + auth }) },
     body: JSON.stringify([action, value]) });
   if (!response.ok) throw new Error();
   return response.json();
+}
+async function checkInstallation() {
+  try {
+    const { installation: status } = await localCall("installation", null);
+    if (!["found", "missing", "unusable", "layout", "sandbox"].includes(status)) throw new Error();
+    installation = status;
+  } catch { installation = "unavailable"; }
+  return installation === "found";
+}
+
+function clientStatus(parent: HTMLElement) {
+  const claw = localOwner === "Mira";
+  const client = claw ? "OpenClaw" : "Hermes";
+  const variable = claw ? "OPENCLAW_CLI" : "HERMES_CLI";
+  const label = {
+    checking: say("Checking installation…", "正在检查安装文件…"),
+    found: say("Installation files found", "已找到安装文件"),
+    missing: say("Client not found", "未找到客户端"),
+    unusable: say("Cannot use the launcher", "启动文件不可用"),
+    layout: say("Incomplete or unsupported installation", "安装不完整或目录不受支持"),
+    sandbox: say("Sandbox access unavailable", "本机沙箱无法访问"),
+    unavailable: say("Local service unavailable", "本机服务不可用"),
+  }[installation];
+  const status = add(parent, "div", client + " · " + label, "clientStatus");
+  status.dataset.state = installation;
+  status.setAttribute("role", "status");
+  if (installation === "checking" || installation === "found") return;
+  const issue = add(parent, "div", "", "clientIssue");
+  const advice = {
+    missing: say("Install " + client + " on this Mac or correct its launcher path.",
+      "请在这台 Mac 上安装 " + client + "，或修正启动文件路径。"),
+    unusable: claw ? say("Choose a readable OpenClaw entry file.", "请选择可读取的 OpenClaw 入口文件。")
+      : say("Choose an executable Hermes launcher.", "请选择可执行的 Hermes 启动文件。"),
+    layout: claw ? say("Restore OpenClaw’s package dependencies and built-in core extensions.",
+      "请修复 OpenClaw 的依赖和内置核心扩展。")
+      : say("Check the hermes-agent/venv/bin installation and its Python interpreter.",
+        "请检查 hermes-agent/venv/bin 目录及其 Python 解释器。"),
+    sandbox: say("Check macOS sandbox support." + (claw ? " Install OpenClaw outside the home and temporary directories." : ""),
+      "请检查 macOS 沙箱支持。" + (claw ? "请将 OpenClaw 安装在用户主目录和临时目录之外。" : "")),
+    unavailable: say("Check that the owner service is still running on this Mac.", "请确认本机的所有者服务仍在运行。"),
+  }[installation];
+  add(issue, "p", advice);
+  if (installation === "missing" || installation === "unusable" || installation === "layout") {
+    add(issue, "p", say("If you change " + variable + ", restart the owner service and open its new address.",
+      "若修改了 " + variable + "，请重启所有者服务并打开新地址。"));
+  }
+  button(issue, "retryClient", say("Check again", "重新检查"), async () => {
+    await checkInstallation();
+    render();
+    (byId("retryClient") ?? byId("join") ?? byId(localOwner!))?.focus();
+  }, "secondary");
 }
 function disableDevice() {
   if (!capability) return;
@@ -1011,6 +1066,7 @@ async function sign(value: string) {
 async function answer(action: "join" | "stop" | "deny" | "allow-once") {
   if (halted) return;
   const request = proposal;
+  if (action === "join" && checkClient && !await checkInstallation()) { render(); return; }
   if (action !== "stop") {
     if (!validWindow()) return;
     fresh(request!.deadline, request!.scope ? 120_000 : 600_000);
@@ -1024,7 +1080,12 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
   if (halted) return;
   if (deviceMode && action === "join") {
     if (!links.has(name)) throw new Error();
-    const result = await localCall("enable", [subject, pin, proof[2], zh]);
+    let result;
+    try { result = await localCall("enable", [subject, pin, proof[2], zh]); }
+    catch (cause) {
+      if (checkClient && !await checkInstallation()) { render(); return; }
+      throw cause;
+    }
     if (!result.token) throw new Error();
     capability = result.token;
     readToken = result.readToken ?? "";
@@ -1149,6 +1210,8 @@ function showOutcome(result: NonNullable<typeof accepted>, linked: boolean) {
     if (!linked) field(main, "output", say("Return privately to the requester", "私下发回给请求人"), output);
   } else add(main, "p", say("The review window has closed.", "复核已截止。"));
 }
+const keyAction = (member: string) => say("Create " + member + "’s public key", "为 " + member + " 生成公钥");
+
 function owner() {
   const start = byId("deviceStart");
   const welcome = !!deviceMode && !name;
@@ -1168,6 +1231,10 @@ function owner() {
     add(welcome ? start : main, "strong", (welcome ? "" : (localOwner === "Mira" ? "OpenClaw" : "Hermes")
       + " · ") + deviceLabel(deviceMode), "deviceLabel");
   }
+  if (checkClient && !admission && !ended) {
+    clientStatus(welcome ? start : main);
+    if (welcome && installation !== "found") return;
+  }
   if (linked && !verified) {
     folderStatus();
     if (!admission && !ended) {
@@ -1184,17 +1251,18 @@ function owner() {
   if (accepted) return showOutcome(accepted, linked);
   if (!name) {
     for (const member of (localOwner ? [localOwner] : ["Mira", "Jules"])) button(welcome ? start : main, member,
-      welcome ? say("Create " + member + "’s public key", "为 " + member + " 生成公钥") : member, async () => {
+      welcome ? keyAction(member) : member, async () => {
       const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]) as CryptoKeyPair;
       key = pair.privateKey;
       pin = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("spki", pair.publicKey))));
       name = member;
+      stopPortrait?.();
       render();
       if (welcome) (byId("folder" + member) ?? byId("pin")).focus();
     });
     if (welcome) {
-      add(start, "p", say("The private key stays in this tab. Creating it makes no model calls.",
-        "私钥留在当前标签页。生成密钥不会调用模型。"));
+      add(start, "p", say("Next, share the public key in a private folder. The private key stays in this tab. No model calls.",
+        "下一步，通过私密文件夹分享公钥。私钥留在本页，生成密钥不会调用模型。"));
       return;
     }
   } else if (verified) {
@@ -1282,11 +1350,11 @@ function owner() {
       if (deviceMode) add(main, "p", deviceMode === "zcode"
         ? say("This Mac will send public scope and generation to Magpie zcode/GLM-5.3-Flash. Up to 3 paid calls on your account.",
           "本机将公开任务类型和轮次发给 Magpie zcode/GLM-5.3-Flash，使用你的账户，最多 3 次付费调用。")
-        : say("Installed client with scripted offers. No paid calls.", "本机客户端使用脚本模拟认领，无付费调用。"), "grant");
+        : say("Scripted offers. No paid calls.", "脚本模拟认领，无付费调用。"), "grant");
       else add(main, "p", proposal.runtime ? proposal.runtime + " · Magpie zcode/GLM-5.3-Flash · "
         + say("Send public scope and generation for up to 3 paid decisions on the host account.",
           "发送公开任务类型和轮次，使用主机账户，最多 3 次付费决策。") : say("Zero model calls.", "模型调用次数为零。"), "grant");
-      button(main, "join", say("Sign enrollment", "签署接入授权"), () => answer("join"));
+      if (!checkClient || installation === "found") button(main, "join", say("Sign enrollment", "签署接入授权"), () => answer("join"));
     }
   }
   if (!proposal && replyWindow) countdown(name, replyWindow.deadline);
@@ -1335,6 +1403,32 @@ for (let i = 0; i < 23; i++) {
 for (const [side, id] of [["leftFace", "openclaw"], ["rightFace", "hermes"]] as const) {
   byId(side).append((byId("face-" + id) as HTMLTemplateElement).content.cloneNode(true));
 }
+// A local visual response only. Do not track input on the signing form.
+function animatePortrait(face: HTMLElement) {
+  const eyes = face.querySelector<SVGGElement>(".gaze");
+  if (!eyes) return;
+  const hero = document.querySelector<HTMLElement>(".hero")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const reset = () => eyes.removeAttribute("transform");
+  still.addEventListener("change", reset);
+  hero.onpointerleave = reset;
+  hero.onpointermove = event => {
+    if (still.matches || event.pointerType !== "mouse" || (checkClient && installation !== "found")) return;
+    const box = face.getBoundingClientRect();
+    const x = event.clientX - box.left - box.width / 2;
+    const y = event.clientY - box.top - box.height / 2;
+    const distance = Math.max(box.width * .8, Math.hypot(x, y));
+    eyes.setAttribute("transform", `translate(${4 * x / distance} ${3 * y / distance})`);
+  };
+  return () => {
+    hero.onpointermove = hero.onpointerleave = null;
+    still.removeEventListener("change", reset);
+    reset();
+  };
+}
+const stopPortrait = deviceMode && localOwner
+  ? animatePortrait(byId(localOwner === "Mira" ? "leftFace" : "rightFace")) : undefined;
+
 function memberStatus(member: string) {
   if (signer) {
     if (accepted) return accepted.writer === member ? say("Wrote v2", "已修订 v2") : say("Challenged v1", "已质疑 v1");
@@ -1399,12 +1493,13 @@ function render() {
     const status = memberStatus(member);
     const jump = byId("jump" + member);
     jump.parentElement!.hidden = !!localOwner && !name && localOwner !== member;
-    jump.hidden = signer ? !!name || (!!localOwner && localOwner !== member) : !!state || !!failure;
+    jump.hidden = signer ? !!name || (!!localOwner && localOwner !== member)
+      || (checkClient && installation !== "found") : !!state || !!failure;
     jump.onclick = null;
     jump.removeAttribute("aria-pressed");
     jump.removeAttribute("aria-controls");
-    if (signer && !name) {
-      jump.setAttribute("aria-label", say("Choose ", "选择 ") + member);
+    if (signer && !name && !jump.hidden) {
+      jump.setAttribute("aria-label", deviceMode ? keyAction(member) : say("Choose ", "选择 ") + member);
       jump.onclick = () => byId(member).click();
     }
     byId(side).classList.remove("keyIssue", "keyEntered", "waiting", "sending");
@@ -1446,3 +1541,4 @@ byId("language").onclick = () => {
   if (document.body.classList.contains("pairing")) updateKeys();
 };
 render();
+if (checkClient) void checkInstallation().then(render);

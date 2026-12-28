@@ -2894,3 +2894,35 @@ issue a signed withdrawal over the same folder. Expect a verified
 receipt, a stop notice at the peer, three choices, no additional
 reply submission, no launch, two missing checks and no delivery
 per room in 60 s. Keep the same fixture prices.
+
+### Does the owner have the right installed client?
+
+At 2f5a52a start each owner page in a separate disposable rehearsal
+with an absent entry point, a directory as the entry point and the
+owner's actual installation with the other client deliberately absent.
+Measure up to 15 s per page including service startup and shutdown.
+The baseline risk is that all six show the same key action.
+
+Require an actionable local diagnosis before key creation for each
+invalid installation. Validate the entry point, installer layout,
+required core extensions or Python interpreter and sandbox launcher
+from metadata only. Do not run either client or contact any provider
+to probe availability. Avoid echoing paths and keep the result local.
+Check both languages, desktop and narrow screens. A retry after repair
+must not discard a previously generated key or start work. Recheck
+before signing and guard activation across account confirmation.
+Use synthetic directory controls and both installed-client orders.
+Count attempted admissions, decisions, launches, missing checks and
+deliveries, separating setup checks from task outcomes. No account,
+session, model or billing evidence is inferred from files.
+
+### Does the portrait explain what selecting it does?
+
+The owner welcome portrait currently says “Choose” and uses the same
+motion with a missing or available client. Test the two device pages
+at 320 and 1280 px. Include a lost local service, a repair, keyboard
+focus, a pointer and reduced motion. In 15 s per page require the
+portrait shortcut to name the same key action as the button in both
+languages, remain inactive before a successful local check and never
+send pointer data, enroll or invoke a client. Keep ordinary signers
+unchanged. Distinguish a real installation from a scripted choice.

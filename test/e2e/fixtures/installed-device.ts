@@ -18,7 +18,8 @@ export async function installedDevice(name: Member, timeout = 65_000) {
   const child = spawn(process.execPath, ["scripts/owner-agent.ts", name, "--rehearsal"], {
     cwd, stdio: ["ignore", "pipe", "ignore"], timeout, env: {
       HOME: homedir(), PATH: "/opt/homebrew/bin:/usr/bin:/bin", TMPDIR: tmpdir(), LANG: "en_US.UTF-8",
-      OPENCLAW_CLI: process.env.OPENCLAW_CLI, HERMES_CLI: process.env.HERMES_CLI,
+      OPENCLAW_CLI: name === "Mira" ? process.env.OPENCLAW_CLI : join(cwd, "absent-peer"),
+      HERMES_CLI: name === "Jules" ? process.env.HERMES_CLI : join(cwd, "absent-peer"),
     },
   });
   const exited = once(child, "close");

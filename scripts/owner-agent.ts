@@ -1,4 +1,5 @@
 import { desktopOptions } from "./desk-install.ts";
+import { inspectInstallation } from "./client-installation.ts";
 import { zcodeEngine } from "./desk-model.ts";
 import { scriptedTurn } from "./local-runtime.ts";
 import type { Device } from "./device-runtime.ts";
@@ -13,6 +14,7 @@ if (process.argv.length !== 4 || !mac || (name !== "Mira" && name !== "Jules")
 }
 const engine = option === "--zcode" ? zcodeEngine("opening") : undefined;
 const device: Device = { name, mode: engine ? "zcode" : "rehearsal", confirm: mac.confirm,
+  installation: () => inspectInstallation(runtimes[name]),
   usage: engine?.usage, choose: engine?.choose ??
     ((runtime, input, signal, count) => scriptedTurn(runtime, input, "offer", signal, count)) };
 const app = await startOwners(0, undefined, undefined, "local", device);

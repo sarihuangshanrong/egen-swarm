@@ -114,9 +114,13 @@ keys alone cannot establish two independent people.
 **Owner-operated choices.** A separate `npm run owner-agent` process
 exposes a single-member loopback service. Its page can call that local
 origin. The offline signing file and `/sign` still prohibit connections.
-Each device verifies its owner's invitation consent and pins the room
-key. Paid mode requires explicit startup, enrollment and local macOS
-confirmation. Only a fixed public task and generation reach Magpie.
+Before activation the page can request a fixed installation status
+for this member. The check takes no path, reads filesystem metadata
+only and returns no paths or file contents. It cannot establish client
+integrity or model availability. Activation checks again, including
+after paid confirmation. Each device verifies its owner's invitation
+consent and pins the room key. Paid mode requires explicit startup,
+enrollment and local macOS confirmation. Only a fixed public task and generation reach Magpie.
 Questions bind the full invitation, public scope, turn and deadline.
 The signed choice includes the original signed question. Each opening
 is consumed before client launch. A time limit or client error cannot

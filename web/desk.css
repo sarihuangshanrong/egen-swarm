@@ -618,3 +618,30 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
  .link-art .sending:after{animation:turnKey 6s linear infinite}
  .link-art:has(.sending) #wave path:nth-child(5n){animation:traceSignal 6s linear infinite}
 }
+
+/* Local installation evidence belongs to this owner's device. */
+.owners #clientStatus{display:flex;gap:11px;align-items:center;margin:12px 0 18px;color:#ffd594;font-size:14px;font-weight:550}
+.owners #clientStatus:before{content:"";flex:none;width:8px;height:8px;background:currentColor;border-radius:50%;margin-left:4px;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 15%,transparent),0 0 16px currentColor}
+.owners #clientStatus[data-state=found]{color:var(--aqua)}
+.owners #clientStatus[data-state=checking]{color:#adcfff}
+.owners #clientIssue{padding:15px 17px 17px;border-radius:14px;background:linear-gradient(115deg,#292431,#131e30);border:1px solid #614844;text-align:left}
+.owners #clientIssue p{margin:0;color:#f2e1db;font-size:15px}
+.owners #clientIssue p+p{margin-top:7px;color:#bdcce0;font-size:13px}
+.owners #retryClient{margin:14px 0 0;background:#243347;border-color:#495a72;color:#e5f1ff}
+.owners #retryClient:after{content:"↻"}
+@media(max-width:780px){
+ .welcome #clientStatus{justify-content:center}
+}
+/* The portrait mirrors the key action. No live presence is inferred. */
+.welcome:has(#clientStatus:not([data-state=found])) .avatar svg{animation:none;filter:saturate(.55)}
+.welcome:has(#clientStatus:not([data-state=found])) .gaze{transform-origin:60px 57px;transform:scaleY(.23)}
+.welcome:has(#clientStatus:not([data-state=found])) #wave{opacity:.32}
+.welcome:has(#clientStatus:not([data-state=found])) #wave path{animation:none}
+.welcome .link-art button:is(:hover,:focus-visible):after{
+ content:attr(aria-label);position:absolute;top:96%;left:50%;transform:translateX(-50%);white-space:nowrap;
+ color:#e4fdff;background:#091623f5;border:1px solid var(--glow);border-radius:28px;padding:8px 16px;
+ font-size:14px;box-shadow:0 0 22px color-mix(in srgb,var(--glow) 30%,transparent)
+}
+@media(prefers-reduced-motion:no-preference){
+ .welcome .gaze{transition:transform .14s ease-out}
+}

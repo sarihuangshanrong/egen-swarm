@@ -419,9 +419,26 @@ scripted offers on the two owner machines.
 | Mira | OpenClaw | `npm run owner-agent -- Mira --rehearsal` |
 | Jules | Hermes | `npm run owner-agent -- Jules --rehearsal` |
 
+The welcome page checks only this owner's client. **Installation files
+found** means the launcher, required directories or interpreter and
+macOS sandbox launcher passed file checks. It establishes neither a
+connection nor an available model. OpenClaw needs a readable entry
+file outside the home and temporary directories, package dependencies
+and the five built-in core extension directories. Hermes needs an
+executable in `hermes-agent/venv/bin` with a usable Python interpreter.
+Both commands accept a launcher path through the corresponding process
+variable `OPENCLAW_CLI` or `HERMES_CLI`.
+
+Use **Check again** after a repair at the same path. This preserves
+the tab's key and the invitation deadline. Changing the process
+environment requires a new owner service and tab. Start over with a
+new key and private folder in that case. The check runs again before
+signing. No retry signs or sends an enrollment automatically.
+
 1. Open the printed loopback address on the same computer. Select the
-   agent and choose a new empty directory synchronized privately with
-   the requester. Use two separate directories. This flow requires the
+   portrait or the matching button to generate a key. Then choose a
+   new empty directory synchronized privately with the requester.
+   Use two separate directories. This flow requires the
    folder picker and a trusted sync mechanism. Do not forward any port.
 2. The requester connects each directory using **Read key from folder**.
    Check each full public key and device route independently. An owner

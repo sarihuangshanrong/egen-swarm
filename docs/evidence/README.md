@@ -4306,3 +4306,85 @@ reports. The longer acceptance run left 31,489 ms within the existing
 The browser routes used no paid inference. A read-only GitHub query
 still returned disabled for private vulnerability reporting. No
 setting, release or external distribution changed.
+
+## Can each owner start with only one installed client?
+
+The [setup plan](../product/evaluation.md#does-the-owner-have-the-right-installed-client)
+used a disposable owner service and Chrome for each row and condition.
+The other launcher's path was absent in every process. Times include
+startup and shutdown. After the change the probe also switched
+language and captured desktop and narrow layouts, so timings are
+deadline checks only.
+
+| Owner | Entry | Baseline ms | Retest ms | Retest action |
+| --- | --- | ---: | ---: | --- |
+| Mira | Missing | 929 | 1,211 | Repair |
+| Mira | Directory | 641 | 903 | Repair |
+| Mira | Installed | 649 | 1,118 | Create key |
+| Jules | Missing | 626 | 930 | Repair |
+| Jules | Directory | 632 | 893 | Repair |
+| Jules | Installed | 651 | 948 | Create key |
+
+All six baseline pages at `2f5a52a` offered key creation with no
+diagnosis. Each retest sent one local status request. Four pages
+withheld both key shortcuts. No page attempted enrollment or made
+a decision, launched a check, or delivered a draft. No task deadline
+or price per delivery applies. Metadata tests also covered empty
+files, executable permissions, missing extensions and Python, and
+the temporary directory restriction. The fixture launchers left
+no execution marker. A mock account confirmation lost its installation
+before returning. Neither that attempt nor an earlier missing client
+obtained a token. A third attempt after repair obtained one with no
+decision or paid call.
+
+For each owner, a browser fixture removed the launcher between
+invitation and signing. Repair preserved the key and produced no
+signature until another explicit action. Both first probes failed
+an incorrect expectation of one signature per enrollment. Each
+enrollment signs three statements for membership, the local ticket
+and invitation consent. Both corrected probes saw three signatures
+and one activation each in 2,801 and 2,764 ms. Both expanded probes
+including initial service loss and keyboard selection repeated that
+result in 3,224 and 3,047 ms. Each probe enrolled only one side of a
+room. No choice, launch or delivery was expected or observed.
+
+The [portrait probe](../product/evaluation.md#does-the-portrait-explain-what-selecting-it-does)
+interrupted the initial status request. Before correction both
+portraits kept floating and neither accessible name matched its key
+action in either language (1,236 ms each). Both retests paused on
+failure, named the action after repair and cleared gaze movement
+under reduced motion (1,053 and 854 ms). All four probes sent only
+the failed status request and a retry. No key was created. Two
+handoff cases in a concurrent acceptance run reported page errors
+while the portrait template changed. Removing the eye layer reproduced
+two pointer errors in isolation. Skipping motion for that template
+produced zero errors with the same one local status request.
+
+The following `npm run verify:devices` results used installed OpenClaw
+and Hermes processes with scripted offers on one Mac. Each process
+had only its own launcher configured. Node 26 tested the installation
+gate before the portrait change. Node 22 tested both together.
+
+| Case | 26.15 ms | 22.19 ms | Decisions per run | Browser launches | Verified | Missing |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Forward | 18,054 | 26,721 | 4 | 2 | 1 | 0 |
+| Reverse | 18,951 | 30,647 | 4 | 2 | 1 | 0 |
+| Denial | 12,817 | 18,109 | 3 | 0 | 0 | 2 |
+| Withdrawal | 6,071 | 6,896 | 2 | 0 | 0 | 2 |
+| Manual handoff | 18,531 | 19,612 | 4 | 2 | 1 | 0 |
+| Stop during handoff | 12,145 | 15,129 | 3 | 0 | 0 | 2 |
+
+Each batch attempted twelve owner enrollments in six rooms. Both
+batches verified three simulated drafts in six rooms, with twenty
+decision requests, six browser launches and six missing checks per
+batch. The device fixture price was USD 0 per simulated delivery.
+There were no live two-owner deliveries or measured provider prices.
+
+The first full acceptance attempt passed 478 unit and integration
+checks, 41 CLI cases and 27 of 29 browser cases. The two handoff
+failures above reached their expected outcomes with 4 and 3 scripted
+decisions, 2 and 0 launches, and 0 and 2 missing checks respectively.
+The page errors disqualified both runs. A complete run on stable
+sources passed 478, 41 and 29 without skips. The two handoffs took
+9,644 and 7,002 ms and reported no page errors. These scripted
+browser cases are separate from the installed batches.

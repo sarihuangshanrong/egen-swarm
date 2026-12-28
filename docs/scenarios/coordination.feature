@@ -750,3 +750,27 @@ Feature: Finding work and keeping commitments without a lead
     When the owner signs a withdrawal and submits it privately
     Then the host stops the room and returns a verifiable receipt
     And resuming the interrupted write cannot start either check
+
+  @ES-01 @ES-19 @ES-21
+  Scenario: The two owners need only their own installed client
+    Given the owner's configured client cannot be used
+    When the owner opens the device page
+    Then a local diagnosis names the client and explains how to retry
+    And neither owner grants access or starts a model turn
+    When the owner repairs the installation without installing the other client
+    Then the same tab can proceed with only this owner's installation
+
+  @ES-01 @ES-19
+  Scenario: The installed client disappears during setup
+    Given the owner created a key before the local client became unavailable
+    When the owner tries to join
+    Then the service withholds activation and the requester gets no enrollment
+    And the owner can recheck without replacing the key or renewing the invitation
+
+  @ES-01 @ES-19
+  Scenario: The owner cannot reach the local installation check
+    Given an owner opens the local agent page before creating a key
+    When the local service cannot return an installation status
+    Then the owner can retry without selecting the portrait or signing
+    And a successful retry exposes the same key action on the portrait and button
+    And moving over the portrait sends no data to the device

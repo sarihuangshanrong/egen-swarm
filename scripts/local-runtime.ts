@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
+import { clientPath, coreExtensions, hermesRoots } from "./client-installation.ts";
 import { clientNode } from "./client-node.ts";
 import { qualified } from "../src/space.ts";
 import type { ClaimQuestion } from "../src/claim-choice.ts";
@@ -91,7 +92,7 @@ function stageCore(dir: string, cli: string) {
     if (file !== "extensions") symlinkSync(join(src, file), join(dist, file));
   }
   symlinkSync(join(dirname(cli), "node_modules"), join(dir, "node_modules"));
-  for (const name of ["speech", "memory", "image-generation", "media-understanding", "video-generation"]) {
+  for (const name of coreExtensions) {
     cpSync(join(src, "extensions", name + "-core"), join(bundled, name + "-core"), { recursive: true });
   }
   return bundled;
@@ -99,7 +100,7 @@ function stageCore(dir: string, cli: string) {
 
 function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string, model: string, node: string) {
   const { dir } = state;
-  const cli = realpathSync(process.env.OPENCLAW_CLI ?? "/opt/homebrew/bin/openclaw");
+  const cli = clientPath("openclaw");
   const bundled = state.session ? join(dir, "dist/extensions") : stageCore(dir, cli);
   const config = join(dir, "openclaw.json");
   writeFileSync(config, JSON.stringify({
@@ -127,13 +128,8 @@ function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string, m
 
 function hermes(state: Profile, baseUrl: string, apiKey: string, prompt: string, model: string) {
   const { dir } = state;
-  const cli = realpathSync(process.env.HERMES_CLI ?? join(homedir(), ".local/bin/hermes"));
-  const code = dirname(dirname(dirname(cli)));
-  const python = dirname(dirname(realpathSync(join(dirname(cli), "python3"))));
-  // The development checkout and the Python installation may live under
-  // HOME. Never allow an inferred prefix as broad as the user's home.
-  assert.equal(dirname(cli), join(code, "venv/bin"));
-  assert.ok(code.endsWith("/hermes-agent") && code !== homedir() && python !== homedir() && python !== "/");
+  const cli = clientPath("hermes");
+  const { code, python } = hermesRoots(cli);
   return {
     args: [cli, "chat", "--provider", "custom", "--model", model, "--ignore-user-config", "--ignore-rules",
       ...(state.session ? ["--resume", state.session] : []), "--toolsets", "egen-empty", "--max-turns", "1", "-Q", "-q", prompt],

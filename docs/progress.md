@@ -819,7 +819,15 @@ Retest The [four delayed replicas](evidence/README.md#can-a-file-arrive-after-th
 
 Gap The stand-ins and local replicas cannot verify independent operation, external synchronization, itemized costs or live Jev access. The original requester decision is outstanding.
 
-Next Test the owner page when its own CLI is missing or unusable, then when only the other agent's CLI is missing. Require an actionable local diagnosis before enrollment without invoking a model, opening a personal profile or demanding both installations on either owner's Mac.
+Observed All six setup pages offered key creation, including four broken installations. The portrait said “Choose” even though selecting it created a key.
+
+Decision Check only the selected client's installation metadata on this Mac. Reflect failures in the portrait, name its action and keep repair separate from enrollment. Recheck before signing and at activation.
+
+Retest The [installation and portrait controls](evidence/README.md#can-each-owner-start-with-only-one-installed-client) diagnosed all four invalid installations. Both repairs preserved the key. Two installed batches with the peer path absent each verified three scripted drafts and left six checks missing across the three stopped rooms.
+
+Gap These checks cannot prove account readiness, independent operation, real synchronization, matched prices, Jev access or a requester decision.
+
+Next Test a working installation that becomes unavailable after enrollment. Check that the owner sees a local failure, the requester receives no private detail and a spent opening cannot trigger a replacement call. Reverse the affected owner and retain a working peer control.
 
 ## Stage 7 · Continuity
 

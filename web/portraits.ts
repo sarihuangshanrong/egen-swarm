@@ -44,9 +44,9 @@ function face(kind: string) {
     <path d="M30 37Q39 19 66 21Q43 23 30 37Z" fill="white" opacity=".8"/>
     <path d="M27 56Q27 36 60 38Q93 36 93 56Q95 77 60 76Q25 77 27 56Z" fill="url(#glass)" stroke="#101831" stroke-width="2.5"/>
     <path d="M30 54Q31 38 73 41Q42 42 30 54Z" fill="white" opacity=".7"/>
-    ${pair(`<path d="M47 53V62" stroke="#25ebff" stroke-width="12" stroke-linecap="round" opacity=".18"/>
+    <g class="gaze">${pair(`<path d="M47 53V62" stroke="#25ebff" stroke-width="12" stroke-linecap="round" opacity=".18"/>
       <path d="M47 52V62" stroke="#91ffff" stroke-width="7.5" stroke-linecap="round"/>
-      <path d="M46 52V57" stroke="white" stroke-width="3" stroke-linecap="round"/>`)}
+      <path d="M46 52V57" stroke="white" stroke-width="3" stroke-linecap="round"/>`)}</g>
     ${wing ? '<path fill="url(#gold)" d="M60 4L72 24L60 42L48 24Z"/><path fill="#fff3b9" d="M60 4V29L48 24Z"/>' : ""}
   </svg>`;
 }
