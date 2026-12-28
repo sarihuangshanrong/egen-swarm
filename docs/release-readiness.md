@@ -9,7 +9,8 @@ and continuity evidence before a release decision.
 - The release-note demo lets volunteers compete for the same check,
   challenge a misleading draft, and recover a missing receipt. The
   [replay](acceptance.md#reproduce-the-offline-checks) includes desktop
-  and mobile checks.
+  and mobile checks. Select the [holder in the shared goal](evidence/README.md#who-claimed-this-check)
+  to find that agent on the map and follow its public activity.
 - A host can provision two owner public keys, admit signed local clients,
   refuse a substituted signer and cancel a candidate after replacement.
   The v2 [enrollment statement](acceptance.md#checking-the-grant-before-signing)
@@ -81,8 +82,8 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [owner comparison checkpoint](evidence/README.md#can-the-owner-comparison-be-reproduced-offline)
-at `dbb9696` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [claim navigation checkpoint](evidence/README.md#can-the-map-find-a-holder-on-another-page)
+at `dab29d9` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
 dependencies. The archives contained 427 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
@@ -110,7 +111,7 @@ A skipped platform test leaves that configuration unverified.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The minimum runtime finished with 100,197 ms to spare.
+The minimum runtime finished with 88,431 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

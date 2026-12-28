@@ -5622,3 +5622,34 @@ The separate mobile help request still reached the listener.
 The navigation probes requested no inference and ran no checks on the
 demo app. Both browser results were missing by design, with zero
 deliveries and no defined cost per delivery.
+
+## Can the map find a holder on another page?
+
+**2026-12-28 · Five local MCP clients.** Four readers occupied
+the first page. Selecting the fifth member's claim on desktop
+opened page two, focused Mira and left the claim unchanged as
+seen by a reader. Disconnecting reopened the check. A new client
+requested the same name and connected as Mira-2. At 320 pixels
+the keyboard reached its new claim from page one. Both selections
+sent zero mutations. The repeat also released the check on departure.
+The two trials together took 21,853 ms including setup and teardown.
+No model or demo check ran. Both checks remained unverified.
+There were no deliveries and cost per delivery is undefined.
+A separate 4,253 ms probe opened both agent pages and the requester
+from the Chinese map at 1,360 and 320 pixels. Neither width required
+horizontal scrolling on the three destination pages.
+
+Two local exports of `dab29d9` matched each other, a fresh Git
+archive and the 427 paths in the revision. SHA-256 was
+`42b683a50647b7c9e8e710f6a1c880197fe0eedc76a3ce26a2e5fcac5932f595`.
+
+| Node | Offline install (ms) | Acceptance (ms) | Prior host checks (ms) |
+| --- | ---: | ---: | ---: |
+| 26.15.0 | 1,583 | 197,875 | 444 |
+| 22.19.0 | 2,007 | 211,569 | 436 |
+
+Each runtime passed all 484 unit and integration, 41 CLI and 41
+browser tests within 300 seconds, then all four rollback controls.
+Each extracted tree reproduced the [previous case comparison](#can-the-owner-comparison-be-reproduced-offline)
+byte for byte. These local fixtures provide no evidence of independent
+owners or model quality. No release was published.

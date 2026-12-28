@@ -1037,7 +1037,9 @@ Retest Both selections focused the correct agent with no mutation request. A ret
 
 Gap A local MCP pair and a sample agent can test navigation but cannot establish independent participation, matched costs or the original requester's decision.
 
-Next Check the full desk revision on both offline runtimes, including mobile help requests and rollback. Check whether an off-page holder is reachable without changing the current claim.
+Retest [Second-page holders](evidence/README.md#can-the-map-find-a-holder-on-another-page) were reachable twice with five local MCP clients. Departure released the slot each time. Both offline archives reproduced the comparisons and passed 566 acceptance cases and four rollback controls each.
+
+Next Check how a first-time user distinguishes scripted previews, installed clients and admitted members before opening a dialog. Exercise the map at 320 pixels and desktop size, then join a member with the same requested name as a preview. Keep grants, counts, task actions and model calls unchanged while inspecting.
 
 ## Stage 7 · Continuity
 
