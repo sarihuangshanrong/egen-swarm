@@ -1048,3 +1048,21 @@ Feature: Finding work and keeping commitments without a lead
     Then each can review a check without any further network requests
     And the request expires only after the same two minutes as the device exercise
     And neither room starts a check after expiry
+
+  @ES-01 @ES-02 @ES-19
+  Scenario: A client asks to join with a preview name
+    Given two scripted portraits are visible before a room opens
+    And the local installation check finds only one usable set of files
+    When a client requests the name of the other preview
+    Then the pending request replaces the preview without counting as a member
+    And inspecting its pairing code does not authorize a read
+    When I authorize a read and the client later leaves
+    Then the preview returns with no active member or inherited grant
+
+  @ES-07 @ES-09 @ES-20
+  Scenario: An operator reorders an existing set of observations
+    Given two configurations each covered ten owner cases
+    When a third packet repeats one set in a different file or field order
+    Then the comparison flags the repeated set and retains all thirty attempts
+    And a review for the original order cannot be transferred to the new packet
+    And an extra attempt or a changed elapsed time remains visible

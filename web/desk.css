@@ -48,6 +48,8 @@ nav .here:after{position:absolute;content:"";bottom:-1px;left:0;right:0;height:2
 .eyebrow,#mapStatus,#engine,#page,.tag,li small,code,#count{font:12px/1.5 ui-monospace,"SF Mono",Menlo,monospace}
 .eyebrow{display:block;letter-spacing:.18em;font-size:11px;color:var(--aqua);margin-bottom:6px}
 .eyebrow i{color:#537c91;font-style:normal;margin:0 4px}
+#sceneLabel.preview{color:#ffcf88;letter-spacing:.1em}
+#mapStatus.empty:before{background:transparent;box-shadow:0 0 0 1px currentColor}
 #engine{background:#0b1727ad;border:1px solid var(--line);padding:6px 10px}
 #engine .ico{width:15px;height:15px}
 #motion:not(.still) svg:nth-child(2),#motion.still svg:first-child{display:none}
@@ -71,6 +73,7 @@ nav .here:after{position:absolute;content:"";bottom:-1px;left:0;right:0;height:2
 .join-empty{position:absolute;left:50%;transform:translateX(-50%);border-radius:16px;background:#0e1b2be8;border:1px solid #395570;box-shadow:0 10px 36px #03091180;backdrop-filter:blur(18px)}
 .join-empty{bottom:max(12%,56px);white-space:nowrap;border-radius:30px;padding:10px 19px;color:var(--aqua);border-color:#77f5d970}
 .join-empty:hover:enabled{background:#1a3c45}
+#pendingLink{color:#ffda9f;border-color:#ffca7e80;background:#241e1dec;max-width:92%;white-space:normal;overflow-wrap:anywhere}
 #focus{margin:14px;position:relative;display:flex;gap:12px;align-items:center;border-radius:16px;padding:16px;background:linear-gradient(130deg,color-mix(in srgb,var(--tint) 14%,#0f192c),#121c2f);border:1px solid color-mix(in srgb,var(--tint) 40%,#0f192c)}
 #focus .avatar{width:62px;height:62px}
 #focus .budget{display:flex;gap:4px;margin:10px 0}
@@ -285,6 +288,9 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #shortcuts .avatar,#shortcuts svg.ico{width:34px;height:34px;color:var(--tint);border:0;background:none}
 #shortcuts svg.ico{padding:3px}
 #shortcuts .avatar svg{width:100%;height:100%}
+#shortcuts button>span:not(.avatar){text-align:left}
+#shortcuts small{display:block;margin-top:2px;color:#eac084;font-size:11px;font-weight:450;line-height:1.25}
+#shortcuts small:is([data-state=found],[data-state=unknown]){color:var(--sub)}
 .beacon{position:absolute;top:48%;left:19%;transform:translate(-50%,-50%);padding:0;display:grid;justify-items:center;gap:4px;color:var(--tint);border-radius:20px}
 .beacon:nth-child(2){left:81%}
 .beacon .avatar{width:clamp(85px,min(17cqw,22vh),210px);height:auto;aspect-ratio:1;border:0;background:radial-gradient(ellipse,color-mix(in srgb,currentColor 18%,transparent),transparent 71%)}
@@ -344,10 +350,11 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
  .beacon small{font-size:11px;padding:3px 6px}
  .join-empty{font-size:13px;padding:8px 16px}
 }
-@media(max-width:580px){
+@media(max-width:580px),(min-width:781px) and (max-width:900px){
  #shortcuts{grid-template-columns:1fr 1fr;margin-top:8px}
  #shortcuts button{padding:8px;gap:7px}
  #shortcuts button:after{display:block;font-size:16px}
+ #shortcuts button:has(small):after{display:none}
  #shortcuts .avatar,#shortcuts svg.ico{width:27px;height:27px}
  #clients{font-size:12px;max-width:48%}
 }

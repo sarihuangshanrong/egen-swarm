@@ -24,6 +24,11 @@ for (const width of [1280, 390]) {
       await page.goto(desk.url);
       await page.locator("#discover .beacon").first().waitFor();
       assert.equal(await page.innerText("#count"), "0");
+      for (const size of [320, 581, 781, 820, 901, width]) {
+        await page.setViewportSize({ width: size, height: 844 });
+        assert.ok(await page.locator("#shortcuts button").evaluateAll(buttons =>
+          buttons.every(b => b.scrollWidth <= b.clientWidth + 1)), "Client shortcuts at " + size);
+      }
       const mutations: string[] = [];
       page.on("request", req => {
         if (req.url() === desk.url + "/desk" && req.postDataJSON().action !== "state") mutations.push(req.postDataJSON().action);

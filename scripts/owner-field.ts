@@ -185,11 +185,24 @@ export function reviewedField(value: unknown) {
   return { reviewed, summary: result.summary };
 }
 
+// Compare only validated observations. File order and object key order
+// are incidental here. Keep multiplicity, and never use this comparison
+// for the maintainer's review, which covers the exact original order.
+function observationSet(trials: Outcome[]) {
+  const rows = trials.map(trial => JSON.stringify(trial, (_, value) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
+      : value));
+  return JSON.stringify(rows.sort());
+}
+
 // Never splice complementary fragments into a new operator packet.
 // A common case is observed once per group, regardless of its price.
 export function compareOwners(packets: unknown[]) {
   if (packets.length < 2) throw new Error("Expected two or more owner packets");
-  const records = packets.map(packet => validatePacket(packet).result);
+  const validated = packets.map(validatePacket);
+  const recordedReviews = validated.flatMap(({ reviewed }, index) => reviewed ? [index + 1] : []);
+  const records = validated.map(({ result }) => result);
   const groups = records.flatMap((result, index) =>
     ownerCosts(result).map(group => ({ packet: index + 1, ...group })));
   const sharedOnce = expected.filter(id => groups.every(({ coverage: c }) =>
@@ -197,12 +210,13 @@ export function compareOwners(packets: unknown[]) {
   const distinctConfigurations = new Set(records.flatMap(r => r.trials.map(configuration))).size;
   const seen = new Set<string>();
   const repeatedPackets: number[] = [];
-  records.forEach(({ basis }, index) => {
-    if (seen.has(basis)) repeatedPackets.push(index + 1);
-    seen.add(basis);
+  records.forEach(({ trials }, index) => {
+    const observations = observationSet(trials);
+    if (seen.has(observations)) repeatedPackets.push(index + 1);
+    seen.add(observations);
   });
   const completeCoverage = !repeatedPackets.length && sharedOnce.length === expected.length
     && groups.every(g => !g.coverage.unclassified);
-  return { distinctConfigurations, repeatedPackets, completeCoverage, sharedOnce,
+  return { distinctConfigurations, repeatedPackets, recordedReviews, completeCoverage, sharedOnce,
     pricesComplete: groups.every(g => g.unpricedRooms === 0), groups };
 }

@@ -3644,3 +3644,46 @@ MCP clients and try a claim on the second map page. Start on the
 first page. Within 60 seconds the holder must be focused, the
 read-only peer must see the same claim and no write may result
 from the selection. Repeat after the selected client leaves.
+
+### Which agents have joined?
+
+Use the map at `dab29d9` before opening a dialog. In a fresh scripted
+rehearsal, record the first view at 1,280 pixels in English and at
+320 pixels in Chinese. In each, request read-only access from an MCP
+client named after a preview, inspect its pending request, approve it
+once and disconnect. Allow 30 seconds per layout. Check whether the
+preview identifies scripted behavior, local client files have a
+separate status and the pending request stays outside the admitted
+count. Require the selected connection to show only its own public
+actions. Fail on any additional write, external request, private
+path in installation status, model turn, claim or inherited approval.
+Repeat with an unavailable launcher. The ordinary desk must show
+its own state without rehearsal labels.
+
+### Repeated observations across owner packets
+
+Compare the two recorded ten-case packets with a third packet
+containing the same device trials. Keep the official review basis
+tied to the original order. Run an unchanged control, reverse the
+trial order, reorder nested object keys and combine both changes.
+Rebuild each summary. Count all groups, charges and attempts even
+when coverage fails. A comparison must flag every equivalent copy
+without accepting an old review, omitting a trial or changing the
+outcome of the two-packet control. Vary one elapsed time by one
+millisecond and repeat a row in another control. Neither is an
+exact copy. Report review presence separately from coverage.
+Allow five seconds per offline command and no new model requests.
+
+For the preview and comparison revision, repeat both offline
+archive checks sequentially. Require the 300-second acceptance
+deadline, 484 unit and integration, 41 CLI and 41 browser cases,
+four prior host controls, matching file contents and identical
+comparison output from both extracted trees. Keep installed
+client trials separate from the offline archive.
+
+For the ordinary desk leave the discovery view open while one
+launcher becomes unavailable to the test process. With visible
+polling require a new status within 20 seconds, no extra client
+launch and no changed access. Check for overflow in both languages
+from 320 to 1,440 pixels. Repeat the layout check on the rehearsal
+map. Use scripted inputs only and never move an installed file.

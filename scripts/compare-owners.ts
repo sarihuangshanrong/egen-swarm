@@ -11,6 +11,7 @@ try {
   console.log(JSON.stringify(comparison, null, 2));
   console.error("Case coverage only. Verify owner independence, problem quality and pricing separately.");
   if (comparison.distinctConfigurations < 2) console.error("Supply at least two distinct configurations.");
+  if (comparison.repeatedPackets.length) console.error("Identical trial sets found. Check the original records before counting separate runs.");
   if (!comparison.completeCoverage) console.error("Check repeated packets and the coverage fields for each group.");
   if (!comparison.pricesComplete) console.error("Some prices are missing. The known subtotal excludes unpriced rooms.");
   if (!comparison.completeCoverage || comparison.distinctConfigurations < 2) process.exitCode = 1;

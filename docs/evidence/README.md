@@ -5653,3 +5653,76 @@ browser tests within 300 seconds, then all four rollback controls.
 Each extracted tree reproduced the [previous case comparison](#can-the-owner-comparison-be-reproduced-offline)
 byte for byte. These local fixtures provide no evidence of independent
 owners or model quality. No release was published.
+
+## Who is actually connected?
+
+**2026-12-28 · Local Chrome and disposable MCP clients.**
+[Two first visits](../product/evaluation.md#which-agents-have-joined)
+showed zero connected members both before and during pairing.
+Neither showed that the portraits used scripted choices or which
+client files were found. The first revision showed both facts and
+a pairing link but briefly showed unchecked files after departure.
+The final revision returned both file statuses in the same poll
+that observed the departure.
+
+| Layout and requested name | Baseline (ms) | First change (ms) | Final (ms) |
+| --- | ---: | ---: | ---: |
+| English desktop, Mira | 4,552 | 4,518 | 4,683 |
+| Chinese phone, Jules | 4,278 | 4,216 | 4,116 |
+
+Each run included pairing, one explicit read grant, departure and
+teardown. The map counted zero, zero, one and zero members. Opening
+the pairing link focused the matching code. A separate 4,293 ms
+control with an unusable Hermes launcher exited the expanded map
+and denied a read until explicit approval. The member could not
+see the installation or rehearsal state. No task was claimed, no
+model ran, both browser checks remained missing and cost per verified
+delivery is undefined. The probes did not study human comprehension.
+
+The initial width sweep found eight overflows in 64 combinations.
+The OpenClaw shortcut extended beyond its button at 781 and 820
+pixels on both desks in both languages. A second sweep using two
+columns next to the narrow rail found zero overflows. In the English
+desk control only the test process's Hermes path changed. The new
+unusable status appeared after 15,729 and 15,776 ms from page load
+without a write, launch or change in membership.
+
+The 22 regular rehearsal checks passed in 87,483 ms. Six additional
+installed-client tests took 212,101 ms and covered ten rooms with
+both opening orders, two withdrawals and one interrupted decision
+exercise. They recorded 37 scripted choices, 16 launches, seven
+verified deliveries and four missing checks. Room times summed to
+206,395 ms, including 150,890 ms for deliveries. Fixture model cost
+was USD 0 per delivery. These checks used isolated profiles on one
+Mac. They cannot establish production model latency or independent
+participation.
+
+## Can reordered records count as another exercise?
+
+**2026-12-28 · Offline comparison.** Each [probe](../product/evaluation.md#repeated-observations-across-owner-packets)
+started with the same rules and scripted device packets. The extra
+packet used the device records with its own recomputed summary.
+
+| Extra input | Baseline (ms) | Retest (ms) | Retest outcome |
+| --- | ---: | ---: | --- |
+| None | 67 | 82 | Complete coverage |
+| Same records | 64 | 89 | Packet 3 repeated |
+| Reverse trial order | 67 | 113 | Packet 3 repeated |
+| Reverse object fields | 67 | 78 | Packet 3 repeated |
+| Reverse both | 69 | 85 | Packet 3 repeated |
+| One more millisecond | 83 | 65 | Distinct records |
+| One more row | 69 | 68 | Repeated case, 11 rows |
+
+Previously all three reorderings passed as different observations.
+All four copies now leave coverage incomplete. All 30 rows remain
+in each comparison, with four deliveries and twelve missing checks
+per group. Neither source packet has a recorded operator review.
+The one-millisecond control shows why a distinct file cannot prove
+a separate run. No model or client was invoked. Original fixture
+charges remain USD 0. The probes generated no new deliveries.
+
+An initial unit test reversed an array in place after generating
+its summary. Validation rejected the stale summary. Reversing a
+copy let the test exercise both input orders. Tests also retained
+the priced subtotal in every copy and refused to transfer a review
+to a different order.

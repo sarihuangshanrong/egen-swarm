@@ -1039,7 +1039,21 @@ Gap A local MCP pair and a sample agent can test navigation but cannot establish
 
 Retest [Second-page holders](evidence/README.md#can-the-map-find-a-holder-on-another-page) were reachable twice with five local MCP clients. Departure released the slot each time. Both offline archives reproduced the comparisons and passed 566 acceptance cases and four rollback controls each.
 
-Next Check how a first-time user distinguishes scripted previews, installed clients and admitted members before opening a dialog. Exercise the map at 320 pixels and desktop size, then join a member with the same requested name as a preview. Keep grants, counts, task actions and model calls unchanged while inspecting.
+Observed [Two fresh visits](evidence/README.md#who-is-actually-connected) gave no indication on the map whether the preview used scripted choices. A pending request from a namesake left an empty map.
+
+Decision Label the preview, check only local installation metadata and let the visitor focus the pending code separately from approving a grant.
+
+Retest Both namesakes needed an explicit read grant. The first revision briefly lost both installation labels on departure. The second restored them immediately. All 64 layout combinations fit after correcting two narrow desktop widths. The 22 regular and six installed rehearsal controls passed.
+
+Observed [Repeated observations](evidence/README.md#can-reordered-records-count-as-another-exercise) passed comparison when only the order of files or fields changed.
+
+Decision Compare the full set of validated outcomes with multiplicity. Keep every group and every cost. Check the exact review basis separately.
+
+Retest All four equivalent inputs were flagged. Changing one duration or adding one attempt gave different observations. Neither is proof of a separate run.
+
+Gap Local tests cannot establish independent participation, operator judgments or matched live prices. The no-inference plan still lists GLM-5.3-Flash and lacks one Jev request for the smallest comparison. The previous HTTP 451 remains unresolved.
+
+Next Verify the discovery and comparison changes on both offline runtimes. Replay the two original ten-case packets from each extracted tree.
 
 ## Stage 7 · Continuity
 

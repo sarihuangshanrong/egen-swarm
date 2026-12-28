@@ -12,6 +12,7 @@ import { launchChrome } from "../../scripts/chrome.ts";
 import { startDesk } from "../../scripts/desk.ts";
 import { startRehearsal } from "../../scripts/rehearsal.ts";
 import { startOwners } from "../../scripts/owners.ts";
+import { inspectInstallation } from "../../scripts/client-installation.ts";
 
 test("Star maps open only their own local rehearsal pages", {
   skip: process.platform !== "darwin", timeout: 40_000,
@@ -40,6 +41,14 @@ test("Star maps open only their own local rehearsal pages", {
     const desk = await context.newPage();
     desk.setDefaultTimeout(4000);
     await desk.goto(app.url + "/#" + lang);
+    await desk.waitForSelector("#sceneLabel.preview");
+    assert.match(await desk.innerText("#sceneLabel"), lang === "zh" ? /脚本演练预览.*无模型/ : /SCRIPTED PREVIEW.*NO MODEL/);
+    assert.equal(await desk.locator(".orbit").count(), 0);
+    for (const runtime of ["openclaw", "hermes"] as const) {
+      const status = desk.locator('#shortcuts [data-client="' + runtime + '"] small');
+      assert.ok(await status.isVisible());
+      assert.equal(await status.getAttribute("data-state"), inspectInstallation(runtime));
+    }
     for (const member of ["Mira", "Jules"]) {
       await desk.locator("#discover .beacon", { hasText: member }).press("Enter");
       assert.ok(await desk.locator("#ownerLinks a", { hasText: member }).evaluate(a => document.activeElement === a));
@@ -89,9 +98,73 @@ test("Star maps open only their own local rehearsal pages", {
   const ordinary = desk.waitForResponse(r => r.url() === normal.url + "/desk");
   await desk.goto(normal.url + "/#en");
   assert.ok(!("rehearsal" in await (await ordinary).json()));
+  await desk.waitForSelector("#discover .beacon");
+  assert.doesNotMatch(await desk.innerText("#sceneLabel"), /scripted|preview/i);
   await desk.click("#owners");
   assert.ok(await desk.isHidden("#rehearsal"));
   assert.equal(await desk.getAttribute("#dualLink", "href"), "http://127.0.0.1:4318/#en");
+});
+
+test("A preview name grants no access and pairing navigation cannot approve a client", { timeout: 30_000 }, async t => {
+  const original = process.env.HERMES_CLI;
+  process.env.HERMES_CLI = "/dev/null/no-such-test-client";
+  t.after(() => {
+    if (original === undefined) delete process.env.HERMES_CLI;
+    else process.env.HERMES_CLI = original;
+  });
+  const app = await startDesk(0, false, undefined, {}, { requester: "http://127.0.0.1:1",
+    Mira: "http://127.0.0.1:2", Jules: "http://127.0.0.1:3", status: () => ({ phase: "ready" }) });
+  t.after(app.close);
+  const browser = await launchChrome();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 710 }, reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  const writes: string[] = [];
+  page.on("request", req => {
+    if (new URL(req.url()).origin !== app.url) writes.push("unexpected origin");
+    if (req.method() === "POST" && req.postDataJSON().action !== "state") writes.push(req.postDataJSON().action);
+  });
+  const first = page.waitForResponse(r => r.url() === app.url + "/desk");
+  await page.goto(app.url + "/#zh");
+  const files = (await (await first).json()).installations;
+  assert.deepEqual(files, { openclaw: inspectInstallation("openclaw"), hermes: "unusable" });
+  await page.waitForSelector("#sceneLabel.preview");
+  assert.equal(await page.innerText('#shortcuts [data-client="hermes"] small'), "启动文件不可用");
+  await page.click("#connect");
+  await page.fill("#name", "Jules");
+  await page.selectOption("#client", "json");
+  const config = JSON.parse(await page.innerText("#code")).mcpServers["egen-jules"];
+  await page.keyboard.press("Escape");
+  const client = new Client({ name: "egen-test", version: "1" });
+  t.after(() => client.close());
+  await client.connect(new StdioClientTransport({ ...config, env: {} }));
+  await page.waitForSelector("#pendingLink");
+  assert.match(await page.innerText("#pendingLink"), /Jules.*核对配对码/);
+  assert.equal(await page.innerText("#count"), "0");
+  assert.ok(await page.isHidden("#discover"));
+  assert.equal(await page.locator(".orbit").count(), 0);
+  await page.click("#expand");
+  await page.locator("#pendingLink").press("Enter");
+  assert.ok(await page.isVisible(".pair:focus"));
+  assert.ok(await page.isHidden("body.wide"));
+  const read = () => client.callTool({ name: "egen_read", arguments: {} });
+  assert.ok((await read()).isError);
+  assert.deepEqual(writes, []);
+  await page.locator(".peer .primary").click();
+  await page.locator(".orbit").click();
+  assert.equal(await page.innerText("#count"), "1");
+  assert.ok(await page.isHidden("#pendingLink"));
+  assert.equal(await page.innerText("#focus p:first-of-type"), "MCP · 只读");
+  assert.equal(await page.locator("#recent strong").count(), 0);
+  const view = await read();
+  assert.ok(!view.isError);
+  assert.doesNotMatch(JSON.stringify(view.content), /rehearsal|installations|no-such-test-client/i);
+  await client.close();
+  await page.waitForSelector("#sceneLabel.preview");
+  assert.equal(await page.getAttribute('#shortcuts [data-client="hermes"] small', "data-state"), "unusable");
+  assert.equal(await page.innerText("#count"), "0");
+  assert.equal(await page.locator(".slot.held").count(), 0);
+  assert.deepEqual(writes, ["approve"]);
 });
 
 test("A rehearsal loses contact, recovers and expires without a second signing tab", { timeout: 20_000 }, async t => {

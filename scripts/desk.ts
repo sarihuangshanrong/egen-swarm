@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { WebSocketServer } from "ws";
 import ts from "typescript";
 import { deskModel, jevConfig } from "../src/jev-config.ts";
+import { inspectInstallation } from "./client-installation.ts";
 import { deskInstaller, desktopOptions, type InstallOptions } from "./desk-install.ts";
 import { deskEngine } from "./desk-model.ts";
 import { jevClassifier } from "../src/inner-world.ts";
@@ -116,8 +117,13 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
         if (!room.remove(id)) return fail(409);
       } else if (action !== "state") return fail(400);
 
+      // Inspect only on the local owner's discovery view. No paths or
+      // launcher output enter the public room or the MCP transport.
+      const state = room.state();
+      const installations = !state.peers.length && ((action === "state" && payload.inspectClients === true) || action === "remove")
+        ? { openclaw: inspectInstallation("openclaw"), hermes: inspectInstallation("hermes") } : undefined;
       res.writeHead(200, { "content-type": "application/json" })
-        .end(JSON.stringify({ ...room.state(), rehearsal: rehearsal?.status(),
+        .end(JSON.stringify({ ...state, installations, rehearsal: rehearsal?.status(),
           usage: options.native?.usage?.state(), configured, bridge, setup: installer?.status(), result }));
     } catch { fail(400); }
   });

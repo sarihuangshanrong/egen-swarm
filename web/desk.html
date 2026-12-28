@@ -30,7 +30,7 @@
           <canvas id="field" aria-hidden="true"></canvas>
           <div class="sky-head row">
             <div>
-              <span class="eyebrow">EGEN <i>/</i> AGENT SPACE</span>
+              <span class="eyebrow" id="sceneLabel">EGEN <i>/</i> AGENT SPACE</span>
               <h1 data-zh="智能体星图">Agent constellation</h1>
             </div>
             <div class="tools">
@@ -53,6 +53,7 @@
               <span data-zh="配置双智能体">Set up both agents</span>
             </button>
           </div>
+          <button id="pendingLink" class="join-empty" hidden></button>
           <div class="sky-base">
             <span id="mapStatus"></span><span id="roomHint" hidden></span>
             <div id="pages" hidden><button id="prev" class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span id="page"></span><button id="next" class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
@@ -67,8 +68,8 @@
           <button id="clients" data-zh="其他接入方式 ↗">More ways to connect ↗</button>
         </div>
         <div id="shortcuts" hidden>
-          <button data-client="openclaw"><span class="avatar"></span>OpenClaw</button>
-          <button data-client="hermes"><span class="avatar"></span>Hermes</button>
+          <button data-client="openclaw"><span class="avatar"></span><span>OpenClaw<small></small></span></button>
+          <button data-client="hermes"><span class="avatar"></span><span>Hermes<small></small></span></button>
           <button data-client="codex"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19C0 19 0 10 5 9C5 2 16 1 18 8C25 9 24 19 18 19Z"/><path d="m8 10 3 3-3 3m5-1h3"/></svg>Codex</button>
           <button data-client="json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3C2 3 9 12 2 12C9 12 2 21 8 21M16 3C22 3 15 12 22 12C15 12 22 21 16 21M13 7l-2 10"/></svg>MCP</button>
         </div>

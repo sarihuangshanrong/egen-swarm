@@ -2,8 +2,10 @@ import { constellation } from "./constellation.ts";
 import type { View } from "../src/space.ts";
 
 import type { RehearsalStatus } from "../scripts/owner-room.ts";
+import type { Installation } from "../scripts/client-installation.ts";
 
 type State = {
+  installations?: Record<"openclaw" | "hermes", Installation>;
   rehearsal?: RehearsalStatus;
   configured: boolean;
   persistent: boolean;
@@ -169,6 +171,13 @@ button("unfollow").onclick = () => { selectPeer(""); button("more").focus({ prev
 button("engine").onclick = () => show("settings");
 button("owners").onclick = () => show("dual");
 const dual = el("dual").dataset;
+function sceneLabel() {
+  const label = el("sceneLabel");
+  const preview = dual.requester && !el("discover").hidden && !document.body.classList.contains("rehearsing");
+  label.classList.toggle("preview", !!preview);
+  label.textContent = preview ? tr("SCRIPTED PREVIEW · NO MODEL", "脚本演练预览 · 无模型调用")
+    : el("pendingLink").hidden ? "EGEN / AGENT SPACE" : tr("MCP / PAIRING", "MCP / 等待配对");
+}
 const language = zh ? "/#zh" : "/#en";
 const requester = el<HTMLAnchorElement>("dualLink");
 requester.href = (dual.requester ?? "http://127.0.0.1:4318") + language;
@@ -301,6 +310,7 @@ function showCue(cue: Cue, elapsed = 0) {
   info.dataset.scope = "scope" in cue ? cue.scope : "";
   info.hidden = !active;
   document.body.classList.toggle("rehearsing", active);
+  sceneLabel();
   el("rehearsal").hidden = requester.hidden = active;
   el("roomGuide").hidden = !active;
   const badge = tr("Scripted rehearsal", "本机脚本演练");
@@ -403,6 +413,16 @@ function selectPeer(id: string) {
   updateMap(snapshot);
   if (id) el("rail").scrollTop = 0;
 }
+const pendingLink = button("pendingLink");
+pendingLink.onclick = () => {
+  const card = [...el("peers").querySelectorAll<HTMLElement>(".peer")]
+    .find(row => row.dataset.member === pendingLink.dataset.member);
+  const code = card?.querySelector<HTMLElement>(".pair");
+  if (!card || !code) return;
+  if (document.body.classList.contains("wide")) expand.click();
+  card.scrollIntoView({ block: "center" });
+  code.focus({ preventScroll: true });
+};
 function updateMap(data: State) {
   snapshot = data;
   const live = data.peers.filter(admitted);
@@ -419,11 +439,17 @@ function updateMap(data: State) {
     : live.length ? tr("In progress", "进行中") : tr("Open", "待认领");
   el("mapStatus").textContent = live.length + tr(" connected", " 个已连接") + "  /  "
     + live.filter(p => p.native?.phase === "listening").length + tr(" listening", " 个监听中");
+  el("mapStatus").classList.toggle("empty", !live.length);
   el("pages").hidden = live.length <= 4;
   el("page").textContent = (1 + offset / 4) + "/" + Math.ceil(live.length / 4);
   button("prev").disabled = offset === 0;
   button("next").disabled = offset + 4 >= live.length;
   el("discover").hidden = !!data.peers.length;
+  const pending = data.peers.find(p => p.status === "pending" && p.code);
+  pendingLink.hidden = !!live.length || !pending;
+  pendingLink.dataset.member = pending?.id ?? "";
+  pendingLink.textContent = pending ? pending.name + tr(" · Check pairing code ↓", " · 核对配对码 ↓") : "";
+  sceneLabel();
   if (cueClock.isConnected) placeClock();
   el("shortcuts").hidden = !!data.peers.length;
   el("peers").hidden = !data.peers.length;
@@ -567,7 +593,9 @@ function peerCard(p: State["peers"][number]) {
   const remove = node("button", p.code ? tr("Decline", "拒绝") : tr("Disconnect", "断开"), "remove");
   remove.onclick = () => send("remove", p.id);
   if (p.code) {
-    row.append(node("code", p.code.slice(0, 4) + " " + p.code.slice(4), "pair"));
+    const code = node("code", p.code.slice(0, 4) + " " + p.code.slice(4), "pair");
+    code.tabIndex = -1;
+    row.append(code);
     const actions = node("div", "", "actions");
     for (const mode of ["read", "volunteer"] as const) {
       const b = node("button", modes[mode], mode === "read" ? "primary" : "secondary");
@@ -586,8 +614,26 @@ function peerCard(p: State["peers"][number]) {
 
 let remoteModel: string | undefined;
 let prior = "";
+let inspectAfter = 0;
+function showInstallations(files?: State["installations"]) {
+  const labels = {
+    found: tr("Files found", "已找到安装文件"),
+    missing: tr("Not found", "未找到客户端"),
+    unusable: tr("Can't launch", "启动文件不可用"),
+    layout: tr("Check files", "请检查安装文件"),
+    sandbox: tr("Restricted", "沙箱访问受限"),
+  };
+  for (const runtime of ["openclaw", "hermes"] as const) {
+    const status = el("shortcuts").querySelector<HTMLElement>('[data-client="' + runtime + '"] small')!;
+    const state = files?.[runtime];
+    status.dataset.state = state ?? "unknown";
+    status.textContent = state ? labels[state] : tr("Unchecked", "未检查");
+  }
+  inspectAfter = files ? performance.now() + 15_000 : 0;
+}
 function render(data: State, setup: boolean) {
   const { peers, view } = data;
+  if (data.installations || (peers.length && inspectAfter)) showInstallations(data.installations);
   if (!bridge) {
     bridge = data.bridge;
     available = data.setup?.available ?? [];
@@ -761,7 +807,8 @@ function render(data: State, setup: boolean) {
   if (focusedCard && current) {
     // A repeated Enter after a departure must not approve or disconnect a neighbor.
     const same = [...list.querySelectorAll<HTMLElement>(".peer")].find(c => c.dataset.member === focusedCard.dataset.member);
-    const target = same && [...same.querySelectorAll("button")].find(b =>
+    const target = current.matches(".pair") ? same?.querySelector<HTMLElement>(".pair")
+      : same && [...same.querySelectorAll("button")].find(b =>
       b.className === current.className && b.ariaLabel === current.ariaLabel && !b.disabled);
     (target ?? same?.querySelector<HTMLButtonElement>(".agent:enabled")
       ?? list.querySelector<HTMLButtonElement>(".agent:enabled") ?? button(peers.length ? "connect" : "pairSetup")).focus();
@@ -777,7 +824,9 @@ async function send(action = "state", id?: string, mode?: string) {
   button("example").disabled = busy;
   const setup = action === "install" || action === "undo";
   const paid = action === "native" && !el("paid").hidden && el<HTMLInputElement>("gate").checked;
-  const payload = action === "native" ? { action, jev: paid, zh, remoteModel,
+  const payload = action === "state" && performance.now() >= inspectAfter
+    ? { action, inspectClients: true }
+    : action === "native" ? { action, jev: paid, zh, remoteModel,
     remaining: snapshot?.peers.find(p => p.native)?.id } : action === "ask" ? { action, scope: id }
     : action === "acceptDraft" ? { action, version: Number(id) }
     : action === "install" ? { action, client: client.value, name: name.value, mode, zh }
@@ -828,6 +877,7 @@ async function send(action = "state", id?: string, mode?: string) {
     if (action === "native") joining.hidden = true;
     el("server").textContent = tr("Check desk", "请检查连接");
     el("server").className = "flag offline";
+    showInstallations();
     const panel = document.querySelector("dialog[open]");
     if (panel) panel.prepend(el("error"));
     else document.body.append(el("error"));

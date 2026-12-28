@@ -64,6 +64,13 @@ test("Owner field review keeps automated observations separate from the human as
     local[0]!.decisions = { configuredClients: 2, turns: 4, failed: 0, cancelled: 0 };
     local[0]!.inference = { attempts: 4, matched: 4, pricing: "gateway-estimate", usd: 0.004, usdPerVerifiedDelivery: 0.004 };
     assert.ok(assess(local).reviewed);
+    const packet = ownerField(local);
+    const attested = { started, ...packet, review: { ...review, basis: packet.basis } };
+    const reordered = { started, ...ownerField([...local].reverse()) };
+    const copies = compareOwners([reordered, attested]);
+    assert.deepEqual(copies.recordedReviews, [2]);
+    assert.deepEqual(copies.repeatedPackets, [2]);
+    assert.throws(() => compareOwners([attested, { ...reordered, review: attested.review }]), /Unsubstantiated/);
     const legacy = structuredClone(local);
     delete legacy[0]!.exercise!.otherStatusReads;
     assert.ok(ownerField(legacy).complete);
@@ -156,6 +163,21 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.deepEqual(duplicate.repeatedPackets, [3]);
     assert.ok(!duplicate.completeCoverage);
     assert.equal(duplicate.groups.length, 3);
+    const reversed = priced.slice().reverse();
+    const permuted = priced.map(row => ({
+      ...row, checks: Object.fromEntries(Object.entries(row.checks).reverse()),
+    }));
+    const copies = compareOwners([clients, rules, packet(reversed), packet(permuted), packet(permuted.slice().reverse())]);
+    assert.deepEqual(copies.recordedReviews, []);
+    assert.deepEqual(copies.repeatedPackets, [3, 4, 5]);
+    assert.ok(!copies.completeCoverage);
+    assert.deepEqual(copies.groups.map(g => g.rooms), [10, 10, 10, 10, 10]);
+    for (const group of copies.groups.slice(2)) assert.ok(Math.abs(group.knownUsd! - clients.summary.usd!) < 1e-10);
+    const later = structuredClone(priced);
+    later[0]!.elapsedMs++;
+    const varied = compareOwners([clients, packet(later), packet([...priced, priced[0]]),
+      packet([...priced, priced[1]]), packet([priced[0], ...reversed])]);
+    assert.deepEqual(varied.repeatedPackets, [5]);
     const halves = compareOwners([packet(rows.slice(0, 5)), packet(priced.slice(5))]);
     assert.deepEqual(halves.groups.map(g => g.verified), [2, 2]);
     assert.deepEqual(halves.sharedOnce, []);

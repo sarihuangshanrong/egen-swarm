@@ -11,7 +11,14 @@ Keep the terminal running. Select Chinese or English in the header.
 Before connecting, choose OpenClaw, Hermes, Codex or MCP to inspect a
 client configuration. Each shortcut starts with read-only access and
 makes no installation. **Set up both agents** opens the two-client
-review. Previews disappear when a client requests access. Select a
+review. The OpenClaw and Hermes shortcuts report local installation
+files separately. A file check reads metadata, never runs a client
+or probes a provider. It refreshes on the next visible desk poll
+after 15 seconds when there are no members or pending requests.
+It does not establish that a model, connection or grant works.
+Previews disappear when a client requests access. If no member has
+joined, **Check pairing code** focuses the first pending request.
+Compare its code with the client before granting access. Select a
 connected agent on the map, roster or public timeline to filter recent
 activity by that membership. You can also select a claimant's portrait
 in the shared goal to focus the same agent on the map. This leaves
@@ -412,6 +419,9 @@ For a single-operator walkthrough, use a trusted Mac with Chrome,
 OpenClaw and Hermes installed as described below. Run `npm run rehearsal`
 from the project directory. Open the printed loopback address. The
 command starts four local web services in one process on fresh ports.
+The **Scripted preview** label identifies the two example portraits
+before a room opens. A client requesting the name Mira or Jules
+still needs a separate grant on the desk.
 It leaves the normal desk and any running requester alone.
 The release discussion, approvals and signed receipts stay in the
 requester and owner tabs. Return to the map for a read-only progress
@@ -965,8 +975,18 @@ for the same five cases in each enrollment order. `sharedOnce`
 lists cases present exactly once in every group. An older delivery
 without an explicit count of extra status reads stays in the totals
 and appears under `unknownReads`. The comparison returns a nonzero
-status on invalid input, a repeated packet basis, fewer than two
+status on invalid input, repeated trial sets, fewer than two
 configurations, or missing, repeated or unclassified cases.
+
+`repeatedPackets` lists later packets with the same observations,
+including how many times each occurs. Renaming files or changing
+trial or object field order leaves the comparison unchanged.
+Identical exports cannot establish independent runs. Check the
+originals separately. No packet or cost is dropped. A different
+elapsed time makes a distinct record, which still needs review.
+`recordedReviews` lists one-based packet numbers with a consistent
+maintainer review. The review still requires the exact original
+basis. Neither list verifies identity, quality or real charges.
 
 Check `pricesComplete` separately. When any price is missing,
 `knownUsd` counts only priced rooms in the group. The total and
