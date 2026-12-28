@@ -28,7 +28,10 @@ and continuity evidence before a release decision.
   Each owner can check a local estimate, including after a signed stop.
   The requester has no evidence of distinct charges. The [installed
   rehearsal](acceptance.md#rehearsing-the-ten-owner-cases) uses automated
-  approvals and includes real expiry deadlines. The [owner
+  approvals and includes real expiry deadlines. A signer can withdraw
+  during a stalled write. A device can switch one reply to a manual
+  code and keep the folder for later decisions. A local write cannot
+  confirm delivery. The [owner
   exercise review](acceptance.md#reviewing-the-owner-exercise) checks
   the reported outcomes in both orders. Operator independence requires
   separate review even when every recorded opinion is positive.
@@ -43,18 +46,18 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [installed-device checkpoint](evidence/README.md#can-the-installed-device-checkpoint-be-reproduced)
-at `07916c9` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [folder handoff checkpoint](evidence/README.md#can-a-clean-archive-reproduce-the-folder-handoff)
+at `aef3aa4` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 412 files and matched byte for
-byte. The separate ten-room installed-client exercise used scripted
+dependencies. The archives contained 414 files and matched byte for
+byte. The separate six-case installed-client exercises used scripted
 responses on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 476/476 | 41/41 | 19/19 | 4/4 |
-| 26.15.0 | 11.21.3 | 476/476 | 41/41 | 19/19 | 4/4 |
+| 22.19.0 | 10.9.3 | 476/476 | 41/41 | 27/27 | 4/4 |
+| 26.15.0 | 11.21.3 | 476/476 | 41/41 | 27/27 | 4/4 |
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git

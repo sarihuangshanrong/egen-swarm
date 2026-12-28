@@ -811,7 +811,15 @@ Retest The [interrupted write controls](evidence/README.md#can-an-owner-act-whil
 
 Gap One machine with synthetic directories cannot confirm synchronization or independently provisioned operators. Matched billing, Jev access and the original requester decision are still missing.
 
-Next Delay replication after a successful file commit, then switch to a code for one check. Deliver the late file during the second check and verify that no new turn, duplicate launch or stale approval appears in either order.
+Observed Aborting a pending write prevented any bytes from reaching the folder. That control could not establish what happens after a file is saved but replication stalls.
+
+Decision Hold replication only. Deliver a saved file during the next check or before withdrawal with a manual approval still in the requester form.
+
+Retest The [four delayed replicas](evidence/README.md#can-a-file-arrive-after-the-switch-to-a-code) produced two simulated deliveries and two verified withdrawals. No additional turn, reply submission or duplicate check occurred.
+
+Gap The stand-ins and local replicas cannot verify independent operation, external synchronization, itemized costs or live Jev access. The original requester decision is outstanding.
+
+Next Test the owner page when its own CLI is missing or unusable, then when only the other agent's CLI is missing. Require an actionable local diagnosis before enrollment without invoking a model, opening a personal profile or demanding both installations on either owner's Mac.
 
 ## Stage 7 · Continuity
 
@@ -936,5 +944,13 @@ Decision Repeat the offline source rehearsal for the corrected launcher and comp
 Retest The [installed checkpoint](evidence/README.md#can-the-installed-device-checkpoint-be-reproduced) passed 536 acceptance and four prior-host checks per runtime with identical source. Private vulnerability reporting remained disabled.
 
 Gap The two live milestones, confirmed reporting route and a reviewed release revision remain outstanding.
+
+Observed The installed checkpoint omitted transfer interruption tests. The repository still had private vulnerability reporting disabled during the new read-only check.
+
+Decision Rebuild the same committed revision in both environments, keep the previous 300 second limit and verify the extracted file list and retained reports.
+
+Retest The [transfer checkpoint](evidence/README.md#can-a-clean-archive-reproduce-the-folder-handoff) matched across 414 files and passed 544 acceptance and four prior-host checks on each runtime without skips.
+
+Gap Both runs used one Mac. The live reviews, a verified reporting route and a reviewed release revision remain open.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

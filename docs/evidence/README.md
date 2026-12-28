@@ -4257,3 +4257,52 @@ initially reverted to generic permission text while still sending.
 Showing the actual operation and transfer state gave the same timing
 and expiry behavior in 5,524 and 4,413 ms. These four probes launched
 nothing, missed eight checks and attempted no model calls.
+
+## Can a file arrive after the switch to a code?
+
+At `aef3aa4` four additional scripted rooms withheld replication
+after the first approval had committed locally. The two device services
+used stand-in offers and separate temporary Chrome profiles. The
+original code matched the committed envelope. Only the requester
+could accept it. The source file remained present throughout the
+delay. Both orders exercised each timing.
+
+| Replica arrives | Checker | Wait after release, ms | Room including cleanup, ms | Choices | Launches | Verified | Missing checks |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| During check two | Jules | 1,637 | 12,067 | 4 | 2 | 1 | 0 |
+| During check two | Mira | 1,632 | 12,278 | 4 | 2 | 1 | 0 |
+| Before withdrawal | Jules | 1,656 | 10,363 | 3 | 0 | 0 | 2 |
+| Before withdrawal | Mira | 1,626 | 8,876 | 3 | 0 | 0 | 2 |
+
+The late file triggered no reply submission or extra choice. The
+second check still required a separate decision. When the manual
+reply stayed unsent, withdrawals reached the host through the
+original folder. Both owners verified the withdrawal receipts and
+both peers received the host stop notice. Device-fixture inference
+was USD 0 per simulated delivery. These are local timing probes,
+with no evidence of a cloud provider's replication behavior.
+
+## Can a clean archive reproduce the folder handoff?
+
+Two independent offline installations tested `aef3aa4` on macOS 15.2
+arm64 with Chrome 159.0.8154.113. Each passed 476 unit and integration
+checks, 41 CLI checks, 27 browser checks and four additional previous-host
+recovery cases with no skips or retries. Compared with the
+[earlier checkpoint](#can-the-installed-device-checkpoint-be-reproduced),
+the browser suite added six ordinary transfer cases and two device
+cases. Installed-client rehearsals remain separate.
+
+| Runtime | Offline installation | Acceptance | Previous host |
+| --- | ---: | ---: | ---: |
+| Node 22.19.0 and npm 10.9.3 | 1,615 ms | 268,511 ms | 406 ms |
+| Node 26.15.0 and npm 11.21.3 | 1,682 ms | 266,497 ms | 373 ms |
+
+The two archives matched byte for byte. Their 414 files matched the
+Git manifest. Both had SHA-256
+`183d3ecdd88a05f7bb1faf28512d2fbf9210f0bed593c0ea6dda96cff067d09e`.
+A separate checksum pass verified the retained local bundle and both
+reports. The longer acceptance run left 31,489 ms within the existing
+300 s limit. These results cover one Mac and a development revision.
+The browser routes used no paid inference. A read-only GitHub query
+still returned disabled for private vulnerability reporting. No
+setting, release or external distribution changed.

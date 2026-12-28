@@ -2871,3 +2871,26 @@ all 476 unit and integration tests, 41 CLI checks, 27 browser checks
 and four previous-host checks per installation. Reject skips or a
 command exceeding the existing 300 s limit. Record failed attempts.
 No operator review, paid requests or external publication.
+
+### A committed file arrives after manual handoff
+
+Compare the precommit failure at aef3aa4 with a committed approval
+whose directory replica appears only after a manual submission.
+Use two simulated owner device services, independent Chrome profiles
+and scripted offers. Delay just the first completed envelope, then
+release it when the next check is awaiting approval. Reverse the
+enrollment order in the second case. Require an unchanged manual
+reply, four decisions, two check launches, one supported delivery,
+no late reply submission and a separate decision for the second
+operation in each room. Record wall time, missing checks and fixture
+pricing. Allow 60 s per room through cleanup and observe at least
+three 500 ms polling intervals before the second decision. No
+account access or inference.
+
+In two additional rooms hold the manual reply unsubmitted while
+the original approval file arrives. Allow at least three 500 ms
+polling intervals. Require automatic pickup to stay paused, then
+issue a signed withdrawal over the same folder. Expect a verified
+receipt, a stop notice at the peer, three choices, no additional
+reply submission, no launch, two missing checks and no delivery
+per room in 60 s. Keep the same fixture prices.
