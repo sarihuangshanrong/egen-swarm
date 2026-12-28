@@ -24,16 +24,19 @@ interface Participant {
   publish: (proposal: Statement, practice: number) => number;
 }
 
-// A discussion is scoped to one practice. Reading never registers attendance.
-// A proposal offers only its exact text for joint publication. It carries no
-// votes, transcript, mention of other speakers or claim of consensus.
-export function gathering(db: DatabaseSync, space: string, thread: string, read: () => Account) {
+export function gatheringSchema(db: DatabaseSync) {
   db.exec(`CREATE TABLE IF NOT EXISTS gathering_statements (
     space TEXT NOT NULL, seq INTEGER NOT NULL, practice INTEGER NOT NULL, thread TEXT NOT NULL,
     actor TEXT NOT NULL, version INTEGER NOT NULL, request TEXT NOT NULL, kind TEXT NOT NULL,
     text TEXT NOT NULL, withdrawn INTEGER DEFAULT 0, shared INTEGER, publisher TEXT,
     PRIMARY KEY(space,seq), UNIQUE(space,thread,actor,version,request)
   )`);
+}
+
+// A discussion is scoped to one practice. Reading never registers attendance.
+// A proposal offers only its exact text for joint publication. It carries no
+// votes, transcript, mention of other speakers or claim of consensus.
+export function gathering(db: DatabaseSync, space: string, thread: string, read: () => Account) {
   return (person: Participant, input: unknown): GatheringReply => {
     if (!input || typeof input !== "object" || Object.getPrototypeOf(input) !== Object.prototype) {
       throw new Error("Invalid Gathering request");

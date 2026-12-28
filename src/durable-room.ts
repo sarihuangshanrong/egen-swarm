@@ -19,7 +19,7 @@ interface Identity {
 export class ObserverReplaced extends Error {}
 
 interface Checkpoint {
-  format: 1 | 2 | 3;
+  format: 1 | 2 | 4;
   ownerKeys?: [string, string][];
   purpose?: string;
   goalRevision: 1;
@@ -76,7 +76,7 @@ export class DurableRoom {
   #pins?: [string, string][];
   #account?: ReturnType<typeof sharedAccount>;
   #purpose?: string;
-  get #format() { return this.#account ? 3 : this.#pins ? 2 : 1; }
+  get #format() { return this.#account ? 4 : this.#pins ? 2 : 1; }
   readonly #bindings = new Map<string, { version: number; controller: AbortController; client?: AbortController }>();
 
   constructor(file: string, identity: Identity) {
@@ -113,6 +113,25 @@ export class DurableRoom {
     }
   }
 
+  // Keep the full audience inside the host transaction. Only members who
+  // explicitly assent are named in the public review.
+  #participants(space: string) {
+    const goals = this.#db.prepare("SELECT thread FROM organization_goals WHERE space=? ORDER BY seq").all(space);
+    const lookup = this.#db.prepare("SELECT checkpoint FROM rooms WHERE room=?");
+    return goals.flatMap(row => {
+      const thread = String(row.thread);
+      const saved: Checkpoint = JSON.parse(String(lookup.get(JSON.stringify([space, thread]))?.checkpoint));
+      if (saved.format !== 4 || saved.purpose !== this.#purpose
+        || JSON.stringify(saved.ownerKeys) !== JSON.stringify(this.#pins)) throw new Error("Different organization");
+      const owners = new Map(saved.owners);
+      return saved.state.members.map(({ name, active, version }) => {
+        const principal = owners.get(name);
+        if (!principal) throw new Error("Unknown owner");
+        return { thread, actor: name, principal, active, version };
+      });
+    });
+  }
+
   #transaction<T>(run: (session: Session) => T, write = true, initial?: Identity): T {
     const db = this.#db;
     db.exec(write ? "BEGIN IMMEDIATE" : "BEGIN");
@@ -122,7 +141,8 @@ export class DurableRoom {
       const row = db.prepare("SELECT checkpoint FROM rooms WHERE room=?").get(this.#key);
       const saved: Checkpoint | undefined = row ? JSON.parse(String(row.checkpoint)) : undefined;
       if (!saved && !initial) throw new Error("Missing room");
-      if (saved && (![1, 2, 3].includes(saved.format) || (saved.format === 3) !== (saved.purpose !== undefined)
+      if (saved && Number(saved.format) === 3) throw new Error("Shared room requires an offline upgrade");
+      if (saved && (![1, 2, 4].includes(saved.format) || (saved.format === 4) !== (saved.purpose !== undefined)
         || saved.goalRevision !== 1 || saved.requester !== this.#requester)) {
         throw new Error("Incompatible room");
       }
@@ -134,7 +154,9 @@ export class DurableRoom {
         if (initial.purpose !== undefined && initial.purpose !== this.#purpose) throw new Error("Different purpose");
         if (this.#purpose !== undefined) {
           if (!this.#pins) throw new Error("Owner roster required");
-          this.#account = sharedAccount(db, initial.space, initial.thread, this.#purpose, JSON.stringify(this.#pins), !saved);
+          const { space, thread } = initial;
+          this.#account = sharedAccount(db, space, thread, this.#purpose, "v4/" + JSON.stringify(this.#pins), !saved,
+            () => this.#participants(space));
         }
       } else if (saved?.format !== this.#format
         || saved.purpose !== this.#purpose || JSON.stringify(saved.ownerKeys) !== JSON.stringify(this.#pins)) throw new Error("Owner roster changed");
@@ -270,6 +292,12 @@ export class DurableRoom {
       if (!this.#account) throw new Error("No shared account");
       return this.#account.share(name, version, identifier(id), input, view.events, room.handles(name).authorizeShare);
     });
+    const consider = (input: unknown, check?: () => void) => this.#transaction(({ room }) => {
+      check?.();
+      bound(room).read();
+      if (!this.#account) throw new Error("No shared account");
+      return this.#account.consider(name, version, input, room.handles(name).authorizeShare);
+    });
     const discuss = (input: unknown, check?: () => void) => this.#transaction(({ room }) => {
       check?.();
       bound(room).read();
@@ -286,7 +314,7 @@ export class DurableRoom {
           if (!row) return false;
           const saved: Checkpoint = JSON.parse(String(row.checkpoint));
           const author = saved.state.members.find(m => m.name === actor);
-          return saved.format === 3 && saved.purpose === this.#purpose
+          return saved.format === 4 && saved.purpose === this.#purpose
             && JSON.stringify(saved.ownerKeys) === JSON.stringify(this.#pins)
             && author?.active === "joined" && author.version === generation
             && author.grant.actions.includes("share") && !saved.policy.deny?.includes("share");
@@ -328,6 +356,7 @@ export class DurableRoom {
     return {
       version, invalidated: binding.controller.signal,
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
+      consider: (input: unknown) => consider(input),
       discuss: (input: unknown) => discuss(input),
       account: () => account(),
       share: (id: string, input: unknown) => share(id, input),
@@ -359,6 +388,7 @@ export class DurableRoom {
             return bound(room).read();
           }, false),
           receipt: (id: string, command: Dispatch) => receipt(id, command, check),
+          consider: (input: unknown) => consider(input, check),
           discuss: (input: unknown) => discuss(input, check),
           account: () => account(check),
           share: (id: string, input: unknown) => share(id, input, check),

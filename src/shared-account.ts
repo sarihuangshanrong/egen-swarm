@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { gathering } from "./gathering.ts";
+import { practiceReviews, practiceReviewsSchema, type PracticeReview } from "./practice-review.ts";
+import { gathering, gatheringSchema } from "./gathering.ts";
 import { canExport } from "./security.ts";
 import type { PublicEvent } from "./space.ts";
 
@@ -19,7 +20,8 @@ interface Entry {
 export interface Account {
   purpose: string;
   history: Entry[];
-  practices: { id: number; reservations: number[]; goalsSinceUse: number }[];
+  reviews: PracticeReview[];
+  practices: { id: number; retiredBy?: number; reservations: number[]; goalsSinceUse: number }[];
 }
 
 function publicText(text: unknown): text is string {
@@ -42,11 +44,28 @@ function contribution(input: unknown, thread: string): Contribution {
   throw new Error("Invalid contribution");
 }
 
+// A stopped version 3 store predates practice reviews. Bring its schema
+// forward only on a separate upgrade copy. Never reset a missing live table.
+export function initializeDiscussions(db: DatabaseSync) {
+  practiceReviewsSchema(db);
+  gatheringSchema(db);
+}
+
+export function checkAccountSchema(db: DatabaseSync) {
+  const exists = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?");
+  for (const table of ["organizations", "organization_goals", "contributions", "gathering_statements", "practice_reviews"]) {
+    if (!exists.get(table)) throw new Error("Missing room data");
+  }
+}
+
 // All methods run inside the caller's room transaction. The organization
 // has no clock, grant, scheduler or power to carry a member into a new goal.
 export function sharedAccount(db: DatabaseSync, space: string, thread: string,
-  purpose: string, roster: string, creating: boolean) {
+  purpose: string, roster: string, creating: boolean, members: Parameters<typeof practiceReviews>[3]) {
   if (!publicText(purpose)) throw new Error("Invalid purpose");
+  if (!creating || db.prepare("SELECT 1 FROM rooms WHERE json_extract(checkpoint,'$.format')=4 LIMIT 1").get()) {
+    checkAccountSchema(db);
+  } else initializeDiscussions(db);
   db.exec(`
     CREATE TABLE IF NOT EXISTS organizations (
       space TEXT PRIMARY KEY, purpose TEXT NOT NULL, roster TEXT NOT NULL
@@ -68,6 +87,7 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
     JOIN organization_goals USING(space) WHERE space=? AND thread=?`).get(space, thread);
   if (registered?.purpose !== purpose || registered.roster !== roster) throw new Error("Different organization");
 
+  const review = practiceReviews(db, space, thread, members);
   function read(): Account {
     const goals = db.prepare("SELECT thread FROM organization_goals WHERE space=? ORDER BY seq")
       .all(space).map(row => String(row.thread));
@@ -88,7 +108,12 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
         else practice.goalsSinceUse = Math.min(practice.goalsSinceUse, age);
       }
     }
-    return { purpose, history, practices: [...practices.values()].sort((a, b) => a.goalsSinceUse - b.goalsSinceUse) };
+    const { reviews, last } = review.inspect(history);
+    for (const [id, decision] of last) {
+      if (decision.kind === "retire") practices.get(id)!.retiredBy = decision.id;
+    }
+    return { purpose, history, reviews, practices: [...practices.values()].sort((a, b) =>
+      Number(!!a.retiredBy) - Number(!!b.retiredBy) || a.goalsSinceUse - b.goalsSinceUse) };
   }
 
   function share(actor: string, version: number, request: string, input: unknown,
@@ -103,7 +128,10 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
     }
     const evidence = original?.evidence ?? events.find(event => event.id === item.source);
     if (!evidence || !canExport(evidence.message)) throw new Error("Missing public evidence");
-    const { history } = read();
+    const { history, practices } = read();
+    if (item.kind === "use" && practices.find(p => p.id === item.practice)?.retiredBy) {
+      throw new Error("Retired practice");
+    }
     if (item.kind !== "practice" && history[item.practice - 1]?.contribution.kind !== "practice") {
       throw new Error("Unknown practice");
     }
@@ -123,5 +151,7 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
       kind: "reservation", thread: original.thread, practice, text: proposal.text, source: original.evidence.id,
     }, [], authorize, original, { actor: proposal.actor, thread: proposal.thread });
   }
-  return { read, share, discuss, publish };
+  const consider = (actor: string, version: number, input: unknown, authorize: () => void) =>
+    review.act(actor, version, input, read().history, authorize);
+  return { read, share, discuss, publish, consider };
 }

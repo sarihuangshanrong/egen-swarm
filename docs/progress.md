@@ -443,10 +443,26 @@ Retest The [12 cases](evidence/README.md#can-a-gathering-end-without-an-outcome)
 
 Gap Gathering history remains in trusted local storage. Proposals have no automatic deadline. Practice retirement, a personal Space Profile and the earlier incomplete transfer judgment remain open. Stage 6 still requires independent owners and authorized pricing.
 
-Next Exercise a newcomer reopening an unused practice after the installer changes. Preserve the original evidence and competing opinions. Separate an author's withdrawal from a group retirement decision and test a stale proposal after new evidence arrives.
+Observed A reservation preserved a newcomer's dissent but the earlier account could not record a retirement. Its reader also recorded use after a new host retired the practice.
+
+Decision Trial explicit assent by every current member before retiring or restoring a practice. Bind the review to its evidence, prior decision and membership generations. Preserve the full history and keep Gathering attendance separate. Require compatible readers.
+
+Retest [Sixteen controls and one receipt case](evidence/README.md#can-the-group-retire-a-practice-without-losing-dissent) preserved the original evidence. Two retirements and restorations survived retry. Eight proposals went stale, two were withdrawn and four stayed pending. A new receipt required fresh assent.
+
+Gap The prototype uses owner plus name for cross-thread identity and an experimental unanimity rule. Space Profile refresh, private beliefs, interpretation of collective mood and one live transfer judgment remain open. The Stage 6 prerequisites are unchanged.
+
+Next Give one member a clean test environment, then add three peer environments and shift the goal to documentation. Keep the skill unchanged. Compare authorized refresh with a stale view, exhausted budget and withdrawn disclosure. Check for a private example or an automatic assignment in the shared record.
 
 ## Stage 8 · Release
 
 Question Can a new installation reproduce the supported behavior and recover from a failed upgrade without repeating an effect?
 
-Next Restore a pre-upgrade copy with a pending receipt and compare operation identity, charges and accepted version after rollback.
+Observed An older host accepted a use after retirement. A first copy-based upgrade also recreated a missing review table, losing decisions.
+
+Decision Use a separate format marker on both the room and organization. Upgrade only a stopped database into a new directory. Reject missing review storage and publish the ready filename only after validation.
+
+Retest The [previous host](evidence/README.md#can-an-older-installation-recover-before-cutover) recovered both payer orders after interruption. The upgraded and rollback paths agreed on the operation, charges, citations and accepted version.
+
+Gap This covers a simulated local receiver and rollback before new work. The supported platform matrix, clean release installation, reporting route and release notes still require review.
+
+Next Verify installation and acceptance from the tracked files in a clean directory. Test the minimum Node.js release and the current local version. Record any missing browser dependency and unsupported platform explicitly.

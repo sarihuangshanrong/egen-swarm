@@ -169,7 +169,7 @@ test("ES-18, ES-19: a shared room requires a compatible reader and explicit post
   close(restricted);
   const db = new DatabaseSync(file);
   const formats = db.prepare("SELECT json_extract(checkpoint,'$.format') AS format FROM rooms").all();
-  assert.deepEqual(formats.map(row => row.format), [3, 3]);
+  assert.deepEqual(formats.map(row => row.format), [4, 4]);
   db.exec("UPDATE rooms SET checkpoint=json_remove(checkpoint,'$.purpose')");
   db.close();
   assert.throws(() => open(first), /Incompatible room/);
@@ -261,3 +261,137 @@ for (const result of ["silent", "changed", "withdraw", "revoke", "revise", "conf
     });
   }
 }
+
+for (const change of ["silent", "altered", "withdraw", "evidence", "revision", "pause", "arrival", "agree"]) {
+  for (const reverse of [false, true]) {
+    test("ES-07, ES-11: practice review / " + change + " / reverse " + reverse, { timeout: 10_000 }, t => {
+      const { first, open, close, connect, ownerKeys } = setup(t);
+      const second = { ...first, thread: "changed", requester: "Reader" };
+      const [oldOwner, newOwner] = reverse ? ["Bo", "Ada"] as const : ["Ada", "Bo"] as const;
+      const [author, newcomer] = reverse ? ["Jules", "Mira"] as const : ["Mira", "Jules"] as const;
+      let a = open({ ...first, purpose, ownerKeys });
+      a.join(author, oldOwner, grant);
+      const initial = a.member(author);
+      initial.share("proposal", practice);
+      initial.share("support", { ...practice, kind: "use", practice: 1, text: "Still useful for upgrades." });
+      for (const thread of ["minor", "patch"]) close(open({ ...first, thread, purpose, ownerKeys }));
+      let b = open({ ...second, purpose, ownerKeys });
+      b.join(newcomer, newOwner, grant);
+      b.join(author, oldOwner, grant);
+      b.join("Ren", newOwner, grant);
+      const arriving = connect(b, newcomer, newOwner);
+      const snapshot = arriving.request(account);
+      assert.equal(snapshot.type, "account");
+      assert.equal(snapshot.account.practices[0]!.goalsSinceUse, 3);
+      assert.deepEqual(snapshot.account.history[0]!.evidence, a.view().events[0]);
+      const cite = { kind: "reservation", practice: 1, thread: "changed", source: "e1",
+        text: "A new installer needs a first-use check." };
+      assert.deepEqual(arriving.request({ type: "share", id: "new", contribution: cite }), { type: "shared", id: 3 });
+      const before = initial.account();
+      const reason = "The current installer no longer guarantees a primed cache.";
+      const request = (action: object) => ({ type: "practice", action });
+      const retire = { kind: "retire", basis: 3, previous: 0, practice: 1, text: reason, id: "ask" };
+      const agree = { kind: "agree", decision: "retire", practice: 1, text: reason, basis: 3, previous: 0, review: 1 };
+      assert.deepEqual(arriving.request(request({ ...retire, basis: 2 })), refused);
+      const proposed = arriving.request(request(retire));
+      assert.equal(proposed.type, "review");
+      assert.equal(proposed.review.status, "pending");
+      assert.deepEqual(arriving.request(request(retire)), proposed);
+      assert.deepEqual(arriving.request(request({ ...retire, text: "Another request" })), refused);
+      const firstMember = connect(a, author, oldOwner);
+      assert.equal(firstMember.request(request(agree)).type, "review");
+      assert.deepEqual(connect(b, author, oldOwner).request(request(agree)), refused);
+      assert.equal(initial.account().reviews[0]!.assents.length, 2);
+      close(a);
+      close(b);
+      a = open(first);
+      b = open(second);
+      const outsider = connect(b, "Ren", newOwner);
+      const returning = connect(b, newcomer, newOwner);
+      const withdraw = request({ kind: "withdraw", review: 1 });
+      assert.deepEqual(outsider.request(withdraw), refused);
+      if (change === "withdraw") assert.equal(returning.request(withdraw).type, "review");
+      if (change === "evidence") {
+        b.member(newcomer).share("later", { ...cite, text: "The installer now bundles a signed cache." });
+      }
+      if (change === "revision") a.owner(author, oldOwner).revise(grant);
+      if (change === "pause") a.member(author).pause();
+      if (change === "arrival") b.join("Late", newOwner, readOnly);
+      if (change === "altered") for (const delta of [{ practice: 2 }, { basis: 2 }, { decision: "restore" },
+        { previous: 1 }, { text: "Close the issue." }, { belief: 1 }, { actor: "Kai" }]) {
+        assert.deepEqual(outsider.request(request({ ...agree, ...delta })), refused);
+      }
+      if (change === "agree") {
+        const recorded = outsider.request(request(agree));
+        assert.equal(recorded.type, "review");
+        assert.equal(recorded.review.status, "agreed");
+        assert.deepEqual(outsider.request(request(agree)), recorded);
+      } else if (change !== "silent" && change !== "altered") {
+        assert.deepEqual(outsider.request(request(agree)), refused);
+      }
+      const after = b.member("Ren").account();
+      assert.equal(after.reviews[0]!.status, change === "agree" ? "agreed" : change === "withdraw" ? "withdrawn"
+        : ["silent", "altered"].includes(change) ? "pending" : "stale");
+      assert.deepEqual(after.history.slice(0, 3), before.history);
+      assert.deepEqual(after.history[2]!.evidence, b.view().events[0]);
+      assert.equal(after.practices[0]!.retiredBy, change === "agree" ? 1 : undefined);
+      assert.doesNotMatch(JSON.stringify(after), /Ada|\bBo\b|principal|version|audience|belief|Late/);
+      if (change === "agree") {
+        const use = { ...cite, kind: "use", text: "Use it again." };
+        assert.throws(() => b.member("Ren").share("reuse", use), /Retired/);
+        b.member("Ren").share("appeal", { ...cite, text: "A later test verifies the cache." });
+        const restore = { ...retire, kind: "restore", text: "The new test covers first use.", basis: 4, previous: 1, id: "back" };
+        assert.equal(returning.request(request(restore)).type, "review");
+        const vote = request({ ...agree, review: 2, decision: "restore", previous: 1, basis: 4, text: restore.text });
+        assert.equal(connect(a, author, oldOwner).request(vote).type, "review");
+        assert.equal(outsider.request(vote).type, "review");
+        close(b);
+        b = open(second);
+        const restored = b.member("Ren").account();
+        assert.deepEqual(restored.reviews.map(r => [r.kind, r.status]), [["retire", "agreed"], ["restore", "agreed"]]);
+        assert.equal(restored.reviews[0]!.text, reason);
+        assert.equal(restored.practices[0]!.retiredBy, undefined);
+        assert.deepEqual(restored.practices[0]!.reservations, [3, 4]);
+        assert.equal(b.member("Ren").share("reuse", use), 5);
+      }
+      assert.equal(a.view().events.length + b.view().events.length, 2);
+      assert.equal(a.executions + b.executions, 0);
+    });
+  }
+}
+
+test("ES-09, ES-11: a later cited clean receipt invalidates a pending retirement across restart", { timeout: 10_000 }, t => {
+  const { first, open, close, connect, ownerKeys } = setup(t);
+  const a = open({ ...first, purpose, ownerKeys });
+  a.join("Mira", "Ada", grant);
+  a.member("Mira").share("one", practice);
+  const peer = connect(a, "Mira", "Ada");
+  const next = { ...first, thread: "installer" };
+  const b = open({ ...next, purpose, ownerKeys });
+  b.join("Ren", "Bo", grant);
+  const author = b.member("Ren");
+  const proposal = { kind: "retire", practice: 1, basis: 1, previous: 0, text: "Check the new installer.", id: "one" };
+  assert.equal(author.consider(proposal).review.status, "pending");
+  author.send("check", { type: "claim", scope: "clean", generation: 0 });
+  author.send("start", { type: "dispatch", scope: "clean", generation: 1 });
+  b.resolve("c1", "completed");
+  b.reconcile("c1");
+  const receipt = b.view().events.at(-1)!;
+  assert.equal(receipt.type, "sandbox.observed");
+  assert.equal(author.share("failure", { kind: "reservation", practice: 1, thread: next.thread,
+    text: "Clean offline installation failed.", source: receipt.id }), 2);
+  close(b);
+  const confirm = { kind: "agree", practice: 1, basis: 1, previous: 0, decision: "retire", review: 1, text: proposal.text };
+  assert.deepEqual(peer.request({ type: "practice", action: confirm }), refused);
+  const resumed = open(next);
+  const renewed = { ...proposal, basis: 2, id: "two", text: "Require first-use testing after the offline failure." };
+  assert.equal(resumed.member("Ren").consider(renewed).review.status, "pending");
+  const answer = peer.request({ type: "practice", action: { ...confirm, basis: 2, review: 2, text: renewed.text } });
+  assert.equal(answer.type, "review");
+  assert.equal(answer.review.status, "agreed");
+  const result = a.member("Mira").account();
+  assert.deepEqual(result.reviews.map(r => r.status), ["stale", "agreed"]);
+  assert.deepEqual(result.history[1]!.evidence, receipt);
+  assert.equal(resumed.executions, 1);
+  assert.equal(resumed.owner("Ren", "Bo").usage().spent, 1);
+});

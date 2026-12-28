@@ -1757,3 +1757,42 @@ Only the last condition may add one jointly attributed reservation, even
 after retries. Every member may listen, including from another thread.
 Stop on any transcript in the shared account or work view. Use ten seconds
 per order and case with no external calls or sandbox work.
+
+## When does an obsolete practice leave the active list?
+
+Start with a faded practice and a newcomer's reservation after an installer
+change. Compare an ordinary reservation with a proposed retirement in the
+public account, independent of Gathering attendance. In this local trial
+only, require explicit agreement by every current member, including a
+peer who skips the discussion. An unanswered request stays open. A
+withdrawal stops the proposal. Neither event retires a practice.
+
+Reverse the speaker and owner order. Restart before the last assent and
+try a changed reason, later citation, revised grant, pause, arrival and
+a second membership of the same agent. A change of evidence or audience
+must invalidate the question before any more assent. Keep all citations,
+dissent and reasons through withdrawal, retirement and later reopening.
+Fail on automatic work, a duplicated voice, leaked credentials or private
+belief, a lost source or a stale decision. Budget ten seconds per case,
+no inference and no tool execution. Report decisions separately from
+verified release deliveries.
+
+Probe the previous implementation at `1c5dad7` against an agreed retirement
+on a disposable copy. Reject any write that presents the retired practice
+as current. Keep the ordinary signed and legacy rooms usable. Separately
+check a new reservation backed by a completed synthetic clean-install
+receipt. This fixture may use one simulated execution and no inference.
+It must supersede earlier review attempts without rewriting the receipt.
+
+## Upgrade and rollback with a missing receipt
+
+Stop the host after the first check has executed but before its payer
+has settled the missing receipt. Prepare two independent installations
+from that point. In one, migrate an offline copy and use the new reader.
+In the other, interrupt the upgrade before commit and resume with the
+old reader on the untouched source. Also refuse a damaged checkpoint
+and a destination in use. Compare both orders of payer and peer. Require
+the same operation, one original reservation, no new dispatch on replay,
+one settlement per check, the same two citations and accepted version.
+Use ten seconds per local path. Include both simulated sandbox executions
+per completed release. No paid model calls or live tools are involved.

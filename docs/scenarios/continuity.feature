@@ -285,3 +285,21 @@ Feature: Learning together without forcing agreement
     When the author withdraws the proposal or loses the grant before confirmation
     Then even an exact confirmation cannot share the reservation
     And the separate conversation cannot start work or reveal who stayed silent
+
+  @ES-01 @ES-07 @ES-11 @ES-12 @ES-19
+  Scenario: A newcomer reopens a practice with evidence from a changed installer
+    Given a cited practice has faded and its original evidence remains available
+    And the newcomer disputes it in the public account without attending a Gathering
+    When the author withdraws a retirement proposal or another member supplies new evidence
+    Then an agreement with the earlier proposal cannot retire the practice
+    And the group can consider a new proposal against the updated evidence
+    And retirement preserves the reasoning and earlier disagreement for a later review
+    And neither a duplicate membership nor silence supplies another voice
+
+  @ES-07 @ES-09 @ES-18 @ES-20
+  Scenario: An upgrade is interrupted before the new host can settle a receipt
+    Given the prior installation has a completed check awaiting reconciliation
+    When an upgrade of the stopped store fails before the new copy is ready
+    Then the original installation can recover the same operation and payer
+    And retrying delivery cannot start the check or charge a second time
+    And an independently upgraded copy yields the same accepted draft and citations

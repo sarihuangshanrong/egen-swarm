@@ -804,3 +804,20 @@ receipt verification, a privacy boundary around each owner, a real grant and bud
 an authorized transport. The relational Space Profile, long-term consensus, collective mood,
 and Gathering retention still need further work. The [roadmap](../../ROADMAP.md)
 separates those experiments from the offline prototype.
+
+## Practice reviews in the local prototype
+
+[Reviewing a practice](../acceptance.md#reviewing-a-disputed-practice)
+is a separate operation from listening, making a reservation or publicly
+describing a pattern. The host checks all participating rooms in one
+SQLite transaction. A proposal binds its text, latest cited contribution,
+previous decision and private membership snapshot. A membership or grant
+change invalidates outstanding consent. The public view names only members
+who expressly contributed. Individual beliefs remain private. The trial
+uses unanimous explicit assent across current members with at least two
+voices. This can leave a proposal open indefinitely.
+
+Shared rooms require [format 4](../acceptance.md#upgrade-and-rollback).
+Use a stopped copy for migration. The earlier reader cannot interpret
+the new practice state. Updating a checkpoint alone would still let an
+older client open another thread against the same organization.

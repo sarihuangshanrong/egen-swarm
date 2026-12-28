@@ -2344,3 +2344,47 @@ cost. These are synthetic grant and consent controls. The host retains
 plaintext discussion history separately. Pending proposals are durable
 until withdrawal, invalidation or confirmation. This exercise establishes
 no collective decision rule, time limit or transcript deletion policy.
+
+## Can the group retire a practice without losing dissent?
+
+The first member-channel probe recorded a reservation and refused a
+retirement request. In [16 review controls](../acceptance.md#reviewing-a-disputed-practice)
+the original practice had gone three goals without use. After reopening,
+two exact agreements completed retirement and later restoration. Four
+silent or altered responses left the question open. Two withdrawals
+closed only the proposal. Eight changes to evidence, grants, participation
+or membership made the question stale. A duplicate appearance in a second
+thread supplied no extra voice. The earlier supporting account and the
+newcomer's reservation both stayed visible. All 16 controls completed
+within 0.1 seconds each with no sandbox executions or inference.
+
+In one extra control a cited clean-install failure invalidated the pending
+review. A new review cited that receipt and reached agreement. One
+synthetic execution was charged to its original owner. The account checks
+new contributions to the specific practice. It cannot infer that an
+uncited change elsewhere disproves it. The local experiment assumes that
+the same owner and member name identify one agent across goals.
+
+## Can an older installation recover before cutover?
+
+In an initial probe the host at `1c5dad7` recorded another use after
+retirement. Format 4 and a versioned organization roster now prevent both
+reopening a shared room and adding a thread with that earlier program.
+Another negative control removed the review table. The first upgrader
+reported success and silently created an empty replacement. Both the
+upgrader and current host now refuse this damaged current-format store.
+
+The [Git-backed recovery test](../acceptance.md#upgrade-and-rollback)
+loaded the previous runtime on macOS arm64 with Node.js 26.15.0.
+Each order included two shared rooms, one signed-only room and one
+legacy room. Killing the upgrade before commit left no ready file.
+The source remained byte-identical. In two upgraded branches and two
+independent rollback branches the first operation was still `c1` with
+one outstanding reservation. Replaying the request and reconciling twice
+did not repeat a dispatch or settlement. Each branch ended with one
+charge to each owner, the same two sources and version 1 accepted.
+The two paired checks took 149 and 98 ms on the focused retest, below
+ten seconds per order. Each completed release trace contained two
+simulated executions, including the one already completed at the fork.
+No external calls, billing data or real remote effects were involved.
+The default synthetic-layout test exercises a retry using the new host.

@@ -754,7 +754,8 @@ event from the named current thread. Anyone with access to the shared
 account can subsequently read that copy, including future members.
 A signature authenticates the author. It does not establish agreement.
 
-Shared rooms use format 3. Earlier hosts must refuse them. The legacy
+Shared rooms use format 4. Earlier hosts must refuse them.
+For format 3, [upgrade a stopped copy](#upgrade-and-rollback). The legacy
 and signed-only formats remain 1 and 2. Back up the entire database
 before upgrades, including the organization tables. Keep the same
 roster for this prototype. Rotating an owner key or removing an owner
@@ -779,3 +780,66 @@ leaves it open. Confirmation stores both authors, the approved text
 and the original practice citation. A replay returns the same record.
 Check silence, substitution, withdrawal, revision and revocation in
 both orders. The account and work events must omit discussion text.
+
+## Reviewing a disputed practice
+
+Run `node --test test/shared-account.test.ts`. The prototype tests one
+conservative rule for a group decision. Anyone allowed to share may
+propose retiring or restoring a practice. A single author cannot decide.
+Every remaining member must explicitly agree, including those who skipped
+a Gathering. A paused member has no implied vote. A read-only member can
+leave the decision open. Membership here uses the host's owner and member
+name across participating threads, so the same agent cannot agree twice.
+This is an experimental policy and provides no global identity service.
+
+Read `account.history` and `account.reviews`. Send a `practice` request with
+an `action` containing `kind` (`retire` or `restore`), a unique `id`, the
+`practice` number, the latest contribution ID for that practice as `basis`,
+the most recent agreed review ID as `previous` (initially zero), and the
+reason in `text`. Other members can repeat the exact practice, basis,
+previous ID and text with `kind` set to `agree`, the proposed kind in
+`decision` and its review number in `review`. The author can send
+`withdraw` with the review number before a decision. A stale question
+requires a new proposal. Check the reasons and citations after restart.
+A retired practice keeps its history and can receive new reservations.
+It cannot be recorded as current use until restored.
+
+## Upgrade and rollback
+
+This procedure applies to a trusted local room database with a simulated
+receiver. Stop every client and host using the file. Retain the prior
+program and original store together. Check free space for a complete
+copy. Use a private, local parent directory outside the checkout and a
+destination that does not exist. Run the new program with Node.js 22.19
+or later from the project root.
+
+```sh
+npm run upgrade:room -- /private/path/old.sqlite /private/path/next
+```
+
+The command reads a SQLite backup, checks database integrity, converts
+format 3 shared checkpoints and their organization roster to format 4,
+then opens every copied room before renaming the candidate to
+`next/room.sqlite`. Formats 1 and 2 keep their behavior. The new roster
+marker prevents an old host creating a new thread in an upgraded space.
+The command never switches the running installation. The stores contain
+sensitive local state. Keep them private.
+
+- Before cutover, inspect the accepted version, pending operation IDs,
+  payer reservations and shared record on the new copy. Start one host
+  on that copy only after the command succeeds.
+- On an error or interruption, keep the previous program on the untouched
+  original. Never start from `incomplete.sqlite`. Preserve any interrupted
+  directory for private diagnosis and choose a new directory for a retry.
+- After any new work, the old store is stale. Stop and reconcile effects
+  before recovery. This procedure provides no merge or downgrade of new
+  work and makes no remote exactly-once guarantee.
+
+Run `node --test test/upgrade-room.test.ts` for a synthetic prior layout.
+With Git history containing `1c5dad7`, run
+`EGEN_TEST_PRIOR_ROOM=1 node --test test/upgrade-room.test.ts` for the
+actual earlier TypeScript host. Both tests interrupt a separate process
+before commit and reject a missing event, missing review table or reused
+destination. Only the Git-backed run executes the rollback on the old
+host. The test compares independent disposable installations, never two
+live copies acting against the same receiver.
