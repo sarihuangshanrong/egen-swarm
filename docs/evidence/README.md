@@ -6,6 +6,34 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Does the remaining allowance cover the run?
+
+**2026-12-28 · Local previews and disposable fixture processes.**
+The prior mixed preview succeeded with a listed model, fixture key and
+price even when only seven calls remained. It showed eight required
+but could not check a supplied limit. The updated preview and execution
+path agree on the shortfall before issuing inference.
+
+Fourteen checks covered seven refusals or previews with insufficient
+allowances, two fitting previews and five malformed or repeated limits.
+The checks took 1,969 ms combined and produced zero inference requests
+and zero trial reports. Five positive controls with scripted uncertainty
+and waits took 2,346 ms combined. The actual simulated Jev and Pi
+request counts matched the declared maxima in every report.
+
+| Experiment | Trial rows | Jev requests | Pi requests |
+| --- | ---: | ---: | ---: |
+| Baseline | 12 | 0 | 24 |
+| Paired | 18 | 24 | 48 |
+| Mixed | 40 | 8 | 16 |
+| History | 72 | 24 | 48 |
+| Growth | 24 | 0 | 24 |
+
+These controls test counts only. No live unit cost or savings can be
+derived. On the real local catalog, seven remaining classifier requests
+left a shortfall of one for mixed and 17 for paired. The price was
+still missing. There was no remote access check or paid request.
+
 ## Can transfer stop at a failed call?
 
 **2026-12-28 · Simulated transfer responses.** Truncating response
@@ -2949,6 +2977,8 @@ the exact ZCode model for both direct calls and escalations. ZCode
 comparisons with Jev require a positive flat rate. Use the same provider
 for paired and mixed evidence. The desk setting does not change these
 experiments. Removing `--plan` can incur the full request counts above.
+Use [per-run allowances](../acceptance.md#checking-the-request-allowance)
+to reject a comparison that may exceed the remaining approved requests.
 
 Each Jev run requires an authorized [runtime key](../acceptance.md#connecting-an-agent-from-the-local-desk).
 For a verified flat per-request tariff only, set `JEV_USD_PER_REQUEST` to the positive USD

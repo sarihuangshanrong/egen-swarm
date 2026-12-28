@@ -651,7 +651,15 @@ Retest [Three truncation positions](evidence/README.md#can-transfer-stop-at-a-fa
 
 Gap Actual provider access, verified prices and independent operators are still missing. The local request allowance may be smaller than the maximum for a comparison.
 
-Next Check how the comparison preview and live entry point handle a caller's remaining request allowance. Keep the existing access refusal and the original pending review intact.
+Observed A configuration-only preview could succeed with a remaining allowance smaller than the worst case. The mixed matrix requires up to eight Jev requests and the prior diagnostic used one of eight.
+
+Decision Allow independent per-run Jev and Pi limits. Decline insufficient runs before either backend starts. Do not imply that an allowance grants access or carries over to another process.
+
+Retest [Five scripted maximums](evidence/README.md#does-the-remaining-allowance-cover-the-run) matched all reported counts. With seven Jev calls remaining, the local preview identified shortfalls of one for mixed and 17 for paired.
+
+Gap No valid tariff or restored Jev access is established. The original review, two independent operators, live transfer and release reviews are outstanding.
+
+Next Verify the same archive on both Node versions. Check the two-owner evidence against the stated live exit conditions, preserving the distinction between automated signers and independent people. Do not spend the remaining requests on unchanged trials.
 
 ## Stage 7 · Continuity
 

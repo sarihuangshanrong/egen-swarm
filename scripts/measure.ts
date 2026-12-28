@@ -26,15 +26,39 @@ const limits = new Map([
   ["--paired", { pi: 48, jev: 24 }], ["--history", { pi: 48, jev: 24 }],
   ["--mixed", { pi: 16, jev: 8 }],
 ]);
-if (!option || (offline && flags.length) || flags.length !== new Set(flags).size
-  || flags.some(flag => flag !== "--plan" && flag !== "--zcode")
-  || (!offline && !limits.has(option))) {
-  console.error("Choose --mixed-rules, --owners, --approvals, --proof, --membership or --parallel offline or --baseline, --paired, --mixed, --history or --growth with live models. Append --plan for discovery only and --zcode for ZCode.");
+const maximumRequests = limits.get(option ?? "");
+if (!option || (offline && flags.length) || (!offline && !maximumRequests)
+  || new Set(flags.map(flag => flag.split("=")[0])).size !== flags.length) {
+  console.error("Choose one offline or live experiment. Append --plan for discovery only and --zcode for ZCode.");
+  process.exit(1);
+}
+const requestLimits: { jev?: number; pi?: number } = {};
+for (const flag of flags) {
+  if (flag === "--plan" || flag === "--zcode") continue;
+  const match = /^--max-(jev|pi)=(0|[1-9][0-9]*)$/.exec(flag);
+  if (!match || !Number.isSafeInteger(Number(match[2]))) {
+    console.error("Choose --plan, --zcode, --max-jev=N or --max-pi=N. Limits must be nonnegative integers.");
+    process.exit(1);
+  }
+  requestLimits[match[1] === "jev" ? "jev" : "pi"] = Number(match[2]);
+}
+const shortfall: typeof requestLimits = {};
+for (const backend of ["jev", "pi"] as const) {
+  const available = requestLimits[backend];
+  if (maximumRequests && available !== undefined && available < maximumRequests[backend]) {
+    shortfall[backend] = maximumRequests[backend] - available;
+  }
+}
+const fits = !Object.keys(shortfall).length;
+const budget = Object.keys(requestLimits).length ? { requestLimits, shortfall } : {};
+if (!fits && !flags.includes("--plan")) {
+  console.error(JSON.stringify({ experiment: option.slice(2), maximumRequests, ...budget,
+    inference: "none", error: "Insufficient request allowance for the full comparison" }));
   process.exit(1);
 }
 const provider = flags.includes("--zcode") ? "zcode" : "zhipu";
 const engine = () => magpieEngine(undefined, undefined, provider);
-const usesJev = Boolean(limits.get(option)?.jev);
+const usesJev = Boolean(maximumRequests?.jev);
 const { key: jevKey, rate } = usesJev ? jevConfig() : { key: undefined, rate: undefined };
 const jevUsd = usesJev && rate?.trim() ? Number(rate) : undefined;
 if (flags.includes("--plan")) {
@@ -46,9 +70,9 @@ if (flags.includes("--plan")) {
   const priced = jevUsd !== undefined && Number.isFinite(jevUsd) && jevUsd > 0;
   const listed = route ? Boolean(route.id) : null;
   console.log(JSON.stringify({ experiment: option.slice(2), provider, model: routes[provider].model,
-    listed, maximumRequests: limits.get(option), jev: usesJev ? { keyConfigured: Boolean(jevKey), positiveRateConfigured: priced } : null,
+    listed, maximumRequests, ...budget, jev: usesJev ? { keyConfigured: Boolean(jevKey), positiveRateConfigured: priced } : null,
     inference: "none", upstreamAccess: "untested", pricing: "unverified" }));
-  process.exit(listed && (!usesJev || (jevKey && priced)) ? 0 : 1);
+  process.exit(fits && listed && (!usesJev || (jevKey && priced)) ? 0 : 1);
 }
 if (usesJev && !jevKey) {
   console.error("No TYPESAFE_API_KEY. No paired trial or savings claim can be made.");
@@ -156,7 +180,7 @@ const result = localOwners ? await owners(ownerMode)
   : option === "--history" ? await history()
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
-const report = { started, experiment: option.slice(2), inference: offline ? "none" : "live",
+const report = { started, ...budget, experiment: option.slice(2), inference: offline ? "none" : "live",
   model: offline ? null : routes[provider].model,
   scope: localOwners ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
     : offline ? "Synthetic attention controls and local archive readings. No inference."

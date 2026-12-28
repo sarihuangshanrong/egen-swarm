@@ -6,16 +6,16 @@ import { join, resolve } from "node:path";
 import test, { type TestContext } from "node:test";
 import { reviewTransfer, type Observation } from "../scripts/transfer-metrics.ts";
 
-function runExperiment(t: TestContext, experiment: string, fault: string) {
+function runExperiment(t: TestContext, experiment: string, fault: string, flags: string[] = [], status = 1) {
   const cwd = mkdtempSync(join(tmpdir(), "egen-measure-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const run = spawnSync(process.execPath, ["--import", resolve(import.meta.dirname, "fixtures/measurement-provider.ts"),
-    resolve(import.meta.dirname, "../scripts/measure.ts"), "--" + experiment, "--zcode"], {
+    resolve(import.meta.dirname, "../scripts/measure.ts"), "--" + experiment, "--zcode", ...flags], {
     cwd, encoding: "utf8", timeout: 30_000, env: { PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT,
       EGEN_IGNORE_DOTENV: "1", EGEN_TEST_FAULT: fault, JEV_API_KEY: "fixture-only", JEV_USD_PER_REQUEST: "0.001",
       MAGPIE_BASE_URL: "http://127.0.0.1:1/v1", MAGPIE_CLI: join(cwd, "no-meter"), NODE_NO_WARNINGS: "1" },
   });
-  assert.equal(run.status, 1, run.stderr);
+  assert.equal(run.status, status, run.stderr);
   const files = readdirSync(join(cwd, ".local"));
   assert.equal(files.length, 1);
   const raw = readFileSync(join(cwd, ".local", files[0]!), "utf8");
@@ -98,5 +98,60 @@ test("ES-13: interrupted transfer preserves only the attempted prefix", t => {
     const priced = reviewTransfer(billed, "interrupted");
     assert.equal(priced.complete, false);
     assert.equal(Object.values(priced.summary).reduce((n, r) => n + r.estimatedModelUsd!, 0), 0.002 * stop);
+  }
+});
+
+test("The whole experiment must fit each supplied request allowance before either backend starts", t => {
+  const cwd = mkdtempSync(join(tmpdir(), "egen-allowance-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const run = (experiment: string, flags: string[], expected: number) => {
+    const result = spawnSync(process.execPath, ["--import", resolve(import.meta.dirname, "fixtures/measurement-provider.ts"),
+      resolve(import.meta.dirname, "../scripts/measure.ts"), "--" + experiment, "--zcode", ...flags], {
+      cwd, encoding: "utf8", timeout: 10_000, env: { EGEN_IGNORE_DOTENV: "1", JEV_API_KEY: "fixture-only",
+        JEV_USD_PER_REQUEST: "0.001", NODE_NO_WARNINGS: "1", MAGPIE_CLI: join(cwd, "no-meter"),
+        MAGPIE_BASE_URL: flags.includes("--plan") ? "http://127.0.0.1:1/v1" : "invalid" },
+    });
+    assert.equal(result.status, expected, result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /fixture-only|No matched Magpie usage/);
+    assert.deepEqual(readdirSync(cwd), ["calls.json"]);
+    assert.deepEqual(JSON.parse(readFileSync(join(cwd, "calls.json"), "utf8")), []);
+    return result.stdout || result.stderr;
+  };
+  const short = JSON.parse(run("mixed", ["--max-jev=7", "--plan"], 1));
+  assert.deepEqual(short.shortfall, { jev: 1 });
+  assert.deepEqual(short.maximumRequests, { pi: 16, jev: 8 });
+  assert.deepEqual(short.requestLimits, { jev: 7 });
+  assert.deepEqual(JSON.parse(run("mixed", ["--max-jev=8", "--max-pi=16", "--plan"], 0)).shortfall, {});
+  assert.deepEqual(JSON.parse(run("growth", ["--plan", "--max-jev=0", "--max-pi=24"], 0)).shortfall, {});
+  for (const experiment of ["mixed", "paired", "history", "baseline", "growth"]) {
+    const out = JSON.parse(run(experiment, ["--max-jev=7", "--max-pi=0"], 1));
+    assert.equal(out.inference, "none");
+    assert.equal(out.shortfall.pi, out.maximumRequests.pi);
+    assert.equal(out.shortfall.jev ?? 0, Math.max(out.maximumRequests.jev - 7, 0));
+  }
+  assert.deepEqual(JSON.parse(run("mixed", ["--max-jev=7"], 1)).shortfall, { jev: 1 });
+  for (const invalid of [["--max-jev=7", "--max-jev=8"], ["--max-jev=-1"], ["--max-pi=1.2"],
+    ["--max-pi=9007199254740992"], ["--max-jev="]]) {
+    assert.match(run("paired", invalid, 1), /Choose/);
+  }
+});
+
+test("Every advertised maximum covers all simultaneous waits and escalations", t => {
+  for (const [mode, pi, jev, status] of [
+    ["baseline", 24, 0, 0], ["paired", 48, 24, 1], ["mixed", 16, 8, 0],
+    ["history", 48, 24, 1], ["growth", 24, 0, 1],
+  ] as const) {
+    const { report, calls } = runExperiment(t, mode, "maximum", ["--max-pi=" + pi, "--max-jev=" + jev], status);
+    const attempts = (kind: string) => calls.filter(backend => backend === kind).length;
+    const counts = { jev: attempts("jev"), pi: attempts("pi") };
+    t.diagnostic(JSON.stringify({ mode, ...counts, trials: report.trials.length }));
+    assert.deepEqual(counts, { jev, pi });
+    assert.deepEqual(report.requestLimits, counts);
+    assert.deepEqual(report.shortfall, {});
+    assert.equal(calls.length, pi + jev);
+    for (const kind of ["pi", "jev"] as const) {
+      assert.equal(report.trials.reduce((n: number, r: Record<string, number>) => n + r[kind + "Calls"]!, 0), counts[kind]);
+    }
+    if (jev) assert.equal((report.comparison ?? report.findings.comparison).estimatedModelSavingsPct, null);
   }
 });

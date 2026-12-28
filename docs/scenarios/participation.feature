@@ -316,3 +316,11 @@ Feature: Joining a space and deciding when to participate
     And no later escalation or trial starts after that rejection
     And the partial outcome cannot establish savings
     And a completed uncertain decision on a healthy run can still escalate once
+
+  @ES-03 @ES-19 @ES-21
+  Scenario: One earlier diagnostic leaves too few requests for a comparison
+    Given the owner has seven classifier requests left
+    When the owner previews a comparison that may need eight
+    Then the preview identifies the shortfall
+    And starting that comparison with the same limit cannot spend on either provider
+    And a partial comparison cannot be substituted for the full experiment

@@ -2395,3 +2395,23 @@ interruption, an invented row or any partial cohort admitted as Stage 7
 evidence. Reject a reordered prefix, an ordinary shortened report and
 an interruption with no terminal failure. No upstream inference or real
 pricing is expected.
+
+## Does the comparison fit a remaining request allowance?
+
+A prior diagnostic consumed one of eight authorized classifier requests.
+Compare the current eight-case mixed preview to a preview with seven
+remaining, using a temporary model list and synthetic configured prices.
+A single invocation must either fit every supplied backend limit at
+the declared worst case or decline before starting any paid request.
+Test exact limits, a zero classifier budget on a Pi-only experiment,
+invalid integers, repeated limits, and insufficient budgets on all five
+live entry points. Give each process ten seconds. Count attempts, report
+output and requests. Fail on any inference, usage lookup or trial file
+on refusal. There is no shared account ledger or authorization to spend
+in this check.
+
+As a positive control, supply the exact maximum to each of the five
+commands with scripted uncertainty on every classifier request and
+a scripted wait on every Pi turn. Count actual simulated sends and
+redacted attempts per backend. Reject any excess or missing count.
+The fixture has no price meter and must not support a savings claim.

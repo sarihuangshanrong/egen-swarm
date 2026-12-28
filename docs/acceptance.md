@@ -63,6 +63,21 @@ produces a nonzero exit. A successful preview leaves upstream access,
 authorization to spend and the actual tariff unverified. See the
 [experiment commands](evidence/README.md) before running any paid trial.
 
+#### Checking the request allowance
+
+For example, with seven Jev and sixteen Pi requests remaining, run
+`npm run measure -- --mixed --zcode --plan --max-jev=7 --max-pi=16`.
+Expect a nonzero exit and a shortfall of one Jev request. All five
+live experiments accept optional nonnegative integer limits. The runner
+checks the entire worst case, including escalation, before starting
+any inference. An insufficient limit blocks both providers. A plan
+does not reserve requests. Pass the same limits on the execution command
+only when separately authorized. Subtract earlier attempts yourself.
+The limits apply to one invocation and are not shared with the desk,
+other commands or concurrent processes.
+
+#### Reviewing usage
+
 Select **Check usage** after a ZCode decision to compare this process's
 attempts with the local Magpie export for the last hour. The CLI defaults
 to the installed Mac app. Set `MAGPIE_CLI` to a trusted executable in
