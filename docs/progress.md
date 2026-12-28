@@ -675,7 +675,15 @@ Retest [Two MCP processes](evidence/README.md#has-this-agent-claimed-a-task) dis
 
 Gap The local processes do not establish independent owners, priced inference or requester acceptance.
 
-Next Verify the latest revision on both Node versions and check the isolated desk entry. Preserve the owner review, requester decision and remaining provider allowance.
+Observed Both runtime rehearsals passed and the isolated desk loaded. A mixed trial then returned success with only 15 of 16 estimates. An otherwise complete simulated pair also passed the automated pricing gate as live.
+
+Decision Recheck missing prices within one time budget without repeating inference. Use one export, reject contradictory charges, label the bundled simulation and verify reported meter counts.
+
+Retest [Five timing controls](evidence/README.md#what-if-the-last-price-arrives-late) recovered the late row and kept missing or inconsistent prices unknown. [Two fixture reports](evidence/README.md#can-test-replies-count-as-live-evidence) failed the live gate and five altered summaries failed review.
+
+Gap Simulated rates establish no savings. Independent owners, user review, restored Jev access, approved inference and verified prices remain outstanding.
+
+Next Verify the release archive on both supported runtimes. Check how the reviewer accounts for operator provenance independently of matched pricing. Do not repeat paid requests on unchanged evidence.
 
 ## Stage 7 · Continuity
 

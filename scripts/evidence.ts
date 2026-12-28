@@ -58,10 +58,22 @@ export function evidence(root: string, roadmap: string) {
     const raw = readFileSync(resolve(root, file), "utf8");
     assert.doesNotMatch(raw, /"(responseId|apiKey|ticket|marker|pin|signature|owner|prompt|memories|headers|authorization|privateText)"\s*:/i);
     assert.doesNotMatch(raw, /"(proof|consent|challenge|statement)"\s*:\s*"|-----BEGIN (?:PUBLIC|PRIVATE) KEY-----/i);
-    return { file, data: JSON.parse(raw) };
+    const data = JSON.parse(raw);
+    return { file: data.inference === "simulated" ? file + " [simulated]" : file, data };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
     const metered = data.inference === "live" && Object.values(routes).some(route => route.model === data.model);
+    if (data.meter !== undefined) {
+      const rows: Delivery[] = data.trials;
+      const { attempts, matched, reads, elapsedMs } = data.meter;
+      const prices = rows.flatMap(r => r.piEstimatesUsd ?? []);
+      assert.equal(attempts, rows.reduce((n, r) => n + r.piCalls, 0), "Wrong Pi attempt count");
+      assert.equal(prices.length, attempts, "Missing Pi estimates");
+      assert.equal(matched, prices.filter(price => price !== null && Number.isFinite(price) && price > 0).length,
+        "Wrong Pi match count");
+      assert.ok(Number.isSafeInteger(reads) && reads >= 0 && reads <= 3 && (!matched || reads > 0));
+      assert.ok(Number.isSafeInteger(elapsedMs) && elapsedMs >= 0);
+    }
     if (data.experiment === "retry-transfer" || data.experiment === "private-transfer") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);

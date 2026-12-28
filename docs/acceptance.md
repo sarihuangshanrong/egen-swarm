@@ -76,6 +76,26 @@ only when separately authorized. Subtract earlier attempts yourself.
 The limits apply to one invocation and are not shared with the desk,
 other commands or concurrent processes.
 
+#### Late usage estimates in a comparison
+
+The five metered commands read local Magpie usage after the last
+decision. Missing rows can trigger two additional reads, after 250
+and 750 ms respectively, within one ten-second budget. This never
+sends another inference request. Check `meter.attempts`, `matched`,
+`reads` and `elapsedMs` against the per-request estimates. Metering
+time is separate from judgment latency. All estimates must come from
+one export. Changed prices, ambiguous identifiers and invalid routes
+cannot establish a complete cost. A command with missing prices keeps
+the report and exits nonzero, including baseline and mixed trials.
+Inspect the [timing controls](evidence/README.md#what-if-the-last-price-arrives-late)
+before interpreting the results.
+
+The bundled test provider labels its reports `simulated`. Use
+`EGEN_SIMULATED_INFERENCE=1` with other scripted providers to keep
+them out of the live comparison. This label only describes provenance.
+It does not disable network access or prevent paid requests. Always
+check the actual provider, permissions and tariff independently.
+
 #### Reviewing usage
 
 Select **Check usage** after a ZCode decision to compare this process's

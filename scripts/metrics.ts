@@ -1,4 +1,5 @@
 import { matchesRoute, type MagpieProvider } from "../src/magpie-routes.ts";
+import { setTimeout as delay } from "node:timers/promises";
 import { parse } from "csv-parse/sync";
 import type { Decision, Receipt } from "../src/inner-world.ts";
 import type { GapCounts } from "../src/peer.ts";
@@ -13,29 +14,79 @@ export function sum(values: (number | undefined | null)[]) {
   return Number(total.toPrecision(12));
 }
 
-export function charges(csv: string, attempts: Receipt[], provider: MagpieProvider = "zhipu") {
+function chargeSnapshot(csv: string, attempts: Receipt[], provider: MagpieProvider) {
+  let conflict = false;
   const result = new Map<Receipt, number>();
   const ids = new Map<string, Receipt | null>();
   for (const receipt of attempts) {
-    if (receipt.backend !== "remote" || !receipt.responseId) continue;
+    if (receipt.backend !== "remote") continue;
+    if (!receipt.responseId) { conflict = true; continue; }
     const id = receipt.responseId;
-    ids.set(id, ids.has(id) ? null : receipt);
+    if (ids.has(id)) { conflict = true; ids.set(id, null); }
+    else ids.set(id, receipt);
   }
-  const rows: Record<string, string>[] = parse(csv, { columns: true, bom: true, skip_empty_lines: true });
+  let invalidHeader = false;
+  const rows: Record<string, string>[] = parse(csv, { bom: true, skip_empty_lines: true,
+    columns(header: string[]) {
+      const fields = ["response_id", "provider", "requested_model", "served_model", "status", "swapped", "cost_usd"];
+      if (fields.some(key => header.filter(name => name === key).length !== 1)) invalidHeader = true;
+      return header;
+    },
+  });
+  if (invalidHeader) return { prices: result, conflict: true };
   const seen = new Set<string>();
   for (const row of rows) {
     const id = row.response_id;
     const receipt = id && ids.get(id);
     if (!receipt) continue;
     if (seen.has(id)) {
+      conflict = true;
       result.delete(receipt);
       continue;
     }
     seen.add(id);
     const usd = Number(row.cost_usd);
     if (matchesRoute(row, provider) && usd > 0 && Number.isFinite(usd)) result.set(receipt, usd);
+    else conflict = true;
   }
-  return result;
+  return { prices: result, conflict };
+}
+
+export function charges(csv: string, attempts: Receipt[], provider: MagpieProvider = "zhipu") {
+  return chargeSnapshot(csv, attempts, provider).prices;
+}
+
+// A usage export can lag a completed response. Never combine disjoint
+// exports or ask a model to repeat a decision for a missing price.
+export async function reconcilePrices(attempts: Receipt[], provider: MagpieProvider,
+  read: (timeoutMs: number) => string, now = () => performance.now(), pause: (ms: number) => Promise<void> = delay) {
+  const remote = attempts.filter(r => r.backend === "remote");
+  const started = now(), deadline = started + 10_000;
+  let reads = 0, prices = new Map<Receipt, number>();
+  const known = new Map<Receipt, number>();
+  if (remote.some(r => r.responseId)) {
+    for (const wait of [0, 250, 750]) {
+      if (now() + wait >= deadline) break;
+      if (wait) await pause(wait);
+      const remaining = Math.floor(deadline - now());
+      if (remaining <= 0) break;
+      reads++;
+      let snapshot;
+      try {
+        snapshot = chargeSnapshot(read(remaining), remote, provider);
+      } catch { break; }
+      if (now() >= deadline) break;
+      prices = snapshot.prices;
+      for (const [request, price] of prices) {
+        if (known.has(request) && known.get(request) !== price) {
+          prices.delete(request);
+          snapshot.conflict = true;
+        } else known.set(request, price);
+      }
+      if (snapshot.conflict || prices.size === remote.length) break;
+    }
+  }
+  return { prices, meter: { attempts: remote.length, matched: prices.size, reads, elapsedMs: Math.ceil(now() - started) } };
 }
 
 export function usage(attempts: Receipt[], prices: Map<Receipt, number>, jevUsd?: number) {

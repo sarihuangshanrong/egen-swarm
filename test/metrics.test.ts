@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { charges, compare, compareRelease, replacementLimits, summarize, usage, type Delivery } from "../scripts/metrics.ts";
+import { charges, compare, compareRelease, reconcilePrices, replacementLimits, summarize, usage, type Delivery } from "../scripts/metrics.ts";
 import { transfer } from "../scripts/transfer.ts";
 import { offlineEngine, simulate } from "../src/simulation.ts";
 import type { Receipt } from "../src/inner-world.ts";
@@ -271,4 +271,46 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
   assert.throws(() => check(model, "fixture"), /Missing complete priced/);
   assert.throws(() => check("zhipu/glm-5.3-flash", "live"), /same Magpie route/);
   assert.doesNotThrow(() => check(model, "live"));
+});
+
+test("Gateway rechecks keep one export and cannot extend the price deadline", async () => {
+  const header = "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n";
+  const a = "a,zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.002\n", b = "b" + a.slice(1);
+  const first: Receipt = { backend: "remote", responseId: "a", completed: false };
+  const second: Receipt = { backend: "remote", responseId: "b", completed: true };
+  const attempts = [first, second];
+  let now = 0;
+  const clock = () => now;
+  const sleep = async (ms: number) => { now += ms; };
+  const rows = [a, b, a];
+  const timeouts: number[] = [];
+  const partial = await reconcilePrices(attempts, "zcode", timeout => {
+    timeouts.push(timeout);
+    return header + rows.shift();
+  }, clock, sleep);
+  assert.deepEqual(timeouts, [10_000, 9750, 9000]);
+  assert.deepEqual(partial.meter, { attempts: 2, matched: 1, reads: 3, elapsedMs: 1000 });
+  assert.deepEqual(usage(attempts, partial.prices).piEstimatesUsd, [0.002, null]);
+  assert.equal(usage([first], partial.prices).incomplete, 1);
+  assert.equal(usage(attempts, partial.prices).estimatedModelUsd, null);
+  const late = await reconcilePrices(attempts, "zcode", () => {
+    now += 10_000;
+    return header + a + b;
+  }, clock, sleep);
+  assert.equal(late.meter.reads, 1);
+  assert.equal(late.prices.size, 0);
+  const race = await reconcilePrices(attempts, "zcode", () => header + a,
+    clock, async () => { now += 10_001; });
+  assert.equal(race.meter.reads, 1);
+  assert.equal(race.meter.matched, 1);
+  for (const invalid of [() => { throw new Error("No meter"); }, () => header + a.replace("false", "true"),
+    () => header.replace("status", "cost_usd") + a, () => header + '"']) {
+    const result = await reconcilePrices(attempts, "zcode", invalid, clock, sleep);
+    assert.equal(result.meter.reads, 1);
+    assert.equal(result.prices.size, 0);
+  }
+  for (const inputs of [[], [{ backend: "jev" }], [{ backend: "remote" }]] as Receipt[][]) {
+    const none = await reconcilePrices(inputs, "zcode", () => header, clock, sleep);
+    assert.equal(none.meter.reads, 0);
+  }
 });

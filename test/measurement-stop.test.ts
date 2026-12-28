@@ -1,19 +1,26 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test, { type TestContext } from "node:test";
+import { evidence } from "../scripts/evidence.ts";
 import { reviewTransfer, type Observation } from "../scripts/transfer-metrics.ts";
 
-function runExperiment(t: TestContext, experiment: string, fault: string, flags: string[] = [], status = 1) {
+function runExperiment(t: TestContext, experiment: string, fault: string, flags: string[] = [], status = 1, timing?: string) {
   const cwd = mkdtempSync(join(tmpdir(), "egen-measure-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const meter = join(cwd, timing ? "meter.ts" : "no-meter");
+  if (timing) {
+    writeFileSync(meter, readFileSync(resolve(import.meta.dirname, "fixtures/measurement-meter.ts")), { mode: 0o700 });
+    writeFileSync(join(cwd, "timing"), timing);
+  }
+  const started = performance.now();
   const run = spawnSync(process.execPath, ["--import", resolve(import.meta.dirname, "fixtures/measurement-provider.ts"),
     resolve(import.meta.dirname, "../scripts/measure.ts"), "--" + experiment, "--zcode", ...flags], {
     cwd, encoding: "utf8", timeout: 30_000, env: { PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT,
       EGEN_IGNORE_DOTENV: "1", EGEN_TEST_FAULT: fault, JEV_API_KEY: "fixture-only", JEV_USD_PER_REQUEST: "0.001",
-      MAGPIE_BASE_URL: "http://127.0.0.1:1/v1", MAGPIE_CLI: join(cwd, "no-meter"), NODE_NO_WARNINGS: "1" },
+      MAGPIE_BASE_URL: "http://127.0.0.1:1/v1", MAGPIE_CLI: meter, NODE_NO_WARNINGS: "1" },
   });
   assert.equal(run.status, status, run.stderr);
   const files = readdirSync(join(cwd, ".local"));
@@ -22,6 +29,15 @@ function runExperiment(t: TestContext, experiment: string, fault: string, flags:
   assert.doesNotMatch(raw + run.stdout + run.stderr, /fixture-only|provider-detail|sensitive-id|observation:/);
   const report = JSON.parse(raw);
   const calls: string[] = JSON.parse(readFileSync(join(cwd, "calls.json"), "utf8"));
+  if (timing) {
+    const reads = Number(readFileSync(join(cwd, "reads"), "utf8"));
+    const matched = report.trials.flatMap((r: { piEstimatesUsd?: number[] }) => r.piEstimatesUsd ?? []).filter(Boolean).length;
+    t.diagnostic(JSON.stringify({ timing, status: run.status, reads, matched, sends: calls.length,
+      elapsed: Math.ceil(performance.now() - started), meter: report.meter, inference: report.inference,
+      pi: report.findings?.summary.magpie ?? report.magpie, hybrid: report.findings?.summary.jev ?? report.hybrid }));
+    assert.equal(report.meter.reads, reads);
+    assert.equal(report.meter.matched, matched);
+  }
   return { report, calls };
 }
 
@@ -138,7 +154,7 @@ test("The whole experiment must fit each supplied request allowance before eithe
 
 test("Every advertised maximum covers all simultaneous waits and escalations", t => {
   for (const [mode, pi, jev, status] of [
-    ["baseline", 24, 0, 0], ["paired", 48, 24, 1], ["mixed", 16, 8, 0],
+    ["baseline", 24, 0, 1], ["paired", 48, 24, 1], ["mixed", 16, 8, 1],
     ["history", 48, 24, 1], ["growth", 24, 0, 1],
   ] as const) {
     const { report, calls } = runExperiment(t, mode, "maximum", ["--max-pi=" + pi, "--max-jev=" + jev], status);
@@ -153,5 +169,46 @@ test("Every advertised maximum covers all simultaneous waits and escalations", t
       assert.equal(report.trials.reduce((n: number, r: Record<string, number>) => n + r[kind + "Calls"]!, 0), counts[kind]);
     }
     if (jev) assert.equal((report.comparison ?? report.findings.comparison).estimatedModelSavingsPct, null);
+  }
+});
+
+for (const [timing, reads, matched] of [
+  ["immediate", 1, 16], ["late", 2, 16], ["missing", 3, 15], ["duplicate", 1, 14], ["changed", 2, 15],
+] as const) {
+  test("Meter after inference / " + timing, t => {
+    const priced = matched === 16;
+    const { report, calls } = runExperiment(t, "mixed", "meter", ["--max-jev=8", "--max-pi=16"], priced ? 0 : 1, timing);
+    assert.equal(calls.filter(call => call === "jev").length, 8);
+    assert.equal(calls.filter(call => call === "pi").length, 16);
+    assert.equal(report.complete, true);
+    assert.equal(report.prices.priced, priced);
+    assert.equal(report.meter.reads, reads);
+    assert.equal(report.meter.attempts, 16);
+    assert.equal(report.meter.matched, matched);
+    assert.ok(report.meter.elapsedMs >= 0 && report.meter.elapsedMs < 10_000);
+    if (!priced) assert.equal(report.findings.comparison.estimatedModelSavingsPct, null);
+    else {
+      assert.equal(report.findings.summary.magpie.usdPerVerified, 0.002);
+      assert.equal(report.findings.summary.jev.usdPerVerified, 0.003);
+    }
+  });
+}
+
+test("Simulated provider and meter cannot qualify as live evidence", t => {
+  const dir = mkdtempSync(join(tmpdir(), "egen-meter-review-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const paired = runExperiment(t, "paired", "meter", [], 0, "immediate").report;
+  const mixed = runExperiment(t, "mixed", "meter", [], 0, "immediate").report;
+  assert.equal(paired.hybrid.verified, 6);
+  assert.equal(mixed.prices.priced, true);
+  writeFileSync(join(dir, "paired.json"), JSON.stringify(paired));
+  const path = join(dir, "mixed.json");
+  writeFileSync(path, JSON.stringify(mixed));
+  assert.doesNotThrow(() => evidence(dir, ""));
+  assert.throws(() => evidence(dir, "| 6 · Live collaboration · M1 | Verified |"), /Missing priced, matched/);
+  for (const report of [paired, mixed]) assert.equal(report.inference, "simulated");
+  for (const invalid of [{ matched: 0 }, { attempts: 17 }, { reads: 0 }, { reads: 4 }, { elapsedMs: -1 }]) {
+    writeFileSync(path, JSON.stringify({ ...mixed, meter: { ...mixed.meter, ...invalid } }));
+    assert.throws(() => evidence(dir, ""), assert.AssertionError);
   }
 });

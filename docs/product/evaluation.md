@@ -2452,3 +2452,35 @@ the detail to show MCP and the permission exactly once, and the
 reader to retain read-only access. Repeat in Chinese at 390 pixels.
 Fail on a duplicate role, a stale claim after disconnect or a changed
 grant. No inference or verified delivery is expected.
+
+### Can late gateway estimates be matched without repeating inference?
+
+Use the existing mixed comparison on eight synthetic requests. Compare
+a single usage export with up to three local reads within a ten-second
+budget. Have the fixture escalate each uncertain Jev judgment, charge
+$0.001 per completed classifier call and estimate $0.002 per Pi response.
+Keep the same sixteen Pi and eight Jev sends in each case. Exercise
+immediate pricing, a missing final row that arrives on the second read,
+a permanently absent row, a duplicate and a changed estimate. Allow
+30 seconds per command. Record reads, elapsed time, matched requests,
+verified findings, misses and cost per verified finding. Separate
+metering time from task latency.
+
+Fail if partial exports combine to imply a complete price, an invalid
+match can be retried away, an unpriced live comparison exits successfully,
+a usage read issues another inference, or an identifier reaches output.
+Also test an unavailable meter, an exhausted deadline and a failed Pi
+response with a bill. Keep missing upstream access and tariff separate
+from observations made with fixtures.
+
+### Can the bundled provider stand in for a live measurement?
+
+Run one complete paired and one complete mixed matrix through the
+bundled provider and immediate meter in a disposable directory. Allow
+30 seconds per matrix. Count attempts, missing checks, estimates,
+latency and deliveries. Compare the prior inference label with the
+provider's actual origin. Ask the evidence reviewer to check the two
+unaltered files against a hypothetical verified Stage 6. Fail if the
+fixture qualifies, if ordinary development review rejects accurate
+simulated data, or if a changed count of matched requests survives
+review. Do not alter the actual roadmap.

@@ -324,3 +324,19 @@ Feature: Joining a space and deciding when to participate
     Then the preview identifies the shortfall
     And starting that comparison with the same limit cannot spend on either provider
     And a partial comparison cannot be substituted for the full experiment
+
+  @ES-03 @ES-09 @ES-21
+  Scenario: A gateway records a charge after the last decision
+    Given a comparison ended and a Pi response is missing from the usage export
+    When the gateway lists the response during a bounded local recheck
+    Then the estimate comes from one complete export of the selected route
+    And no classifier or decision model runs again
+    And conflicting prices or repeated response IDs leave the result unpriced
+    And the report keeps the attempts without storing private response IDs
+
+  @ES-03 @ES-09
+  Scenario: Simulated gateway replies cannot prove live collaboration
+    Given the bundled provider and meter completed both comparison matrices
+    When the reviewer evaluates the two reports against the live milestone
+    Then the reports identify simulated inference and cannot satisfy the milestone
+    And the reviewer can still check their redacted results and reject inconsistent totals

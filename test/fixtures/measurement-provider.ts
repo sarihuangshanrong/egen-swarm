@@ -2,6 +2,8 @@
 import { writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
+// Even a complete, priced run of this provider is a simulation.
+process.env.EGEN_SIMULATED_INFERENCE = "1";
 const model = "zcode/GLM-5.3-Flash";
 const fault = process.env.EGEN_TEST_FAULT;
 const calls: string[] = [];
@@ -24,6 +26,7 @@ globalThis.fetch = async input => {
   }
   if (url === "http://127.0.0.1:1/v1/chat/completions") {
     calls.push("pi");
+    if (fault === "meter") writeFileSync("sent.json", JSON.stringify(calls));
     const truncated = fault === "truncated" || fault === "truncate-at-" + calls.length
       || (fault === "escalation" && calls.includes("jev"));
     const choices = [{ index: 0, delta: { role: "assistant", content: fault === "maximum" ? "wait" : "wake" }, finish_reason: truncated ? "length" : "stop" }];

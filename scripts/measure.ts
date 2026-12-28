@@ -8,7 +8,7 @@ import { simulate, type SimulationReport } from "../src/simulation.ts";
 import { jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { routes } from "../src/magpie-routes.ts";
 import { inspectRoute, MagpieError, magpieEngine } from "../src/magpie.ts";
-import { charges, compareRelease, summarize, usage } from "./metrics.ts";
+import { compareRelease, modelPriceMatches, reconcilePrices, summarize, usage } from "./metrics.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, mixed } from "./mixed.ts";
 import { outcome, verifiedRelease, releaseDeadlineMs } from "./release-attention.ts";
 import { ownerExperiments, owners } from "./two-owners.ts";
@@ -85,18 +85,14 @@ if (option === "--history" && !jevUsd) throw new Error("History comparison requi
 if (provider === "zcode" && usesJev && !jevUsd) throw new Error("ZCode comparison requires JEV_USD_PER_REQUEST");
 
 function reconcile(attempts: Receipt[]) {
-  try {
+  return reconcilePrices(attempts, provider, timeout => {
     const binary = process.env.MAGPIE_CLI ?? (process.platform === "darwin"
       ? "/Applications/magpie.app/Contents/MacOS/magpie" : "magpie");
     const filter = provider === "zcode" ? ["--provider", provider] : ["--model", routes[provider].served];
-    const csv = execFileSync(binary, ["usage", "--csv", ...filter, "--last", "30m"],
-      { encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "ignore"],
+    return execFileSync(binary, ["usage", "--csv", ...filter, "--last", "30m"],
+      { encoding: "utf8", timeout, killSignal: "SIGKILL", maxBuffer: 4 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"],
         env: { PATH: process.env.PATH, HOME: process.env.HOME, SYSTEMROOT: process.env.SYSTEMROOT } });
-    return charges(csv, attempts, provider);
-  } catch {
-    console.error("No matched Magpie usage data. Model cost is unknown.");
-    return new Map<Receipt, number>();
-  }
+  });
 }
 
 const started = new Date().toISOString();
@@ -134,11 +130,11 @@ async function delivery() {
       }
     }
   }
-  const prices = reconcile(rows.flatMap(r => r.receipts));
+  const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   const group = (mode: string) => trials.filter(r => r.mode === mode);
   return {
-    deadlineMs, jevUsdPerRequest: jevUsd ?? null, rules: summarize(group("rules")),
+    meter, deadlineMs, jevUsdPerRequest: jevUsd ?? null, rules: summarize(group("rules")),
     magpie: summarize(group("magpie")), hybrid: group("jev").length ? summarize(group("jev")) : null,
     comparison: compareRelease(group("rules"), group("magpie"), group("jev"), jevUsd), trials,
   };
@@ -146,10 +142,10 @@ async function delivery() {
 
 async function growth() {
   const rows = await transfer(await engine());
-  const prices = reconcile(rows.flatMap(r => r.receipts));
+  const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices) }));
   const interrupted = trials.some(row => row.incomplete || !row.piCalls);
-  return { deadlineMs: transferDeadline, interrupted,
+  return { meter, deadlineMs: transferDeadline, interrupted,
     ...reviewTransfer(trials, interrupted ? "interrupted" : "full"), trials };
 }
 
@@ -157,10 +153,10 @@ async function attention() {
   const rows = await mixed(offline ? undefined : {
     jev: jevClassifier(jevKey!), pi: await engine(),
   });
-  const prices = offline ? new Map<Receipt, number>() : reconcile(rows.flatMap(r => r.receipts));
+  const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   return {
-    deadlineMs: attentionDeadlineMs, jevUsdPerRequest: jevUsd ?? null,
+    ...(!offline && { meter }), deadlineMs: attentionDeadlineMs, jevUsdPerRequest: jevUsd ?? null,
     complete: completeAttention(trials, !offline),
     prices: offline ? undefined : attentionPrices(trials, jevUsd),
     findings: decisionFindings(trials, trials.map(row => deliverDecision(row)), !offline, jevUsd),
@@ -170,9 +166,9 @@ async function attention() {
 
 async function history() {
   const rows = await runHistory(await engine(), jevClassifier(jevKey!));
-  const prices = reconcile(rows.flatMap(r => r.receipts));
+  const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
-  return { deadlineMs: attentionDeadlineMs, lookupDeadlineMs: findingDeadlineMs, jevUsdPerRequest: jevUsd,
+  return { meter, deadlineMs: attentionDeadlineMs, lookupDeadlineMs: findingDeadlineMs, jevUsdPerRequest: jevUsd,
     ...compareHistory(trials, jevUsd), trials };
 }
 
@@ -180,16 +176,22 @@ const result = localOwners ? await owners(ownerMode)
   : option === "--history" ? await history()
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
-const report = { started, ...budget, experiment: option.slice(2), inference: offline ? "none" : "live",
+const simulated = process.env.EGEN_SIMULATED_INFERENCE === "1";
+const report = { started, ...budget, experiment: option.slice(2), inference: offline ? "none" : simulated ? "simulated" : "live",
   model: offline ? null : routes[provider].model,
   scope: localOwners ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
     : offline ? "Synthetic attention controls and local archive readings. No inference."
+    : simulated ? "Simulated inference and usage estimates. No live comparison."
     : "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };
 mkdirSync(".local", { recursive: true });
 const path = ".local/" + report.experiment + "-" + started.replaceAll(":", "-") + ".json";
 writeFileSync(path, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
 const { trials, ...summary } = report;
 console.log(summary, path);
+if (!offline && trials.some(row => "piCalls" in row && !modelPriceMatches(row, jevUsd))) {
+  console.error("Missing or inconsistent estimates. The report retains the attempted decisions.");
+  process.exitCode = 1;
+}
 if (("complete" in report && !report.complete)
   || trials.some(r => ("incomplete" in r && r.incomplete) || ("interrupted" in r && r.interrupted))
   || ("comparison" in report && (option === "--paired" || option === "--history") && report.comparison.reasons.length)) process.exitCode = 1;

@@ -6,6 +6,55 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## What if the last price arrives late?
+
+**2026-12-28 · Scripted responses and a temporary local usage CLI.**
+The [mixed comparison](../product/evaluation.md#can-late-gateway-estimates-be-matched-without-repeating-inference)
+sent 16 simulated Pi requests and eight simulated Jev requests per
+run. Originally the process read once and exited successfully in all
+five cases. It missed the final estimate even when the second export
+would have included it. Each retest used the same 24 sends.
+
+| Meter condition | Prior matches | Prior ms | New reads | New matches | Meter ms | Total ms | Exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Immediate | 16 | 1,814 | 1 | 16 | 60 | 1,790 | 0 |
+| Final row late | 15 | 1,740 | 2 | 16 | 398 | 2,074 | 0 |
+| Final row absent | 15 | 1,759 | 3 | 15 | 1,218 | 2,912 | 1 |
+| Duplicate plus absent row | 14 | 1,722 | 1 | 14 | 67 | 1,755 | 1 |
+| Changed estimate on second read | 15 | 1,766 | 2 | 15 | 381 | 2,089 | 1 |
+
+Each model route verified eight findings with zero misses and four
+unnecessary wakes per run. At the fixture rates of $0.002 per Pi
+request and $0.001 per Jev request, the two fully priced runs cost
+$0.002 and $0.003 per verified finding respectively. Every classifier
+response escalated. The three incomplete estimates could not support a
+savings percentage. A second set of five retests reproduced the same
+counts and exits in 1,841, 2,084, 2,884, 1,744 and 2,087 ms.
+
+Separate controls kept a billed failed response incomplete, refused
+to combine disjoint exports and ignored a result after the deadline.
+The five full request ceilings with an unavailable meter retained all
+166 trial rows and exited unsuccessfully. No real inference was used.
+
+## Can test replies count as live evidence?
+
+**2026-12-28 · Two synthetic matrices on a disposable review path.**
+The bundled provider and meter originally produced files labeled
+`live`. The priced release and mixed files together passed the
+automated pricing check for a hypothetical verified Stage 6. The
+runs took 252 and 1,823 ms. No roadmap status was changed.
+
+The same two commands with the fixture now mark inference as
+`simulated`. The review recomputed the rows and rejected both as
+live evidence. It also rejected five changes to attempt, match, read
+and elapsed counts. The repeats took 238 and 1,710 ms. Each pair
+used 48 simulated Pi calls and 24 simulated Jev calls. The release
+arms each verified six deliveries with no missed wakes. At the same
+fixture prices, the rules, Pi and hybrid arms cost $0, $0.00533 and
+$0.008 per verified release. The mixed arms matched the fully priced
+results above. These labels help prevent accidental misclassification.
+They cannot authenticate an arbitrary report or establish real costs.
+
 ## Has this agent claimed a task?
 
 **2026-12-28 · Local Chrome and two scripted MCP processes.** On a
