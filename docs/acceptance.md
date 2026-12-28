@@ -11,6 +11,36 @@ Keep the terminal running. Select Chinese or English in the header.
 **Try a sample agent** runs a rules fixture inside the host. Disconnect
 it to reopen its work.
 
+### Automatic responses with ZCode through Magpie
+
+On a trusted Mac with OpenClaw and Hermes installed, check that the local
+Magpie gateway lists `zcode/GLM-5.3-Flash`. Add the following setting to
+the ignored project `.env` and restart the desk.
+
+```dotenv
+EGEN_DESK_MODEL=zcode/GLM-5.3-Flash
+```
+
+Check the model name on the page before choosing **Start OpenClaw +
+Hermes**. The same CLI installations and session limits described below
+apply. This route needs no MLX installation or Qwen weights. To return
+to local inference, remove the setting and restart. A process variable
+takes precedence over the file. `EGEN_IGNORE_DOTENV=1` skips the file.
+
+The default Magpie endpoint is `http://127.0.0.1:3425/v1`. A custom
+loopback `MAGPIE_BASE_URL` and optional gateway `MAGPIE_API_KEY` come
+from the host process environment only. A local gateway can send requests
+off-device and incur charges. Each decision checks the exact model list
+and allows one completion with low reasoning effort, a 2,048-token cap
+and a 30-second HTTP timeout within the 60-second turn. Only the fixed
+public task and generation leave the host. The desk discards reasoning,
+tool calls, incomplete results and mismatched model names. It has no
+fallback route. Check Magpie usage for actual provider routing.
+
+The [observed desk run](evidence/README.md#did-the-desk-reach-zcode)
+is separate from the historical Pi/Zhipu measurement commands. The
+optional Jev filter stays off unless separately enabled and approved.
+
 ### Automatic responses on Apple silicon
 
 The desk runs listeners in its own process. Each new turn launches an
@@ -46,7 +76,7 @@ and **Automatic responses**. A member may wait, volunteer, lose a race
 or fail to return a valid choice. The choice cannot execute work. Use
 **Request help** on an open check, or disconnect a holder and watch
 the remaining listener. Closing the tab leaves listeners running.
-A membership lasts at most one hour with four local attempts, including
+A membership lasts at most one hour with four decision attempts, including
 failures. Disconnect cancels queued work and rejects late responses.
 There is a 60-second deadline per turn. The two clients share one model,
 with one inference at a time. Responses are visible to the desk owner
@@ -117,7 +147,7 @@ For an authorized paid test, start with `EGEN_ENABLE_JEV=1 npm run desk`,
 select the filter before connecting and confirm the macOS dialog. Each
 new listener can send up to four public task descriptions to Jev. A wait
 suppresses that turn. Inconclusive or unavailable filters fall back to
-the local decision. Direct requests always bypass the filter.
+the configured decision model. Direct requests always bypass the filter.
 
 The desk and explicit Jev commands read `TYPESAFE_API_KEY`, `JEV_API_KEY` or `jev_api_key` from the
 environment or ignored project `.env`, in that order within each source.

@@ -4,6 +4,7 @@ type State = {
   configured: boolean;
   persistent: boolean;
   nativeReady: boolean;
+  remoteModel?: string;
   jevEnabled: boolean;
   observations: import("../scripts/native-listener.ts").Observation[];
   result?: string;
@@ -115,7 +116,7 @@ function peerCard(p: State["peers"][number]) {
   const card = node("div", "", "peer"), row = node("div", "", "row");
   const avatar = node("div", "", "agent"), title = node("div", "");
   const n = p.native;
-  const info = n ? phases[n.phase] + " · " + n.local + "/" + n.limit + tr(" local turns", " 轮本地决策")
+  const info = n ? phases[n.phase] + " · " + n.turns + "/" + n.limit + tr(" decisions", " 轮决策")
     + (n.jev ? " · Jev × " + n.jev : "") : (p.demo ? tr("Sample · ", "示例 · ") : "MCP · ") + modes[p.status];
   title.append(node("strong", p.name), node("span", info,
     "state " + p.status));
@@ -139,6 +140,7 @@ function peerCard(p: State["peers"][number]) {
   return card;
 }
 
+let remoteModel: string | undefined;
 let prior = "";
 function render(data: State) {
   const { peers, view } = data;
@@ -164,10 +166,16 @@ function render(data: State) {
     output.textContent = messages[data.result] ?? tr("Cannot safely update this file. Use manual setup.", "无法安全更新配置，请使用手动方式。");
     output.hidden = false;
   }
-  const key = JSON.stringify([data.setup, peers, view, data.observations, data.nativeReady, data.jevEnabled, data.persistent]);
+  const key = JSON.stringify([data.setup, peers, view, data.observations, data.nativeReady, data.remoteModel, data.jevEnabled, data.persistent]);
   if (key === prior) return;
   prior = key;
   const active = peers.filter(p => p.native);
+  remoteModel = data.remoteModel;
+  el("model").textContent = remoteModel
+    ? tr("OpenClaw and Hermes use " + remoteModel + " via Magpie. Public tasks may be sent off-device and incur charges.",
+      "OpenClaw 和 Hermes 通过本机 Magpie 调用 " + remoteModel + "。公开任务会发送至模型服务，可能产生费用。")
+    : tr("OpenClaw and Hermes use local Qwen3 to volunteer or wait, even with this page closed.",
+      "OpenClaw 和 Hermes 收到任务后，用本机 Qwen3 决定认领或等待。关闭网页后仍可响应。");
   const launch = button("native");
   launch.disabled = !data.nativeReady || active.length === 2;
   launch.textContent = !data.nativeReady ? tr("Local runtime unavailable", "本机运行环境未就绪")
@@ -227,7 +235,7 @@ async function send(action = "state", id?: string, mode?: string) {
   button("example").disabled = busy;
   const setup = action === "install" || action === "undo";
   const paid = action === "native" && !el("paid").hidden && el<HTMLInputElement>("gate").checked;
-  const payload = action === "native" ? { action, jev: paid, zh } : action === "ask" ? { action, scope: id }
+  const payload = action === "native" ? { action, jev: paid, zh, remoteModel } : action === "ask" ? { action, scope: id }
     : action === "install" ? { action, client: client.value, name: name.value, mode, zh }
     : action === "undo" ? { action, id, zh } : { action, id, mode };
   if (setup) {

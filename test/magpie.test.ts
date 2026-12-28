@@ -146,3 +146,49 @@ test("Magpie rejects external addresses, embedded secrets and redirects", async 
   await assert.rejects(magpieEngine(url, ""), MagpieError);
   assert.equal(count, 1);
 });
+
+test("ZCode volunteering sends only the public question and accepts one complete answer", async t => {
+  const { zcodeCompletion, zcodeModel } = await import("../src/magpie.ts");
+  const { volunteerPrompt } = await import("../scripts/local-runtime.ts");
+  const { claimChoice } = await import("../src/claim-choice.ts");
+  const { input } = claimChoice({ type: "claim", scope: "clean", generation: 2 }, 60_000);
+  const prompt = volunteerPrompt(input, false);
+  const calls: string[] = [];
+  const url = await gateway(t, async (req, res) => {
+    if (req.url === "/v1/models") return void res.end(JSON.stringify({ data: [{ id: model }, { id: zcodeModel }] }));
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    calls.push(raw);
+    const message = { content: " wait ", reasoning_content: "private" };
+    res.end(JSON.stringify({ model: "GLM-5.3-Flash", choices: [{ finish_reason: "stop", message }] }));
+  });
+  assert.equal(await zcodeCompletion(prompt, new AbortController().signal, url, "test-key"), "wait");
+  assert.equal(calls.length, 1);
+  assert.ok(!calls[0]!.includes(input.turn));
+  assert.doesNotMatch(calls[0]!, /test-key|private|OPENCLAW|Hermes/i);
+  const body = JSON.parse(calls[0]!);
+  assert.equal(body.model, "zcode/GLM-5.3-Flash");
+  assert.equal(body.max_tokens, 2048);
+  assert.equal(body.reasoning_effort, "low");
+  assert.deepEqual(body.messages, [{ role: "user", content: prompt }]);
+  assert.match(prompt, /fresh installation/);
+});
+
+test("ZCode refuses missing routes, substitutions, truncation and tool calls without fallback", async t => {
+  const { zcodeCompletion, zcodeModel } = await import("../src/magpie.ts");
+  let listed = false, posts = 0;
+  const url = await gateway(t, (req, res) => {
+    if (req.url === "/v1/models") return void res.end(JSON.stringify({ data: [{ id: listed ? zcodeModel : model }] }));
+    posts++;
+    const message = { content: "offer", ...(posts === 3 ? { tool_calls: [{}] } : {}) };
+    res.end(JSON.stringify({ model: posts === 1 ? model : zcodeModel,
+      choices: [{ finish_reason: posts === 2 ? "length" : "stop", message }] }));
+  });
+  const run = () => zcodeCompletion("public", new AbortController().signal, url, "");
+  await assert.rejects(run(), MagpieError);
+  assert.equal(posts, 0);
+  listed = true;
+  for (let i = 0; i < 3; i++) await assert.rejects(run(), MagpieError);
+  assert.equal(posts, 3);
+  await assert.rejects(zcodeCompletion("public", new AbortController().signal, "https://example.org/v1"), MagpieError);
+});

@@ -5,9 +5,9 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { WebSocketServer } from "ws";
 import ts from "typescript";
-import { jevConfig } from "../src/jev-config.ts";
+import { deskModel, jevConfig } from "../src/jev-config.ts";
 import { deskInstaller, desktopOptions, type InstallOptions } from "./desk-install.ts";
-import { localChoice, nativeAvailable } from "./desk-mlx.ts";
+import { deskEngine } from "./desk-model.ts";
 import { jevClassifier } from "../src/inner-world.ts";
 import { deskRoom } from "./desk-room.ts";
 
@@ -58,7 +58,9 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
         if (!installer || Object.keys(payload).some(key => !allowed.includes(key))) return fail(400);
         result = await installer.apply(payload);
       } else if (action === "native") {
-        if (typeof payload.jev !== "boolean" || typeof payload.zh !== "boolean" || Object.keys(payload).length !== 3) return fail(400);
+        if (typeof payload.jev !== "boolean" || typeof payload.zh !== "boolean"
+          || payload.remoteModel !== options.native?.remoteModel
+          || Object.keys(payload).some(k => !["action", "jev", "zh", "remoteModel"].includes(k))) return fail(400);
         if (confirming || !room.canStartPair(payload.jev)) return fail(409);
         if (payload.jev) {
           if (!settings) return fail();
@@ -136,9 +138,10 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const { key } = jevConfig();
+  const engine = deskEngine(deskModel());
   const desk = await startDesk(4317, !!key, desktopOptions(), {
     storage: resolve(root, ".local/desk"),
-    native: nativeAvailable() ? { choose: localChoice,
+    native: engine ? { ...engine,
       jev: key && process.env.EGEN_ENABLE_JEV === "1" ? jevClassifier(key) : undefined } : undefined,
   });
   console.log("Egen Swarm · Open " + desk.url + " · Ctrl+C to end all memberships");

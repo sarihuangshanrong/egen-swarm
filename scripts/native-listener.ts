@@ -4,6 +4,7 @@ import type { Scope, View } from "../src/space.ts";
 import type { Runtime } from "./local-runtime.ts";
 
 export type NativeOptions = {
+  remoteModel?: typeof import("../src/magpie.ts").zcodeModel;
   choose: (runtime: Runtime, input: ClaimQuestion, signal: AbortSignal, onRequest: () => void) => Promise<unknown>;
   jev?: Classifier;
 };
@@ -16,7 +17,7 @@ export type Observation = {
 };
 type Port = {
   read: () => View | undefined;
-  reserve: (backend: "local" | "jev") => boolean;
+  reserve: (backend: "local" | "remote" | "jev") => boolean;
   claim: (scope: Scope, generation: number) => boolean;
   record: (observation: Observation) => void;
 };
@@ -27,7 +28,7 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
   const lifetime = new AbortController();
   const queue = new Map<Scope, { event: string; generation: number; direct: boolean }>();
   let running: Promise<void> | undefined;
-  let local = 0, jev = 0, last = 0, heard = 0;
+  let turns = 0, jev = 0, last = 0, heard = 0;
   let phase = "listening";
   let latest: Observation | undefined;
   const valid = (scope: Scope, generation: number) => {
@@ -45,7 +46,7 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
       const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(60_000)]);
       try {
         if (!valid(scope, generation)) { row.outcome = "stale"; continue; }
-        if (local >= turnLimit) { row.outcome = "limit"; continue; }
+        if (turns >= turnLimit) { row.outcome = "limit"; continue; }
         if (options.jev && !direct && jev < turnLimit && port.reserve("jev")) {
           phase = "attention";
           jev++;
@@ -59,8 +60,8 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
         }
         if (!valid(scope, generation)) { row.outcome = "stale"; continue; }
         signal.throwIfAborted();
-        if (!port.reserve("local")) { row.outcome = "limit"; continue; }
-        local++;
+        if (!port.reserve(options.remoteModel ? "remote" : "local")) { row.outcome = "limit"; continue; }
+        turns++;
         phase = "thinking";
         const request = claimChoice({ type: "claim", scope, generation }, 60_000);
         const reply = await options.choose(runtime, request.input, signal, () => row.requests++);
@@ -73,14 +74,14 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
       finally {
         if (lifetime.signal.aborted) row.outcome = "cancelled";
         row.elapsedMs = Math.ceil(performance.now() - started);
-        phase = local >= turnLimit ? "limit" : "listening";
+        phase = turns >= turnLimit ? "limit" : "listening";
         latest = row;
         port.record(row);
       }
     }
   }
   return {
-    state: () => ({ runtime, phase, heard, local, jev, usesJev: !!options.jev, limit: turnLimit, latest }),
+    state: () => ({ runtime, phase, heard, turns, jev, usesJev: !!options.jev, limit: turnLimit, latest }),
     notify(view: View) {
       if (lifetime.signal.aborted || view.events.length <= last) return;
       // Admission observes only the current opening. Subsequent notifications

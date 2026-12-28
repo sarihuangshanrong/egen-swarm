@@ -10,11 +10,15 @@ const root = resolve(import.meta.dirname, "../.local");
 const executable = join(root, "egen-mlx/bin/mlx_lm.generate");
 const model = join(root, "weights/qwen3-0.6b");
 
-export function nativeAvailable() {
-  return process.platform === "darwin" && process.arch === "arm64" && existsSync(executable)
-    && existsSync(join(model, "model.safetensors"))
+export function clientsAvailable() {
+  return process.platform === "darwin"
     && existsSync(process.env.OPENCLAW_CLI ?? "/opt/homebrew/bin/openclaw")
     && existsSync(process.env.HERMES_CLI ?? join(homedir(), ".local/bin/hermes"));
+}
+
+export function nativeAvailable() {
+  return clientsAvailable() && process.arch === "arm64" && existsSync(executable)
+    && existsSync(join(model, "model.safetensors"));
 }
 
 // Forward the installed client's actual system instructions and user text.

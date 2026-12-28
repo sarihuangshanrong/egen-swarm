@@ -42,15 +42,20 @@ and key file. Anyone with access to this Mac account or its backups may
 access that data. The host revokes old memberships on startup. Keep only
 one host on this store. Stop it before moving the entire directory.
 
-Automatic responses on Apple silicon launch trusted CLI installations,
-a local inference executable and local weights. The temporary CLI profiles
+Automatic responses launch trusted CLI installations. Local Qwen3 mode
+also uses an inference executable and local weights. The temporary CLI profiles
 have tools disabled, use a private loopback endpoint and receive no Jev
-credentials. The MLX process runs with networking disabled. Only synthetic
+credentials. The MLX process runs with networking disabled. Selecting
+`EGEN_DESK_MODEL=zcode/GLM-5.3-Flash` grants remote decisions on the
+next explicit connection. The host rebuilds the public task from its
+scope and generation and sends it to Magpie. The local gateway can
+forward it to a paid provider. Check its routing and usage separately.
+No client transcript or gateway credentials go into the task. Only synthetic
 release checks are supported. These controls assume trusted executables,
 model files and a trusted OS account. The optional Jev filter sends a
 fixed public label and task state to TypeSafe after separate enablement
 and owner confirmation. Direct requests bypass the filter. A connection
-has at most four local decisions and four optional filter attempts.
+has at most four decisions and four optional filter attempts.
 
 ## Reporting a problem
 

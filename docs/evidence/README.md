@@ -6,6 +6,34 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Did the desk reach ZCode?
+
+**2026-12-28 · Single-owner routing check.** The [planned check](../product/evaluation.md#does-each-installed-client-reach-the-selected-zcode-route)
+used the installed clients from the Qwen3 trial. Both considered the
+same reopened fresh-install task, generation 2. The desk sent the fixed
+question without CLI prompts or identifiers. Chromium closed after
+starting the two listeners. No Jev call ran.
+
+| Attempt | OpenClaw | Hermes | Gateway completions | Estimated USD |
+| --- | --- | --- | ---: | ---: |
+| 512-token cap | Failed in 10,678 ms | Failed in 10,229 ms | 2 | 0.000444 |
+| Direct diagnostic with low effort and 2,048-token cap | Outside client | Outside client | 1 | 0.000238 |
+| Retest with diagnostic settings | Held in 6,574 ms | Wait in 10,562 ms | 2 | 0.000330 |
+
+The first pair used all 512 output tokens on each request. Both
+decisions failed validation. OpenClaw made a second request to the local
+bridge which was refused before forwarding. The diagnostic returned wait
+with a normal stop after 550 output tokens. The retest used 168 and 580
+output tokens. The e6 opening led to one e7 claim.
+
+Magpie usage in the test window showed five successful HTTP responses
+for `zcode/GLM-5.3-Flash` served by ZCode as `GLM-5.3-Flash`, each with
+69 input tokens and no swap. The window total of USD 0.001012 is a
+gateway estimate. It was matched by time and route, without a billing
+statement or per-response reconciliation. Verified deliveries remain
+zero. Both execution receipts, cost per verified delivery and evidence
+of a quality improvement are missing.
+
 ## Can installed clients respond with the browser closed?
 
 **2026-12-28 · Single-owner integration.** The [predeclared check](../product/evaluation.md#can-installed-agents-receive-and-answer-a-room-event-unattended)

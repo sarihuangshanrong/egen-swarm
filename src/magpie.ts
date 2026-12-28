@@ -16,16 +16,16 @@ function endpoint(value: string) {
   return url.origin + "/v1";
 }
 
-export async function magpieEngine(
-  base = process.env.MAGPIE_BASE_URL ?? "http://127.0.0.1:3425/v1",
-  key = process.env.MAGPIE_API_KEY,
-): Promise<PiEngine> {
+const defaultBase = "http://127.0.0.1:3425/v1";
+export const zcodeModel = "zcode/GLM-5.3-Flash";
+
+async function discover(base: string, key?: string, signal?: AbortSignal) {
   const baseUrl = endpoint(base);
   let ids: string[];
   try {
     const response = await fetch(baseUrl + "/models", {
       headers: key ? { Authorization: "Bearer " + key } : {},
-      signal: AbortSignal.timeout(5000), redirect: "error",
+      signal: AbortSignal.any([AbortSignal.timeout(5000), ...(signal ? [signal] : [])]), redirect: "error",
     });
     if (!response.ok) throw new Error();
     const list = await response.json() as { data: { id: string }[] };
@@ -33,6 +33,39 @@ export async function magpieEngine(
   } catch {
     throw new MagpieError("Cannot read Magpie /v1/models. Check the local gateway and its access settings.");
   }
+  return { baseUrl, ids };
+}
+
+// The desk has its own explicit route. Historical Pi measurements retain
+// their original provider and pricing rules.
+export async function zcodeCompletion(prompt: string, signal: AbortSignal,
+  base = process.env.MAGPIE_BASE_URL ?? defaultBase, key = process.env.MAGPIE_API_KEY) {
+  const { baseUrl, ids } = await discover(base, key, signal);
+  if (!ids.includes(zcodeModel)) throw new MagpieError("ZCode GLM-5.3-Flash is unavailable");
+  const response = await fetch(baseUrl + "/chat/completions", {
+    method: "POST", redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+    headers: { "content-type": "application/json", ...(key ? { authorization: "Bearer " + key } : {}) },
+    body: JSON.stringify({ model: zcodeModel, stream: false, max_tokens: 2048, temperature: 0,
+      reasoning_effort: "low", messages: [{ role: "user", content: prompt }] }),
+  });
+  if (!response.ok) throw new MagpieError("Magpie rejected the decision request");
+  const result = await response.json() as { model?: string; choices?: {
+    finish_reason: string; message?: { content?: string; tool_calls?: unknown[]; function_call?: unknown };
+  }[] };
+  const choice = result.choices?.[0];
+  if (!result.model || !/^(?:zcode\/)?glm-5\.3-flash$/i.test(result.model)
+    || result.choices?.length !== 1 || choice?.finish_reason !== "stop" || choice.message?.tool_calls?.length
+    || choice.message?.function_call || typeof choice.message?.content !== "string") {
+    throw new MagpieError("Incomplete or mismatched ZCode decision");
+  }
+  return choice.message.content.trim();
+}
+
+export async function magpieEngine(
+  base = process.env.MAGPIE_BASE_URL ?? defaultBase,
+  key = process.env.MAGPIE_API_KEY,
+): Promise<PiEngine> {
+  const { baseUrl, ids } = await discover(base, key);
   const id = routes.find(route => ids.includes(route));
   if (!id) throw new MagpieError("Enable glm-5.3-flash in Magpie's Zhipu models. No other model was requested.");
 

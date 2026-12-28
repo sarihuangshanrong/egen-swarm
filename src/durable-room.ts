@@ -384,7 +384,7 @@ export class DurableRoom {
     });
     return {
       version, invalidated: binding.controller.signal,
-      reserveAttention: (backend: "local" | "jev") => this.#transaction(({ room }) =>
+      reserveAttention: (backend: "local" | "remote" | "jev") => this.#transaction(({ room }) =>
         bound(room).permit().reserve(backend)),
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
       coverage: () => coverage(),

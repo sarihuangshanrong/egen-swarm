@@ -96,9 +96,10 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions } =
   function approve(id: string, mode: "read" | "volunteer", engine?: NativeOptions) {
     const p = peers.get(id);
     if (!p || p.mode || !["read", "volunteer"].includes(mode)) return false;
+    const backend = engine?.remoteModel ? "remote" : "local";
     const grant: Grant = { actions: mode === "read" ? [] : ["claim", "release"], runs: 0,
       modelCalls: engine ? turnLimit * (engine.jev ? 2 : 1) : 0,
-      backends: engine ? engine.jev ? ["local", "jev"] : ["local"] : [] };
+      backends: engine ? engine.jev ? [backend, "jev"] : [backend] : [] };
     room.join(p.name, principal, grant);
     used.add(normalized(p.name));
     p.mode = mode;
@@ -137,7 +138,7 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions } =
     startNative(runtime: Runtime, withJev = false) {
       if (!options.native || (withJev && !options.native.jev) || !["openclaw", "hermes"].includes(runtime)
         || [...peers.values()].some(p => p.native?.state().runtime === runtime)) return false;
-      const engine = { choose: options.native.choose, jev: withJev ? options.native.jev : undefined };
+      const engine = { ...options.native, jev: withJev ? options.native.jev : undefined };
       const key = generateKeyPairSync("ed25519");
       const p = register(runtime === "openclaw" ? "OpenClaw" : "Hermes", key.publicKey, () => {}, () => {});
       approve(p.id, "volunteer", engine);
@@ -169,7 +170,8 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions } =
     },
     async idle() { await Promise.all([...peers.values()].map(p => p.native?.idle())); },
     state() {
-      return { persistent: !!options.storage, nativeReady: !!options.native, jevEnabled: !!options.native?.jev,
+      return { persistent: !!options.storage, nativeReady: !!options.native, remoteModel: options.native?.remoteModel,
+        jevEnabled: !!options.native?.jev,
         observations: observations.slice(), peers: [...peers.values()].map(p => ({ id: p.id, name: p.name, demo: p.demo, native: p.native?.state(),
         code: p.mode ? undefined : p.code, status: p.session ? p.mode : p.mode ? "connecting" : "pending" })),
         view: room.view() };

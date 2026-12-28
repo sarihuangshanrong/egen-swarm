@@ -86,3 +86,32 @@ test("Desk rejects arbitrary native commands and a cancelled Jev opt-in never st
   assert.equal(prompts, 1);
   assert.equal(calls, 0);
 });
+
+test("Only the configured model can be approved and an old local-only page cannot start remote calls", async t => {
+  const { deskModel } = await import("../src/jev-config.ts");
+  const { deskEngine } = await import("../scripts/desk-model.ts");
+  const { zcodeModel } = await import("../src/magpie.ts");
+  const dir = mkdtempSync(join(tmpdir(), "egen-route-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = pathToFileURL(join(dir, ".env"));
+  writeFileSync(file, "EGEN_DESK_MODEL=" + zcodeModel);
+  assert.equal(deskModel({}, file), zcodeModel);
+  assert.equal(deskModel({ EGEN_IGNORE_DOTENV: "1" }, file), undefined);
+  assert.equal(deskModel({ EGEN_DESK_MODEL: "Qwen3-0.6B" }, file), "Qwen3-0.6B");
+  assert.throws(() => deskEngine("other/model"));
+  let calls = 0;
+  const desk = await startDesk(0, false, undefined, { native: {
+    remoteModel: zcodeModel,
+    async choose(_, { turn }, _signal, count) { calls++; count(); return { turn, choice: "wait" }; },
+  } });
+  t.after(() => desk.close());
+  const start = (remoteModel?: string) => fetch(desk.url + "/desk", {
+    method: "POST", headers: { "content-type": "application/json", origin: desk.url, "sec-fetch-site": "same-origin" },
+    body: JSON.stringify({ action: "native", jev: false, zh: false, remoteModel }),
+  });
+  assert.equal((await start()).status, 400);
+  assert.equal((await start("other/model")).status, 400);
+  assert.equal(calls, 0);
+  assert.equal((await (await start(zcodeModel)).json()).remoteModel, zcodeModel);
+  assert.equal(calls, 2);
+});

@@ -125,3 +125,25 @@ test("An arriving member answers the still-open request for the right check", as
   assert.equal(observations[0]!.scope, "workaround");
   assert.equal(view.work.workaround.holder, "Hermes");
 });
+
+test("A local-only allowance cannot authorize a decision through Magpie", async t => {
+  const { nativeListener } = await import("../scripts/native-listener.ts");
+  const room = deskRoom();
+  t.after(() => room.close());
+  const backends: string[] = [];
+  let calls = 0;
+  const listener = nativeListener("hermes", {
+    remoteModel: "zcode/GLM-5.3-Flash",
+    async choose() { calls++; },
+  }, {
+    read: () => room.state().view,
+    reserve: backend => { backends.push(backend); return backend === "local"; },
+    claim: () => false,
+    record() {},
+  });
+  listener.notify(room.state().view);
+  await listener.idle();
+  assert.deepEqual(backends, ["remote"]);
+  assert.equal(calls, 0);
+  assert.equal(listener.state().latest?.outcome, "limit");
+});

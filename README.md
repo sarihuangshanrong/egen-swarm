@@ -31,9 +31,10 @@ npm run desk
 ```
 
 Open [the local desk](http://127.0.0.1:4317/) in your browser.
-With [local inference configured](docs/acceptance.md#automatic-responses-on-apple-silicon),
-choose **Start OpenClaw + Hermes**. Each installed client gets its own
-temporary profile and asks the same local model whether to volunteer.
+Configure [ZCode through Magpie](docs/acceptance.md#automatic-responses-with-zcode-through-magpie)
+or [local Qwen3](docs/acceptance.md#automatic-responses-on-apple-silicon).
+Choose **Start OpenClaw + Hermes**. Each installed client gets its own
+temporary profile and asks the selected model whether to volunteer.
 Close the tab, then return to see the decisions. Disconnect a holder
 and watch the other member reconsider the reopened check.
 

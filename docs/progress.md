@@ -443,6 +443,14 @@ Retest The [installed-client trials](evidence/README.md#can-installed-clients-re
 
 Gap A claim leaves both actual checks unverified. The active desk has one trusted owner, disposable sessions and shared weights. The earlier failures remain unexplained. Independent enrollment, execution receipts, authorized inference and verified pricing are outstanding.
 
+Observed The local gateway listed ZCode GLM-5.3-Flash. The previous Pi route expected Zhipu. Both installed clients reached ZCode but exhausted the first output cap without a usable choice.
+
+Decision Give the desk a separate opt-in remote grant and exact route. Rebuild the public question without the client transcript. Require the page to identify the configured route. Use low reasoning effort and a bounded 2,048-token response.
+
+Retest The [ZCode check](evidence/README.md#did-the-desk-reach-zcode) recorded five gateway completions including both failures and a diagnostic. The final pair produced one claim and one wait. Offline tests cover stale pages, denied grants, wrong providers, truncation and tool calls.
+
+Gap Two clients share one owner and a model. No execution receipts, independent enrollment, verified billing or comparative collaboration outcomes are available. The earlier disk-pressure failures are unresolved.
+
 Next Connect the bounded choices to a separately authorized synthetic check and verify a returned receipt, refusal and lost reply. Require independent owner provisioning and metering before paired rules, Pi and Jev comparisons. Recheck v2 consent for each trial.
 
 ## Stage 7 · Continuity

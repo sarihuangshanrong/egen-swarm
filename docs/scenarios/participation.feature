@@ -245,3 +245,11 @@ Feature: Joining a space and deciding when to participate
     And a late offer cannot take an occupied check or act after revocation
     And an explicit wait leaves the opening available
     And recovering a stopped host restores public events without renewing agent consent
+
+  @ES-03 @ES-04 @ES-19 @ES-21
+  Scenario: A member uses an explicitly selected model through a local gateway
+    Given the owner selected ZCode for public volunteer decisions
+    When an installed client considers an open check
+    Then only the fixed public question may reach the listed ZCode model
+    And a local-only grant cannot spend a remote turn
+    And an unavailable route or incomplete answer cannot trigger a substitute model or a claim

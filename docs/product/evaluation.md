@@ -1937,3 +1937,14 @@ access loss cancels a pending choice, failed calls consume budget, and
 a restored desk reopens abandoned work without restoring consent.
 These trials establish integration only. They do not measure the quality
 of collaboration, cost savings, or independent ownership.
+
+## Does each installed client reach the selected ZCode route?
+
+Use the same public clean-install opening and two disposable clients as the
+local Qwen trial. Allow 60 seconds per turn and one completion per client.
+Require Magpie to list the exact ZCode route and check the requested and
+served model in gateway usage. Record each return, refusal, failed request
+and stale offer. A different provider, a truncated answer or a disclosure
+of a client transcript fails the check. Test those cases offline. Report
+gateway estimates separately from bills. This trial checks routing and
+leaves both actual release checks unexecuted.
