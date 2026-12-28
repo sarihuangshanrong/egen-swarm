@@ -31,6 +31,7 @@ const handoff = {
 export interface Receipt {
   backend: Backend;
   responseId?: string;
+  httpStatus?: number;
   tokens?: number;
   completed?: boolean;
 }
@@ -93,7 +94,11 @@ export function jevClassifier(apiKey: string): Classifier {
           },
         },
       },
-    }, { apiKey, signal, maxRetries: 0 });
+    }, {
+      apiKey, signal, maxRetries: 0,
+      fetch: (url, options) => fetch(url, { ...options, redirect: "error" }),
+      onResponse({ status }) { if (receipt) receipt.httpStatus = status; },
+    });
     account(receipt, result);
     const answer = result.answers?.attention;
     return result.stopReason === "stop" && answer?.type === "choice"

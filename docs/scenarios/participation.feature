@@ -253,3 +253,11 @@ Feature: Joining a space and deciding when to participate
     Then only the fixed public question may reach the listed ZCode model
     And a local-only grant cannot spend a remote turn
     And an unavailable route or incomplete answer cannot trigger a substitute model or a claim
+
+  @ES-03 @ES-19 @ES-21
+  Scenario: The attention provider rejects a request
+    Given a member can use a classifier and the configured decision model
+    When the classifier returns HTTP 451 on an opening
+    Then the desk records an unavailable classifier without exposing provider text
+    And further openings skip the rejected classifier on this connection
+    And the decision model still needs its own active permission and budget

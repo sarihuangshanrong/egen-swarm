@@ -475,7 +475,15 @@ Retest The [two-owner exercise](evidence/README.md#could-two-test-owners-review-
 
 Gap Separate test signers do not establish independent production ownership. The live v1 remains unaccepted. A signed live comparison, matched provider amounts and Jev billing authorization remain outstanding.
 
-Next Exercise a separately provisioned owner path on a fresh task with v2 grant review. Verify a complete process-local ZCode match on the next authorized model decision. Require a Jev budget and pricing evidence before live cost comparisons.
+Observed The first authorized Jev request returned HTTP 451. A failed call looked like an uncertain classification even though no decision arrived.
+
+Decision Stop the access exercise after one request. Report a missing decision separately from a completed uncertain answer. Suppress further filtering on a connection after an access or quota refusal. Keep background filtering off by default.
+
+Retest The [Jev access record](evidence/README.md#did-jev-return-a-decision) preserves the failure. Simulated 451 responses led to one classifier call across two openings with separate fallback checks. A valid uncertain response stayed distinct.
+
+Gap Seven of eight requests were unused. Jev access and pricing remain unresolved. No live second owner, signed comparative delivery, exact ZCode cost match or accepted live draft has been established.
+
+Next Exercise independently provisioned owner consent on a fresh task. Match usage on the next authorized ZCode decision. Resume the limited Jev access check only after the provider access condition changes. Keep the release gate closed pending matched live evidence.
 
 ## Stage 7 · Continuity
 

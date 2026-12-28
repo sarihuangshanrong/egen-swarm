@@ -186,12 +186,22 @@ test](../test/e2e/desk.test.ts) drives the generated generic configuration
 through the MCP SDK. Client-specific formats are templates, with no
 guarantee for every installed client or version.
 
+An authorized operator can run `npm run verify:jev -- --live` for one
+potentially billable classification of a synthetic committed holder.
+The probe has a five-second deadline and no retries or redirects. It
+prints only status, completion, expected and observed decisions, elapsed
+time and available token counts. A rejection has no model decision.
+The [initial access check](evidence/README.md#did-jev-return-a-decision)
+stopped on HTTP 451. Check access with the provider before repeating it.
+
 The Jev indicator checks key presence only. Local decisions need no key.
 For an authorized paid test, start with `EGEN_ENABLE_JEV=1 npm run desk`,
 select the filter before connecting and confirm the macOS dialog. Each
 new listener can send up to four public task descriptions to Jev. A wait
 suppresses that turn. Inconclusive or unavailable filters fall back to
-the configured decision model. Direct requests always bypass the filter.
+the configured decision model under its own grant. A 401, 402, 403, 429
+or 451 response suspends further classifier requests for that member's
+connection. Direct requests always bypass the filter.
 
 The desk and explicit Jev commands read `TYPESAFE_API_KEY`, `JEV_API_KEY` or `jev_api_key` from the
 environment or ignored project `.env`, in that order within each source.

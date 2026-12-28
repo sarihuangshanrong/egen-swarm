@@ -153,7 +153,9 @@ function render(data: State) {
     automatic();
     config();
   }
-  el("jev").textContent = data.configured ? tr("Jev key detected · Untested", "已读取 Jev 密钥 · 未验证")
+  const refusal = peers.find(p => p.native?.suspended)?.native?.suspended;
+  el("jev").textContent = refusal ? tr("Jev suspended · HTTP ", "Jev 已暂停 · HTTP ") + refusal
+    : data.configured ? tr("Jev key detected", "已读取 Jev 密钥")
     : tr("Jev key not set", "未设置 Jev 密钥");
   el("meter").hidden = !data.usage;
   if (data.usage) {
@@ -222,7 +224,8 @@ function render(data: State) {
   el("history").hidden = !data.observations.length;
   el("responses").replaceChildren(...data.observations.slice().reverse().map(o => node("li",
     [o.event, clientLabels[o.runtime], labels[o.scope], outcomes[o.outcome], (o.elapsedMs / 1000).toFixed(1) + " s",
-      ...(o.attention === "rule" ? [] : ["Jev " + o.attention])].join(" · "))));
+      ...(o.attention === "rule" ? [] : ["Jev " + (o.attention === "unavailable" ? tr("unavailable", "不可用") : o.attention)
+        + (o.jevStatus ? " HTTP " + o.jevStatus : "")])].join(" · "))));
   el("work").replaceChildren(...(["draft", "clean", "workaround"] as const).map(scope => {
     const { holder, phase } = view.work[scope];
     const row = node("div", "", "slot" + (holder ? " held" : ""));

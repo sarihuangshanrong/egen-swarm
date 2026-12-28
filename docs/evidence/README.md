@@ -6,6 +6,24 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Did Jev return a decision?
+
+**2026-12-28 · Live access check.** The [integration plan](../product/evaluation.md#does-jev-respond-on-the-authorized-desk-path)
+allowed up to eight TypeSafe requests. The first synthetic handoff
+described an unambiguously committed holder. The expected result was
+wait. One POST for `jev-latest` returned HTTP 451 after 671 ms.
+There was no completed classification, token count, provider response
+identifier or confirmed charge. Seven requests remained unused. No
+further live filter or escalation test ran. The status alone does not
+establish credential validity or a particular reason for refusal.
+
+The application previously represented this failure as uncertain.
+[Offline tests](../../test/native-listener.test.ts) now distinguish a
+completed uncertain choice from a rejected request, hide provider error
+text and show one attempted filter across two openings after a 451.
+The decision fallback in that test was scripted. The live grant for
+this exercise does not enable continuous background filtering.
+
 ## Does a member finish while the tab is closed?
 
 The first source rehearsal after adding the two-signer exercise failed

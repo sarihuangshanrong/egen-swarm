@@ -2005,3 +2005,20 @@ accept only the supported v2. Any launch in the three negative cases,
 duplicate charge, or unchanged claim after a contrary result fails the
 experiment. Preserve all attempts. No live inference, private data or
 production owner credentials are involved.
+
+## Does Jev respond on the authorized desk path?
+
+Use a hard maximum of eight TypeSafe calls across this integration
+exercise. Count every HTTP attempt before sending, including failure.
+Disable retries and redirects. Do not spend remaining calls on unchanged
+cases. First classify a clear, still-committed holder (wait). If the
+endpoint works, check an ambiguous withdrawal (uncertain) and a clear
+release (wake). Then use the real desk listener with the public clean
+opening, an installed CLI and the configured ZCode model. Allow one
+Jev call for this opening and at most one model completion. An explicit
+Jev wait must suppress the model. A failed classification must remain
+visible even if fallback succeeds. Allow five seconds per Jev request
+and 60 seconds per listener turn. Do not export private context. Record
+status, elapsed time, returned choice and available usage. Missing rate
+or response evidence precludes cost or quality claims. Keep general
+desk filtering off and leave the existing draft untouched.

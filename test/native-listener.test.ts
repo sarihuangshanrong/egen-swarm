@@ -147,3 +147,47 @@ test("A local-only allowance cannot authorize a decision through Magpie", async 
   assert.equal(calls, 0);
   assert.equal(listener.state().latest?.outcome, "limit");
 });
+
+test("A rejected Jev request is distinct from uncertainty and suspends further filtering on that membership", async t => {
+  const { jevClassifier } = await import("../src/inner-world.ts");
+  let requests = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    requests++;
+    return new Response("private-provider-detail", { status: 451 });
+  });
+  const room = deskRoom({ native: { jev: jevClassifier("offline-test"), async choose(_, { turn }, _signal, count) {
+    count(); return { turn, choice: "wait" };
+  } } });
+  t.after(() => room.close());
+  room.startNative("hermes", true);
+  await room.idle();
+  room.example();
+  room.remove(room.state().peers.find(p => p.demo)!.id);
+  await room.idle();
+  const { observations, peers } = room.state();
+  assert.equal(requests, 1);
+  assert.equal(peers[0]!.native!.suspended, 451);
+  assert.deepEqual(observations.map(o => [o.attention, o.jevStatus, o.outcome]),
+    [["unavailable", 451, "wait"], ["unavailable", 451, "wait"]]);
+  assert.doesNotMatch(JSON.stringify(room.state()), /private-provider-detail|offline-test/);
+});
+
+test("A single Jev diagnostic hides provider errors and distinguishes a completed uncertain choice", async t => {
+  const { checkJev } = await import("../scripts/verify-jev.ts");
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async (_url: unknown, options: RequestInit) => {
+    assert.equal(options.redirect, "error");
+    if (++calls === 1) return new Response("private-error", { status: 451 });
+    return Response.json({ answers: { attention: { type: "choice", choice: "uncertain", confidence: 1,
+      probabilities: { wake: 0, wait: 0, uncertain: 1 } } } });
+  });
+  const failed = await checkJev("synthetic-key");
+  assert.equal(failed.completed, false);
+  assert.equal(failed.decision, null);
+  assert.equal(failed.httpStatus, 451);
+  assert.doesNotMatch(JSON.stringify(failed), /private-error|synthetic-key/);
+  const ok = await checkJev("synthetic-key");
+  assert.ok(ok.completed);
+  assert.equal(ok.decision, "uncertain");
+  assert.equal(calls, 2);
+});

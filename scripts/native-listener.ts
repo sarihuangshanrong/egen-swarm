@@ -1,5 +1,5 @@
 import { claimChoice, type ClaimQuestion } from "../src/claim-choice.ts";
-import type { Classifier } from "../src/inner-world.ts";
+import type { Classifier, Receipt } from "../src/inner-world.ts";
 import type { Scope, View } from "../src/space.ts";
 import type { Runtime } from "./local-runtime.ts";
 
@@ -14,6 +14,7 @@ export const turnLimit = 4;
 type Outcome = "held" | "wait" | "stale" | "failed" | "cancelled" | "limit" | "filtered";
 export type Observation = {
   runtime: Runtime; event: string; scope: Scope; generation: number;
+  jevStatus?: number;
   attention: "rule" | "wake" | "wait" | "uncertain" | "unavailable";
   outcome: Outcome; requests: number; elapsedMs: number;
 };
@@ -32,6 +33,7 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
   let running: Promise<void> | undefined;
   let turns = 0, jev = 0, last = 0, heard = 0;
   let phase = "listening";
+  let suspended: number | undefined;
   let latest: Observation | undefined;
   const available = (view: View, scope: Scope) => view.work[scope].phase === "open"
     && (scope !== "draft" || (options.drafts && !view.draft
@@ -52,15 +54,25 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
       try {
         if (!valid(scope, generation)) { row.outcome = "stale"; continue; }
         if (turns >= turnLimit) { row.outcome = "limit"; continue; }
-        if (options.jev && scope !== "draft" && !direct && jev < turnLimit && port.reserve("jev")) {
+        const filter = scope !== "draft" && !direct;
+        if (filter && suspended) {
+          row.attention = "unavailable";
+          row.jevStatus = suspended;
+        } else if (options.jev && filter && jev < turnLimit && port.reserve("jev")) {
           phase = "attention";
           jev++;
+          const receipt: Receipt = { backend: "jev" };
           try {
             // Only a fixed public task label leaves this Mac. No member
             // identity, transcript or client system instructions.
             row.attention = await options.jev("The " + scope + " check is open. No holder or evidence.",
-              AbortSignal.any([signal, AbortSignal.timeout(5000)]), undefined, "handoff");
+              AbortSignal.any([signal, AbortSignal.timeout(5000)]), receipt, "handoff");
           } catch { row.attention = "unavailable"; }
+          if (receipt.completed === false || (receipt.httpStatus && receipt.httpStatus >= 400)) {
+            row.attention = "unavailable";
+            row.jevStatus = receipt.httpStatus;
+            if (receipt.httpStatus && [401, 402, 403, 429, 451].includes(receipt.httpStatus)) suspended = receipt.httpStatus;
+          }
           if (row.attention === "wait") { row.outcome = "filtered"; continue; }
         }
         if (!valid(scope, generation)) { row.outcome = "stale"; continue; }
@@ -86,7 +98,7 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
     }
   }
   return {
-    state: () => ({ runtime, phase, heard, turns, jev, usesJev: !!options.jev, limit: turnLimit, latest }),
+    state: () => ({ runtime, phase, heard, turns, jev, usesJev: !!options.jev && !suspended, suspended, limit: turnLimit, latest }),
     notify(view: View) {
       if (lifetime.signal.aborted || view.events.length <= last) return;
       // Admission observes only the current opening. Subsequent notifications
