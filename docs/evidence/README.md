@@ -6,6 +6,22 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Who is joining the space?
+
+**2026-12-28 · Local Chrome and scripted responses.** The old dialog
+showed Qwen3 whenever a remote model name was absent, even with no
+runtime. The two unavailable controls now show neither Qwen3 nor GLM.
+In English at 1,280 px and Chinese at 390 px, each test opened the
+configured ZCode view, cancelled one held confirmation, retried without
+Jev and removed OpenClaw. Both cancellations left zero new members.
+Both retries produced one scripted decision per client. Hermes remained
+connected after removal in both rooms. The sequences took 848 and
+725 ms. Four additional layout checks from 320 to 1,280 px found no
+horizontal overflow. The tests made no classifier or model requests
+and attempted no delivery. Cost per delivery is undefined. The OS
+confirmation was simulated. Readiness of either upstream service and
+independent human consent remain untested here.
+
 ## Can Pi use ZCode?
 
 **2026-12-28 · Real loopback discovery, simulated decisions and prices.**

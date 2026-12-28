@@ -603,7 +603,15 @@ Retest [Discovery and two fixture matrices](evidence/README.md#can-pi-use-zcode)
 
 Gap A list entry does not verify streaming access. Jev previously returned HTTP 451 and lacks a verified flat price. Independent human operation, original requester review and release reviews remain outstanding.
 
-Next Verify the new source archive on both supported Node versions. Check whether the Web connection flow explains the selected model and any wait for an owner before a member joins. Resume live comparisons only with working access, pricing and sufficient authorization.
+Observed The same source archive passed 441 unit, 41 integration, 10 browser and four rollback checks on both Node versions. The desk still named Qwen3 with no runtime and hid the confirmation wait.
+
+Decision Show the configured route and the two clients independently before connection. Keep the optional paid confirmation visible near the start action and reset it when the request ends.
+
+Retest [Desktop and phone](evidence/README.md#who-is-joining-the-space) both cancelled without connecting, retried without the filter and kept the remaining client after a disconnect. No unavailable control claimed a model.
+
+Gap Scripted decisions cannot verify upstream access or human authorization. The original requester review, independent operators, Jev access and tariff, and release reviews remain outstanding.
+
+Next Rehearse the updated desk from clean archives and verify an isolated local connection page without disturbing an open review. Check how an interrupted confirmation is presented when another tab changes membership. Keep live comparisons within approved budgets.
 
 ## Stage 7 · Continuity
 

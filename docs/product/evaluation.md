@@ -2322,3 +2322,17 @@ response IDs and prices only to test arithmetic. Fail on silent
 provider changes, private memory disclosure, pricing a duplicate or
 swapped route, or combining different providers to verify Stage 6.
 Keep fixture outcomes separate from live quality and cost evidence.
+
+## What can the owner see before joining?
+
+Compare the text-only desk setup with individual OpenClaw and Hermes
+states. With no native engine, show no local model claim. With a
+scripted ZCode route, distinguish configured from connected, show the
+cost warning and keep both agents out of the map while confirmation
+is pending. Cancel once, retry, remove one member and check that the
+other remains visible. Fail if cancellation joins a member, loses the
+other's identity, or labels the wrong provider. Test Chinese mobile
+and English desktop layouts with no horizontal page or dialog scroll.
+Allow six seconds per UI action, count attempts and unintended requests,
+and keep test profiles separate from personal sessions. No delivery or
+real model spend is expected.

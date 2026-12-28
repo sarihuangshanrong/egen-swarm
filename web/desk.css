@@ -133,7 +133,27 @@ dialog p,.setup p,.note{font-size:14px;margin-top:10px}
 #runtime,#meter,#settings aside,#dual pre,#persistence{margin:18px 0}
 #settings aside{display:flex;justify-content:space-between}
 #persistence{display:block;border-top:1px solid var(--line);padding-top:15px;margin-bottom:0}
-.native{display:block;background:#102834;border:1px solid #264852;border-radius:14px;padding:18px;margin:18px 0}
+#joinPanel{width:min(920px,95vw);background:linear-gradient(125deg,#111f30,#0e1624 65%)}
+.joinOptions{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:27px;align-items:start;margin:20px 0 0}
+.joinOptions .setup{min-width:0;padding:9px 0}
+.joinOptions .inputs>div{min-width:0}
+.native{border:1px solid #30475e;border-radius:16px;padding:22px;background:
+ radial-gradient(ellipse at 50% 24%,#103d5d80,transparent 46%),linear-gradient(140deg,#132236,#091422 70%)}
+#nativePair{width:min(100%,330px);margin:28px auto 24px}
+#nativePair:before,#nativePair:after{top:5%;height:41%}
+#nativePair .avatar:before{content:"";position:absolute;inset:-6px;border:1px dashed currentColor;opacity:.36;border-radius:50%}
+#nativePair .joined .avatar:before{border-style:solid;opacity:.84;box-shadow:0 0 15px color-mix(in srgb,currentColor 20%,transparent)}
+#nativePair b{margin-top:12px}
+#nativePair small{color:var(--sub)}
+#nativePair .joined small,#joining{color:var(--aqua)}
+#model{font-size:14px;line-height:1.6;color:#c7d6e9;overflow-wrap:anywhere}
+#model strong{display:block;color:var(--aqua);letter-spacing:.02em;font:600 13px/1.6 ui-monospace,monospace;margin-bottom:5px}
+@media(max-width:810px){
+ #joinPanel{width:min(530px,95vw)}
+ .joinOptions{grid-template-columns:minmax(0,1fr);gap:16px}
+ .native{padding:17px}
+}
+@media(max-width:780px){#nativePair:before,#nativePair:after{top:6%;height:34%;transform:rotate(-9deg)}#nativePair:after{transform:rotate(9deg)}}
 .native h2,.setup h2{font-size:17px}
 .native button,#install{width:100%;margin-top:15px}
 .native .note{font-size:13px}

@@ -277,3 +277,12 @@ Feature: Joining a space and deciding when to participate
     Then the preview reports model availability and missing price settings without contacting Jev
     And the historical Zhipu control cannot silently use ZCode
     And an estimate for a different provider cannot price the selected route
+
+  @ES-03 @ES-19
+  Scenario: An owner reviews two agent connections before granting access
+    Given a model route is configured for two eligible local clients
+    When the owner asks to enable the optional paid filter
+    Then both clients remain outside the space while the system confirmation is pending
+    And cancelling leaves both disconnected
+    And a later connection shows the individual state of each client
+    And removing one client preserves the other connection

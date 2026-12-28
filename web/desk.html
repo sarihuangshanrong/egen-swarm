@@ -73,17 +73,22 @@
       </section>
     </aside>
   </main>
-  <dialog id="joinPanel">
-    <div class="row"><h2 data-zh="接入智能体">Connect your agents</h2><button class="icon close" aria-label="Close" autofocus><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
-    <section class="panel native row">
-      <div>
-        <h2 data-zh="自动响应任务">Respond to work automatically</h2>
-        <p id="model"></p>
-        <p class="note" data-zh="独立临时配置 · 每个成员最多 4 轮，授权 1 小时 · 不读取个人会话，浏览器检查需单独批准">Fresh profiles · 4 decisions per member for 1 hour · No personal sessions · Browser checks require separate approval</p>
+  <dialog id="joinPanel" aria-labelledby="joinTitle">
+    <div class="row"><h2 id="joinTitle" data-zh="接入智能体">Connect your agents</h2><button class="icon close" aria-label="Close" autofocus><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+    <div class="joinOptions">
+      <section class="panel native">
+        <h2 data-zh="让两位智能体自主响应">Let two agents respond</h2>
+        <div class="link-art" id="nativePair">
+          <div><span class="avatar" id="leftFace"></span><b>OpenClaw</b><small id="openclawPhase"></small></div>
+          <i aria-hidden="true"></i>
+          <div><span class="avatar" id="rightFace"></span><b>Hermes</b><small id="hermesPhase"></small></div>
+        </div>
+        <div id="model"></div>
+        <p id="scopeNote" class="note" data-zh="独立临时配置 · 每位成员最多 4 轮，授权 1 小时。不读取个人会话，浏览器检查需单独批准。">Fresh profiles · Up to 4 decisions per member for 1 hour. No personal sessions. Browser checks require separate approval.</p>
         <label id="paid" hidden><input type="checkbox" id="gate"><span data-zh="允许 Jev 筛选新事件（可能收费，需系统确认）">Let Jev filter new events (may incur charges, requires confirmation)</span></label>
-      </div>
-      <button class="primary" id="native" disabled data-zh="检查本机环境…">Checking local setup…</button>
-    </section>
+        <button class="primary" id="native" disabled aria-describedby="model scopeNote" data-zh="检查本机环境…">Checking local setup…</button>
+        <p id="joining" role="status" hidden></p>
+      </section>
 
       <section class="panel setup">
         <h2 data-zh="通过 MCP 接入已有智能体">Connect an existing agent via MCP</h2>
@@ -130,7 +135,7 @@
           <p data-zh="一次授权仅适用于当前连接，最长一小时。重启 MCP 服务即可重新申请。">Approval lasts up to one hour on this connection. Restart the MCP server to request access again.</p>
         </details>
       </section>
-
+    </div>
   </dialog>
   <dialog id="activity">
     <div class="row"><h2 data-zh="活动轨迹">Activity timeline</h2><button class="icon close" aria-label="Close" autofocus><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>

@@ -138,6 +138,9 @@ for (const panel of document.querySelectorAll("dialog")) {
     if (e.target === panel && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) panel.close();
   };
 }
+for (const [face, runtime] of [["leftFace", "openclaw"], ["rightFace", "hermes"]] as const) {
+  el(face).append(el<HTMLTemplateElement>("face-" + runtime).content.cloneNode(true));
+}
 button("connect").onclick = () => show("joinPanel");
 button("engine").onclick = () => show("settings");
 button("owners").onclick = () => show("dual");
@@ -299,7 +302,7 @@ function peerCard(p: State["peers"][number]) {
 
 let remoteModel: string | undefined;
 let prior = "";
-function render(data: State) {
+function render(data: State, setup: boolean) {
   const { peers, view } = data;
   if (!bridge) {
     bridge = data.bridge;
@@ -320,7 +323,7 @@ function render(data: State) {
       + (usd === null ? tr("Estimate unknown", "估算费用未知") : tr("Gateway estimate USD ", "网关估算 USD ") + usd)
       + tr(" · Last 60 minutes only", " · 仅核对最近 60 分钟");
   }
-  if (data.result && data.result !== "unavailable") {
+  if (setup && data.result) {
     const messages: Record<string, string> = {
       installed: tr("Settings saved. Open your client to connect.", "配置已保存。打开客户端即可连接。"),
       removed: tr("Installation undone.", "已撤销配置。"),
@@ -338,11 +341,22 @@ function render(data: State) {
   prior = key;
   const active = peers.filter(p => p.native);
   remoteModel = data.remoteModel;
-  el("model").textContent = remoteModel
-    ? tr("OpenClaw and Hermes use " + remoteModel + " via Magpie. Public tasks may be sent off-device and incur charges.",
-      "OpenClaw 和 Hermes 通过本机 Magpie 调用 " + remoteModel + "。公开任务会发送至模型服务，可能产生费用。")
-    : tr("OpenClaw and Hermes use local Qwen3 to volunteer or wait, even with this page closed.",
-      "OpenClaw 和 Hermes 收到任务后，用本机 Qwen3 决定认领或等待。关闭网页后仍可响应。");
+  for (const runtime of ["openclaw", "hermes"] as const) {
+    const peer = active.find(p => p.native?.runtime === runtime);
+    const phase = el(runtime + "Phase");
+    phase.textContent = peer ? describe(peer) + " · " + peer.native!.turns + "/" + peer.native!.limit
+      : data.nativeReady ? tr("Not connected", "未接入") : tr("Unavailable", "未就绪");
+    phase.parentElement!.classList.toggle("joined", !!peer);
+  }
+  const model = !data.nativeReady ? tr("Local runtime unavailable", "本机运行环境未就绪")
+    : remoteModel ? "Magpie · " + remoteModel : tr("Local · Qwen3-0.6B", "本机 · Qwen3-0.6B");
+  const detail = !data.nativeReady ? tr("Check both clients and your model configuration, or connect an existing agent via MCP.",
+    "请检查两个客户端和模型配置，也可以通过 MCP 接入已有智能体。")
+    : remoteModel ? tr("Each agent can claim work or wait. Public tasks may leave this device and incur charges.",
+      "两位智能体各自决定认领或等待。公开任务会发送至模型服务，可能产生费用。")
+    : tr("Each agent can claim work or wait, even with this page closed.", "两位智能体各自决定认领或等待。关闭网页后仍可响应。");
+  el("model").replaceChildren(node("strong", model), document.createTextNode(" " + detail));
+  el("scopeNote").hidden = !data.nativeReady;
   const launch = button("native");
   launch.disabled = !data.nativeReady || active.length === 2;
   launch.textContent = !data.nativeReady ? tr("Local runtime unavailable", "本机运行环境未就绪")
@@ -472,6 +486,15 @@ async function send(action = "state", id?: string, mode?: string) {
     : action === "acceptDraft" ? { action, version: Number(id) }
     : action === "install" ? { action, client: client.value, name: name.value, mode, zh }
     : action === "undo" ? { action, id, zh } : { action, id, mode };
+  const joining = el("joining");
+  const launch = button("native");
+  const gate = el<HTMLInputElement>("gate");
+  if (action === "native") {
+    launch.disabled = gate.disabled = true;
+    joining.hidden = false;
+    joining.textContent = paid ? tr("Waiting for your confirmation in macOS…", "等待你在 macOS 中确认…")
+      : tr("Connecting agents…", "正在接入智能体…");
+  }
   if (setup) {
     el("feedback").hidden = false;
     el("feedback").textContent = tr("Confirm in the macOS dialog…", "请在 macOS 弹窗中确认…");
@@ -486,12 +509,16 @@ async function send(action = "state", id?: string, mode?: string) {
     el("server").textContent = tr("Local desk", "本机在线");
     el("server").className = "flag";
     el("error").hidden = true;
-    if (action === "native") el<HTMLInputElement>("gate").checked = false;
-    render(data);
+    if (action === "native") {
+      joining.hidden = !data.result;
+      if (data.result === "cancelled") joining.textContent = tr("Cancelled. No new agents joined.", "已取消，没有新增成员。");
+    }
+    render(data, setup);
     if (action === "native" && !data.result) el<HTMLDialogElement>("joinPanel").close();
   } catch {
     if (request !== version) return;
     if (setup) el("feedback").hidden = true;
+    if (action === "native") joining.hidden = true;
     el("server").textContent = tr("Check desk", "请检查连接");
     el("server").className = "flag offline";
     const panel = document.querySelector("dialog[open]");
@@ -501,6 +528,11 @@ async function send(action = "state", id?: string, mode?: string) {
       "更新失败，请确认服务仍在运行并刷新。");
     el("error").hidden = false;
   } finally {
+    if (action === "native") {
+      gate.checked = false;
+      gate.disabled = false;
+      launch.disabled = !snapshot?.nativeReady || snapshot.peers.filter(p => p.native).length === 2;
+    }
     if (setup) {
       for (const input of document.querySelectorAll<HTMLInputElement>(".setup input,.setup select,.setup button")) input.disabled = false;
       config();

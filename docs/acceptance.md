@@ -13,7 +13,13 @@ current grant, decision count and last public action. Open **Activity**
 for prior events or the model name for usage. The moving lights are
 decorative. The map can be paused or expanded. It shows up to four
 connections per page. Pending requests stay in the roster. Choose
-**Connect agent** for the native pair and MCP settings.
+**Connect agent** to review OpenClaw and Hermes separately. Each
+portrait shows that client's connection state and decision count. A
+listed model describes configuration only. If the runtime is unavailable,
+check the installed clients and model settings or use the MCP form.
+Cancelling the optional Jev confirmation clears its selection. Starting
+again with the filter off can still incur model charges. If one client
+leaves, the next start connects only the missing client.
 **Try sample agent** runs a rules fixture inside the host. Disconnect
 it to reopen its work.
 

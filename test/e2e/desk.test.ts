@@ -28,6 +28,9 @@ for (const width of [1280, 390]) {
       await page.keyboard.press("Escape");
       assert.equal(await page.locator(".orbit").count(), 0);
       await page.click("#connect");
+      await page.locator("#model strong").waitFor();
+      assert.doesNotMatch(await page.innerText("#model"), /Qwen3|GLM/);
+      assert.ok(await page.isDisabled("#native"));
       const fill = (name: string) => page.fill("#name", name);
       await fill("unsafe/name");
       assert.ok(await page.isDisabled("#copy"));
@@ -293,4 +296,74 @@ test("Desk checks a real empty and configured browser cache before requester rev
     await page.reload();
     await page.locator("#draft").filter({ hasText: "未发布" }).waitFor();
     assert.equal(await page.locator("#draft .accept").count(), 0);
+  });
+
+test("Agent connections show the route, pending owner confirmation and each remaining member",
+  { timeout: 30_000 }, async t => {
+    const { mkdtempSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { zcodeModel } = await import("../../src/magpie.ts");
+    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
+      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    t.after(() => browser.close());
+    for (const width of [1280, 390]) {
+      const start = performance.now();
+      const home = mkdtempSync(join(tmpdir(), "egen-pair-"));
+      let cancel!: (ok: boolean) => void;
+      const choice = new Promise<boolean>(resolve => { cancel = resolve; });
+      let approvals = 0, classifications = 0;
+      const decisions: string[] = [];
+      const desk = await startDesk(0, true, { home, confirm: async () => { approvals++; return choice; } }, {
+        native: {
+          remoteModel: zcodeModel,
+          async jev() { classifications++; return "wait"; },
+          async choose(runtime, input, _signal, count) {
+            decisions.push(runtime);
+            count();
+            return { turn: input.turn, choice: "wait" };
+          },
+        },
+      });
+      t.after(() => { cancel(false); desk.close(); rmSync(home, { recursive: true, force: true }); });
+      const page = await browser.newPage({ locale: width === 390 ? "zh-CN" : "en-US", viewport: { width, height: 844 } });
+      page.setDefaultTimeout(6000);
+      await page.goto(desk.url);
+      await page.click("#connect");
+      await page.locator("#paid").waitFor();
+      assert.ok((await page.innerText("#model")).includes(zcodeModel));
+      assert.match(await page.innerText("#model"), /charges|费用/);
+      assert.equal(await page.locator("#nativePair .joined").count(), 0);
+      const fits = () => page.locator("#joinPanel").evaluate(el => el.scrollWidth <= el.clientWidth
+        && document.documentElement.scrollWidth <= window.innerWidth);
+      assert.ok(await fits());
+      await page.check("#gate");
+      await page.click("#native");
+      await page.locator("#joining").filter({ hasText: /macOS/ }).waitFor();
+      assert.ok(await page.isDisabled("#native") && await page.isDisabled("#gate"));
+      assert.equal(await page.locator(".orbit").count(), 0);
+      cancel(false);
+      await page.locator("#joining").filter({ hasText: /Cancelled|已取消/ }).waitFor();
+      assert.ok(!await page.isChecked("#gate"));
+      assert.equal(await page.locator(".orbit").count(), 0);
+      assert.equal(decisions.length, 0);
+      await page.click("#native");
+      await page.locator(".orbit").nth(1).waitFor();
+      await page.click("#connect");
+      assert.equal(await page.locator("#nativePair .joined").count(), 2);
+      assert.ok(await page.isDisabled("#native"));
+      assert.ok(await fits());
+      await page.keyboard.press("Escape");
+      await page.locator(".peer").filter({ hasText: "OpenClaw" }).locator(".remove").click();
+      await page.locator(".orbit").nth(1).waitFor({ state: "detached" });
+      await page.click("#connect");
+      assert.deepEqual(await page.locator("#nativePair .joined b").allTextContents(), ["Hermes"]);
+      assert.ok(await page.isEnabled("#native"));
+      assert.ok(await fits());
+      assert.equal(approvals, 1);
+      assert.equal(classifications, 0);
+      assert.deepEqual(decisions.sort(), ["hermes", "openclaw"]);
+      t.diagnostic(JSON.stringify({ width, approvals, classifications, decisions, elapsedMs: Math.ceil(performance.now() - start) }));
+      await page.close();
+    }
   });
