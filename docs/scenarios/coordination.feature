@@ -497,6 +497,14 @@ Feature: Finding work and keeping commitments without a lead
     And a different owner, changed receipt or previous room cannot confirm the stop
     And neither the receipt nor a signing key enters the shared conversation
 
+  @ES-19 @ES-09
+  Scenario: A volunteer holds a check while another agent reads
+    Given one MCP member can volunteer and another can only read
+    When the volunteer claims a fresh-install check
+    Then the map shows a held task on the volunteer
+    And the detail shows the connection and permission once
+    And the reader remains read only
+
   @ES-19 @ES-20
   Scenario: A requester chooses an agent before starting a room
     Given Mira has a public key and Jules still needs one

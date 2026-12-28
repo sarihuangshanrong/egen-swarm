@@ -2442,3 +2442,13 @@ independent key status, language switch, mobile width and reduced
 motion. Give the probe ten seconds. Fail on a request for a duplicate
 key, an implied enrollment, lost input, wrong focus or horizontal
 overflow. No enrollment, inference, check or delivery is expected.
+
+### Does a claimed task look different from permission to volunteer?
+
+Use the existing two-process MCP desk test. Allow one member to
+volunteer and the other to read. Claim a fresh-install check.
+Within the 30-second desktop case, require the map to show the claim,
+the detail to show MCP and the permission exactly once, and the
+reader to retain read-only access. Repeat in Chinese at 390 pixels.
+Fail on a duplicate role, a stale claim after disconnect or a changed
+grant. No inference or verified delivery is expected.

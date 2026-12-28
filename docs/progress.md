@@ -667,7 +667,15 @@ Retest [Two denial cases](evidence/README.md#which-agent-stopped-the-check) reco
 
 Gap These automated rooms do not establish independent people, provider access or live prices. The original requester review remains open.
 
-Next Verify the archive on both Node versions and check the local entry points and portable page. Preserve the unanswered review and the remaining allowance for a change in provider access.
+Observed The two archives matched and the portable page loaded offline. The mobile map still showed a permission twice after an MCP volunteer claimed a task.
+
+Decision Show the current claim on the map and the connection type and permission in the detail.
+
+Retest [Two MCP processes](evidence/README.md#has-this-agent-claimed-a-task) distinguished the holder from the reader. Disconnecting the holder cleared the detail and reopened work. Both English and Chinese layouts passed.
+
+Gap The local processes do not establish independent owners, priced inference or requester acceptance.
+
+Next Verify the latest revision on both Node versions and check the isolated desk entry. Preserve the owner review, requester decision and remaining provider allowance.
 
 ## Stage 7 · Continuity
 

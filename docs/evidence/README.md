@@ -6,6 +6,19 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Has this agent claimed a task?
+
+**2026-12-28 · Local Chrome and two scripted MCP processes.** On a
+390-pixel phone layout the selected agent's details repeated the same
+permission after a claim. The 1,280-pixel English test reproduced
+“Volunteer · Volunteer” in 7,157 ms. The retest took 11,281 ms.
+The map showed “Task claimed”, the detail showed “MCP · Volunteer”
+and the other member stayed read only. Disconnecting the holder
+cleared its detail and reopened the check. A Chinese phone repeat
+with an extra sample member took 10,076 ms including setup and
+teardown. The two checks remained unverified. No model ran, no
+draft was delivered and cost per verified delivery is undefined.
+
 ## Which agent stopped the check?
 
 **2026-12-28 · Synthetic owner rooms on one Mac.** The prior page

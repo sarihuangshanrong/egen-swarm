@@ -102,7 +102,13 @@ for (const width of [1280, 390]) {
         assert.equal((await a.call("claim", claim, true)).type, "refused");
         assert.equal((await b.call("read")).view.work.clean.holder, "Mira");
         await page.locator(".holder").waitFor();
+        const mira = page.locator(".orbit").filter({ hasText: "Mira" });
+        await mira.click();
+        assert.equal(await page.innerText("#focus p:first-of-type"), "MCP · Volunteer");
+        assert.equal(await mira.locator("small").innerText(), "Task claimed");
+        assert.equal(await page.locator(".orbit").filter({ hasText: "Jules" }).locator("small").innerText(), "Read only");
         await a.row.locator(".remove").click();
+        await page.locator("#focus").waitFor({ state: "hidden" });
         await a.row.waitFor({ state: "detached" });
         assert.equal((await a.call("read", {}, true)).type, "disconnected");
         assert.equal((await b.call("read")).view.work.clean.phase, "open");

@@ -175,6 +175,9 @@ function avatar(p: Peer) {
 function describe(p: Peer) {
   return p.native ? phases[p.native.phase] ?? modes[p.status] : p.demo ? tr("Sample", "示例") : modes[p.status];
 }
+function connection(p: Peer) {
+  return (p.demo ? tr("Sample · ", "示例 · ") : "MCP · ") + modes[p.status];
+}
 function selectPeer(id: string) {
   if (!snapshot) return;
   selected = id;
@@ -219,7 +222,9 @@ function updateMap(data: State) {
     orbit.style.top = (y * 100) + "%";
     orbit.style.setProperty("--tint", tone(p));
     const label = node("span", "", "caption");
-    label.append(node("strong", p.name), node("small", describe(p)));
+    const claimed = !p.native && !p.demo && p.status === "volunteer"
+      && Object.values(data.view.work).some(item => item.holder === p.name && item.phase === "held");
+    label.append(node("strong", p.name), node("small", claimed ? tr("Task claimed", "已认领") : describe(p)));
     orbit.append(avatar(p), label);
     orbit.onclick = () => selectPeer(selected === p.id ? "" : p.id);
     nodes.append(orbit);
@@ -242,7 +247,9 @@ function updateMap(data: State) {
     close.onclick = () => selectPeer("");
     const last = data.view.events.findLast(e => e.actor === p.name);
     const info = node("div", "");
-    info.append(name, node("p", describe(p) + " · " + modes[p.status] + (p.native ? " · " + p.native.turns + "/" + p.native.limit + tr(" decisions", " 轮决策") : "")),
+    const status = p.native ? describe(p) + " · " + modes[p.status] + " · "
+      + p.native.turns + "/" + p.native.limit + tr(" decisions", " 轮决策") : connection(p);
+    info.append(name, node("p", status),
       node("p", last ? activityText(last) : tr("No public actions on this connection", "本次连接暂无公开动作")));
     focus.append(avatar(p), info, close);
   }
@@ -283,7 +290,7 @@ function peerCard(p: State["peers"][number]) {
   card.dataset.member = p.id;
   const n = p.native;
   const info = n ? phases[n.phase] + " · " + n.turns + "/" + n.limit + tr(" decisions", " 轮决策")
-    + (n.jev ? " · Jev × " + n.jev : "") : (p.demo ? tr("Sample · ", "示例 · ") : "MCP · ") + modes[p.status];
+    + (n.jev ? " · Jev × " + n.jev : "") : connection(p);
   title.append(node("strong", p.name), node("span", info,
     "state " + p.status));
   if (n?.latest) title.append(node("small", n.latest.event + " · " + outcomes[n.latest.outcome]));
