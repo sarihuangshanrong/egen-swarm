@@ -821,3 +821,26 @@ Feature: Finding work and keeping commitments without a lead
     When neither client can submit a request
     Then the requester sees zero model requests and an unknown room price
     And no usage lookup or decision retry starts
+
+  @ES-01 @ES-19 @ES-21
+  Scenario: An older device counts a failed catalog lookup as a model submission
+    Given the requester expects device checks and counts completion submissions
+    When a device folder declares an incompatible exchange version
+    Then the requester sees which member needs a compatible copy before enrollment
+    And no device key or paid route is selected from that folder
+    And a matching owner can connect with a fresh private folder
+
+  @ES-01 @ES-19
+  Scenario: The device agreement changes between linking and signing
+    Given an owner has connected a compatible device folder
+    When the invitation uses a different device agreement
+    Then the owner cannot sign that invitation or activate the client
+    And a signature for an earlier agreement cannot approve a different one
+    And the ordinary offline signing flow remains available to its own members
+
+  @ES-01 @ES-19
+  Scenario: A delayed replica replaces a device key before room creation
+    Given the requester connected a compatible owner folder and entered the peer key
+    When a different device manifest arrives before the requester starts the room
+    Then the requester must reconnect the affected member before creating a room
+    And the other member retains their key

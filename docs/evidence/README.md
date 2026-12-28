@@ -4611,3 +4611,53 @@ to the other device. No page error or cross-origin browser call was
 observed. Scripted inference cost USD 0 per simulated delivery.
 The three copies shared one Mac, installed binaries and an automated
 operator. They do not demonstrate independent operators or real sync.
+
+## Can the requester detect older device accounting?
+
+**2026-12-28 · Chrome on one Mac, synthetic folders and keys.** The
+[compatibility trial](../product/evaluation.md#can-owners-detect-incompatible-device-accounting-before-consent)
+used digest-checked archives, separate local origins and a test client
+that would fail on confirmation or choice. Both archives identified as
+`0.1.0-dev`. The first instrumentation attempt looked for the requester
+label after the room had replaced it. It reached the invitation, then
+timed out waiting for that label. The corrected probe sampled the label
+at link time. Each row below has one attempt per owner in that order.
+
+| Requester | Device | Joined folder | Sign offered | Mira / Jules ms |
+| --- | --- | ---: | ---: | --- |
+| aef3aa4 | 294c2de | 2 | 2 | 2841 / 1237 |
+| 294c2de | aef3aa4 | 2 | 2 | 2289 / 1844 |
+| 294c2de | 294c2de | 2 | 2 | 1320 / 1373 |
+| v2 | aef3aa4 | 0 | 0 | 1914 / 961 |
+| v2 | 294c2de | 0 | 0 | 958 / 1098 |
+| aef3aa4 | v2 | 0 | 0 | 1431 / 983 |
+| 294c2de | v2 | 0 | 0 | 1003 / 603 |
+| v2 | v2 | 2 | 2 | 1352 / 1439 |
+
+The table uses Node 26.15.0. Repeating the last five rows on Node
+22.19.0 after adding the submit-time check took 590–2,969 ms per
+attempt. Both runs blocked all eight mixed pairs before room creation.
+Only the updated requester named the mismatch. Old requesters showed
+their existing folder error. Each matching v2 pair displayed the
+version on both pages. All 26 completed cases fit 320 px. No signatures,
+client turns, charges, browser checks or deliveries were requested.
+Cost per verified delivery is undefined. These are machine observations,
+not evidence of operator comprehension.
+
+Replacing the key file between link and start still created two rooms
+in 709 and 612 ms. Rereading the manifest blocked both before the
+first room request in 582 and 417 ms. The first two browser tests
+of invitation drift failed inside the test interceptor when replaying
+a same-origin request yielded an empty response. Modifying only the
+returned invitation let Chrome make the original request. Both
+owners then rejected the unversioned invitation on both Node versions.
+The separate signature tests rejected both missing and unknown versions.
+
+Six installed-client rehearsals on Node 26 used isolated profiles and
+scripted offers. Forward, reverse and manual handoff verified the
+revised sentence in 21,461, 21,628 and 19,401 ms. Denial, withdrawal
+and withdrawal during handoff ended in 13,432, 6,556 and 16,178 ms.
+Each stopped case left two checks missing. Across all six there were
+20 scripted client turns, six browser executions and three verified
+deliveries. Model cost was USD 0 per verified delivery by construction.
+Local compute and human time were unpriced.

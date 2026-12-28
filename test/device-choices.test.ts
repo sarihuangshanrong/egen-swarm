@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ownerRoom } from "../scripts/owner-room.ts";
 import { ownerAgent } from "../scripts/device-runtime.ts";
-import { deviceRoute, deviceStatement, parseInvitation, stoppedStatement } from "../src/owner-device.ts";
+import { DeviceVersionError, deviceRoute, deviceStatement, parseInvitation, stoppedStatement } from "../src/owner-device.ts";
 import { ownerField } from "../scripts/owner-field.ts";
 import { owner } from "./fixtures/owner-field.ts";
 
@@ -175,3 +175,33 @@ for (const condition of ["cancelled", "malformed", "before-provider"] as const) 
     assert.equal(reads, attempted ? (condition === "cancelled" ? 4 : 3) : 0);
   });
 }
+
+test("A signed device agreement for another version cannot enable a turn", {
+  skip: process.platform !== "darwin", timeout: 10_000,
+}, async t => {
+  const a = owner("Mira"), b = owner("Jules");
+  let work = 0;
+  const unexpected = async () => { work++; throw new Error("Unexpected work"); };
+  const room = await ownerRoom([a.pin, b.pin], unexpected, Date.now, undefined, "local", undefined,
+    { Mira: "zcode", Jules: "rehearsal" });
+  t.after(room.close);
+  for (const member of [a, b]) {
+    const name = member === a ? "Mira" : "Jules";
+    const device = ownerAgent({ name, mode: member === a ? "zcode" : "rehearsal", confirm: unexpected, choose: unexpected });
+    t.after(device.stop);
+    const current = room.state().invitations.find(i => i.name === name)!.request;
+    for (const replacement of [undefined, "egen.owner.device.future"]) {
+      const items = JSON.parse(current);
+      assert.equal(items[4].pop(), "egen.owner.device.v2");
+      if (replacement) items[4].push(replacement);
+      const wrong = JSON.stringify(items);
+      const signed = member.enroll(wrong);
+      const consent = JSON.parse(signed)[2][2];
+      await assert.rejects(device.handle("enable", [wrong, member.pin, consent, false]), DeviceVersionError);
+      assert.equal(await device.handle("enable", [current, member.pin, consent, false]), undefined);
+      assert.equal(await room.respond(signed), undefined);
+    }
+  }
+  assert.equal(room.state().invitations.length, 2);
+  assert.equal(work, 0);
+});

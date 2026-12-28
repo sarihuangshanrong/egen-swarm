@@ -3058,3 +3058,51 @@ check launch, a verified withdrawal and a stop at the peer. Retain
 the original failures, exported check counts and scripted provenance.
 A fixture inference price cannot establish live spend or operator
 independence.
+
+### Can owners detect incompatible device accounting before consent?
+
+Compare the archived aef3aa4 and 294c2de services. They report the
+same package version. The earlier device counts catalog failures as
+model attempts and lacks the installation check. Use Chrome, fresh
+keys, synthetic directory replicas and a ZCode configuration with a
+throwing test client and no account. Stop at the invitation. In each
+order try both owner names against the other requester. Keep same
+version controls. Record whether the requester can identify device
+compatibility and whether the signing action is offered in 15 s per
+case. Zero actual confirmations, signatures, decisions, model calls,
+checks and deliveries are allowed. No task price applies.
+
+For the corrected device exchange require a visible protocol with
+consistent installation and accounting semantics before joining,
+including rehearsal. Reject legacy and unknown device manifests,
+stale clients starting a device room, and invitations whose signed
+route loses or changes the protocol. A manifest cannot confer
+authority. Require a specific, localized recovery path on the new
+page without echoing input. Do not change ordinary offline signing,
+withdrawal, the three-decision ceiling or the identity check. Verify
+both agents, including same-protocol connections and a narrow screen.
+
+Vary timing by replacing a compatible device manifest with the old
+one after the requester has read the key but before room creation.
+Require a member-specific warning before any room POST, preservation
+of the peer key and a successful fresh connection. A change after the
+last read can still race the POST. In that case require the owner
+to reject incompatible invitations without activation.
+
+### Can a local rehearsal reach all three pages from one star map?
+
+Start a fresh desk and requester on ephemeral loopback ports. Use
+Chrome at 1280 px in English and 320 px in Chinese. Within 15 s per
+case check the two-owner dialog destination without following an
+unrelated port. Record the number of matching links to the requester,
+Mira and Jules. A fixed destination can reach another build when a
+previous service is still running.
+
+For an explicit local rehearsal require three matching destinations,
+the selected language and script disclosure. Open each page without
+generating a key, connecting an agent, confirming a charge or starting
+a room. Allow the desk state read and two local installation checks.
+Require a new launch with distinct ports to stay separate. Closing
+one rehearsal must leave the other running. Keep ordinary desk links
+unchanged and accept no destination from URL parameters. No verified
+delivery or price is expected in this navigation check.

@@ -1,6 +1,6 @@
 import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";
 import { chooseFolder, folderPicker } from "./owner-folder.ts";
-import { answerStatement, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";
+import { answerStatement, deviceProtocol, DeviceVersionError, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";
 import type { ownerRoom } from "../scripts/owner-room.ts";
 import type { Installation } from "../scripts/client-installation.ts";
 
@@ -239,9 +239,20 @@ function manual(member: string) {
   error.textContent = member + say(" · Folder unavailable or unexpected file. Check the room before exchanging codes manually.",
     " · 文件夹不可用或文件不匹配。请先核对房间状态，再手动传码。");
 }
+const incompatible = new Set<string>();
+const version = deviceProtocol.split(".").at(-1)!;
 function deviceLabel(mode: DeviceMode) {
-  return mode === "zcode" ? say("Owner device · up to 3 paid ZCode calls", "所有者设备 · ZCode 最多 3 次付费调用")
-    : say("Owner device · scripted rehearsal", "所有者设备 · 脚本演练");
+  return say("Owner device ", "所有者设备 ") + version + (mode === "zcode"
+    ? say(" · up to 3 paid ZCode calls", " · ZCode 最多 3 次付费调用")
+    : say(" · scripted rehearsal", " · 脚本演练"));
+}
+function versionIssue(parent: HTMLElement, member: string) {
+  const message = add(parent, "p", member + say(" · Device versions differ. Update both Macs to the same Egen Swarm build (device ",
+    " · 设备协议不一致。请在两台 Mac 上使用同一版 Egen Swarm（设备协议 ") + version
+    + say("). Restart both pages and reconnect with a new key and empty folder.", "），重启两端页面，用新公钥和空文件夹重新接入。"),
+    "versionIssue" + member);
+  message.setAttribute("role", "alert");
+  message.className = "versionIssue";
 }
 function syncRoutes() {
   const local = [...links.values()].some(link => link.mode);
@@ -290,15 +301,18 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
       }, "secondary");
       return;
     }
+    if (incompatible.has(member)) versionIssue(wrap, member);
     button(wrap, "folder" + member, signer ? say("Choose empty folder", "选择空文件夹")
       : say("Read key from folder", "从文件夹接入"), async () => {
       try {
         const linked = await chooseFolder(member, signer ? pin : undefined, deviceMode);
         if ([...links.values()].some(other => other.pin === linked.pin)) throw new Error();
+        incompatible.delete(member);
         links.set(member, linked);
         if (signer) render(); else show();
       } catch (cause) {
         if (cause instanceof DOMException && cause.name === "AbortError") return;
+        if (input && cause instanceof DeviceVersionError) return resetFolder(member, input, cause);
         error.hidden = false;
         error.textContent = member + (signer ? say(" · Choose a new empty private folder.", " · 请选择新的空白私密文件夹。")
           : say(" · Choose this owner’s folder containing only their new key.", " · 请选择仅含这位所有者新公钥的文件夹。"));
@@ -306,6 +320,21 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
     }, deviceMode ? "primary" : "secondary");
   }
   show();
+}
+function resetFolder(member: string, input: HTMLTextAreaElement, cause: unknown) {
+  unlink(member);
+  input.value = "";
+  const paid = byId("use" + member) as HTMLInputElement | null;
+  if (paid) paid.checked = false;
+  if (cause instanceof DeviceVersionError) incompatible.add(member);
+  else {
+    error.hidden = false;
+    error.textContent = member + say(" · Folder changed or unavailable. Reconnect and verify the new key.",
+      " · 文件夹已变更或不可用。请重新接入并核对新公钥。");
+  }
+  byId("link" + member).remove();
+  connectFolder(input.parentElement!, member, input);
+  byId("folder" + member).focus();
 }
 function folderStatus() {
   if (!links.size) return;
@@ -693,8 +722,15 @@ function pollFolders() {
     if (deviceMode) void checkDeviceStop(link);
     if (reading.has(link)) continue;
     reading.add(link);
-    void exchange(link).catch(() => {
-      if (links.get(link.member) === link) manual(link.member);
+    void exchange(link).catch(cause => {
+      if (links.get(link.member) !== link) return;
+      if (cause instanceof DeviceVersionError && deviceMode && !admission) {
+        unlink(link.member);
+        incompatible.add(link.member);
+        render();
+        return;
+      }
+      manual(link.member);
     }).finally(() => reading.delete(link));
   }
 }
@@ -716,10 +752,14 @@ function updateKeys() {
     const value = keys[index];
     const label = byId(side + "State");
     const valid = !!value && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(value);
-    const status = duplicate ? say("Same key", "公钥重复") : !value ? say("Needs key", "等待公钥")
+    const member = index === 0 ? "Mira" : "Jules";
+    const mismatch = incompatible.has(member);
+    const status = mismatch ? say("Update device", "需更新设备端") : duplicate ? say("Same key", "公钥重复") : !value ? say("Needs key", "等待公钥")
       : !valid ? say("Check format", "核对格式") : say("Verify key", "待核对公钥");
+    byId("jump" + member).setAttribute("aria-label", member + (mismatch
+      ? say(" · Reconnect device", " · 重新接入设备") : say(" · Go to owner key", " · 前往所有者公钥")));
     if (label.textContent !== status) label.textContent = status;
-    byId(side).classList.toggle("keyIssue", duplicate || (!!value && !valid));
+    byId(side).classList.toggle("keyIssue", mismatch || duplicate || (!!value && !valid));
     byId(side).classList.toggle("keyEntered", !duplicate && valid);
   }
   return duplicate;
@@ -742,11 +782,13 @@ function requester() {
     return;
   }
   if (!state) {
-    add(main, "h2", say("Connect two agents", "接入两位智能体"));
+    const heading = add(main, "div", "", "connectHeading");
+    add(heading, "h2", say("Connect two agents", "接入两位智能体"));
+    if (folderPicker()) add(heading, "small", say("Device link ", "设备协议 ") + version);
     add(main, "p", say("Obtain each public key directly from its owner over a trusted private channel. Verify the full keys before starting.",
       "通过可信的私密渠道向两位所有者分别索取公钥，开始前逐一核对完整公钥。"));
-    if (folderPicker()) add(main, "p", say("Optional automatic exchange · Choose one new private shared folder per owner. Only signed decisions can start work. Verify both keys before creating the room.",
-      "可选自动传递 · 每位所有者单独使用一个新的私密共享文件夹。签名回复将自动提交，创建房间前请分别核对公钥。"));
+    if (folderPicker()) add(main, "p", say("For automatic exchange use matching device versions and a new private folder per owner. Signed replies are submitted automatically.",
+      "要自动传递，请核对设备协议版本，并为每位所有者选择独立的私密空文件夹。签名回复会自动提交。"));
     const pair = add(main, "div", "", "pair");
     const choices: HTMLInputElement[] = [];
     const keys: HTMLTextAreaElement[] = [];
@@ -775,16 +817,23 @@ function requester() {
       const pin = field(card, id, member + say(" · Owner public key", " · 所有者公钥"));
       pin.placeholder = say("Paste the complete public key", "粘贴完整公钥");
       const jump = byId("jump" + member);
-      jump.setAttribute("aria-label", member + say(" · Go to owner key", " · 前往所有者公钥"));
-      jump.onclick = () => pin.focus();
-      pin.oninput = () => { error.hidden = true; updateKeys(); };
+      jump.onclick = () => (incompatible.has(member) ? byId("folder" + member) : pin).focus();
+      pin.oninput = () => {
+        error.hidden = true;
+        if (incompatible.delete(member)) byId("versionIssue" + member).remove();
+        updateKeys();
+      };
       keys.push(pin);
       connectFolder(card, member, pin);
     }
     updateKeys();
     if (available) add(main, "p", say("Optional clients use Magpie zcode/GLM-5.3-Flash to decide whether to volunteer. Paid calls require Mac and owner approval.",
       "开启客户端后，由 Magpie 的 zcode/GLM-5.3-Flash 决定是否认领。付费调用需本机和所有者确认。"));
-    button(main, "start", say("Create a 10-minute room", "创建 10 分钟房间"), () => {
+    button(main, "start", say("Create a 10-minute room", "创建 10 分钟房间"), async () => {
+      for (const member of incompatible) {
+        byId("folder" + member).focus();
+        return;
+      }
       if (updateKeys()) {
         error.hidden = false;
         error.textContent = say("Mira and Jules need different owner keys.", "Mira 和 Jules 需要不同的所有者公钥。");
@@ -792,14 +841,19 @@ function requester() {
         return;
       }
       const pins = keys.map(pin => pin.value.trim());
+      const selected = choices.filter(box => box.checked).map(box => box.value);
       for (const [i, member] of ["Mira", "Jules"].entries()) {
         const link = links.get(member);
-        if (link && link.pin !== pins[i]) throw new Error();
+        if (!link) continue;
+        if (link.pin !== pins[i]) throw new Error();
+        try { await link.check(true); }
+        catch (cause) { return resetFolder(member, keys[i]!, cause); }
       }
+      if (keys.some((key, i) => key.value.trim() !== pins[i])
+        || choices.some(box => box.checked !== selected.includes(box.value))) throw new Error();
       const routes = Object.fromEntries([...links.values()].filter(link => link.mode).map(link => [link.member, link.mode]));
-      if (Object.keys(routes).length) return post("devices", { pins, routes });
-      const members = choices.filter(box => box.checked).map(box => box.value);
-      return members.length ? post("zcode", { pins, members, zh }) : post("start", pins);
+      if (Object.keys(routes).length) return post("devices", { pins, routes, protocol: deviceProtocol });
+      return selected.length ? post("zcode", { pins, members: selected, zh }) : post("start", pins);
     });
     add(details, "h2", say("Owner instructions", "所有者如何加入"));
     add(details, "p", say("Each owner opens a trusted copy of the offline page in Chrome on their own device. No installation required.",
@@ -1279,6 +1333,10 @@ function owner() {
     clientStatus(welcome ? start : main);
     if (welcome && installation !== "found") return;
   }
+  if (incompatible.has(name)) {
+    versionIssue(main, name);
+    return;
+  }
   if (linked && !verified) {
     folderStatus();
     if (!admission && !ended) {
@@ -1392,8 +1450,8 @@ function owner() {
       add(main, "p", say("Claim work, challenge a claim, submit drafts and request up to two separately approved checks.",
         "允许认领、质疑、提交草稿及申请最多两次单独审批的检查。"));
       if (deviceMode) add(main, "p", deviceMode === "zcode"
-        ? say("This Mac will send public scope and generation to Magpie zcode/GLM-5.3-Flash. Up to 3 paid calls on your account.",
-          "本机将公开任务类型和轮次发给 Magpie zcode/GLM-5.3-Flash，使用你的账户，最多 3 次付费调用。")
+        ? say("This Mac will send public scope and generation to Magpie zcode/GLM-5.3-Flash. Up to 3 paid calls on your account. Only submitted model requests count. Catalog lookups are excluded.",
+          "本机将公开任务类型和轮次发给 Magpie zcode/GLM-5.3-Flash，使用你的账户，最多 3 次付费调用。仅统计已提交的模型请求，查询模型列表不计入。")
         : say("Scripted offers. No paid calls.", "脚本模拟认领，无付费调用。"), "grant");
       else add(main, "p", proposal.runtime ? proposal.runtime + " · Magpie zcode/GLM-5.3-Flash · "
         + say("Send public scope and generation for up to 3 paid decisions on the host account.",
@@ -1477,6 +1535,7 @@ function memberStatus(member: string) {
   if (signer) {
     if (accepted) return accepted.writer === member ? say("Wrote v2", "已修订 v2") : say("Challenged v1", "已质疑 v1");
     if (member !== name) return "";
+    if (incompatible.has(member)) return say("Update device", "需更新设备端");
     if (verified && denied) return say("Check denied", "检查被拒绝");
     if (verified || halted) return say("Stopped", "已停止");
     if (ended) return say("Awaiting receipt", "等待回执");
@@ -1555,7 +1614,9 @@ function render() {
     byId(side + "Name").textContent = member;
     byId(side + "State").textContent = status;
   }
-  document.body.classList.toggle("pairing", !signer && !state && !failure);
+  const pairing = !signer && !state && !failure;
+  document.body.classList.toggle("pairing", pairing);
+  if (!signer) byId("context").textContent = pairing ? "EGEN / AGENT LINK" : "EGEN / DUAL";
   main.replaceChildren();
   details.replaceChildren();
   withdrawalControl();

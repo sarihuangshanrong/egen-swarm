@@ -413,3 +413,97 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
     assert.ok(await page.isVisible("#stop"));
   });
 }
+
+if (!installed) for (const name of ["Mira", "Jules"] as const) {
+  test("Device version / " + name, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const unexpected = async () => { throw new Error("Unexpected work"); };
+    const host = await startOwners(0, unexpected, { confirm: unexpected, engine: () => { throw new Error(); } });
+    t.after(host.close);
+    const mode = name === "Mira" ? "zcode" : "rehearsal";
+    const app = await startOwners(0, unexpected, undefined, "scripted", {
+      name, mode, installation: () => "found", confirm: unexpected, choose: unexpected,
+    });
+    t.after(app.close);
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const options = { locale: "en-US", viewport: { width: 320, height: 780 } };
+    const h = await browser.newPage(options), p = await browser.newPage(options);
+    const posts: string[] = [];
+    for (const page of [h, p]) {
+      page.setDefaultTimeout(4000);
+      page.on("request", r => { if (r.method() === "POST") posts.push(r.postDataJSON()[0]); });
+    }
+    await h.goto(host.url);
+    const self = name === "Mira" ? "#a" : "#b", other = self === "#a" ? "#b" : "#a";
+    const pin = owner(name).pin, peer = owner(name === "Mira" ? "Jules" : "Mira").pin;
+    const stale = await h.evaluate(async ({ pins, routes }) => (await fetch("/room", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(["devices", { pins, routes }]),
+    })).status, { pins: self === "#a" ? [pin, peer] : [peer, pin], routes: { [name]: mode } });
+    assert.equal(stale, 400);
+    posts.length = 0;
+    await h.fill(other, peer);
+    await h.check("#use" + name);
+    const write = (protocol: string) => h.evaluate(async ({ protocol, name, pin, mode }) => {
+      const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("older", { create: true });
+      Object.defineProperty(window, "showDirectoryPicker", { configurable: true, value: async () => dir });
+      const file = await dir.getFileHandle("egen-owner.json", { create: true });
+      const stream = await file.createWritable();
+      await stream.write(JSON.stringify([protocol, name, pin, mode]));
+      await stream.close();
+    }, { protocol, name, pin, mode });
+    const issue = "#versionIssue" + name;
+    await write(name === "Mira" ? "egen.owner.device.v1" : "egen.owner.device.private-version");
+    await h.click("#folder" + name);
+    await h.waitForSelector(issue);
+    assert.ok(!await h.isChecked("#use" + name));
+    assert.equal(await h.inputValue(self), "");
+    assert.doesNotMatch(await h.innerText("body"), /private-version/);
+    await h.click("#language");
+    assert.match(await h.innerText(issue), /协议不一致.*v2/);
+    assert.equal(await h.innerText(name === "Mira" ? "#leftFaceState" : "#rightFaceState"), "需更新设备端");
+    await h.click("#jump" + name);
+    assert.equal(await h.evaluate(() => document.activeElement?.id), "folder" + name);
+    await h.click("#start");
+    await write("egen.owner.device.v2");
+    await h.click("#folder" + name);
+    await h.waitForSelector("#unlink" + name);
+    assert.ok(await h.isHidden(issue));
+    await write("egen.owner.device.v1");
+    await h.click("#start");
+    await h.waitForSelector(issue);
+    assert.equal(await h.inputValue(other), peer);
+    assert.equal(await h.inputValue(self), "");
+    assert.deepEqual(posts, []);
+    await p.goto(app.url);
+    await p.click("#" + name);
+    await select(p, name, h);
+    await p.locator("#folderKey").waitFor({ state: "attached" });
+    await select(h, name, p);
+    await h.waitForSelector("#unlink" + name);
+    assert.match(await h.innerText("#mode" + name), /v2/);
+    assert.ok(await h.isHidden(issue));
+    // Simulate an older invitation in transit. Keep Chrome's same-origin
+    // request and leave the actual room's expected invitation intact.
+    await h.evaluate(member => {
+      const send = window.fetch;
+      window.fetch = async (...args) => {
+        window.fetch = send;
+        const response = await send(...args);
+        const json = await response.json();
+        const invite = json.invitations.find((item: { name: string }) => item.name === member);
+        const changed = JSON.parse(invite.request);
+        changed[4].pop();
+        invite.request = JSON.stringify(changed);
+        return Response.json(json);
+      };
+    }, name);
+    await h.click("#start");
+    await p.waitForSelector(issue);
+    assert.match(await p.innerText(issue), /versions differ/);
+    await p.click("#language");
+    assert.match(await p.innerText(issue), /协议不一致.*v2/);
+    assert.ok(await p.isHidden("#join"));
+    assert.deepEqual(posts.filter(action => action !== "questions"), ["installation", "devices"]);
+    for (const page of [h, p]) assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
+}

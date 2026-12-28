@@ -1,3 +1,4 @@
+import { deviceProtocol } from "../src/owner-device.ts";
 import { ownerAgent, type Device } from "./device-runtime.ts";
 import { portraits } from "../web/portraits.ts";
 import { createHash, randomBytes } from "node:crypto";
@@ -27,10 +28,11 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   // Keep the downloadable signing page self-contained under its script hash.
   const source = read("web/owners.ts").toString().replace(
     'import { chooseFolder, folderPicker } from "./owner-folder.ts";',
-    () => read("web/owner-folder.ts").toString()).replace(
+    () => read("web/owner-folder.ts").toString().replace(
+      'import { deviceProtocol, DeviceVersionError } from "../src/owner-device.ts";', "")).replace(
     'import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";',
     () => read("src/owner-outcome.ts").toString()).replace(
-    'import { answerStatement, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";',
+    'import { answerStatement, deviceProtocol, DeviceVersionError, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";',
     () => read("src/owner-device.ts").toString());
   const script = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
@@ -86,7 +88,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         const paid = action === "zcode";
         const pins = action === "start" ? value : value.pins;
         const routes = action === "devices" ? value.routes : undefined;
-        if (action === "devices" && (!routes || Object.keys(value).length !== 2
+        if (action === "devices" && (!routes || value.protocol !== deviceProtocol || Object.keys(value).length !== 3
           || Object.getPrototypeOf(routes) !== Object.prototype)) return fail(400);
         if (!Array.isArray(pins) || pins.length !== 2 || pins.some(pin => typeof pin !== "string" || pin.length !== 60)
           || pins[0] === pins[1]) return fail(400);

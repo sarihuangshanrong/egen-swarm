@@ -867,7 +867,15 @@ Retest The [three installed copies](evidence/README.md#do-three-packaged-partici
 
 Gap One Mac, mirrored test folders and synthetic operators cannot show independent field operation or provide live charges. The original requester decision, Jev access and matched comparisons are outstanding.
 
-Next Check version drift before a field handoff. Compare the prior and current archived owner pages against the same requester. Test whether operators can distinguish incompatible grant or accounting behavior before approval without disclosing local paths, keys or identities.
+Observed Four mixed archive pairs offered consent without identifying different installation and accounting behavior. Checking the version only at folder selection still admitted two stale manifests at room creation.
+
+Decision Identify the device protocol on both pages and bind it to the folder, room request and signed invitation. Recheck the key file before posting. Preserve plain offline enrollment.
+
+Retest The [compatibility trial](evidence/README.md#can-the-requester-detect-older-device-accounting) blocked all eight mixed pairs on each Node version. Both matching pairs reached the signing choice. The six installed scripted trials yielded three verified results and three intentional stops.
+
+Gap A version does not authenticate a build. These tests did not establish operator independence, real charges, usable Jev access or the original requester decision.
+
+Next Test whether a new star map can reach its own requester and both device pages while older services remain open. Do not follow a link to an unrelated service.
 
 ## Stage 7 · Continuity
 

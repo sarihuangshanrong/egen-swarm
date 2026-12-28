@@ -1,3 +1,5 @@
+import { deviceProtocol, DeviceVersionError } from "../src/owner-device.ts";
+
 // Each directory is private to one signer and the trusted requester.
 // No paths, directory handles or filesystem access go to the server.
 type Opening = "draft" | "clean" | "workaround";
@@ -45,11 +47,17 @@ export async function chooseFolder(member: string, ownerPin?: string, device?: "
       throw e;
     }
   }
-  const manifest = (pin: string, mode?: string) => mode ? JSON.stringify(["egen.owner.device.v1", member, pin, mode])
+  const manifest = (pin: string, mode?: string) => mode ? JSON.stringify([deviceProtocol, member, pin, mode])
     : JSON.stringify(["egen.owner.v1", member, pin]);
   if (ownerPin) await create(keyFile, manifest(ownerPin, device), () => true);
   const data = await read(keyFile);
-  const parsed = data && JSON.parse(data);
+  function parseManifest(text?: string) {
+    const parsed = text && JSON.parse(text);
+    if (Array.isArray(parsed) && parsed[1] === member && typeof parsed[0] === "string"
+      && parsed[0].startsWith("egen.owner.device.") && parsed[0] !== deviceProtocol) throw new DeviceVersionError();
+    return parsed;
+  }
+  const parsed = parseManifest(data);
   const pin = parsed?.[2];
   const mode: "rehearsal" | "zcode" | undefined = parsed?.[3];
   if ((mode !== undefined && mode !== "rehearsal" && mode !== "zcode") || (ownerPin && mode !== device)) throw new Error();
@@ -63,11 +71,15 @@ export async function chooseFolder(member: string, ownerPin?: string, device?: "
   const linkedAt = lastCheck;
   return {
     member, pin, mode,
-    async check() {
+    async check(fresh = false) {
       // Bound polling even if an owner never receives an invitation.
       if (performance.now() - linkedAt >= 1_200_000) throw new Error("Disconnected");
-      if (performance.now() - lastCheck < 2000) return;
-      if (await read(keyFile) !== data) throw new Error("Folder changed");
+      if (!fresh && performance.now() - lastCheck < 2000) return;
+      const current = await read(keyFile);
+      if (current !== data) {
+        parseManifest(current);
+        throw new Error("Folder changed");
+      }
       lastCheck = performance.now();
     },
     close() { open = false; },

@@ -114,6 +114,14 @@ keys alone cannot establish two independent people.
 **Owner-operated choices.** A separate `npm run owner-agent` process
 exposes a single-member loopback service. Its page can call that local
 origin. The offline signing file and `/sign` still prohibit connections.
+The device manifest, room creation request and signed device route
+must agree on `egen.owner.device.v2`. A version advertises expected
+behavior. It does not authenticate a build, prove the installation
+or verify a charge. Recheck the full key independently. A change
+after the requester's final file read can still interrupt delivery.
+The device rejects a mismatched route before enabling decisions.
+The plain offline key exchange retains its own format.
+
 Before activation the page can request a fixed installation status
 for this member. The check takes no path, reads filesystem metadata
 only and returns no paths or file contents. It cannot establish client

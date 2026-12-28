@@ -284,9 +284,9 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .beacon{position:absolute;top:48%;left:19%;transform:translate(-50%,-50%);padding:0;display:grid;justify-items:center;gap:4px;color:var(--tint);border-radius:20px}
 .beacon:nth-child(2){left:81%}
 .beacon .avatar{width:clamp(85px,min(17cqw,22vh),210px);height:auto;aspect-ratio:1;border:0;background:radial-gradient(ellipse,color-mix(in srgb,currentColor 18%,transparent),transparent 71%)}
-.beacon .avatar:before,.beacon .avatar:after{content:"";position:absolute;inset:85% 6% -3%;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 17px color-mix(in srgb,currentColor 35%,transparent),inset 0 0 12px color-mix(in srgb,currentColor 38%,transparent)}
-.beacon .avatar:after{inset:89% 19% 1%;border-width:2px;opacity:.66}
-.beacon svg{filter:drop-shadow(0 8px 17px color-mix(in srgb,currentColor 24%,transparent));transform:translateY(-8%)}
+:is(.beacon,.pairing .link-art) .avatar:before,:is(.beacon,.pairing .link-art) .avatar:after{content:"";position:absolute;inset:85% 6% -3%;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 17px color-mix(in srgb,currentColor 35%,transparent),inset 0 0 12px color-mix(in srgb,currentColor 38%,transparent)}
+:is(.beacon,.pairing .link-art) .avatar:after{inset:89% 19% 1%;border-width:2px;opacity:.66}
+.beacon svg,.pairing .avatar svg{filter:drop-shadow(0 8px 17px color-mix(in srgb,currentColor 24%,transparent));transform:translateY(-8%)}
 #sky:not(.paused) .beacon svg{animation:float 4s ease-in-out infinite alternate}
 #sky:not(.paused) .beacon:nth-child(2) svg{animation-delay:-3s}
 @keyframes float{to{transform:translateY(-14%) rotate(3deg)}}
@@ -385,28 +385,37 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .link-art button:hover:enabled{background:#adf2ff08;border-color:#99e3ff44}
 .pairing .hero{position:relative;padding:38px 0;isolation:isolate}
 .pairing .hero:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#b5e7ff44 .8px,transparent 1px) 0 0 / 19px 19px;mask-image:linear-gradient(95deg,transparent 18%,#000 90%,transparent)}
-.pairing .link-art{width:46%}
+.pairing .link-art{width:50%;--size:clamp(92px,10vw,128px);align-items:start}
+.pairing .link-art>div{gap:4px}
+.pairing .link-art>div:is(:hover,:focus-within) b{color:var(--aqua)}
+.pairing .link-art:has(.keyIssue) #wave{opacity:.15}
+.pairing .link-art:has(.keyIssue) i{border-color:#ffb681;box-shadow:0 0 26px #ff9560}
+.pairing .link-art .keyIssue svg{filter:saturate(.55)}
+.pairing .link-art .keyIssue .gaze{transform-origin:60px 57px;transform:scaleY(.3)}
+.pairing .link-art .keyEntered~small{border-color:#56d8be80}
+.pairing #connectHeading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.pairing #connectHeading small{font:12px Menlo,monospace;color:var(--aqua);background:#0d323c;border:1px solid #26525d;padding:4px 10px;border-radius:20px}
+.owners .versionIssue{padding:12px 15px;border-radius:12px;border:1px solid #9b664e;background:#35232a;color:#ffcfac;font-size:14px}
+#pair section:has(.versionIssue){border-color:#ba8462}
 .pairing .link-art:before,.pairing .link-art:after{top:4%;height:40%}
-.pairing .link-art small{color:var(--sub)}
-.pairing .link-art b{margin-top:15px;font-size:16px}
-.pairing .link-art .avatar{width:78px;height:78px;outline:1px solid color-mix(in srgb,currentColor 60%,transparent);outline-offset:5px}
-.pairing .link-art .avatar:after{content:"";position:absolute;inset:-12px;border-radius:100%;border:2px solid currentColor;border-color:currentColor transparent;transform:rotate(33deg)}
+.pairing .link-art small{color:#c7d8ee;border:1px solid #3a4a5c;background:#0a1522;padding:3px 9px;border-radius:18px}
+.pairing .link-art b{margin-top:10px;font-size:18px}
+.pairing .link-art .avatar{width:var(--size);height:var(--size);background:none;box-shadow:none;border:0}
 .pairing .link-art .keyEntered~small{color:var(--aqua)}
 .pairing .link-art .keyIssue~small{color:#ffc690}
-.pairing .link-art .keyIssue{outline-color:#ffc690}
-.pairing .link-art i{top:39px}
-.pairing #wave{height:130px;top:-26px}
+.pairing .link-art i{top:calc(var(--size) * .43)}
+.pairing #wave{height:var(--size);top:-4%}
 @media(prefers-reduced-motion:no-preference){
- .pairing .link-art>div:is(:hover,:focus-within) .avatar:after{animation:turnKey 5s linear infinite}
+ .pairing .avatar:not(.keyIssue) svg{animation:float 4s ease-in-out infinite alternate}
+ .pairing #rightFace svg{animation-delay:-3s}
+ .pairing .link-art:has(.keyEntered):not(:has(.keyIssue)) #wave path:nth-child(5n){animation:traceSignal 6s linear infinite}
  @keyframes turnKey{to{transform:rotate(393deg)}}
 }
 @media(max-width:780px){
  #wave{top:-24px}
  .pairing .hero{padding:24px 0 17px;gap:26px}
- .pairing .link-art{width:min(390px,100%)}
- .pairing .link-art .avatar{width:58px;height:58px}
- .pairing .link-art i{top:29px}
- .pairing #wave{height:100px;top:-21px}
+ .pairing .link-art{width:min(410px,100%);--size:clamp(76px,24vw,104px)}
+ .pairing .link-art small{font-size:11px;padding:3px 6px}
 }
 .pairing #main{background:linear-gradient(120deg,#101e2eef,#10182aeb)}
 .pairing #details{background:transparent;border:none;padding:8px 12px}

@@ -419,6 +419,16 @@ scripted offers on the two owner machines.
 | Mira | OpenClaw | `npm run owner-agent -- Mira --rehearsal` |
 | Jules | Hermes | `npm run owner-agent -- Jules --rehearsal` |
 
+Check for **Device link v2** on the requester page and **Owner device
+v2** on both owner pages. The package label alone is insufficient.
+An older requester may show only a folder error. On a mismatch stop
+before signing, restart all affected services from matching sources,
+open fresh pages and use fresh keys and empty folders. Do not edit
+the files to change the version. Selecting the affected portrait
+returns to that owner's folder button. The requester rereads the key
+file before starting the room. Each owner must still verify the terms
+independently.
+
 The welcome page checks only this owner's client. **Installation files
 found** means the launcher, required directories or interpreter and
 macOS sandbox launcher passed file checks. It establishes neither a

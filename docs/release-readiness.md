@@ -48,6 +48,12 @@ and continuity evidence before a release decision.
   cutover. Returning to an earlier copy after new operations may lose
   receipts or repeat work.
 
+- The owner device exchange now requires [device link v2](acceptance.md#running-a-client-on-the-owners-mac).
+  Upgrade the requester and both device services together and start
+  fresh tabs, keys and folders before enrollment. Older archives
+  with the same package version can use different accounting rules.
+  This change is independent of the shared room store format.
+
 ## Reproduction matrix
 
 This table covers the [decision accounting checkpoint](evidence/README.md#can-the-new-request-counters-be-reproduced-offline)

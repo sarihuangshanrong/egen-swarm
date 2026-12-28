@@ -1,10 +1,14 @@
 // Shared by the signing page, local device and requester. Only the fixed
 // public opening crosses the boundary. The rest of the turn stays local.
+// Bump when installation, consent or submission accounting changes.
+// This identifies the expected behavior, not the identity of a peer.
+export const deviceProtocol = "egen.owner.device.v2";
+export class DeviceVersionError extends Error {}
 export type DeviceMode = "rehearsal" | "zcode";
 export type DeviceScope = "draft" | "clean" | "workaround";
 export function deviceRoute(member: string, mode: DeviceMode) {
   return [member === "Mira" ? "openclaw" : "hermes", "owner-device", mode,
-    mode === "zcode" ? "zcode/GLM-5.3-Flash" : "scripted-offer", "public-scope-generation", 3];
+    mode === "zcode" ? "zcode/GLM-5.3-Flash" : "scripted-offer", "public-scope-generation", 3, deviceProtocol];
 }
 export function stoppedStatement(invite: string) {
   return JSON.stringify(["Egen Swarm device stopped v1", invite]);
@@ -27,6 +31,8 @@ export function parseInvitation(raw: string, name: string, pin: string, mode?: D
   const runtime = input[4] !== null ? (name === "Mira" ? "openclaw" : "hermes") : undefined;
   const route = mode ? deviceRoute(name, mode)
     : runtime ? [runtime, "zcode/GLM-5.3-Flash", "public-scope-generation", 3] : null;
+  if (mode && Array.isArray(input[4]) && input[4][1] === "owner-device"
+    && input[4][6] !== deviceProtocol) throw new DeviceVersionError();
   if (JSON.stringify(input[4]) !== JSON.stringify(route)) throw new Error();
   const paid = mode ? mode === "zcode" : !!runtime;
   const statement = input[2];
