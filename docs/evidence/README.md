@@ -5410,3 +5410,47 @@ working tree passed 483 unit and integration, 41 CLI and recovery
 and 41 browser cases without skips. Browser time was 149,748 ms
 and complete acceptance took 192,933 ms. No deadline changed.
 This measures one machine. Archive runs require separate evidence.
+
+## What does a mixed field total measure?
+
+The [pricing control](../product/evaluation.md#can-rule-deliveries-dilute-the-cost-of-a-model-decision)
+used the same ten public scripted records twice in memory, without
+running new rooms. The fixture assigned USD 0.004 to one delivery
+and USD 0.003 to an expired case. The second variant withheld one
+match for the expiry. Neither figure represents a real price.
+
+The existing pooled cost was correct for the set. At `78a01f0`
+the command gave no breakdown. Dividing by all four deliveries
+made the two-client result look four times cheaper. A missing
+price also obscured the known rules cost. The command now prints
+separate groups for mixed records. This changes neither the saved
+packet nor the operator review standard.
+
+| Configuration | Rooms | Verified | Missing checks | Room ms | USD per verified delivery | With one match missing |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Entire fixture | 10 | 4 | 12 | 246,294 | 0.00175 | Unknown |
+| Two scripted clients | 2 | 1 | 2 | 2,765 | 0.007 | Unknown |
+| Rules | 8 | 3 | 10 | 243,529 | 0 | 0 |
+
+The original reductions including separate manual subtotals took
+4 ms and 1 ms. The grouped reductions took 2 ms and 1 ms.
+A separate test kept a stopped case without a delivery unpriced
+per result and kept swapped device routes apart. These groups
+do not match by case or quality. Historical hosted records cannot
+distinguish the identities behind equal client counts. Nothing
+here establishes a comparative price or independent ownership.
+
+## Did the agent map archives meet the deadline?
+
+At `78a01f0` the Node 26.15.0 archive passed acceptance in
+197,355 ms and Node 22.19.0 in 203,240 ms. The respective offline
+installs took 1,651 and 1,701 ms. Both passed 483 unit and integration
+cases, 41 CLI and recovery cases and 41 browser cases. Four earlier
+host rollback tests passed in 389 and 405 ms. No tests were skipped.
+Both compressed exports matched a fresh Git archive byte for byte.
+All 422 paths matched the Git tree and each extracted file matched
+its blob. Both digests were
+`a2271cd67161b6260275422454c6c65800c33b96b506c2c00c8f276c3e7f2c5d`.
+This used temporary homes on the same Mac without live inference.
+GitHub private vulnerability reporting remained disabled on a
+read-only check. This checkpoint predates the mixed cost display.

@@ -987,7 +987,23 @@ Retest [Pending agents on the map](evidence/README.md#can-the-map-show-who-is-st
 
 Gap The one-person rehearsal cannot prove owner independence. Live Jev access, matched quality and pricing, and the original requester's decision remain outstanding. The latest serial acceptance exceeded the archive time limit even without install and rollback.
 
-Next Keep the full browser suite and the 300-second acceptance limit. Check independent browser files with two workers, then verify matching offline archives and rollback under both supported Node runtimes.
+Observed Serial test durations alone exceeded 300 seconds after adding all four initial decision cases. The archive limit would have expired despite all cases passing.
+
+Decision Run at most two isolated browser test files at once after building the public replay. Keep all tests, deadlines and the separate prior-host rollback.
+
+Retest [Both agent map archives](evidence/README.md#did-the-agent-map-archives-meet-the-deadline) passed all 565 acceptance and four rollback tests. Acceptance took under 204 seconds in both environments. All 422 files matched.
+
+Gap The operator comparison still needs real agents and prices. The aggregate owner report also mixes rule and model outcomes.
+
+Observed A mixed fixture reported USD 0.00175 across four deliveries. The priced group produced one delivery at USD 0.007 including the expiry. No configuration subtotal was available.
+
+Decision Show separate cost, delivery, miss and failure counts for mixed configurations. Keep incomplete pricing visible within each group. Leave saved records and the independent review gate unchanged.
+
+Retest [Mixed cost controls](evidence/README.md#what-does-a-mixed-field-total-measure) retained the expiry and separated all three rule deliveries. Removing a single match withheld only the affected group and overall price. These are synthetic prices.
+
+Gap The grouped results cannot demonstrate matched quality, identify independent owners, verify distinct device charges or substitute for working Jev access and the original requester's decision.
+
+Next Check the mixed cost display in both offline archives and retain the exact revision, test counts and rollback results.
 
 ## Stage 7 · Continuity
 

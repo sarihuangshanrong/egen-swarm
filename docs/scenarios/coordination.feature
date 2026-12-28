@@ -1011,3 +1011,14 @@ Feature: Finding work and keeping commitments without a lead
     When a separate read-only client joins the desk with the same name
     Then the rehearsal status stays in its own panel
     And the connected client receives no rehearsal information
+
+  @ES-09 @ES-21
+  Scenario: A field review includes both rule and model outcomes
+    Given one configuration produced a delivery and an expired check
+    And a separate rules control produced three deliveries
+    When the reviewer compares costs
+    Then only the first configuration includes the expired room's cost
+    And none of the rule deliveries count toward its denominator
+    When the expired room lacks a matching charge
+    Then the review withholds that configuration's cost and the overall total
+    And the rule cost and every missing check remain visible

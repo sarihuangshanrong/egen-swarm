@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import type { ownerReport } from "../scripts/owner-report.ts";
-import { ownerField, reviewedField } from "../scripts/owner-field.ts";
+import { ownerCosts, ownerField, reviewedField } from "../scripts/owner-field.ts";
 import { fieldTrials } from "./fixtures/owner-field.ts";
 
 test("Owner field review keeps automated observations separate from the human assessment",
@@ -90,8 +90,41 @@ test("Owner field review keeps automated observations separate from the human as
     assert.equal(failed.status, 1);
     assert.doesNotMatch(failed.stderr + failed.stdout, /unexpected|wrong.json/);
     rmSync(join(root, "wrong.json"));
-    trials.forEach((row, index) => writeFileSync(join(root, index + ".json"), JSON.stringify(row)));
+    // The same four deliveries include three rules-only cases. Attribute
+    // the expired room's cost only to its own two-client configuration.
+    const mixed = structuredClone(trials);
+    for (const [index, turns] of [[0, 4], [2, 3]] as const) {
+      const row = mixed[index]!;
+      row.decisions = { configuredClients: 2, turns, failed: 0, cancelled: 0 };
+      row.inference = { attempts: turns, matched: turns, pricing: "fixture", usd: turns / 1000,
+        usdPerVerifiedDelivery: row.verifiedDeliveries ? turns / 1000 : null };
+    }
+    const combined = ownerField(mixed);
+    assert.equal(combined.summary.usdPerVerifiedDelivery, 0.00175);
+    const [priced, rules] = ownerCosts(combined);
+    assert.deepEqual(priced, { origin: "scripted", pricing: "fixture", clients: 2, devices: undefined,
+      rooms: 2, verified: 1, missingChecks: 2, launches: 2, elapsedMs: mixed[0]!.elapsedMs + mixed[2]!.elapsedMs,
+      failedDecisions: 0, cancelledDecisions: 0, unpricedRooms: 0, usd: 0.007, usdPerVerifiedDelivery: 0.007 });
+    assert.equal(rules!.usdPerVerifiedDelivery, 0);
+    assert.equal(rules!.verified, 3);
+    assert.equal(rules!.missingChecks, 10);
+    assert.equal(ownerCosts(ownerField([mixed[2]]))[0]!.usdPerVerifiedDelivery, null);
+    const withheld = structuredClone(mixed);
+    withheld[2]!.inference.matched--;
+    withheld[2]!.inference.usd = null;
+    assert.deepEqual(ownerCosts(ownerField(withheld)), [
+      { ...priced, usd: null, usdPerVerifiedDelivery: null, unpricedRooms: 1 }, rules,
+    ]);
+    const separate = [{ Mira: "zcode", Jules: "rehearsal" }, { Jules: "zcode", Mira: "rehearsal" }]
+      .map(devices => ({ ...mixed[0], devices, inference: { pricing: "owner-unknown", attempts: null,
+        matched: 0, usd: null, usdPerVerifiedDelivery: null } }));
+    const split = ownerCosts(ownerField([...separate, { ...separate[0], devices: { Jules: "rehearsal", Mira: "zcode" } }]));
+    assert.deepEqual(split.map(g => g.rooms), [2, 1]);
+    assert.ok(split.every(g => g.usd === null));
+    mixed.forEach((row, index) => writeFileSync(join(root, index + ".json"), JSON.stringify(row)));
     const result = run();
     assert.equal(result.status, 0);
     assert.match(result.stdout, /Independent operation unverified/);
+    assert.match(result.stdout, /Costs by configuration/);
+    assert.match(result.stdout, /"usdPerVerifiedDelivery":0\.007}/);
   });

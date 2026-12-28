@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ownerField } from "./owner-field.ts";
+import { ownerCosts, ownerField } from "./owner-field.ts";
 
 // Only process a dedicated directory of redacted outcome downloads.
 // No participant credentials, approval codes or manual attestations belong here.
@@ -19,7 +19,13 @@ try {
   const path = ".local/owner-field-" + started.replaceAll(":", "-") + ".json";
   mkdirSync(".local", { recursive: true });
   writeFileSync(path, JSON.stringify({ started, ...report }, null, 2) + "\n", { flag: "wx", mode: 0o600 });
-  console.log(path, report.summary);
+  console.log(path);
+  console.log("All rooms combined", report.summary);
+  const groups = ownerCosts(report);
+  if (groups.length > 1) {
+    console.log("Costs by configuration. Case mixes may differ.");
+    for (const group of groups) console.log(JSON.stringify(group));
+  }
   console.log("Independent operation unverified. Review the original observations separately.");
   if (!report.complete) process.exitCode = 1;
 } catch {

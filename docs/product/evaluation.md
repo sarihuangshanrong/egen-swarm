@@ -3532,3 +3532,28 @@ then export the same committed code under Node 26.15.0 and Node
 41 CLI and recovery cases, 41 browser cases and four earlier
 host rollback checks under both runtimes. Inspect archive file
 lists and digests against Git. No live inference or publication.
+
+### Can rule deliveries dilute the cost of a model decision?
+
+At `78a01f0`, reuse the public ten-room rules fixture in memory.
+Keep all outcomes, order and elapsed times. Assign a synthetic
+USD 0.004 to one four-turn delivery and USD 0.003 to a three-turn
+stop with two configured clients. Leave the remaining eight
+rooms on rules. Then withhold one match on the stopped room.
+Use only scripted origins and fixture pricing. No inference,
+owner accounts, real usage exports or invented live assessments.
+
+Allow five seconds per ten-row reduction. Compare the pooled
+summary against independent groups by origin, pricing source,
+configured client count and per-member device routes. Expect
+USD 0.007 per verified two-client result in the priced case.
+A missing price must withhold that group's amount while retaining
+all attempts, missed checks, time and the separately measured rules
+cost. An empty denominator must not display zero cost per delivery.
+Keep the packet and independent review gate unchanged. No inference
+about comparative quality from groups with different case mixes.
+
+Repeat the offline paired archive checks after the cost display change.
+Require the same test counts, 300-second acceptance limit, prior-host
+rollback and exact Git checks as the two-worker trial. Include the
+expanded owner field assertions in both installations. No live inference.

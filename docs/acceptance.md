@@ -895,6 +895,17 @@ Retain incomplete sets separately when repeating a full experiment.
 An expired approval accounts for two missing checks, as do a timely
 withdrawal and a denial. No recheck can extend a deadline.
 
+For a mixed set the command prints the overall totals followed by
+one JSON line per configuration. Compare the reported origin,
+pricing source, client count and device routes. Each line divides
+the cost of all rooms in that group, including stops, by its own
+verified deliveries. A missing price withholds that group's cost
+and the combined total. Zero deliveries leave the unit cost unknown.
+The [mixed controls](evidence/README.md#what-does-a-mixed-field-total-measure)
+illustrate why the overall average cannot price an individual
+route. Groups can cover different conditions. A comparison still
+needs matched inputs and quality checks.
+
 For a verified delivery, `exercise.statusAfterClean` identifies a read
 between the first verified check and the second approval deadline.
 `exercise.otherStatusReads` counts other authenticated requester reads

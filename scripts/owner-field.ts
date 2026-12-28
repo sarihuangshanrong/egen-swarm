@@ -117,6 +117,31 @@ export function ownerField(inputs: unknown[]) {
   return { experiment: "owner-field", basis, trials: inputs, complete, summary };
 }
 
+// A mixed packet can be useful for operator review. Its pooled denominator
+// cannot price an individual route. Keep these diagnostics outside the
+// persisted packet so historical reviews and their basis stay unchanged.
+export function ownerCosts(report: ReturnType<typeof ownerField>) {
+  const groups = new Map<string, Outcome[]>();
+  for (const trial of report.trials) {
+    const key = JSON.stringify([trial.origin, trial.inference.pricing, trial.decisions.configuredClients,
+      trial.devices?.Mira, trial.devices?.Jules]);
+    const group = groups.get(key) ?? [];
+    group.push(trial);
+    groups.set(key, group);
+  }
+  return [...groups.values()].map(trials => {
+    const { origin, inference, decisions, devices } = trials[0]!;
+    const { attempts, verified, missingChecks, launches, elapsedMs, usd, usdPerVerifiedDelivery } = ownerField(trials).summary;
+    return {
+      origin, pricing: inference.pricing, clients: decisions.configuredClients, devices,
+      rooms: attempts, verified, missingChecks, launches, elapsedMs,
+      failedDecisions: trials.reduce((n, r) => n + r.decisions.failed, 0),
+      cancelledDecisions: trials.reduce((n, r) => n + r.decisions.cancelled, 0),
+      unpricedRooms: trials.filter(r => r.inference.usd === null).length, usd, usdPerVerifiedDelivery,
+    };
+  });
+}
+
 // The maintainer records the out-of-band review separately, tied to the
 // exact observations. This checks consistency, never human identity.
 export function reviewedField(value: unknown) {
