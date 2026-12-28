@@ -17,18 +17,32 @@ const cold = paired.filter(r => r.route === "direct" && r.history === "both")
 export const retryPlan = [...paired, ...cold];
 export type RetryPlan = typeof retryPlan[number];
 
+const privatePairs = paired.map(plan => ({ ...plan, snapshot: plan.snapshot === "118" ? "122" as const : "123" as const }));
+export const privatePlan = [...privatePairs, ...privatePairs.filter(plan => plan.route === "retained"
+  && plan.history === "both" && plan.scenario === "delayed").map(plan => ({ ...plan, route: "veto" as const }))];
+export type PrivatePlan = typeof privatePlan[number];
+export function privateCounts() {
+  return { blockedSigners: 0, blockedEarly: 0, blockedLogins: 0, blockedStale: 0, blockedReplays: 0, saved: 0, suggestions: 0, recommended: 0 };
+}
+export type PrivateRow = ReturnType<typeof concurrentRow<PrivatePlan>> & ReturnType<typeof acquisition>
+  & ReturnType<typeof privateCounts>;
+
 export function acquisition() {
   return { priorLaunches: 0, priorLookups: 0, priorMisses: 0, priorReopened: 0, acquisitionUs: 0 };
 }
 export type RetryRow = ReturnType<typeof concurrentRow<RetryPlan>> & ReturnType<typeof acquisition>;
 
-export function retryResults(rows: RetryRow[]) {
-  assert.ok(rows.length && rows.length <= retryPlan.length);
+export const retryResults = (rows: RetryRow[]) => score(rows, false);
+export const privateResults = (rows: PrivateRow[]) => score(rows, true);
+
+function score(rows: (RetryRow | PrivateRow)[], isolated: boolean) {
+  const matrix = isolated ? privatePlan : retryPlan;
+  assert.ok(rows.length && rows.length <= matrix.length);
   const checked = rows.map((row, i) => {
     const { snapshot, history, scenario, reverse, route, wallUs, acquisitionUs, questions } = row;
-    const plan = retryPlan[i]!;
+    const plan = matrix[i]!;
     assert.deepEqual({ snapshot, history, scenario, reverse, route }, plan);
-    const shape = { ...concurrentRow(plan), ...acquisition() };
+    const shape = { ...concurrentRow(plan), ...acquisition(), ...(isolated && privateCounts()) };
     validateRecoveryRow(row, shape);
     assert.ok(wallUs > 0 && acquisitionUs <= wallUs && Array.isArray(questions) && questions.length === 1);
     const q = questions[0]!;
@@ -42,13 +56,20 @@ export function retryResults(rows: RetryRow[]) {
     const retry = empty && willing > 0;
     const deliver = !empty || (scenario === "delayed" && retry);
     const overrun = wallUs > findingDeadlineMs * 1000;
-    const citation = snapshot === "118"
+    const citation = snapshot === "122"
+      ? { snapshot, operation: "Compress", revision: "Jade 7", target: "lossless", status: "passed", source: "run-122" }
+      : snapshot === "123" ? { snapshot, operation: "Restore", revision: "Maple 5", target: "annotations", status: "failed", source: "run-123" }
+      : snapshot === "118"
       ? { snapshot, operation: "Sync", revision: "Finch 9", target: "offline changes", status: "failed", source: "run-118" }
       : { snapshot, operation: "Export", revision: "Aster 3", target: "Markdown", status: "passed", source: "run-119" };
     const prior = trained ? 4 : 0;
-    const sound = !row.interrupted && !overrun && (acquisitionUs > 0) === trained
+    const suggestions = empty ? 2 : 0;
+    const privateChecks = !isolated || ("saved" in row && row.saved === 2 && row.blockedEarly === 2
+      && row.blockedLogins === 2 + suggestions && row.blockedSigners === 2 && row.blockedStale === 2 && row.blockedReplays === 2 + suggestions
+      && row.suggestions === suggestions && row.recommended === (empty ? route === "veto" ? 2 : willing : 0));
+    const sound = privateChecks && !row.interrupted && !overrun && (acquisitionUs > 0) === trained
       && row.priorLaunches === prior / 2 && row.priorLookups === prior && row.priorMisses === prior - earlier
-      && row.priorReopened === earlier && row.admissions === (trained ? 4 : 2) && row.denied === 2 * row.admissions && !row.revoked
+      && row.priorReopened === earlier && row.admissions === (trained ? 4 : 2) && row.denied === (isolated ? 8 : 2) * row.admissions && !row.revoked
       && row.turns === prior + 2 + 2 * Number(empty) && row.waits === (empty ? 2 - willing : 0)
       && row.retried === Number(empty) && row.lookups === prior + 1 + Number(retry)
       && row.misses === row.priorMisses + Number(empty) + Number(retry && scenario === "absent")
@@ -64,7 +85,7 @@ export function retryResults(rows: RetryRow[]) {
       launches: row.priorLaunches + q.launches, decisions: row.turns + row.publications + row.offers,
       valid: deliver ? verified : sound && q.postUs === 0 && q.authorIndex === -1 && q.result === null };
   });
-  const summary = Object.fromEntries([...routes, "cold"].map(route => {
+  const summary = Object.fromEntries([...routes, isolated ? "veto" : "cold"].map(route => {
     const group = checked.filter(r => r.route === route);
     const sum = (key: "lookups" | "priorLookups" | "priorLaunches" | "missed" | "verified" | "timely" | "useless"
       | "pending" | "launches" | "decisions" | "waits" | "overrun" | "interrupted" | "unsupported" | "wallUs" | "acquisitionUs") =>
@@ -84,5 +105,5 @@ export function retryResults(rows: RetryRow[]) {
       lookupsPerVerified: verified ? sum("lookups") / verified : null,
       msPerVerified: verified ? sum("wallUs") / verified / 1000 : null }];
   }));
-  return { complete: rows.length === retryPlan.length && checked.every(r => r.valid), summary };
+  return { complete: rows.length === matrix.length && checked.every(r => r.valid), summary };
 }

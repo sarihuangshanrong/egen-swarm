@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareHistory } from "./history-comparison.ts";
-import { retryResults } from "./retry-transfer-metrics.ts";
+import { privateResults, retryResults } from "./retry-transfer-metrics.ts";
 import { concurrentResults, concurrentTradeoff } from "./concurrent-metrics.ts";
 import { interestResults, interestTradeoff } from "./interest-metrics.ts";
 import { exitResults, lookupThreshold } from "./exit-metrics.ts";
@@ -56,11 +56,11 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
-    if (data.experiment === "retry-transfer") {
+    if (data.experiment === "retry-transfer" || data.experiment === "private-transfer") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);
       assert.equal(data.publicationMs, publicationMs);
-      const report = retryResults(data.trials);
+      const report = data.experiment === "private-transfer" ? privateResults(data.trials) : retryResults(data.trials);
       assert.deepEqual(data.summary, report.summary);
       assert.equal(data.complete, report.complete);
       console.log(file, Object.entries(report.summary).map(([key, item]) => key + " " + item.timely + "/"

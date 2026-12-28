@@ -333,6 +333,26 @@ prevent a different member from retrying. An earlier success cannot
 replace current terminal evidence, grant a read or decide publication.
 The direct control consults the receiver without using a note.
 
+The [owner-local variant](../../src/private-retry.ts) keeps the SQLite
+file and the decision about an earlier observation inside a persistent
+owner adapter. This variant uses one configured earlier event per
+membership. A new worker has a new key and an empty notebook. The host
+checks the registered owner, current grant and member connection. The
+worker separately signs the observation or advice request for that
+ticket, event, policy and exact views. The owner adapter checks the
+member signature and expiry and consumes the action once. A login
+signature alone cannot trigger a private decision.
+
+A suggestion contains one boolean. It cannot launch a request. The
+worker may wait even after a positive suggestion. The host rechecks
+the live grant and exact view before seeking approval, before consulting
+the adapter and before delivering a reply. Dispatch checks the current
+grant and pending operation again. The synthetic host can see the
+suggestion and may infer a previous outcome from the known policy.
+It is trusted with routing and provisioning. The design does not hide
+behavior from this host. Peers receive only public coordination events.
+The experiment does not test remote owners or arbitrary notebook queries.
+
 ### Owner enrollment for private reviews
 
 The optional [review admission](../../src/local-adapter.ts) requires

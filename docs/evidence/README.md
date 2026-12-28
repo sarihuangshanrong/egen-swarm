@@ -886,6 +886,63 @@ choices, forced overlaps and explicit empty responses give no estimate
 of real failure rates, network timeouts, Jev savings or agent growth.
 No model ran. Keep both options experimental.
 
+## Can a worker use experience without opening an old notebook?
+
+[148 attempts](2026-12-28-private-transfer.json) · [Protocol](../product/evaluation.md#can-a-returning-member-use-experience-without-receiving-its-old-notebook) · [Runner](../../scripts/measure-private-transfer.ts) · [Private decision](../../src/private-retry.ts)
+
+**Direct checking still delivered four more verified answers than
+retaining experience.** On new compression and restore questions,
+retention beat waiting after the first empty response by eight answers.
+The direct policy had the same two-query limit and delivered every
+answer that retention delivered. In the four extra cases, both members
+had previously seen a retry fail. Their earlier experience was stale.
+
+| Policy | Verified by 750 ms | Recoverable misses | Useless retries | All queries | All reads | Reads per verified answer | Median / p95 post ms | Total ms per verified answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 12/36 | 12 | 0 | 180 | 120 | 10 | 238 / 248 | 1,732 |
+| Retained | 20/36 | 4 | 8 | 196 | 128 | 6.4 | 237 / 241 | 1,038 |
+| Forgotten | 12/36 | 12 | 0 | 180 | 120 | 10 | 236 / 241 | 1,674 |
+| Direct | 24/36 | 0 | 12 | 204 | 132 | 5.5 | 238 / 241 | 881 |
+
+The 36 cases per policy cross two targets, two arrival orders, three
+earlier histories and three receiver responses. These repeated
+conditions do not represent 36 independent user problems. Each route
+includes 72 earlier reads and 144 earlier status queries. Acquisition
+took 12.4 to 12.8 seconds in total per policy. On the new question alone
+retention used 2.8 reads and 2.6 queries per verified answer. Direct
+checking used 2.5 of each. Its eight additional queries produced four
+extra answers and four empty replies. All attempts finished within five
+seconds. Each archive launch costs one simulated unit. Status queries
+have no known tariff. No model ran. The results cannot estimate Jev
+savings, a real bill or autonomous learning.
+
+**A separate withdrawal control.** In four other attempts both members
+received a positive suggestion and declined. The original operation
+stayed pending in all four. No replacement read or public citation
+appeared. Including acquisition the control consumed 12 reads and 20
+queries. Cost per verified answer is undefined.
+
+**A login was too broad.** In the pilot a synthetic worker's ordinary
+login signature was enough to elicit a positive suggestion from its
+owner adapter. A [regression test](../../test/private-transfer.test.ts)
+preserves that case. The revised adapter requires a separate member
+signature over the exact private action. It refused all 496 login-only
+requests and all 496 repeated actions across 296 observations and 200
+suggestions. For all 296 returning workers the host rejected a substitute
+signer at admission. The adapter refused the old proof before and
+after the new approval. All 4,736 file and SQLite probes were denied.
+The pilot, two runs with separate approval and a final run with
+grant checks around both waits agreed on results, charges and deadline
+classes. The table uses the final run. Local checks overlapped its last
+few seconds. Timing differences are descriptive only.
+
+The trusted local host can see a boolean recommendation. With a known
+policy it may infer an earlier outcome. No notebook or previous outcome
+was forwarded to a peer. Workers and keys changed between questions.
+The owner processes survived both sessions. All identities, decisions
+and receiver faults are synthetic. These results cover this local
+boundary only.
+
 ## Does a past reopening predict a useful retry?
 
 [156 attempts](2026-12-27-retry-transfer.json) · [Protocol](../product/evaluation.md#does-retry-experience-transfer-to-a-new-question) · [Runner](../../scripts/measure-retry-transfer.ts) · [Scorer](../../scripts/retry-transfer-metrics.ts)
@@ -1984,6 +2041,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:overlap` | 64 offline attempts with competing readers. Append `-- --interruptions` for 32 matched timeout and departure attempts. |
 | `npm run measure:coverage` | 24 local release attempts with controlled missed wakes and no live inference. |
 | `npm run measure:findings` | 64 offline status reports with two member orders and four policies. Includes the cost of repeated queries. |
+| `npm run measure:private-transfer` | Owner-local memory, renewed member proofs and voluntary withdrawals on macOS. Offline. |
 | `npm run measure:retry-transfer` | Compare retry choices across two sessions and a separate cold start on macOS. Offline. |
 | `npm run measure:concurrent` | Compare overlapping requests with and without a fresh private turn on macOS. Offline. |
 | `npm run measure:interest` | Compare immediate lookup with private decisions and reconsideration on macOS. Offline. |

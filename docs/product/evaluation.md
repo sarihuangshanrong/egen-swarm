@@ -1263,6 +1263,49 @@ reopen in both arms. Only the pinned arm consults it for admission.
 Deny both filesystem and native SQLite access to the host store, current
 journal, peer notebook and (on return) previous notebook in both arms.
 
+### Can a returning member use experience without receiving its old notebook?
+
+Repeat the [retry comparison](#does-retry-experience-transfer-to-a-new-question)
+on synthetic checks 122 and 123. Use both arrival orders, three earlier
+histories, three receiver responses and four policies for 144 matched
+attempts. Include four separate withdrawal controls with two previous
+successes and a delayed confirmation. Begin with two earlier archive
+reads and four status queries in every attempt. Count all unsuccessful
+and duplicated requests, queries and charges. Use a five-second limit
+through cleanup and a 750 ms publication target from the start of the
+new question. Each archive launch costs one simulated unit. No model
+or priced lookup service is involved.
+
+Keep each notebook inside a separate owner process. Start new workers
+with empty files. Require a registered owner signature and a fresh
+member proof before the owner adapter may consult experience. Test an
+unrelated signer under the same name, stale member proof, pre-admission
+requests and file access. Reject any leak, unverified recall, stale
+receipt or repeated effect. A worker may still decline a suggested
+retry. Only a current receiver acknowledgment can reopen the slot.
+
+Predict 12/36 verified answers for fresh and forgotten policies, 20/36
+with retention, 24/36 for direct checking and zero in four withdrawals.
+Expect four missed recoveries and eight useless retries with retention.
+Test whether retention beats direct checking in verified answers or in
+cost at equal quality. A gain over waiting alone is insufficient. Report
+withdrawals separately. Retain acquisition time and costs on failures.
+
+**Amendment after the pilot.** A synthetic control obtained a retry
+suggestion with the signature for opening the review alone. Require a
+separate member decision for the exact observation or suggestion,
+including the ticket, policy, event and current views. Try the login
+signature on every private action before the specific approval. Require
+zero accepted substitutions. Repeat the full matrix without changing
+targets, receiver behavior or deadlines.
+
+**Interruption check.** Change the grant or opening while the member
+is considering approval and while the adapter is returning advice.
+Expect no private request after an observed revocation and no suggestion
+delivered after a change during processing. A completed observation
+cannot be undone by dropping its response. Recheck the matched matrix
+after adding the checks.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

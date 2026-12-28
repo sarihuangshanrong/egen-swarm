@@ -13,18 +13,19 @@ const profile = `
 `;
 
 export function restrictedClient(folder: string, peer: string, args: string[],
-  kind: "member" | "approval" | "inspection" | "inspection-owner" = "member", second = peer, host = peer) {
+  kind: "member" | "approval" | "inspection" | "inspection-owner" | "private-owner" = "member", second = peer, host = peer) {
   if (process.platform !== "darwin") throw new Error("The restricted client fixture requires macOS");
   const approval = kind === "approval" || kind === "inspection-owner";
   const entry = { member: "owner-client.ts", approval: "decision-client.ts",
-    inspection: "inspection-client.ts", "inspection-owner": "inspection-owner.ts" }[kind];
+    inspection: "inspection-client.ts", "private-owner": "inspection-owner.ts", "inspection-owner": "inspection-owner.ts" }[kind];
   const paths = {
     PEER: realpathSync(peer), NODE: realpathSync(process.execPath), PRIVATE: realpathSync(folder),
     ENTRY: resolve(import.meta.dirname, entry),
     SOURCE: resolve(import.meta.dirname, "../src"),
     MANIFEST: resolve(import.meta.dirname, "../package.json"),
   };
-  const modules = kind === "inspection" ? ["memory", "database", "response-window", "inspection-peer", "history-peer", "check-evidence", "methods"]
+  const modules = kind === "private-owner" ? ["memory", "database", "private-retry", "response-window", "inspection-peer", "check-evidence", "methods"]
+    : kind === "inspection" ? ["private-retry", "memory", "database", "response-window", "inspection-peer", "history-peer", "check-evidence", "methods"]
     : ["space", "sandbox", "security", "peer", "memory", "database", "dispatch-journal"];
   const reads = approval ? [paths.ENTRY, paths.MANIFEST] : [paths.PRIVATE, paths.ENTRY, paths.MANIFEST, ...modules
     .map(mod => resolve(paths.SOURCE, mod + ".ts"))];

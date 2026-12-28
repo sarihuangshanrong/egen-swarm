@@ -1,4 +1,5 @@
 import { generateKeyPairSync, sign } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -45,6 +46,9 @@ try {
   const observations: InspectionView[] = [];
   const prior = () => notebook.recallEvent("prior-review", "e1", "retry-outcome");
   let opening: InspectionView | undefined;
+  let login: string | undefined;
+  const preference = policy === "retry-veto" ? "retained"
+    : policy?.startsWith("retry-private-") ? policy.slice("retry-private-".length) : undefined;
   let refreshing = false, spent = false;
   let history: (HistoryHead & { source: string }) | undefined;
   let pending: ReturnType<typeof prepareQuestion>;
@@ -57,7 +61,21 @@ try {
       process.send(sign(null, value, pair.privateKey).toString("hex"));
     } else if (request.type === "review-connect") {
       if (!/^[a-f0-9]{64}$/.test(request.ticket)) throw new Error("Invalid ticket");
+      login = request.ticket;
       const value = Buffer.from("Egen Swarm local review v1/" + request.ticket);
+      process.send(sign(null, value, pair.privateKey).toString("hex"));
+    } else if (request.type === "approve-private" && login && preference) {
+      const { action } = request;
+      const first = observations[0];
+      if (!first || !isDeepStrictEqual(action.first, first)
+        || (preference !== "retained" && preference !== "direct" && preference !== "fresh" && preference !== "forgotten")
+        || (seed === "acquire" ? action.type !== "observe" || observations.length !== 2
+          || !isDeepStrictEqual(action.next, observations[1]) || !retryObservation(first, action.next, action.after)
+          : action.type !== "advise" || observations.length !== 1 || !action.input.canShare
+            || !isDeepStrictEqual(first, action.input.view))) throw new Error("Unexpected private request");
+      const { retryStatement } = await import("../src/private-retry.ts");
+      const value = retryStatement(login, "e1", preference, action);
+      login = undefined;
       process.send(sign(null, value, pair.privateKey).toString("hex"));
     } else if (request.type === "available" && policy === "reconsider") {
       available = true;
@@ -72,9 +90,11 @@ try {
       process.send({ type: "done" });
     } else if (request.type === "recovery-interest") {
       if (observations.length >= 2) throw new Error("Unexpected extra opportunity");
-      const direct = policy === "retry-direct" || seed === "acquire";
-      const response = observations[0] ? retryInterest(observations[0], request, available,
-        direct ? "direct" : "experience", direct ? undefined : prior()) : recoveryInterest(request, available);
+      const advised = !!preference;
+      const direct = policy === "retry-direct" || seed === "acquire" || (advised && request.retry === true);
+      const willing = available && (seed === "acquire" || policy !== "retry-veto");
+      const response = observations[0] ? retryInterest(observations[0], request, willing,
+        direct ? "direct" : "experience", direct || advised ? undefined : prior()) : recoveryInterest(request, available);
       if (transfer) observations.push(request.view);
       process.send(response);
       if (policy === "single-lookup") available = false;

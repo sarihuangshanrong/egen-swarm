@@ -232,3 +232,29 @@ Feature: Learning together without forcing agreement
     When no terminal proof is available on the new goal
     Then the current operation stays pending with the original charge
     And no memory can authorize an archive read or publish a citation
+
+  @ES-01 @ES-02 @ES-04 @ES-17 @ES-19
+  Scenario: A returning worker can consult a private observation without opening the owner's notebook
+    Given two members with different owners observed previous checks under separate signed sessions
+    And both workers have stopped and their replacements have empty notebooks
+    When a replacement asks whether to retry a new check
+    Then a same-name substitute, an earlier session and a login proof alone cannot obtain advice
+    And the current member may approve one private decision about this exact opening
+    And approval to observe cannot authorize recall, change the policy or restore a forgotten note
+    And the owner adapter returns only a suggestion that the worker may decline
+    And neither private observation enters the public commitment or a peer's context
+
+  @ES-04 @ES-06 @ES-07 @ES-09
+  Scenario: Both members decline a retry even though both prior checks reopened
+    Given two members saw an earlier confirmation arrive only after a second lookup
+    And the current receiver has returned no proof on the first lookup
+    When both workers receive a private suggestion to retry but choose to wait
+    Then the original reservation stays pending and no replacement read starts
+    And there is no public citation or assignment
+
+  @ES-02 @ES-07 @ES-19
+  Scenario: The member loses access while considering a private suggestion
+    Given a returning member has seen the same pending operation twice
+    When the grant ends or a different opening appears while approval is pending
+    Then the host cannot forward that approval to the notebook
+    And a change while waiting for a reply discards the suggestion before delivery

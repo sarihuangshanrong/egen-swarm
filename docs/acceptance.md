@@ -480,6 +480,21 @@ launch and status request. Run `node --test test/retry-transfer.test.ts`
 for changed openings, selective forgetting, stale evidence, vanished
 charges and unsupported authors.
 
+## Private retry decisions after authentication
+
+Run `npm run measure:private-transfer` offline on macOS. Compare the
+[148 recorded attempts](evidence/README.md#can-a-worker-use-experience-without-opening-an-old-notebook)
+with the new output. Each of the 144 matched attempts has two previous
+reads and four previous status queries. Require 12, 20, 12 and 24 new
+verified answers across fresh, retained, forgotten and direct policies.
+The four withdrawal controls must keep the original operation pending.
+The second session has a 750 ms publication target and each complete
+attempt has a five-second limit. Require rejection of a substituted
+owner, an earlier approval, login-only signatures and duplicate requests.
+Run `node --test test/private-transfer.test.ts test/retry-transfer.test.ts`
+and `npm run progress` to check consent, forgetting and the charges on
+unsuccessful attempts.
+
 ## Concurrent status requests
 
 On macOS run `npm run measure:concurrent` offline. Check all
