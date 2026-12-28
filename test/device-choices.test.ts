@@ -9,7 +9,7 @@ import { deviceRoute, deviceStatement, parseInvitation, stoppedStatement } from 
 import { ownerField } from "../scripts/owner-field.ts";
 import { owner } from "./fixtures/owner-field.ts";
 
-for (const condition of ["wait", "expire", "withdraw", "bad-response"] as const) {
+for (const condition of ["wait", "expire", "withdraw", "bad-response", "lost-client"] as const) {
   test("Device choices / " + condition, { skip: process.platform !== "darwin", timeout: 10_000 }, async t => {
     const a = owner("Mira"), b = owner("Jules");
     let now = Date.now(), confirmed = false, attempts = 0, launches = 0;
@@ -20,7 +20,9 @@ for (const condition of ["wait", "expire", "withdraw", "bad-response"] as const)
     t.after(room.close);
     const [first, second] = room.state().invitations;
     const i = first!.request, j = second!.request;
+    let installed = true;
     const device = ownerAgent({ name: "Mira", mode: "zcode", confirm: async () => confirmed,
+      installation: () => installed ? "found" : "missing",
       async choose(runtime, question, _signal, count) {
         assert.equal(runtime, "openclaw");
         assert.deepEqual(Object.keys(question).sort(), ["generation", "scope", "turn", "type"]);
@@ -82,9 +84,11 @@ for (const condition of ["wait", "expire", "withdraw", "bad-response"] as const)
       assert.equal(room.answer(late), undefined);
     } else {
       const value = condition === "wait" ? "wait" : "failed";
-      assert.deepEqual(await choose(raw), { choice: value });
+      installed = condition !== "lost-client";
+      assert.deepEqual(await choose(raw), installed ? { choice: value } : { choice: value, clientUnavailable: true });
+      installed = true;
       assert.equal(await choose(raw), undefined);
-      assert.equal(attempts, 1);
+      assert.equal(attempts, condition === "lost-client" ? 0 : 1);
       const vote = a.vote(i, raw, value);
       assert.ok(room.answer(vote));
       assert.equal(room.answer(vote), undefined);

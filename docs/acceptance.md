@@ -435,6 +435,12 @@ environment requires a new owner service and tab. Start over with a
 new key and private folder in that case. The check runs again before
 signing. No retry signs or sends an enrollment automatically.
 
+After enrollment, each valid question consumes its opening before
+the installation check. A missing client leaves a local warning
+under the affected agent's decisions. The requester gets a failed
+choice. A repair can help with a different question in time, but
+cannot replay a failed question.
+
 1. Open the printed loopback address on the same computer. Select the
    portrait or the matching button to generate a key. Then choose a
    new empty directory synchronized privately with the requester.

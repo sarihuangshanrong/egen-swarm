@@ -69,11 +69,13 @@ function pairedReaders(reverse: boolean) {
 }
 
 const installed = process.env.EGEN_TEST_INSTALLED_DEVICES === "1";
-for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop"] as const) {
-  const reverse = trial === "reverse" || trial === "pair-reverse" || trial === "handoff-stop";
+for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
+  "lost-Mira", "lost-Jules"] as const) {
+  const loss = trial.startsWith("lost-");
+  const reverse = trial === "reverse" || trial === "pair-reverse" || trial === "handoff-stop" || trial === "lost-Jules";
   const paired = trial === "pair" || trial === "pair-reverse";
   const hasUsage = paired || trial === "meter";
-  if (installed && hasUsage) continue;
+  if (installed && (hasUsage || loss)) continue;
   test("Owner devices / " + trial, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
     let reads = 0, delayed: ((id: string) => void) | undefined;
@@ -81,6 +83,8 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
     const delayedUsage = deskUsage(async () => header + row("draft") + row("clean").repeat(reads++));
     const launches: string[] = [], errors: string[] = [], calls: string[] = [];
     const aborted = new Set<Member>();
+    let unavailable: Member | undefined;
+    const invoked: Member[] = [];
     const host = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
       return checkBrowser(scope, signal);
@@ -107,10 +111,14 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       const app = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name)
         : await startOwners(0, undefined, undefined, "local", {
           name, mode: metered ? "zcode" : "rehearsal", usage,
+          installation: loss ? () => unavailable === name ? "missing" : "found" : undefined,
           confirm: async () => { if (!metered) errors.push("confirmation"); return metered; },
           async choose(runtime, input, signal, count) {
             assert.equal(runtime, name === "Mira" ? "openclaw" : "hermes");
+            invoked.push(name);
+            if (name === unavailable) throw new Error("private-installation-error");
             count();
+            if (loss) return { choice: "wait", turn: input.turn };
             if (usage && pair) usage.begin()("private-" + name + "-" + input.scope);
             else if (usage) {
               const receive = usage.begin();
@@ -126,7 +134,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
         });
       t.after(app.close);
       const page = await open(app.url);
-      if (installed) {
+      if (installed || loss) {
         await page.locator('#clientStatus[data-state="found"]').waitFor();
         assert.equal(await page.locator("#clientIssue").count(), 0);
       }
@@ -155,10 +163,42 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       assert.equal(calls.length, 0);
       const choosing = first.waitForRequest(r => r.method() === "POST" && r.postDataJSON()[0] === "choose");
       const peerChoosing = second.waitForRequest(r => r.method() === "POST" && r.postDataJSON()[0] === "choose");
+      if (loss) unavailable = reverse ? "Jules" : "Mira";
       await second.click("#join");
       await Promise.all([choosing, peerChoosing]);
       assert.ok(await requester.isHidden("#deviceTrack"));
       assert.equal(await first.isHidden("#deviceMeter"), !paired);
+      if (loss) {
+        await requester.locator("#gap").waitFor();
+        const report = await outcome(requester);
+        const summary = ownerField([report]).summary;
+        t.diagnostic(JSON.stringify({ trial, invoked, elapsedMs: Math.ceil(performance.now() - started),
+          enrolled: report.enrolled, decisions: report.decisions, launches, missing: summary.missingChecks,
+          verified: summary.verified, diagnosis: await first.isVisible("#clientLoss") }));
+        assert.equal(report.phase, "failed");
+        assert.equal(report.enrolled, 2);
+        assert.equal(report.decisions.failed, 1);
+        assert.equal(summary.missingChecks, 2);
+        assert.equal(summary.verified, 0);
+        assert.equal(summary.usd, 0);
+        assert.deepEqual(launches, []);
+        assert.equal(calls.length, 2);
+        assert.deepEqual(invoked, [reverse ? "Mira" : "Jules"]);
+        assert.match(await first.innerText("#clientLoss"), /launcher.*no retry/i);
+        await first.click("#language");
+        assert.match(await first.innerText("#clientLoss"), /启动文件.*不会重试/);
+        assert.ok(await first.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.equal(await first.getAttribute("#step-draft", "data-status"), "failed");
+        assert.equal(await second.getAttribute("#step-draft", "data-status"), "wait");
+        assert.doesNotMatch(JSON.stringify(report), /private-installation-error|launcher|installation/i);
+        for (const remote of [requester, second]) {
+          assert.ok(await remote.isHidden("#clientLoss"));
+          assert.doesNotMatch(await remote.innerText("body"), /private-installation-error|launcher/i);
+        }
+        assert.deepEqual(errors, []);
+        assert.ok(performance.now() - started < 30_000);
+        return;
+      }
       if (pair) {
         await second.click("#deny");
         await second.locator("#verified").waitFor();

@@ -2926,3 +2926,38 @@ portrait shortcut to name the same key action as the button in both
 languages, remain inactive before a successful local check and never
 send pointer data, enroll or invoke a client. Keep ordinary signers
 unchanged. Distinguish a real installation from a scripted choice.
+
+### What if the launcher disappears after enrollment?
+
+Starting from 3303d4a remove the first enrolled device's installation
+before the second signs. Reverse owners in a second room. Use isolated
+Chrome origins, folder copies and an injected launcher that counts
+attempts and throws a private diagnostic on the unavailable side.
+Keep the other client available and have it wait. Within 30 s per
+room expect two signed enrollments from distinct owners, two
+decision requests, only one client invocation, one failed and one
+waiting decision, no check launches, two missing checks and no
+verified delivery. A local explanation must survive language changes.
+Neither a private diagnostic nor an installation status may reach
+the host or the peer. Restoring the launcher cannot reopen the same
+signed question. Count scripted inference at USD 0. Do not infer a
+price per delivery when none succeeded.
+
+Repeat both orders in disposable installed-client rehearsals within
+60 s each. Remove only a temporary symlink created for the first
+owner after joining. The second owner's scripted client now offers
+instead of waiting. Expect a draft from the available peer but no
+verified revision, no browser launch or automatic reassignment to
+check its own draft. Count requests and failures for distinct scopes.
+Restore the symlink after the terminal report and check for repeated
+requests across three folder polls. Use the device fixture price.
+
+The installed runs had no submitted draft. The writer in
+`releaseProposal` requires the first check to have a holder. Test
+this explanation in two additional rooms by restoring the temporary
+link immediately after the local draft failure. Expect the repaired
+device to consider the separate first-check question once and the
+other agent to submit v1. Deny the check. Require a verified denial,
+three decision requests, one failure, no browser launches, no
+delivery and two missing checks per room within 60 s. Keep the same
+fixture price and restore neither an opening nor an expired grant.

@@ -89,6 +89,11 @@ export function ownerAgent(device: Device, now = Date.now) {
     busy = true;
     let count = 0;
     try {
+      // Consume the signed opening even if the installation disappeared.
+      // Only the local page receives the reason. Its vote stays "failed".
+      if (device.installation && device.installation() !== "found") {
+        return { choice: "failed", clientUnavailable: true };
+      }
       const result = await device.choose(runtime, { type: "egen.claim.v1", turn, scope, generation: 0 }, signal, () => count++);
       if (!signal.aborted && now() < deadline && count === 1 && result && typeof result === "object"
         && Object.keys(result).length === 2 && "turn" in result && result.turn === turn && "choice" in result

@@ -525,6 +525,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #localDecisions :is([data-status=interrupted],[data-status=failed]){--light:#ffba92}
 #localDecisions [data-status=deciding]{--light:var(--agent)}
 #localDecisions [data-status=deciding]:before{box-shadow:0 0 16px 2px var(--agent);animation:signal 1s infinite alternate}
+#clientLoss{grid-column:1/-1;color:#ffcfad;background:#ffab7210;padding:12px 16px;border-left:2px solid #ffba92;font-size:14px}
 #deviceMeter{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px}
 #deviceMeter div{display:flex;align-items:center;flex-wrap:wrap;gap:3px 18px;font-variant-numeric:tabular-nums}
 #localPrice{color:var(--aqua)}

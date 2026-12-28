@@ -827,7 +827,15 @@ Retest The [installation and portrait controls](evidence/README.md#can-each-owne
 
 Gap These checks cannot prove account readiness, independent operation, real synchronization, matched prices, Jev access or a requester decision.
 
-Next Test a working installation that becomes unavailable after enrollment. Check that the owner sees a local failure, the requester receives no private detail and a spent opening cannot trigger a replacement call. Reverse the affected owner and retain a working peer control.
+Observed Both orders tried to launch an unavailable client after enrollment. The owner saw a failed decision without knowing whether the process started.
+
+Decision Check the local files after consuming each valid opening. Keep the explanation on the owner's device and sign the existing failure response.
+
+Retest The [launcher loss trials](evidence/README.md#what-happens-when-an-enrolled-client-disappears) showed no retries and no disclosure of the local cause. A working peer offered to write but needed a first-check holder before v1. Restoring the launcher before that separate question let both orders reach v1. Both denials stopped the exercise without a browser launch.
+
+Gap A file check cannot guarantee runtime availability. No live independent owners, matched pricing, Jev access or original requester decision were established.
+
+Next Test a valid installation whose process fails after starting. Distinguish an attempted turn with unknown cost from a blocked launch, without sending provider output or retrying. Reverse the affected owner and include a separate withdrawal during the turn.
 
 ## Stage 7 · Continuity
 

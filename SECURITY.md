@@ -123,7 +123,9 @@ consent and pins the room key. Paid mode requires explicit startup,
 enrollment and local macOS confirmation. Only a fixed public task and generation reach Magpie.
 Questions bind the full invitation, public scope, turn and deadline.
 The signed choice includes the original signed question. Each opening
-is consumed before client launch. A time limit or client error cannot
+is consumed before the final local file check and client launch.
+A failed file check returns a local flag. Only the signed failure
+leaves the device. A time limit or client error cannot
 create an offer. The local capability and provider credentials never
 belong in a folder. No client can submit an arbitrary command.
 

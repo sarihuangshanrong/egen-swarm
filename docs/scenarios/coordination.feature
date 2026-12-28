@@ -774,3 +774,11 @@ Feature: Finding work and keeping commitments without a lead
     Then the owner can retry without selecting the portrait or signing
     And a successful retry exposes the same key action on the portrait and button
     And moving over the portrait sends no data to the device
+
+  @ES-07 @ES-19 @ES-21
+  Scenario: A local launcher disappears after the owner joins
+    Given an enrolled owner loses the client before the first question
+    When the other agent waits
+    Then the unavailable client does not launch and only its owner sees the local explanation
+    And the requester sees a failed decision with both checks missing
+    And repairing the installation does not renew the consumed question

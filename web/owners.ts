@@ -323,6 +323,7 @@ const openings = ["draft", "clean", "workaround"] as const;
 type Opening = typeof openings[number];
 type Decision = "deciding" | "offer" | "wait" | "failed" | "interrupted";
 const decisions = new Map<Opening, Decision>();
+const unavailable = new Set<Opening>();
 type Estimate = { turns: number; attempts: number; matched: number | null; usd: number | null; checked: boolean };
 let capability = "", readToken = "", readingUsage = false, usageRevision = 0;
 let estimate: Estimate | undefined, readError = false;
@@ -342,6 +343,14 @@ function renderDevice() {
     node.dataset.status = status;
     node.querySelector("b")!.textContent = labels[scope];
     node.querySelector("small")!.textContent = labels[status];
+  }
+  const loss = byId("clientLoss");
+  loss.hidden = !unavailable.size;
+  if (unavailable.size) {
+    const scopes = [...unavailable].map(scope => labels[scope]).join(zh ? "、" : ", ");
+    loss.textContent = scopes + " · " + (name === "Mira" ? "OpenClaw" : "Hermes")
+      + say(" did not start. Check the launcher, installation and sandbox on this Mac. No retry for this question.",
+        " 未启动。请检查本机启动文件、安装目录和沙箱。本次提问不会重试。");
   }
   const meter = byId("deviceMeter");
   meter.hidden = !readToken;
@@ -494,10 +503,11 @@ async function localTurn(link: Link) {
     fresh(deadline, 50_000);
     decision(scope, "deciding");
     try {
-      const { choice } = await localCall("choose", raw);
+      const { choice, clientUnavailable } = await localCall("choose", raw);
       const current = () => active() && Date.now() < deadline;
       if (!current()) return;
       if (choice !== "offer" && choice !== "wait" && choice !== "failed") throw new Error();
+      if (choice === "failed" && clientUnavailable === true) unavailable.add(scope);
       const proof = await sign(answerStatement(consent.invite, raw, choice));
       if (!current()) return;
       await link.send(`vote-${scope}`, JSON.stringify([name, scope, choice, proof]), current);

@@ -4388,3 +4388,47 @@ The page errors disqualified both runs. A complete run on stable
 sources passed 478, 41 and 29 without skips. The two handoffs took
 9,644 and 7,002 ms and reported no page errors. These scripted
 browser cases are separate from the installed batches.
+
+## What happens when an enrolled client disappears?
+
+The [launcher loss plan](../product/evaluation.md#what-if-the-launcher-disappears-after-enrollment)
+changed only the first device after it enrolled. Each row covers two
+rooms with two enrollments each. Mira went first in the first room,
+Jules in the second. Times are wall milliseconds per room. The last
+three columns count events **per room**.
+
+| Condition | Mira first | Jules first | Requests | Failed | Draft version |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Injected client, peer waits, 3303d4a | 4,979 | 3,893 | 2 | 1 | None |
+| Same after gate | 5,303 | 3,902 | 2 | 1 | None |
+| Full suite repeat | 5,215 | 4,950 | 2 | 1 | None |
+| Installed, peer offers, restore after report | 9,605 | 10,832 | 3 | 2 | None |
+| Installed, restore before next question | 15,315 | 14,270 | 3 | 1 | 1 |
+
+Both injected baselines attempted to launch the lost client and gave
+no local explanation. After correction only the waiting client ran.
+The affected owner could still read the explanation after changing
+language. The other page and downloaded report disclosed no local
+diagnostic. A service control restored the installation and replayed
+the same signed question. It received no result and made no call.
+
+The installed runs used temporary symlinks to existing launchers,
+isolated processes and scripted offers. Removing only the first
+link prevented both drafting and first-check decisions on that
+device. The available peer offered to write. Contrary to the initial
+prediction, no v1 appeared. The [writer policy](../../src/peer.ts)
+waits until another member holds the first check. Restoring the
+link after the report produced no additional request in 1,650 ms.
+Restoring it after the draft failure allowed the distinct first-check
+decision. Both rooms then produced v1, verified a denial and stopped
+without repeating the original question. Only the affected owner saw
+the launcher warning, including after the stop.
+
+All ten rooms had zero browser launches, two missing checks and no
+verified delivery each. Inference was USD 0 by fixture construction.
+Price per verified delivery is undefined. This tests metadata loss on
+one Mac. A readable launcher can still fail during execution.
+
+The final Node 26.15 acceptance run passed 479 unit and integration
+checks, 41 CLI checks and 31 browser checks without skips. The installed
+symlink trials above were separate from acceptance.
