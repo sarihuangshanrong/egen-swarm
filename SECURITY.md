@@ -97,9 +97,10 @@ smallest synthetic example that demonstrates the issue. Replace any real data be
 Use a trusted Mac, a trusted requester and synthetic data. Both
 members are restricted local processes on the requester's Mac.
 Rules are the default. Optional installed clients use isolated temporary
-profiles. The host must confirm the account use in macOS. Each selected
-member needs an additional owner signature covering the exact invitation,
-client, disclosure, ZCode model and three-call limit. Only a fixed public
+profiles. The host must confirm the account use in macOS. Each owner
+signs the complete invitation with the room's temporary receipt key.
+For selected clients this also binds the client, disclosure, ZCode
+model and three-call limit. Only a fixed public
 task and generation can reach the gateway. Opening the page or selecting
 an avatar does not authorize inference. The requester retains administrative access. Verify each public key,
 invitation and reply over an authenticated private channel. Distinct
@@ -121,4 +122,14 @@ cannot undo a previous launch, guarantee cancellation at a provider
 or erase a charge. An outcome without a confirmed receipt remains
 unknown. Closing a signing tab loses the key and does not revoke an
 earlier grant.
+
+The trusted host generates one ephemeral Ed25519 key per room. Its
+public key travels inside each private invitation. Authenticate that
+invitation independently of any receipt. A verified withdrawal gets a
+host signature covering the exact invitation, the signed withdrawal
+and the stopped state. Each code goes only to its intended owner
+through the requester. No proof enters the shared discussion. The
+original signing tab verifies locally. An untrusted host can misstate
+its own behavior. The receipt makes no claim about provider billing,
+remote cancellation or the identity of the person at the keyboard.
 This disposable exercise has no restart recovery or automatic delivery.

@@ -6,6 +6,53 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can the owner check a withdrawal offline?
+
+**2026-12-28 · Synthetic owners on one Mac.** Both original signer
+cases stopped the room, but neither returned proof to its owner. The
+first receipt implementation then refused the other owner's withdrawal
+in both signing orders. The [retest](../../test/owner-room.test.ts)
+kept the room stopped while issuing one private receipt per valid
+withdrawal. Repeated submissions, a substituted host key and a receipt
+from a previous room using the same two owner keys failed. Both orders
+preserved the first code and started zero checks.
+
+In the [browser test](../../test/e2e/owners-web.test.ts), five
+receipts verified in four of eleven rooms. The requester lost
+three acknowledgements and recovered each with one read. The earlier
+single-receipt pass verified four codes in 25–38 ms. Times below
+cover the final run from clicking verification to seeing confirmation.
+
+| Withdrawal | Signer | Recovery ms | Verification ms |
+| --- | --- | ---: | ---: |
+| Before admission | Local signing page | — | 32 |
+| Pending check approval | Downloaded file offline | 48 | 28 |
+| Second owner in the same stopped room | Local signing page | 51 | 28 |
+| Outstanding Chrome receipt | Local signing page | 49 | 33 |
+| Two outstanding choices | Downloaded file offline | — | 32 |
+
+All five damaged codes and all five wrong-context submissions failed.
+One wrong-context attempt used the other owner's code in the same
+room. The remaining four reused the preceding receipt. No signer sent
+a network request during verification. Denial alone created no code.
+The four interrupted rooms had eight missing observations and no
+accepted drafts, including one real Chrome launch with an unresolved
+receipt. Five uninterrupted discussions reached local acceptance
+with ten observations. The other two stopped on denial or remained
+idle. Receipt verification triggered no new checks or choices.
+
+The [installed clients](../../scripts/verify-owner-models.ts) sent two
+draft requests to the loopback fixture. On the final run the host
+stopped in 18 ms, both connections closed and the turn settled by
+231 ms, and the owner's browser verified the receipt in 36 ms.
+Total wall time was 3846 ms. The first implementation also cancelled
+both requests and verified its receipt in 40 ms over a 3444 ms run.
+Neither run had a completed check or an accepted draft. All four
+attempts were unmatched, so prices and cost per delivery are unknown.
+No paid inference ran. The [experiment](../product/evaluation.md#can-a-disconnected-owner-verify-that-the-host-stopped)
+requires a trusted invitation and manual relay. A host receipt
+confirms only what the host attested.
+
 ## Can a withdrawal interrupt a pending decision?
 
 **2026-12-28 · One Mac, automated owners.** A valid withdrawal

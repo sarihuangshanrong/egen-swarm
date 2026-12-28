@@ -523,7 +523,15 @@ Retest The [withdrawal matrix](evidence/README.md#can-a-withdrawal-interrupt-a-p
 
 Gap Tests used synthetic owners and local providers. A trusted requester still relays stop messages. A closed local connection cannot establish a remote refund. Independent owners, live comparisons, actual pricing, Jev availability and requester review remain outstanding.
 
-Next Check whether an owner can verify receipt of a withdrawal when a requester loses the acknowledgement or relays a stale confirmation. Keep proof limited to the current signed admission and avoid sharing either member's private data. Resume Jev only after its access condition changes.
+Observed The requester could see a stopped room while neither signer could confirm it. The first correction refused a second withdrawal in both signing orders.
+
+Decision Bind each admission and withdrawal to the complete private invitation and a temporary host verification key. Return one signed receipt per withdrawing owner. Keep receipts out of the shared thread and retain them for a read after response loss.
+
+Retest The [offline verification](evidence/README.md#can-the-owner-check-a-withdrawal-offline) accepted five receipts in four rooms, rejected ten damaged or wrong-context attempts and recovered three lost replies. Both installed clients cancelled their local provider requests and the signing browser verified the host receipt.
+
+Gap A trusted host and private relay remain necessary. The signer must keep the original tab open. Independent human owners, a matched live comparison, verified prices, Jev access and the original requester review remain outstanding.
+
+Next Give the requester a portable, privacy-checked record of an independently run room before it expires. Preserve misses, stop status, unknown costs and explicit acceptance. Test complete, partial and stopped rooms and separate human attestations from scripted evidence. Resume Jev only after the access condition changes.
 
 ## Stage 7 · Continuity
 

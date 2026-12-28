@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
 import { ownerRoom } from "../scripts/owner-room.ts";
 import { deskUsage } from "../scripts/desk-usage.ts";
 import { volunteerPrompt } from "../scripts/local-runtime.ts";
@@ -13,14 +13,13 @@ function owner(name: string) {
   return {
     name, pin: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
     enroll(invite: string, bad = false) {
-      const [, , statement, ticket, route] = JSON.parse(invite);
+      const [, , statement, ticket] = JSON.parse(invite);
       const proof = [signature(statement), signature("Egen Swarm local approval v1/" + (bad ? "0" : ticket))];
-      if (route) proof.push(signature(JSON.stringify(["Egen Swarm model consent v1", invite])));
+      proof.push(signature(JSON.stringify(["Egen Swarm invitation consent v1", invite])));
       return JSON.stringify([name, "join", proof]);
     },
     stop(invitation: string) {
-      const id = JSON.parse(JSON.parse(invitation)[2])[8];
-      return JSON.stringify([name, "stop", signature(JSON.stringify(["Egen Swarm owner reply v1", id, "stop"]))]);
+      return JSON.stringify([name, "stop", signature(JSON.stringify(["Egen Swarm owner reply v1", invitation, "stop"]))]);
     },
     allow(request: string, action = "allow-once") {
       return JSON.stringify([name, action, signature(JSON.stringify(["Egen Swarm owner reply v1", request, action]))]);
@@ -115,7 +114,7 @@ for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdra
         stripped[2].pop();
         assert.equal(await room.respond(JSON.stringify(stripped)), undefined);
         assert.equal(await room.respond(signer.enroll(request.replace(zcodeModel, "another/model"))), undefined);
-      } else assert.equal(JSON.parse(request).length, 4);
+      } else assert.equal(JSON.parse(request)[4], null);
       assert.deepEqual(calls, []);
       if (condition === "withdraw" && signer === b) {
         assert.equal((await room.respond(a.stop(invitations[0]!.request)))?.phase, "stopped");
@@ -366,3 +365,101 @@ test("Withdrawal requires the current admission and survives expiry of a check t
     assert.equal(await room.respond(approval), undefined);
     assert.equal(runs, 0);
   });
+
+for (const index of [0, 1]) {
+  test("Only a verified withdrawal produces a private recoverable receipt / " + index,
+    { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const owners = [owner("Mira"), owner("Jules")];
+      const room = await ownerRoom(owners.map(o => o.pin), async () => { throw new Error("Unexpected browser work"); });
+      t.after(room.close);
+      const signer = owners[index]!, other = owners[1 - index]!;
+      const { invitations } = room.state();
+      const invite = invitations[index]!.request;
+      const stop = signer.stop(invite);
+      assert.equal(await room.respond(other.stop(invite)), undefined);
+      assert.equal(room.state().receipts.length, 0);
+      const stopped = await room.respond(stop);
+      assert.equal(stopped?.phase, "stopped");
+      const read = room.snapshot()!;
+      assert.equal(read.receipts.length, 1);
+      const [receipt] = read.receipts;
+      assert.ok(receipt);
+      assert.deepEqual(read.receipts, stopped.receipts);
+      assert.equal(receipt.name, signer.name);
+      assert.deepEqual(Object.keys(receipt).sort(), ["code", "name"]);
+      assert.match(receipt.code, /^[a-f0-9]{128}$/);
+      assert.deepEqual(read.invitations, []);
+      const peerInvite = invitations[1 - index]!.request;
+      assert.equal(confirmed(invite, stop, receipt.code), true);
+      assert.equal(confirmed(peerInvite, other.stop(peerInvite), receipt.code), false);
+      assert.equal(confirmed(invite, signer.allow(invite), receipt.code), false);
+      assert.ok(!JSON.stringify(read.view).includes(receipt.code));
+      assert.equal(await room.respond(stop), undefined);
+      assert.deepEqual(room.snapshot(), read);
+    });
+}
+
+function confirmed(invite: string, withdrawal: string, code: string) {
+  const key = createPublicKey({ key: Buffer.from(JSON.parse(invite)[5], "base64"), format: "der", type: "spki" });
+  const statement = JSON.stringify(["Egen Swarm withdrawal receipt v1", invite, withdrawal, "stopped"]);
+  return verify(null, Buffer.from(statement), key, Buffer.from(code, "hex"));
+}
+
+test("A signed stop cannot confirm another room with the same owner keys",
+  { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const a = owner("Mira"), b = owner("Jules");
+    const open = () => ownerRoom([a.pin, b.pin], async () => { throw new Error("Unexpected launch"); });
+    const first = await open();
+    const original = first.state().invitations[0]!.request;
+    const prior = (await first.respond(a.stop(original)))!.receipts[0]!;
+    await first.close();
+    const next = await open();
+    t.after(next.close);
+    const invite = next.state().invitations[0]!.request;
+    const changed = JSON.parse(invite);
+    changed[5] = JSON.parse(original)[5];
+    assert.notEqual(changed[5], JSON.parse(invite)[5]);
+    assert.equal(await next.respond(a.enroll(JSON.stringify(changed))), undefined);
+    assert.equal(await next.respond(a.stop(JSON.stringify(changed))), undefined);
+    assert.equal(await next.respond(a.stop(original)), undefined);
+    assert.equal(next.state().receipts.length, 0);
+    assert.equal((await next.respond(a.enroll(invite)))?.invitations.length, 1);
+    const stop = a.stop(invite);
+    const current = (await next.respond(stop))!.receipts[0]!;
+    assert.equal(confirmed(invite, stop, prior.code), false);
+    assert.equal(confirmed(invite, stop, current.code), true);
+    current.code = "";
+    assert.ok(next.snapshot()!.receipts[0]!.code);
+  });
+
+for (const index of [0, 1]) {
+  test("Two independent withdrawal receipts in the same room / first signer " + index,
+    { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const owners = [owner("Mira"), owner("Jules")];
+      let checks = 0;
+      const room = await ownerRoom(owners.map(o => o.pin), async () => { checks++; return "empty-offline"; });
+      t.after(room.close);
+      const invites = room.state().invitations.map(i => i.request);
+      for (const [i, signer] of owners.entries()) await room.respond(signer.enroll(invites[i]!));
+      const signed = owners.map((signer, i) => signer.stop(invites[i]!));
+      const approval = owners[1]!.allow(room.state().pending!.request);
+      const first = await room.respond(signed[index]!, true);
+      assert.equal(first?.phase, "stopped");
+      assert.equal(await room.respond(approval), undefined);
+      assert.equal(await room.respond(signed[index]!, true), undefined);
+      const second = await room.respond(signed[1 - index]!, true);
+      assert.equal(second?.phase, "stopped");
+      const read = room.snapshot()!;
+      assert.equal(read.receipts.length, 2);
+      assert.deepEqual(read.receipts[0], first.receipts[0]);
+      for (const [i, signer] of owners.entries()) {
+        const code = read.receipts.find(r => r.name === signer.name)!.code;
+        assert.equal(confirmed(invites[i]!, signed[i]!, code), true);
+        assert.equal(confirmed(invites[1 - i]!, signed[1 - i]!, code), false);
+        assert.equal(await room.respond(signed[i]!, true), undefined);
+        assert.ok(!JSON.stringify(read.view).includes(code));
+      }
+      assert.deepEqual(room.snapshot(), read);
+      assert.equal(checks, 0);
+    });
+}

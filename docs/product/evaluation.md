@@ -2139,3 +2139,32 @@ delivery, without another check. Also test an expired check ticket
 while the admission remains valid and an earlier room's signature
 with the same two public keys. No expired approval or stale signer
 may regain authority.
+
+## Can a disconnected owner verify that the host stopped?
+
+Use the signed two-owner exercise with a trusted local host and a
+private authenticated relay. Start with the existing stop acknowledgement
+and drop the response to a valid withdrawal. After a single authenticated
+state read, can the requester return evidence the original signer can
+verify without a network? Require verification within nine seconds of
+pasting the code in the original signing tab. The relay itself has no
+deadline beyond the ten-minute window for retrieving the proof.
+
+Test both members, including withdrawal before admission, a pending model
+turn, a delayed check and a denial. Try an earlier room with the same
+owner keys, the other member's code, a changed invitation key, a damaged
+receipt and a resent stop. Fail on proof before a verified stop, proof
+for a denial, reuse across admissions, extra model or browser work,
+outbound signer traffic or public disclosure. Count every attempt.
+Use two installed clients and a loopback provider for the cancellation
+rehearsal. No external inference or independent human owner is involved.
+The host can confirm its own stop only. It cannot attest to a provider's
+billing decision or to the trustworthiness of an unverified invitation.
+
+Repeat with two withdrawals in the same room, reversing the order.
+The first stop must remain effective while the other owner submits
+a separate signed withdrawal. Require two independently verifiable
+codes after a lost second response, with the first code unchanged.
+A duplicate, an approval or a denial cannot create a receipt.
+Neither the second request nor a replay may revive work. Apply the
+same deadlines and privacy checks as for one withdrawal.

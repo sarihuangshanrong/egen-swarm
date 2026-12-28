@@ -106,7 +106,15 @@ try {
     assert.equal(late?.phase, "stopped");
     assert.deepEqual(late.view, result.view);
     const drainMs = Math.ceil(performance.now() - at);
-    console.log({ stopMs, drainMs, disconnected });
+    assert.equal(result.receipts[0]?.name, name);
+    assert.deepEqual(result.receipts, room.snapshot()?.receipts);
+    const verifyAt = performance.now();
+    await page.fill("#receiptCode", result.receipts[0].code);
+    await page.click("#verifyReceipt");
+    await page.locator("#verified").waitFor({ timeout: 9000 });
+    const verifyMs = Math.ceil(performance.now() - verifyAt);
+    assert.ok(verifyMs < 9000);
+    console.log({ stopMs, drainMs, disconnected, verifyMs });
     assert.ok(drainMs < 9000);
   }
   if (control || clarify) {

@@ -102,6 +102,36 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     await host.click("#submit");
     if (bad) await host.locator("#error").waitFor();
   };
+  let previous = "";
+  const rejectReceipt = async (page: Page, code: string) => {
+    await page.fill("#receiptCode", code);
+    await page.click("#verifyReceipt");
+    await page.locator("#error").waitFor();
+    assert.equal(await page.locator("#verified").count(), 0);
+    assert.equal(await page.locator("#awaitReceipt").count(), 1);
+  };
+  const confirmReceipt = async (page: Page, outcome: string) => {
+    const before = [posts, choices.length, calls.length];
+    const code = await host.inputValue(page === a ? "#receiptMira" : "#receiptJules");
+    assert.match(code, /^[a-f0-9]{128}$/);
+    assert.ok(!(await host.innerText("#details")).includes(code));
+    assert.equal(await page.locator("#verified").count(), 0);
+    await rejectReceipt(page, (code.startsWith("0") ? "1" : "0") + code.slice(1));
+    if (previous) await rejectReceipt(page, previous);
+    previous = code;
+    await page.fill("#receiptCode", code);
+    await page.click("#language");
+    assert.equal(await page.inputValue("#receiptCode"), code);
+    const start = performance.now();
+    await page.click("#verifyReceipt");
+    await page.locator("#verified").waitFor();
+    const elapsed = Math.ceil(performance.now() - start);
+    assert.ok(elapsed < 9000);
+    assert.equal(await page.locator("#output,#receiptCode,#stop").count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual([posts, choices.length, calls.length], before);
+    t.diagnostic(JSON.stringify({ outcome, verifiedMs: elapsed, offlineFile: page === b && offline }));
+  };
   const review = async (page: Page, input: string) => {
     await page.fill("#code", input);
     await page.click("#inspect");
@@ -119,7 +149,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   await asset.saveAs(path);
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
   const file = pathToFileURL(path).href;
-  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "signed", "idle", "clarify", "unresolved", "interrupt"] as const) {
+  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify", "unresolved", "interrupt"] as const) {
     const start = performance.now();
     if (outcome === "portable") {
       await b.context().setOffline(true);
@@ -179,6 +209,24 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     else changed[2] = changed[2].replace('"modelCalls":0', '"modelCalls":1');
     await review(a, JSON.stringify(changed));
     await a.locator("#error").waitFor();
+    if (outcome === "prejoin") {
+      const unbound = JSON.parse(invite);
+      unbound.pop();
+      await review(a, JSON.stringify(unbound));
+      await a.locator("#error").waitFor();
+      assert.equal(await a.locator("#join").count(), 0);
+      await review(a, invite);
+      await a.click("#stop");
+      await submit(await a.inputValue("#output"));
+      await host.getByText("Room stopped", { exact: true }).waitFor();
+      await confirmReceipt(a, outcome);
+      assert.deepEqual(calls, []);
+      assert.deepEqual(choices, []);
+      await host.click("#close");
+      await host.locator("#start").waitFor();
+      t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
+      continue;
+    }
     const order: [Page, string][] = [[a, "Mira"], [b, "Jules"]];
     if (outcome === "reverse") order.reverse();
     for (const [page, name] of order) {
@@ -213,6 +261,8 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       const stopMs = Math.ceil(performance.now() - at);
       assert.ok(stopMs < 9000);
       assert.equal(await host.inputValue("#withdrawCode"), "");
+      await confirmReceipt(b, outcome);
+      const current = await host.inputValue("#receiptJules");
       assert.match(await host.innerText("#turns"), /2 cancelled/);
       assert.match(await host.innerText("#cost"), /0\/2.*Cost unknown/);
       assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -222,6 +272,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await host.click("#usage");
       await host.getByText("Room stopped", { exact: true }).waitFor();
       assert.equal(await host.locator("#accept,#request,#submit").count(), 0);
+      assert.equal(await host.inputValue("#receiptJules"), current);
       assert.deepEqual(choices.sort(), ["hermes-draft", "openclaw-draft"]);
       assert.deepEqual(calls, []);
       assert.deepEqual(errors, []);
@@ -274,7 +325,22 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       if (outcome === "revoke") await loseResponse();
       await submit(await holder.inputValue("#output"));
       if (outcome === "revoke") await recover();
-      await host.getByText("Room stopped").waitFor();
+      await host.getByText("Room stopped", { exact: true }).waitFor();
+      if (outcome === "deny") assert.equal(await host.locator("#returnReceipt").count(), 0);
+      else {
+        await a.click("#stop");
+        await rejectReceipt(a, await host.inputValue("#receiptJules"));
+        await confirmReceipt(holder, outcome);
+        const original = await host.inputValue("#receiptJules");
+        await host.click("#withdrawLabel");
+        await host.fill("#withdrawCode", await a.inputValue("#output"));
+        await loseResponse();
+        await host.click("#withdrawNow");
+        await recover();
+        assert.equal(await host.inputValue("#receiptJules"), original);
+        assert.equal(await host.locator("#interrupt").isVisible(), false);
+        await confirmReceipt(a, "second withdrawal");
+      }
       assert.deepEqual(calls, []);
     } else {
       await holder.click("#allow");
@@ -292,6 +358,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await host.click("#withdrawNow");
         await recover();
         await host.getByText("Room stopped", { exact: true }).waitFor();
+        await confirmReceipt(a, outcome);
         assert.match(await host.innerText("#unresolved"), /unknown/);
         const late = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
         deliver();

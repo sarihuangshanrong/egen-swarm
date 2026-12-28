@@ -318,3 +318,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #interrupt textarea{display:block;max-width:560px}
 #withdrawNow{margin:12px 0 4px}
 #unresolved{color:#ffd598}
+
+.owners #returnReceipt,.owners #verified{margin-top:16px;padding:15px;border-radius:14px;border:1px solid #2f6969;background:linear-gradient(130deg,#103737,#132336);color:var(--aqua)}
+.owners #returnReceipt textarea{display:block}
+.owners #awaitReceipt{color:#ffd598}

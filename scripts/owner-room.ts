@@ -1,4 +1,4 @@
-import { createPublicKey, randomUUID, verify } from "node:crypto";
+import { createPublicKey, generateKeyPairSync, randomUUID, sign, verify } from "node:crypto";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -63,19 +63,24 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     }
     for (const name of names) clients.push(ownerClient(room, root, name, name === "Mira" ? "Jules" : "Mira",
       work, false, true, decisions.choice(name), 60_000));
+    // This key only attests to a stop in this disposable room. Both owners
+    // sign their own complete invitation before any turn can start.
+    const host = generateKeyPairSync("ed25519");
+    const hostPin = host.publicKey.export({ format: "der", type: "spki" }).toString("base64");
     const peers = await Promise.all(names.map(async (name, i) => {
       const client = clients[i]!, owner = principal(name), key = keys.get(owner)!;
       const member = await client.enrollment();
       const entry = memberAdmission(room, name, owner, key, pin(member.pin), until, now);
       const port = signedApprovalAdapter(room, name, owner, key);
       const route = decisions.route(name);
-      const invite = JSON.stringify(["join", pins[i], entry.statement, port.ticket, ...(route ? [route] : [])]);
+      const invite = JSON.stringify(["join", pins[i], entry.statement, port.ticket, route ?? null, hostPin]);
       const identity = JSON.parse(entry.statement)[8] as string;
-      return { name, client, key, entry, port, invite, route, identity, session: undefined as Approval | undefined };
+      return { name, client, key, entry, port, invite, identity, session: undefined as Approval | undefined };
     }));
     type Peer = typeof peers[number];
     let phase: Phase = "enroll";
     let pending: { peer: Peer; id: string; request: string; deadline: number } | undefined;
+    const receipts: { name: typeof names[number]; code: string }[] = [];
     let busy = false;
     const order: Peer[] = [];
     function current(deadline = until) {
@@ -85,8 +90,9 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       const view = room.view();
       const gap = phase === "idle" ? evidenceGap(view) : undefined;
-      return { phase, until, view, clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(),
-        invitations: peers.filter(p => !p.session).map(p => ({ name: p.name, request: p.invite })),
+      return { phase, until, view, receipts: structuredClone(receipts),
+        clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(),
+        invitations: peers.filter(p => phase === "enroll" && !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
     }
     // Both peers see the same snapshot each round. A signed answer permits
@@ -140,7 +146,9 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       throw new Error("No progress");
     }
     async function respond(raw: string, withdrawalOnly = false) {
-      if (closed || !["enroll", "check", "review", "idle"].includes(phase) || typeof raw !== "string" || raw.length > 600) return;
+      if (closed || typeof raw !== "string" || raw.length > 600) return;
+      const stopped = phase === "stopped" && withdrawal.signal.aborted;
+      if (!stopped && !["enroll", "check", "review", "idle"].includes(phase)) return;
       let message;
       try { message = JSON.parse(raw); } catch { return; }
       if (!Array.isArray(message) || message.length !== 3) return;
@@ -153,22 +161,25 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       // A withdrawal is bound to this admission, independent of any short-lived
       // check ticket. It never acquires or releases the active writer's lock.
       if (action === "stop") {
-        if (!signed(peer.identity)) return;
+        if (receipts.some(r => r.name === name) || !signed(peer.invite)) return;
         current();
-        phase = "stopped";
-        pending = undefined;
-        withdrawal.abort();
+        if (!stopped) {
+          phase = "stopped";
+          pending = undefined;
+          withdrawal.abort();
+        }
         peer.client.owner.revoke();
+        const statement = JSON.stringify(["Egen Swarm withdrawal receipt v1", peer.invite, JSON.stringify(message), "stopped"]);
+        receipts.push({ name: peer.name, code: sign(null, Buffer.from(statement), host.privateKey).toString("hex") });
         return state();
       }
-      if (withdrawalOnly || busy) return;
+      if (stopped || withdrawalOnly || busy) return;
       busy = true;
       try {
         current(pending?.deadline);
-        if (phase === "enroll" && action === "join" && !peer.session && Array.isArray(proof) && proof.length === (peer.route ? 3 : 2)) {
-          // Generic remote permission alone cannot authorize a provider.
-          if (peer.route && !valid(JSON.stringify(["Egen Swarm model consent v1", peer.invite]), proof[2])) return;
-          // Check both halves before consuming either one-use challenge.
+        if (phase === "enroll" && action === "join" && !peer.session && Array.isArray(proof) && proof.length === 3) {
+          // Bind the host key and any paid route before consuming either ticket.
+          if (!valid(JSON.stringify(["Egen Swarm invitation consent v1", peer.invite]), proof[2])) return;
           if (!valid("Egen Swarm local approval v1/" + peer.port.ticket, proof[1])) return;
           const port = peer.entry.approve(proof[0]);
           if (!port) return;

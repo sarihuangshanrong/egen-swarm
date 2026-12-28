@@ -335,7 +335,9 @@ With both CLIs installed, optionally select OpenClaw for Mira, Hermes
 for Jules, or both. Confirm the account budget in macOS. Use the latest
 signing page to review the extra model grant. Each selected member gets
 up to three paid ZCode choices, one each for drafting, first launch
-and configured use. Earlier signing pages reject these invitations.
+and configured use. Download a fresh signer before starting a new
+room. The current private invitation includes a temporary host
+verification key even with rules alone. Earlier pages cannot sign it.
 A wait leaves the task open. Once a writer has claimed the draft,
 **Invite volunteers** can share the missing first-launch or configured
 check with both agents once. This may use one more paid choice from the
@@ -350,7 +352,8 @@ a temporary scripted provider. Compare the same initial wait with
 `npm run verify:owner-models -- --clarify`. To check cancellation
 with two outstanding requests to that temporary provider, use
 `npm run verify:owner-models -- --withdraw`. Expect two cancellations,
-no browser checks, and unknown cost for both unmatched attempts.
+no browser checks, a verified withdrawal receipt, and unknown cost
+for both unmatched attempts.
 Only with separate authorization,
 `npm run verify:owner-models -- --live` uses the host's Magpie account
 for up to six paid completions. This standalone experiment automates
@@ -378,17 +381,26 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    pending model choice or browser check, even when the usual reply
    button is busy. Confirm **Room stopped**. An outstanding check
    without a confirmed receipt stays unresolved. Do not repeat it.
-   Check usage before clearing the room. A cancellation cannot undo
-   a request the provider already received.
-5. Check the first version, challenge, two observations and v2 wording.
+   Return the receipt privately to its named owner before clearing
+   the room. The owner pastes it into the original signing tab and
+   chooses **Verify offline**. A pending confirmation means the tab
+   has no proof yet. A denial alone produces no withdrawal receipt.
+   If the other owner also withdraws, use **Confirm the other owner’s
+   withdrawal** and send the second code separately. Check usage before
+   clearing the room. A cancellation cannot undo a request the provider
+   already received.
+5. If the room continues, check the first version, challenge, two
+   observations and v2 wording.
    **Accept v2 locally** is available only after both observations.
    **End and clear room** discards the exercise. Reloading a page loses
    that tab's authority. An abandoned room expires after ten minutes.
 
 If a response disappears after the room opens, keep the requester
 tab open. Use **Check room status** to read the latest completed step.
-Repeat that read if the room is busy. Verify the current holder and
-deadline before continuing. This cannot recover a lost initial session,
+Repeat that read if the room is busy. This recovers the same
+[withdrawal receipts](evidence/README.md#can-the-owner-check-a-withdrawal-offline)
+without resending the action. Verify the current holder and deadline
+before continuing. This cannot recover a lost initial session,
 a cleared room, an expired grant or a closed tab.
 
 Run `node --test test/owner-room.test.ts test/e2e/owners-web.test.ts`

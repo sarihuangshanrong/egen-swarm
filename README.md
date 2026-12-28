@@ -64,6 +64,8 @@ exercise defaults to fixed rules. Each owner can authorize a separate
 client to make ZCode decisions. Chrome checks need their own approval.
 If a check goes unclaimed, the requester can share the missing evidence
 with both agents. Even the writer can volunteer. Either agent can wait.
+If an owner withdraws, the host stops the room and returns a signed
+receipt that the owner can check offline.
 
 ## Five agents, one sentence
 

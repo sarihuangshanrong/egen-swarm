@@ -487,3 +487,19 @@ Feature: Finding work and keeping commitments without a lead
     And a late offer cannot trigger another decision, check or draft
     And a started request still counts even when its price is unknown
     And an earlier observation remains visible while a missing receipt stays unresolved
+
+  @ES-07 @ES-19 @ES-21
+  Scenario: A disconnected signer receives private proof after a lost withdrawal reply
+    Given the owner kept the original signing tab and sent a signed withdrawal
+    When the requester loses the host reply and reads the stopped room
+    Then the requester can privately return the same receipt to the withdrawing owner
+    And the owner can verify it offline for that invitation and withdrawal
+    And a different owner, changed receipt or previous room cannot confirm the stop
+    And neither the receipt nor a signing key enters the shared conversation
+
+  @ES-07 @ES-19 @ES-21
+  Scenario: Both owners request confirmation in the same stopped room
+    Given the room stopped after the first owner's verified withdrawal
+    When the other owner sends a separate signed withdrawal for this room
+    Then both owners can recover their own confirmation without restarting any work
+    And the first receipt remains unchanged and cannot confirm the second withdrawal
