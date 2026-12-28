@@ -351,8 +351,16 @@ test("Agent connections show the route, pending owner confirmation and each rema
       assert.equal(decisions.length, 0);
       await page.click("#native");
       await page.locator(".orbit").nth(1).waitFor();
+      const first = page.locator(".orbit").first();
+      await first.press("Enter");
+      assert.ok(await first.evaluate(el => el === document.activeElement));
+      await page.keyboard.press("Escape");
+      assert.ok(await first.evaluate(el => el === document.activeElement));
+      await first.press("Enter");
+      await page.locator("#focus button").press("Enter");
+      assert.ok(await first.evaluate(el => el === document.activeElement));
       if (width === 390) {
-        await page.locator(".orbit").first().click();
+        await first.click();
         for (const target of ["Hermes", "OpenClaw"]) {
           if (target === "OpenClaw") await page.click("#expand");
           await page.locator(".orbit").filter({ hasText: target }).click();
@@ -372,6 +380,7 @@ test("Agent connections show the route, pending owner confirmation and each rema
       await page.keyboard.press("Escape");
       await page.locator(".peer").filter({ hasText: "OpenClaw" }).locator(".remove").click();
       await page.locator(".orbit").nth(1).waitFor({ state: "detached" });
+      assert.equal(await page.locator(".agent:focus strong").textContent(), "Hermes");
       await page.click("#connect");
       assert.deepEqual(await page.locator("#nativePair .joined b").allTextContents(), ["Hermes"]);
       assert.ok(await page.isEnabled("#native"));
@@ -401,6 +410,7 @@ test("Agent connections show the route, pending owner confirmation and each rema
       await page.locator("#joining").filter({ hasText: /members changed|成员已变化/ }).waitFor();
       await page.locator("#nativePair .joined").waitFor({ state: "detached" });
       assert.equal(await page.locator(".orbit").count(), 0);
+      assert.equal(await other.locator(".join-empty:focus").count(), 1);
       assert.equal(await page.isChecked("#gate"), false);
       assert.equal(decisions.length, 3);
       assert.equal(classifications, 0);

@@ -203,11 +203,17 @@ function updateMap(data: State) {
   const positions = visible.length === 1 ? [[.19, .46]] : visible.length < 3 ? [[.19, .405], [.81, .595]]
     : [[.17,.29],[.83,.58],[.22,.65],[.75,.27]];
   const nodes = el("nodes");
+  const focus = el("focus");
+  const current = document.activeElement;
+  const restore = nodes.contains(current) || focus.contains(current);
+  const member = current instanceof HTMLElement ? current.dataset.member : undefined;
+  const closing = focus.contains(current);
   nodes.replaceChildren();
   const markers = visible.map((p, i) => {
     const [x, y] = positions[i]! as [number, number];
     const active = p.native?.phase === "thinking" || p.native?.phase === "attention";
     const orbit = node("button", "", "orbit" + (active ? " thinking" : ""));
+    orbit.dataset.member = p.id;
     orbit.setAttribute("aria-pressed", String(selected === p.id));
     orbit.style.left = (x * 100) + "%";
     orbit.style.top = (y * 100) + "%";
@@ -225,7 +231,6 @@ function updateMap(data: State) {
     nodes.append(join);
   }
   galaxy.update(markers);
-  const focus = el("focus");
   focus.hidden = !selectedPeer;
   focus.replaceChildren();
   if (selectedPeer) {
@@ -233,12 +238,18 @@ function updateMap(data: State) {
     const name = node("strong", p.name);
     const close = node("button", "×");
     close.ariaLabel = tr("Close", "关闭");
+    close.dataset.member = p.id;
     close.onclick = () => selectPeer("");
     const last = data.view.events.findLast(e => e.actor === p.name);
     const info = node("div", "");
     info.append(name, node("p", describe(p) + " · " + modes[p.status] + (p.native ? " · " + p.native.turns + "/" + p.native.limit + tr(" decisions", " 轮决策") : "")),
       node("p", last ? activityText(last) : tr("No public actions on this connection", "本次连接暂无公开动作")));
     focus.append(avatar(p), info, close);
+  }
+  if (restore) {
+    const same = closing && selectedPeer?.id === member ? focus.querySelector("button")
+      : [...nodes.querySelectorAll("button")].find(b => b.dataset.member === member);
+    (same ?? nodes.querySelector("button"))?.focus({ preventScroll: true });
   }
 }
 button("prev").onclick = () => { offset -= 4; selectPeer(""); };
@@ -269,6 +280,7 @@ function eventItem(e: View["events"][number]) {
 function peerCard(p: State["peers"][number]) {
   const card = node("div", "", "peer"), row = node("div", "", "row");
   const identity = node("button", "", "agent"), title = node("div", "");
+  card.dataset.member = p.id;
   const n = p.native;
   const info = n ? phases[n.phase] + " · " + n.turns + "/" + n.limit + tr(" decisions", " 轮决策")
     + (n.jev ? " · Jev × " + n.jev : "") : (p.demo ? tr("Sample · ", "示例 · ") : "MCP · ") + modes[p.status];
@@ -380,6 +392,8 @@ function render(data: State, setup: boolean) {
   }));
   el("count").textContent = String(peers.filter(p => ["read", "volunteer"].includes(p.status)).length);
   const list = el("peers");
+  const current = document.activeElement;
+  const focusedCard = current?.closest<HTMLElement>(".peer");
   list.replaceChildren(...peers.sort((a, b) => Number(!!b.code) - Number(!!a.code)).map(peerCard));
   if (!peers.length) {
     const empty = node("div", "", "empty");
@@ -472,6 +486,14 @@ function render(data: State, setup: boolean) {
   el("recent").replaceChildren(...view.events.slice(-4).reverse().map(eventItem));
   el("events").replaceChildren(...view.events.slice().reverse().map(eventItem));
   updateMap(data);
+  if (focusedCard && current) {
+    // A repeated Enter after a departure must not approve or disconnect a neighbor.
+    const same = [...list.querySelectorAll<HTMLElement>(".peer")].find(c => c.dataset.member === focusedCard.dataset.member);
+    const target = same && [...same.querySelectorAll("button")].find(b =>
+      b.className === current.className && b.ariaLabel === current.ariaLabel && !b.disabled);
+    (target ?? same?.querySelector<HTMLButtonElement>(".agent:enabled")
+      ?? list.querySelector<HTMLButtonElement>(".agent:enabled") ?? el("nodes").querySelector("button"))?.focus();
+  }
 }
 let version = 0;
 let busy = false;

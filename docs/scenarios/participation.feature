@@ -300,3 +300,10 @@ Feature: Joining a space and deciding when to participate
     When the user opens one member's details on a narrow screen
     Then the details leave the other agents and their names visible
     And the user can select another member without dismissing the current details
+
+  @ES-03
+  Scenario: Following the same agent with the keyboard
+    Given the map has two connected members
+    When the user opens an avatar with the keyboard and closes its details
+    Then the keyboard stays on the same member
+    And disconnecting that member moves focus to a safe navigation control

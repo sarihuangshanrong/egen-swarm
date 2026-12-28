@@ -2356,3 +2356,13 @@ can move directly to another member within six seconds without closing
 the card. Keep the desktop map usable and check 320 px as a narrow
 control. These are local navigation attempts with no delivery or live
 inference.
+
+## Does keyboard focus follow the member?
+
+Start with two scripted clients and keyboard-select an avatar. Check
+focus after selection, Escape, closing details and removal. Require
+the same member after an ordinary redraw. After departure, move to a
+remaining identity or a connection entry point, never another approval
+or disconnect action. Fail on document-body focus, an unintended action
+or a six-second timeout. Count transitions in both languages. No model
+request or delivery is required for navigation.

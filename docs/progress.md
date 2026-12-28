@@ -627,7 +627,15 @@ Retest All four [mobile switches](evidence/README.md#can-a-phone-switch-directly
 
 Gap Browser fixtures cannot establish human consent or remote cost. Independent owners, original review, verified Jev pricing and access, and independent release reviews remain open.
 
-Next Rehearse the mobile changes in the source archive. Check keyboard navigation across membership changes, including focus recovery after disconnect. Keep the current requester decision with its owner.
+Observed Every keyboard transition lost its target when the map or roster was rebuilt.
+
+Decision Restore the same membership and action when available. On departure choose a remaining identity or connection entry point.
+
+Retest [Keyboard selection](evidence/README.md#does-focus-stay-with-the-agent) retained a safe target across all ten checks on desktop and mobile.
+
+Gap These tests cover Chrome with scripted clients. Independent owners, the original requester decision, Jev access, matched tariffs and release reviews remain open.
+
+Next Rehearse the updated archive on both Node versions. Verify the isolated preview without making live calls. Carry the independent owner and provider checks forward without altering the open review.
 
 ## Stage 7 · Continuity
 

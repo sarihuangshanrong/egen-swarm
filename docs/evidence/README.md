@@ -6,6 +6,18 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Does focus stay with the agent?
+
+**2026-12-28 · Keyboard input in Chrome.** Selecting an avatar,
+pressing Escape, using the close button, disconnecting one and then
+both clients lost focus to the page body in all ten observations across
+English desktop and Chinese phone layouts (861 and 434 ms). With focus
+restored by membership, each repeat kept the first three targets on the
+original avatar, then selected the remaining agent and finally the
+empty map's connection button (595 and 392 ms). No unintended action
+occurred. Local scripted agents produced no live calls and no release
+deliveries, so there is no cost per delivery.
+
 ## Can a phone switch directly between agents?
 
 **2026-12-28 · Chrome with three scripted members.** The 390 px
