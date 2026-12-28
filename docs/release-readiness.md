@@ -41,8 +41,11 @@ and continuity evidence before a release decision.
   rehearsal](acceptance.md#rehearsing-the-ten-owner-cases) uses automated
   approvals and includes real expiry deadlines. A signer can withdraw
   during a stalled write. A device can switch one reply to a manual
-  code and keep the folder for later decisions. A local write cannot
-  confirm delivery. The [owner
+  code and keep the folder for later decisions. A changed owner file
+  aborts a pending write if detected before commit. After a rejected
+  paste the signing tab hides a signed check. The owner can restore
+  it with the original check code until the existing deadline. A local
+  write cannot confirm delivery. The [owner
   exercise review](acceptance.md#reviewing-the-owner-exercise) checks
   the reported outcomes in both orders. Operator independence requires
   separate review even when every recorded opinion is positive.

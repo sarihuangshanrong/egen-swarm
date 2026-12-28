@@ -83,7 +83,7 @@ class AlreadySigned extends Error {}
 // This tab has one admission. Keep only operation IDs after clearing
 // a reply so a repeated request cannot prompt for another decision.
 const allowedChecks = new Set<string>();
-let replyWindow: { raw: string; operation: string; scope: string; deadline: number; end: number; expired: boolean } | undefined;
+let replyWindow: { raw: string; operation: string; scope: string; deadline: number; end: number; expired: boolean; hiddenReply?: string } | undefined;
 let refreshClock: (() => void) | undefined;
 let ticking: number | undefined;
 function validWindow() {
@@ -128,7 +128,8 @@ function countdown(member: string, deadline: number) {
         }
         byId("allow")?.remove();
         byId("deny")?.remove();
-        if (output) {
+        if (output || replyWindow.hiddenReply) {
+          replyWindow.hiddenReply = undefined;
           output = "";
           if (!ended) signedCheckHeader();
           details.replaceChildren();
@@ -671,8 +672,7 @@ async function receiveOwner(link: Link) {
   for (const topic of (admission ? ["clean", "workaround"] as const : ["invitation"] as const)) {
     const raw = await link.take(topic, ready);
     if (!raw) continue;
-    output = "";
-    replyWindow = undefined;
+    hideReply();
     const body = JSON.parse(raw);
     if (topic === "invitation" ? body[0] !== "join" : body[0] !== "check" || body[3] !== topic) throw new Error();
     await inspect(raw);
@@ -1000,9 +1000,9 @@ function requester() {
         if (next && reply && state?.pending?.request === pending.request) next.value = reply.value;
       }, "secondary");
     }
-    if (!links.has(pending.name)) field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
-    else if (manualCheck === pending.request) add(main, "p", say("Automatic pickup paused for this check only. Verify the owner and the original deadline.",
-      "仅暂停本次检查的自动收取。请核对所有者和原截止时间。"), "manualNotice");
+    if (!links.has(pending.name) || manualCheck === pending.request) field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
+    if (manualCheck === pending.request) add(main, "p", say("Automatic pickup paused for this check. If a reply is hidden, privately return the original request above to the same owner.",
+      "仅暂停本次检查的自动收取。若签名回复被隐藏，请将上方原请求码私下发回给同一位所有者。"), "manualNotice");
   }
   if (phase === "review") {
     add(main, "p", view.draft!.text);
@@ -1162,13 +1162,20 @@ function activityText(event: State["view"]["events"][number]) {
 
 let key: CryptoKey, pin = "", name = "", output = "";
 let transfer: "writing" | "saved" | "manual" = "manual";
+// Never offer an old reply for a different request. Only a signed
+// check is recoverable, in this tab, with its existing deadline.
+function hideReply() {
+  if (replyWindow && output && allowedChecks.has(replyWindow.operation)) replyWindow.hiddenReply = output;
+  output = "";
+}
 function signedCheckHeader() {
   if (!replyWindow || proposal || ended) return;
-  const mode = replyWindow.expired ? "expired" : links.has(name) ? transfer : "manual";
+  const mode = replyWindow.expired ? "expired" : replyWindow.hiddenReply ? "hidden" : links.has(name) ? transfer : "manual";
   const face = byId(name === "Mira" ? "leftFace" : "rightFace");
   face.classList.toggle("sending", mode === "writing");
   byId("context").textContent = "EGEN / " + (replyWindow.scope === "clean" ? "01" : "02") + " · " + say("SIGNED", "已签署");
   byId("title").textContent = name + {
+    hidden: say(" needs the original request", " 需要核对原请求"),
     writing: say("’s reply is being sent", " 的回复正在传递"),
     saved: say("’s reply is in the folder", " 的回复已写入文件夹"),
     manual: say("’s reply is ready to share", " 的回复待手动传递"),
@@ -1475,6 +1482,11 @@ function owner() {
       const raw = input.value.trim();
       if (replyWindow?.raw === raw && allowedChecks.has(replyWindow.operation)) {
         input.value = "";
+        if (validWindow() && replyWindow.hiddenReply) {
+          output = replyWindow.hiddenReply;
+          replyWindow.hiddenReply = undefined;
+          render();
+        }
         if (validWindow() && output) {
           byId("signedLocally").textContent = say("Already signed. Check delivery with the requester before sending the original reply.",
             "已签署过这项检查。请先向请求人核对是否送达，再决定是否发送原回复。");
@@ -1482,8 +1494,8 @@ function owner() {
         } else byId("deadline").scrollIntoView({ block: "nearest" });
         return;
       }
-      output = "";
-      replyWindow = undefined;
+      hideReply();
+      if (replyWindow?.hiddenReply) render();
       try { await inspect(raw); }
       catch (cause) {
         proposal = undefined;
@@ -1533,6 +1545,11 @@ function owner() {
     return;
   }
   add(details, "h2", linked ? say("Private exchange", "私密传递") : output ? say("Send your reply", "发送你的回复") : say("Your consent", "你的授权"));
+  if (replyWindow?.hiddenReply) {
+    const note = add(details, "p", say("Reply hidden. Ask the requester for the original code for this check and review it again. You won't sign twice.",
+      "原签名回复已隐藏。请向请求人索取本次检查的原请求码，再次核对。无需重复签名。"), "restoreReply");
+    note.setAttribute("role", "status");
+  }
   if (output && !replyWindow?.expired) {
     if (replyWindow) add(details, "p", denied ? describe(denied.scope) + say(" · Denial signed locally", " · 已在本机签署拒绝")
       : say("Signed locally. Only the requester can confirm delivery.",
@@ -1602,6 +1619,7 @@ function memberStatus(member: string) {
     if (verified || halted) return say("Stopped", "已停止");
     if (ended) return say("Awaiting receipt", "等待回执");
     if (proposal) return proposal.scope ? say("Awaiting approval", "待批准检查") : say("Invited", "收到邀请");
+    if (replyWindow?.hiddenReply) return say("Reply hidden", "回复已隐藏");
     if (output && replyWindow) {
       if (!links.has(member) || transfer === "manual") return say("Reply ready", "待手动传码");
       return transfer === "writing" ? say("Sending reply", "正在传递回复") : say("Check delivery", "待核对送达");

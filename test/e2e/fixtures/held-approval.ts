@@ -4,10 +4,10 @@ import type { Member } from "../../../scripts/owner-choices.ts";
 
 // Pause after the real Chrome stream has written the envelope but before
 // close commits it. Only counters leave the signer in the diagnostics.
-export async function holdApproval(page: Page, member: Member, fail = false) {
-  const deadline = await page.evaluate(async ({ member, fail }) => {
+export async function holdApproval(page: Page, member: Member, fail = false, scope: "clean" | "workaround" = "clean") {
+  const deadline = await page.evaluate(async ({ member, fail, scope }) => {
     const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
-    const file = await (await folder.getFileHandle("egen-clean.json")).getFile();
+    const file = await (await folder.getFileHandle("egen-" + scope + ".json")).getFile();
     const request = JSON.parse(await file.text())[4];
     const sign = crypto.subtle.sign.bind(crypto.subtle);
     let signatures = 0;
@@ -20,7 +20,7 @@ export async function holdApproval(page: Page, member: Member, fail = false) {
     proto.createWritable = async function(options) {
       if (this.name === "egen-stop.json") throw new DOMException("Offline", "NotAllowedError");
       const stream = await create.call(this, options);
-      if (this.name !== "egen-clean-answer.json") return stream;
+      if (this.name !== "egen-" + scope + "-answer.json") return stream;
       const write = stream.write.bind(stream), abort = stream.abort.bind(stream);
       stream.write = async data => {
         await write(data);
@@ -40,7 +40,7 @@ export async function holdApproval(page: Page, member: Member, fail = false) {
       return stream;
     };
     return JSON.parse(request)[5] as number;
-  }, { member, fail });
+  }, { member, fail, scope });
   await page.click("#allow");
   await page.locator("body[data-held=yes]").waitFor();
   assert.equal(await page.getAttribute("body", "data-signatures"), "1");

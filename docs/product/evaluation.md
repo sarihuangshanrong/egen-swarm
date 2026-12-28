@@ -3365,3 +3365,58 @@ signer, a visible dispute, one acceptance and two checks. Repeat by
 swapping the two changes. Limit each room to 35 seconds and no model
 charges. This measures changes observable before close, not atomicity
 across files or the trustworthiness of a sync provider.
+
+### Does an interrupted approval survive an unrelated request?
+
+Start at `6ea03f4` with OpenClaw and Hermes in separate disposable
+rehearsal processes, scripted offers and three Chrome profiles.
+Use the fixed offline task. Run each enrollment order. Hold a real
+signed reply after writing but before closing its Chrome stream.
+Remove or replace the signing profile's owner file. Require zero
+committed or mirrored bytes, one signature and manual access to that
+exact reply in three seconds. Never print a private code.
+
+For delivery, interrupt the final check after both clients have made
+their choices. Try the earlier check or an unrelated request before
+copying the recovered reply. Require the original signature and deadline
+to survive and no new approval. Require one verified v2, two starts,
+four device choices, no missing checks and no additional signatures
+for that check. A lost reply is a failed delivery even if a test could
+save a private copy in advance. Measure manual access separately from
+verification. Compare against the existing explicit manual handoff.
+
+For both negative controls interrupt the first approval. Let the other
+owner withdraw before a launch, or wait out the real two-minute deadline
+and submit a copy saved while valid. Require no starts, two missing
+checks, three choices and no acceptance. The withdrawing owner must
+verify the stop. Repeat both orders. Limit delivery and withdrawal to
+75 seconds per room and expiry to 180 seconds. No paid calls. Retain
+all attempts separately from independent owner evidence.
+
+Keeping a stale reply visible conflicts with the earlier [misdirection
+test](#can-an-owner-spot-a-misdirected-or-late-request). Repeat all six
+rooms with the reply hidden after a rejected paste. For delivery, try
+a truncated or earlier request and a request with a changed deadline.
+Switch language and verify neither the reply nor approval controls
+appear. Require an exact match to the original unexpired request to
+restore the same reply within three seconds. For expiry, hold a hidden
+reply past the original deadline. Check it cannot be restored before
+submitting the earlier copy to the requester. Keep the original time
+and price limits. Count both the visible and hidden variants.
+
+Include the downloaded offline signer and reverse enrollment in the
+ordinary browser suite. After the first signature send a check for a
+different admission. Require no visible prior reply, no new buttons
+for approval and no network activity. Open the original request again,
+check that the signature is identical and retain all original acceptance
+and timing checks.
+
+### Can the interrupted approval revision run from clean archives?
+
+Use the same two local Node versions and offline npm cache as the
+requester feedback checkpoint. Rehearse one committed tree twice,
+one runtime at a time with fresh temporary homes. Require identical
+Git contents and compressed digest, complete acceptance under
+300 seconds each, plus the earlier host upgrade and rollback. No
+network inference or external publication. Record any timeout even
+if a repeat passes. This is a development check on one Mac.

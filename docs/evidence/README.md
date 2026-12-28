@@ -5176,3 +5176,52 @@ browser cases without skips. Mobile desk return took 2,141 ms.
 The earlier concurrent timeout remains unexplained. These are
 working tree checks. The last paired offline archive result still
 belongs to `c2e41a2`.
+
+## Can an owner recover a hidden approval?
+
+The [interrupted device approval experiment](../product/evaluation.md#does-an-interrupted-approval-survive-an-unrelated-request)
+used installed OpenClaw and Hermes with scripted decisions on one
+Mac. Three separate Chrome profiles exchanged committed test files.
+An owner file disappeared or changed during the staged write of an
+approval. No reply bytes committed or crossed the mirror. These
+profiles do not establish operator independence.
+
+At `6ea03f4` both owners could initially return the exact signed reply
+manually. Inspecting an earlier or truncated request erased it.
+Each room stayed on the second check, even after four client decisions.
+Neither draft could be accepted. Keeping the reply immediately visible
+rescued both deliveries but exposed a copy button for the previous
+request. This repeated the risk in the [misdirection case](#what-if-the-reply-is-late-or-meant-for-another-agent).
+
+| Version | Rooms | Verified | Missing checks | Starts | Scripted choices | Sum of room ms | Manual access ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Discard on inspection | 2 | 0 | 2 | 2 | 8 | 31,904 | 6–11 |
+| Keep visible | 6 | 2 | 8 | 4 | 20 | 321,177 | 7–18 |
+| Hide pending an exact match | 6 | 2 | 8 | 4 | 20 | 318,889 | 8–11 |
+
+The two enrollment orders ran concurrently in the six-room trials.
+Manual access measures from breaking the folder to displaying the
+original reply, before entering another code. After a rejected paste,
+the final version hid the reply through a language change and a
+second paste with a different deadline. The requester could retrieve
+the original request during manual transfer. Inspecting that exact
+request restored the same signature in 27 and 35 ms. Both rooms
+verified the revised draft with four choices and two starts each.
+
+The four negative controls in each six-room trial produced all eight
+missing checks. The other owner withdrew twice and verified the
+receipts. Two rooms waited out real two-minute windows. The final
+version refused to reveal an expired reply even with the original
+request. Both hosts rejected a copy made before expiry. No negative
+control started a browser check. The disconnected device had already
+made its last choice in both completed rooms. Restoring an approval
+does not restore a lost client connection.
+
+Run `npm run verify:device-approval` for the six cases in sequence.
+The device fixtures made no paid requests. Inference was USD 0 per
+verified result when one existed, excluding hardware and operator
+time. The baseline has no unit price. A separate no-inference
+preflight listed ZCode GLM-5.3-Flash and found no positive Jev rate.
+Seven remaining requests fall short by one for the mixed trial and
+seventeen for the paired trial. Neither provider was called for a
+decision. The earlier HTTP 451 remains the last Jev access result.

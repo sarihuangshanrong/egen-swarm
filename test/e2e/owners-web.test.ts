@@ -513,9 +513,17 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await holder.click("#allow");
       const first = await holder.inputValue("#output");
       const beforeRepeat = posts;
+      if (outcome === "portable" || outcome === "reverse") {
+        const wrongRoom = JSON.parse(request);
+        wrongRoom[1] = "another-admission";
+        await review(holder, JSON.stringify(wrongRoom));
+        await holder.waitForSelector("#restoreReply");
+        assert.match(await holder.innerText("#error"), /different room or agent|不匹配/);
+        assert.equal(await holder.locator("#output,#allow,#deny").count(), 0);
+      }
       await review(holder, request);
       assert.equal(await holder.locator("#allow,#deny,#approvalDial").count(), 0);
-      assert.equal(await holder.inputValue("#output"), first);
+      assert.ok(await holder.inputValue("#output") === first);
       assert.match(await holder.innerText("#signedLocally"), /Already signed|已签署过/);
       assert.ok(await holder.isVisible("#stop"));
       assert.equal(posts, beforeRepeat);

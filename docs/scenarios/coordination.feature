@@ -966,3 +966,18 @@ Feature: Finding work and keeping commitments without a lead
     Then the pending write is aborted without publishing any receipt bytes
     And the requester can return the original receipt privately
     And the other owner's dispute remains visible
+
+  @ES-19 @ES-20
+  Scenario: An unrelated request arrives while a signed reply needs manual delivery
+    Given a folder changed after signing and before committing the reply
+    When the signer inspects an older request or an unrelated code
+    Then the signer sees no old reply or approval controls
+    And only the identical original request can restore that reply before its original deadline
+    And the owner is never asked to sign that check again
+    And a copy received after expiry cannot start the check
+
+  @ES-07 @ES-20
+  Scenario: Another owner leaves during a manual handoff
+    Given a signed first check has not reached the requester
+    When the other owner withdraws and verifies the receipt
+    Then neither browser check can start

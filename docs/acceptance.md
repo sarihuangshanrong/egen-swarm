@@ -665,9 +665,11 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    If the room or agent differs, check the destination with the
    requester. A matching display name alone cannot identify a room. A
    [misdirected request](evidence/README.md#what-if-the-reply-is-late-or-meant-for-another-agent)
-   clears the last reply on inspection. An expired check loses its
-   decision buttons. The host must receive the reply within two
-   minutes even if the devices disagree. Signing does not confirm
+   clears any enrollment reply and hides a signed check reply. If a
+   signature is hidden, ask the requester for the exact original
+   check code. Inspect it again in the same signing tab. The original
+   deadline stays in force. An expired check loses its decision buttons.
+   The host must receive the reply within two minutes even if the devices disagree. Signing does not confirm
    delivery. Reopening the identical request after signing keeps the
    existing reply until expiry. Check delivery with the requester
    before sending that reply. A [resumed tab](evidence/README.md#can-a-signed-reply-outlive-the-check)
@@ -786,8 +788,11 @@ anything. An expired grant cannot be restored.
 - On an owner device with an otherwise working folder, select **Use a
   code for this reply**. The requester selects **Enter signed reply**
   for that member and verifies the code. This pauses automatic pickup
-  for one check. Future offers need the original folder. A disconnected
-  device cannot make new choices through a manual approval code.
+  for one check. If the owner sees **Reply hidden**, send the original
+  request shown above the input privately to that same owner. They
+  can restore the existing reply without signing again. Future offers
+  need the original folder. A disconnected device cannot make new
+  choices through a manual approval code.
 - To withdraw while a reply is being written, select **Sign withdrawal**.
   If the withdrawal also stalls, switch to manual transfer. Send only
   the withdrawal code. The requester uses **Submit an owner’s withdrawal**,
@@ -828,6 +833,11 @@ one redacted `.local/device-field-*.json` with the ten reports. The
 reviewer must still reject a claim of independent operation. Keep this
 packet separate from every live exercise. See the [installed
 rehearsal](evidence/README.md#can-separate-client-installations-reproduce-the-field-review).
+
+Run `npm run verify:device-approval` on a Mac with both clients
+installed to test an interrupted approval. The six scripted cases
+include two real two-minute deadlines. The [results](evidence/README.md#can-an-owner-recover-a-hidden-approval)
+describe what happens if another code is inspected before delivery.
 
 ### Reviewing the owner exercise
 

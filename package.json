@@ -41,6 +41,7 @@
     "measure:review-deadline": "node scripts/measure-review-deadline.ts",
     "measure:receiver": "node scripts/measure-receiver.ts",
     "verify:installations": "node scripts/verify-installations.ts",
+    "verify:device-approval": "node --test test/e2e/device-approval.ts",
     "verify:device-field": "node --test test/e2e/device-field.ts",
     "verify:devices": "EGEN_TEST_INSTALLED_DEVICES=1 node --test test/e2e/owner-device.test.ts",
     "verify:device-failures": "node --test test/e2e/device-failures.ts",

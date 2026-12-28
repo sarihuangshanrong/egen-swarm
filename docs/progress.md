@@ -955,7 +955,15 @@ Retest [Both owner orders](evidence/README.md#can-one-broken-folder-redirect-an-
 
 Gap A folder provider can still copy data or change a file after the last check. Independent owners, the original requester, working Jev access and matched live prices and quality remain outstanding.
 
-Next Test the same interruption on a signed single-use approval. Confirm that aborting a staged reply leaves the exact original signature available to the owner, that expiry still blocks it, and that the other owner can withdraw before any browser launch.
+Observed An older or malformed request erased the only signed reply on both installed devices after folder loss. Simply retaining visible output allowed copying a reply for the wrong request.
+
+Decision Hide the old check reply in its signing tab. Show the requester the exact pending request for a manual handoff. Restore the same signature only for an identical request before the existing deadline. Never retain an enrollment reply for this purpose.
+
+Retest [Interrupted device approvals](evidence/README.md#can-an-owner-recover-a-hidden-approval) preserved both signatures without a second approval. Two deliveries verified. Two withdrawals and two expired replies started no work. The installed clients used scripted offers. The no-inference comparison plans still lacked a positive Jev rate and sufficient request allowance.
+
+Gap Recovery after the last client decision cannot establish an earlier disconnected device can continue making choices. Independent owners, the original requester, verified Jev access and matched live costs and quality remain outstanding.
+
+Next Interrupt the first approval before the device makes its last choice. Compare deliberate manual transfer with a disconnected device. Verify the requester can identify which member is unavailable, keep the first observation, stop promptly and avoid retrying a missing decision or changing the agreed route.
 
 ## Stage 7 · Continuity
 
