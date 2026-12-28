@@ -70,6 +70,7 @@ const rows = [...read("docs/product/requirements.md").matchAll(/^\|\s*(ES-\d+)\s
 const required = new Set(rows);
 if (!rows.length || required.size !== rows.length) errors.push("Expected a nonempty set of unique requirement IDs.");
 const covered = new Set<string>();
+const continuity = new Set<string>();
 let total = 0;
 for (const path of globSync("docs/scenarios/*.feature", { cwd: root }).sort()) {
   const messages = generateMessages(read(path), path, SourceMediaType.TEXT_X_CUCUMBER_GHERKIN_PLAIN, {
@@ -80,6 +81,7 @@ for (const path of globSync("docs/scenarios/*.feature", { cwd: root }).sort()) {
     if (parseError) errors.push(`${path}: ${parseError.message}`);
     if (!pickle) continue;
     total++;
+    if (path.endsWith("continuity.feature")) continuity.add(pickle.name);
     const ids = pickle.tags.map(tag => tag.name.slice(1)).filter(id => /^ES-\d{2,}$/.test(id));
     if (!ids.length) errors.push(`Missing requirement tag on ${pickle.name}`);
     for (const id of ids) {
@@ -88,6 +90,13 @@ for (const path of globSync("docs/scenarios/*.feature", { cwd: root }).sort()) {
     }
   }
 }
+// This guards the index against drift. Runtime and live evidence are
+// checked separately and cannot be inferred from a Markdown link.
+const reviews = read("docs/continuity-review.md").matchAll(/^\| ([^|]+) \| \[.+?\]\(\.\.\/test\/[^)]+\.test\.ts\)/gm);
+for (const [, title] of reviews) {
+  if (!continuity.delete(title!)) errors.push("Duplicate or unknown continuity review: " + title);
+}
+for (const title of continuity) errors.push("Missing continuity review: " + title);
 for (const id of required) if (!covered.has(id)) errors.push(`Missing scenarios for ${id}`);
 console.log(`Found ${steps.size} review steps, ${required.size} requirements and ${total} scenario examples.`);
 if (errors.length) {

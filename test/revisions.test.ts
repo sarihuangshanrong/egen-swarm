@@ -102,3 +102,35 @@ test("Receipt revision controls keep failures, extra checks and the first sessio
   assert.equal(failed.launchesPerVerified, null);
   assert.equal(failed.msPerVerified, null);
 });
+
+test("A complete-looking offline transfer matrix cannot qualify the live comparison", async t => {
+  const { evidence } = await import("../scripts/evidence.ts");
+  const { copyFileSync, mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  t.mock.method(console, "log", () => {});
+  const root = mkdtempSync(join(tmpdir(), "egen-transfer-control-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  copyFileSync("docs/evidence/2026-12-26-revisions-retest.json", join(root, "revisions.json"));
+  const report = JSON.parse(readFileSync("docs/evidence/2026-12-26-growth.json", "utf8"));
+  // This disposable control supplies synthetic observations with the same
+  // case labels. Never alter the historical report or send any request.
+  const rows: Observation[] = report.trials.map((r: Observation) => ({ ...r, actual: r.expected,
+    incomplete: 0, piTokens: 10, wallMs: 20, piEstimatesUsd: [0.001], estimatedModelUsd: 0.001 }));
+  const check = (model: string | null, trials: Observation[], inference = "live") => {
+    const synthetic = { ...report, model, inference, scope: "Temporary audit control", deadlineMs: transferDeadline,
+      trials, ...reviewTransfer(trials) };
+    writeFileSync(join(root, "control.json"), JSON.stringify(synthetic));
+    evidence(root, "| 7 · Continuity · M2 | Verified |");
+  };
+  assert.equal(reviewTransfer(rows).complete, true);
+  assert.throws(() => check(report.model, rows, "none"), /transfer controls/);
+  assert.throws(() => check(null, rows), /transfer controls/);
+  assert.throws(() => check("unmatched", rows), /transfer controls/);
+  for (const change of [{ piEstimatesUsd: [] }, { piEstimatesUsd: [0.002] }, { piTokens: null }]) {
+    const candidate = rows.map((r, i) => i ? r : { ...r, ...change });
+    assert.equal(reviewTransfer(candidate).complete, false);
+    assert.throws(() => check(report.model, candidate), /transfer controls/);
+  }
+  assert.doesNotThrow(() => check(report.model, rows));
+});

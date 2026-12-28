@@ -59,6 +59,8 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    // Only this model is matched by the current Magpie cost reconciler.
+    const metered = data.inference === "live" && data.model === "zhipu/glm-5.3-flash";
     if (data.experiment === "retry-transfer" || data.experiment === "private-transfer") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);
@@ -531,7 +533,7 @@ export function evidence(root: string, roadmap: string) {
       if (live) {
         const prices = attentionPrices(rows, data.jevUsdPerRequest);
         assert.deepEqual(data.prices, prices);
-        if (prices.priced && data.findings && ["rules", "magpie", "jev"].every(mode =>
+        if (metered && data.complete && prices.priced && data.findings && ["rules", "magpie", "jev"].every(mode =>
           data.findings.summary[mode].usdPerVerified !== null)) mixed = true;
         console.log(file, "Estimated USD per correct on-time judgment · rules", prices.rules.usdPerCorrect ?? "unknown",
           "· Pi", prices.magpie.usdPerCorrect ?? "unknown", "· Jev with escalation", prices.jev.usdPerCorrect ?? "unknown");
@@ -569,7 +571,7 @@ export function evidence(root: string, roadmap: string) {
       assert.deepEqual(data.summary, summary);
       if ("deadlineMs" in data) assert.equal(data.deadlineMs, transferDeadline);
       if ("complete" in data) assert.equal(data.complete, complete);
-      if (complete) transfer = true;
+      if (metered && complete && data.complete === true && data.deadlineMs === transferDeadline) transfer = true;
       console.log(file, Object.entries(summary).map(([c, result]) => {
         const cost = result.estimatedModelUsd;
         const unit = cost === null || !result.correct ? "unknown" : (cost / result.correct).toPrecision(4);
@@ -586,7 +588,7 @@ export function evidence(root: string, roadmap: string) {
     assert.deepEqual(arm("jev").length ? summarize(arm("jev")) : null, data.hybrid);
     assert.equal(data.deadlineMs, 30_000);
     assert.deepEqual(compareRelease(arm("rules"), arm("magpie"), arm("jev"), data.jevUsdPerRequest), data.comparison);
-    if (matched && data.experiment === "paired" && data.jevUsdPerRequest > 0
+    if (metered && matched && data.experiment === "paired" && data.jevUsdPerRequest > 0
       && rows.every(r => !r.incomplete && r.estimatedModelUsd !== null)
       && data.magpie.usdPerVerified > 0 && data.hybrid?.usdPerVerified > 0
       && data.comparison.reasons.every((reason: string) =>

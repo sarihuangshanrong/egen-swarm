@@ -2456,3 +2456,28 @@ two orders. Both readers found the same observations, description and
 objection after restart. Removing the statements while retaining the
 expected entry count caused reopening to fail. This check assumes a
 trusted host. It cannot detect a coordinated rewrite of both tables.
+
+## Can past work or an offline control count as agreement?
+
+The [continuity review](../continuity-review.md) connects the scenarios
+to executable checks. Two additional orders used a private support
+method in three later release threads. Each order completed three fresh
+synthetic checks within 31 ms overall. A fourth thread recorded a proposed
+habit. Neither the three observations nor the suggestion assigned the
+next check or spoke for a silent peer. The support text stayed in its
+original notebook. No inference or external billing was involved.
+
+A disposable control with a null model, no per-request estimates and a
+cleared incomplete flag passed the original transfer gate. The underlying
+[historical record](2026-12-26-growth.json) remains unchanged. New
+reports must explicitly identify live inference and the metered model.
+The audit now rejects an offline marker, null or unmatched model,
+missing tokens and missing or inconsistent per-request prices. It also
+requires all cases, timing and declared completion. Metadata checks
+establish internal consistency only. Verifying actual execution still
+requires a review of the authorized run and its private billing source.
+
+The current Stage 6 and 7 reports were checked against in-memory copies
+of the roadmap with each stage marked verified. Both checks refused
+verification. Stage 6 lacked the priced matched comparison and Stage 7
+lacked complete transfer controls.

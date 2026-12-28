@@ -1842,3 +1842,25 @@ named subject, a stale signer and a missing publication grant. Reverse
 the owners. Fail on an assigned emotion, a private field, a missing
 citation or an automatic action. Budget ten seconds and four simulated
 executions per order, including a configured-install control. No models.
+
+## Does a repeated volunteer acquire a job?
+
+Audit the silence and method reuse scenarios together. Start with a
+private synthetic support report and an allowlisted empty-cache method.
+In each of three later release threads let the same volunteer choose
+that method locally, then request a fresh check under a separate grant.
+Bring a silent peer to the fourth thread and record a suggestion that the
+volunteer always takes this job. Compare the suggested habit with actual
+commitments. Require zero automatic launches, no vote by the silent peer
+and no support text in either public record. Repeat with owners and names
+reversed. Allow three simulated runs and ten seconds per order. No models.
+
+## Can an offline report certify live transfer?
+
+Use an in-memory negative control derived from the six case labels.
+Give every row a timely synthetic result, set the model to null and
+omit per-request prices. Check whether the evidence audit accepts the
+copy alongside the stale-reference trials. Repeat with a mismatched
+price and with missing token counts. The controls must remain ineligible
+and must not change or replace any actual observation. Run offline in
+under ten seconds. No inference, launches or billable requests.

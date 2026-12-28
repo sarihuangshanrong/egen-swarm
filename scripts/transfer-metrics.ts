@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { accuracy, sum, type Judgment, type usage } from "./metrics.ts";
+import { accuracy, modelPriceMatches, sum, type Judgment, type usage } from "./metrics.ts";
 
 export const transferDeadline = 15_000;
 const key = [
@@ -39,7 +39,7 @@ export function reviewTransfer(rows: Observation[], pilot = false) {
     assert.ok(row.piTokens === null || (Number.isSafeInteger(row.piTokens) && row.piTokens > 0));
     const price = row.estimatedModelUsd;
     assert.ok(price === null || (Number.isFinite(price) && price > 0));
-    if (row.incomplete || row.wallMs > transferDeadline || price === null) complete = false;
+    if (row.incomplete || row.wallMs > transferDeadline || row.piTokens === null || !modelPriceMatches(row)) complete = false;
   }
   const summary = Object.fromEntries(groups.map(condition => {
     const group = rows.filter(row => row.condition === condition);

@@ -123,7 +123,8 @@ const result = localOwners ? await owners(ownerMode)
   : option === "--history" ? await history()
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
-const report = { started, experiment: option.slice(2), model: offline ? null : "zhipu/glm-5.3-flash",
+const report = { started, experiment: option.slice(2), inference: offline ? "none" : "live",
+  model: offline ? null : "zhipu/glm-5.3-flash",
   scope: localOwners ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
     : offline ? "Synthetic attention controls and local archive readings. No inference."
     : "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };

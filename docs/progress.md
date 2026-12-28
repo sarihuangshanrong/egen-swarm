@@ -411,7 +411,7 @@ Retest The [two-connection matrix](evidence/README.md#who-can-replace-a-signed-m
 
 Gap The host still provisions synthetic signers and scripted responses. Independent owner enrollment, unscripted decisions, Jev access, a verified rate and authorized spend remain outstanding. Cancellation cannot recall input already received.
 
-Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Continue independent continuity work while access is unavailable.
+Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Continue independent release work while access is unavailable.
 
 ## Stage 7 · Continuity
 
@@ -467,7 +467,15 @@ Retest [Both orders](evidence/README.md#do-repeated-failures-establish-a-collect
 
 Gap The observation protocol supports a limited set of local sandbox receipts. No independent transfer advantage is proven. A live transfer matrix still has one incomplete judgment. Fresh live comparison needs authorized inference.
 
-Next Audit every continuity scenario against executable checks and the preserved trial data. Confirm that the incomplete model attempt still prevents Stage 7 verification. Continue independent release checks while authorization is outstanding.
+Observed The [scenario audit](continuity-review.md) identified a missing direct check of repeated volunteers and support method reuse. A disposable null-model transfer report with no matched charges passed the previous verification gate.
+
+Decision Add the cross-space test and check live provenance, token totals and one matched price per request. Keep the previously incomplete attempt in the record and distinguish offline controls from measured transfer.
+
+Retest Both [repeated volunteers](evidence/README.md#can-past-work-or-an-offline-control-count-as-agreement) kept the fourth check unassigned. All 34 scenario titles have a test reference. The offline control and the incomplete historical report cannot qualify.
+
+Gap The Atlas forgotten condition in the four-way live comparison was incomplete. Repeating that comparison requires authorized live inference and matched usage estimates. No claim of independent learning follows from the local exercises.
+
+Next When authorized, repeat all 24 predeclared live transfer judgments in a separate report. Check every attempt, charge and stale reference against the original key. Keep the incomplete run visible. Continue release preparation independently.
 
 ## Stage 8 · Release
 
