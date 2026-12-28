@@ -707,3 +707,24 @@ Feature: Finding work and keeping commitments without a lead
     When the gateway returns an empty file
     Then a new status read shows that usage is unavailable
     And an export with a valid header and no charges shows zero matches
+
+  @ES-01 @ES-07 @ES-19 @ES-20
+  Scenario: A different room has a member with the same name
+    Given an owner enrolled the same member name separately in two rooms
+    When a check reaches the signing tab for the other room first
+    Then that tab explains the mismatch without signing or contacting the requester
+    And no member takes another turn or launches a check
+    When the original request reaches the intended device before its deadline
+    Then the owner sees the requesting agent, check and remaining time
+    And only that approval can launch the check once
+    And an expired check no longer asks its owner to approve
+
+  @ES-07 @ES-19 @ES-20
+  Scenario: A signer receives the same check after allowing it once
+    Given a signed reply has not reached the requester
+    When the owner inspects the same request again
+    Then the original reply stays available until its original deadline
+    And there is no second decision or automatic delivery
+    When the signing tab observes expiry and its device clock moves back
+    Then inspecting the same request cannot restore the buttons or the reply
+    And withdrawal remains available

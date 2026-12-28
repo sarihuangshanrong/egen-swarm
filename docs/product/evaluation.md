@@ -2769,3 +2769,51 @@ four hypothetical verified deliveries. An ambiguous partial price,
 requester-visible ID, extra call or change to the original packet
 fails. The extra invoice fields are proposals and do not establish
 that any real provider offers this evidence.
+
+### A check reaches a different room first
+
+Compare the two accepted installed rooms at 07916c9 with one new
+accepted room per enrollment order. Before the first check reaches
+the intended device, paste its exact request into a separate signing
+profile enrolled under the same member name in another room. The
+baseline signer uses a generic error and labels a manual pending
+approval as selected. Require a specific wrong destination message,
+no signature, network activity, extra decision or launch on refusal.
+The other room must remain open for its original grant.
+
+Deliver the unchanged request to its intended device. Show the agent,
+scope and remaining time in the approval view, including after a
+language switch. Never present an expired check as awaiting approval.
+Require exactly four choices, two single launches, one verified v2
+and two confirmations per accepted room within 60 seconds including
+cleanup. Retain the eight remaining controls and the existing expiry
+limit of 180 seconds. Record attempts, refusal counts, missing checks,
+latencies and USD per verified delivery using scripted device pricing.
+No paid requests or personal sessions are part of this exercise.
+
+### A replay browser stops responding
+
+The first 390 px replay in the combined run remained open for over
+three minutes with no test deadline. Retain the interrupted result.
+Set a 30 s test deadline for each viewport, covering page creation
+as well as navigation. In a disposable copy of the replay test,
+substitute a never-settling page creation after registering browser
+cleanup. Expect a nonzero test result within 40 s, including cleanup
+of the responsive browser in this control. Then require the two
+unchanged replay paths to pass under the new deadline and repeat
+acceptance. This control cannot diagnose the original hang. It uses
+no member tasks, check launches or paid calls.
+
+### The owner sees the same manual check twice
+
+Use a fresh signing tab for each name and an in-memory scripted
+room. Enroll the other member first. Sign the first check locally,
+withhold the reply and paste the identical request back into the
+same tab. Also exercise reinspection after observed expiry followed
+by clock rollback. Compare with a single inspection. A repeat must
+never solicit a second signature, change a decision or reopen a
+closed window. Keep a valid unsent reply available only until the
+original deadline. Check a new second operation independently and
+retain withdrawal. Count offers, signatures, launches and any
+delivery separately. Allow 30 seconds per profile with a controlled
+clock. No real account, operation or private exchange is involved.

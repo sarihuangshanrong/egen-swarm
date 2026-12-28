@@ -779,7 +779,23 @@ Retest [Twelve itemized controls](evidence/README.md#can-an-itemized-rehearsal-e
 
 Gap No established billing source links disjoint charges to all turns. Two independently provisioned owners, live Jev access, matched costs and the original requester review remain outstanding.
 
-Next Deliver the first check request to an unrelated signing tab during the installed exercise. Require refusal with no new turn or launch, then recover through the intended device before the original deadline. Vary the enrollment order and preserve both reports.
+Observed A signing tab showed only a selected member while waiting for a decision. The first installed expiry removed the buttons while its portrait still requested approval.
+
+Decision Show the requesting agent, check and remaining window together. Inspect a misdirected request offline in another room under the same member name before the intended device receives it.
+
+Retest The [installed routing packet](evidence/README.md#what-if-another-room-has-the-same-agent-name) passed all ten rooms. Both misdeliveries produced no signature or network request. Each correct device completed two checks with one launch per check.
+
+Gap The two grants shared a test machine. Chrome directory mirroring and scripted choices cannot establish independent operation.
+
+Observed Reinspecting the same signed request discarded an unsent reply and offered a new decision. Even an observed expiry followed by clock rollback could expose the controls again.
+
+Decision Preserve the existing reply only in its original window. Remember signed operation IDs for the lifetime of the tab.
+
+Retest [Both owners](evidence/README.md#can-a-repeat-request-solicit-another-signature) signed once each per case across eight controls. Reinspection, clock rollback and reformatted input produced no new decision. The [replay timeout](evidence/README.md#can-a-stalled-replay-block-acceptance) also failed a stalled control before the full acceptance retry passed.
+
+Gap Two independently provisioned owners, itemized pricing, live Jev access and the original requester review remain outstanding. A signing tab cannot confirm host delivery on its own.
+
+Next Delay the first signed check in transit until after the owner has withdrawn. Verify the withdrawal reaches the requester first in both enrollment orders. Release the delayed answer and check the stopped room, original receipt, zero launches and missing checks.
 
 ## Stage 7 · Continuity
 

@@ -575,3 +575,29 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
  .welcome #deviceLabel{margin:15px 0}
  .welcome #deviceStart button{width:100%}
 }
+
+/* A check uses the owner's existing two-minute clock. */
+.approving .hero{position:relative;isolation:isolate;padding:48px 0 30px}
+.approving .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#b5e7ff44 .8px,transparent 1px) 0 0 / 17px 17px;mask-image:linear-gradient(95deg,transparent 12%,#000 80%,transparent)}
+.approving .link-art{width:44%;min-height:150px;align-items:start}
+.approving .link-art>div{padding-top:16px}
+.approving .link-art:before,.approving .link-art:after{top:13%;height:43%}
+.approving .link-art i{top:59px}
+.approving #wave{height:126px;top:-4px}
+.approving .link-art b{margin-top:16px}
+.approving .avatar{width:86px;height:86px}
+.approving .avatar:not(:has(#approvalDial)){transform:scale(.78);filter:brightness(.85)}
+.approving .waiting{box-shadow:0 0 55px color-mix(in srgb,currentColor 42%,transparent)}
+.approving .waiting:before{content:"";position:absolute;inset:-19%;border-radius:50%;background:repeating-conic-gradient(currentColor 0 1deg,transparent 1deg 6deg);mask-image:radial-gradient(closest-side,transparent 95%,black 96%)}
+#approvalDial{position:absolute;inset:-12%;width:124%;height:124%;transform:rotate(-90deg);fill:none;stroke:var(--aqua);stroke-width:2.8;stroke-dasharray:120}
+#approvalDial .urgent{stroke:#ffac94}
+@media(prefers-reduced-motion:no-preference){
+ .approving .link-art:has(.waiting) #wave path:nth-child(5n){animation:traceSignal 6s linear infinite}
+}
+@media(max-width:780px){
+ .approving .hero{padding:22px 0 14px;gap:10px}
+ .approving .link-art{width:min(380px,100%);min-height:115px}
+ .approving .avatar{width:58px;height:58px}
+ .approving .link-art i{top:45px}
+ .approving #wave{height:90px;top:0}
+}

@@ -5,10 +5,12 @@ import type { Member } from "../../../scripts/owner-choices.ts";
 
 // Three origins, three separate Chrome profiles. Only copy committed
 // envelopes between the two private directories for a given owner.
-export async function select(page: Page, member: Member, target: Page) {
+export async function select(page: Page, member: Member, target: Page, beforeClean?: (request: string) => Promise<void>) {
   const binding = "mirror" + member;
   await page.exposeFunction(binding, async (key: string, text: string) => {
-    assert.equal(JSON.parse(text)[1], member);
+    const envelope = JSON.parse(text);
+    assert.equal(envelope[1], member);
+    if (envelope[3] === "clean") await beforeClean?.(envelope[4]);
     await target.evaluate(async ({ id, key, text }) => {
       const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle(id, { create: true });
       const dest = await folder.getFileHandle(key, { create: true });

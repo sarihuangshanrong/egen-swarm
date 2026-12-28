@@ -4049,3 +4049,106 @@ and incomplete transfer controls, respectively.
 A read-only GitHub check returned disabled for private vulnerability
 reporting. No setting changed. The source rehearsal provides no
 authorization to publish and no evidence of a confidential contact.
+
+## What if another room has the same agent name?
+
+The [installed baseline](2026-12-28-installed-device-field.json)
+delivered the first check directly. In a separate manual signing
+profile both Mira and Jules still showed “Selected” while awaiting a
+decision at 1280, 390 and 320 px. Inspection of a different grant
+cleared the old reply with a generic warning.
+
+In the new accepted cases a fourth Chrome profile first enrolled
+the same name under a separate grant in another room. Only the first
+synthetic check text reached that profile. Both orders produced a
+specific mismatch message without a signing call, a new reply, a
+network request from that page or a launch. The unrelated room
+remained in enrollment with its original member. After three choices
+and two enrollment replies, the intended device received the same
+request. Both checks ran once each. The two confirmations per room
+were automated. No real owner codes were used.
+
+| Case | Initial forward ms | Initial reverse ms | Retest forward ms | Retest reverse ms |
+| --- | ---: | ---: | ---: | ---: |
+| Expired | 136,071 | 151,554 | 152,208 | 136,605 |
+| Accepted | 26,705 | 36,452 | 47,210 | 22,126 |
+| Recovered | 25,959 | 23,824 | 30,303 | 21,075 |
+| Withdrawn | 14,633 | 19,972 | 18,140 | 13,443 |
+| Denied | 27,328 | 16,218 | 14,693 | 14,083 |
+
+The first run failed one of ten rooms. The forward signer removed
+both decision buttons on time but its portrait still said “Awaiting
+approval”. The timer looked for a ring before it existed. The fix
+reads the current ring on each tick and closes the status on both
+screens. It landed while the first batch was running. The reverse
+room therefore used newer code. The incomplete batch produced no
+eligible packet. Its nine exported outcomes included four simulated
+deliveries and ten missing checks. The unexported expiry launched
+neither check. Each batch recorded 34 choices and eight launches.
+Inspection of the wrong grant took 78 and 73 ms initially, then
+99 and 46 ms. Wall times include teardown. Other local suites ran
+concurrently, so these differences cannot isolate routing overhead.
+
+The [fresh ten-room packet](2026-12-28-device-routing-field.json)
+passed all deadlines in 247,039 ms with summed host duration 418,464 ms.
+It records four scripted deliveries, eight confirmations, twelve missing
+checks and zero independent two-client deliveries. Each batch cost
+USD 0 per simulated delivery under device-fixture pricing. Live cost
+is unknown. In a separate Node 22.19 browser check the portrait ring
+matched 65 and 30 seconds remaining. Both agents lost their controls
+at zero even after changing languages and moving the test clock back
+45 seconds. Both enrollment orders used real two-minute deadlines in
+the installed retest. No private operator identity or invoice is
+established by these results.
+
+## Can a repeat request solicit another signature?
+
+Two initial signing tabs offered both decisions again when given the
+exact check they had already signed. Mira lost the unsent reply after
+65 ms. Jules saw both buttons again after expiry and simulated clock
+rollback in a 66 ms inspection. The owner did not sign again. Neither
+reply was submitted. Two initial correction probes took 73 and 65 ms.
+They kept the current reply and hid the expired one respectively.
+
+The signing tab now recognizes a repeat of the current approval
+without rebuilding its clock. The tab remembers the operation ID
+even after clearing a reply. A different room cannot retrieve it.
+The [browser regression](../../test/e2e/owners-web.test.ts) exercises
+both enrollment orders, a portable signer, a new second check and
+a reformatted stale request after clock rollback.
+
+Eight fresh scripted controls counted browser check signatures after
+enrollment. Times below run from the first approval click through
+inspection, in milliseconds. Profile creation through inspection took
+454 to 722 ms per case. Each profile produced exactly one check
+signature. All retained withdrawal. No duplicate opened a decision.
+
+| Owner | Once | Repeat | Expire and roll back | Repeat after rollback |
+| --- | ---: | ---: | ---: | ---: |
+| Mira | 39 | 67 | 37 | 64 |
+| Jules | 39 | 129 | 75 | 81 |
+
+The twelve isolated probes withheld all replies. They launched zero
+checks and delivered zero drafts, leaving 24 missing checks. The
+rules fixture had no model turns or charges. Price per delivery is
+undefined. In the full browser retest the ordinary, offline portable
+and reversed cases did submit the original reply and completed both
+launches in 3,057, 3,481 and 3,033 ms respectively. The separate
+Node 22.19 signing suite also passed with the reformatted input.
+
+## Can a stalled replay block acceptance?
+
+In the first combined run the 390 px replay stopped at page creation.
+The disposable Chrome process was terminated after about four minutes.
+The recorded duration was 239,556 ms. The other 18 browser cases passed.
+Both replays passed an isolated retry in 6,217 ms. The reason for the
+original stall remains unknown.
+
+A 30 s whole-test deadline now covers each viewport, including page
+creation. With a deliberately unresolved page promise in a disposable
+copy, the runner reported one cancellation and exited unsuccessfully
+in 30,443 ms. That test used a responsive browser for teardown. The
+full acceptance retry passed 476 unit and integration tests, 41 CLI
+checks and 19 browser checks with no skips. The two replay cases took
+3,176 and 2,725 ms. These replay controls made no paid calls and
+attempted no deliveries.

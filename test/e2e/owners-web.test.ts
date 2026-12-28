@@ -361,6 +361,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     await other.locator("#error").waitFor();
     assert.equal(await other.locator("#output,#allow,#deny").count(), 0);
     assert.match(await other.innerText("#error"), other === a ? /Mira/ : /Jules/);
+    assert.match(await other.innerText("#error"), /different room or agent|不匹配/);
     assert.equal(await host.locator("#accept").count(), 0);
     if (outcome === "resume") {
       for (const delta of [-30_000, 121_000]) {
@@ -377,6 +378,11 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     }
     await review(holder, request);
     await holder.locator("#allow").waitFor();
+    const face = holder === a ? "#leftFace" : "#rightFace";
+    assert.match(await holder.innerText(face + "State"), /Awaiting approval|待批准检查/);
+    assert.match(await holder.innerText("#title"), holder === a ? /Mira/ : /Jules/);
+    const arc = holder.locator(face + " #approvalDial circle");
+    assert.match(await arc.getAttribute("stroke-dashoffset") ?? "", /^\d+$/);
     for (const page of [holder, host]) {
       assert.match(await page.innerText("#deadline"), holder === a ? /Mira/ : /Jules/);
       assert.match(await page.innerText("#deadline"), /[12]:[0-5][0-9]/);
@@ -399,11 +405,28 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.ok(expired);
         await holder.click("#language");
         assert.equal(await holder.locator("#output,#signedLocally").count(), 0);
+        await review(holder, request);
+        assert.equal(await holder.locator("#allow,#deny,#output").count(), 0);
+        assert.match(await holder.innerText("#deadline"), /过期|expired/);
       } else await holder.clock.setFixedTime(new Date(Date.now() + 121_000));
       await holder.locator("#allow").waitFor({ state: "detached" });
       assert.equal(await holder.locator("#deny,#output").count(), 0);
       assert.ok(await holder.isVisible("#stop"));
       assert.match(await holder.innerText("#deadline"), /过期|expired/);
+      if (outcome === "late") {
+        assert.equal(await arc.getAttribute("stroke-dashoffset"), "120");
+        assert.match(await holder.innerText(face + "State"), /Window closed|授权窗口已关闭/);
+        await holder.click("#language");
+        assert.equal(await holder.locator("#allow,#deny").count(), 0);
+        assert.equal(await arc.getAttribute("stroke-dashoffset"), "120");
+      } else {
+        // Reformatted input no longer matches the current text, but
+        // it is still the same operation after the clock rollback.
+        await review(holder, JSON.stringify(JSON.parse(request), null, 1));
+        assert.match(await holder.innerText("#error"), /Already signed|已签署过/);
+        assert.equal(await holder.locator("#allow,#deny,#output").count(), 0);
+        assert.ok(await holder.isVisible("#stop"));
+      }
       assert.equal(before, posts);
       assert.deepEqual(choices, []);
       assert.deepEqual(calls, []);
@@ -456,6 +479,13 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     } else {
       await holder.click("#allow");
       const first = await holder.inputValue("#output");
+      const beforeRepeat = posts;
+      await review(holder, request);
+      assert.equal(await holder.locator("#allow,#deny,#approvalDial").count(), 0);
+      assert.equal(await holder.inputValue("#output"), first);
+      assert.match(await holder.innerText("#signedLocally"), /Already signed|已签署过/);
+      assert.ok(await holder.isVisible("#stop"));
+      assert.equal(posts, beforeRepeat);
       await submit(first.replace("allow-once", "deny"), true);
       assert.deepEqual(calls, []);
       if (outcome === "clarify" || mismatch) await loseResponse();

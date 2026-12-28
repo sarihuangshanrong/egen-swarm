@@ -522,12 +522,18 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    **Verify reply** once per owner. Both members get the same public task.
 4. For each held check, send the new request to the named member's owner.
    The owner reviews the operation and chooses **Allow once** or **Deny**.
-   Confirm the member and remaining time on both screens. A
+   Confirm the member and remaining time on both screens. The signing
+   page names the agent and distinguishes first use from a launch
+   after setup. The ring around its portrait follows the text timer.
+   If the room or agent differs, check the destination with the
+   requester. A matching display name alone cannot identify a room. A
    [misdirected request](evidence/README.md#what-if-the-reply-is-late-or-meant-for-another-agent)
    clears the last reply on inspection. An expired check loses its
    decision buttons. The host must receive the reply within two
    minutes even if the devices disagree. Signing does not confirm
-   delivery. A [resumed tab](evidence/README.md#can-a-signed-reply-outlive-the-check)
+   delivery. Reopening the identical request after signing keeps the
+   existing reply until expiry. Check delivery with the requester
+   before sending that reply. A [resumed tab](evidence/README.md#can-a-signed-reply-outlive-the-check)
    clears expired replies. Verify the current state on the requester
    screen before trying another action. A fresh holder dispatch starts
    Chrome on the requester machine. No new permission carries over to
@@ -635,7 +641,13 @@ two rooms at once with separate Chrome profiles, fresh source copies,
 installed clients and scripted offers. It starts no paid route.
 
 For each enrollment order it runs acceptance, lost-response recovery,
-expiry, withdrawal at the first approval and denial. A recovery consumes
+expiry, withdrawal at the first approval and denial. Before delivery
+in each acceptance case, the runner enters the first check in a
+different room's signing tab under the same member name. Expect one
+refusal, no new signature or network traffic from that tab and no
+additional decision or launch. The original device must receive the
+unchanged check within the same window. Only the synthetic exercise
+should copy a request across rooms. A recovery consumes
 the first successful response without showing it to the requester,
 then reads room status once. The per-room limit including teardown is
 180 seconds for expiry and 60 seconds otherwise. Inspect the reported

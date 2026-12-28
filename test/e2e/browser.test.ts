@@ -11,7 +11,7 @@ const results = {
 };
 
 for (const [width, height] of [[1280, 900], [390, 844]] as const) {
-  test(`Public replay / ${width}px / navigation, evidence and privacy`, async t => {
+  test(`Public replay / ${width}px / navigation, evidence and privacy`, { timeout: 30_000 }, async t => {
     const chrome = await launchChrome();
     t.after(() => chrome.close());
     const page = await chrome.newPage({ viewport: { width, height }, offline: true });

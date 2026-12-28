@@ -75,7 +75,12 @@ const describe = (scope: string) => scope === "clean" ? say("First launch offlin
   : say("Offline launch after online setup", "完成联网设置后离线启动");
 // A local clock can rule out a reply. Only the host can accept one.
 class ClockError extends Error {}
-let replyWindow: { deadline: number; end: number; expired: boolean } | undefined;
+class WrongAdmission extends Error {}
+class AlreadySigned extends Error {}
+// This tab has one admission. Keep only operation IDs after clearing
+// a reply so a repeated request cannot prompt for another decision.
+const allowedChecks = new Set<string>();
+let replyWindow: { raw: string; operation: string; deadline: number; end: number; expired: boolean } | undefined;
 let refreshClock: (() => void) | undefined;
 let ticking: number | undefined;
 function validWindow() {
@@ -96,13 +101,28 @@ function countdown(member: string, deadline: number) {
     const skew = signer && left > 120_000;
     const seconds = skew || replyWindow?.expired ? 0 : Math.max(0, Math.ceil(windowLeft / 1000));
     clock.classList.toggle("urgent", seconds <= 30);
+    const dial = byId("approvalDial")?.querySelector("circle");
+    if (dial) {
+      dial.setAttribute("stroke-dashoffset", String(120 - Math.min(120, seconds)));
+      dial.classList.toggle("urgent", seconds <= 30);
+    }
     remaining.textContent = seconds ? say("Reply in ", "剩余 ") + Math.floor(seconds / 60)
       + ":" + String(seconds % 60).padStart(2, "0") : skew
       ? say("Check device time", "请核对设备时间") : say("Check expired", "检查授权已过期");
     if (!seconds) {
       clearInterval(ticking);
+      if (!signer || dial) {
+        const face = byId(member === "Mira" ? "leftFace" : "rightFace");
+        face.classList.remove("pending", "waiting");
+        byId(face.id + "State").textContent = say("Window closed", "授权窗口已关闭");
+      }
       if (signer && replyWindow) {
         replyWindow.expired = true;
+        if (dial) {
+          byId("title").textContent = name + say(" can no longer run this check", " 的检查授权已截止");
+          byId("intro").textContent = say("Check the room status with the requester. Keep this tab open.",
+            "请向请求人核对房间状态，并保留当前标签页。");
+        }
         byId("allow")?.remove();
         byId("deny")?.remove();
         if (output) {
@@ -927,11 +947,13 @@ async function inspect(raw: string) {
     const bytes = Uint8Array.from(atob(invitation.hostPin), c => c.charCodeAt(0));
     const host = await crypto.subtle.importKey("spki", bytes, "Ed25519", false, ["verify"]);
     proposal = { ...invitation, host };
-  } else if (admission && input.length === 6 && input[0] === "check" && input[1] === admission.id
+  } else if (admission && input.length === 6 && input[0] === "check"
     && typeof input[2] === "string" && /^[a-f0-9-]{36}$/.test(input[2])
     && ["clean", "workaround"].includes(input[3]) && input[4] === 1) {
+    if (input[1] !== admission.id) throw new WrongAdmission();
+    if (allowedChecks.has(input[2])) throw new AlreadySigned();
     fresh(input[5], 120_000);
-    replyWindow = { deadline: input[5], end: performance.now() + (input[5] - Date.now()), expired: false };
+    replyWindow = { raw, operation: input[2], deadline: input[5], end: performance.now() + (input[5] - Date.now()), expired: false };
     proposal = { raw, deadline: input[5], scope: input[3], id: admission.id };
   } else throw new Error();
   output = "";
@@ -969,6 +991,7 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
     fresh(request!.deadline, request!.scope ? 120_000 : 600_000);
   }
   if (request?.host) admission = { id: request.id, host: request.host, invite: request.raw, deadline: request.deadline };
+  if (action === "allow-once") allowedChecks.add(replyWindow!.operation);
   output = JSON.stringify([name, action, proof]);
   if (action === "stop" || action === "deny") ended = action;
   // The reply can expire before the host confirmation reaches this tab.
@@ -1170,14 +1193,29 @@ function owner() {
     }
     const input = field(main, "code", admission ? say("Check request or final receipt", "检查请求码或最终回执") : say("Private invitation", "私密邀请"));
     button(main, "inspect", say("Review request", "查看请求"), async () => {
+      const raw = input.value.trim();
+      if (replyWindow?.raw === raw && allowedChecks.has(replyWindow.operation)) {
+        input.value = "";
+        if (validWindow() && output) {
+          byId("signedLocally").textContent = say("Already signed. Check delivery with the requester before sending the original reply.",
+            "已签署过这项检查。请先向请求人核对是否送达，再决定是否发送原回复。");
+          (byId("output") as HTMLTextAreaElement).focus();
+        } else byId("deadline").scrollIntoView({ block: "nearest" });
+        return;
+      }
       output = "";
       replyWindow = undefined;
-      try { await inspect(input.value.trim()); }
+      try { await inspect(raw); }
       catch (cause) {
         proposal = undefined;
         render();
         error.hidden = false;
-        error.textContent = name + (cause instanceof ClockError
+        error.textContent = name + (cause instanceof AlreadySigned
+          ? say(" · Already signed. Check delivery with the requester.", " · 已签署过这项检查，请向请求人核对是否送达。")
+          : cause instanceof WrongAdmission
+          ? say(" · This request is for a different room or agent. Nothing was signed. Ask the requester to check the destination.",
+            " · 请求与本页的房间或智能体不匹配，未签名。请让请求人核对接收方。")
+          : cause instanceof ClockError
           ? say(" · Outside the time window. Check both clocks and the deadline.",
             " · 已超出有效时间，请核对双方设备时间和截止时间。")
           : say(" · Check the member, original tab, full code and deadline.",
@@ -1245,8 +1283,8 @@ function memberStatus(member: string) {
     if (verified && denied) return say("Check denied", "检查被拒绝");
     if (verified || halted) return say("Stopped", "已停止");
     if (ended) return say("Awaiting receipt", "等待回执");
-    if (deviceMode && proposal) return proposal.scope ? say("Awaiting approval", "待批准检查") : say("Invited", "收到邀请");
-    if (deviceMode && admission) return say("Signed", "已签署");
+    if (proposal) return proposal.scope ? say("Awaiting approval", "待批准检查") : say("Invited", "收到邀请");
+    if (admission) return say("Signed", "已签署");
     if (deviceMode && links.has(member)) return say("Folder connected", "文件夹已连接");
     return say("Selected", "已选择");
   }
@@ -1261,6 +1299,27 @@ function memberStatus(member: string) {
   if (view.work.draft.holder === member) return view.draft ? say("Wrote v", "已起草 v") + view.draft.version : say("Draft holder", "已认领草稿");
   if (view.events.some(e => e.type === "draft.challenged" && e.actor === member)) return say("Challenged v1", "已质疑 v1");
   return say("Joined", "已加入");
+}
+function approvalHero(scope: string) {
+  byId("context").textContent = "EGEN / " + (scope === "clean" ? "01" : "02") + " · " + say("BROWSER CHECK", "浏览器检查");
+  byId("title").textContent = name + (scope === "clean"
+    ? say(" wants to test first use", " 想验证首次启动")
+    : say(" wants to test a second launch", " 想验证再次启动"));
+  byId("intro").textContent = (scope === "clean"
+    ? say("Can a new user start the app without a connection?", "新用户第一次打开应用，断网也能用吗？")
+    : say("Will it work offline after one online setup?", "先联网设置一次，再断网还能打开吗？"))
+    + say(" Keep this signing tab open.", " 请保持签署页打开。");
+  const face = byId(name === "Mira" ? "leftFace" : "rightFace");
+  face.classList.add("waiting");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.id = "approvalDial";
+  svg.setAttribute("viewBox", "0 0 100 100");
+  const arc = document.createElementNS(svg.namespaceURI, "circle");
+  for (const [key, value] of Object.entries({ cx: 50, cy: 50, r: 48, pathLength: 120 })) {
+    arc.setAttribute(key, String(value));
+  }
+  svg.append(arc);
+  face.append(svg);
 }
 function render() {
   clearInterval(ticking);
@@ -1285,7 +1344,7 @@ function render() {
       jump.setAttribute("aria-label", say("Choose ", "选择 ") + member);
       jump.onclick = () => byId(member).click();
     }
-    byId(side).classList.remove("keyIssue", "keyEntered");
+    byId(side).classList.remove("keyIssue", "keyEntered", "waiting");
     byId(side).classList.toggle("disputed", signer ? member === name && accepted?.verdict === "disputed"
       : !uncertain && !!state?.outcomes.some(o => o.name === member && o.verdict === "disputed"));
     byId(side).classList.toggle("pending", !uncertain && state?.pending?.name === member);
@@ -1300,6 +1359,10 @@ function render() {
   withdrawalControl();
   renderDevice();
   if (signer) owner(); else requester();
+  byId("approvalDial")?.remove();
+  const scope = signer && !ended && !halted && !accepted && proposal?.scope;
+  document.body.classList.toggle("approving", !!scope);
+  if (scope) approvalHero(scope);
   validWindow();
 }
 byId("language").onclick = () => {
