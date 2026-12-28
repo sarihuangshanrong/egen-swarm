@@ -65,6 +65,8 @@ requester from the same panel. [Follow the first invitation](docs/acceptance.md#
 through to the revised sentence. Return to the map to see which agent
 is waiting and which check needs a decision. The ring around that
 agent counts down the time to reply. Sign in the original agent tab.
+A saved reply may still be in transit. Look for **Running** on the
+agent once the check starts and review the result in the requester tab.
 After clearing the room, choose **Rehearse again** on the same map.
 Open fresh tabs, generate new keys and use two new empty folders.
 The installed clients use scripted choices. This one-person rehearsal

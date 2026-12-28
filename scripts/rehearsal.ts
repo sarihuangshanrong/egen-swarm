@@ -1,18 +1,19 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import type { BrowserCheck } from "./desk-browser.ts";
 import { startDesk } from "./desk.ts";
 import { startOwnerAgent } from "./owner-agent.ts";
 import { startOwners } from "./owners.ts";
 
 // One operator, four origins. Keep the ordinary desk, its stored grants,
 // model configuration and any service on the default ports untouched.
-export async function startRehearsal() {
+export async function startRehearsal(check?: BrowserCheck) {
   const services: { close(): void | Promise<void> }[] = [];
   async function close() {
     await Promise.all(services.splice(0).map(service => service.close()));
   }
   try {
-    const requester = await startOwners(0);
+    const requester = await startOwners(0, check);
     services.push(requester);
     const mira = await startOwnerAgent("Mira", "rehearsal", requester.bindRehearsal);
     services.push(mira);

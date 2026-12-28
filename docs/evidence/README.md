@@ -4924,3 +4924,95 @@ The combined time exceeded the archive runner's 300 s limit under
 this concurrent load. This was a working-tree test, not an archive
 rehearsal. After the separate reader adjustment, type checking and
 all five default rehearsal tests passed on Node 26.
+
+## Can a saved reply be mistaken for a running check?
+
+The [transfer trial](../product/evaluation.md#can-the-operator-distinguish-signing-from-starting-a-browser-check)
+used one Mac, installed OpenClaw and Hermes with scripted offers,
+automated Chrome approvals and test folders. The final answer was
+committed locally before the copy to the requester. The room had
+zero starts for that check and one missing check. After resuming
+the copy the test held the real browser result before verification.
+
+At 197cdb3 both signers correctly reported local storage. While waiting
+the map directed the operator back to the signing tab without explaining
+that the requester had no answer. After dispatch it showed general
+activity without naming the agent or check. Both display tests failed
+despite successful delivery. Jules first took 29,711 ms at 320 px in
+Chinese and Mira first took 24,597 ms at 1280 px in English. Each
+used four decisions, launched both checks once, missed neither and
+verified one delivery. Neither pair advanced to its second room.
+
+With the change, dispatch after owner verification starts the running
+indicator. The clock and approval prompt disappear. Withdrawal
+takes precedence even if a late browser result arrives. The table
+shows the first round and its clean repeat in the other order. The
+wait column measures returning to the map with the answer saved.
+Running measures from releasing the copy. Durations are milliseconds.
+
+| First signer | Writer action | Wait | Running | First room | Second room | Verified | Missing |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Jules | Withdrew before copy | 1,013 | None | 25,472 | 21,607 | 1 | 1 |
+| Jules | Continued | 1,048 | 1,290 | 23,349 | 20,401 | 2 | 0 |
+| Mira | Withdrew before copy | 1,066 | None | 22,138 | 22,797 | 1 | 1 |
+| Mira | Continued | 1,062 | 1,294 | 23,346 | 21,620 | 2 | 0 |
+
+Each room used four decisions. Only the first check ran in the two
+withdrawals, including after the delayed copy arrived. The other six
+rooms each verified one delivery with exactly two starts. No extra
+requester status read, unexpected origin or page error was recorded.
+Each verified delivery used USD 0 in model charges by construction.
+Compute and operator time were unpriced. There is no unit cost for a
+withdrawal. These results do not establish operator independence.
+
+A separate [requester trial](../product/evaluation.md#what-should-a-requester-see-before-verification-returns)
+used rule-based clients, two fixture signers and a held first check.
+With Mira and Jules first respectively, the original page kept the
+approval timer visible before the server received the reply and after
+dispatch. The two failing runs took 1,881 and 1,134 ms. After correction
+the page acknowledged submission within 86 and 31 ms. Total times were
+2,589 and 1,155 ms. In each of the four runs an invalid answer was
+rejected, one check started and the writer withdrew before the result
+was released. One start remained unresolved, both checks were missing
+and no delivery was verified. No model ran. No automatic retry or
+extra status read occurred.
+
+Two Chinese visual checks with rule-based clients and real Chrome
+checks took 4,609 ms at 1360 px and 4,576 ms at 320 px. The running
+indicator appeared after 846 and 1,323 ms. Each verified one delivery,
+with two starts, no missing check and zero model cost.
+
+On Node 22.19.0 the two requester controls took 1,560 and 1,565 ms
+with feedback within 103 and 48 ms. Each recorded one unresolved
+start, two missing checks and no verified delivery. In the installed
+pairs Jules first completed in 31,807 and 22,851 ms, with a running
+indicator after 1,296 ms. Mira first completed in 23,431 ms, showing
+the indicator after 1,289 ms. The second room timed out waiting 20 s
+for the **first** approval. The pair took 45,926 ms. Neither check
+was approved in that room, so both were missing and delivery was
+unverified. Its decision count was not captured. The cause is unknown.
+The test now records the phase, counts and error visibility on timeout
+without collecting codes. Repeating the pair took 29,926 and 34,790 ms
+with feedback after 1,331 ms. Each of the five completed rooms on this
+runtime used four scripted decisions with one verified delivery,
+no missing checks and zero model charges. The retry leaves the failed
+attempt in the count.
+
+The working-tree acceptance run passed 483 unit and integration,
+41 CLI and recovery, and 37 browser cases. The suites took 35,156,
+6,800 and 269,576 ms while other browser exercises ran. Their sum
+exceeds the 300 s archive threshold. They did not test the packaged
+revision in isolation.
+
+The separate ten-case installed exercise passed in 233,026 ms with
+two rooms allowed in parallel. It recorded four verified deliveries,
+eight confirmations, eight starts, twelve missing checks and zero
+model charges. Both lost-response cases recovered with one state
+read and no retry. The unrelated signing tabs refused the request
+in 54 and 71 ms. All ten cases were classified as automated and
+independent operation remained unverified.
+
+| Order | Accepted | Recovered | Expired | Withdrew | Denied |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mira first (ms) | 35,209 | 21,534 | 146,473 | 18,725 | 17,158 |
+| Jules first (ms) | 21,989 | 20,534 | 140,326 | 16,484 | 13,881 |

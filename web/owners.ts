@@ -147,7 +147,30 @@ let token = "", state: State | undefined, uncertain = false;
 let revision = 0;
 let actorFilter = "All";
 let failure: ReturnType<Awaited<ReturnType<typeof ownerRoom>>["failure"]>;
+// The page knows that it submitted a reply, not whether it reached the
+// room or started work. Keep the withdrawal control independent.
+let submitted: State["pending"];
 async function post(action: string, value: unknown) {
+  if (action !== "reply" || !state?.pending) return exchangeRoom(action, value);
+  const pending = state.pending;
+  const draft = (byId("reply") as HTMLTextAreaElement | null)?.value;
+  submitted = pending;
+  render();
+  try {
+    await exchangeRoom(action, value);
+  } finally {
+    if (submitted === pending) {
+      submitted = undefined;
+      // Restore the same request and deadline after a rejected reply.
+      if (state?.pending === pending && !uncertain) {
+        render();
+        const reply = byId("reply") as HTMLTextAreaElement | null;
+        if (reply && draft) reply.value = draft;
+      }
+    }
+  }
+}
+async function exchangeRoom(action: string, value: unknown) {
   const before = revision;
   const result = await fetch("/room", { method: "POST", headers: { "content-type": "application/json",
     ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]) }).catch(() => undefined);
@@ -890,6 +913,16 @@ function requester() {
     return;
   }
   const { phase, until, view, pending, invitations, clarification } = state;
+  if (pending && submitted === pending) {
+    const notice = add(main, "section", "", "awaitingRoom");
+    notice.setAttribute("role", "status");
+    add(notice, "h2", say("Waiting for the room", "等待房间回应"));
+    add(notice, "strong", pending.name + " · " + describe(JSON.parse(pending.request)[3]));
+    add(notice, "p", say("Reply submitted. Wait for the result before sending anything else. You can still withdraw.",
+      "回复已提交。请等待处理结果，避免重复发送。仍可提交撤回码。"));
+    add(details, "p", say("Room expires at ", "房间到期时间 ") + time(until));
+    return;
+  }
   add(main, "h2", {
     enroll: invitations.map(i => i.name).join(" · ") + say(" · Awaiting owner consent", " · 等待所有者签署"),
     check: pending?.name + say(" is asking to run a check", " 正在申请检查"),
@@ -1555,7 +1588,8 @@ function memberStatus(member: string) {
   if (state.denial?.name === member) return say("Check denied", "检查被拒绝");
   if (phase === "stopped") return say("Stopped", "已停止");
   if (invitations.some(i => i.name === member)) return say("Awaiting consent", "待签署");
-  if (pending?.name === member) return say("Awaiting approval", "待批准检查");
+  if (pending?.name === member) return submitted === pending
+    ? say("Awaiting response", "等待房间回应") : say("Awaiting approval", "待批准检查");
   if (view.work.draft.holder === member) return view.draft ? say("Wrote v", "已起草 v") + view.draft.version : say("Draft holder", "已认领草稿");
   if (view.events.some(e => e.type === "draft.challenged" && e.actor === member)) return say("Challenged v1", "已质疑 v1");
   return say("Joined", "已加入");
@@ -1608,7 +1642,7 @@ function render() {
     byId(side).classList.remove("keyIssue", "keyEntered", "waiting", "sending");
     byId(side).classList.toggle("disputed", signer ? member === name && accepted?.verdict === "disputed"
       : !uncertain && !!state?.outcomes.some(o => o.name === member && o.verdict === "disputed"));
-    byId(side).classList.toggle("pending", !uncertain && state?.pending?.name === member);
+    byId(side).classList.toggle("pending", !uncertain && state?.pending?.name === member && submitted !== state.pending);
     byId(side).classList.toggle("denied", signer ? name === member && !!denied && verified : !uncertain && state?.denial?.name === member);
     byId(side).classList.toggle("confirming", signer && member === name && !!ended && !verified);
     byId(side + "Name").textContent = member;

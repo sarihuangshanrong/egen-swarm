@@ -905,3 +905,29 @@ Feature: Finding work and keeping commitments without a lead
     When a rehearsal agent has a pending check
     Then only the separate rehearsal panel shows the agent's time
     And the live peer receives no rehearsal details
+
+  @ES-06 @ES-07 @ES-19 @ES-20
+  Scenario: An owner saves a reply before the requester receives it
+    Given the owner approved a check and saved the signed answer locally
+    When delivery of the answer is delayed
+    Then the map shows the requester is waiting and the check has not started
+    And the signing page does not claim the answer arrived
+    When the requester verifies the answer and the member starts the check
+    Then the map identifies that member and the running check without an approval clock
+    And starting does not count as a verified result
+
+  @ES-07 @ES-20
+  Scenario: A saved answer reaches a stopped room
+    Given the writer withdrew before a saved check answer arrived
+    When the requester receives the delayed answer
+    Then the stopped room launches no additional check
+    And the unverified check is still missing from the result
+
+  @ES-07 @ES-19 @ES-20
+  Scenario: The requester is waiting for a submitted reply to be processed
+    Given an owner reply has left the requester page
+    When the server has yet to return an outcome
+    Then the requester no longer prompts the owner for the same approval
+    And submitting the reply alone cannot confirm the check started
+    And withdrawal remains available
+    And a rejected reply leaves the original deadline intact

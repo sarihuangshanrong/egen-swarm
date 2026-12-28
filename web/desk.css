@@ -683,6 +683,10 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .rehearsing:has(#discover:not([hidden])) :is(#mapStatus,#sample,.mission,.stream){display:none}
 .beacon.attention small{background:var(--tint);color:#091426;border-color:var(--tint);font-weight:650}
 .beacon.attention .avatar:before{box-shadow:0 0 32px currentColor,inset 0 0 11px currentColor}
+.beacon.executing small{color:var(--aqua);border-color:var(--aqua);background:#08262d}
+.beacon.executing .avatar:before{color:var(--aqua);box-shadow:0 0 34px currentColor,inset 0 0 16px currentColor}
+.beacon.executing .avatar:after{inset:-16% -8% 0;border:2px dashed var(--aqua);opacity:.75}
+#sky:not(.paused) .executing .avatar:after{animation:spin 18s linear infinite}
 #sky:not(.paused) .attention .avatar:after{animation:cuePulse 1.6s ease-out infinite}
 @keyframes cuePulse{from{transform:scale(1);opacity:1}to{transform:scale(1.8,2);opacity:0}}
 @media(max-width:780px){#rehearsalInfo{margin:14px;padding:16px}}
@@ -709,3 +713,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #rehearsalInfo .cueClock{position:static;display:inline-block;margin-left:8px;vertical-align:middle}
 #rehearsalInfo .cueClock:before,#rehearsalInfo .cueClock:after{display:none}
 #rehearsalInfo .cueClock span{position:static;display:block;transform:none}
+.owners #awaitingRoom{padding:20px;border:1px solid #336362;border-radius:16px;background:linear-gradient(115deg,#113138,#111e33)}
+.owners #awaitingRoom h2{display:flex;align-items:center;gap:10px;color:var(--aqua);margin:0 0 16px}
+.owners #awaitingRoom h2:before{content:"";flex:none;width:15px;height:15px;border:2px solid #72eed33b;border-top-color:currentColor;border-right-color:currentColor;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.owners #awaitingRoom h2:before{animation:spin 1.5s linear infinite}}

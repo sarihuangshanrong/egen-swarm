@@ -210,8 +210,11 @@ function describeCue(cue: Cue): [string, string] {
     "回到 " + name + " 的原标签页，核对本次请求。");
   switch (cue.phase) {
     case "enroll": return [tr("Waiting for signatures", "等待签署"), cue.member ? ownerTab(cue.member) : both];
-    case "check": return [cue.scope === "clean" ? tr("First offline launch", "首次离线启动")
-      : tr("Offline after setup", "设置后离线启动"), ownerTab(cue.member)];
+    case "check":
+    case "running": return [cue.scope === "clean" ? tr("First offline launch", "首次离线启动")
+      : tr("Offline after setup", "设置后离线启动"), cue.phase === "running"
+      ? tr("Check started. Waiting for the browser result.", "检查已启动，正在等待浏览器返回结果。")
+      : tr("The requester is waiting for a reply. This check has not started.", "请求人正在等待回复，检查尚未启动。")];
     case "working": return [tr("Agents at work", "协作进行中"), tr("Keep both agent tabs open.", "请保持两位智能体的页面打开。")];
     case "review": return [tr("Draft v2 ready", "修订稿待审阅"), requesterTab];
     case "accepted": return [tr("Draft v2 accepted", "修订稿已验收"), tr("Check both agent tabs for signed receipts.", "请到两位智能体的原标签页核验回执。")];
@@ -298,9 +301,11 @@ function showCue(cue: Cue, elapsed = 0) {
   for (const [member, runtime, client] of [["Mira", "openclaw", "OpenClaw"], ["Jules", "hermes", "Hermes"]] as const) {
     const face = el("discover").querySelector<HTMLButtonElement>('[data-client="' + runtime + '"]')!;
     const needed = waiting && (!actor || actor === member);
+    const running = cue.phase === "running" && actor === member;
     face.classList.toggle("attention", needed);
-    face.querySelector("small")!.textContent = needed
-      ? cue.phase === "check" ? tr("Review check", "待批准检查") : tr("Sign", "待签署")
+    face.classList.toggle("executing", running);
+    face.querySelector("small")!.textContent = running ? tr("Running", "检查中") : needed
+      ? cue.phase === "check" ? tr("Reply due", "待收回复") : tr("Sign", "待签署")
       : cue.phase === "enroll" ? tr("Signed", "已签署") : client;
     face.title = active ? headline : tr("Rehearse with ", "演练接入 ") + member;
   }
@@ -308,11 +313,14 @@ function showCue(cue: Cue, elapsed = 0) {
     panel.replaceChildren();
     if (!active) continue;
     panel.append(node("span", badge, "eyebrow"), node("h2", headline), node("p", note));
-    if (waiting) panel.append(node("small", tr("Your signing key stays in the original tab.", "签名私钥只保存在原标签页。")));
+    if (cue.phase === "check") panel.append(node("small", tr(
+      "Review in the original " + cue.member + " tab. Already signed? Check delivery with the requester.",
+      "请到 " + cue.member + " 的原标签页核对。如已签署，请向请求人确认是否送达。")));
+    else if (waiting) panel.append(node("small", tr("Your signing key stays in the original tab.", "签名私钥只保存在原标签页。")));
   }
   if (active) {
     const steps = node("ol", "", "routeSteps");
-    const current = cue.phase === "check" ? cue.scope : cue.phase;
+    const current = "scope" in cue ? cue.scope : cue.phase;
     for (const [step, title, detail] of [
       ["enroll", tr("Owner consent", "接入授权"), tr("Each owner signs separately.", "两位所有者分别签署。")],
       ["clean", tr("First launch", "首次启动"), tr("Can the app start offline with an empty cache?", "清空缓存，离线启动能成功吗？")],

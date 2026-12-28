@@ -7,9 +7,11 @@ import { select, outcome } from "./fixtures/device-pages.ts";
 import { ownerField } from "../../scripts/owner-field.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { checkBrowser } from "../../scripts/desk-browser.ts";
 import { launchChrome } from "../../scripts/chrome.ts";
 import { startDesk } from "../../scripts/desk.ts";
 import { startRehearsal } from "../../scripts/rehearsal.ts";
+import { startOwners } from "../../scripts/owners.ts";
 
 test("Star maps open only their own local rehearsal pages", {
   skip: process.platform !== "darwin", timeout: 40_000,
@@ -234,7 +236,16 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
       const browser = await launchChrome();
       t.after(() => browser.close());
       let start = performance.now();
-      const app = await startRehearsal();
+      const launches: string[] = [];
+      let release!: () => void;
+      const held = new Promise<void>(resolve => { release = resolve; });
+      t.after(release);
+      const app = await startRehearsal(async (scope, signal) => {
+        launches.push(scope);
+        const result = await checkBrowser(scope, signal);
+        if (scope === "workaround") await held;
+        return result;
+      });
       t.after(app.close);
       const context = await browser.newContext({ viewport: { width: reverse ? 320 : 1280, height: 844 } });
       context.setDefaultTimeout(20_000);
@@ -265,6 +276,12 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
         const stop = round === 1 && withdraw;
         if (round === 2) start = performance.now();
         choices = 0;
+        launches.length = 0;
+        let deliver: (() => Promise<void>) | undefined;
+        const holdAnswer = (send: () => Promise<void>) => {
+          assert.equal(deliver, undefined);
+          deliver = send;
+        };
         await desk.click("#pairSetup");
         if (round === 2) await desk.waitForSelector("#newRound", { timeout: 4000 });
         const launching = performance.now();
@@ -276,12 +293,12 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
         for (const [member, page] of [[first, a], [second, b]] as const) {
           await page.click("#jump" + member);
           const directory = member + round;
-          await select(page, member, host, undefined, directory);
+          await select(page, member, host, { directory, holdAnswer: round === 1 ? holdAnswer : undefined });
           await page.locator("#folderKey").waitFor({ state: "attached" });
           const key = await page.inputValue("#folderKey");
           assert.ok(!keys.has(key));
           keys.add(key);
-          await select(host, member, page, undefined, directory);
+          await select(host, member, page, { directory });
           await host.waitForSelector("#unlink" + member);
         }
         await host.click("#start");
@@ -326,19 +343,66 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
           assert.equal(context.pages().length, 1 + 3 * round);
           await desk.keyboard.press("Escape");
         }
-        await b.waitForSelector("#allow");
+        async function waitForCheck(scope: "clean" | "workaround") {
+          try { await b.waitForSelector("#allow"); }
+          catch (error) {
+            // Keep only public phase and counts. A timed out page can
+            // contain signed codes or requests that must stay local.
+            t.diagnostic(JSON.stringify({ first, round, scope, ready, choices, unexpected, launches,
+              elapsed: Math.ceil(performance.now() - start),
+              phase: await desk.getAttribute("#rehearsalInfo", "data-phase"),
+              hostError: await host.isVisible("#error"), signingError: await b.isVisible("#error"),
+              interrupted: await host.isVisible("#interrupted"), pending: await host.isVisible("#deadline") }));
+            throw error;
+          }
+        }
+        await waitForCheck("clean");
         await inspect("clean");
         await b.click("#allow");
         await b.locator("#allow").waitFor({ state: "detached" });
-        await b.waitForSelector("#allow");
+        await waitForCheck("workaround");
         await inspect("workaround");
+        await b.click("#allow");
+        let runningMs: number | undefined;
+        if (round === 1) {
+          await b.waitForSelector('#relayNotice[data-transfer="saved"]', { timeout: 4000 });
+          assert.match(await b.innerText("#relayNotice"), reverse ? /核对|确认/ : /Check delivery/);
+          const before = await outcome(host);
+          assert.equal(before.checks.workaround.started, 0);
+          assert.equal(before.checks.missing, 1);
+          assert.equal(before.verifiedDeliveries, 0);
+          assert.deepEqual(launches, ["clean"]);
+          await inspect("workaround");
+          assert.match(await desk.innerText("#rehearsalInfo"), reverse ? /检查尚未启动/ : /check has not started/);
+          assert.match(await desk.innerText("#roomGuide"), reverse ? /如已签署/ : /Already signed/);
+          assert.ok(deliver);
+        }
         if (stop) {
           await a.click("#stop");
           await a.waitForSelector("#verified");
           await b.waitForSelector("#deviceStopped");
+          await deliver!();
           await inspect("withdrawn");
+          release();
         } else {
-          await b.click("#allow");
+          if (round === 1) {
+            const sent = performance.now();
+            await deliver!();
+            try {
+              await desk.waitForSelector('#rehearsalInfo[data-phase="running"][data-member="' + second + '"]', { timeout: 4000 });
+              runningMs = Math.ceil(performance.now() - sent);
+              assert.ok(runningMs < 4000);
+              assert.deepEqual(launches, ["clean", "workaround"]);
+              assert.equal(await desk.locator("#discover [role=timer], #discover .attention").count(), 0);
+              assert.equal(await desk.innerText("#discover .executing strong"), second);
+              assert.equal(await desk.innerText("#rehearsalInfo [aria-current] strong"), reverse ? "完成设置后" : "After setup");
+              assert.match(await desk.innerText("#rehearsalInfo"), reverse ? /检查已启动/ : /Check started/);
+              assert.ok(await host.isHidden("#accept"));
+              assert.ok(await host.isVisible("#awaitingRoom"));
+              assert.ok(await host.isHidden("#deadline"));
+              assert.ok(await host.isVisible("#withdrawLabel"));
+            } finally { release(); }
+          }
           await host.click("#accept");
           for (const page of [a, b]) await page.waitForSelector("#acceptedOutcome");
           await inspect("accepted");
@@ -350,8 +414,10 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
         await desk.waitForSelector("#rehearsalInfo", { state: "hidden", timeout: 4000 });
         const elapsed = Math.ceil(performance.now() - start);
         t.diagnostic(JSON.stringify({ first, stop, round, ready, returns, elapsed, choices, unexpected, verified, usd, missingChecks,
-          statusAfterClean: report.exercise.statusAfterClean }));
+          launches, runningMs, statusAfterClean: report.exercise.statusAfterClean }));
         assert.equal(report.exercise.statusAfterClean, false);
+        assert.deepEqual(launches, stop ? ["clean"] : ["clean", "workaround"]);
+        assert.equal(report.checks.workaround.started, Number(!stop));
         assert.equal(verified, Number(!stop));
         assert.equal(missingChecks, Number(stop));
         assert.equal(usd, 0);
@@ -425,5 +491,93 @@ for (const first of ["Mira", "Jules"] as const) {
     assert.equal(report.decisions.turns, 0);
     assert.equal(report.checks.clean.started, 0);
     assert.ok((await send("requester", "close", null, next.token)).ok);
+  });
+}
+
+for (const reverse of [false, true]) {
+  test("Requester awaiting verification / " + (reverse ? "Jules" : "Mira") + " first", {
+    skip: process.platform !== "darwin", timeout: 20_000,
+  }, async t => {
+    const start = performance.now();
+    const launches: string[] = [], actions: string[] = [];
+    let send!: () => void, finish!: () => void;
+    const delayed = new Promise<void>(resolve => { send = resolve; });
+    const held = new Promise<void>(resolve => { finish = resolve; });
+    t.after(() => { send(); finish(); });
+    const app = await startOwners(0, async scope => {
+      launches.push(scope);
+      await held;
+      return "empty-offline";
+    });
+    t.after(app.close);
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const page = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 800 } });
+    page.setDefaultTimeout(4000);
+    page.on("request", r => { if (r.method() === "POST") actions.push(r.postDataJSON()[0]); });
+    await page.goto(app.url + (reverse ? "/#zh" : "/#en"));
+    const a = owner("Mira"), b = owner("Jules");
+    const first = reverse ? b : a, second = reverse ? a : b;
+    await page.fill("#a", a.pin);
+    await page.fill("#b", b.pin);
+    await page.click("#start");
+    const invitation = await page.inputValue("#invite" + first.name);
+    async function reply(raw: string) {
+      await page.fill("#reply", raw);
+      await page.click("#submit");
+    }
+    for (const member of [first, second]) {
+      const field = page.locator("#invite" + member.name);
+      await reply(member.enroll(await field.inputValue()));
+      await field.waitFor({ state: "detached" });
+    }
+    const original = await page.inputValue("#request");
+    const wrong = first.allow(original);
+    await reply(wrong);
+    await page.waitForSelector("#error");
+    assert.equal(await page.inputValue("#request"), original);
+    assert.equal(await page.inputValue("#reply"), wrong);
+    assert.ok(await page.isVisible("#deadline"));
+    assert.deepEqual(launches, []);
+    await page.route("**/room", async route => {
+      await delayed;
+      await route.continue();
+    }, { times: 1 });
+    const posted = page.waitForRequest(r => r.method() === "POST");
+    const response = page.waitForResponse(r => r.request().postDataJSON()?.[0] === "reply");
+    const sent = performance.now();
+    await reply(second.allow(original));
+    await posted;
+    const face = second.name === "Mira" ? "#leftFaceState" : "#rightFaceState";
+    async function snapshot() {
+      return { label: await page.innerText(face), clock: await page.isVisible("#deadline"),
+        waiting: await page.isVisible("#awaitingRoom"), withdraw: await page.isVisible("#withdrawLabel") };
+    }
+    const queued = await snapshot();
+    const shownMs = Math.ceil(performance.now() - sent);
+    send();
+    for (let i = 0; i < 100 && !launches.length; i++) await new Promise(resolve => setTimeout(resolve, 20));
+    assert.deepEqual(launches, ["clean"]);
+    const active = await snapshot();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.click("#withdrawLabel");
+    await page.fill("#withdrawCode", first.stop(invitation));
+    await page.click("#withdrawNow");
+    await page.waitForSelector("#receipt" + first.name);
+    finish();
+    await response;
+    const report = await outcome(page);
+    const ms = Math.ceil(performance.now() - start);
+    t.diagnostic(JSON.stringify({ first: first.name, ms, shownMs, queued, active, actions, launches,
+      missing: report.checks.missing, verified: report.verifiedDeliveries }));
+    assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "withdraw", "report"]);
+    assert.equal(report.checks.clean.unresolved, true);
+    assert.equal(report.checks.missing, 2);
+    assert.equal(report.verifiedDeliveries, 0);
+    assert.equal(report.inference.usd, 0);
+    assert.equal(await page.locator("#awaitingRoom").count(), 0);
+    assert.deepEqual(queued, active);
+    assert.deepEqual(queued, { label: reverse ? "等待房间回应" : "Awaiting response", clock: false, waiting: true, withdraw: true });
+    assert.ok(shownMs < 2000 && ms < 20_000);
   });
 }

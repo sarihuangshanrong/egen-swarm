@@ -118,7 +118,7 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
       await page.click("#" + name);
       await select(page, name, requester);
       await page.locator("#folderKey").waitFor({ state: "attached" });
-      await select(requester, name, page, name === checker ? beforeClean : undefined);
+      await select(requester, name, page, { beforeClean: name === checker ? beforeClean : undefined });
       await requester.locator("#unlink" + name).waitFor();
       assert.match(await requester.innerText("#mode" + name), /scripted rehearsal/);
       return page;

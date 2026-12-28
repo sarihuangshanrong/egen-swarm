@@ -3212,3 +3212,67 @@ live peer owns its own map position. Require the named rehearsal
 agent's time to remain visible elsewhere within four seconds. Do
 not put the rehearsal on the live peer or in its MCP responses.
 Use a synthetic first check and clear without starting either check.
+
+### Can the operator distinguish signing from starting a browser check?
+
+Use 197cdb3 as the baseline on one Mac with installed OpenClaw and
+Hermes, scripted offers, automated approvals and separate Chrome
+test directories. Finish the first check. Let the second owner save
+the answer for the last check but hold its copy to the requester.
+Require the signer to indicate local storage only. Within four seconds
+of returning, the map must say that the requester still needs a reply
+and that the check has not started. It must not claim to know whether
+the owner signed. Compare with a downloaded report. Expect one missing
+check, zero starts on that check and no verified delivery yet.
+
+Run Jules first in Chinese at 320 px and Mira first in English at
+1280 px. Resume the copy once. Hold the real browser result before
+it reaches the room. Within four seconds the map must now identify
+the member and started check with no reply clock or approval action.
+Release the result and require exactly one launch per check and one
+verified delivery. Count attempted rooms even if a label fails.
+Repeat after correction. Vary the ending by withdrawing the writer
+before resuming the transfer in each order. The late answer must not
+start the check. Follow each room with the usual fresh second round.
+Keep the 65-second per-room bound, four choices per room, no new
+requester state read and no unexpected network origin. Scripted model
+charges are USD 0 by construction. Record missing checks, time and
+cost per verified delivery separately from independent owner trials.
+
+### What should a requester see before verification returns?
+
+Use the requester from 197cdb3 without the map. Enroll two test
+owners in each order on localhost. Exercise the first check at
+320 px in Chinese and 1280 px in English. Submit an invalid reply
+first. Rejection must preserve the request and original deadline.
+Hold the next reply in the browser before delivery. Then let the
+server dispatch the check but hold its result. In both cases require
+a visible indication that the requester is waiting for a response
+within two seconds, no stale approval countdown, no claim of execution
+or success and no extra POST. Keep withdrawal available throughout.
+Withdraw before releasing the result and require one unresolved
+dispatch, both checks missing and no delivery. Allow 20 s per case.
+These tests use rule-based clients with no model cost. Vary with
+the existing loss and late-answer controls and the automatic folder
+path. Count attempts, elapsed time, starts and observed outcomes.
+
+Repeat the existing ten installed owner cases after changing requester
+feedback. Preserve both real expiry waits, both lost responses,
+the unrelated signer controls and the 60/180 s limits. Expect four
+verified deliveries, eight confirmations and twelve missing checks.
+The review must still withhold independent-owner status. Do not
+combine this automated packet with a field submission.
+
+### Does the requester feedback revision fit the offline archive limit?
+
+Use the preceding 294c2de release rehearsal as the reference. The
+concurrent working-tree tests on the new revision took more than
+300 seconds in aggregate. Export the committed source containing
+the reply and dispatch indicators on its own, first on Node 26.15.0
+then 22.19.0. Use the existing offline verifier, a fresh home, no
+other planned trial during acceptance, the same 300 s limit and the
+real earlier Git host. Require all suites with no skips or failures,
+a matching revision, identical archive digests and four upgrade tests
+on each runtime. Record every attempt and avoid changing the deadline.
+This checks reproducibility on one machine. There is no live inference,
+customer delivery or cost per verified task.

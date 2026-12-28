@@ -33,6 +33,7 @@ export type RehearsalStatus =
   | { phase: "ready" | "working" | "expired" | "failed" | "accepted" | "review" | "idle" }
   | { phase: "enroll"; member: Member | null }
   | { phase: "check"; member: Member; scope: Check; remainingMs: number }
+  | { phase: "running"; member: Member; scope: Check }
   | { phase: "withdrawn" | "denied"; member: Member };
 
 // One disposable release discussion. The host only receives the two public
@@ -112,6 +113,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     let phase: Phase = "enroll";
     let denial: { name: typeof names[number]; scope: Check; code: string } | undefined;
     let pending: { peer: Peer; scope: Check; id: string; request: string; deadline: number } | undefined;
+    let running: { member: Member; scope: Check } | undefined;
     const receipts: { name: typeof names[number]; code: string }[] = [];
     const outcomes: { name: typeof names[number]; code: string; verdict?: Verdict }[] = [];
     let busy = false;
@@ -181,7 +183,12 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
             pending = undefined;
             const signal = AbortSignal.any([work, AbortSignal.timeout(30_000)]);
             reason = "check-interrupted";
-            const observed = await check(scope, signal);
+            // A local signature or a busy room is not evidence of dispatch.
+            // Show the member only while this specific result is outstanding.
+            running = { member: peer.name, scope };
+            let observed;
+            try { observed = await check(scope, signal); }
+            finally { running = undefined; }
             signal.throwIfAborted();
             current();
             if (observed !== (scope === "clean" ? "empty-offline" : "cached-offline")) {
@@ -332,6 +339,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       if (closed) return { phase: "expired" };
       if (phase === "stopped") return denial ? { phase: "denied", member: denial.name }
         : { phase: "withdrawn", member: receipts[0]!.name };
+      if (running) return { phase: "running", ...running };
       if (busy) return { phase: "working" };
       if (phase === "enroll") return { phase, member: order.length ? peers.find(p => !p.session)!.name : null };
       if (phase === "check") {

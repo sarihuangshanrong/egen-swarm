@@ -21,7 +21,10 @@ and continuity evidence before a release decision.
   checks of a synthetic app. Independent production owners remain unverified.
 - One Mac can [repeat scripted rehearsals](evidence/README.md#can-consecutive-rehearsals-start-on-the-same-map)
   after clearing the room. Each round uses new keys, separate empty
-  folders and fresh consent. This does not test reconnection of paid
+  folders and fresh consent. The [map distinguishes a pending reply
+  from a dispatched check](evidence/README.md#can-a-saved-reply-be-mistaken-for-a-running-check).
+  A requester awaiting verification can still submit a withdrawal.
+  This does not test reconnection of paid
   devices or recovery of a lost signing tab.
 - Owners can opt into [private folder exchange](acceptance.md#optional-private-folder-exchange)
   for the signed exercise. Separate private folders and independent key

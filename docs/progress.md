@@ -907,7 +907,15 @@ Retest The [reply clock](evidence/README.md#can-the-map-show-the-reply-window-fo
 
 Gap This local map cannot confirm an answer arrived or a signer is still present. The installed clients followed scripted offers. Independent owners, Jev access, matched live costs and the original requester decision remain open.
 
-Next Test whether both owners can tell a signed reply waiting for delivery from a check that actually started. Stall only the final transfer, revisit the star map in both signing orders and compare its cue with the requester report. Preserve any missing check.
+Observed The map sent a signer back to a check after a reply was saved locally. It stopped naming the agent when execution began. The requester still showed an approval timer while waiting for the server, even after dispatch.
+
+Decision Show waiting for a reply until dispatch, report a running check only from the active browser operation, and keep submission distinct from a verified result. Keep withdrawal available and recover the same deadline after rejection.
+
+Retest [Delayed delivery](evidence/README.md#can-a-saved-reply-be-mistaken-for-a-running-check) showed the pending and running states in both orders. Two delayed answers after withdrawal launched no further work. The ten installed cases produced four verified deliveries and twelve missing checks. One additional Node 22 room timed out before first approval. Its repeat passed and the cause remains unknown.
+
+Gap Missing evidence of independent owners, matched prices, Jev access and original requester review still precludes M1. The ten cases used scripted offers. Concurrent acceptance exceeded the separate source archive time budget.
+
+Next Rehearse the committed source on both supported runtimes without concurrent trials. Retain any deadline miss. Then isolate delayed first approvals under load using the new phase and decision counters.
 
 ## Stage 7 · Continuity
 

@@ -314,6 +314,8 @@ for (const during of ["draft", "clarification", "browser", "workaround"] as cons
         return room.respond(b.allow(joined.pending!.request));
       })();
       await Promise.race([atBarrier.promise, pending.then(() => { throw new Error("Missed barrier"); })]);
+      assert.deepEqual(room.rehearsalStatus(), during === "browser"
+        ? { phase: "running", member: "Jules", scope: "clean" } : { phase: "working" });
       const withdraw = signer === "Mira" ? a.stop(first!.request) : b.stop(second!.request);
       const forged = JSON.parse(withdraw);
       forged[0] = signer === "Mira" ? "Jules" : "Mira";
@@ -322,6 +324,7 @@ for (const during of ["draft", "clarification", "browser", "workaround"] as cons
       assert.ok(held.every(s => !s.aborted));
       const start = performance.now();
       const stopped = await room.respond(withdraw);
+      assert.deepEqual(room.rehearsalStatus(), { phase: "withdrawn", member: signer });
       const elapsed = performance.now() - start;
       const snapshot = room.snapshot();
       const aborted = held.every(s => s.aborted);

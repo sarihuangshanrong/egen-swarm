@@ -441,13 +441,21 @@ summary. Its own sample discussion is separate.
 Once the map detects a room, the launch links give way to the current
 step. Look for the highlighted agent and the check name. A
 [reply clock](evidence/README.md#can-the-map-show-the-reply-window-for-the-right-agent)
-counts down on that portrait during a check. It turns amber in the
+counts down on that portrait while a reply is due. It turns amber in the
 last 30 seconds. When a separate peer occupies the map, look for
 the clock in the rehearsal panel instead. Return to
 that agent's original tab to approve or decline. The map cannot restore
 a signing key, approve a request or confirm receipt. If a tab is lost,
 check the requester's current state before ending the exercise.
 Never recreate a key to answer an outstanding invitation.
+
+A [saved reply](evidence/README.md#can-a-saved-reply-be-mistaken-for-a-running-check)
+can take time to reach the requester. The clock describes the
+requester's deadline. If you already signed, check delivery with the
+requester before sharing a code. **Running** means the room dispatched
+that agent's check and is waiting for a result. A short check can
+finish between map refreshes. Check the requester report for the
+number of starts and whether each result was verified.
 
 If you lose the requester tab, keep the map open. The [room deadline](evidence/README.md#can-a-lost-requester-leave-the-map-stuck)
 releases the map ten minutes after room creation. A two-minute
@@ -708,6 +716,12 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    zero for inference. Scripted prices are fixtures.
    **End and clear room** discards the exercise. Reloading a page loses
    that tab's authority. An abandoned room expires after ten minutes.
+
+When the requester submits a check reply, **Waiting for the room**
+replaces the approval prompt. The requester page has no confirmation
+of execution yet. The same owner can still withdraw and so can the
+other owner. Rejection restores the original request and deadline.
+Do not submit a second answer while waiting.
 
 If a response disappears after the room opens, keep the requester
 tab open. Use **Check room status** to read the latest completed step.
