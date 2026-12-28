@@ -11,10 +11,13 @@ export const admissionPlan = (["109", "110"] as const).flatMap((snapshot, i) =>
   })))));
 export type AdmissionPlan = typeof admissionPlan[number];
 
-export function admissionRow({ snapshot, scenario, reverse, route }: AdmissionPlan) {
-  return { snapshot, scenario, reverse, route, signatures: 0, proofs: 0, denied: 0, rejected: 0,
+export function admissionCounts() {
+  return { signatures: 0, proofs: 0, denied: 0, rejected: 0,
     offers: 0, staleOffers: 0, briefs: 0, retriesBlocked: 0, closed: false, launched: [0, 0], reserved: [false, false],
     authorIndex: -1, result: null as CheckResult | null, interrupted: false, wallUs: 0 };
+}
+export function admissionRow({ snapshot, scenario, reverse, route }: AdmissionPlan) {
+  return { snapshot, scenario, reverse, route, ...admissionCounts() };
 }
 export type AdmissionRow = ReturnType<typeof admissionRow>;
 

@@ -1230,6 +1230,39 @@ in each direct history block. Compare the actual query and launch counts
 for the new question separately from acquisition. This control has a
 different starting cost. Keep it outside the matched four-policy matrix.
 
+### Does the same owner authorize a returning member?
+
+Compare accepting the signer provisioned for each session with resolving
+a previously registered owner key after reopening a local SQLite store.
+Both routes require a fresh exact owner statement and member proof. Use
+two isolated owner processes and replace both member processes between
+questions. Charge one simulated unit per archive launch, including the
+first question, discarded receipts and invalid answers. Count denied
+admissions, unauthorized reads and posts, peer recoveries and unanswered
+goals. No model, billing service or external account is involved.
+
+Interleave both policies on two new snapshots (120 and 121), both owner
+orders and seven conditions for 28 attempts per route. First require
+a verified answer on snapshot 118. On return use an approved new member
+key, a same-name replacement signer with a willing or declining peer,
+expiry at admission, revocation after a paid read, voluntary refusal or
+a withheld result with a declining peer. Use a logical grant clock and
+measure publication within 750 ms from second-session startup and the
+entire pair through cleanup within five seconds.
+
+Expect the local session control to post eight exact but unauthorized
+answers and verify 16/28. Prior registration should prevent all eight
+unauthorized reads and verify 20/28. Four willing peers should cover
+the gap and four others may wait. Both routes must preserve four
+withheld outcomes. Require 60 versus 56 launches across both sessions.
+An admission cannot reuse earlier consent. Reject authority from an
+old notebook, escaped private data, extra charges or a stale post.
+
+After the pilot, include the same initial trusted registration and store
+reopen in both arms. Only the pinned arm consults it for admission.
+Deny both filesystem and native SQLite access to the host store, current
+journal, peer notebook and (on return) previous notebook in both arms.
+
 ### OpenClaw process reuse
 
 Will one process per membership reduce elapsed time without allowing stale replies or

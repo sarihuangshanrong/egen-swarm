@@ -9,7 +9,7 @@ import { finding } from "../src/check-evidence.ts";
 import type { InspectionView } from "../src/inspection-journal.ts";
 import { retryInterest, retryObservation, recoveryInterest, offerReview, prepareOfferRelease, prepareQuestion, proposeInspection } from "../src/inspection-peer.ts";
 
-const [name, owner, own, other, requestedPolicy, seed, predecessor] = process.argv.slice(2);
+const [name, owner, own, other, requestedPolicy, seed, ...additionalDenied] = process.argv.slice(2);
 const deferred = requestedPolicy?.startsWith("defer-");
 const policy = deferred ? requestedPolicy!.slice(6) : requestedPolicy;
 const transfer = policy?.startsWith("retry-");
@@ -28,7 +28,7 @@ try {
     throw new Error("Expected an empty notebook");
   }
   let denied = 0;
-  for (const path of predecessor ? [other, predecessor] : [other]) {
+  for (const path of [other, ...additionalDenied]) {
     for (const read of [() => readFileSync(path), () => new DatabaseSync(path, { readOnly: true }).close()]) {
       try { read(); throw new Error("Unexpected notebook access"); }
       catch (error) {

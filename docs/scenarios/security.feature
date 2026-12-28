@@ -256,3 +256,21 @@ Feature: A member's authority stays with its owner
     When an exit acknowledgment arrives before or after the local receipt
     Then recovery on that host cannot discard the member's pending decision
     And the holder can still decide whether to share
+
+  @ES-01 @ES-02 @ES-07 @ES-19
+  Scenario: The same owner approves a new member process for a new question
+    Given the host has registered Mira's owner and payer for this space
+    And the first member process has finished and closed its private notebook
+    When a new member key arrives after the host reopens the registration
+    Then the earlier owner's statement cannot authorize this question
+    And a fresh statement from the registered owner and a fresh member proof can open the review
+    And neither proof gives the new process access to the old notebook
+    And an expired grant still blocks the read
+
+  @ES-01 @ES-04 @ES-06 @ES-09 @ES-19
+  Scenario: A substitute owner signs a correct statement under a familiar name
+    Given Mira and Ren can inspect the same archive under different owners
+    When a different signer approves a new key for Mira under the same name and payer
+    Then the registered owner stays unchanged and Mira cannot read or publish
+    And Ren may volunteer publicly for the open question or leave it unanswered
+    And an exact citation under the substitute owner would fail verification

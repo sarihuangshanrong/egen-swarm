@@ -345,6 +345,23 @@ then proves possession for that ticket. A reconnect rotates the ticket
 without prolonging the admission. A different admission cannot reuse an
 unstarted offer even if the member name and version match.
 
+For a returning member the host can supply a persistent
+[owner registry](../../src/review-owners.ts) to the admission function.
+A trusted setup step pins the payer and Ed25519 public key for one
+space and member. A second registration can confirm the binding.
+Changing the payer or public key fails even after the host reopens the
+database. The journal supplies the scope for lookup. Missing entries
+and ambiguous trust sources fail closed. The session-only option still
+requires the host to authenticate its supplied key independently.
+
+Registration conveys no permission to read or publish. A returning
+owner may sign for a fresh member key. Current grants and expiry still
+apply. The store holds no private keys, notes, rankings or assignment
+policy. Keep its files outside all member sandboxes. Key rotation,
+recovery and the authenticity of initial provisioning remain external
+responsibilities. A notebook partition assumes trusted access to its
+file. Matching a name and payer cannot authenticate that access.
+
 Each [journal binding](../../src/inspection-journal.ts) enforces its
 deadline on reads, starts, receipt delivery and sharing. Only the host
 sees the admission identifier and deadline. Once the local journal has

@@ -30,6 +30,7 @@
     "measure:history": "node scripts/measure-history.ts",
     "measure:history-clients": "node scripts/measure-history-clients.ts",
     "measure:review": "node scripts/measure-review.ts",
+    "measure:owner-continuity": "node scripts/measure-owner-continuity.ts",
     "measure:admission": "node scripts/measure-admission.ts",
     "measure:review-deadline": "node scripts/measure-review-deadline.ts",
     "measure:receiver": "node scripts/measure-receiver.ts",

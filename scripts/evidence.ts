@@ -37,6 +37,7 @@ import { reconnectDeadline, reconnectResults } from "./reconnect-metrics.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 import { reproducedRevisions, revisionDeadline, revisionResults } from "./revision-metrics.ts";
 import { methodDeadline, methodResults } from "./method-metrics.ts";
+import { ownerResults as continuityResults } from "./owner-continuity-metrics.ts";
 import { limitMs, ownerExperiments, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
@@ -156,6 +157,21 @@ export function evidence(root: string, roadmap: string) {
         + "/" + item.attempted + " verified (" + item.missed + " missed, " + item.launches
         + " launches, " + item.processes + " CLI starts, " + item.msPerVerified?.toFixed(2)
         + " ms per finding)").join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
+    if (data.experiment === "owner-continuity") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.publicationMs, publicationMs);
+      const { complete, summary, unchanged } = continuityResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([route, item]) => route + " " + item.verified
+        + "/" + item.attempts + " verified (" + item.timely + " timely, " + item.unauthorizedReads
+        + " unauthorized reads, " + item.unanswered + " unanswered, " + item.launches
+        + " launches including acquisition)").join(" · "), complete ? "" : "· incomplete");
+      if (unchanged) console.log("Without substitutions", Object.entries(unchanged).map(([route, item]) =>
+        route + " " + item.verified + "/" + item.attempts + " verified in " + item.launches + " launches").join(" · "));
       continue;
     }
     if (data.experiment === "review-admission") {

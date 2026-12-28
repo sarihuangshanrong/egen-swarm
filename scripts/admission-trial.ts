@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CheckTarget } from "../src/check-evidence.ts";
 import { InspectionJournal } from "../src/inspection-journal.ts";
+import type { ReviewOwners } from "../src/review-owners.ts";
 import { reviewAdapter, reviewAdmission } from "../src/local-adapter.ts";
 import { admissionRow, type AdmissionRow, type AdmissionPlan } from "./admission-metrics.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
@@ -27,6 +28,15 @@ export async function enrollReviewers(options: {
   row: Pick<AdmissionRow, "denied" | "proofs" | "signatures" | "launched" | "retriesBlocked" | "rejected" | "briefs">;
   target: CheckTarget;
   route: AdmissionPlan["route"];
+  continuity?: {
+    signers: ReturnType<typeof privatePipe>[];
+    owners?: ReviewOwners;
+    host: string;
+    protectedFiles: string[];
+    previous?: { members: string; keys: string[]; approvals: string[] };
+    keys: string[];
+    approvals: string[];
+  };
   substitute?: boolean;
   observer?: boolean;
   deadline?: number;
@@ -36,6 +46,8 @@ export async function enrollReviewers(options: {
 }) {
   const { root, names, start, signal, journal, ceiling, pipes, row, target, route } = options;
   const members = join(root, "members");
+  const { continuity } = options;
+  const previous = continuity?.previous;
   const requester = journal.bind("Requester");
   const payer = (name: string) => "account-" + name;
   mkdirSync(members);
@@ -47,14 +59,18 @@ export async function enrollReviewers(options: {
     const own = join(members, name), peer = join(members, names[1 - index]!);
     const policy = options.policies[index]!;
     const pipe = privatePipe(restrictedClient(own, peer, [name, payer(name), join(own, "own.db"),
-      join(peer, "own.db"), policy, index ? "answered" : "unanswered"], "inspection"), signal);
+      join(peer, "own.db"), policy, index ? "answered" : "unanswered",
+      ...(previous ? [join(previous.members, name, "own.db")] : []), ...(continuity?.protectedFiles ?? [])],
+      "inspection", previous?.members, continuity?.host), signal);
     pipes.push(pipe);
     return pipe;
   });
   // Trusted provisioning happens once, before constructing candidate admissions.
-  const pins = await Promise.all(clients.map(async pipe => {
+  const pins = await Promise.all(clients.map(async (pipe, index) => {
     const ready = await pipe.ready as { pin: string; denied: number };
-    assert.deepEqual(ready, { pin: ready.pin, denied: 2 });
+    assert.deepEqual(ready, { pin: ready.pin, denied: (previous ? 4 : 2) + 2 * (continuity?.protectedFiles.length ?? 0) });
+    if (previous) assert.ok(!previous.keys.includes(ready.pin));
+    if (continuity) continuity.keys[index] = ready.pin;
     row.denied += ready.denied;
     return ready.pin;
   }));
@@ -86,20 +102,33 @@ export async function enrollReviewers(options: {
       if (candidate !== pins[index]) { row.rejected++; return; }
       adapter = reviewAdapter(journal.bind(member, expiresAt), memberKey, reviewMs, inspect);
     } else {
-      const directory = join(root, "signer-" + index);
-      mkdirSync(directory);
-      const scope = { space: "archive", required: target, member, payer: payer(member), version: "1",
-        ask: false, answerScope: false, review: ceiling(member), ...(options.observer && index === 0 && { localObserver: true }) };
-      const signer = privatePipe(restrictedClient(directory, members, [JSON.stringify(scope), "review",
-        String(reviewMs), String(expiresAt)], "inspection-owner"), signal);
-      pipes.push(signer);
-      const ownerKey = publicKey((await signer.ready as { pin: string }).pin);
+      let signer: ReturnType<typeof privatePipe>;
+      if (continuity) signer = continuity.signers[index]!;
+      else {
+        const directory = join(root, "signer-" + index);
+        mkdirSync(directory);
+        const scope = { space: "archive", required: target, member, payer: payer(member), version: "1",
+          ask: false, answerScope: false, review: ceiling(member), ...(options.observer && index === 0 && { localObserver: true }) };
+        signer = privatePipe(restrictedClient(directory, members, [JSON.stringify(scope), "review",
+          String(reviewMs), String(expiresAt)], "inspection-owner"), signal);
+        pipes.push(signer);
+      }
+      const trust = continuity?.owners ? { owners: continuity.owners }
+        : { ownerKey: publicKey((await signer.ready as { pin: string }).pin) };
       assert.deepEqual(await signer.ask({ type: "setup", pin: pins[index] }), { type: "configured" });
-      const admission = reviewAdmission(journal, member, { memberKey, ownerKey, expiresAt, reviewMs, inspect });
+      const admission = reviewAdmission(journal, member, { memberKey, ...trust, expiresAt, reviewMs, inspect });
+      if (previous) {
+        assert.ok(!admission.approve(previous.approvals[index]));
+        row.retriesBlocked++;
+      }
       const authorization = await signer.ask({ type: "admit", statement: admission.statement });
+      if (continuity) {
+        assert.ok(typeof authorization === "string");
+        continuity.approvals[index] = authorization;
+      }
       const approved = admission.approve(authorization);
       if (!approved) {
-        assert.deepEqual(authorization, { type: "refused" });
+        if (!continuity) assert.deepEqual(authorization, { type: "refused" });
         row.rejected++;
         return;
       }

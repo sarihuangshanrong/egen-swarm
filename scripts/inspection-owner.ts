@@ -4,10 +4,11 @@ import { once } from "node:events";
 // Synthetic owner in a separate process. The setup pipe supplies a pinned
 // replacement key independently of the statement submitted for signing.
 const [encoded, policy, interval, deadline] = process.argv.slice(2);
-if (!encoded || !process.send || !process.permission || !["unbound", "idle", "immediate", "review"].includes(policy ?? "")) {
+if (!encoded || !process.send || !process.permission || !["unbound", "idle", "immediate", "review", "continuity"].includes(policy ?? "")) {
   throw new Error("Missing owner fixture");
 }
-const scope = JSON.parse(encoded);
+const scopes = policy === "continuity" ? JSON.parse(encoded) : [JSON.parse(encoded)];
+let scope = scopes.shift();
 const pair = generateKeyPairSync("ed25519");
 process.send({ pin: pair.publicKey.export({ type: "spki", format: "der" }).toString("base64") });
 let pin: string | undefined;
@@ -20,11 +21,15 @@ while (process.connected) {
     process.send({ type: "configured" });
     continue;
   }
-  if (request.type === "admit" && policy === "review" && pin && !consumed) {
+  if (request.type === "admit" && (policy === "review" || policy === "continuity") && pin && !consumed) {
     const ticket = JSON.parse(request.statement)[5];
     const expected = JSON.stringify(["Egen Swarm review admission v1", scope, pin, Number(interval), Number(deadline), ticket]);
     if (typeof ticket === "string" && /^[a-f0-9]{64}$/.test(ticket) && request.statement === expected) {
-      consumed = true;
+      consumed = scopes.length === 0;
+      if (!consumed) {
+        scope = scopes.shift();
+        pin = undefined;
+      }
       process.send(sign(null, Buffer.from(expected), pair.privateKey).toString("hex"));
       continue;
     }

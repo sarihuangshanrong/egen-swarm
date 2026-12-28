@@ -341,7 +341,17 @@ Retest All 144 matched cases reproduced in the [156-attempt run](evidence/2026-1
 
 Gap The harness restarts each signer and supplies the same synthetic owner and membership labels. Each key can sign its own admission, but the experiment has no independent proof that the returning signer represents the earlier owner. A separate local probe used four fresh journals with five-second grants and no tool launches. The first owner connected. A new signer under the same name connected when the host supplied its key as trusted. Reusing the original owner key rejected that signer and allowed an owner-approved new member key. This establishes the effect of host configuration only.
 
-Next Test continuity across two fresh member processes with the owner key pinned across both sessions. Compare local session enrollment with a persistent owner anchor on new questions. Include a same-name substitute, an expired grant, an authorized new member key and a peer who can still volunteer. Keep private memory separate from authority and count acquisition, blocked work, verified citations and total cost. The live model comparison still requires Jev access, rates and authorized spend.
+Observed The [two-session test](evidence/README.md#who-authorized-the-returning-member) predicted eight exact but unauthorized answers if the host trusted the current signer. The session control reproduced all eight on new questions. Registering the original owner prevented every substituted read and post. Four peers volunteered and four declined. Verified deliveries increased from 16/28 to 20/28. Four voluntary withholds remained in each arm.
+
+Gap The pilot charged only one arm for opening the registry. The high substitution rate also makes a pooled cost comparison unrepresentative. Both owner processes rely on trusted synthetic provisioning.
+
+Decision Register both owners before either route and reopen the store for both. Deny members direct file and native SQLite access to the host databases and previous notebooks. Keep new member keys possible with fresh owner consent. Count every acquisition, expired admission, discarded receipt and withheld answer. Separate the unchanged-owner cases.
+
+Retest The [56 attempts](evidence/2026-12-28-owner-continuity.json) reproduced in a second run with the same non-timing rows and deadline outcomes. Both routes finished every pair within five seconds and posted all verified answers within 750 ms. Including 28 prior reads each, launches totaled 60 and 56 or 3.75 and 2.80 per verified return. Excluding substitutions both used 44 launches for 16/20 verified answers. The earlier 84 admission outcomes reproduced and the OpenClaw observer checks passed. No model ran. These simulated charges cannot establish a Jev benefit.
+
+Gap The [notebook control](../test/owner-continuity.test.ts) showed that a trusted caller given the previous file and identical labels could recall a synthetic outcome before review admission. A different owner partition, a separate file and a forgotten note each returned nothing. Replay did not restore the forgotten note. The new owner test always isolates prior files. The earlier transfer test grants access to a notebook before the owner proof, so it cannot establish safe transfer to a returning process.
+
+Next Test private transfer after owner verification. Keep the old notebook inside its owner process. Compare fresh, retained, forgotten and direct checking on changed questions. Reject same-name substitutes before disclosing any prior outcome, preserve the option to decline, include stale experience and measure all acquisition, retries and misses. M1 still needs independent runtimes, Jev access, rates and authorized spend.
 
 ## Stage 7 · Continuity
 

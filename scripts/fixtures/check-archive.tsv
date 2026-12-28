@@ -29,3 +29,7 @@
 118	Sync	Finch 9	online changes	passed	run-118a
 119	Export	Aster 3	Markdown	passed	run-119
 119	Export	Aster 3	plain text	failed	run-119a
+120	Search	Elm 6	offline index	failed	run-120
+120	Search	Elm 6	online index	passed	run-120a
+121	Import	Cove 2	UTF-8	passed	run-121
+121	Import	Cove 2	UTF-16	failed	run-121a

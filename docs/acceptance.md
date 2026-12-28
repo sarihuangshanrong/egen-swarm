@@ -397,6 +397,20 @@ its reservation intact. Run `node --test test/review-admission.test.ts`
 to check owner scope, stale tickets, clock rollback, exploratory
 reads and an unresolved receiver exit. All identities are synthetic.
 
+## Owner continuity across private reviews
+
+Run `npm run measure:owner-continuity` on macOS and compare the
+[56 attempts](evidence/README.md#who-authorized-the-returning-member).
+Both routes start with the same trusted registration and close both
+member processes before the second question. Require 28 successful
+first reviews per route. Verify 16 and 20 second answers respectively
+and count the eight exact citations signed under a substitute owner
+as failures. Expect zero unauthorized reads using prior registration.
+Check every rejection, pending cost and voluntary silence. Each pair
+has five seconds and each second publication has a 750 ms target.
+Run `node --test test/owner-continuity.test.ts` and `npm run progress`
+to check the saved rows, trust scope, proof replay and notebook boundary.
+
 ## An observer on an owner-approved review
 
 Run `npm run measure:review-observer` on macOS with a trusted local

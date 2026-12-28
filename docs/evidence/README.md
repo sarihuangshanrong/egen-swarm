@@ -1,6 +1,6 @@
 # What changed for a user?
 
-**2026-12-26 to 2026-12-27 · Preliminary observations.** The rules-only policy solved every instance of
+**2026-12-26 to 2026-12-28 · Preliminary observations.** The rules-only policy solved every instance of
 the current release exercise without inference. A model was useful for studying judgment
 on unfamiliar labels. No result here establishes that adding Jev saves money or that an
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
@@ -549,6 +549,45 @@ Total launches fell from 48 to 40. The experiment used scripted decisions,
 one trusted supervisor and a local archive. Neither external enrollment
 nor independent learning was measured. No model requests ran. Actual
 infrastructure charges and comparative Jev costs remain unknown.
+
+### Who authorized the returning member?
+
+[56 two-session attempts](2026-12-28-owner-continuity.json) · [Protocol](../product/evaluation.md#does-the-same-owner-authorize-a-returning-member) · [Runner](../../scripts/measure-owner-continuity.ts) · [Scorer](../../scripts/owner-continuity-metrics.ts)
+
+**Eight answers cited the right source under the wrong owner.** Trusting
+the signer presented for the current session allowed all eight reads
+and posts. Looking up the original owner prevented all eight. A willing
+peer covered four of those questions. In the other four the peer
+declined and the question stayed open. Four further answers were
+voluntarily withheld in each arm.
+
+| Trust source | Exact citations | Verified by 750 ms | Denied admissions | Unanswered | Archive launches | Launches per verified answer | Median / p95 post ms | Total ms per verified answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Current session | 24/28 | 16/28 | 4 | 4 | 60 | 3.75 | 124 / 174 | 562 |
+| Registered owner | 20/28 | 20/28 | 12 | 8 | 56 | 2.80 | 124 / 173 | 443 |
+
+Each route first answered all 28 acquisition questions. Then new
+processes with fresh member keys attempted one of two unseen checks.
+The seven conditions ran in both member orders. Both routes refused
+four expired grants. Each paid for four reads discarded on revocation
+and four withheld results. Peer deliveries rose from 12 to 16. No pair
+exceeded five seconds. Publication time starts at the second session.
+Total time includes startup, failed work, both sessions and cleanup.
+
+**Does this save work in ordinary sessions?** A follow-up split excluding
+the eight substitutions in each arm found the same 16/20 verified
+answers and 44 launches on both routes. The pooled difference depends
+entirely on the injected substitutions. One launch counts as one
+simulated unit. No inference, tariff or bill was involved. This sample
+cannot establish Jev savings, agent growth or a production failure rate.
+
+The pilot did not equalize registration work. Both arms now create and
+reopen a local registry. Only one uses it for admission. Every member
+was denied file and SQLite access to the registry, journal, peer
+notebook and, on return, earlier notebooks. A repeat matched every
+outcome and deadline classification. The signer processes are
+synthetic and the initial provisioning is trusted. The host reopened
+its stores within one process. No remote identity provider was tested.
 
 ### What does separate owner approval cost?
 
@@ -1952,6 +1991,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:receiver` | Two simultaneous archive reviews, grant loss and missing receipts on macOS. Offline. |
 | `npm run measure:review-deadline` | Public delivery during observation, with and without a member-selected delay on macOS. Offline. |
 | `npm run measure:review-observer` | Admitted review with a local rule or fresh OpenClaw CLI on macOS. Offline. |
+| `npm run measure:owner-continuity` | Two sessions with isolated macOS clients and a reopened owner registry. Offline. |
 | `npm run measure:admission` | Review enrollment and private eligibility in isolated macOS processes. Offline. |
 | `npm run measure:review` | Public offers, private decisions and host failure in isolated macOS processes. Offline. |
 | `npm run measure:history-clients` | Three public evidence policies in isolated macOS clients. Offline. |

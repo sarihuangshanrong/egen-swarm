@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual, verify, type KeyObject } from "node:crypt
 import type { CheckHistory, HistoryHead } from "./check-history.ts";
 import type { CheckResult, CheckTarget } from "./check-evidence.ts";
 import type { DurableRoom } from "./durable-room.ts";
+import type { ReviewOwners } from "./review-owners.ts";
 import type { InspectionJournal } from "./inspection-journal.ts";
 import { memberChannel } from "./member-channel.ts";
 
@@ -389,16 +390,20 @@ export function reviewAdapter(port: ReviewPort, key: KeyObject, reviewMs: number
 // The host obtains the owner's verification key from its trusted enrollment
 // registry. The signed scope is fixed before the member proves possession.
 // The first session ticket makes a statement unusable on another admission.
-export function reviewAdmission(journal: InspectionJournal, member: string, options: {
-  ownerKey: KeyObject;
+export function reviewAdmission(journal: InspectionJournal, member: string, options: (
+  { ownerKey: KeyObject; owners?: never } | { owners: ReviewOwners; ownerKey?: never }
+) & {
   memberKey: KeyObject;
   reviewMs: number;
   expiresAt: number;
   inspect: ReviewReader;
 }) {
-  const { ownerKey, memberKey, reviewMs, expiresAt, inspect } = options;
+  const { memberKey, reviewMs, expiresAt, inspect } = options;
   const pin = publicKey(memberKey);
   const scope = journal.enrollmentScope(member);
+  if ("owners" in options && "ownerKey" in options) throw new Error("Ambiguous review owner");
+  const ownerKey = "owners" in options ? options.owners?.resolve(scope) : options.ownerKey;
+  if (!ownerKey) throw new Error("No registered review owner");
   if (publicKey(ownerKey) === pin || journal.isReceiver(ownerKey) || journal.isReceiver(memberKey)
     || !Number.isSafeInteger(reviewMs) || reviewMs <= 0
     || (scope.review !== "share" && scope.review !== "withhold") || !Number.isSafeInteger(expiresAt)) {
