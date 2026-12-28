@@ -38,6 +38,18 @@ export interface View {
   accepted?: number;
 }
 
+// A clarification expires with the draft commitment or the check opening.
+// Cite only an observation already visible to both members.
+export function evidenceGap({ work, draft, events, accepted }: View) {
+  if (accepted || work.draft.phase !== "held") return;
+  const scope = !draft && work.clean.phase === "open" ? "clean"
+    : draft?.disputed && work.clean.phase === "verified" && work.workaround.phase === "open" ? "workaround" : undefined;
+  if (!scope) return;
+  const latest = events.findLast(e => e.id === work.draft.claim || (e.scope === scope
+    && (e.type === "work.open" || e.type === "goal.evidence")));
+  return { scope, after: events.at(-1)!.id, requested: latest?.type === "goal.evidence" } as const;
+}
+
 export type Command =
   | { type: "claim"; scope: Scope; generation: number }
   | { type: "release"; scope: Scope; generation: number }
@@ -403,6 +415,18 @@ export class Space {
       default:
         throw new Error("Unknown command");
     }
+  }
+
+  requestEvidence(requester: string, after: string) {
+    const gap = evidenceGap(this.#state);
+    if (requester !== this.#requester || !gap || gap.requested || gap.after !== after) {
+      throw new Error("No current evidence gap");
+    }
+    const first = gap.scope === "clean";
+    this.#record(requester, "goal.evidence", first
+      ? "Run/41 used cached files. Can anyone check first launch with an empty cache?"
+      : "Run/42 only covers first launch. Can anyone check offline use after online setup?",
+      { scope: gap.scope, sources: [first ? "run/41" : "run/42"] });
   }
 
   review(minute: number) {

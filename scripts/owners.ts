@@ -103,8 +103,9 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         return send({});
       }
       const result = action === "reply" ? await room.respond(value)
+        : action === "evidence" ? await room.requestEvidence(value)
         : action === "usage" && value === null ? await room.usage()
-        : action === "accept" ? room.accept(value) : action === "state" && value === null ? room.state() : undefined;
+        : action === "accept" ? room.accept(value) : action === "state" && value === null ? room.snapshot() : undefined;
       return result ? send(result) : fail(409);
     } catch { fail(400); }
   });

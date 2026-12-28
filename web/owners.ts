@@ -29,6 +29,7 @@ function button(parent: HTMLElement, id: string, label: string, task: () => unkn
     if (busy) return;
     busy = el.disabled = true;
     const old = el.textContent;
+    if (id === "clarify") el.textContent = say("Waiting for volunteers…", "正在等待成员自愿认领…");
     if (id === "submit") el.textContent = say("Verifying and waiting for members…", "正在验证并等待成员响应…");
     if (id === "start" && document.querySelector("input:checked")) el.textContent = say("Confirm on your Mac…", "请在本机确认…");
     run(async () => {
@@ -61,37 +62,66 @@ function field(parent: HTMLElement, id: string, label: string, output?: string) 
 const time = (deadline: number) => new Date(deadline).toLocaleTimeString(zh ? "zh-CN" : "en-US");
 const describe = (scope: string) => scope === "clean" ? say("First launch offline with an empty cache", "空缓存首次离线启动")
   : say("Offline launch after online setup", "完成联网设置后离线启动");
-let token = "", state: State | undefined;
+let token = "", state: State | undefined, uncertain = false;
 async function post(action: string, value: unknown) {
   const result = await fetch("/room", { method: "POST", headers: { "content-type": "application/json",
-    ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]) });
-  if (!result.ok) throw new Error();
-  const data = await result.json();
+    ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]) }).catch(() => undefined);
+  if (result && !result.ok && (action !== "state" || result.status !== 409)) throw new Error();
+  const data = result?.ok && await result.json().catch(() => undefined);
+  if (!data) {
+    if (!token || action === "close") throw new Error();
+    // Keep the capability in this tab only. A lost reply may follow a
+    // successful write. Read the room before showing any further actions.
+    uncertain = true;
+    render();
+    return;
+  }
+  uncertain = false;
   if (action === "close") { token = ""; state = undefined; }
   else { token = data.token ?? token; state = data; }
   render();
 }
 function requester() {
   if (!state) {
-    add(main, "h2", say("1 · Verify two owners", "1 · 核对两位所有者"));
-    add(main, "p", say("Collect each public key directly from its owner over a trusted private channel. Check the full keys before starting.",
-      "请通过可信的私密渠道分别获取两位所有者的公钥，开始前逐一核对完整公钥。"));
-    const a = field(main, "a", "Mira"), b = field(main, "b", "Jules");
+    add(main, "h2", say("Connect two agents", "接入两位智能体"));
+    add(main, "p", say("Obtain each public key directly from its owner over a trusted private channel. Verify the full keys before starting.",
+      "通过可信的私密渠道向两位所有者分别索取公钥，开始前逐一核对完整公钥。"));
+    const pair = add(main, "div", "", "pair");
     const choices: HTMLInputElement[] = [];
-    if (document.body.hasAttribute("data-zcode")) {
-      add(main, "p", say("Optional · Ask installed clients to volunteer via Magpie zcode/GLM-5.3-Flash. Up to 3 paid calls each. Requires Mac and owner approval.",
-        "可选 · 让已安装的智能体通过 Magpie 的 zcode/GLM-5.3-Flash 决定是否认领。每位最多 3 次付费调用，需本机和所有者确认。"));
-      for (const [name, cli] of [["Mira", "OpenClaw"], ["Jules", "Hermes"]] as const) {
-        const label = add(main, "label", "");
-        const input = add(label, "input", "", "use" + name);
+    const keys: HTMLTextAreaElement[] = [];
+    const available = document.body.hasAttribute("data-zcode");
+    for (const [id, member, cli] of [["a", "Mira", "OpenClaw"], ["b", "Jules", "Hermes"]] as const) {
+      const card = add(pair, "section", "", "card" + member);
+      const row = add(card, "div", "");
+      row.className = "row";
+      const portrait = add(row, "span", "");
+      portrait.className = "avatar";
+      portrait.append((byId("face-" + cli.toLowerCase()) as HTMLTemplateElement).content.cloneNode(true));
+      const summary = add(row, "div", "");
+      add(summary, "h3", member);
+      const mode = add(summary, "small", "", "mode" + member);
+      mode.setAttribute("aria-live", "polite");
+      const rules = say("Rules · 0 model calls", "固定规则 · 0 次模型调用");
+      mode.textContent = rules;
+      if (available) {
+        const label = add(row, "label", cli);
+        const input = add(label, "input", "", "use" + member);
         input.type = "checkbox";
-        input.value = name;
-        label.append(" " + name + " · " + cli);
+        input.setAttribute("aria-label", member + " · " + cli);
+        input.value = member;
+        input.onchange = () => {
+          mode.textContent = input.checked ? say("Up to 3 paid calls", "最多 3 次付费调用") : rules;
+        };
         choices.push(input);
       }
+      const pin = field(card, id, member + say(" · Owner public key", " · 所有者公钥"));
+      pin.placeholder = say("Paste the complete public key", "粘贴完整公钥");
+      keys.push(pin);
     }
+    if (available) add(main, "p", say("Optional clients use Magpie zcode/GLM-5.3-Flash to decide whether to volunteer. Paid calls require Mac and owner approval.",
+      "开启客户端后，由 Magpie 的 zcode/GLM-5.3-Flash 决定是否认领。付费调用需本机和所有者确认。"));
     button(main, "start", say("Create a 10-minute room", "创建 10 分钟房间"), () => {
-      const pins = [a.value.trim(), b.value.trim()];
+      const pins = keys.map(pin => pin.value.trim());
       const members = choices.filter(box => box.checked).map(box => box.value);
       return members.length ? post("zcode", { pins, members, zh }) : post("start", pins);
     });
@@ -110,7 +140,19 @@ function requester() {
       "分别私下传递邀请和签名回复。成员默认使用固定规则，每次浏览器检查都需要在两分钟内单独批准。"));
     return;
   }
-  const { phase, until, view, pending, invitations } = state;
+  if (uncertain) {
+    add(main, "h2", say("Waiting for room status", "等待同步房间状态"));
+    add(main, "p", say("The last action may have succeeded. Keep this tab open. Check the room before sending another reply.",
+      "上一步可能已生效。请保留此标签页，先同步房间状态，再决定是否提交回复。"));
+    button(main, "recover", say("Check room status", "同步房间状态"), () => post("state", null));
+    add(main, "p", say("If the room is busy, try the status check again. Room expires at ",
+      "若房间仍在处理，请稍后再次同步。房间到期时间 ") + time(state.until));
+    add(details, "h2", say("Read only", "只读同步"));
+    add(details, "p", say("This reads the current room without resending a signature, calling a model or running Chrome.",
+      "只读取房间当前进度，不会重发签名、调用模型或执行浏览器检查。"));
+    return;
+  }
+  const { phase, until, view, pending, invitations, clarification } = state;
   add(main, "h2", {
     enroll: say("2 · Collect consent", "2 · 获取接入授权"), check: say("3 · Request one check", "3 · 单次检查授权"),
     review: say("4 · Review draft", "4 · 审阅草稿"), accepted: say("Draft accepted locally", "已在本地验收草稿"),
@@ -123,6 +165,18 @@ function requester() {
     const gap = view.work.draft.phase === "open" ? say("Draft the release note", "起草发布说明")
       : describe(view.work.clean.phase === "open" ? "clean" : "workaround");
     add(main, "p", say("Still open · ", "尚未认领 · ") + gap + say(". No automatic retry.", "。不会自动重试。"), "gap");
+  }
+  if (clarification) {
+    const note = add(main, "section", "", "evidence");
+    add(note, "strong", clarification.scope === "clean"
+      ? say("run/41 · Cached files were present", "run/41 · 启动时已有缓存")
+      : say("run/42 · Only first launch was tested", "run/42 · 只验证了首次启动"));
+    add(note, "p", say("Share this gap with both agents. They can still wait. Each check needs separate approval.",
+      "向两位智能体说明还缺什么证据。成员可以继续等待，每次检查仍需单独批准。"));
+    if (state.models?.members.some(member => member === view.work.draft.holder)) {
+      add(note, "p", say("May use one more paid choice within the signed limit.", "可能使用已授权额度中的 1 次付费决策。"));
+    }
+    button(note, "clarify", say("Invite volunteers", "公开邀请补位"), () => post("evidence", clarification.after));
   }
   if (phase === "enroll" && invitations.length === 1) {
     add(main, "p", (invitations[0]!.name === "Jules" ? "Mira" : "Jules") + say(" joined. Waiting for the other signature.", " 已加入，等待另一位所有者签署。"));
@@ -138,8 +192,8 @@ function requester() {
     add(main, "p", view.draft!.text);
     button(main, "accept", say("Accept v2 locally", "本地验收 v2"), () => post("accept", view.draft!.version));
   }
-  if (["enroll", "check", "review"].includes(phase)) {
-    const reply = field(main, "reply", say("Signed reply or withdrawal", "签名回复或撤回码"));
+  if (["enroll", "check", "review", "idle"].includes(phase)) {
+    const reply = field(main, "reply", phase === "idle" ? say("Signed withdrawal", "签名撤回码") : say("Signed reply or withdrawal", "签名回复或撤回码"));
     button(main, "submit", say("Verify reply", "验证回复"), () => post("reply", reply.value.trim()));
   }
   if (state.models) {
@@ -162,7 +216,10 @@ function requester() {
   for (const event of view.events.slice().reverse()) {
     const entry = add(timeline, "li", "");
     add(entry, "strong", event.actor);
-    add(entry, "p", event.message);
+    const translated = zh && event.type === "goal.evidence" ? event.scope === "clean"
+      ? "run/41 使用了缓存。谁愿意验证空缓存首次离线启动？"
+      : "run/42 只覆盖了首次启动。谁愿意验证联网设置后能否离线使用？" : event.message;
+    add(entry, "p", translated);
   }
 }
 
@@ -256,14 +313,32 @@ function owner() {
 for (const [side, id] of [["leftFace", "openclaw"], ["rightFace", "hermes"]] as const) {
   byId(side).append((byId("face-" + id) as HTMLTemplateElement).content.cloneNode(true));
 }
+function memberStatus(member: string) {
+  if (signer) return member === name ? say("Selected", "已选择") : "";
+  if (!state || uncertain) return "";
+  const { phase, invitations, pending, view } = state;
+  if (phase === "stopped") return say("Stopped", "已停止");
+  if (invitations.some(i => i.name === member)) return say("Awaiting consent", "待签署");
+  if (pending?.name === member) return say("Awaiting approval", "待批准检查");
+  if (view.work.draft.holder === member) return view.draft ? say("Wrote v", "已起草 v") + view.draft.version : say("Draft holder", "已认领草稿");
+  if (view.events.some(e => e.type === "draft.challenged" && e.actor === member)) return say("Challenged v1", "已质疑 v1");
+  return say("Joined", "已加入");
+}
 function render() {
   document.documentElement.lang = zh ? "zh" : "en";
   byId("language").textContent = zh ? "English" : "中文";
   byId("role").textContent = signer ? say("Owner", "所有者") : say("Requester", "请求人");
   byId("title").textContent = signer ? say("Your agent’s permissions", "你的智能体权限") : say("Mira and Jules", "Mira 与 Jules 的协作空间");
   byId("intro").textContent = signer ? say("The signing key stays in this tab. Keep it open.", "签名私钥只保留在此标签页，请保持页面打开。")
-    : say("Can we say the app works offline? Test the claim before accepting a sentence.", "这款应用可以离线使用吗？先检查，再验收一句话。");
+    : say("Can we say the app works offline? Let the agents test the claim and draft a release note.", "应用能离线使用吗？让两位智能体检验这句话，共同起草发布说明。");
   byId("foot").textContent = say("Local exercise · Keep this tab open · No publication", "本地演练 · 请保持页面打开 · 不对外发布");
+  for (const [side, member] of [["leftFace", "Mira"], ["rightFace", "Jules"]] as const) {
+    const status = memberStatus(member);
+    byId(side).classList.toggle("pending", !uncertain && state?.pending?.name === member);
+    byId(side + "Name").textContent = member;
+    byId(side + "State").textContent = status;
+  }
+  document.body.classList.toggle("pairing", !signer && !state);
   main.replaceChildren();
   details.replaceChildren();
   if (signer) owner(); else requester();
@@ -275,7 +350,10 @@ byId("language").onclick = () => {
   render();
   for (const field of fields) {
     const dest = byId(field.id) as HTMLInputElement;
-    if (field instanceof HTMLInputElement) dest.checked = field.checked;
+    if (field instanceof HTMLInputElement) {
+      dest.checked = field.checked;
+      dest.dispatchEvent(new Event("change"));
+    }
     else dest.value = field.value;
   }
 };

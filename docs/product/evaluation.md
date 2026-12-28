@@ -2064,3 +2064,45 @@ and a supported v2. Preserve waits and failures. Only the requester
 can count an accepted delivery. Match every request against unique
 gateway records. Report estimates separately from bills. Neither
 two browser contexts nor two CLIs establish independent human owners.
+
+## Can the writer volunteer after a missed check?
+
+Reproduce the first live wait with scripted responses through the
+installed clients. Both members offer to write, the other member
+waits on first launch, and any new candidate offers. Run two fresh
+rooms with the same grants and limits above. In the control, stop
+after the first idle round. In the second, let the requester cite
+the cached observation once, without addressing a member. Expect
+a new volunteer, separate signatures, the other member's challenge
+and a supported v2 awaiting review. Count both rooms, all choices,
+checks, wall time and accepted deliveries. Scripted prices are test
+inputs only. This cannot measure a change in model preferences.
+
+Reverse arrival order in the process tests. Include a second wait,
+a second gap after the challenge, duplicate and stale requests,
+withdrawal, denial, expiry and invalid choices. Fail on automatic
+resumption, a repeated paid question, new provider input fields,
+lost challenge, unauthorized dispatch or acceptance. Keep the
+live result separate and do not repeat the original paid trial.
+
+## Can a requester tell which client will spend?
+
+The previous form grouped both public keys above two separate model
+checkboxes. Pair each key, default rules and optional client in one
+member card. Before enrollment, select only Jules, change languages
+and check both names, choices, public keys and the displayed call
+limit. Fail if the page implies that a key is verified on paste,
+changes the grant, sends a request before submission, hides pricing
+or overflows a 390-pixel viewport. Use the same offline browser
+fixture, without paid requests or personal keys.
+
+## Can the requester recover a lost response?
+
+In the paired browser exercise, discard a successful invitation
+response, then the first approved check response. Compare to the
+five-decision uninterrupted run. The same requester tab must recover
+each current pending approval with one authenticated read within
+nine seconds, with no additional model or Chrome activity. Fail on
+an automatic write retry, stale request, new authority or missing
+challenge. Drop a withdrawal response in another room and require
+a stopped room on recovery. Do not persist session credentials.

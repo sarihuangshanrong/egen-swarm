@@ -14,6 +14,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   const calls: string[] = [], errors: string[] = [];
   let confirmations = 0;
   const choices: string[] = [];
+  let posts = 0;
   const app = await startOwners(0, (scope, signal) => {
     calls.push(scope);
     return checkBrowser(scope, signal);
@@ -29,7 +30,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         count();
         choices.push(runtime + "-" + input.scope);
         usage.begin()(choices.at(-1)!);
-        return { turn: input.turn, choice: confirmations === 3 && input.scope === "clean" ? "wait" : "offer" };
+        return { turn: input.turn, choice: confirmations >= 3 && input.scope === "clean" && runtime === "hermes" ? "wait" : "offer" };
       } };
     },
   });
@@ -48,10 +49,33 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     page.on("pageerror", err => errors.push(err.message));
     page.on("request", req => {
       const url = new URL(req.url());
+      if (page === host && req.method() === "POST") posts++;
       if ((page === b && offline ? url.protocol !== "file:" : url.origin !== (page === b ? remote.url : app.url))
         || (page !== host && req.method() !== "GET")) errors.push("Unexpected egress");
     });
   }
+  // Deliver the action normally, then drop exactly one successful response.
+  const loseResponse = () => host.evaluate(() => {
+    const fetch = window.fetch;
+    window.fetch = async (...args) => {
+      window.fetch = fetch;
+      const response = await fetch(...args);
+      if (!response.ok) return response;
+      await response.arrayBuffer();
+      throw new TypeError("Lost response");
+    };
+  });
+  const recover = async () => {
+    await host.locator("#recover").waitFor();
+    assert.equal(await host.locator("#clarify,#submit,#accept").count(), 0);
+    const before = [posts, choices.length, calls.length], started = performance.now();
+    const read = host.waitForRequest(req => req.method() === "POST");
+    await host.click("#recover");
+    assert.deepEqual((await read).postDataJSON(), ["state", null]);
+    await host.locator("#recover").waitFor({ state: "detached" });
+    assert.deepEqual([posts, choices.length, calls.length], [before[0]! + 1, before[1], before[2]]);
+    t.diagnostic("Recovered current room in " + Math.ceil(performance.now() - started) + " ms");
+  };
   const submit = async (reply: string, bad = false) => {
     await host.fill("#reply", reply);
     await host.click("#submit");
@@ -74,13 +98,13 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   await asset.saveAs(path);
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
   const file = pathToFileURL(path).href;
-  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "signed", "idle"] as const) {
+  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "signed", "idle", "clarify"] as const) {
     offline = outcome !== "allow";
     await b.context().setOffline(offline);
     const start = performance.now();
     calls.length = 0;
     choices.length = 0;
-    const signedRoom = outcome === "signed" || outcome === "idle";
+    const signedRoom = outcome === "signed" || outcome === "idle" || outcome === "clarify";
     await Promise.all([host.goto(app.url), a.goto(app.url + "/sign"), b.goto(offline ? file : remote.url + "/sign")]);
     await a.click("#Mira");
     await b.click("#Jules");
@@ -91,6 +115,24 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     await host.click("#start");
     await host.locator("#error").waitFor();
     await host.fill("#b", pb);
+    if (outcome === "signed") {
+      const before = posts;
+      await host.setViewportSize({ width: 390, height: 844 });
+      assert.equal(await host.isChecked("#useMira"), false);
+      assert.equal(await host.isChecked("#useJules"), false);
+      await host.check("#useJules");
+      await host.click("#language");
+      assert.equal(await host.inputValue("#a"), pa);
+      assert.equal(await host.inputValue("#b"), pb);
+      assert.equal(await host.innerText("#modeMira"), "固定规则 · 0 次模型调用");
+      assert.equal(await host.innerText("#modeJules"), "最多 3 次付费调用");
+      assert.equal(await host.isChecked("#useJules"), true);
+      assert.equal(await host.isChecked("#useMira"), false);
+      assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await host.click("#language");
+      await host.setViewportSize({ width: 1280, height: 850 });
+      assert.equal(posts, before);
+    }
     if (signedRoom) {
       await host.check("#useMira");
       await host.check("#useJules");
@@ -125,31 +167,52 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       assert.deepEqual(choices, []);
       await submit(signed);
       await host.locator(selector).waitFor({ state: "detached" });
-      if (outcome !== "idle" || name === "Mira") await submit(signed, true);
+      await submit(signed, true);
     }
-    if (outcome === "idle") {
+    if (outcome === "idle" || outcome === "clarify") {
       assert.match(await host.innerText("#gap"), /empty cache/);
       assert.equal(await host.locator("#accept").count(), 0);
       assert.equal(choices.length, 3);
       assert.equal(calls.length, 0);
       assert.deepEqual(errors, []);
-      await host.click("#close");
-      await host.locator("#start").waitFor();
-      t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
-      continue;
+      assert.match(await host.innerText("#evidence"), /run.41.*Cached/);
+      assert.equal(await host.innerText("#leftFaceState"), "Draft holder");
+      if (outcome === "idle") {
+        await host.click("#close");
+        await host.locator("#start").waitFor();
+        t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
+        continue;
+      }
+      await host.click("#language");
+      await host.setViewportSize({ width: 390, height: 844 });
+      assert.equal(await host.innerText("#clarify"), "公开邀请补位");
+      assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await loseResponse();
+      await host.click("#clarify");
+      await recover();
+      await host.locator("#request").waitFor();
+      assert.equal(await host.innerText("#leftFaceState"), "待批准检查");
+      assert.equal(await host.locator("#clarify").count(), 0);
+      assert.equal(choices.length, 4);
+      assert.deepEqual(calls, []);
+      await host.setViewportSize({ width: 1280, height: 850 });
+      await host.click("#language");
     }
-    const holder = order[1]![0];
+    const holder = order[outcome === "clarify" ? 0 : 1]![0];
     const request = await host.inputValue("#request");
     assert.equal(JSON.parse(request)[3], "clean");
-    await review(order[0]![0], request);
-    await order[0]![0].locator("#error").waitFor();
+    const other = order[outcome === "clarify" ? 1 : 0]![0];
+    await review(other, request);
+    await other.locator("#error").waitFor();
     assert.equal(await host.locator("#accept").count(), 0);
     await review(holder, request);
     await holder.locator("#allow").waitFor();
     assert.ok(await holder.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (outcome === "revoke" || outcome === "deny") {
       await holder.click(outcome === "revoke" ? "#stop" : "#deny");
+      if (outcome === "revoke") await loseResponse();
       await submit(await holder.inputValue("#output"));
+      if (outcome === "revoke") await recover();
       await host.getByText("Room stopped").waitFor();
       assert.deepEqual(calls, []);
     } else {
@@ -157,13 +220,16 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       const first = await holder.inputValue("#output");
       await submit(first.replace("allow-once", "deny"), true);
       assert.deepEqual(calls, []);
+      if (outcome === "clarify") await loseResponse();
       await submit(first);
+      if (outcome === "clarify") await recover();
       await host.waitForFunction(() => (document.querySelector<HTMLTextAreaElement>("#request")?.value ?? "").includes("workaround"));
       await submit(first, true);
       assert.deepEqual(calls, ["clean"]);
-      await review(holder, await host.inputValue("#request"));
-      await holder.click("#allow");
-      await submit(await holder.inputValue("#output"));
+      const second = order[1]![0];
+      await review(second, await host.inputValue("#request"));
+      await second.click("#allow");
+      await submit(await second.inputValue("#output"));
       await host.locator("#accept").waitFor();
       assert.equal(await host.innerText("#sources"), "run/42 · run/43");
       assert.match(await host.innerText("#details"), /First use needs a connection/);
@@ -175,6 +241,12 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await host.locator("#cost").filter({ hasText: "4/4" }).waitFor();
         assert.match(await host.innerText("#cost"), /0[.]004/);
         assert.doesNotMatch(await host.innerText("#details"), /zcode|hermes|openclaw/i);
+      }
+      if (outcome === "clarify") {
+        assert.equal(choices.length, 5);
+        assert.equal(new Set(choices).size, 5);
+        assert.match(await host.innerText("#details"), /Run.41 used cached files/);
+        assert.equal(await host.innerText("#rightFaceState"), "Challenged v1");
       }
       await host.click("#accept");
       await host.getByText("Draft accepted locally").waitFor();

@@ -62,6 +62,8 @@ run `npm run owners`. Two people can approve the same release exercise
 from separate browsers. Each can use an offline signing page. This
 exercise defaults to fixed rules. Each owner can authorize a separate
 client to make ZCode decisions. Chrome checks need their own approval.
+If a check goes unclaimed, the requester can share the missing evidence
+with both agents. Even the writer can volunteer. Either agent can wait.
 
 ## Five agents, one sentence
 

@@ -14,7 +14,9 @@ import { startOwners } from "./owners.ts";
 // account authorization. No active desk, owner or saved room is used.
 const args = process.argv.slice(2);
 const live = args.length === 1 && args[0] === "--live";
-assert.ok(!args.length || live, "Expected no arguments or --live");
+const control = args.length === 1 && args[0] === "--control";
+const clarify = args.length === 1 && args[0] === "--clarify";
+assert.ok(!args.length || live || control || clarify, "Use --control, --clarify or --live separately");
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
 const checks: string[] = [];
@@ -30,9 +32,11 @@ const gateway = createServer(async (req, res) => {
   assert.equal(messages[0].role, "user");
   const prompt = messages[0].content;
   assert.doesNotMatch(prompt, /run\/4|[a-f0-9-]{36}|Mira|Jules|user|owner|key|session|failed|succeeded/i);
+  const wait = (control || clarify) && prompts.length === 2;
+  if (wait) assert.match(prompt, /fresh installation/);
   prompts.push(prompt);
   res.end(JSON.stringify({ id: "fixture-" + prompts.length, model: zcodeModel,
-    choices: [{ finish_reason: "stop", message: { content: "offer" } }] }));
+    choices: [{ finish_reason: "stop", message: { content: wait ? "wait" : "offer" } }] }));
 });
 if (!live) {
   gateway.listen(0, "127.0.0.1");
@@ -76,6 +80,19 @@ try {
     assert.equal(usage.state().attempts, 0);
     assert.ok(await room.respond(await page.inputValue("#output")));
   }
+  if (control || clarify) {
+    const idle = room.state();
+    assert.equal(idle.phase, "idle");
+    assert.equal(idle.clarification?.scope, "clean");
+    assert.equal(idle.models!.turns, 3);
+    assert.equal(idle.pending, undefined);
+    if (clarify) {
+      const next = await room.requestEvidence(idle.clarification!.after);
+      assert.equal(next!.pending!.name, "Mira");
+      assert.equal(next!.models!.turns, 4);
+      assert.equal(prompts[2], prompts[3]);
+    }
+  }
   for (const check of ["clean", "workaround"]) {
     const pending: ReturnType<typeof room.state>["pending"] = room.state().pending;
     if (!pending) break;
@@ -96,9 +113,10 @@ try {
     decisions: models!.turns, failed: models!.failed, elapsedDecisionMs: models!.elapsedMs,
     draft: view.draft?.version ?? null, citations: view.draft?.sources, accepted: false });
   if (!live) {
-    assert.equal(prompts.length, 4);
-    assert.ok(reachedReview);
-    assert.deepEqual(checks, ["clean", "workaround"]);
+    assert.equal(prompts.length, control ? 3 : clarify ? 5 : 4);
+    assert.equal(models!.failed, 0);
+    assert.equal(reachedReview, !control);
+    assert.deepEqual(checks, control ? [] : ["clean", "workaround"]);
   }
 } catch {
   process.exitCode = 1;
@@ -106,8 +124,8 @@ try {
 } finally {
   const wallMs = Math.ceil(performance.now() - start);
   await usage.refresh();
-  console.log({ live, reachedReview, checks, wallMs, usage: usage.state() });
-  if (!reachedReview || usage.state().matched !== usage.state().attempts || usage.state().usd === null) process.exitCode = 1;
+  console.log({ live, control, clarify, reachedReview, checks, wallMs, usage: usage.state() });
+  if (reachedReview === control || usage.state().matched !== usage.state().attempts || usage.state().usd === null) process.exitCode = 1;
   await room?.close();
   await browser?.close();
   await app.close();

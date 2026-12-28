@@ -22,8 +22,8 @@ function owner(name: string) {
       const id = JSON.parse(JSON.parse(invitation)[2])[8];
       return JSON.stringify([name, "stop", signature(JSON.stringify(["Egen Swarm owner reply v1", id, "stop"]))]);
     },
-    allow(request: string) {
-      return JSON.stringify([name, "allow-once", signature(JSON.stringify(["Egen Swarm owner reply v1", request, "allow-once"]))]);
+    allow(request: string, action = "allow-once") {
+      return JSON.stringify([name, action, signature(JSON.stringify(["Egen Swarm owner reply v1", request, action]))]);
     },
   };
 }
@@ -126,6 +126,7 @@ for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdra
       assert.ok(await room.respond(signed));
     }
     if (condition === "both-wait" || condition === "invalid") {
+      assert.equal(room.state().clarification, undefined);
       assert.equal(room.state().phase, condition === "invalid" ? "failed" : "idle");
       assert.equal(room.state().models!.failed, condition === "invalid" ? 2 : 0);
       assert.equal(calls.length, 2);
@@ -149,5 +150,105 @@ for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdra
     assert.equal(summary!.models!.usage.usd, calls.length * 0.001);
     assert.doesNotMatch(JSON.stringify(summary), /private-id/);
     assert.doesNotMatch(JSON.stringify(summary!.view), /[0-9a-f]{64}|zcode|hermes|openclaw/i);
+  });
+}
+
+for (const scenario of ["control", "offer", "reverse", "two gaps", "wait again", "failure", "deny", "withdraw", "expired"] as const) {
+  test("Public evidence request / " + scenario, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const a = owner("Mira"), b = owner("Jules");
+    const [writer, peer] = scenario === "reverse" ? [b, a] as const : [a, b] as const;
+    const runtime = writer === a ? "openclaw" : "hermes";
+    const calls = new Set<string>(), checks: string[] = [];
+    let now = Date.now();
+    const room = await ownerRoom([a.pin, b.pin], async scope => {
+      checks.push(scope);
+      return scope === "clean" ? "empty-offline" : "cached-offline";
+    }, () => now, {
+      members: ["Mira", "Jules"],
+      engine: { remoteModel: zcodeModel, usage: deskUsage(async () => ""), async choose(client, input, _, count) {
+        count();
+        const id = client + "/" + input.scope;
+        assert.ok(!calls.has(id));
+        calls.add(id);
+        if (input.scope === "clean" && client === runtime && scenario === "failure") throw new Error("Invalid choice");
+        const wait = input.scope === "clean" ? client !== runtime || scenario === "wait again"
+          : input.scope === "workaround" && scenario === "two gaps" && client !== runtime;
+        return { turn: input.turn, choice: wait ? "wait" : "offer" };
+      } },
+    });
+    t.after(room.close);
+    const { invitations } = room.state();
+    const invite = (person: typeof a) => invitations.find(i => i.name === person.name)!.request;
+    for (const person of [writer, peer]) assert.ok(await room.respond(person.enroll(invite(person))));
+    const { phase, clarification, view } = room.state();
+    assert.equal(phase, "idle");
+    assert.equal(view.work.draft.holder, writer.name);
+    assert.equal(clarification?.scope, "clean");
+    const after = clarification!.after;
+    assert.equal(await room.requestEvidence("e1"), undefined);
+    assert.equal(room.accept(1), undefined);
+    assert.equal(calls.size, 3);
+    assert.deepEqual(checks, []);
+    if (scenario === "control") return;
+    if (scenario === "withdraw") {
+      assert.equal((await room.respond(peer.stop(invite(peer))))?.phase, "stopped");
+      assert.equal(await room.requestEvidence(after), undefined);
+      assert.equal(calls.size, 3);
+      return;
+    }
+    if (scenario === "expired") {
+      now = room.state().until;
+      await assert.rejects(room.requestEvidence(after), /Expired/);
+      assert.equal(calls.size, 3);
+      return;
+    }
+    const posted = room.requestEvidence(after);
+    assert.equal(room.snapshot(), undefined);
+    const [result, duplicate] = await Promise.all([posted, room.requestEvidence(after)]);
+    assert.deepEqual(room.snapshot(), result);
+    assert.equal(duplicate, undefined);
+    const notice = result!.view.events.find(e => e.type === "goal.evidence")!;
+    assert.equal(notice.actor, "Ada");
+    assert.equal(notice.mention, undefined);
+    assert.deepEqual(notice.sources, ["run/41"]);
+    assert.equal(result!.clarification, undefined);
+    assert.equal(await room.requestEvidence(notice.id), undefined);
+    assert.equal(calls.size, 4);
+    assert.deepEqual(checks, []);
+    if (scenario === "wait again" || scenario === "failure") {
+      assert.equal(result!.phase, scenario === "failure" ? "failed" : "idle");
+      assert.equal(result!.models!.failed, Number(scenario === "failure"));
+      assert.equal(result!.pending, undefined);
+      return;
+    }
+    const first = result!.pending!;
+    assert.equal(first.name, writer.name);
+    assert.equal(await room.respond(peer.allow(first.request)), undefined);
+    if (scenario === "deny") {
+      assert.equal((await room.respond(writer.allow(first.request, "deny")))?.phase, "stopped");
+      assert.equal(await room.requestEvidence(after), undefined);
+      assert.deepEqual(checks, []);
+      return;
+    }
+    const next = (await room.respond(writer.allow(first.request)))!;
+    assert.equal(next.view.draft?.disputed, true);
+    assert.equal(next.view.events.find(e => e.type === "draft.challenged")?.actor, peer.name);
+    assert.deepEqual(checks, ["clean"]);
+    if (scenario === "two gaps") {
+      assert.equal(next.clarification?.scope, "workaround");
+      assert.equal(await room.requestEvidence(after), undefined);
+      const more = await room.requestEvidence(next.clarification!.after);
+      assert.deepEqual(more!.view.events.findLast(e => e.type === "goal.evidence")?.sources, ["run/42"]);
+    }
+    const second = room.state().pending!, last = scenario === "two gaps" ? writer : peer;
+    assert.equal(second.name, last.name);
+    assert.equal(await room.respond(writer.allow(first.request)), undefined);
+    const review = (await room.respond(last.allow(second.request)))!;
+    assert.equal(review.phase, "review");
+    assert.equal(review.view.accepted, undefined);
+    assert.deepEqual(review.view.draft?.sources, ["run/42", "run/43"]);
+    assert.deepEqual(checks, ["clean", "workaround"]);
+    assert.equal(review.models!.turns, scenario === "two gaps" ? 6 : 5);
+    assert.equal(review.models!.turns, calls.size);
   });
 }

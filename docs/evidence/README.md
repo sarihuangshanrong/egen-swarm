@@ -6,6 +6,64 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## What happens when the requester misses a reply?
+
+**2026-12-28 · Chrome with automated signing tabs.** In the
+[eight-room run](../../test/e2e/owners-web.test.ts), five rooms
+reached local acceptance with both Chrome checks. Denial, withdrawal
+and the idle control launched neither check. Scripted decisions and
+test usage prices do not measure paid inference or human approval time.
+At 390 pixels, selecting Hermes alone and switching languages preserved
+both public keys, the rules-only choice for Mira and the three-call
+limit for Jules. These edits sent no POST requests.
+
+Previously the requester had no way to restore a missing response
+without trying the action again. The [recovery test](../product/evaluation.md#can-the-requester-recover-a-lost-response)
+dropped three successful responses after the server applied the actions.
+Times below cover the status button through restoration of the panel.
+
+| Lost response | Restored state | Read ms | Additional decisions or checks |
+| --- | --- | ---: | ---: |
+| Withdrawal | Stopped | 53 | 0 |
+| Evidence request | Mira awaiting first-launch approval | 50 | 0 |
+| First approval | Jules awaiting configured-use approval | 41 | 0 |
+
+Each recovery made one authenticated read. The clarification run took
+3183 ms with five decisions, two checks and a challenged v2, versus
+3152 ms in the preceding uninterrupted browser run. A single pair
+cannot establish a latency difference. The tab held its original token
+throughout. This does not address lost session creation or tab closure.
+
+## Can an open invitation recover a missed check?
+
+**2026-12-28 · Two scripted discussions.** In the
+[previous live room](#did-the-installed-clients-fill-every-opening)
+the writer could never consider first launch. The local policy stopped
+at the draft commitment. The [paired exercise](../product/evaluation.md#can-the-writer-volunteer-after-a-missed-check)
+used the installed OpenClaw and Hermes clients, disposable profiles,
+automated signers, the same six-choice ceiling and a scripted provider.
+Both runs started with two offers to write and a wait on first launch.
+
+| Requester action | Decisions | Decision ms summed | Wall ms | Checks missing | Draft at stop |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Leave open | 3 | 6840 | 8433 | 2 of 2 | None |
+| Cite run/41 once | 5 | 10960 | 13443 | 0 of 2 | v2 awaiting review |
+
+Mira volunteered for first launch after the invitation. Jules challenged
+v1 and offered the configured check. Chrome produced both expected
+observations after separate signatures. The two clients received the
+same first-launch prompt once each. Only their local policy saw the
+public clarification. No model judgment was measured. None of eight
+decisions failed. All eight usage records were fixtures at USD 0.001
+each. No paid inference ran. Both rooms had zero accepted deliveries,
+so cost per accepted result remains undefined.
+
+The [process tests](../../test/owner-room.test.ts) reversed the order,
+reached six distinct decisions for two gaps and left a second wait
+open. Stale or simultaneous requests, expiry, denial and withdrawal
+caused no extra checks. An invalid new decision produced a failure
+instead of another invitation.
+
 ## Did the installed clients fill every opening?
 
 **2026-12-28 · One synthetic discussion per route.** The earlier

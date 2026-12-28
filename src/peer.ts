@@ -1,6 +1,6 @@
 import type { InnerWorld, Receipt } from "./inner-world.ts";
 import type { AgentMemory } from "./memory.ts";
-import { broad, qualified, type MemberPort, type Command, type View } from "./space.ts";
+import { broad, evidenceGap, qualified, type MemberPort, type Command, type View } from "./space.ts";
 
 const topic = "offline";
 const observation = "Claim: works offline. Evidence: a successful launch with cached dependencies.";
@@ -106,8 +106,10 @@ export async function releaseProposal(name: string, view: View, waiting: boolean
     const reconsider = waiting && draft?.disputed && work.workaround.phase === "open"
       && events.findLast(e => e.type === "goal.review" || e.type === "draft.challenged"
         || (e.type === "work.open" && e.scope === "workaround"))?.type === "goal.review";
-    const held = work.workaround.phase === "held" && work.workaround.holder === name;
-    if (work.clean.phase !== "verified" || (!reconsider && !held)) return;
+    const checking = work.clean.phase === "verified"
+      ? work.workaround.phase === "held" && work.workaround.holder === name
+      : work.clean.phase === "held" && work.clean.holder === name;
+    if (!checking && !reconsider && !(waiting && evidenceGap(view)?.requested)) return;
   }
   if (work.clean.phase === "unknown") {
     if (waiting && events.at(-1)?.type === "goal.review") return { type: "clarify" };

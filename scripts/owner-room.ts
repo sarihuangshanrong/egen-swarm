@@ -2,6 +2,7 @@ import { createPublicKey, randomUUID, verify } from "node:crypto";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { evidenceGap } from "../src/space.ts";
 import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
 import { notebook, ownerClient, principal } from "./two-owners.ts";
@@ -79,8 +80,10 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     }
     function state() {
       current();
-      return { phase, until, view: room.view(), models: decisions.state(), invitations: peers.filter(p => !p.session)
-        .map(p => ({ name: p.name, request: p.invite })),
+      const view = room.view();
+      const gap = phase === "idle" ? evidenceGap(view) : undefined;
+      return { phase, until, view, clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(),
+        invitations: peers.filter(p => !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
     }
     // Both peers see the same snapshot each round. A signed answer permits
@@ -133,7 +136,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       throw new Error("No progress");
     }
     async function respond(raw: string) {
-      if (busy || closed || !["enroll", "check", "review"].includes(phase) || typeof raw !== "string" || raw.length > 600) return;
+      if (busy || closed || !["enroll", "check", "review", "idle"].includes(phase) || typeof raw !== "string" || raw.length > 600) return;
       let message;
       try { message = JSON.parse(raw); } catch { return; }
       if (!Array.isArray(message) || message.length !== 3) return;
@@ -175,7 +178,22 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         throw error;
       } finally { busy = false; }
     }
-    return { state, respond, close, async usage() {
+    async function requestEvidence(after: string) {
+      if (busy || closed || phase !== "idle") return;
+      current();
+      const gap = evidenceGap(room.view());
+      if (!gap || gap.requested || gap.after !== after) return;
+      busy = true;
+      try {
+        room.requestEvidence("Ada", after);
+        await advance();
+        return state();
+      } catch (error) {
+        await close();
+        throw error;
+      } finally { busy = false; }
+    }
+    return { state, respond, requestEvidence, close, snapshot: () => busy ? undefined : state(), async usage() {
       current();
       if (busy || !models) return;
       await decisions.refresh();

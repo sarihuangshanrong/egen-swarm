@@ -336,12 +336,18 @@ for Jules, or both. Confirm the account budget in macOS. Use the latest
 signing page to review the extra model grant. Each selected member gets
 up to three paid ZCode choices, one each for drafting, first launch
 and configured use. Earlier signing pages reject these invitations.
-A wait leaves the task open. Check the gap and use **Check usage**
-before clearing this room. The requester sees the room's aggregate
-estimate. Public events exclude provider records.
+A wait leaves the task open. Once a writer has claimed the draft,
+**Invite volunteers** can share the missing first-launch or configured
+check with both agents once. This may use one more paid choice from the
+writer's existing allowance. The provider still sees only the scope and
+generation. A second wait leaves the check open. A signed withdrawal can
+stop the idle room. Use **Check usage** before clearing the room. Only
+the requester sees the aggregate estimate.
 
 Run `npm run verify:owner-models` to use both installed clients with
-a temporary scripted provider. Only with separate authorization,
+a temporary scripted provider. Compare the same initial wait with
+`npm run verify:owner-models -- --control` and
+`npm run verify:owner-models -- --clarify`. Only with separate authorization,
 `npm run verify:owner-models -- --live` uses the host's Magpie account
 for up to six paid completions. This standalone experiment automates
 the two browser signers against a disposable room. It never accepts a
@@ -368,6 +374,12 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    **Accept v2 locally** is available only after both observations.
    **End and clear room** discards the exercise. Reloading a page loses
    that tab's authority. An abandoned room expires after ten minutes.
+
+If a response disappears after the room opens, keep the requester
+tab open. Use **Check room status** to read the latest completed step.
+Repeat that read if the room is busy. Verify the current holder and
+deadline before continuing. This cannot recover a lost initial session,
+a cleared room, an expired grant or a closed tab.
 
 Run `node --test test/owner-room.test.ts test/e2e/owners-web.test.ts`
 for the [automated controls](evidence/README.md#can-an-owner-sign-with-their-browser-offline).

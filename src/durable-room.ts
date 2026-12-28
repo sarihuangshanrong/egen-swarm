@@ -503,6 +503,9 @@ export class DurableRoom {
   }
 
   view() { return this.#transaction(({ room }) => room.view(), false); }
+  requestEvidence(requester: string, after: string) {
+    this.#transaction(({ room }) => room.requestEvidence(requester, after));
+  }
   review(minute: number) { this.#transaction(({ room }) => room.review(minute)); }
   accept(requester: string, version: number) {
     this.#transaction(({ room }) => room.accept(requester, version));

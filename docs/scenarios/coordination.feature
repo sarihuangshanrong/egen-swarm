@@ -453,3 +453,28 @@ Feature: Finding work and keeping commitments without a lead
     Then each authorized browser check runs exactly once
     And an observed contradiction blocks acceptance of the broad version
     And an owner refusal, revoked grant or expired approval prevents launch
+
+  @ES-04 @ES-05 @ES-07 @ES-09 @ES-20
+  Scenario: A requester points out missing evidence after a member waits
+    Given one member holds the draft and the other waited on a first launch check
+    When the requester shares the limitation of the cached observation once
+    Then either member can see the same public request without an assignment
+    And the writer may volunteer or wait without repeating a paid question
+    And a browser check still needs that volunteer's owner's separate approval
+    And only a challenged and corrected draft with both observations can reach review
+
+  @ES-07 @ES-20
+  Scenario: The requester compares two members before enrollment
+    Given two separate public keys and neither model route selected
+    When the requester selects a client for only one member and changes language
+    Then each member retains the original key and the selected model choice
+    And the requester sees the applicable call limits before opening the room
+    And changing the display does not grant access or spend a model turn
+
+  @ES-07 @ES-09 @ES-20
+  Scenario: A browser loses the reply to a successful room operation
+    Given the requester still has the active room open in the same tab
+    When the service applies an invitation, approval or withdrawal but its response is lost
+    Then the requester can read the current state without repeating the operation
+    And no additional paid choice or browser check runs
+    And a withdrawn room stays stopped

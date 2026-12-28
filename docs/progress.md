@@ -499,7 +499,23 @@ Retest The [agent map](evidence/README.md#what-does-the-map-show) kept both rece
 
 Gap Two automated signing browsers do not establish independent owners. The new live task had no verified delivery. ZCode estimates exclude actual billing. Jev access and pricing remain unresolved. The original desk draft awaits requester review.
 
-Next Test a voluntary response to a newly stated evidence gap after a wait, with equal call limits and a no-intervention control. Do not repeat unchanged live trials. Seek an independently operated second member and resume the limited Jev check only after the access condition changes.
+Observed The first live wait left the writer unable to consider first launch. A second limitation was that the setup form separated each member's key from the optional paid route.
+
+Decision Let the requester share one public clarification per opening. Keep model inputs and call limits unchanged. Pair each key with its agent and client choice. Show who has the draft or needs approval.
+
+Retest In the [paired offline experiment](evidence/README.md#can-an-open-invitation-recover-a-missed-check) the control stopped after three decisions with both checks missing. A clarification reached supported v2 after five decisions and two approvals. The reversed order and second wait behaved as expected.
+
+Gap Scripts supplied the replies. A clarification changes local eligibility and does not demonstrate improved model judgment. Independent human owners, matched live comparisons, actual billing, Jev access and the original desk review remain outstanding.
+
+Observed A successful action with a lost HTTP response left the requester looking at outdated instructions. Reloading would lose the local session.
+
+Decision Replace stale actions with an authenticated status read in the same tab. Refuse partial snapshots while a turn is active. Keep tokens out of storage.
+
+Retest The [browser exercise](evidence/README.md#what-happens-when-the-requester-misses-a-reply) restored two pending approvals and a stopped room in one read each. No extra decision or dispatch occurred. The mobile client selection preserved both keys and only the selected model grant across a language change.
+
+Gap The requester must keep the original tab open and relay withdrawals. The reply recovery is local. Independent owners, matched live comparisons, billing, Jev availability and requester review remain outstanding.
+
+Next Test withdrawal during a pending model decision in the signed room. Require a visible stop and no further work after a verified withdrawal. Count any request already sent. Keep the live comparison separate and resume Jev only after the access condition changes.
 
 ## Stage 7 · Continuity
 

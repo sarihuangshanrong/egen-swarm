@@ -198,3 +198,25 @@ test("ES-19: a grant change during proposal preparation invalidates the snapshot
     assert.equal(space.view().work.draft.holder, "Mira");
   } finally { memory.close(); }
 });
+
+test("ES-04: an evidence request belongs to the current requester, writer and opening", () => {
+  const { space, mira, jules } = setup();
+  const latest = () => space.view().events.at(-1)!.id;
+  assert.throws(() => space.requestEvidence("Ada", latest()), /gap/);
+  const draft = { ...claim, scope: "draft" } as const;
+  mira.member.send(draft);
+  const current = latest();
+  assert.throws(() => space.requestEvidence("Mira", current), /gap/);
+  space.requestEvidence("Ada", current);
+  assert.deepEqual(mira.member.read(), jules.member.read());
+  assert.throws(() => space.requestEvidence("Ada", latest()), /gap/);
+  mira.member.send({ type: "release", scope: "draft", generation: 1 });
+  jules.member.send({ ...draft, generation: 1 });
+  assert.throws(() => space.requestEvidence("Ada", current), /gap/);
+  space.requestEvidence("Ada", latest());
+  mira.member.send(claim);
+  assert.throws(() => space.requestEvidence("Ada", latest()), /gap/);
+  mira.member.send({ type: "release", scope: "clean", generation: 1 });
+  space.requestEvidence("Ada", latest());
+  assert.equal(space.view().events.filter(e => e.type === "goal.evidence").length, 3);
+});
