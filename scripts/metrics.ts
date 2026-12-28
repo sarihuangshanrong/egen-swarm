@@ -45,7 +45,10 @@ export function usage(attempts: Receipt[], prices: Map<Receipt, number>, jevUsd?
   const classifierCost = jev.length === 0 ? 0
     : jevUsd && jevUsd > 0 && jev.every(r => r.completed) ? jev.length * jevUsd : null;
   const incomplete = attempts.filter(r => !r.completed).length;
+  const jevFailureStatuses = jev.filter(r => !r.completed).map(({ httpStatus }) =>
+    httpStatus && Number.isInteger(httpStatus) && httpStatus >= 100 && httpStatus <= 599 ? httpStatus : null);
   return {
+    ...(jevFailureStatuses.length && { jevFailureStatuses }),
     ...(pi.length && { piEstimatesUsd }),
     piCalls: pi.length, jevCalls: jev.length, incomplete,
     piTokens: sum(pi.map(r => r.tokens)), jevTokens: sum(jev.map(r => r.tokens)),

@@ -52,6 +52,10 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
   const calls: Receipt[] = [];
   const jev = mode === "jev" ? jevClassifier(jevKey!) : undefined;
   const live = mode === "magpie" || jev ? await magpieEngine(undefined, undefined, provider) : undefined;
+  // Only the host experiment stops as a group. Keep every request already
+  // started in this round. A pending sibling has no completion flag yet.
+  const allowEscalation = () => !calls.some(r => r.completed === false);
+  const interrupted = () => live && calls.some(r => !r.completed);
   const bench = new Sandbox();
   const space = new Space("Ada", bench);
   const grant: Grant = { actions, execution: "allow", runs: 2, modelCalls: 4,
@@ -61,14 +65,16 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
     const { member, owner } = space.join(name, { ...grant, runs: ownerId === "Bo" ? 1 : 2 });
     const memory = new AgentMemory(":memory:", { owner: ownerId, agent: name, space: "release", membership: name });
     const wait = scriptedWait === "all" || (scriptedWait === "first" && index === 1);
-    const inner = new InnerWorld(memory, live ? { pi: live, jev, timeoutMs: 15_000 }
+    const inner = new InnerWorld(memory, live ? { pi: live, jev, timeoutMs: 15_000, allowEscalation }
       : mode === "pi" ? { pi: offlineEngine(wait ? "wait" : "wake") } : {});
     return { member, owner, memory, peer: new Peer(member, memory, inner, mode === "rules"), active: true };
   });
   let conflicts = 0;
   const advance = async (ready: typeof slots) => {
+    if (interrupted()) return;
     // All members in this delivery batch see the same snapshot before any offer arrives.
     const proposals = await Promise.all(ready.filter(s => s.active).map(s => s.peer.propose(calls, attention)));
+    if (interrupted()) return;
     for (const send of proposals) {
       try {
         send?.();
@@ -120,6 +126,7 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
       const cursor = space.view().events.length;
       const offset = turn % slots.length;
       await advance([...slots.slice(offset), ...slots.slice(0, offset)]);
+      if (interrupted()) break;
       const { work, draft } = space.view();
       if (draft && work.clean.phase === "verified" && work.workaround.phase === "verified"
         && !draft.disputed && draft.sources.includes("run/43")) {

@@ -6,6 +6,37 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## What happens after a failed classifier call?
+
+**2026-12-28 · Disposable measurement processes with in-memory responses.**
+The original runner could turn a rejection into a Pi wake. When one
+classifier failed and a sibling later answered uncertain, it completed
+all 18 trials and reported six verified hybrid deliveries. The corrected
+runner stops at that batch, includes all outstanding attempts and
+excludes the interrupted release. The desk has a separate policy for
+independently authorized decisions.
+
+| Injected fault | Calls before | Calls after | Last trial ms | Missed release wakes after |
+| --- | ---: | ---: | ---: | ---: |
+| Paired, both HTTP 451 | 6 | 4 | 4 | 2 |
+| Paired, HTTP 451 first | 48 | 4 | 36 | 2 |
+| Paired, malformed success | 6 | 4 | 3 | 2 |
+| Paired, direct Pi truncated | 72 | 2 | 11 | 2 |
+| Paired, escalated Pi truncated | 70 | 6 | 4 | 2 |
+| Mixed, HTTP 451 | 3 | 2 | 2 | n/a |
+| History, HTTP 451 | 3 | 2 | 2 | n/a |
+
+The seven initial runs made 208 simulated calls. The first retest and
+the repeat with status reporting each made 24. Times above cover the
+last assessment or release in the repeat. Each mixed or history stop
+left the affected judgment unresolved and no verified hybrid finding.
+A further reversed timing control kept one already launched escalation
+(five calls including the direct controls, one miss, no hybrid delivery,
+35 ms). The healthy matrix still verified 18 releases with 16 escalations
+and no misses. All stopped reports retained earlier rows, rejected savings
+and left the failed route's unit cost unknown. No real provider was
+contacted. A completed uncertain choice is still eligible to escalate.
+
 ## Does focus stay with the agent?
 
 **2026-12-28 · Keyboard input in Chrome.** Selecting an avatar,
@@ -2910,8 +2941,10 @@ rate your account pays. Leave it unset for unknown, token-based or variable pric
 that case request counts remain useful and savings stay unknown. The classifier is
 `jev-latest`. Both live release routes use the same per-member four-call limit, 15-second attention
 deadline and approved observation. A clear classification bypasses chat. Uncertainty can
-invoke Pi. Classifier failures invalidate a savings claim. If an entire case has no complete
-Jev responses the runner stops the comparison early and retains the partial results.
+invoke Pi. The first incomplete call stops new release, mixed or history trials. The
+runner keeps concurrent requests already launched, records HTTP status
+codes for incomplete Jev responses when available and does not escalate a
+rejection. Interrupted comparisons cannot establish savings.
 
 The runner reads recent model usage from the local Magpie CLI. Set `MAGPIE_CLI` to its
 executable if necessary. It accepts a unique response ID, matching provider and requested and served models, successful

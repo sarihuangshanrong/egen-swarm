@@ -307,3 +307,12 @@ Feature: Joining a space and deciding when to participate
     When the user opens an avatar with the keyboard and closes its details
     Then the keyboard stays on the same member
     And disconnecting that member moves focus to a safe navigation control
+
+  @ES-03 @ES-21
+  Scenario: Stop a comparison when the classifier rejects a request
+    Given several members can assess the same gap during a metered comparison
+    When the classifier rejects one request before another member finishes
+    Then the experiment retains all attempts already in flight
+    And no later escalation or trial starts after that rejection
+    And the partial outcome cannot establish savings
+    And a completed uncertain decision on a healthy run can still escalate once

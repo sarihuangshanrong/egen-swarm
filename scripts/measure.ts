@@ -101,9 +101,12 @@ async function delivery() {
           break matrix;
         }
         const wallMs = Math.ceil(performance.now() - start);
-        const verified = verifiedRelease(outcome(result), scenario === "reminders", wallMs);
-        rows.push({ caseId, mode, verified, wallMs, executions: result.executions, receipts, attention });
-        if (mode === "jev" && !receipts.some(r => r.backend === "jev" && r.completed)) break matrix;
+        const interrupted = !!result.incompleteCalls || (mode === "jev" && !result.jevCalls)
+          || (mode === "magpie" && !result.piCalls);
+        const verified = !interrupted && verifiedRelease(outcome(result), scenario === "reminders", wallMs);
+        rows.push({ caseId, mode, verified, wallMs, executions: result.executions, receipts, attention,
+          ...(interrupted && { interrupted: true }) });
+        if (interrupted) break matrix;
       }
     }
   }

@@ -635,7 +635,15 @@ Retest [Keyboard selection](evidence/README.md#does-focus-stay-with-the-agent) r
 
 Gap These tests cover Chrome with scripted clients. Independent owners, the original requester decision, Jev access, matched tariffs and release reviews remain open.
 
-Next Rehearse the updated archive on both Node versions. Verify the isolated preview without making live calls. Carry the independent owner and provider checks forward without altering the open review.
+Observed Both archived builds of e8f30ab matched and the isolated preview responded. In the measurement runner, a rejected classifier still triggered Pi and a partial batch could continue through all 18 trials.
+
+Decision Distinguish a completed uncertain choice from an incomplete response. Preserve concurrent attempts, stop new calls after a known failure and keep only numeric failure status in the report.
+
+Retest [Seven offline fault cases](evidence/README.md#what-happens-after-a-failed-classifier-call) fell from 208 simulated requests to 24. Reversing response order retained the already started escalation. The healthy control kept all 18 verified releases.
+
+Gap The simulated faults do not establish Jev access, an account price, independent owner operation, requester approval or release readiness. The transfer runner still expects exactly 24 rows even after an incomplete request.
+
+Next Check an early gateway failure during transfer. Retain only attempted rows without weakening the full Stage 7 comparison. Check the authorized request ceiling before any new paid matrix.
 
 ## Stage 7 · Continuity
 

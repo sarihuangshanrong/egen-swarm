@@ -2366,3 +2366,20 @@ remaining identity or a connection entry point, never another approval
 or disconnect action. Fail on document-body focus, an unintended action
 or a six-second timeout. Count transitions in both languages. No model
 request or delivery is required for navigation.
+
+## Can a failed classifier start another paid call?
+
+Use the release, mixed judgment and history experiments with process-local
+provider fixtures only. Compare a completed uncertain decision with a
+rejected HTTP 451, a malformed success and an incomplete Pi response.
+Keep the 15-second decision and 30-second release limits. Count the
+attempted prefix, assessments, misses, elapsed time, verified outcomes
+and price coverage. No external usage or tariff is available.
+
+A completed uncertain response can escalate once. Fail if a rejected
+or incomplete response triggers another provider request, another case
+starts after failure, or earlier attempts disappear. In a concurrent
+release keep all already launched calls in the denominator. Vary the
+order so a rejection arrives before another member's uncertainty.
+Retain no credential, response identifier, raw body or question in the
+report. An incomplete matrix cannot establish savings.

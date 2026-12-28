@@ -101,8 +101,12 @@ export function jevClassifier(apiKey: string): Classifier {
     });
     account(receipt, result);
     const answer = result.answers?.attention;
-    return result.stopReason === "stop" && answer?.type === "choice"
-      ? decision(answer.choice) : "uncertain";
+    if (result.stopReason !== "stop" || answer?.type !== "choice"
+      || !["wake", "wait", "uncertain"].includes(answer.choice)) {
+      if (receipt) receipt.completed = false;
+      return "uncertain";
+    }
+    return decision(answer.choice);
   };
 }
 
@@ -146,12 +150,16 @@ export class InnerWorld {
   readonly #pi?: PiEngine;
   readonly #jev?: Classifier;
   readonly #timeout: number;
+  readonly #allowEscalation?: () => boolean;
 
-  constructor(memory: AgentMemory, options: { pi?: PiEngine; jev?: Classifier; timeoutMs?: number } = {}) {
+  constructor(memory: AgentMemory, options: {
+    pi?: PiEngine; jev?: Classifier; timeoutMs?: number; allowEscalation?: () => boolean;
+  } = {}) {
     this.#memory = memory;
     this.#pi = options.pi;
     this.#jev = options.jev;
     this.#timeout = options.timeoutMs ?? 5000;
+    this.#allowEscalation = options.allowEscalation;
   }
 
   async assess(observation: Observation, permit: AttentionPermit, receipts?: Receipt[],
@@ -174,8 +182,13 @@ export class InnerWorld {
       if (this.#jev && shareable && permit.reserve("jev")) {
         const receipt: Receipt = { backend: "jev" };
         receipts?.push(receipt);
-        const answer = decision(await this.#jev(input.excerpt, controller.signal, receipt, question));
+        // A provider failure is not a completed choice to escalate.
+        let answer: Decision;
+        try { answer = decision(await this.#jev(input.excerpt, controller.signal, receipt, question)); }
+        catch { receipt.completed = false; return "uncertain"; }
+        if (receipt.completed === false) return "uncertain";
         if (answer !== "uncertain") return answer;
+        if (this.#allowEscalation && !this.#allowEscalation()) return "uncertain";
       }
 
       const engine = this.#pi;
