@@ -875,7 +875,15 @@ Retest The [compatibility trial](evidence/README.md#can-the-requester-detect-old
 
 Gap A version does not authenticate a build. These tests did not establish operator independence, real charges, usable Jev access or the original requester decision.
 
-Next Test whether a new star map can reach its own requester and both device pages while older services remain open. Do not follow a link to an unrelated service.
+Observed The ordinary star map linked to a fixed requester port. Both desktop and mobile missed the newly opened requester. The first rehearsal dialog fixed routing, but the central action and portraits still led to client configuration.
+
+Decision Offer an explicit one-command local rehearsal. Give each run four fresh loopback origins. Connect both portraits to the correct owner pages and keep all signers in control of their own keys and checks.
+
+Retest The [star map walkthrough](evidence/README.md#can-one-star-map-open-the-right-rehearsal) kept concurrent sessions separate on both Node versions. Two installed scripted runs returned supported receipts to both owners. Six standalone launcher trials preserved the expected deliveries and stops.
+
+Gap The map has its own activity feed. It cannot tell a returning operator which separate rehearsal tab needs attention. One Mac and scripted offers leave independent owners, live comparisons, Jev availability and the original requester decision outstanding.
+
+Next Measure a return to the map while one owner has a pending check and after the other withdraws. Test whether the correct agent can be identified without opening a second signing tab, exposing a grant or altering the evidence of requester status reads.
 
 ## Stage 7 · Continuity
 

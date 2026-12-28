@@ -165,7 +165,37 @@ for (const choice of document.querySelectorAll<HTMLButtonElement>("[data-client]
 button("unfollow").onclick = () => { selectPeer(""); button("more").focus({ preventScroll: true }); };
 button("engine").onclick = () => show("settings");
 button("owners").onclick = () => show("dual");
-el<HTMLAnchorElement>("dualLink").href = "http://127.0.0.1:4318/#" + (zh ? "zh" : "en");
+const dual = el("dual").dataset;
+const language = zh ? "/#zh" : "/#en";
+const requester = el<HTMLAnchorElement>("dualLink");
+requester.href = (dual.requester ?? "http://127.0.0.1:4318") + language;
+if (dual.requester && dual.mira && dual.jules) {
+  button("pairSetup").querySelector("span")!.textContent = tr("Open rehearsal", "打开双智能体演练");
+  button("pairSetup").onclick = () => show("dual");
+  el("owners").querySelector("span")!.textContent = tr("Rehearsal", "双智能体演练");
+  button("owners").ariaLabel = button("owners").title = el("owners").textContent!.trim();
+  el("dual").querySelector("h2")!.textContent = tr("Mira and Jules", "Mira 与 Jules 的协作演练");
+  el("dualSetup").hidden = true;
+  el("rehearsal").hidden = false;
+  requester.textContent = tr("Open requester ↗", "打开请求人页面 ↗");
+  for (const [member, client, runtime, url] of [["Mira", "OpenClaw", "openclaw", dual.mira],
+    ["Jules", "Hermes", "hermes", dual.jules]] as const) {
+    const link = node("a", "");
+    link.href = url + language;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const avatar = node("span", "", "avatar");
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.append(portrait(runtime));
+    link.append(avatar, node("strong", member + " ↗"), node("small", client));
+    el("ownerLinks").append(link);
+    const beacon = el("discover").querySelector<HTMLButtonElement>('[data-client="' + runtime + '"]')!;
+    beacon.querySelector("strong")!.textContent = member;
+    beacon.querySelector("small")!.textContent = client;
+    beacon.title = tr("Rehearse with ", "演练接入 ") + member;
+    beacon.onclick = () => { show("dual"); link.focus(); };
+  }
+}
 button("log").onclick = button("more").onclick = () => show("activity");
 button("home").onclick = () => { selectPeer(""); window.scrollTo({ top: 0 }); };
 function motion() {

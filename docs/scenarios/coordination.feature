@@ -844,3 +844,11 @@ Feature: Finding work and keeping commitments without a lead
     When a different device manifest arrives before the requester starts the room
     Then the requester must reconnect the affected member before creating a room
     And the other member retains their key
+
+  @ES-01 @ES-19
+  Scenario: Two rehearsals run alongside a regular desk
+    Given two local rehearsals have separate requester and owner services
+    When a user chooses either agent or the requester from one star map
+    Then each page opens on the matching local service in the selected language
+    And navigation starts no enrollment or model call
+    And stopping one rehearsal leaves the other available

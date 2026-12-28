@@ -14,6 +14,8 @@
     "verify:browser-owners": "node scripts/verify-browser-owners.ts",
     "verify:jev": "node scripts/verify-jev.ts",
     "verify:native": "node scripts/verify-native.ts",
+    "rehearsal": "node scripts/rehearsal.ts",
+    "verify:rehearsal": "node --test test/e2e/rehearsal.ts",
     "desk": "node --experimental-strip-types scripts/desk.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",

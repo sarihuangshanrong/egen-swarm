@@ -16,11 +16,20 @@ import { deskRoom } from "./desk-room.ts";
 const root = resolve(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(resolve(root, file));
 export async function startDesk(port = 4317, configured = !!jevConfig().key, settings?: InstallOptions,
-  options: Parameters<typeof deskRoom>[0] = {}) {
+  options: Parameters<typeof deskRoom>[0] = {}, rehearsal?: { requester: string; Mira: string; Jules: string }) {
+  let page = portraits(read("web/desk.html").toString());
+  if (rehearsal) {
+    const { requester, Mira, Jules } = rehearsal;
+    const origins = [requester, Mira, Jules];
+    if (new Set(origins).size !== 3 || origins.some(url => !/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(url)
+      || new URL(url).origin !== url)) throw new Error("Expected distinct local rehearsal services");
+    page = page.replace('id="dual"', 'id="dual" data-requester="' + requester
+      + '" data-mira="' + Mira + '" data-jules="' + Jules + '"');
+  }
   let room: ReturnType<typeof deskRoom>;
   let confirming = false;
   const assets = new Map<string, [string, string | Buffer]>([
-    ["/", ["text/html", portraits(read("web/desk.html").toString())]],
+    ["/", ["text/html", page]],
     ["/brand.png", ["image/png", read("docs/assets/egen-swarm.png")]],
     ["/desk.css", ["text/css", read("web/desk.css")]],
     ["/constellation.ts", ["text/javascript", ts.transpileModule(read("web/constellation.ts").toString(), {

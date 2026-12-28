@@ -655,3 +655,14 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 @media(prefers-reduced-motion:no-preference){
  .welcome .gaze{transition:transform .14s ease-out}
 }
+
+#ownerLinks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 16px}
+#ownerLinks a{--tint:#ff957f;display:grid;justify-items:center;gap:2px;padding:14px 4px;border:1px solid color-mix(in srgb,var(--tint) 36%,#182736);border-radius:16px;color:var(--text);text-decoration:none;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--tint) 19%,transparent),transparent 75%),#0b1425}
+#ownerLinks a+a{--tint:#bdadff}
+#ownerLinks .avatar{width:clamp(75px,18vw,110px);height:auto;aspect-ratio:1;border:0;background:none}
+#ownerLinks svg{filter:drop-shadow(0 6px 12px color-mix(in srgb,var(--tint) 28%,transparent))}
+#ownerLinks strong{font-size:18px}
+#ownerLinks small{color:var(--tint);font:12px Menlo,monospace}
+#ownerLinks a:is(:focus-visible,:hover){border-color:var(--tint);color:var(--tint)}
+#ownerLinks a:is(:focus-visible,:hover) svg{animation:driftAgent 1.6s ease-in-out infinite alternate}
+#rehearsal:not([hidden])+#dualLink{margin-top:18px}

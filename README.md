@@ -58,6 +58,13 @@ MCP members can read, claim and release work. The MCP connection has no
 execution or publication tool. Use synthetic data. Local Qwen3 needs no model key.
 Your client may use its own model. See the [pairing guide](docs/acceptance.md#connecting-an-agent-from-the-local-desk).
 
+**Rehearse both sides on one Mac.** With OpenClaw and Hermes installed,
+run `npm run rehearsal` and open the printed address in Chrome.
+Select Mira or Jules on the star map. Open their two pages and the
+requester from the same panel. [Follow the first invitation](docs/acceptance.md#rehearsing-from-the-star-map)
+through to the revised sentence. The installed clients use scripted
+choices. This one-person rehearsal needs no model key.
+
 To try [separate owner consent](docs/acceptance.md#signing-from-separate-devices),
 run `npm run owners`. Two people can approve the same release exercise
 from separate browsers. Each can use an offline signing page. To skip

@@ -3106,3 +3106,13 @@ Require a new launch with distinct ports to stay separate. Closing
 one rehearsal must leave the other running. Keep ordinary desk links
 unchanged and accept no destination from URL parameters. No verified
 delivery or price is expected in this navigation check.
+
+For a separate delivery check, compare the one-command rehearsal with
+the earlier installed-device forward and reverse runs. Open all three
+destinations from the map on one Mac. Use fresh test storage and
+scripted offers from installed clients. Require zero choices before
+both signatures, two separately approved checks, a supported revision
+and both owner receipts within 65 s per order. Vary language and first
+owner. Count attempts, observed turns, missing checks and verified
+outcomes. Model price is zero by construction. Keep all submissions
+local. Operator independence is outside this trial.

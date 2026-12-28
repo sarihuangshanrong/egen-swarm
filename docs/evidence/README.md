@@ -4661,3 +4661,55 @@ Each stopped case left two checks missing. Across all six there were
 20 scripted client turns, six browser executions and three verified
 deliveries. Model cost was USD 0 per verified delivery by construction.
 Local compute and human time were unpriced.
+
+## Can one star map open the right rehearsal?
+
+**2026-12-28 · One operator, one Mac.** The [navigation probe](../product/evaluation.md#can-a-local-rehearsal-reach-all-three-pages-from-one-star-map)
+started a separate requester and a fresh desk. The original dialog
+offered one link to the fixed default port. Neither the desktop nor
+the mobile desk linked to any of the three expected pages. The
+inspections took 552 and 391 ms. The unrelated port was never opened.
+
+The new command started two concurrent rehearsals with eight distinct
+origins. Each map opened its own requester and both agent pages.
+Closing the first rehearsal left the second operational. The initial
+desktop and mobile checks took 785 and 552 ms. A visual check found
+that the central button and portraits still led to client setup.
+After connecting those controls to the rehearsal, the desktop and
+mobile checks took 1,160 and 685 ms under Node 26.15.0 and 761 and
+692 ms under Node 22.19.0. All six navigation cases finished within
+15 s. Each saw two local installation reads beyond the desk state
+reads. No key creation, room start, charge or verified delivery was
+expected. Ordinary desks retained the default destination.
+
+Separate runs used Chrome test folders, both installed clients and
+scripted choices. The clock started before launching the four services
+and ended after both owners received the accepted revision and the
+requester downloaded the outcome. The map and the three pages shared
+one browser context with separate origins. Each owner signed separately.
+The first signature alone triggered zero choices.
+
+| First owner | Language | Width | Wall ms | Choices | Missing checks | Verified |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Jules | Chinese | 390 | 18,908 | 4 | 0 | 1 |
+| Mira | English | 1280 | 28,686 | 4 | 0 | 1 |
+
+Both reached a supported revision with two browser checks. The earlier
+installed trials took 21,628 and 21,461 ms in the corresponding orders.
+Concurrent tests and different startup conditions prevent a speed claim.
+Scripted choices put model cost at USD 0 per verified result. No time
+or machine price was assigned. This establishes local operation only.
+
+A second six-case run through the standalone installed-device launchers
+after sharing startup code with rehearsal mode verified forward, reverse
+and manual handoff in 18,302, 22,943 and 17,480 ms. Denial, withdrawal
+and withdrawal during handoff took 13,301, 6,047 and 13,278 ms. The
+three stops each left two checks missing. As before, 20 scripted
+turns produced six browser executions and three verified results at
+zero model cost. This run used Node 26.15.0.
+
+The complete local acceptance suite passed 481 unit and integration,
+41 CLI and recovery, and 37 browser tests on Node 26.15.0 at the
+device protocol change and on Node 22.19.0 with the launcher added.
+The rehearsal navigation and installed-client runs above are separate.
+The reproduction matrix still describes the earlier archived revision.

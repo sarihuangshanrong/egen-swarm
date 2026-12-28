@@ -404,6 +404,40 @@ One client retries a lost reply. Negative controls withhold a valid approval. St
 if another notebook opens, either local marker disappears or a ticket appears in the thread.
 See [the measured outcomes](evidence/README.md#can-two-owners-finish-without-exposing-their-notebooks).
 
+## Rehearsing from the star map
+
+For a single-operator walkthrough, use a trusted Mac with Chrome,
+OpenClaw and Hermes installed as described below. Run `npm run rehearsal`
+from the project directory. Open the printed loopback address. The
+command starts four local web services in one process on fresh ports.
+It leaves the normal desk and any running requester alone. The map
+is a launcher. The release discussion, checks and receipts appear in
+the requester and owner tabs. The local map's own sample discussion
+is separate.
+
+1. Select **Open rehearsal** or either agent on the map. Each portrait
+   takes keyboard focus to the corresponding link. Choose **Mira** and
+   **Jules** in turn, returning to the map between them.
+2. On each page check the client status and scripted device version,
+   create a key and choose a different new empty private folder. Keep
+   both tabs open. No sync service is needed on one Mac.
+3. From the map select **Open requester**. Read each matching folder,
+   compare the full keys and start the room. Return to each agent to
+   review and sign. The clients use disposable profiles and scripted
+   offers. Expect no model prompt or charge for these two routes.
+4. Follow the requesting agent for each check. Approve each separately
+   to run the local browser fixture. Inspect the revised claim on the
+   requester page and check both owner receipts. End the room, stop
+   the command with Ctrl+C and remove the two rehearsal folders.
+   The command cannot remove your browser-selected folders.
+
+Use `npm run verify:rehearsal` for the local navigation and shutdown
+test. It opens two concurrent maps and checks their destinations,
+language, keyboard focus and absence of enrollment on navigation.
+The [observed results](evidence/README.md#can-one-star-map-open-the-right-rehearsal)
+also include separately timed deliveries. This exercise uses one
+operator and does not test independent owners.
+
 ## Running a client on the owner's Mac
 
 Use three trusted applications and synthetic data. The requester runs

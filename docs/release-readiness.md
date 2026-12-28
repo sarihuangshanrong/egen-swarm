@@ -53,6 +53,10 @@ and continuity evidence before a release decision.
   fresh tabs, keys and folders before enrollment. Older archives
   with the same package version can use different accounting rules.
   This change is independent of the shared room store format.
+- [Rehearsal mode](acceptance.md#rehearsing-from-the-star-map) opens
+  the matching requester and two owner pages from the star map.
+  It uses scripted choices on one Mac. The ordinary desk keeps its
+  separate installation and model configuration.
 
 ## Reproduction matrix
 
