@@ -2503,3 +2503,21 @@ misses, prices and elapsed time. A plan must send no inference.
 Recalculate each row and reject altered input counts or mismatched
 pricing sources. Retain prior flat-price reports. Never classify
 a test provider as an actual charge.
+
+### Returning the accepted draft to its owners
+
+Baseline the synthetic offline release in both enrollment orders. After
+requester acceptance, measure how many original signing tabs can verify
+v2 and both results. Count all attempts, verified deliveries, missing
+checks, elapsed time and inference USD per verified delivery (rules,
+no provider). Allow 15 seconds per scripted room, 90 seconds per Chrome
+suite and nine seconds for either folder delivery. Exercise manual
+exchange and two private folders. Reject a changed draft, a swapped
+receipt, replay across rooms, a second contradictory reply and a reply
+after expiry. Recover a lost response without a second write.
+
+Fail if either owner cannot see the result, if the host infers agreement
+from delivery, or if raising a discrepancy changes acceptance, launches
+work, discloses a proof in the saved summary or establishes independent
+human participation. A signer disagreeing with an accepted draft is the
+counterexample to treating delivery as consensus.

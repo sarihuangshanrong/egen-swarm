@@ -534,7 +534,8 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await host.fill("#reply", "unsent");
       for (const name of ["Mira", "Jules"]) {
         assert.equal(await host.locator("#focus" + name).count(), 1);
-        await host.click("#focus" + name);
+        await host.click((outcome === "reverse" ? "#jump" : "#focus") + name);
+        assert.equal(await host.getAttribute("#jump" + name, "aria-pressed"), "true");
         const focused = await history();
         assert.deepEqual(focused, original.filter(line => line.startsWith(name)));
         assert.match(focused.join(" "), name === writer ? /v2/ : /First use needs a connection/);
@@ -561,6 +562,44 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await host.click("#accept");
       await host.getByText("Draft accepted locally").waitFor();
       const accepted = await save("accepted", 0, 1);
+      assert.deepEqual(accepted.reviews, { confirmed: 0, disputed: 0 });
+      if (outcome === "portable") {
+        const started = performance.now();
+        const ma = await host.inputValue("#outcomeMira"), jb = await host.inputValue("#outcomeJules");
+        for (const code of [ma, jb.replace("online setup", "offline setup")]) {
+          await b.fill("#code", code);
+          await b.click("#inspect");
+          await b.locator("#error").waitFor();
+          assert.equal(await b.locator("#acceptedOutcome,#confirmOutcome").count(), 0);
+        }
+        for (const [page, code, choice] of [[a, ma, "confirm"], [b, jb, "dispute"]] as const) {
+          await page.fill("#code", code);
+          await page.click("#inspect");
+          await page.locator("#acceptedOutcome").waitFor();
+          assert.match(await page.innerText("#acceptedOutcome"), /After the initial online setup/);
+          assert.match(await page.innerText("#details"), /run\/42.*run\/43/s);
+          assert.equal(await page.locator("#allow,#stop,#output").count(), 0);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          await page.click("#jumpJules");
+          assert.equal(await page.getAttribute("#traceJules", "aria-pressed"), "true");
+          await page.click("#jumpMira");
+          assert.equal(await page.getAttribute("#traceMira", "aria-pressed"), "true");
+          assert.equal(await page.locator("#output").count(), 0);
+          await page.click("#" + choice + "Outcome");
+          await page.locator("#signedReview").waitFor();
+          assert.equal(await page.locator("#confirmOutcome,#disputeOutcome").count(), 0);
+          await host.fill("#ownerReview", await page.inputValue("#output"));
+          if (page === b) await loseResponse();
+          await host.click("#submitReview");
+          if (page === b) await recover();
+          else await host.locator("#reviewMira.confirmed").waitFor();
+        }
+        await host.locator("#reviewJules.disputed").waitFor();
+        assert.equal(await host.locator("#ownerReview,#submitReview,#accept").count(), 0);
+        const reviewed = await save("accepted", 0, 1);
+        assert.deepEqual(reviewed, { ...accepted, reviews: { confirmed: 1, disputed: 1 } });
+        t.diagnostic("Manual outcome and two reviews in " + Math.ceil(performance.now() - started) + " ms");
+      }
       assert.equal(accepted.inference.usdPerVerifiedDelivery, outcome === "signed" ? 0.004 : signedRoom ? null : 0);
       assert.deepEqual(calls, ["clean", "workaround"]);
     }

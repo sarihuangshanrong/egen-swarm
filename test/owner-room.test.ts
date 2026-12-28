@@ -20,6 +20,10 @@ function owner(name: string) {
       proof.push(signature(JSON.stringify(["Egen Swarm invitation consent v1", invite])));
       return JSON.stringify([name, "join", proof]);
     },
+    review(invite: string, code: string, verdict: string) {
+      const text = JSON.stringify(["Egen Swarm outcome review v1", invite, code, verdict]);
+      return JSON.stringify([name, verdict, signature(text)]);
+    },
     stop(invitation: string) {
       return JSON.stringify([name, "stop", signature(JSON.stringify(["Egen Swarm owner reply v1", invitation, "stop"]))]);
     },
@@ -656,4 +660,73 @@ for (const scope of ["clean", "workaround"] as const) {
     assert.deepEqual(room.snapshot()!.denial, stopped.denial);
     assert.deepEqual(stopped.receipts, []);
   });
+}
+
+for (const first of ["Mira", "Jules"]) {
+  test("Accepted result returns to both signers / " + first,
+    { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const signers = [owner("Mira"), owner("Jules")];
+      let now = Date.now(), launches = 0;
+      const begin = performance.now();
+      const room = await ownerRoom(signers.map(s => s.pin), async scope => {
+        launches++;
+        return scope === "clean" ? "empty-offline" : "cached-offline";
+      }, () => now);
+      t.after(room.close);
+      const order = first === "Mira" ? signers : [...signers].reverse();
+      const invites = room.state().invitations;
+      for (const s of order) await room.respond(s.enroll(invites.find(i => i.name === s.name)!.request));
+      for (let i = 0; i < 2; i++) {
+        const { name, request } = room.state().pending!;
+        await room.respond(signers.find(s => s.name === name)!.allow(request));
+      }
+      assert.equal(room.state().outcomes.length, 0);
+      assert.equal(room.review("[]"), undefined);
+      const result = room.accept(2)!;
+      const report = room.report()!;
+      t.diagnostic(JSON.stringify({ ms: Math.round(performance.now() - begin), returned: result.outcomes?.length ?? 0,
+        deliveries: report.verifiedDeliveries, missing: report.checks.missing, usd: report.inference.usdPerVerifiedDelivery }));
+      assert.equal(result.outcomes.length, 2);
+      assert.deepEqual(report.reviews, { confirmed: 0, disputed: 0 });
+      const [ma, jb] = result.outcomes, [a, b] = signers, [i, j] = invites;
+      const [writer, text, proof] = JSON.parse(ma!.code);
+      assert.equal(text, result.view.draft!.text);
+      assert.equal(writer, first);
+      const host = createPublicKey({ key: Buffer.from(JSON.parse(i!.request)[5], "base64"), type: "spki", format: "der" });
+      const statement = JSON.stringify(["Egen Swarm accepted outcome v1", i!.request, writer,
+        order[1]!.name, "run/42", "empty-offline", "run/43", "cached-offline", 2, text, "accepted"]);
+      assert.ok(verify(null, Buffer.from(statement), host, Buffer.from(proof, "hex")));
+      const confirm = a!.review(i!.request, ma!.code, "confirmed");
+      const dispute = b!.review(j!.request, jb!.code, "disputed");
+      for (const invalid of ["bad", "[]", confirm.replace("confirmed", "disputed"), confirm.replace("Mira", "Jules"),
+        b!.review(i!.request, jb!.code, "disputed"), a!.review(i!.request, jb!.code, "confirmed"),
+        b!.review(j!.request, jb!.code, "allow-once")]) assert.equal(room.review(invalid), undefined);
+      assert.equal(await room.respond(confirm), undefined);
+      assert.deepEqual(room.report(), report);
+      assert.ok(room.review(confirm));
+      assert.ok(room.review(confirm));
+      assert.equal(room.review(a!.review(i!.request, ma!.code, "disputed")), undefined);
+      assert.ok(room.review(dispute));
+      ma!.verdict = "disputed";
+      assert.equal(room.state().outcomes[0]!.verdict, "confirmed");
+      assert.deepEqual(room.report(), { ...report, reviews: { confirmed: 1, disputed: 1 } });
+      assert.equal(report.independentOwners, "unverified");
+      assert.equal(launches, 2);
+      assert.deepEqual(room.state().view, result.view);
+      now = result.until;
+      assert.throws(() => room.review(confirm), /Expired/);
+      if (first === "Mira") {
+        const next = await ownerRoom(signers.map(s => s.pin), async scope =>
+          scope === "clean" ? "empty-offline" : "cached-offline");
+        t.after(next.close);
+        for (const [index, item] of next.state().invitations.entries()) {
+          await next.respond(signers[index]!.enroll(item.request));
+        }
+        for (let i = 0; i < 2; i++) await next.respond(b!.allow(next.state().pending!.request));
+        next.accept(2);
+        assert.equal(next.review(confirm), undefined);
+        assert.deepEqual(next.report()!.reviews, { confirmed: 0, disputed: 0 });
+        t.diagnostic("Replay control " + next.report()!.elapsedMs + " ms");
+      }
+    });
 }

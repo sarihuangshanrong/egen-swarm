@@ -597,3 +597,12 @@ Feature: Finding work and keeping commitments without a lead
     Given a signed withdrawal has stopped the room
     When the requester clears it while a receipt write is paused
     Then resuming the write reveals no receipt bytes or false confirmation
+
+  @ES-09 @ES-19 @ES-21
+  Scenario: One owner disputes a locally accepted draft
+    Given the requester has accepted v2 with both verified checks
+    When both original signers verify their own private host receipts
+    And one confirms the result and the other flags a discrepancy
+    Then the requester sees both opinions without reopening any work
+    And the saved result counts each opinion once without identifying a signer
+    And independent human participation remains unverified

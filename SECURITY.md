@@ -136,6 +136,13 @@ through the requester. No proof enters the shared discussion. The
 original signing tab verifies locally. An untrusted host can misstate
 its own behavior. The receipt makes no claim about provider billing,
 remote cancellation or the identity of the person at the keyboard.
+After local acceptance, the host signs the invitation, agent roles,
+two fixed observations, version, draft and decision for each signer
+separately. A review binds one verdict to that invitation and receipt.
+The room accepts one verdict per key until expiry. Duplicate delivery
+cannot change the verdict. A review grants no access and starts no
+work. Only aggregate review counts enter the saved summary. They
+cannot prove the independence of the operators or replace an audit.
 This disposable exercise has no restart recovery.
 
 **Optional folder transport.** Each participant must choose a new
@@ -143,8 +150,8 @@ dedicated folder accessible only to the requester and one owner.
 Verify the key and identity separately. A folder is a trusted private
 transport. Anyone with access can read its contents, delay delivery
 or interfere with the exercise. The files contain a public key, private
-invitation, grant, individual requests, signed replies and any stop
-receipt. No signing private key or room bearer token belongs there.
+invitation, grant, individual requests, signed replies, any stop receipt,
+accepted text and any signed review. No signing private key or room bearer token belongs there.
 The requester submits received answers automatically for validation.
 Signatures and the host deadline still apply. A file write cannot
 confirm that the host acted. Do not use a public folder, a shared

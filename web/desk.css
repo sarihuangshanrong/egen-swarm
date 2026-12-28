@@ -402,3 +402,20 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .owners #folderStatus{margin:16px 0;padding:1px 14px 14px;background:linear-gradient(125deg,#0c3438,#112039);border:1px solid #27505c;border-radius:13px}
 .owners #folderStatus .folder{justify-content:space-between}
 .owners #folderStatus p{font-size:13px}
+.owners #returnOutcome,.owners #acceptedOutcome{margin-top:16px;padding:16px;border-radius:16px;border:1px solid #306773;background:linear-gradient(125deg,#10373f,#14243e)}
+.owners #acceptedOutcome strong,.owners #setupResult,.owners #returnOutcome .confirmed{color:var(--aqua)}
+.owners #acceptedOutcome blockquote{margin:18px 0;font-size:clamp(21px,2vw,28px);line-height:1.3;letter-spacing:-.025em}
+.owners #returnOutcome .disputed,.owners #cleanResult,.link-art .disputed~small{color:#ffb89e}
+.link-art .disputed{outline:2px solid #ffb89e;outline-offset:5px;box-shadow:0 0 27px #ff766f55}
+.link-art button[aria-pressed=true]{border-color:#82fbf180;background:#71e8fe08}
+.link-art:has(button[aria-pressed=true]) #wave path:nth-child(5n){animation:traceSignal 6s linear infinite}
+@keyframes traceSignal{to{stroke-dashoffset:-100}}
+#revisionPath{margin:18px 0 0;display:grid;gap:12px}
+#revisionPath>div{--tint:#ff998b;position:relative;background:#0b1424;border:1px solid #28394e;border-radius:14px;padding:12px 14px}
+#revisionPath>div[data-actor=Jules]{--tint:#c5adff}
+#revisionPath>div:has([aria-pressed=true]){border-color:var(--tint);background:linear-gradient(120deg,color-mix(in srgb,var(--tint) 14%,#0b1424),#0b1424)}
+#revisionPath>div+div:before{content:"";height:13px;width:1px;background:var(--aqua);box-shadow:0 0 7px var(--aqua);position:absolute;left:32px;top:-14px}
+#revisionPath button{margin:0;width:100%;padding:0;justify-content:start;color:var(--tint);font-size:16px}
+#revisionPath small{margin-left:auto;font-size:13px}
+#revisionPath .avatar{width:34px;height:34px}
+#revisionPath p{margin-top:7px;font-size:14px}

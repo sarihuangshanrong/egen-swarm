@@ -249,6 +249,19 @@ test("Private folder transport keeps decisions with the two signers",
           assert.equal(await host.innerText("#sources"), "run/42 · run/43");
           await host.click("#accept");
           await host.getByText("Draft accepted locally").waitFor();
+          const sent = performance.now(), before = [...actions];
+          await Promise.all([a, b].map(page => page.locator("#acceptedOutcome").waitFor()));
+          const latency = Math.ceil(performance.now() - sent);
+          assert.ok(latency < 9000);
+          assert.deepEqual(actions, before);
+          assert.equal(await host.locator("#returnOutcome .waiting").count(), 2);
+          assert.equal(await host.locator("#returnOutcome textarea").count(), 0);
+          await Promise.all([first.click("#confirmOutcome"), second.click("#disputeOutcome")]);
+          await host.locator("#returnOutcome .confirmed").waitFor();
+          await host.locator("#returnOutcome .disputed").waitFor();
+          assert.deepEqual(actions, [...before, "review", "review"]);
+          assert.deepEqual(checks, ["clean", "workaround"]);
+          t.diagnostic("Both folder receipts verified in " + latency + " ms");
         }
         assert.equal(await host.locator("#reply,#request").count(), 0);
         assert.doesNotMatch(await host.innerText("#details"), /MCowBQ|[a-f0-9]{64}|egen-owner/);
@@ -270,8 +283,8 @@ test("Private folder transport keeps decisions with the two signers",
       });
       if (trial === "forward" || trial === "reverse") {
         const writer = trial === "forward" ? "Mira" : "Jules";
-        assert.equal(files[writer]!.length, 3);
-        assert.equal(files[writer === "Mira" ? "Jules" : "Mira"]!.length, 7);
+        assert.equal(files[writer]!.length, 5);
+        assert.equal(files[writer === "Mira" ? "Jules" : "Mira"]!.length, 9);
       }
       assert.deepEqual(errors, []);
       await host.click("#close");

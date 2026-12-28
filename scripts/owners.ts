@@ -25,7 +25,9 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   // Keep the downloadable signing page self-contained under its script hash.
   const source = read("web/owners.ts").toString().replace(
     'import { chooseFolder, folderPicker } from "./owner-folder.ts";',
-    () => read("web/owner-folder.ts").toString());
+    () => read("web/owner-folder.ts").toString()).replace(
+    'import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";',
+    () => read("src/owner-outcome.ts").toString());
   const script = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
@@ -115,6 +117,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         : action === "evidence" ? await room.requestEvidence(value).catch(interrupted)
         : action === "report" && value === null ? room.report()
         : action === "usage" && value === null ? await room.usage()
+        : action === "review" ? room.review(value)
         : action === "accept" ? room.accept(value) : action === "state" && value === null ? room.failure() ?? room.snapshot() : undefined;
       return result ? send(result) : fail(409);
     } catch { fail(400); }

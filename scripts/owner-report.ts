@@ -10,7 +10,8 @@ type Choices = ReturnType<ReturnType<typeof ownerChoices>["state"]>;
 // This is an allowlist projection of the synthetic release exercise. Do
 // not serialize the room, event messages, signer material or model records.
 export function ownerReport(view: View, phase: Phase, models: Choices, origin: Origin,
-  enrolled: number, withdrawals: number, elapsedMs: number, failure?: Failure, deniedCheck?: Check) {
+  enrolled: number, withdrawals: number, elapsedMs: number, failure?: Failure, deniedCheck?: Check,
+  reviews?: { confirmed: number; disputed: number }) {
   const { events, draft } = view;
   function check(scope: Check) {
     const run = runs[scope];
@@ -57,6 +58,7 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
   return {
     format: "egen.owner-room.v1", task: "synthetic-offline-release", origin,
     independentOwners: "unverified", phase, failure, elapsedMs, enrolled, withdrawals,
+    ...(reviews && { reviews }),
     ...(deniedCheck && { deniedCheck }),
     checks: { clean, workaround, missing },
     draft: { version: draft?.version ?? null, challenged, supported, accepted },

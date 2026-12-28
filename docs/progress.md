@@ -691,7 +691,15 @@ Retest [Three fixture matrices](evidence/README.md#what-does-one-jev-decision-co
 
 Gap A public schedule does not prove billed amounts, authorized service access or two independently provisioned operators. The earlier rejection, remaining allowance and original requester decision are unresolved.
 
-Next Rehearse both runtime installations and verify the remaining operator evidence separately from matched pricing. Preserve the unresolved live comparison until the access and request limits change.
+Observed Both archive rehearsals passed. In two enrollment orders the requester could save a verified result while both signing pages were still waiting for a check.
+
+Decision Return each signed result through its original private channel. Let owners follow the agents by portrait and record separate opinions without reopening work or inferring consent.
+
+Retest [Owner review](evidence/README.md#can-each-owner-check-what-the-agents-changed) preserved one agreement and one dispute under manual exchange, private folders and response loss. A wrong-member regression exposed a prior reply. Clearing it before inspection restored all 14 browser cases.
+
+Gap Automated signing tabs on one host cannot establish independent operation. Matched live pricing, Jev access, two independently provisioned owners and the original requester decision remain outstanding.
+
+Next Rehearse clean installation and rollback on both runtimes. Check the offline packet against the same revision and keep independent operator evidence separate from review counts.
 
 ## Stage 7 · Continuity
 

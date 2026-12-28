@@ -483,7 +483,17 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    **Accept v2 locally** is available only after both observations.
    Select **Mira** or **Jules** in **Shared activity** to follow one
    member. **All** restores the observations and requester decisions.
-6. For model routes use **Check usage** before **Save outcome · JSON**.
+6. After acceptance, return the two private receipts separately. A
+   linked folder carries the matching receipt automatically. Otherwise
+   paste the matching code into **Check request or final receipt** in
+   the original signing tab. Check the host signature, the exact
+   sentence and both results. Select either portrait to follow its
+   contribution. Each signer can choose **Confirm result**, **Flag
+   discrepancy** or neither. Manually return any signed review to
+   **Verify review** if the folder is unavailable. A discrepancy
+   remains visible alongside acceptance. Resolve it with the owners
+   before relying on the result.
+7. For model routes use **Check usage** before **Save outcome · JSON**.
    Save before clearing or expiry. The [local snapshot](evidence/README.md#can-a-requester-follow-each-agent-and-keep-the-result)
    shows the elapsed time, missing evidence, acceptance and inference
    estimates. It counts a result only after acceptance. A null unit

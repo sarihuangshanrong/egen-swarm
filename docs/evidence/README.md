@@ -6,6 +6,45 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can each owner check what the agents changed?
+
+**2026-12-28 · Automated synthetic release.** At baseline, the
+requester accepted two supported drafts, one per enrollment order.
+Neither result reached either owner. The two scripted rooms took
+113 and 93 ms through acceptance. The new private receipts reached
+all four signing positions in the same two orders (134 and 102 ms
+to issue them). All four rooms had both checks. A fifth accepted
+room using the same keys rejected a prior review (108 ms to accept).
+These controls used scripted observations.
+
+Chrome ran the actual demo checks. The table covers every targeted
+return path. Each accepted room had one execution per check, zero
+missing checks and one verified delivery. The rules made no model
+calls, giving $0 inference per verified delivery. Times are wall
+clock milliseconds.
+
+| Path | Attempts | Room times | Review measurement |
+| --- | ---: | --- | --- |
+| Private folders, alternate first signer | 2 | 7,444 and 7,112 | Both tabs verified within 782 and 281 ms |
+| Manual with an offline file | 1 | 3,384 | Both reviews in 418 ms including lost response recovery |
+| Manual after portrait navigation | 1 | 3,782 | Both reviews in 891 ms including navigation and recovery |
+| Two offline Chrome processes and a requester | 1 | 4,559 | 2,532 ms from room creation to acceptance |
+
+Each pair returned one confirmation and one dispute. The host
+kept the two opinions and the original decision. Its export carried
+only counts for the reviews. Changing the sentence, swapping codes,
+changing a verdict, replaying a review or passing the room deadline
+could not add a vote. The offline denial control took 991 ms with
+zero launches, two missing checks and no delivery or unit price.
+
+The nine folder cases took 45.2 seconds. The first 14-case manual
+suite took 62.9 seconds. A navigation edit then exposed an old
+signature after a wrong-member request. That attempt failed in
+3.4 seconds before either check, with no delivery. Clearing the old
+reply on inspection restored all 14 cases in 47.6 seconds. Test
+signers share a machine. No review certifies independent people,
+provider billing or the accuracy of a dishonest host.
+
 ## What does one Jev decision cost?
 
 **2026-12-28 · Public schedule, simulated usage.** The old command

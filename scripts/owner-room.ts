@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Check } from "../src/sandbox.ts";
+import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";
 import { evidenceGap } from "../src/space.ts";
 import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
@@ -71,7 +72,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     }
     for (const name of names) clients.push(createClient(room, root, name, name === "Mira" ? "Jules" : "Mira",
       work, false, true, decisions.choice(name), 60_000));
-    // This key only attests to a stop in this disposable room. Both owners
+    // This key attests to stops and accepted results. Both owners
     // sign their own complete invitation before any turn can start.
     const host = generateKeyPairSync("ed25519");
     const hostPin = host.publicKey.export({ format: "der", type: "spki" }).toString("base64");
@@ -90,6 +91,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     let denial: { name: typeof names[number]; scope: Check; code: string } | undefined;
     let pending: { peer: Peer; scope: Check; id: string; request: string; deadline: number } | undefined;
     const receipts: { name: typeof names[number]; code: string }[] = [];
+    const outcomes: { name: typeof names[number]; code: string; verdict?: Verdict }[] = [];
     let busy = false;
     let reason: Failure = "room-error";
     const order: Peer[] = [];
@@ -103,7 +105,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       const view = room.view();
       const gap = phase === "idle" ? evidenceGap(view) : undefined;
-      return { phase, until, view, receipts: structuredClone(receipts), denial: denial && { ...denial },
+      return { phase, until, view, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
         clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(),
         invitations: peers.filter(p => phase === "enroll" && !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
@@ -265,9 +267,30 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       if (updating()) return;
       return ownerReport(room.view(), phase, decisions.state(), origin, order.length,
-        receipts.length, Math.max(0, (finished ?? now()) - started), undefined, denial?.scope);
+        receipts.length, Math.max(0, (finished ?? now()) - started), undefined, denial?.scope,
+        outcomes.length ? { confirmed: outcomes.filter(o => o.verdict === "confirmed").length,
+          disputed: outcomes.filter(o => o.verdict === "disputed").length } : undefined);
     }
-    return { state, respond, requestEvidence, close, report, failure, snapshot: () => updating() ? undefined : state(), async usage() {
+    // A review records one opinion per signer. It cannot dispatch work or
+    // change the requester decision, even if the reply arrives twice.
+    function review(raw: string) {
+      current();
+      if (phase !== "accepted" || typeof raw !== "string") return;
+      let message;
+      try { message = JSON.parse(raw); } catch { return; }
+      if (!Array.isArray(message) || message.length !== 3) return;
+      const [name, verdict, signature] = message;
+      const result = outcomes.find(o => o.name === name);
+      const peer = peers.find(p => p.name === name);
+      if (!result || !peer || (verdict !== "confirmed" && verdict !== "disputed")
+        || (result.verdict && result.verdict !== verdict)
+        || typeof signature !== "string" || !/^[0-9a-f]{128}$/.test(signature)) return;
+      const statement = reviewStatement(peer.invite, result.code, verdict);
+      if (!verify(null, Buffer.from(statement), peer.key, Buffer.from(signature, "hex"))) return;
+      result.verdict = verdict;
+      return state();
+    }
+    return { state, respond, review, requestEvidence, close, report, failure, snapshot: () => updating() ? undefined : state(), async usage() {
       current();
       if (updating() || !models) return;
       await decisions.refresh();
@@ -278,6 +301,14 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       room.accept("Ada", version);
       phase = "accepted";
       finished = now();
+      if (report()?.verifiedDeliveries === 1) {
+        const view = room.view(), writer = view.work.draft.holder!, text = view.draft!.text;
+        for (const peer of peers) {
+          const statement = acceptedStatement(peer.invite, writer, text);
+          const signature = sign(null, Buffer.from(statement), host.privateKey).toString("hex");
+          outcomes.push({ name: peer.name, code: JSON.stringify([writer, text, signature]) });
+        }
+      }
       return state();
     } };
   } catch (error) {

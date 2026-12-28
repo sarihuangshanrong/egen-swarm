@@ -1,3 +1,4 @@
+import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";
 import { chooseFolder, folderPicker } from "./owner-folder.ts";
 import type { ownerRoom } from "../scripts/owner-room.ts";
 
@@ -253,7 +254,7 @@ function folderStatus() {
 }
 
 async function receiveOwner(link: Link) {
-  if (busy || verified) return;
+  if (busy || verified || accepted) return;
   const ready = () => !busy && !proposal && !ended && !verified;
   if (ended) {
     const receipt = await link.take(ended === "deny" ? "denial" : "receipt", () => !busy && !verified);
@@ -261,6 +262,10 @@ async function receiveOwner(link: Link) {
     return;
   }
   if (!ready()) return;
+  if (admission) {
+    const code = await link.take("outcome", ready);
+    if (code) return verifyOutcome(code);
+  }
   for (const topic of (admission ? ["clean", "workaround"] as const : ["invitation"] as const)) {
     const raw = await link.take(topic, ready);
     if (!raw) continue;
@@ -275,24 +280,25 @@ async function receiveOwner(link: Link) {
 
 // Deliver only an already signed owner answer. The room verifies the
 // signature against its own pending request. Never retry a lost POST.
-function deliver(link: Link, raw: string, expected: "join" | "check" | "stop") {
+function deliver(link: Link, raw: string, expected: "join" | "check" | "stop" | "review") {
   const message = JSON.parse(raw);
   if (!Array.isArray(message) || message.length !== 3 || message[0] !== link.member
-    || (expected === "check" ? !["allow-once", "deny"].includes(message[1]) : message[1] !== expected)) throw new Error();
+    || (expected === "check" ? !["allow-once", "deny"].includes(message[1])
+      : expected === "review" ? !["confirmed", "disputed"].includes(message[1]) : message[1] !== expected)) throw new Error();
   const proof = message[2];
   const signature = (v: unknown) => typeof v === "string" && /^[0-9a-f]{128}$/.test(v);
   if (expected === "join" ? !Array.isArray(proof) || proof.length !== 3 || !proof.every(signature)
     : !signature(proof)) throw new Error();
   const stop = expected === "stop";
   if (stop) stopping = true; else delivering = true;
-  void post(stop ? "withdraw" : "reply", raw).catch(() => {
+  void post(stop ? "withdraw" : expected === "review" ? "review" : "reply", raw).catch(() => {
     if (links.get(link.member) === link) manual(link.member);
   }).finally(() => { if (stop) stopping = false; else delivering = false; });
 }
 
 async function exchange(link: Link) {
   if (signer) {
-    if (verified) return;
+    if (verified || accepted) return;
     await link.check();
     return receiveOwner(link);
   }
@@ -309,7 +315,19 @@ async function exchange(link: Link) {
   if (receipt) return link.send("receipt", receipt.code, () =>
     state?.until === before.until && before.until > Date.now()
     && state.receipts.some(r => r.name === link.member && r.code === receipt.code));
-  if (["accepted", "failed"].includes(before.phase)) return;
+  if (before.phase === "failed") return;
+  if (before.phase === "accepted") {
+    const result = before.outcomes.find(o => o.name === link.member);
+    if (!result || result.verdict) return;
+    await link.check();
+    await link.send("outcome", result.code, () => state?.until === before.until && before.until > Date.now()
+      && state.outcomes.some(o => o.name === link.member && o.code === result.code));
+    const ready = () => current() && !busy && !delivering && !stopping;
+    if (!ready()) return;
+    const raw = await link.take("review", ready);
+    if (raw) deliver(link, raw, "review");
+    return;
+  }
   await link.check();
   const canStop = () => state === before && !stopping && !withdraw.disabled
     && (before.phase !== "stopped" || before.receipts.length === 1);
@@ -518,6 +536,25 @@ function requester() {
     const reply = field(main, "reply", phase === "idle" ? say("Signed withdrawal", "签名撤回码") : say("Signed reply or withdrawal", "签名回复或撤回码"));
     button(main, "submit", say("Verify reply", "验证回复"), () => post("reply", reply.value.trim()));
   }
+  if (state.outcomes.length) {
+    const box = add(main, "section", "", "returnOutcome");
+    add(box, "strong", say("Owner reviews", "所有者复核"));
+    add(box, "p", say("Return each receipt privately. A review is optional and leaves v2 unchanged.",
+      "请将各自的回执私下发给所有者。复核自愿参与，不会改动已验收的 v2。"));
+    let manualReview = false;
+    for (const { name, code, verdict } of state.outcomes) {
+      const line = add(box, "p", name + " · " + verdictLabel(verdict), "review" + name);
+      line.className = verdict ?? "waiting";
+      if (!verdict && !links.has(name)) {
+        field(box, "outcome" + name, name + say(" · Private receipt", " · 私密回执"), code);
+        manualReview = true;
+      }
+    }
+    if (manualReview) {
+      const input = field(box, "ownerReview", say("Signed review", "所有者签署的复核码"));
+      button(box, "submitReview", say("Verify review", "核验复核意见"), () => post("review", input.value.trim()), "secondary");
+    }
+  }
   if (state.denial) {
     const { name, scope, code } = state.denial;
     const box = add(main, "section", "", "returnDenial");
@@ -561,6 +598,24 @@ function requester() {
   activity(view);
 }
 
+function follow(member: string, control: HTMLElement, selected: boolean) {
+  const jump = byId("jump" + member);
+  jump.hidden = false;
+  jump.setAttribute("aria-label", say("Follow ", "追踪 ") + member);
+  jump.setAttribute("aria-controls", control.id);
+  jump.setAttribute("aria-pressed", String(selected));
+  jump.onclick = () => {
+    control.focus();
+    control.click();
+    control.scrollIntoView({ block: "nearest" });
+  };
+}
+function portrait(member: string) {
+  const icon = byId(member === "Mira" ? "leftFace" : "rightFace").cloneNode(true) as HTMLElement;
+  icon.removeAttribute("id");
+  icon.className = "avatar";
+  return icon;
+}
 function activity(view: State["view"]) {
   const filters = add(details, "div", "", "focusAgents");
   filters.setAttribute("role", "group");
@@ -570,17 +625,15 @@ function activity(view: State["view"]) {
   const controls = ["All", "Mira", "Jules"].map(actor => {
     const filter = add(filters, "button", actor === "All" ? say("All", "全部") : actor, "focus" + actor);
     filter.setAttribute("aria-controls", "recent");
-    if (actor !== "All") {
-      const icon = (byId(actor === "Mira" ? "leftFace" : "rightFace").cloneNode(true) as HTMLElement);
-      icon.removeAttribute("id");
-      icon.className = "avatar";
-      filter.prepend(icon);
-    }
+    if (actor !== "All") filter.prepend(portrait(actor));
     filter.onclick = () => { actorFilter = actor; show(); };
     return { actor, filter };
   });
   function show() {
-    for (const { actor, filter } of controls) filter.setAttribute("aria-pressed", String(actorFilter === actor));
+    for (const { actor, filter } of controls) {
+      filter.setAttribute("aria-pressed", String(actorFilter === actor));
+      if (actor !== "All") follow(actor, filter, actorFilter === actor);
+    }
     timeline.replaceChildren();
     for (const event of events) {
       if (actorFilter !== "All" && event.actor !== actorFilter) continue;
@@ -617,7 +670,8 @@ function activityText(event: State["view"]["events"][number]) {
 }
 
 let key: CryptoKey, pin = "", name = "", output = "";
-let admission: { id: string; invite: string; host: CryptoKey } | undefined;
+let accepted: { writer: string; text: string; code: string; verdict?: Verdict } | undefined;
+let admission: { id: string; invite: string; host: CryptoKey; deadline: number } | undefined;
 let denied: { scope: string; statement: string } | undefined;
 let ended: "stop" | "deny" | undefined, verified = false;
 let proposal: { raw: string; deadline: number; scope?: string; runtime?: string; ticket?: string; statement?: string; host?: CryptoKey; id: string } | undefined;
@@ -631,6 +685,7 @@ async function inspect(raw: string) {
   proposal = undefined;
   const input = JSON.parse(raw);
   if (!Array.isArray(input)) throw new Error();
+  if (admission && input.length === 3) return verifyOutcome(raw);
   if (!admission && input.length === 6 && input[0] === "join" && input[1] === pin && challenge(input[3])) {
     const runtime = input[4] !== null ? (name === "Mira" ? "openclaw" : "hermes") : undefined;
     if (runtime && JSON.stringify(input[4]) !== JSON.stringify([runtime, "zcode/GLM-5.3-Flash", "public-scope-generation", 3])) throw new Error();
@@ -681,7 +736,7 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
     if (!validWindow()) return;
     fresh(request!.deadline, request!.scope ? 120_000 : 600_000);
   }
-  if (request?.host) admission = { id: request.id, host: request.host, invite: request.raw };
+  if (request?.host) admission = { id: request.id, host: request.host, invite: request.raw, deadline: request.deadline };
   output = JSON.stringify([name, action, proof]);
   if (action === "stop" || action === "deny") ended = action;
   // The reply can expire before the host confirmation reaches this tab.
@@ -715,6 +770,83 @@ async function verifyReceipt(code: string) {
   verified = true;
   render();
 }
+function verdictLabel(verdict?: Verdict) {
+  return verdict === "disputed" ? say("Discrepancy flagged", "有异议")
+    : verdict === "confirmed" ? say("Confirmed", "已确认") : say("No review yet", "尚未复核");
+}
+async function verifyOutcome(raw: string) {
+  if (!admission || ended || accepted || proposal) throw new Error();
+  const entry = JSON.parse(raw);
+  if (!Array.isArray(entry) || entry.length !== 3) throw new Error();
+  const [writer, text, signature] = entry;
+  if (!["Mira", "Jules"].includes(writer) || typeof text !== "string" || !text || text.length > 256
+    || typeof signature !== "string" || !/^[0-9a-f]{128}$/.test(signature)) throw new Error();
+  const bytes = Uint8Array.from(signature.match(/../g)!, byte => Number.parseInt(byte, 16));
+  const statement = acceptedStatement(admission.invite, writer, text);
+  if (!await crypto.subtle.verify("Ed25519", admission.host, bytes, new TextEncoder().encode(statement))
+    || ended || proposal || accepted) throw new Error();
+  accepted = { writer, text, code: JSON.stringify(entry) };
+  output = "";
+  replyWindow = undefined;
+  render();
+}
+async function reviewOutcome(verdict: Verdict) {
+  if (!admission || !accepted || accepted.verdict) return;
+  fresh(admission.deadline, 600_000);
+  const proof = await sign(reviewStatement(admission.invite, accepted.code, verdict));
+  fresh(admission.deadline, 600_000);
+  accepted.verdict = verdict;
+  output = JSON.stringify([name, verdict, proof]);
+  render();
+  const link = links.get(name);
+  if (link) {
+    try { await link.send("review", output, () => Date.now() < admission!.deadline); }
+    catch { manual(name); }
+  }
+}
+function showOutcome(result: NonNullable<typeof accepted>, linked: boolean) {
+  const box = add(main, "section", "", "acceptedOutcome");
+  add(box, "strong", say("v2 · Host signature verified", "v2 · 已核验主机签名"));
+  add(box, "blockquote", result.text);
+  add(box, "p", say("The requester accepted this version locally. Nothing was published.",
+    "请求人已在本地验收这个版本，未对外发布。"));
+  add(details, "h2", say("How the draft changed", "草稿如何修订"));
+  const checker = result.writer === "Mira" ? "Jules" : "Mira";
+  const path = add(details, "div", "", "revisionPath");
+  const stops = [checker, result.writer].map(member => {
+    const card = add(path, "div", "");
+    card.dataset.actor = member;
+    const step = add(card, "button", member, "trace" + member);
+    step.prepend(portrait(member));
+    add(step, "small", member === checker ? say("Challenge", "提出质疑") : say("Revision", "修订文稿"));
+    step.onclick = () => { actorFilter = actorFilter === member ? "All" : member; highlight(); };
+    return { member, step };
+  });
+  function highlight() {
+    for (const { member, step } of stops) {
+      step.setAttribute("aria-pressed", String(actorFilter === member));
+      follow(member, step, actorFilter === member);
+    }
+  }
+  highlight();
+  const challenge = byId("trace" + checker).parentElement!;
+  const revision = byId("trace" + result.writer).parentElement!;
+  add(challenge, "p", "run/42 · " + say("First use offline with an empty cache failed.", "空缓存首次离线启动失败。"), "cleanResult");
+  add(challenge, "p", say("This contradicted the offline claim in v1.", "这次检查推翻了 v1 中无条件离线使用的说法。"));
+  add(revision, "p", "run/43 · " + say("Offline use worked after online setup.", "完成联网设置后离线启动成功。"), "setupResult");
+  add(revision, "p", say("The revision states when offline use works.", "v2 补充了离线使用的前提条件。"));
+  add(details, "p", say("These observations come from the room host.", "以上为房间主机提供的检查记录。"));
+  if (!result.verdict && Date.now() < admission!.deadline) {
+    add(main, "p", say("Optional · Sign one review by ", "可选 · 可签署一次复核意见，截止 ") + time(admission!.deadline)
+      + say(". This grants no permissions and leaves v2 unchanged.", "。不会新增授权或改动 v2。"));
+    button(main, "confirmOutcome", say("Confirm result", "确认结果"), () => reviewOutcome("confirmed"));
+    button(main, "disputeOutcome", say("Flag discrepancy", "提出异议"), () => reviewOutcome("disputed"), "remove");
+  } else if (result.verdict) {
+    add(main, "p", verdictLabel(result.verdict) + say(" · Signed here. Check delivery with the requester.",
+      " · 已在本机签名，请向请求人核对是否送达。"), "signedReview");
+    if (!linked) field(main, "output", say("Return privately to the requester", "私下发回给请求人"), output);
+  } else add(main, "p", say("The review window has closed.", "复核已截止。"));
+}
 function owner() {
   add(main, "h2", name || say("Choose your member", "选择你的成员"));
   const linked = links.has(name);
@@ -726,6 +858,7 @@ function owner() {
       field(compare, "folderKey", name, pin);
     }
   }
+  if (accepted) return showOutcome(accepted, linked);
   if (!name) {
     for (const member of ["Mira", "Jules"]) button(main, member, member, async () => {
       const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]) as CryptoKeyPair;
@@ -758,7 +891,7 @@ function owner() {
       });
     }
   } else if (linked && !proposal && !ended) {
-    add(main, "p", admission ? say("Waiting for a check request.", "等待检查请求。") : say("Waiting for a private invitation.", "等待私密邀请。"));
+    add(main, "p", admission ? say("Waiting for a check or the final draft.", "等待检查请求或最终文稿。") : say("Waiting for a private invitation.", "等待私密邀请。"));
   } else if (!ended && !proposal) {
     if (!admission) field(main, "pin", say("Give this public key to the requester", "把此公钥交给请求人"), pin);
     if (!admission && folderPicker()) {
@@ -766,7 +899,7 @@ function owner() {
         "可选 · 使用仅与请求人共享的新空文件夹。公钥与签名回复会自动传递，私钥留在本页。"));
       connectFolder(main, name);
     }
-    const input = field(main, "code", admission ? say("Check request", "检查请求码") : say("Private invitation", "私密邀请"));
+    const input = field(main, "code", admission ? say("Check request or final receipt", "检查请求码或最终回执") : say("Private invitation", "私密邀请"));
     button(main, "inspect", say("Review request", "查看请求"), async () => {
       output = "";
       replyWindow = undefined;
@@ -832,6 +965,7 @@ for (const [side, id] of [["leftFace", "openclaw"], ["rightFace", "hermes"]] as 
 }
 function memberStatus(member: string) {
   if (signer) {
+    if (accepted) return accepted.writer === member ? say("Wrote v2", "已修订 v2") : say("Challenged v1", "已质疑 v1");
     if (member !== name) return "";
     if (verified && denied) return say("Check denied", "检查被拒绝");
     if (verified) return say("Stopped", "已停止");
@@ -841,6 +975,7 @@ function memberStatus(member: string) {
   if (failure) return say("Stopped", "已停止");
   if (!state || uncertain) return "";
   const { phase, invitations, pending, view } = state;
+  if (phase === "accepted") return verdictLabel(state.outcomes.find(o => o.name === member)?.verdict);
   if (state.denial?.name === member) return say("Check denied", "检查被拒绝");
   if (phase === "stopped") return say("Stopped", "已停止");
   if (invitations.some(i => i.name === member)) return say("Awaiting consent", "待签署");
@@ -855,8 +990,8 @@ function render() {
   document.documentElement.lang = zh ? "zh" : "en";
   byId("language").textContent = zh ? "English" : "中文";
   byId("role").textContent = signer ? say("Owner", "所有者") : say("Requester", "请求人");
-  byId("title").textContent = signer ? say("Your agent’s permissions", "你的智能体权限") : say("Mira and Jules", "Mira 与 Jules 的协作空间");
-  byId("intro").textContent = verified ? (denied ? say("Denial confirmed.", "拒绝已确认。") : say("Withdrawal confirmed.", "撤回已确认。")) : signer ? say("The signing key stays in this tab. Keep it open.", "签名私钥只保留在此标签页，请保持页面打开。")
+  byId("title").textContent = accepted ? say("The final draft", "最终文稿") : signer ? say("Your agent’s permissions", "你的智能体权限") : say("Mira and Jules", "Mira 与 Jules 的协作空间");
+  byId("intro").textContent = accepted ? say("Select an agent to follow its contribution.", "点击智能体头像，查看它如何改变结论。") : verified ? (denied ? say("Denial confirmed.", "拒绝已确认。") : say("Withdrawal confirmed.", "撤回已确认。")) : signer ? say("The signing key stays in this tab. Keep it open.", "签名私钥只保留在此标签页，请保持页面打开。")
     : say("Can we say the app works offline? Let the agents test the claim and draft a release note.", "应用能离线使用吗？让两位智能体检验这句话，共同起草发布说明。");
   byId("foot").textContent = verified ? say("Local exercise · No publication", "本地演练 · 不对外发布")
     : say("Local exercise · Keep this tab open · No publication", "本地演练 · 请保持页面打开 · 不对外发布");
@@ -865,11 +1000,15 @@ function render() {
     const jump = byId("jump" + member);
     jump.hidden = signer ? !!name : !!state || !!failure;
     jump.onclick = null;
+    jump.removeAttribute("aria-pressed");
+    jump.removeAttribute("aria-controls");
     if (signer && !name) {
       jump.setAttribute("aria-label", say("Choose ", "选择 ") + member);
       jump.onclick = () => byId(member).click();
     }
     byId(side).classList.remove("keyIssue", "keyEntered");
+    byId(side).classList.toggle("disputed", signer ? member === name && accepted?.verdict === "disputed"
+      : !uncertain && !!state?.outcomes.some(o => o.name === member && o.verdict === "disputed"));
     byId(side).classList.toggle("pending", !uncertain && state?.pending?.name === member);
     byId(side).classList.toggle("denied", signer ? name === member && !!denied && verified : !uncertain && state?.denial?.name === member);
     byId(side).classList.toggle("confirming", signer && member === name && !!ended && !verified);
