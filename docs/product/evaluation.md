@@ -1877,3 +1877,14 @@ all three suites without skips and rerun the prior-host recovery cases.
 Allow five minutes per command. Retain an aggregate summary only when
 checks succeed. Flag missing coverage even if the test command exits zero.
 No external publication, model provider or personal agent session.
+
+## Can an owner distinguish two grants at the same version?
+
+Use a fresh offline release room and two local signers with the same
+expected grant. Compare the normal release grant with one that skips the
+one-time execution decision at version 1. Reverse the affected owner.
+Require an explicit refusal on the private pipe before member admission,
+no peer interruption and no execution. Repeat with additional sharing,
+backend, spending, reminder and disclosure permissions. Check the exact
+signed scope with disposable keys. Allow ten seconds per order and count
+every admission, including refusals. No external model or personal key.

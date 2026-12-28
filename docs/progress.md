@@ -411,7 +411,15 @@ Retest The [two-connection matrix](evidence/README.md#who-can-replace-a-signed-m
 
 Gap The host still provisions synthetic signers and scripted responses. Independent owner enrollment, unscripted decisions, Jev access, a verified rate and authorized spend remain outstanding. Cancellation cannot recall input already received.
 
-Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Continue independent release work while access is unavailable.
+Observed Both simulated owners signed a version 1 enrollment with direct execution when they expected a separate decision. No tool ran.
+
+Decision Include the exact grant in the private v2 enrollment and compare it with the owner's independent expectations. Reject the earlier statement. Keep the separate operation approval.
+
+Retest [Both orders](evidence/README.md#what-authority-did-the-owner-sign) refused all 14 changed grants. Four expected admissions succeeded. The [installed CLIs](evidence/2026-12-28-grant-sessions.json) delivered eight drafts and stopped four revoked cases with scripted responses.
+
+Gap The owner policies and CLI replies are synthetic. Two independent owners, isolated unscripted runtimes, authorized inference and verified Jev rates remain unavailable.
+
+Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Check v2 grant consent before each trial.
 
 ## Stage 7 · Continuity
 
@@ -475,7 +483,7 @@ Retest Both [repeated volunteers](evidence/README.md#can-past-work-or-an-offline
 
 Gap The Atlas forgotten condition in the four-way live comparison was incomplete. Repeating that comparison requires authorized live inference and matched usage estimates. No claim of independent learning follows from the local exercises.
 
-Next When authorized, repeat all 24 predeclared live transfer judgments in a separate report. Check every attempt, charge and stale reference against the original key. Keep the incomplete run visible. Continue release preparation independently.
+Next When authorized, repeat all 24 predeclared live transfer judgments in a separate report. Check every attempt, charge and stale reference against the original key. Keep the incomplete run visible.
 
 ## Stage 8 · Release
 
@@ -505,4 +513,12 @@ Retest The [pilot archive](evidence/README.md#can-a-clean-source-archive-lose-a-
 
 Gap The pilot predates the final file checks. Release still requires both live stages, a confirmed private reporting route and identical tested source on the supported configurations.
 
-Next Compare the archive and verification summaries under Node.js 22.19.0 and 26.15.0 on the same revision. Recheck the private reporting route when authorized.
+Observed The two archives of the same revision had the same SHA-256. The subsequent enrollment change requires another fresh export. GitHub private vulnerability reporting still returned disabled.
+
+Decision Keep generated summaries with the exact source they test. Require a working confidential contact and both live reviews before any release.
+
+Retest The [archive comparison](evidence/README.md#can-a-clean-source-archive-lose-a-check) passed all 403 acceptance checks plus four prior-host checks per runtime on the same 348 files. No skips occurred.
+
+Gap A verified private reporting route, the Stage 6 and 7 live evidence and a reviewed release revision are outstanding. The installation results cover one macOS arm64 machine.
+
+Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

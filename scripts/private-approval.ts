@@ -24,7 +24,7 @@ export async function ownerPublicKey(pipe: ReturnType<typeof privatePipe>) {
 // A trusted harness binds the private pipe once. No owner identity travels in commands.
 export function privateApproval(room: DurableRoom, member: string, principal: string,
   root: string, deny: boolean, signal: AbortSignal, replacement = false, proof = false,
-  setup?: { pin: string; version: number } | "bootstrap", prepared?: ReturnType<typeof provisionOwner>) {
+  setup?: { pin: string; version: number; profile?: "claim" } | "bootstrap", prepared?: ReturnType<typeof provisionOwner>) {
   let enrollment = setup === "bootstrap" ? undefined : setup;
   const adapter = proof ? undefined : approvalAdapter(room, member, principal);
   let pinned: ReturnType<typeof signedApprovalAdapter> | undefined;
@@ -34,7 +34,7 @@ export function privateApproval(room: DurableRoom, member: string, principal: st
   const pipe = prepared ?? privatePipe(restrictedClient(import.meta.dirname, root,
     [deny ? "deny" : "allow-once", replacement ? "replacement" : "initial", proof ? "proof" : "plain",
       ...(setup ? [member, principal, String(enrollment?.version ?? room.memberScope(member, principal).version),
-        enrollment?.pin ?? "bootstrap"] : [])], "approval"), signal);
+        enrollment?.pin ?? "bootstrap", enrollment?.profile ?? "release"] : [])], "approval"), signal);
   let session: NonNullable<ReturnType<ReturnType<typeof approvalAdapter>["connect"]>>;
   let expected: Pending | undefined;
   const pending = { type: "pending" };

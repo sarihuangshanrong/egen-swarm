@@ -166,7 +166,8 @@ Feature: A member's authority stays with its owner
   @ES-01 @ES-07 @ES-19 @ES-20
   Scenario: Member connections require an owner's scoped consent and the member's key
     Given two members have the same capabilities and different owners
-    And each owner approved one member key for this thread and grant version
+    And each owner approved one member key for this thread, grant version and exact permissions
+    And changing execution from ask to allow at the same version cannot obtain that consent
     When a member reconnects after a lost dispatch reply
     Then neither the peer's key nor the approval key can open that member connection
     And an invalid proof does not retire the previous connection

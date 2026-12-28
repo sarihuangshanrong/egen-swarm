@@ -2499,3 +2499,38 @@ compares each exported file with its committed blob. The preliminary
 run predates this last check. Only a rerun on the intended revision
 can verify its archive. Keep the archive and machine-specific summaries
 outside version control.
+
+Both rehearsals of `f6c18d7` exported 348 matching files. The SHA-256
+was `8ff911314113ac4aeb49cb60c90b175667960d0791cc4a944a3745f7332fae57`
+on both installations. Each passed 360 unit and integration checks, 41 CLI
+checks, two browser checks and four prior-host checks. Node.js 22.19.0
+used 1,256 ms for installation, 23,674 ms for acceptance and 365 ms for
+prior-host checks. Node.js 26.15.0 took 1,196, 22,040 and 333 ms respectively.
+This observation predates the enrollment update.
+
+## What authority did the owner sign?
+
+In both orders the synthetic signer originally approved a fresh version 1
+grant with direct execution when the fixture expected a separate owner
+decision. Each order admitted the normal peer and the unexpected grant
+before the test stopped. No operation started. The original enrollment
+named the version without listing the grant.
+
+The [two-process check](../../test/grant-admission.test.ts) now pins the
+full permission set independently in each restricted signer. It refused
+14/14 altered enrollments and admitted 4/4 expected ones across both orders.
+The peer could still read after each refusal. The two orders took 76.4 ms
+and 69.7 ms including setup. Both finished without a tool execution or a
+billed call. A separate test refused a signature over the old statement.
+The candidate and second-connection suites passed 18 checks in 19.93 s
+with installed CLIs enabled for interruption and handoff cases.
+
+The [release rerun](2026-12-28-grant-sessions.json) used installed OpenClaw
+and Hermes with scripted local completions. Fresh and resumed sessions
+each delivered four verified drafts and blocked two revocations. Including
+all attempts, elapsed time per verified draft was 7,094.25 ms and 5,817.25 ms
+respectively. All ten returning histories matched. Each route used 22
+scripted requests and two simulated reads per verified draft. Neither
+route used external inference. Both signers are fixtures under one trusted
+supervisor. These results cannot establish the independence or judgment
+quality of two live owners.

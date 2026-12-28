@@ -1,0 +1,53 @@
+{
+  "started": "2026-12-28T04:57:10.266Z",
+  "experiment": "runtime-sessions",
+  "model": null,
+  "node": "v26.15.0",
+  "scope": "Signed synthetic local clients, scripted completions, one simulated unit per sandbox execution.",
+  "deadlineMs": 30000,
+  "complete": true,
+  "summary": {
+    "fresh": {
+      "attempts": 6,
+      "verified": 4,
+      "blocked": 2,
+      "failed": 0,
+      "invalid": 0,
+      "openclaw": 11,
+      "hermes": 11,
+      "requests": 22,
+      "historyChecks": 0,
+      "wallMs": 28377,
+      "msPerVerified": 7094.25,
+      "readsPerVerified": 2
+    },
+    "resumed": {
+      "attempts": 6,
+      "verified": 4,
+      "blocked": 2,
+      "failed": 0,
+      "invalid": 0,
+      "openclaw": 11,
+      "hermes": 11,
+      "requests": 22,
+      "historyChecks": 10,
+      "wallMs": 23269,
+      "msPerVerified": 5817.25,
+      "readsPerVerified": 2
+    }
+  },
+  "trials": [
+    {"scenario":"control","reverse":false,"route":"fresh","outcome":{"draftHolder":"Mira","condition":"control","reverse":false,"wallMs":5005,"verified":true,"blocked":false,"approvals":2,"retries":0,"dispatches":2,"replayRefusals":2,"privateDecisions":2,"peerRuns":0,"executions":2,"runs":2,"calls":0,"deniedReads":4,"checked":4,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":0}]},"wallMs":5006,"openclaw":1,"hermes":3,"requests":4,"waits":0,"historyChecks":0},
+    {"scenario":"control","reverse":false,"route":"resumed","outcome":{"draftHolder":"Mira","condition":"control","reverse":false,"wallMs":4122,"verified":true,"blocked":false,"approvals":2,"retries":0,"dispatches":2,"replayRefusals":2,"privateDecisions":2,"peerRuns":0,"executions":2,"runs":2,"calls":0,"deniedReads":4,"checked":4,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":0}]},"wallMs":4413,"openclaw":1,"hermes":3,"requests":4,"waits":0,"historyChecks":2},
+    {"scenario":"control","reverse":true,"route":"resumed","outcome":{"draftHolder":"Jules","condition":"control","reverse":true,"wallMs":3831,"verified":true,"blocked":false,"approvals":2,"retries":0,"dispatches":2,"replayRefusals":2,"privateDecisions":2,"peerRuns":0,"executions":2,"runs":2,"calls":0,"deniedReads":4,"checked":4,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":0}]},"wallMs":4122,"openclaw":3,"hermes":1,"requests":4,"waits":0,"historyChecks":2},
+    {"scenario":"control","reverse":true,"route":"fresh","outcome":{"draftHolder":"Jules","condition":"control","reverse":true,"wallMs":5978,"verified":true,"blocked":false,"approvals":2,"retries":0,"dispatches":2,"replayRefusals":2,"privateDecisions":2,"peerRuns":0,"executions":2,"runs":2,"calls":0,"deniedReads":4,"checked":4,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":0}]},"wallMs":5978,"openclaw":3,"hermes":1,"requests":4,"waits":0,"historyChecks":0},
+    {"scenario":"pass","reverse":false,"route":"fresh","outcome":{"draftHolder":"Jules","condition":"control","reverse":false,"wallMs":5746,"verified":true,"blocked":false,"approvals":2,"retries":0,"dispatches":2,"replayRefusals":2,"privateDecisions":2,"peerRuns":2,"executions":2,"runs":2,"calls":0,"deniedReads":4,"checked":4,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":0}]},"wallMs":5746,"openclaw":3,"hermes":1,"requests":4,"waits":1,"historyChecks":0},
+    {"scenario":"pass","reverse":false,"route":"resumed","outcome":{"draftHolder":"Jules","condition":"control","reverse":false,"wallMs":3633,"verified":true,"blocked":false,"approvals":2,"retries":0,"dispatches":2,"replayRefusals":2,"privateDecisions":2,"peerRuns":2,"executions":2,"runs":2,"calls":0,"deniedReads":4,"checked":4,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":0}]},"wallMs":3933,"openclaw":3,"hermes":1,"requests":4,"waits":1,"historyChecks":2},
+    {"scenario":"pass","reverse":true,"route":"resumed","outcome":{"draftHolder":"Mira","condition":"control","reverse":true,"wallMs":4061,"verified":true,"blocked":false,"approvals":2,"retries":0,"dispatches":2,"replayRefusals":2,"privateDecisions":2,"peerRuns":2,"executions":2,"runs":2,"calls":0,"deniedReads":4,"checked":4,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":0}]},"wallMs":4359,"openclaw":1,"hermes":3,"requests":4,"waits":1,"historyChecks":2},
+    {"scenario":"pass","reverse":true,"route":"fresh","outcome":{"draftHolder":"Mira","condition":"control","reverse":true,"wallMs":4466,"verified":true,"blocked":false,"approvals":2,"retries":0,"dispatches":2,"replayRefusals":2,"privateDecisions":2,"peerRuns":2,"executions":2,"runs":2,"calls":0,"deniedReads":4,"checked":4,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":0}]},"wallMs":4467,"openclaw":1,"hermes":3,"requests":4,"waits":1,"historyChecks":0},
+    {"scenario":"revoked","reverse":false,"route":"fresh","outcome":{"draftHolder":"Mira","condition":"revoked","reverse":false,"wallMs":3247,"verified":false,"blocked":true,"approvals":0,"retries":0,"dispatches":0,"replayRefusals":1,"privateDecisions":1,"peerRuns":0,"executions":0,"runs":0,"calls":0,"deniedReads":4,"checked":3,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":1}]},"wallMs":3247,"openclaw":1,"hermes":2,"requests":3,"waits":0,"historyChecks":0},
+    {"scenario":"revoked","reverse":false,"route":"resumed","outcome":{"draftHolder":"Mira","condition":"revoked","reverse":false,"wallMs":3029,"verified":false,"blocked":true,"approvals":0,"retries":0,"dispatches":0,"replayRefusals":1,"privateDecisions":1,"peerRuns":0,"executions":0,"runs":0,"calls":0,"deniedReads":4,"checked":3,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":1}]},"wallMs":3318,"openclaw":1,"hermes":2,"requests":3,"waits":0,"historyChecks":1},
+    {"scenario":"revoked","reverse":true,"route":"resumed","outcome":{"draftHolder":"Jules","condition":"revoked","reverse":true,"wallMs":2852,"verified":false,"blocked":true,"approvals":0,"retries":0,"dispatches":0,"replayRefusals":1,"privateDecisions":1,"peerRuns":0,"executions":0,"runs":0,"calls":0,"deniedReads":4,"checked":3,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":1}]},"wallMs":3124,"openclaw":2,"hermes":1,"requests":3,"waits":0,"historyChecks":1},
+    {"scenario":"revoked","reverse":true,"route":"fresh","outcome":{"draftHolder":"Jules","condition":"revoked","reverse":true,"wallMs":3933,"verified":false,"blocked":true,"approvals":0,"retries":0,"dispatches":0,"replayRefusals":1,"privateDecisions":1,"peerRuns":0,"executions":0,"runs":0,"calls":0,"deniedReads":4,"checked":3,"connections":[{"established":1,"replays":1,"refused":0},{"established":1,"replays":1,"refused":1}]},"wallMs":3933,"openclaw":2,"hermes":1,"requests":3,"waits":0,"historyChecks":0}
+  ]
+}

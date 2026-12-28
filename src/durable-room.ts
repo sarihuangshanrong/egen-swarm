@@ -259,10 +259,10 @@ export class DurableRoom {
   memberScope(name: string, principal: string) {
     return this.#transaction(({ room, owners }) => {
       if (owners.get(name) !== principal) throw new Error("Wrong owner");
-      const { version, member } = room.handles(name);
+      const { version, member, owner } = room.handles(name);
       member.read();
       const [space, thread] = JSON.parse(this.#key) as [string, string];
-      return { space, thread, name, principal, version };
+      return { space, thread, name, principal, version, grant: owner.grant() };
     }, false);
   }
 

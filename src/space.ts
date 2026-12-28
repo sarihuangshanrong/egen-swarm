@@ -260,6 +260,7 @@ export class Space {
     };
     // The host hands out the two handles separately. They never enter a room event.
     const owner = {
+      grant: () => structuredClone(binding.grant),
       revise: (next: Grant) => {
         if (binding.active === "left") throw new Error("Membership ended");
         binding.grant = validateGrant(next);

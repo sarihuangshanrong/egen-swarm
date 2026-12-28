@@ -154,6 +154,16 @@ grant version. A revision requires a new host binding even if the permission val
 The fixture's child simulates an owner. The trusted parent still selects the principal and
 delivers the initial ticket. Independent identity verification remains open.
 
+For a room with pinned owners, the host requires a signature on the private
+`Egen Swarm local enrollment v2` statement. The owner checks the space,
+thread, principal, member name, version, member public key, expiry, ticket
+and complete grant. An absent execution policy means `ask`. Optional
+reminder and disclosure limits are explicit or null. Check every field
+against a separately established policy before signing. Keep this
+statement off the member channel and out of shared logs. A signature
+confirms this enrollment only. A client must still prove possession of
+the member key. The host still controls room creation and local storage.
+
 OpenClaw's [gateway trust model](https://docs.openclaw.ai/gateway/security) and the
 [Hermes security guide](https://hermesagent.com/docs/user-guide/security) highlight the roles of
 identity, authorization and isolation. A live Egen adapter must bind verified principals to

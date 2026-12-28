@@ -165,8 +165,14 @@ export function memberAdmission(room: DurableRoom, name: string, principal: stri
   };
   const client = room.member(name, scope.version).client(check, approvalKey);
   const adapter = connection(client.connect, memberChannel(client));
-  const statement = JSON.stringify(["Egen Swarm local enrollment v1", scope.space, scope.thread,
-    principal, name, scope.version, pin, expiresAt, adapter.ticket]);
+  // Bind the actual authority as well as the version. The owner checks this
+  // private statement against its own policy before signing it.
+  const g = scope.grant;
+  const grant = { actions: g.actions, execution: g.execution ?? "ask", runs: g.runs,
+    modelCalls: g.modelCalls, backends: g.backends, cleanEnvironments: g.cleanEnvironments ?? null,
+    reminder: g.reminder ? { check: g.reminder.check, until: g.reminder.until } : null };
+  const statement = JSON.stringify(["Egen Swarm local enrollment v2", scope.space, scope.thread,
+    principal, name, scope.version, pin, expiresAt, adapter.ticket, grant]);
   let consumed = false;
   return {
     statement,

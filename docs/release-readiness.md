@@ -12,6 +12,9 @@ and continuity evidence before a release decision.
   and mobile checks.
 - A host can provision two owner public keys, admit signed local clients,
   refuse a substituted signer and cancel a candidate after replacement.
+  The v2 [enrollment statement](acceptance.md#checking-the-grant-before-signing)
+  requires the owner to sign the permissions along with the grant version.
+  Upgrade both ends together. Existing v1 signatures cannot be reused.
   OpenClaw and Hermes used isolated synthetic profiles with scripted
   completions. Independent production owners remain unverified.
 - Participating goals can share a founding purpose, cited practices
@@ -26,14 +29,16 @@ and continuity evidence before a release decision.
 ## Reproduction matrix
 
 The [clean snapshot checks](evidence/README.md#clean-installation-matrix)
-cover commit `6722cd3` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+cover commit `f6c18d7` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh export, temporary home and locked dependencies.
-These observations cover the indicated versions only.
+These observations cover the indicated versions only. This checkpoint
+predates the v2 enrollment change. Consult the local archive summaries
+for the exact revision under test.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 347/347 | 41/41 | 2/2 | 4/4 |
-| 26.15.0 | 11.21.3 | 347/347 | 41/41 | 2/2 | 4/4 |
+| 22.19.0 | 10.9.3 | 360/360 | 41/41 | 2/2 | 4/4 |
+| 26.15.0 | 11.21.3 | 360/360 | 41/41 | 2/2 | 4/4 |
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git

@@ -738,6 +738,17 @@ database and direct administrative handles away from clients. Format 1
 still uses host-provided identity and cannot acquire a roster on reopen.
 Older code refuses format 2. No automatic migration or key rotation is offered.
 
+## Checking the grant before signing
+
+Run `node --test test/member-admission.test.ts test/grant-admission.test.ts`.
+The first file checks signatures, including rejection of a version-only
+legacy statement. The second uses two restricted synthetic owner processes
+on macOS. Keep the name, room and version fixed and vary one permission in
+each new installation. Check the [refusals](evidence/README.md#what-authority-did-the-owner-sign)
+and a successful connection on the unchanged grant. The enrollment statement
+has changed to v2. Update both ends together and obtain new consent after a
+restart. The persisted room format is unchanged by this protocol change.
+
 ## Purpose and dissent across goals
 
 Run `node --test test/shared-account.test.ts`. These synthetic owners sign

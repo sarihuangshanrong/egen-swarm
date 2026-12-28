@@ -57,7 +57,8 @@ for (const change of ["control", "revoke", "replace"]) for (const reverse of [fa
           return { turn: q.turn, choice: "offer" };
         });
         clients.push(client);
-        const owner = privateApproval(room, name, principal(name), root, false, signal, false, true, await client.enrollment());
+        const owner = privateApproval(room, name, principal(name), root, false, signal, false, true,
+          { ...await client.enrollment(), profile: "claim" });
         signers.push(owner);
         await owner.start();
         await client.start(owner);

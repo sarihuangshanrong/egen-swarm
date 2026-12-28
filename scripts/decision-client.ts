@@ -14,7 +14,15 @@ let pending: string | undefined;
 const key = process.argv[4] === "proof" ? generateKeyPairSync("ed25519") : undefined;
 // Only the synthetic setup channel supplies the expected binding. It never
 // changes in response to a proposal, reconnect or enrollment request.
-const [name, principal, version, startup] = process.argv.slice(5);
+const [name, principal, version, startup, profile] = process.argv.slice(5);
+// Independently specify the only grants this synthetic owner accepts.
+// Do not copy the proposed grant or automatically accept new actions.
+const expectedGrant = {
+  actions: profile === "claim" ? ["claim"] : ["claim", "release", "dispatch", "invite", "counter",
+    "decline", "clarify", "request", "challenge", "draft", "remind"],
+  execution: "ask", runs: profile === "claim" ? 0 : 2, modelCalls: 0, backends: [],
+  cleanEnvironments: null, reminder: null,
+};
 let expectedPin = startup;
 let enrolled = false;
 process.send(key ? { type: "ready", pin: key.publicKey.export({ type: "spki", format: "pem" }) } : { type: "ready" });
@@ -30,8 +38,8 @@ while (process.connected) {
     const statement = JSON.parse(request.statement);
     const expiresAt = statement[7], challenge = statement[8];
     const now = Date.now();
-    const expected = JSON.stringify(["Egen Swarm local enrollment v1", "release", "offline", principal,
-      name, Number(version), expectedPin, expiresAt, challenge]);
+    const expected = JSON.stringify(["Egen Swarm local enrollment v2", "release", "offline", principal,
+      name, Number(version), expectedPin, expiresAt, challenge, expectedGrant]);
     if (request.statement !== expected || !Number.isSafeInteger(expiresAt) || expiresAt <= now
       || expiresAt > now + 30_000 || typeof challenge !== "string" || !/^[a-f0-9]{64}$/.test(challenge)) {
       process.send({ type: "refused" });

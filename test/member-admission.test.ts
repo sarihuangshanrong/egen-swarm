@@ -41,7 +41,12 @@ test("ES-01, ES-19, ES-20: scoped consent cannot be reused for another key, tick
   assert.equal(enroll().approve(consent), undefined);
   assert.equal(entry.approve(signed(peer.privateKey, entry.statement)), undefined);
   const altered = JSON.parse(entry.statement);
-  for (const index of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+  assert.equal(altered[0], "Egen Swarm local enrollment v2");
+  assert.deepEqual(altered[9], { ...grant, execution: "ask", cleanEnvironments: null, reminder: null });
+  const legacy = altered.slice(0, 9);
+  legacy[0] = "Egen Swarm local enrollment v1";
+  assert.equal(entry.approve(signed(owner.privateKey, JSON.stringify(legacy))), undefined);
+  for (const index of altered.keys()) {
     const changed = [...altered];
     changed[index] = "other";
     assert.equal(entry.approve(signed(owner.privateKey, JSON.stringify(changed))), undefined);
