@@ -8,7 +8,7 @@ export function constellation(canvas: HTMLCanvasElement) {
   let w = 0, h = 0, cx = 0, cy = 0, radius = 0, scale = 1;
   let running = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let last = 0, tick = 0, frame = 0;
-  let markers: { x: number; y: number; tint: string; active: boolean }[] = [];
+  let markers: { x: number; y: number; tint: string; active: boolean; selected: boolean }[] = [];
   let pan = 0, tilt = 0;
   const dots: number[][] = [];
   for (let j = 0; j < 110; j++) {
@@ -97,8 +97,8 @@ export function constellation(canvas: HTMLCanvasElement) {
     }
     for (const m of markers) {
       const x = (m.x - .5) * w, y = (m.y - .5) * h;
-      ctx.strokeStyle = m.tint + (m.active ? "9c" : "45");
-      ctx.setLineDash([3, 6]);
+      ctx.strokeStyle = m.tint + (m.selected ? "e0" : m.active ? "9c" : "45");
+      ctx.lineWidth = m.selected ? 2 : 1; ctx.setLineDash(m.selected ? [] : [3, 6]);
       ctx.lineDashOffset = -tick * 6;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(.5 * x, .9 * y, 0, 0); ctx.stroke();
     }
@@ -147,7 +147,7 @@ export function constellation(canvas: HTMLCanvasElement) {
     if (!w || !h) return;
     scale = Math.min(devicePixelRatio, 2);
     cx = w / 2; cy = h / 2;
-    radius = Math.min(w * .169, h * .26);
+    radius = Math.min(w * .146, h * .218);
     canvas.width = background.width = Math.round(w * scale);
     canvas.height = background.height = Math.round(h * scale);
     backdrop();

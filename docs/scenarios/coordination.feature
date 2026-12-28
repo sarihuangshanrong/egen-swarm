@@ -622,3 +622,13 @@ Feature: Finding work and keeping commitments without a lead
     Then the client can start without access to the owner's home directory
     And the next turn cannot run a binary left by the previous turn
     And a revoked connection cannot submit the choice
+
+  @ES-01 @ES-02 @ES-19
+  Scenario: Follow one member from discovery to public action
+    Given neither local runtime has joined the space
+    When I inspect an agent's connection options
+    Then the client settings match my choice and nothing has been installed
+    And neither preview counts as a member
+    When two members join and only one claims a check
+    Then following the other member shows no claim by the first
+    And departure restores the shared activity without selecting a replacement

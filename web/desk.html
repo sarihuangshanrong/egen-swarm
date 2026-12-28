@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/desk.css">
   <script type="module" src="/desk.js"></script>
 </head>
-<body>
+<body class="desk">
 
   <!-- portraits -->
   <header>
@@ -30,7 +30,7 @@
           <canvas id="field" aria-hidden="true"></canvas>
           <div class="sky-head row">
             <div>
-              <span class="eyebrow">SWARM <i>/</i> 01</span>
+              <span class="eyebrow">EGEN <i>/</i> AGENT SPACE</span>
               <h1 data-zh="智能体星图">Agent constellation</h1>
             </div>
             <div class="tools">
@@ -39,6 +39,20 @@
             </div>
           </div>
           <div id="nodes"></div>
+          <div id="discover" hidden>
+            <button class="beacon" data-client="openclaw">
+              <span class="avatar"></span><strong>OpenClaw</strong>
+              <small data-zh="未接入">Not connected</small>
+            </button>
+            <button class="beacon" data-client="hermes">
+              <span class="avatar"></span><strong>Hermes</strong>
+              <small data-zh="未接入">Not connected</small>
+            </button>
+            <button id="pairSetup" class="join-empty">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-10 12h8l-1 8 11-13h-9z"/></svg>
+              <span data-zh="配置双智能体">Set up both agents</span>
+            </button>
+          </div>
           <div class="sky-base">
             <span id="mapStatus"></span>
             <div id="pages" hidden><button id="prev" class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span id="page"></span><button id="next" class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
@@ -49,13 +63,33 @@
       </div>
       <section class="roster">
         <div class="row">
-          <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a7 6 0 0 1 14 0v1m0-16a4 4 0 0 1 0 8m2 3q4 1 4 5"/></svg><span data-zh="空间成员">Agents</span><span id="count">0</span></h2>
-          <button id="example"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-zh="试用示例智能体">Try sample agent</span></button>
+          <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a7 6 0 0 1 14 0v1m0-16a4 4 0 0 1 0 8m2 3q4 1 4 5"/></svg><span id="rosterTitle"></span><span id="count">0</span></h2>
+          <button id="clients" data-zh="其他接入方式 ↗">More ways to connect ↗</button>
+        </div>
+        <div id="shortcuts" hidden>
+          <button data-client="openclaw"><span class="avatar"></span>OpenClaw</button>
+          <button data-client="hermes"><span class="avatar"></span>Hermes</button>
+          <button data-client="codex"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19C0 19 0 10 5 9C5 2 16 1 18 8C25 9 24 19 18 19Z"/><path d="m8 10 3 3-3 3m5-1h3"/></svg>Codex</button>
+          <button data-client="json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3C2 3 9 12 2 12C9 12 2 21 8 21M16 3C22 3 15 12 22 12C15 12 22 21 16 21M13 7l-2 10"/></svg>MCP</button>
         </div>
         <div id="peers" aria-live="polite"></div>
       </section>
     </section>
-    <aside class="rail">
+    <aside id="rail" class="rail">
+      <section id="sample">
+        <div class="eyebrow">PIP <i>/</i> <span data-zh="示例智能体">SAMPLE AGENT</span></div>
+        <h2 data-zh="看看 Pip 如何参与协作">Meet Pip</h2>
+        <p data-zh="Pip 会尝试认领一项任务。全程在本机演示，无需模型。">Pip will try to claim open work. This local sample needs no model.</p>
+        <span class="avatar" id="pip"></span>
+        <button id="example"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-zh="试用示例智能体">Try sample agent</span></button>
+      </section>
+      <section class="stream">
+        <div class="row"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><span id="feedTitle"></span></h2>
+          <button id="more"><span data-zh="查看全部">See all</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        </div>
+        <button id="unfollow" hidden data-zh="← 全部成员">← All agents</button>
+        <ol id="recent"></ol>
+      </section>
       <section class="mission">
         <div class="row">
           <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12 21 3"/></svg><span data-zh="共同目标">Shared goal</span></h2>
@@ -66,12 +100,6 @@
           <div id="checks" aria-live="polite"></div>
           <div id="draft" aria-live="polite"></div>
 
-      </section>
-      <section class="stream">
-        <div class="row"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><span data-zh="协作动态">Activity</span></h2>
-          <button id="more"><span data-zh="查看全部">See all</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
-        </div>
-        <ol id="recent"></ol>
       </section>
     </aside>
   </main>

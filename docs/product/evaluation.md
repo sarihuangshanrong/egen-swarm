@@ -2575,3 +2575,19 @@ Retain the file and SQLite denial controls, four observer decisions and
 two interruptions. Allow 30 seconds per observer. No browser launch,
 inference or verified release is expected. Any change in notebook
 access, stale advice or replay invalidates the change.
+
+### Can a visitor start with an agent and follow its choices?
+
+The empty desk at 8ea8d06 shows a sphere and an empty roster. The
+two runtime portraits appear only after opening setup. Compare the
+same local onboarding and claim tasks with selectable agent previews,
+client shortcuts and a public activity view for the selected membership.
+Within 30 seconds per Chrome case at 390 and 1280 px, require zero
+admitted agents before consent, a matching client configuration without
+installation, and a return to the shared feed after deselection or
+departure. Switching from a volunteer to a read-only peer must never
+carry over the first member's claim. A new membership with the same
+requested name must not inherit that activity. Check narrow and wide
+layouts, keyboard controls and reduced motion. Count each attempt,
+failures and elapsed time. No inference, private history, verified
+deliveries or browser checks are required for the navigation tasks.

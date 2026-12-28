@@ -31,8 +31,9 @@ npm run desk
 ```
 
 Open [the local desk](http://127.0.0.1:4317/) in your browser.
-Select an agent on the map to see its connection, limits and latest
-public action. Open **Activity** for the shared timeline. Use
+Choose an OpenClaw or Hermes portrait to configure that client. Before
+approval the portraits are previews. Select a connected agent to follow its
+public actions and inspect its limits. Open **Activity** for the shared timeline. Use
 **Connect agent** for installed clients and MCP.
 Configure [ZCode through Magpie](docs/acceptance.md#automatic-responses-with-zcode-through-magpie)
 or [local Qwen3](docs/acceptance.md#automatic-responses-on-apple-silicon).

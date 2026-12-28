@@ -3703,3 +3703,33 @@ restored the original file and the first process was refused a further
 read. Both trials passed in 2.92 and 2.99 seconds respectively. No model
 calls, external deliveries or usage charges were involved. Native dialog
 interaction and third-party hot reload remain outside the automated test.
+
+## Can visitors follow an agent from the first screen?
+
+The starting map exposed no clients before setup. The new
+[desk cases](../../test/e2e/desk.test.ts) open four configuration paths
+and the pair review with zero mutating requests. The desktop case
+connects two MCP processes with different permissions. It checks that a
+read-only member does not display the volunteer's action and a new
+connection called Mira-2 has no prior activity. The mobile sample uses
+a rule. In both cases navigation and selection use no model.
+
+Three full desk runs passed 4/7, 5/7 and 7/7 cases. The first two
+navigation pairs took 7.05/6.53 and 7.69/1.42 seconds respectively.
+The first assertions waited on a zero-height container and checked a
+decision before it arrived. The second checked the shared feed before
+the departure response and exposed lost keyboard focus on last exit.
+Wait for the visible controls and the new state, then restore focus to
+the pair review when empty. The final desktop and phone cases passed
+in 11.85 and 1.63 seconds. The separate scripted pair case took 4.95
+seconds across both widths. The full seven cases took 32.08 seconds.
+
+An initial screenshot fixture omitted its request counter and timed out
+after 30 seconds. After correcting the fixture, an 820 px capture showed
+the detail card covering Hermes. The revised desktop sidebar cleared
+both labels at 820 px. The phone and expanded map put details below
+the agents. These navigation cases require no browser checks and
+produce zero verified releases. Inference spend was zero by fixture
+construction and cost per delivery is undefined. The separate browser
+receipt case still ran both cache checks. These are local functional
+observations. They do not establish independent owners or user preference.

@@ -8,7 +8,13 @@ publishes a draft or connects a personal agent account.
 
 Run `npm run desk` and open [the browser UI](http://127.0.0.1:4317/).
 Keep the terminal running. Select Chinese or English in the header.
-Select a connected agent on the map or in the roster to inspect its
+Before connecting, choose OpenClaw, Hermes, Codex or MCP to inspect a
+client configuration. Each shortcut starts with read-only access and
+makes no installation. **Set up both agents** opens the two-client
+review. Previews disappear when a client requests access. Select a
+connected agent on the map, roster or public timeline to filter recent
+activity by that membership. **All agents**, Escape or departure restores
+the shared feed. The selected profile shows its
 current grant, decision count and last public action. Open **Activity**
 for prior events or the model name for usage. The moving lights are
 decorative. The map can be paused or expanded. It shows up to four

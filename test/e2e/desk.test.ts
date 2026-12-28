@@ -23,6 +23,25 @@ for (const width of [1280, 390]) {
       page.on("request", req => { if (new URL(req.url()).origin !== desk.url) errors.push("offsite"); });
       page.on("pageerror", err => errors.push(err.message));
       await page.goto(desk.url);
+      await page.locator("#discover .beacon").first().waitFor();
+      assert.equal(await page.innerText("#count"), "0");
+      const mutations: string[] = [];
+      page.on("request", req => {
+        if (req.url() === desk.url + "/desk" && req.postDataJSON().action !== "state") mutations.push(req.postDataJSON().action);
+      });
+      for (const id of ["openclaw", "hermes", "codex", "json"]) {
+        const selector = ["codex", "json"].includes(id) ? "#shortcuts" : "#discover";
+        const entry = page.locator(selector + ' [data-client="' + id + '"]');
+        await entry.press("Enter");
+        assert.equal(await page.inputValue("#client"), id);
+        assert.equal(await page.inputValue("#access"), "read");
+        await page.keyboard.press("Escape");
+        assert.ok(await entry.evaluate(el => document.activeElement === el));
+      }
+      await page.click("#pairSetup");
+      await page.locator("#joinPanel").waitFor();
+      await page.keyboard.press("Escape");
+      assert.deepEqual(mutations, []);
       await page.click("#engine");
       await page.locator("#jev").filter({ hasText: "Jev" }).waitFor();
       await page.keyboard.press("Escape");
@@ -50,6 +69,11 @@ for (const width of [1280, 390]) {
         assert.equal(await page.innerText(".holder"), "Pip");
         await page.click(".orbit");
         assert.match(await page.innerText("#focus"), /Pip/);
+        assert.deepEqual(await page.locator("#recent strong").allTextContents(), ["Pip"]);
+        await page.click("#unfollow");
+        assert.ok((await page.innerText("#recent")).includes("Ada"));
+        await page.click("#recent .actor");
+        assert.ok(await page.isVisible("#focus"));
         await page.click("#motion");
         assert.ok(await page.locator("#motion.still").isVisible());
         await page.click("#expand");
@@ -107,12 +131,21 @@ for (const width of [1280, 390]) {
         assert.equal(await page.innerText("#focus p:first-of-type"), "MCP · Volunteer");
         assert.equal(await mira.locator("small").innerText(), "Task claimed");
         assert.equal(await page.locator(".orbit").filter({ hasText: "Jules" }).locator("small").innerText(), "Read only");
+        assert.deepEqual(await page.locator("#recent strong").allTextContents(), ["Mira"]);
+        await b.row.locator(".agent").click();
+        assert.match(await page.innerText("#feedTitle"), /Jules/);
+        assert.doesNotMatch(await page.innerText("#recent"), /Mira|claim/i);
+        await mira.click();
         await a.row.locator(".remove").click();
         await page.locator("#focus").waitFor({ state: "hidden" });
         await a.row.waitFor({ state: "detached" });
+        assert.ok((await page.innerText("#recent")).includes("Ada"));
         assert.equal((await a.call("read", {}, true)).type, "disconnected");
         assert.equal((await b.call("read")).view.work.clean.phase, "open");
         const c = await connect("Mira", "volunteer");
+        await c.row.locator(".agent").click();
+        assert.match(await page.innerText("#feedTitle"), /Mira-2/);
+        assert.equal(await page.locator("#recent strong").count(), 0);
         assert.equal((await c.call("claim", claim, true)).type, "refused");
         assert.equal((await c.call("claim", { ...claim, generation: 1 })).event.actor, "Mira-2");
         assert.equal((await c.call("release", { ...claim, generation: 2 })).type, "recorded");
@@ -363,6 +396,17 @@ test("Agent connections show the route, pending owner confirmation and each rema
       await page.keyboard.press("Escape");
       assert.ok(await first.evaluate(el => el === document.activeElement));
       await first.press("Enter");
+      if (width === 1280) {
+        await page.setViewportSize({ width: 820, height: 700 });
+        await page.locator("#rail #focus").waitFor();
+        await page.locator("#focus .budget .used").first().waitFor();
+        assert.equal(await page.locator("#focus .budget .used").count(), 1);
+        assert.ok(await page.locator("#focus").evaluate(card => {
+          const left = card.getBoundingClientRect().left;
+          return [...document.querySelectorAll(".orbit,.caption")].every(el => el.getBoundingClientRect().right <= left);
+        }));
+        await page.setViewportSize({ width, height: 844 });
+      }
       await page.locator("#focus button").press("Enter");
       assert.ok(await first.evaluate(el => el === document.activeElement));
       if (width === 390) {

@@ -104,6 +104,8 @@ button("copy").onclick = async () => {
   setTimeout(() => label.textContent = tr("Copy", "复制"), 2000);
 };
 
+const labels = { draft: tr("Draft a sentence", "起草发布说明"), clean: tr("Check a fresh install", "检查首次安装"),
+    workaround: tr("Check after setup", "检查设置后的离线使用") };
 const modes = { read: tr("Read only", "只读"), volunteer: tr("Volunteer", "可认领"),
   connecting: tr("Checking key…", "正在核验…"), pending: tr("Awaiting approval", "等待授权") };
 const phases: Record<string, string> = {
@@ -141,7 +143,26 @@ for (const panel of document.querySelectorAll("dialog")) {
 for (const [face, runtime] of [["leftFace", "openclaw"], ["rightFace", "hermes"]] as const) {
   el(face).append(el<HTMLTemplateElement>("face-" + runtime).content.cloneNode(true));
 }
-button("connect").onclick = () => show("joinPanel");
+button("clients").onclick = button("connect").onclick = button("pairSetup").onclick = () => show("joinPanel");
+function portrait(runtime: string) {
+  return el<HTMLTemplateElement>("face-" + runtime).content.cloneNode(true);
+}
+el("pip").append(portrait("member"));
+for (const choice of document.querySelectorAll<HTMLButtonElement>("[data-client]")) {
+  const id = choice.dataset.client!;
+  choice.querySelector(".avatar")?.append(portrait(id));
+  choice.title = tr("Configure ", "配置 ") + (clientLabels[id] ?? "MCP");
+  choice.onclick = () => {
+    client.value = id;
+    el<HTMLSelectElement>("access").value = "read";
+    automatic();
+    config();
+    show("joinPanel");
+    client.focus();
+    client.scrollIntoView({ block: "center" });
+  };
+}
+button("unfollow").onclick = () => { selectPeer(""); button("more").focus({ preventScroll: true }); };
 button("engine").onclick = () => show("settings");
 button("owners").onclick = () => show("dual");
 el<HTMLAnchorElement>("dualLink").href = "http://127.0.0.1:4318/#" + (zh ? "zh" : "en");
@@ -151,13 +172,25 @@ function motion() {
   const b = button("motion");
   b.title = b.ariaLabel = galaxy.running ? tr("Pause animation", "暂停动画") : tr("Play animation", "播放动画");
   b.classList.toggle("still", !galaxy.running);
+  el("sky").classList.toggle("paused", !galaxy.running);
 }
 motion();
 button("motion").onclick = () => { galaxy.setRunning(!galaxy.running); motion(); };
+const desktop = matchMedia("(min-width:781px)");
+function placeFocus() {
+  const focus = el("focus");
+  const active = focus.querySelector("button:focus");
+  if (desktop.matches && !document.body.classList.contains("wide")) el("rail").prepend(focus);
+  else el("sky").after(focus);
+  if (active instanceof HTMLButtonElement) active.focus({ preventScroll: true });
+}
+desktop.addEventListener("change", placeFocus);
+placeFocus();
 const expand = button("expand");
 expand.ariaLabel = expand.title = tr("Focus map", "专注星图");
 expand.onclick = () => {
   expand.setAttribute("aria-pressed", String(document.body.classList.toggle("wide")));
+  placeFocus();
 };
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
@@ -169,7 +202,7 @@ const tone = (p: Peer) => p.native?.runtime === "openclaw" ? "#ff897c" : p.nativ
 function avatar(p: Peer) {
   const item = node("span", "", "avatar");
   item.style.setProperty("--tint", tone(p));
-  item.append(el<HTMLTemplateElement>("face-" + (p.native?.runtime ?? "member")).content.cloneNode(true));
+  item.append(portrait(p.native?.runtime ?? "member"));
   return item;
 }
 function describe(p: Peer) {
@@ -178,16 +211,20 @@ function describe(p: Peer) {
 function connection(p: Peer) {
   return (p.demo ? tr("Sample · ", "示例 · ") : "MCP · ") + modes[p.status];
 }
+function admitted(p: Peer) {
+  return p.status === "read" || p.status === "volunteer";
+}
 function selectPeer(id: string) {
   if (!snapshot) return;
   selected = id;
-  const index = snapshot.peers.filter(p => !p.code).findIndex(p => p.id === id);
-  if (index >= 0) offset = Math.floor(index / 4) * 4;
   updateMap(snapshot);
+  if (id) el("rail").scrollTop = 0;
 }
 function updateMap(data: State) {
   snapshot = data;
-  const live = data.peers.filter(p => !p.code && p.status !== "connecting");
+  const live = data.peers.filter(admitted);
+  const index = live.findIndex(p => p.id === selected);
+  if (index >= 0) offset = Math.floor(index / 4) * 4;
   if (offset >= live.length) offset = 0;
   const visible = live.slice(offset, offset + 4);
   const selectedPeer = live.find(p => selected === p.id);
@@ -203,6 +240,22 @@ function updateMap(data: State) {
   el("page").textContent = (1 + offset / 4) + "/" + Math.ceil(live.length / 4);
   button("prev").disabled = offset === 0;
   button("next").disabled = offset + 4 >= live.length;
+  el("discover").hidden = !!data.peers.length;
+  el("shortcuts").hidden = !!data.peers.length;
+  el("peers").hidden = !data.peers.length;
+  el("count").hidden = !data.peers.length;
+  el("rosterTitle").textContent = data.peers.length ? tr("Agents", "空间成员") : tr("Connect a client", "从客户端接入");
+  const sample = el("sample");
+  sample.hidden = live.some(p => p.demo);
+  sample.classList.toggle("compact", !!data.peers.length);
+  const feed = selectedPeer ? data.view.events.filter(e => e.actor === selectedPeer.name) : data.view.events;
+  el("feedTitle").textContent = selectedPeer ? selectedPeer.name + tr(" · Activity", " · 公开动态") : tr("Activity", "协作动态");
+  button("unfollow").hidden = !selectedPeer;
+  el("recent").replaceChildren(...feed.slice(-5).reverse().map(eventItem));
+  if (!feed.length) el("recent").append(node("li", tr("No public actions on this connection", "本次连接暂无公开动作")));
+  for (const card of el("peers").querySelectorAll<HTMLElement>(".peer")) {
+    card.querySelector("button")!.setAttribute("aria-pressed", String(card.dataset.member === selected));
+  }
   const positions = visible.length === 1 ? [[.19, .46]] : visible.length < 3 ? [[.19, .405], [.81, .595]]
     : [[.17,.29],[.83,.58],[.22,.65],[.75,.27]];
   const nodes = el("nodes");
@@ -228,35 +281,41 @@ function updateMap(data: State) {
     orbit.append(avatar(p), label);
     orbit.onclick = () => selectPeer(selected === p.id ? "" : p.id);
     nodes.append(orbit);
-    return { x, y, tint: tone(p), active };
+    return { x, y, tint: tone(p), active, selected: selected === p.id };
   });
-  if (!visible.length) {
-    const join = node("button", tr("Connect your first agent", "接入首个智能体"), "join-empty");
-    join.onclick = () => show("joinPanel");
-    nodes.append(join);
-  }
   galaxy.update(markers);
   focus.hidden = !selectedPeer;
   focus.replaceChildren();
   if (selectedPeer) {
     const p = selectedPeer;
+    focus.style.setProperty("--tint", tone(p));
     const name = node("strong", p.name);
     const close = node("button", "×");
     close.ariaLabel = tr("Close", "关闭");
     close.dataset.member = p.id;
     close.onclick = () => selectPeer("");
-    const last = data.view.events.findLast(e => e.actor === p.name);
+    const last = feed.at(-1);
     const info = node("div", "");
     const status = p.native ? describe(p) + " · " + modes[p.status] + " · "
       + p.native.turns + "/" + p.native.limit + tr(" decisions", " 轮决策") : connection(p);
     info.append(name, node("p", status),
       node("p", last ? activityText(last) : tr("No public actions on this connection", "本次连接暂无公开动作")));
+    if (p.native) {
+      const budget = node("span", "", "budget");
+      budget.ariaHidden = "true";
+      for (let i = 0; i < p.native.limit; i++) budget.append(node("i", "", i < p.native.turns ? "used" : ""));
+      info.append(budget);
+    }
+    if (p.native?.latest) {
+      const { scope, outcome, event } = p.native.latest;
+      info.append(node("small", event + " · " + labels[scope] + " · " + outcomes[outcome]));
+    }
     focus.append(avatar(p), info, close);
   }
   if (restore) {
     const same = closing && selectedPeer?.id === member ? focus.querySelector("button")
       : [...nodes.querySelectorAll("button")].find(b => b.dataset.member === member);
-    (same ?? nodes.querySelector("button"))?.focus({ preventScroll: true });
+    (same ?? nodes.querySelector("button") ?? button(data.peers.length ? "connect" : "pairSetup")).focus({ preventScroll: true });
   }
 }
 button("prev").onclick = () => { offset -= 4; selectPeer(""); };
@@ -278,6 +337,21 @@ function activityText(e: View["events"][number]) {
 }
 function eventItem(e: View["events"][number]) {
   const li = node("li", "");
+  const peer = snapshot?.peers.find(p => p.name === e.actor && admitted(p));
+  if (peer) {
+    const inspect = node("button", "", "actor");
+    inspect.ariaLabel = tr("Follow ", "关注 ") + peer.name;
+    inspect.append(avatar(peer));
+    inspect.onclick = () => {
+      if (el<HTMLDialogElement>("activity").open) el<HTMLDialogElement>("activity").close();
+      selectPeer(peer.id);
+      el("sky").scrollIntoView({ block: "nearest" });
+      el("nodes").querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    };
+    li.append(inspect);
+  } else {
+    li.append(node("span", e.actor.slice(0, 1).toUpperCase(), "initial"));
+  }
   const line = node("div", "", "row");
   line.append(node("strong", e.actor), node("small", e.id.toUpperCase()));
   li.append(line, node("p", activityText(e)));
@@ -397,18 +471,11 @@ function render(data: State, setup: boolean) {
     row.append(text, undo);
     return row;
   }));
-  el("count").textContent = String(peers.filter(p => ["read", "volunteer"].includes(p.status)).length);
+  el("count").textContent = String(peers.filter(admitted).length);
   const list = el("peers");
   const current = document.activeElement;
   const focusedCard = current?.closest<HTMLElement>(".peer");
   list.replaceChildren(...peers.sort((a, b) => Number(!!b.code) - Number(!!a.code)).map(peerCard));
-  if (!peers.length) {
-    const empty = node("div", "", "empty");
-    empty.append(node("p", tr("Pair a client or try a sample agent to see it here.", "接入本机客户端，或试用示例智能体，观察它如何认领任务。")));
-    list.append(empty);
-  }
-  const labels = { draft: tr("Draft a sentence", "起草发布说明"), clean: tr("Check a fresh install", "检查首次安装"),
-    workaround: tr("Check after setup", "检查设置后的离线使用") };
   el("history").hidden = !data.observations.length;
   el("responses").replaceChildren(...data.observations.slice().reverse().map(o => node("li",
     [o.event, clientLabels[o.runtime], labels[o.scope], outcomes[o.outcome], (o.elapsedMs / 1000).toFixed(1) + " s",
@@ -490,16 +557,15 @@ function render(data: State, setup: boolean) {
     }
     checks.append(block);
   }
-  el("recent").replaceChildren(...view.events.slice(-4).reverse().map(eventItem));
-  el("events").replaceChildren(...view.events.slice().reverse().map(eventItem));
   updateMap(data);
+  el("events").replaceChildren(...view.events.slice().reverse().map(eventItem));
   if (focusedCard && current) {
     // A repeated Enter after a departure must not approve or disconnect a neighbor.
     const same = [...list.querySelectorAll<HTMLElement>(".peer")].find(c => c.dataset.member === focusedCard.dataset.member);
     const target = same && [...same.querySelectorAll("button")].find(b =>
       b.className === current.className && b.ariaLabel === current.ariaLabel && !b.disabled);
     (target ?? same?.querySelector<HTMLButtonElement>(".agent:enabled")
-      ?? list.querySelector<HTMLButtonElement>(".agent:enabled") ?? el("nodes").querySelector("button"))?.focus();
+      ?? list.querySelector<HTMLButtonElement>(".agent:enabled") ?? button(peers.length ? "connect" : "pairSetup")).focus();
   }
 }
 let version = 0;

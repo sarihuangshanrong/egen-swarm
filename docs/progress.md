@@ -715,6 +715,14 @@ Retest [Installation paths](evidence/README.md#can-a-home-installation-start-bot
 
 Gap The two wrappers still run under one local account. Independent operator evidence, the original requester decision, Jev access, verified pricing and the full live comparisons remain unresolved.
 
+Observed The prior installation archives matched their recorded hashes. The empty desk hid the two runtime identities until setup. Selecting a member still showed other members' actions alongside it.
+
+Decision Let visitors inspect each client before admission and follow public actions by membership. Keep the shared goal accessible while switching agents. Separate host decision counters from public activity.
+
+Retest [Agent discovery and activity](evidence/README.md#can-visitors-follow-an-agent-from-the-first-screen) passed the two MCP and mobile sample cases. The 820 px check caught a covered label and removing the last member exposed lost focus. Both corrections passed in the seven-case desk run.
+
+Gap Live model costs and independent owner decisions remain unverified. The original requester decision and Jev access are still pending.
+
 Next Recheck the clean archives. Exercise owner-operated choices on separate installations with a bound request, explicit consent and a stale-reply control. Keep the requester outside the owner's provider credentials.
 
 ## Stage 7 · Continuity
