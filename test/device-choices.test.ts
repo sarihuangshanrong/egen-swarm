@@ -51,6 +51,7 @@ for (const condition of ["wait", "expire", "withdraw", "bad-response", "lost-cli
     for (let n = 0; n < 250 && room.questions()!.questions.length < 2; n++) await sleep(10);
     const questions = room.questions()!.questions;
     assert.equal(questions.length, 2);
+    assert.ok(questions.every(q => !q.cleanVerified));
     const q = questions.find(item => item.name === a.name)!;
     const other = questions.find(item => item.name === b.name)!;
     const raw = q.request;
@@ -98,8 +99,11 @@ for (const condition of ["wait", "expire", "withdraw", "bad-response", "lost-cli
     assert.equal(result?.phase, condition === "withdraw" ? "stopped" : condition === "wait" ? "idle" : "failed");
     assert.equal(launches, 0);
     assert.equal(result?.view.work.draft.phase, "open");
+    assert.deepEqual(result?.devices?.timeouts, condition === "expire"
+      ? [{ name: "Mira", scope: "draft" }, { name: "Jules", scope: "draft" }] : []);
     const report = JSON.parse(JSON.stringify(room.report()));
     assert.deepEqual(report.inference, { attempts: null, matched: 0, pricing: "owner-unknown", usd: null, usdPerVerifiedDelivery: null });
+    assert.equal("timeouts" in report.decisions, false);
     assert.equal(ownerField([report]).summary.usd, null);
     assert.throws(() => ownerField([{ ...report, inference: { ...report.inference, usd: 0 } }]));
     assert.doesNotMatch(JSON.stringify(report), /Bearer|private|signature|ticket|proof|MCowBQ/);

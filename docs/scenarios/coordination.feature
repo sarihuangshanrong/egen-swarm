@@ -981,3 +981,13 @@ Feature: Finding work and keeping commitments without a lead
     Given a signed first check has not reached the requester
     When the other owner withdraws and verifies the receipt
     Then neither browser check can start
+
+  @ES-06 @ES-07 @ES-19 @ES-20
+  Scenario: A device no longer returns choices after a first approval
+    Given the host verified the first check after a manual handoff
+    When the room asks the same device about a follow-up check
+    Then the requester sees which agent has a decision pending and the time remaining
+    And either owner can still withdraw
+    When the original decision deadline passes without an answer
+    Then the requester can identify the unanswered question and the first verified result
+    And the host cannot retry, switch clients or start the second check

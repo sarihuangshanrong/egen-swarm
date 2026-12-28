@@ -24,6 +24,9 @@ and continuity evidence before a release decision.
   folders and fresh consent. The [map distinguishes a pending reply
   from a dispatched check](evidence/README.md#can-a-saved-reply-be-mistaken-for-a-running-check).
   A requester awaiting verification can still submit a withdrawal.
+  During a [follow-up decision](evidence/README.md#what-if-a-device-misses-the-follow-up-choice),
+  the map names the agent, shows the first verified result and
+  distinguishes a missed deadline from a signed failure.
   This does not test reconnection of paid
   devices or recovery of a lost signing tab.
 - Owners can opt into [private folder exchange](acceptance.md#optional-private-folder-exchange)

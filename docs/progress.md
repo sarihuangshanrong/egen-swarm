@@ -963,7 +963,15 @@ Retest [Interrupted device approvals](evidence/README.md#can-an-owner-recover-a-
 
 Gap Recovery after the last client decision cannot establish an earlier disconnected device can continue making choices. Independent owners, the original requester, verified Jev access and matched live costs and quality remain outstanding.
 
-Next Interrupt the first approval before the device makes its last choice. Compare deliberate manual transfer with a disconnected device. Verify the requester can identify which member is unavailable, keep the first observation, stop promptly and avoid retrying a missing decision or changing the agreed route.
+Observed After a manual first approval, all six rooms still showed the submitted approval while a new decision was pending. Neither timeout identified the missing reply. A later interrupted read left a warning over the Chinese heading even after the countdown recovered.
+
+Decision Highlight the agent whose decision is pending, show its original deadline and keep the first verified observation alongside it. Use the existing authenticated question. Clear the inline warning on recovery and discard late reads after withdrawal.
+
+Retest [Follow-up decisions](evidence/README.md#what-if-a-device-misses-the-follow-up-choice) in both enrollment orders. The connected pair delivered twice. Both withdrawals and both timeouts kept the first check and started no second check.
+
+Gap One Mac with scripted decisions cannot establish independent owner behavior. Working Jev access, matched live quality and prices and a decision from the original requester remain outstanding.
+
+Next Delay both devices during the initial draft decision. Reverse which reply arrives first. Verify the requester sees each pending member and its own deadline, without revealing either answer. Withdraw with one reply outstanding and check that no work starts.
 
 ## Stage 7 · Continuity
 

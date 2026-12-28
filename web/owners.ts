@@ -618,13 +618,64 @@ async function localTurn(link: Link) {
   }
 }
 
+type Questions = NonNullable<ReturnType<Awaited<ReturnType<typeof ownerRoom>>["questions"]>>["questions"];
+const openingLabel = (scope: Opening) => scope === "draft" ? say("Draft release note", "起草发布说明") : describe(scope);
+
+// Reuse the authenticated relay read. A pending question proves neither
+// delivery to the client nor that a model or browser is running.
+function showDeviceWait(questions: Questions) {
+  const notice = byId("awaitingRoom");
+  if (!notice) return;
+  const q = questions.length === 1 ? questions[0] : undefined;
+  const remaining = q ? Math.ceil((q.deadline - Date.now()) / 1000) : 0;
+  const old = byId("deviceWait");
+  const visible = q && remaining > 0 && remaining <= 50 && state?.devices?.routes[q.name];
+  if (old && (!visible || old.dataset.member !== q.name || old.dataset.scope !== q.scope)) {
+    old.remove();
+    byId("firstObservation")?.remove();
+    notice.hidden = false;
+    for (const [id, member] of [["leftFace", "Mira"], ["rightFace", "Jules"]] as const) {
+      byId(id).classList.remove("deciding");
+      byId(id + "State").textContent = memberStatus(member);
+    }
+  }
+  if (!visible) return;
+  let box = byId("deviceWait");
+  if (!box) {
+    notice.hidden = true;
+    box = add(main, "section", "", "deviceWait");
+    box.dataset.member = q.name;
+    box.dataset.scope = q.scope;
+    add(box, "small", say("AWAITING DECISION", "等待智能体决策"));
+    add(box, "h2", say("Waiting for " + q.name, "等待 " + q.name + " 回复")).setAttribute("role", "status");
+    add(box, "strong", openingLabel(q.scope));
+    add(box, "span", "", "choiceTime").setAttribute("role", "timer");
+    add(box, "p", say("Will " + q.name + " take this check? You can still withdraw. No automatic retry.",
+      "正在等待 " + q.name + " 决定是否认领。此时仍可撤回，不会自动重试。"));
+    if (q.cleanVerified) {
+      const result = add(details, "section", "", "firstObservation");
+      add(result, "small", say("VERIFIED · run/42", "已核验 · run/42"));
+      add(result, "h2", say("First launch failed offline", "首次离线启动失败"));
+      add(result, "p", say("The cache was empty. We still need to check what happens after online setup.",
+        "首次启动时缓存为空。还需验证联网设置后，应用能否离线启动。"));
+      details.prepend(result);
+    }
+    const face = q.name === "Mira" ? "leftFace" : "rightFace";
+    byId(face).classList.add("deciding");
+    byId(face + "State").textContent = say("Decision pending", "等待决策");
+  }
+  const clock = byId("choiceTime");
+  const text = say("Time left ", "剩余 ") + "0:" + String(remaining).padStart(2, "0");
+  if (clock.textContent !== text) clock.textContent = text;
+}
+
 // Enrollment or review can be waiting for a worker. Poll its public
 // openings separately so withdrawal can still interrupt either exchange.
 let relaying = false;
 async function relayChoices() {
   if (relaying || !token || !state?.devices || state.until <= Date.now()
     || !(busy || delivering || uncertain) || stopping) return;
-  const session = token;
+  const session = token, before = state;
   const active = () => token === session && !!state && !["stopped", "failed", "accepted"].includes(state.phase) && !stopping;
   if (!active()) return;
   const call = (action: string, value: unknown) => fetch("/room", { method: "POST",
@@ -633,8 +684,10 @@ async function relayChoices() {
   relaying = true;
   try {
     const response = await call("questions", null);
-    if (!response.ok) return;
-    const { questions } = await response.json() as NonNullable<ReturnType<Awaited<ReturnType<typeof ownerRoom>>["questions"]>>;
+    if (!response.ok) throw new Error();
+    const { questions } = await response.json() as { questions: Questions };
+    if (!active() || state !== before) return;
+    showDeviceWait(questions);
     await Promise.all(questions.map(async ({ name, request, scope, deadline }) => {
       const link = links.get(name);
       if (!link?.mode) return;
@@ -646,11 +699,15 @@ async function relayChoices() {
       const reply = JSON.parse(raw);
       if (reply[0] !== name || reply[1] !== scope || !(await call("choice", raw)).ok) throw new Error();
     }));
+    if (state === before) byId("choiceIssue")?.remove();
   } catch {
-    if (active()) {
-      error.hidden = false;
-      error.textContent = say("Check the owner devices. A missing decision will time out without retry.",
-        "请检查所有者设备。未收到的决策会超时，不会自动重试。");
+    if (active() && state === before) {
+      showDeviceWait([]);
+      if (!byId("choiceIssue")) {
+        const message = say("Could not sync the decision. Keep this tab open. The original deadline still applies.",
+          "暂时无法同步决策，请保留当前页面。原截止时间不变。");
+        add(main, "p", message, "choiceIssue").setAttribute("role", "status");
+      }
     }
   } finally { relaying = false; }
 }
@@ -1055,7 +1112,15 @@ function requester() {
       "检查已启动，结果尚未确认，不会重试。"), "unresolved");
   }
   if (state.devices) {
-    const { routes, turns, failed, cancelled } = state.devices;
+    const { routes, turns, failed, cancelled, timeouts } = state.devices;
+    if (timeouts.length && phase === "failed") {
+      const box = add(main, "section", "", "deviceMiss");
+      box.setAttribute("role", "status");
+      add(box, "strong", say("No decision before the deadline", "未在截止前收到决策"));
+      for (const { name, scope } of timeouts) add(box, "p", name + " · " + openingLabel(scope));
+      if (view.work.clean.phase === "verified") add(box, "p", say("run/42 · First launch failed offline.",
+        "run/42 · 首次离线启动失败"));
+    }
     for (const [member, mode] of Object.entries(routes)) add(main, "p", member + " · " + deviceLabel(mode));
     add(main, "p", turns + say(" openings · ", " 次提问 · ") + failed + say(" failed · ", " 次失败 · ")
       + cancelled + say(" cancelled", " 次取消"), "deviceTurns");
@@ -1688,7 +1753,7 @@ function render() {
       jump.setAttribute("aria-label", deviceMode ? keyAction(member) : say("Choose ", "选择 ") + member);
       jump.onclick = () => byId(member).click();
     }
-    byId(side).classList.remove("keyIssue", "keyEntered", "waiting", "sending");
+    byId(side).classList.remove("keyIssue", "keyEntered", "waiting", "sending", "deciding");
     byId(side).classList.toggle("disputed", signer ? member === name && accepted?.verdict === "disputed"
       : !uncertain && !!state?.outcomes.some(o => o.name === member && o.verdict === "disputed"));
     byId(side).classList.toggle("lastSeen", uncertain && lastSeen?.phase === "running" && lastSeen.member === member);

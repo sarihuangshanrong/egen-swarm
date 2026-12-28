@@ -3420,3 +3420,42 @@ Git contents and compressed digest, complete acceptance under
 300 seconds each, plus the earlier host upgrade and rollback. No
 network inference or external publication. Record any timeout even
 if a repeat passes. This is a development check on one Mac.
+
+### Can the requester see a missing device choice after the first check?
+
+At `e73048b`, run OpenClaw and Hermes with scripted decisions in
+isolated temporary installations. Use real Chrome checks of the
+offline fixture and separate signer contexts. Reverse enrollment and
+switch the requester between English at 1280 px and Chinese at 320 px.
+Use one signed first approval and manually deliver it before its
+original deadline. Compare a working exchange folder to one lost
+during the first approval. Do not reconnect, resubmit, substitute
+a route or start a model call. Allow 100 seconds per room.
+
+With both devices connected, require four local choices, two checks
+and one accepted v2. With a missing device, the fourth question should
+receive no choice. Within three seconds of the host reporting that
+question, identify the waiting agent, scope and remaining time. Do
+not infer a client crash from silence. After the original 50-second
+limit, name the missing response and show the first result. Keep one
+missing check and zero deliveries. In a separate pair of rooms the
+other owner withdraws during the wait. Require verified withdrawal
+within five seconds, no stale prompt and no new launch. Preserve the
+one verified check. Count each room and all launches, choices, missing
+checks, time and model cost. No real owner or live billing inference.
+
+Repeat the six cases with the first observation visible during
+the wait. Use a host-verified indication, never infer completion
+from a member's silence or a submitted reply. In one withdrawal
+block a poll response until after the receipt arrives. In one timeout
+drop a status read. Require the pending display to clear during loss
+and recover the same deadline on the next successful poll. Neither a
+late response nor an error can restore stale approval controls. No
+additional requester snapshot should count towards field recovery.
+
+The first interrupted read left a global warning over the Chinese
+heading after the countdown returned. Repeat with an inline notice
+and require both the notice and any global relay error to be absent
+once progress resumes. Recheck the same deadline and screenshot the
+320 px view. Repeat the original approval cases after sharing the
+installation setup.

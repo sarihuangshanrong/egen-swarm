@@ -528,6 +528,18 @@ under the affected agent's decisions. The requester gets a failed
 choice. A repair can help with a different question in time, but
 cannot replay a failed question.
 
+When a follow-up choice is pending after a browser check, look for
+**Awaiting decision** on the requester page. The portrait identifies
+the agent being asked. The clock follows the room's existing decision
+deadline. This does not confirm that the client received the question.
+The first observation appears only when verified by the room. Either
+owner can withdraw while the requester waits.
+
+If the room receives no decision in time, the requester can see
+the member and unanswered question. A signed failure or a withdrawal
+has a separate outcome. A missing response alone cannot diagnose a
+device outage or prove anything about charges.
+
 1. Open the printed loopback address on the same computer. Select the
    portrait or the matching button to generate a key. Then choose a
    new empty directory synchronized privately with the requester.
@@ -835,9 +847,13 @@ packet separate from every live exercise. See the [installed
 rehearsal](evidence/README.md#can-separate-client-installations-reproduce-the-field-review).
 
 Run `npm run verify:device-approval` on a Mac with both clients
-installed to test an interrupted approval. The six scripted cases
+installed to test an interrupted approval. Six scripted cases
 include two real two-minute deadlines. The [results](evidence/README.md#can-an-owner-recover-a-hidden-approval)
 describe what happens if another code is inspected before delivery.
+Six more cases compare keeping a working device link with losing it
+before the follow-up choice. Allow time for two 50-second waits.
+Use the [device comparison](evidence/README.md#what-if-a-device-misses-the-follow-up-choice)
+to interpret unanswered questions separately from completed choices.
 
 ### Reviewing the owner exercise
 

@@ -727,3 +727,20 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .owners #lastCheck small{font:600 12px ui-monospace,monospace;letter-spacing:.13em;color:var(--accent)}
 .owners #lastCheck h2{margin:8px 0 14px}
 .owners #lastCheck p{margin-bottom:0}
+.owners .link-art:has(.deciding){align-items:start}
+.owners .link-art:has(.deciding) b{margin-top:14px}
+.owners .link-art .deciding:after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--tint);border-left-color:transparent;border-bottom-color:transparent;box-shadow:0 0 18px color-mix(in srgb,var(--tint) 30%,transparent)}
+@media(prefers-reduced-motion:no-preference){.owners .link-art .deciding:after{animation:turnKey 5s linear infinite}}
+.owners :is(#deviceWait,#deviceMiss){--tone:#ffc18e;padding:19px;border-radius:16px;border:1px solid color-mix(in srgb,var(--tone) 34%,transparent);background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--tone) 14%,transparent),transparent 74%),#0c192a}
+.owners #deviceWait[data-member=Mira]{--tone:#ff998c}
+.owners #deviceWait[data-member=Jules]{--tone:#c3afff}
+.owners #deviceWait small{font:600 12px ui-monospace,monospace;letter-spacing:.12em;color:var(--tone)}
+.owners #deviceWait h2{margin:8px 0 14px}
+.owners #deviceWait strong{display:block}
+.owners #choiceTime{display:inline-block;margin-top:14px;padding:6px 11px;border:1px solid #ffffff24;border-radius:9px;color:var(--aqua);font-variant-numeric:tabular-nums}
+.owners #deviceMiss strong{color:var(--tone)}
+.owners :is(#deviceWait,#deviceMiss) p:last-child{margin-bottom:0}
+.owners #firstObservation{padding:0 0 8px;margin-bottom:14px;border-bottom:1px solid #27384f}
+.owners #firstObservation small{font:600 12px ui-monospace,monospace;letter-spacing:.08em;color:var(--aqua)}
+.owners #firstObservation h2{margin:9px 0}
+.owners #choiceIssue{padding:12px 15px;border-left:2px solid #ffc18e;background:#ffbd8212;color:#ffd2ab}

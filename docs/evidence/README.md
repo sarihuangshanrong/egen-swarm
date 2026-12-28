@@ -5248,3 +5248,59 @@ the respective blobs. This verifies a development revision on one
 Mac. The installed device tests ran separately. The repository's
 private vulnerability reporting setting was still disabled on a
 read-only check. No package or release was published.
+
+## What if a device misses the follow-up choice?
+
+The [follow-up comparison](../product/evaluation.md#can-the-requester-see-a-missing-device-choice-after-the-first-check)
+used the installed OpenClaw and Hermes clients with scripted offers,
+temporary profiles and real Chrome cache checks. One Mac ran both
+enrollment orders concurrently. Each requester delivered a first
+approval manually. Keeping the original folder available allowed
+a follow-up question to reach the same device. Removing or replacing
+its owner file prevented that delivery. The requester cannot infer
+the reason from silence.
+
+At `e73048b` the requester still saw the submitted approval while the
+room awaited a different decision. None of six trials showed which
+choice was outstanding within three seconds of receiving the host's
+question. Both rooms that ran to the deadline showed a failure count
+without the name of the agent whose reply was missing.
+
+The requester now uses the same authenticated question the room
+already supplies for relay. It shows the agent, the proposed check
+and time remaining. The room separately indicates whether the first
+result was verified. This lets the requester see why an offline
+claim still needs work before the next agent choice. The relay
+does not read the full room, renew a deadline or request more choices.
+
+Each six-room set below included two deliveries, two withdrawals
+and two timeouts. Each had eight starts, four missing checks, 24
+questions and 20 local client choices. Only the connected pairs
+produced a verified v2. Room time sums all six reports, including
+the four non-deliveries. Display time starts when Chrome receives
+the pending question. It excludes the preceding approval and check.
+Stop measures from selecting withdrawal to the owner verifying the
+receipt. Inference was USD 0 per verified result according to the
+scripted device fixture. This excludes hardware and operator time.
+
+| Version | Total room ms | Waiting agent and deadline | Display ms | Stop ms |
+| --- | ---: | ---: | ---: | ---: |
+| Submitted approval only | 188,898 | 0/6 | Absent after 3 s | 1,320–1,806 |
+| Named pending decision | 185,507 | 6/6 | 2–15 | 1,322–1,832 |
+| First observation and interrupted reads | 184,514 | 6/6 | 5–20 | 1,315–1,820 |
+| Inline sync warning | 183,693 | 6/6 | 5–13 | 1,324–1,355 |
+
+In the third set a lost poll left a global warning over the 320 px
+Chinese heading after the countdown recovered. In the fourth set
+the warning stayed inside the waiting panel and cleared on the next
+successful poll. The deadline stayed the same. A poll held across
+withdrawal did not overwrite the receipt. No room requested a new
+snapshot, repeated a decision or switched clients. Both timeouts
+named the unanswered check and kept the verified first observation.
+
+Repeating the six earlier approval interruptions with the shared
+setup took 324,670 ms of room time. Two deliveries verified, with
+eight missing checks across the two withdrawals and two expiries.
+There were four launches and 20 local choices. Scripted device
+inference was USD 0 per verified result. These trials used one
+Mac and cannot establish how two independent owners respond.
