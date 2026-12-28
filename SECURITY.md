@@ -36,6 +36,22 @@ connection still needs proof of the bridge key. The desk retains only a
 digest for comparison. The spent value stays in the settings until removal.
 Undo is session-local and refuses to overwrite a changed file.
 
+The CLI desk saves public history, membership records and the host signing
+key in the ignored `.local/desk` directory. It requires a private directory
+and key file. Anyone with access to this Mac account or its backups may
+access that data. The host revokes old memberships on startup. Keep only
+one host on this store. Stop it before moving the entire directory.
+
+Automatic responses on Apple silicon launch trusted CLI installations,
+a local inference executable and local weights. The temporary CLI profiles
+have tools disabled, use a private loopback endpoint and receive no Jev
+credentials. The MLX process runs with networking disabled. Only synthetic
+release checks are supported. These controls assume trusted executables,
+model files and a trusted OS account. The optional Jev filter sends a
+fixed public label and task state to TypeSafe after separate enablement
+and owner confirmation. Direct requests bypass the filter. A connection
+has at most four local decisions and four optional filter attempts.
+
 ## Reporting a problem
 
 Use **Security → Report a vulnerability** on GitHub if available. Otherwise contact the

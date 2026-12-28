@@ -6,6 +6,58 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can installed clients respond with the browser closed?
+
+**2026-12-28 · Single-owner integration.** The [predeclared check](../product/evaluation.md#can-installed-agents-receive-and-answer-a-room-event-unattended)
+used installed OpenClaw 2026.4.27 and Hermes 0.12 with disposable profiles
+and the same Qwen3-0.6B weights on one Mac. Each turn used one local
+completion. Neither the CLI nor the model received a scripted decision.
+The host offered the same synthetic fresh-install check to each.
+A wait was visible to the host only. No tool ran or produced a receipt.
+
+One standalone model smoke call returned offer. The first two CLI
+probes failed validation in 6,656 and 3,910 ms. A diagnostic repeat
+(6,320 and 4,297 ms) showed the single words `Offer.` and `Wait.`.
+After allowing case variation and one terminal period, the next two
+probes returned offer and wait in 6,893 and 3,731 ms. Other prose
+still fails. All four rejected attempts produced no room action.
+
+The [two-order runner](../../scripts/verify-native.ts) removed the
+holder after each pair answered e1. The remaining member heard e3
+without a browser or another prompt. Each row includes three local
+calls. All twelve completed before the 60-second turn limit.
+
+| Model loading | First connected | OpenClaw e1, ms | Hermes e1, ms | Hermes e3, ms |
+| --- | --- | ---: | ---: | ---: |
+| Concurrent | OpenClaw | Held 11,962 | Wait 11,138 | Wait 5,796 |
+| Concurrent | Hermes | Held 11,891 | Wait 7,459 | Wait 8,647 |
+| Serialized | OpenClaw | Held 9,839 | Wait 5,443 | Wait 5,982 |
+| Serialized | Hermes | Held 10,653 | Wait 5,925 | Wait 4,838 |
+
+The background service on loopback had a separate failure. Chromium
+started both clients from the Chinese desk and closed before decisions.
+Both initial attempts failed. The machine reported very little free
+space and later refused creation of an empty test directory. Serializing
+weight loads alone did not resolve the next pair of failures. With free
+space available, an explicit request succeeded. Restarting the host
+ended both grants, kept e1–e3, and added e4 reopening generation 1.
+A fresh browser authorization led to the e5 claim. Each row below used
+two local requests. These observations do not isolate the cause of
+the failures or establish a latency improvement.
+
+| Desk action | OpenClaw, ms | Hermes, ms | Check after both turns |
+| --- | ---: | ---: | --- |
+| Initial e1 | Failed 59,668 | Failed 59,397 | Open |
+| Restart and serialize e1 | Failed 58,764 | Failed 35,803 | Open |
+| Direct request e2 | Held 50,020 | Wait 36,195 | Held |
+| Reconnect after recovery e4 | Held 30,293 | Wait 22,252 | Held |
+
+The two runtimes can receive a committed event and answer independently.
+They share a local owner and a model. No personal agent history, Jev
+request or priced provider call was used. Verified deliveries are zero.
+Both checks remain unexecuted. Cost per verified result, intervention
+quality, hardware cost and collaboration benefit are unknown.
+
 ## Cost of one verified release note
 
 [Trial rows](2026-12-26-baseline.json) · [Runner](../../scripts/measure.ts) · [Definitions](../../scripts/metrics.ts)

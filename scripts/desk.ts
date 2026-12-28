@@ -7,12 +7,16 @@ import { WebSocketServer } from "ws";
 import ts from "typescript";
 import { jevConfig } from "../src/jev-config.ts";
 import { deskInstaller, desktopOptions, type InstallOptions } from "./desk-install.ts";
+import { localChoice, nativeAvailable } from "./desk-mlx.ts";
+import { jevClassifier } from "../src/inner-world.ts";
 import { deskRoom } from "./desk-room.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(resolve(root, file));
-export async function startDesk(port = 4317, configured = !!jevConfig().key, settings?: InstallOptions) {
-  const room = deskRoom();
+export async function startDesk(port = 4317, configured = !!jevConfig().key, settings?: InstallOptions,
+  options: Parameters<typeof deskRoom>[0] = {}) {
+  let room: ReturnType<typeof deskRoom>;
+  let confirming = false;
   const assets = new Map<string, [string, string | Buffer]>([
     ["/", ["text/html", read("web/desk.html")]],
     ["/brand.png", ["image/png", read("docs/assets/egen-swarm.png")]],
@@ -53,6 +57,25 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
         const allowed = action === "install" ? ["action", "client", "name", "mode", "zh"] : ["action", "id", "zh"];
         if (!installer || Object.keys(payload).some(key => !allowed.includes(key))) return fail(400);
         result = await installer.apply(payload);
+      } else if (action === "native") {
+        if (typeof payload.jev !== "boolean" || typeof payload.zh !== "boolean" || Object.keys(payload).length !== 3) return fail(400);
+        if (confirming || !room.canStartPair(payload.jev)) return fail(409);
+        if (payload.jev) {
+          if (!settings) return fail();
+          confirming = true;
+          try {
+            if (!await settings.confirm(payload.zh
+              ? "允许新连接向 Jev 发送公开任务类型？每个成员最多 4 次，合计最多 8 次，可能产生费用。"
+              : "Send public task labels to Jev? Up to 4 paid requests per new member, 8 in total.")) result = "cancelled";
+          } finally { confirming = false; }
+        }
+        if (!result) {
+          if (!room.canStartPair(payload.jev)) return fail(409);
+          for (const runtime of ["openclaw", "hermes"] as const) room.startNative(runtime, payload.jev);
+        }
+      } else if (action === "ask") {
+        if (Object.keys(payload).length !== 2 || !["clean", "workaround"].includes(payload.scope)) return fail(400);
+        if (!room.ask(payload.scope)) return fail(409);
       } else if (action === "example") room.example();
       else if (action === "approve") {
         if (!room.approve(id, mode)) return fail(409);
@@ -78,7 +101,7 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
           if (binary || ws.bufferedAmount > 2_000_000) throw new Error();
           const msg = JSON.parse(raw.toString());
           if (!peer) {
-            peer = room.attach(msg.name, msg.pin, emit, () => ws.terminate());
+            peer = room.attach(msg.name, msg.pin, emit, () => ws.close(1000, "Ended"), msg.watch === true);
             clearTimeout(limit);
             const mode = installer?.consume(msg.name, msg.first, peer.id);
             if (mode && !room.approve(peer.id, mode)) peer.close();
@@ -98,6 +121,9 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
   port = address.port;
   host = "127.0.0.1:" + port;
   bridge.port = String(port);
+  // Never recover a live host's grants when a second start loses the port race.
+  try { room = deskRoom(options); }
+  catch (error) { app.close(); throw error; }
   if (settings) installer = deskInstaller(settings, bridge, room.remove);
   return { url: "http://" + host, close() {
     room.close();
@@ -109,7 +135,12 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const desk = await startDesk(4317, undefined, desktopOptions());
+  const { key } = jevConfig();
+  const desk = await startDesk(4317, !!key, desktopOptions(), {
+    storage: resolve(root, ".local/desk"),
+    native: nativeAvailable() ? { choose: localChoice,
+      jev: key && process.env.EGEN_ENABLE_JEV === "1" ? jevClassifier(key) : undefined } : undefined,
+  });
   console.log("Egen Swarm · Open " + desk.url + " · Ctrl+C to end all memberships");
   process.once("SIGINT", () => desk.close());
   process.once("SIGTERM", () => desk.close());

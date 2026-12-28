@@ -2,11 +2,15 @@ import type { View } from "../src/space.ts";
 
 type State = {
   configured: boolean;
+  persistent: boolean;
+  nativeReady: boolean;
+  jevEnabled: boolean;
+  observations: import("../scripts/native-listener.ts").Observation[];
   result?: string;
   setup?: { available: string[]; changes: { id: string; client: string; name: string; waiting: boolean }[] };
   view: View;
   bridge: { strip: boolean; command: string; entry: string; port: string };
-  peers: { name: string; id: string; code?: string; demo: boolean; status: "pending" | "connecting" | "read" | "volunteer" }[];
+  peers: { native?: ReturnType<ReturnType<typeof import("../scripts/native-listener.ts").nativeListener>["state"]>; name: string; id: string; code?: string; demo: boolean; status: "pending" | "connecting" | "read" | "volunteer" }[];
 };
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = (id: string) => el<HTMLButtonElement>(id);
@@ -98,11 +102,24 @@ button("copy").onclick = async () => {
 
 const modes = { read: tr("Read only", "只读"), volunteer: tr("Volunteer", "可认领"),
   connecting: tr("Checking key…", "正在核验…"), pending: tr("Awaiting approval", "等待授权") };
+const phases: Record<string, string> = {
+  listening: tr("Listening", "监听中"), thinking: tr("Thinking", "决策中"),
+  attention: tr("Checking with Jev", "Jev 筛选中"), limit: tr("Turn limit reached", "已达上限"),
+};
+const outcomes = {
+  held: tr("Claimed", "已认领"), wait: tr("Wait", "选择等待"), stale: tr("Superseded", "任务已变化"),
+  failed: tr("Failed", "响应失败"), cancelled: tr("Cancelled", "已取消"),
+  limit: phases.limit!, filtered: tr("Skipped by Jev", "Jev 建议等待"),
+};
 function peerCard(p: State["peers"][number]) {
   const card = node("div", "", "peer"), row = node("div", "", "row");
   const avatar = node("div", "", "agent"), title = node("div", "");
-  title.append(node("strong", p.name), node("span", (p.demo ? tr("Sample · ", "示例 · ") : "MCP · ") + modes[p.status],
+  const n = p.native;
+  const info = n ? phases[n.phase] + " · " + n.local + "/" + n.limit + tr(" local turns", " 轮本地决策")
+    + (n.jev ? " · Jev × " + n.jev : "") : (p.demo ? tr("Sample · ", "示例 · ") : "MCP · ") + modes[p.status];
+  title.append(node("strong", p.name), node("span", info,
     "state " + p.status));
+  if (n?.latest) title.append(node("small", n.latest.event + " · " + outcomes[n.latest.outcome]));
   avatar.append(node("span", Array.from(p.name)[0]!.toUpperCase(), "initial"), title);
   row.append(avatar);
   card.append(row);
@@ -147,9 +164,21 @@ function render(data: State) {
     output.textContent = messages[data.result] ?? tr("Cannot safely update this file. Use manual setup.", "无法安全更新配置，请使用手动方式。");
     output.hidden = false;
   }
-  const key = JSON.stringify([data.setup, peers, view]);
+  const key = JSON.stringify([data.setup, peers, view, data.observations, data.nativeReady, data.jevEnabled, data.persistent]);
   if (key === prior) return;
   prior = key;
+  const active = peers.filter(p => p.native);
+  const launch = button("native");
+  launch.disabled = !data.nativeReady || active.length === 2;
+  launch.textContent = !data.nativeReady ? tr("Local runtime unavailable", "本机运行环境未就绪")
+    : active.length === 2 ? tr("Both connected", "两名成员已接入")
+    : active.length ? tr("Connect missing member", "接入另一名成员") : tr("Start OpenClaw + Hermes", "启动 OpenClaw + Hermes");
+  el("paid").hidden = !data.jevEnabled || launch.disabled;
+  el("routing").textContent = active.some(p => p.native?.usesJev)
+    ? tr("Jev filtering enabled", "已启用 Jev 筛选") : tr("Jev off", "Jev 未启用");
+  if (data.persistent) el("persistence").textContent = tr(
+    "Public activity is saved locally. Reauthorize after restart. Use test data only. MCP agents may share activity with their providers.",
+    "公开动态保存在本机，重启后需重新授权。请只使用测试数据，MCP 智能体可能将公开内容发给其模型服务。");
   el("changes").replaceChildren(...(data.setup?.changes ?? []).slice().reverse().map(item => {
     const row = node("div", "", "change");
     const text = node("div", clientLabels[item.client] + " · " + item.name);
@@ -172,10 +201,19 @@ function render(data: State) {
   }
   const labels = { draft: tr("Draft a sentence", "起草发布说明"), clean: tr("Check a fresh install", "检查首次安装"),
     workaround: tr("Check after setup", "检查设置后的离线使用") };
+  el("history").hidden = !data.observations.length;
+  el("responses").replaceChildren(...data.observations.slice().reverse().map(o => node("li",
+    [o.event, clientLabels[o.runtime], labels[o.scope], outcomes[o.outcome], (o.elapsedMs / 1000).toFixed(1) + " s",
+      ...(o.attention === "rule" ? [] : ["Jev " + o.attention])].join(" · "))));
   el("work").replaceChildren(...(["draft", "clean", "workaround"] as const).map(scope => {
     const { holder } = view.work[scope];
     const row = node("div", "", "slot" + (holder ? " held" : ""));
     row.append(node("span", labels[scope]), node("span", holder ?? tr("Open", "待认领"), holder ? "holder" : "open"));
+    if (scope !== "draft" && view.work[scope].phase === "open" && active.some(p => p.native?.phase !== "limit")) {
+      const ask = node("button", tr("Request help", "发出请求"), "secondary");
+      ask.onclick = () => send("ask", scope);
+      row.replaceChildren(row.firstChild!, ask);
+    }
     return row;
   }));
   el("events").replaceChildren(...view.events.slice(-20).reverse().map(e => node("li", e.actor + " · " + e.message)));
@@ -188,7 +226,9 @@ async function send(action = "state", id?: string, mode?: string) {
   busy = action !== "state";
   button("example").disabled = busy;
   const setup = action === "install" || action === "undo";
-  const payload = action === "install" ? { action, client: client.value, name: name.value, mode, zh }
+  const paid = action === "native" && !el("paid").hidden && el<HTMLInputElement>("gate").checked;
+  const payload = action === "native" ? { action, jev: paid, zh } : action === "ask" ? { action, scope: id }
+    : action === "install" ? { action, client: client.value, name: name.value, mode, zh }
     : action === "undo" ? { action, id, zh } : { action, id, mode };
   if (setup) {
     el("feedback").hidden = false;
@@ -197,13 +237,14 @@ async function send(action = "state", id?: string, mode?: string) {
   }
   try {
     const response = await fetch("/desk", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload), signal: AbortSignal.timeout(setup ? 70_000 : 4000) });
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(setup || paid ? 70_000 : 4000) });
     if (!response.ok) throw new Error();
     const data: State = await response.json();
     if (request !== version) return;
     el("server").textContent = tr("Local desk", "本机在线");
     el("server").className = "flag";
     el("error").hidden = true;
+    if (action === "native") el<HTMLInputElement>("gate").checked = false;
     render(data);
   } catch {
     if (request !== version) return;
@@ -222,6 +263,7 @@ async function send(action = "state", id?: string, mode?: string) {
   }
 }
 button("install").onclick = () => send("install", undefined, el<HTMLSelectElement>("access").value);
+button("native").onclick = () => send("native");
 button("example").onclick = () => send("example");
 config();
 await send();

@@ -78,3 +78,11 @@ footer{text-align:center;padding:26px 0}
 .change{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-weight:600;overflow-wrap:anywhere}
 .change small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .change button{flex:none}
+.native{margin-bottom:20px;background:#eaf6f0;border-color:#c4e4d9}
+.native p{margin-top:7px}
+.native button{padding:13px 20px;flex:none}
+.native button:disabled{opacity:1;color:#006460;background:#d6ece4}
+#paid[hidden]{display:none}
+#gate{width:16px;height:16px;vertical-align:middle;margin:0 6px 0 0;accent-color:var(--teal)}
+.slot button{flex:none;font-size:13px;padding:4px 10px}
+@media(max-width:850px){.native button{width:100%}.setup{order:2}}

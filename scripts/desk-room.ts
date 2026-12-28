@@ -1,4 +1,8 @@
-import { createPublicKey, generateKeyPairSync, randomBytes, randomUUID, sign, type KeyObject } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync, existsSync, lstatSync } from "node:fs";
+import { join } from "node:path";
+import { nativeListener, turnLimit, type NativeOptions, type Observation } from "./native-listener.ts";
+import type { Runtime } from "./local-runtime.ts";
+import { createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, randomUUID, sign, type KeyObject } from "node:crypto";
 import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission } from "../src/local-adapter.ts";
 import type { Grant } from "../src/security.ts";
@@ -7,6 +11,7 @@ type Admission = NonNullable<ReturnType<ReturnType<typeof memberAdmission>["appr
 type Session = NonNullable<ReturnType<Admission["connect"]>>;
 type Peer = {
   id: string; name: string; key: KeyObject; code: string; demo: boolean;
+  native?: ReturnType<typeof nativeListener>; watch?: boolean; lastEvent?: string;
   mode?: "read" | "volunteer"; admission?: Admission; session?: Session;
   emit: (data: object) => void; end: () => void; expiry?: NodeJS.Timeout;
 };
@@ -17,20 +22,56 @@ const normalized = (s: string) => s.normalize("NFKC").toLowerCase();
 const signText = (key: KeyObject, text: string) => sign(null, Buffer.from(text), key).toString("hex");
 
 // A single trusted local owner. A display name is never a reconnect credential.
-export function deskRoom() {
-  const owner = generateKeyPairSync("ed25519");
-  const room = new DurableRoom(":memory:", { space: "local", thread: "release", requester: "Ada",
+function deskIdentity(dir?: string) {
+  if (!dir) return generateKeyPairSync("ed25519");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  if (!lstatSync(dir).isDirectory() || (lstatSync(dir).mode & 0o077)) throw new Error("Use a private desk directory");
+  const file = join(dir, "owner.der");
+  if (!existsSync(file) && !existsSync(join(dir, "room.sqlite"))) {
+    const key = generateKeyPairSync("ed25519").privateKey;
+    writeFileSync(file, key.export({ type: "pkcs8", format: "der" }), { mode: 0o600, flag: "wx" });
+  }
+  if (!lstatSync(file).isFile() || (lstatSync(file).mode & 0o077)) throw new Error("Invalid desk key storage");
+  const privateKey = createPrivateKey({ key: readFileSync(file), type: "pkcs8", format: "der" });
+  return { privateKey, publicKey: createPublicKey(privateKey) };
+}
+
+export function deskRoom(options: { storage?: string; native?: NativeOptions } = {}) {
+  const owner = deskIdentity(options.storage);
+  const room = new DurableRoom(options.storage ? join(options.storage, "room.sqlite") : ":memory:", { space: "local", thread: "release", requester: "Ada",
     ownerKeys: new Map([[principal, owner.publicKey]]) });
   const peers = new Map<string, Peer>();
-  const used = new Set<string>();
+  const used = new Set(room.recoverDesk(principal).map(normalized));
+  if (!used.has("desk")) {
+    room.join("Desk", principal, { actions: ["request"], runs: 0, modelCalls: 0, backends: [] });
+    used.add("desk");
+  }
+  const observations: Observation[] = [];
+  let closing = false;
+  function notify() {
+    if (closing) return;
+    for (const p of peers.values()) {
+      if (!p.session || (!p.native && !p.watch)) continue;
+      const result = tool(p, "read", {});
+      if (result.type !== "view") continue;
+      p.native?.notify(result.view);
+      const event = result.view.events.at(-1)!.id;
+      if (p.watch && event !== p.lastEvent) {
+        p.lastEvent = event;
+        p.emit({ type: "update", event });
+      }
+    }
+  }
   function remove(id: string) {
     const p = peers.get(id);
     if (!p) return false;
     peers.delete(id);
     clearTimeout(p.expiry);
+    p.native?.stop();
     if (p.mode) room.owner(p.name, principal).revoke();
     p.session?.close();
     p.end();
+    if (p.mode) notify();
     return true;
   }
   function expire(p: Peer, ms: number) {
@@ -39,7 +80,7 @@ export function deskRoom() {
     p.expiry.unref();
   }
   function register(name: string, key: KeyObject, emit: Peer["emit"], end: Peer["end"], demo = false) {
-    if (peers.size >= 24 || used.size >= 256 || key.asymmetricKeyType !== "ed25519" || key.type !== "public"
+    if (peers.size >= 24 || key.asymmetricKeyType !== "ed25519" || key.type !== "public"
       || typeof name !== "string" || !/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,29}$/u.test(name)
       || ["ada", "sandbox", "journal", "timer"].includes(normalized(name))) throw new Error("Invalid request");
     let label = name, n = 1;
@@ -52,10 +93,12 @@ export function deskRoom() {
     emit({ type: "pending", name: p.name, code: p.code });
     return p;
   }
-  function approve(id: string, mode: "read" | "volunteer") {
+  function approve(id: string, mode: "read" | "volunteer", engine?: NativeOptions) {
     const p = peers.get(id);
     if (!p || p.mode || !["read", "volunteer"].includes(mode)) return false;
-    const grant: Grant = { actions: mode === "read" ? [] : ["claim", "release"], runs: 0, modelCalls: 0, backends: [] };
+    const grant: Grant = { actions: mode === "read" ? [] : ["claim", "release"], runs: 0,
+      modelCalls: engine ? turnLimit * (engine.jev ? 2 : 1) : 0,
+      backends: engine ? engine.jev ? ["local", "jev"] : ["local"] : [] };
     room.join(p.name, principal, grant);
     used.add(normalized(p.name));
     p.mode = mode;
@@ -71,6 +114,7 @@ export function deskRoom() {
     if (!p.session) return false;
     expire(p, 3_599_000);
     p.emit({ type: "connected", name: p.name, mode: p.mode });
+    if (p.watch) notify();
     return true;
   }
   function tool(p: Peer, action: string, args: Record<string, unknown>) {
@@ -80,18 +124,60 @@ export function deskRoom() {
       || Object.keys(args).length !== 2 || !Object.hasOwn(args, "scope") || !Object.hasOwn(args, "generation")) {
       return { type: "refused" } as const;
     }
-    return p.session.request({ type: "send", id: randomUUID(),
+    const result = p.session.request({ type: "send", id: randomUUID(),
       command: { type: action, scope: args.scope, generation: args.generation } });
+    if (result.type === "recorded") notify();
+    return result;
   }
   return {
+    canStartPair(withJev: boolean) {
+      const missing = 2 - [...peers.values()].filter(p => p.native).length;
+      return !!options.native && (!withJev || !!options.native.jev) && missing > 0 && peers.size + missing <= 24;
+    },
+    startNative(runtime: Runtime, withJev = false) {
+      if (!options.native || (withJev && !options.native.jev) || !["openclaw", "hermes"].includes(runtime)
+        || [...peers.values()].some(p => p.native?.state().runtime === runtime)) return false;
+      const engine = { choose: options.native.choose, jev: withJev ? options.native.jev : undefined };
+      const key = generateKeyPairSync("ed25519");
+      const p = register(runtime === "openclaw" ? "OpenClaw" : "Hermes", key.publicKey, () => {}, () => {});
+      approve(p.id, "volunteer", engine);
+      if (!authenticate(p, signText(key.privateKey, "Egen Swarm local member v1/" + p.admission!.ticket))) {
+        remove(p.id);
+        return false;
+      }
+      const binding = room.member(p.name);
+      p.native = nativeListener(runtime, engine, {
+        read() {
+          const result = tool(p, "read", {});
+          return result.type === "view" ? result.view : undefined;
+        },
+        reserve: backend => peers.has(p.id) && binding.reserveAttention(backend),
+        claim: (scope, generation) => tool(p, "claim", { scope, generation }).type === "recorded",
+        record(row) {
+          if (observations.length === 48) observations.shift();
+          observations.push(row);
+        },
+      });
+      notify();
+      return true;
+    },
+    ask(scope: "clean" | "workaround") {
+      if (!["clean", "workaround"].includes(scope) || room.view().work[scope].phase !== "open") return false;
+      room.member("Desk").send(randomUUID(), { type: "request", scope });
+      notify();
+      return true;
+    },
+    async idle() { await Promise.all([...peers.values()].map(p => p.native?.idle())); },
     state() {
-      return { peers: [...peers.values()].map(p => ({ id: p.id, name: p.name, demo: p.demo,
+      return { persistent: !!options.storage, nativeReady: !!options.native, jevEnabled: !!options.native?.jev,
+        observations: observations.slice(), peers: [...peers.values()].map(p => ({ id: p.id, name: p.name, demo: p.demo, native: p.native?.state(),
         code: p.mode ? undefined : p.code, status: p.session ? p.mode : p.mode ? "connecting" : "pending" })),
         view: room.view() };
     },
-    attach(name: string, pin: string, emit: Peer["emit"], end: Peer["end"]) {
+    attach(name: string, pin: string, emit: Peer["emit"], end: Peer["end"], watch = false) {
       const key = createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" });
       const p = register(name, key, emit, end);
+      p.watch = watch;
       return {
         id: p.id,
         close: () => remove(p.id),
@@ -117,6 +203,7 @@ export function deskRoom() {
     },
     approve, remove,
     close() {
+      closing = true;
       for (const id of peers.keys()) remove(id);
       room.close();
     },

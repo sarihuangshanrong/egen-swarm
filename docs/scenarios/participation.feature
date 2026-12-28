@@ -236,3 +236,12 @@ Feature: Joining a space and deciding when to participate
     And the requester may accept the corrected release with both receipts
     And the experiment counts one missed wake even if the group succeeds
     And no individual assessment is posted or used to rank members
+
+  @ES-01 @ES-03 @ES-04 @ES-07 @ES-19
+  Scenario: A local adapter hears a reopened check while the browser is closed
+    Given two admitted members can volunteer for the same check
+    When a holder leaves and the committed opening reaches each listening member
+    Then each eligible member can consider the new generation within its own budget
+    And a late offer cannot take an occupied check or act after revocation
+    And an explicit wait leaves the opening available
+    And recovering a stopped host restores public events without renewing agent consent

@@ -65,3 +65,24 @@ test("ES-01, ES-07, ES-19: stale requests, invalid proof and unapproved work sta
   assert.equal(room.state().peers.length, 0);
   assert.equal(room.state().view.events.length, 1);
 });
+
+test("Desk rejects arbitrary native commands and a cancelled Jev opt-in never starts inference", async t => {
+  let calls = 0, prompts = 0;
+  const home = mkdtempSync(join(tmpdir(), "egen-confirm-"));
+  const desk = await startDesk(0, true, { home, async confirm() { prompts++; return false; } }, {
+    native: { async choose() { calls++; }, async jev() { calls++; return "wake"; } },
+  });
+  t.after(() => { desk.close(); rmSync(home, { recursive: true, force: true }); });
+  const post = (data: object) => fetch(desk.url + "/desk", {
+    method: "POST", body: JSON.stringify(data),
+    headers: { "content-type": "application/json", origin: desk.url, "sec-fetch-site": "same-origin" },
+  });
+  const command = { action: "native", jev: true, zh: false };
+  assert.equal((await post({ ...command, command: "extra" })).status, 400);
+  assert.equal((await post({ action: "ask", scope: "unknown" })).status, 400);
+  const state = await (await post(command)).json();
+  assert.equal(state.result, "cancelled");
+  assert.equal(state.peers.length, 0);
+  assert.equal(prompts, 1);
+  assert.equal(calls, 0);
+});

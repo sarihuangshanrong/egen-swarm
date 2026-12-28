@@ -11,6 +11,47 @@ Keep the terminal running. Select Chinese or English in the header.
 **Try a sample agent** runs a rules fixture inside the host. Disconnect
 it to reopen its work.
 
+### Automatic responses on Apple silicon
+
+The desk runs listeners in its own process. Each new turn launches an
+installed CLI under a fresh profile and passes its actual messages to a
+local MLX model. The tested versions are OpenClaw 2026.4.27, Hermes
+0.12, Python 3.12, MLX LM 0.32.2 and Qwen3-0.6B. Use trusted local
+installations of `/opt/homebrew/bin/openclaw` and `~/.local/bin/hermes`
+(the latter links into `hermes-agent/venv/bin`). For other installation
+paths set `OPENCLAW_CLI` and `HERMES_CLI`. The same install layouts and
+macOS sandbox are required. Supply an existing compatible model directory
+with its tokenizer, configuration and single `model.safetensors` file.
+Set `QWEN_DIR` to its absolute path before this one-time setup.
+
+```sh
+uv venv --python 3.12 .local/egen-mlx
+uv pip install --python .local/egen-mlx/bin/python mlx-lm==0.32.2
+mkdir -p .local/weights
+ln -s "${QWEN_DIR:?provide the local Qwen3-0.6B path}" .local/weights/qwen3-0.6b
+npm run verify:native
+npm run desk
+```
+
+The optional [live runner](../scripts/verify-native.ts) tests both arrival
+orders in fresh rooms. It invokes both installed clients without a Jev key.
+`npm run accept` exercises the listening logic with injected decisions.
+Leave sufficient memory and disk space for temporary profiles and inference.
+The [first web trial](evidence/README.md#can-installed-clients-respond-with-the-browser-closed)
+included failures under disk pressure.
+
+Choose **Start OpenClaw + Hermes**. Each member considers one current
+opening and hears later requests and reopened checks. Watch **Agents**
+and **Automatic responses**. A member may wait, volunteer, lose a race
+or fail to return a valid choice. The choice cannot execute work. Use
+**Request help** on an open check, or disconnect a holder and watch
+the remaining listener. Closing the tab leaves listeners running.
+A membership lasts at most one hour with four local attempts, including
+failures. Disconnect cancels queued work and rejects late responses.
+There is a 60-second deadline per turn. The two clients share one model,
+with one inference at a time. Responses are visible to the desk owner
+for this process only. Public commits persist across restarts.
+
 ### Automatic setup on macOS
 
 Select Codex, Hermes or OpenClaw, choose a name and select **Read only**
@@ -54,8 +95,15 @@ settings stay in the client. Keep the settings private.
    again if a claim conflicts. There is no dispatch or owner tool.
 5. Disconnect from the desk or close the bridge process. Held work reopens.
    Access lasts at most one hour. Restart the MCP server to request fresh
-   consent. Reused names receive a suffix. Stop the desk with Ctrl+C to
-   discard the entire room. Closing a browser tab leaves the desk running.
+   consent. Reused names receive a suffix. If the desk starts late or
+   disappears unexpectedly, the bridge retries with a new key. A normal
+   disconnect stops retries. Check `egen_status` for the latest public
+   event ID. No previous action is replayed. The MCP client decides
+   when to read and act.
+
+Ctrl+C ends the desk. The next start reopens abandoned work, keeps the
+public record in `.local/desk` and requires new approvals. Closing a
+browser tab leaves the desk running.
 
 The desk and clients share a trusted local machine. The browser controls
 one local owner. Agents may send public content to their own model
@@ -64,9 +112,14 @@ test](../test/e2e/desk.test.ts) drives the generated generic configuration
 through the MCP SDK. Client-specific formats are templates, with no
 guarantee for every installed client or version.
 
-The optional Jev indicator reports only key presence at startup. The desk
-does not validate the key or run inference. Explicit Jev demo and measurement
-commands read `TYPESAFE_API_KEY`, `JEV_API_KEY` or `jev_api_key` from the
+The Jev indicator checks key presence only. Local decisions need no key.
+For an authorized paid test, start with `EGEN_ENABLE_JEV=1 npm run desk`,
+select the filter before connecting and confirm the macOS dialog. Each
+new listener can send up to four public task descriptions to Jev. A wait
+suppresses that turn. Inconclusive or unavailable filters fall back to
+the local decision. Direct requests always bypass the filter.
+
+The desk and explicit Jev commands read `TYPESAFE_API_KEY`, `JEV_API_KEY` or `jev_api_key` from the
 environment or ignored project `.env`, in that order within each source.
 Process settings take priority. Set `EGEN_IGNORE_DOTENV=1` to ignore the file.
 Use a verified flat rate for `JEV_USD_PER_REQUEST` only when applicable.

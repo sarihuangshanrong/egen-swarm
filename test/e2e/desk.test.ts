@@ -155,3 +155,76 @@ test("Local desk installs one confirmed MCP entry, pairs once, and removes it wi
     assert.ok((await first.callTool({ name: "egen_read", arguments: {} })).isError);
     assert.equal(prompts.length, 2);
   });
+
+test("Desk keeps listening after a browser closes and shows the next request on mobile",
+  { timeout: 25_000 }, async t => {
+    const desk = await startDesk(0, false, undefined, { native: {
+      async choose(runtime, { turn }, _signal, count) {
+        count();
+        return { turn, choice: runtime === "openclaw" ? "offer" : "wait" };
+      },
+    } });
+    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
+      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    t.after(async () => { desk.close(); await browser.close(); });
+    const page = await browser.newPage({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
+    page.setDefaultTimeout(5000);
+    await page.goto(desk.url);
+    await page.click("#native");
+    await page.locator(".holder").filter({ hasText: "OpenClaw" }).waitFor();
+    assert.equal(await page.isVisible("#paid"), false);
+    await page.locator(".slot button").click();
+    await page.locator("#responses li").nth(3).waitFor();
+    await page.close();
+    const second = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await second.goto(desk.url);
+    await second.locator("#responses li").nth(3).waitFor({ timeout: 5000 });
+    assert.equal(await second.locator(".holder").count(), 2);
+    assert.ok(await second.isDisabled("#native"));
+    assert.ok(await second.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
+
+test("MCP started before the desk pairs once, receives event IDs, and stops on removal",
+  { timeout: 20_000 }, async t => {
+    const { fileURLToPath } = await import("node:url");
+    const { setTimeout: sleep } = await import("node:timers/promises");
+    const initial = await startDesk(0, false);
+    const port = new URL(initial.url).port;
+    initial.close();
+    const client = new Client({ name: "early", version: "1" });
+    t.after(() => client.close());
+    await client.connect(new StdioClientTransport({ command: process.execPath,
+      args: [fileURLToPath(new URL("../../adapters/mcp/stdio.ts", import.meta.url)), "Robin", port], env: {} }));
+    const status = async () => {
+      const result = await client.callTool({ name: "egen_status", arguments: {} });
+      return JSON.parse((result.content as { text: string }[])[0]!.text);
+    };
+    async function until(key: string, value: string) {
+      for (let i = 0; i < 70; i++) {
+        if ((await status())[key] === value) return;
+        await sleep(75);
+      }
+      assert.equal((await status())[key], value);
+    }
+    await until("type", "disconnected");
+    const desk = await startDesk(+port, false);
+    t.after(() => desk.close());
+    const post = async (action: string, id?: string) => {
+      const headers = { origin: desk.url, "sec-fetch-site": "same-origin", "content-type": "application/json" };
+      const result = await fetch(desk.url + "/desk", { method: "POST", headers,
+        body: JSON.stringify({ action, id, mode: "read" }) });
+      assert.equal(result.status, 200);
+      return result.json();
+    };
+    await until("type", "pending");
+    const [peer] = (await post("state")).peers;
+    assert.equal((await status()).code, peer.code);
+    await post("approve", peer.id);
+    await until("latestEvent", "e1");
+    await post("example");
+    await until("latestEvent", "e2");
+    await post("remove", peer.id);
+    await until("type", "disconnected");
+    await sleep(750);
+    assert.deepEqual((await post("state")).peers.map((p: { name: string }) => p.name), ["Pip"]);
+  });

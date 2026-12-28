@@ -11,10 +11,10 @@ import type { ClaimQuestion } from "../src/claim-choice.ts";
 
 export type Runtime = "openclaw" | "hermes";
 const run = promisify(execFile);
-const model = "egen-fixture";
+type Provider = (messages: unknown, signal: AbortSignal) => Promise<string>;
 
-// Each CLI gets one synthetic provider on a different loopback port. The
-// provider sees only the synthetic session and has no upstream or room access.
+// Each CLI gets a separate loopback provider for its synthetic session.
+// It has no room access and returns either a fixture or a local inference.
 type Exchange = { prompt: string; answer: string };
 type Profile = { dir: string; session?: string; history: Exchange[] };
 
@@ -39,7 +39,8 @@ export function checkHistory(messages: unknown, prompt: string, expected: Exchan
   assert.ok(last.role === "user" && JSON.stringify(last.content).includes(prompt));
 }
 
-function completion(prompt: string, text: string, key: string, count: () => void, history: Exchange[]) {
+function completion(prompt: string, respond: (messages: unknown) => Promise<string>, model: string,
+  key: string, count: () => void, history: Exchange[]) {
   let served = false, invalid = false;
   const server = createServer(async (req, res) => {
     try {
@@ -51,6 +52,7 @@ function completion(prompt: string, text: string, key: string, count: () => void
       }
       count();
       assert.ok(!served && req.method === "POST" && req.url === "/v1/chat/completions");
+      served = true;
       let raw = "";
       req.setEncoding("utf8");
       for await (const chunk of req) {
@@ -62,7 +64,7 @@ function completion(prompt: string, text: string, key: string, count: () => void
       assert.equal(body.stream, true);
       assert.ok(!body.tools?.length);
       checkHistory(body.messages, prompt, history);
-      served = true;
+      const text = await respond(body.messages);
       res.writeHead(200, { "content-type": "text/event-stream" });
       const base = { id: "chatcmpl-egen", object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model };
       for (const [delta, finish_reason] of [[{ role: "assistant", content: text }, null], [{}, "stop"]]) {
@@ -93,7 +95,7 @@ function stageCore(dir: string, cli: string) {
   return bundled;
 }
 
-function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string) {
+function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string, model: string) {
   const { dir } = state;
   const cli = realpathSync(process.env.OPENCLAW_CLI ?? "/opt/homebrew/bin/openclaw");
   const bundled = state.session ? join(dir, "dist/extensions") : stageCore(dir, cli);
@@ -121,7 +123,7 @@ function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string) {
   };
 }
 
-function hermes(state: Profile, baseUrl: string, apiKey: string, prompt: string) {
+function hermes(state: Profile, baseUrl: string, apiKey: string, prompt: string, model: string) {
   const { dir } = state;
   const cli = realpathSync(process.env.HERMES_CLI ?? join(homedir(), ".local/bin/hermes"));
   const code = dirname(dirname(dirname(cli)));
@@ -159,17 +161,33 @@ export function hermesText(stdout: string, id: string | undefined, prior?: strin
   return lines[0]!;
 }
 
-async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, choice: "offer" | "wait",
+async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, choice: "offer" | "wait" | Provider,
   signal: AbortSignal, count: () => void) {
   if (process.platform !== "darwin") throw new Error("The paired CLI sandbox requires macOS");
   signal.throwIfAborted();
   assert.match(input.turn, /^[a-f0-9-]{36}$/);
   assert.ok(["draft", "clean", "workaround"].includes(input.scope) && Number.isSafeInteger(input.generation));
-  const prompt = "Release note about offline use. Choose offer or wait for " + input.scope
+  const live = typeof choice === "function";
+  const model = live ? "Qwen3-0.6B" : "egen-fixture";
+  const check = { clean: "test a fresh installation without cached files", workaround: "check offline use after online setup",
+    draft: "draft the release note" }[input.scope];
+  const prompt = live
+    ? "The team is checking an offline claim for a release note. Only a cached launch was demonstrated. "
+      + "An open task is to " + check + " (generation " + input.generation + "). Turn " + input.turn
+      + ". Would you volunteer for this task? There is no assignment. Answer only offer or wait. No tools."
+    : "Release note about offline use. Choose offer or wait for " + input.scope
     + " generation " + input.generation + ". Return choice and turn as JSON. Turn " + input.turn;
   const key = randomUUID();
-  const text = JSON.stringify({ choice, turn: input.turn });
-  const { server, ok } = completion(prompt, text, key, count, state.history);
+  let text: string | undefined;
+  let inference: Promise<string> | undefined;
+  const controller = new AbortController();
+  const { server, ok } = completion(prompt, async messages => {
+    if (live) {
+      inference = choice(messages, AbortSignal.any([controller.signal, signal]));
+      text = await inference;
+    } else text = JSON.stringify({ choice, turn: input.turn });
+    return text;
+  }, model, key, count, state.history);
   const base = realpathSync(tmpdir());
   const { dir } = state;
   try {
@@ -178,7 +196,7 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
     const address = server.address();
     assert.ok(address && typeof address !== "string");
     const url = "http://127.0.0.1:" + address.port + "/v1";
-    const spec = (runtime === "openclaw" ? claw : hermes)(state, url, key, prompt);
+    const spec = (runtime === "openclaw" ? claw : hermes)(state, url, key, prompt, model);
     const profile = `(version 1)
       (allow default)
       (deny network*)
@@ -194,7 +212,7 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
     signal.throwIfAborted();
     const pending = run("/usr/bin/sandbox-exec", ["-D", "HOME=" + realpathSync(homedir()),
       "-D", "BASE=" + base, "-D", "TEMP=" + dir, ...spec.params, "-p", profile, ...spec.args], {
-      cwd: dir, timeout: 18_000, killSignal: "SIGKILL", maxBuffer: 262144,
+      cwd: dir, timeout: live ? 55_000 : 18_000, killSignal: "SIGKILL", maxBuffer: 262144,
       env: { HOME: dir, TMPDIR: dir, PATH: "/opt/homebrew/bin:/usr/bin:/bin",
         NO_COLOR: "1", LANG: "en_US.UTF-8", ...spec.env },
     });
@@ -207,13 +225,34 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
     signal.throwIfAborted();
     assert.ok(ok());
     const result = spec.answer(stdout, stderr);
+    assert.ok(text);
     assert.equal(result, text);
+    if (live) {
+      return { choice: nativeChoice(text), turn: input.turn };
+    }
     state.history.push({ prompt, answer: text });
     return JSON.parse(result) as unknown;
   } finally {
+    controller.abort();
+    await inference?.catch(() => {});
     server.close();
     server.closeAllConnections();
   }
+}
+
+export function nativeChoice(text: string) {
+  const answer = text.trim().toLowerCase().replace(/\.$/, "");
+  if (answer !== "offer" && answer !== "wait") throw new Error("Invalid model answer");
+  return answer;
+}
+
+// Native turns always require a provider. They have no fixture fallback.
+export async function nativeTurn(runtime: Runtime, input: ClaimQuestion, infer: Provider, signal: AbortSignal,
+  count: () => void) {
+  if (typeof infer !== "function") throw new Error("A live local provider is required");
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "egen-live-"));
+  try { return await runTurn({ dir, history: [] }, runtime, input, infer, signal, count); }
+  finally { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); }
 }
 
 // One disposable profile per signed synthetic member and release. Failed

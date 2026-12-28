@@ -31,7 +31,14 @@ npm run desk
 ```
 
 Open [the local desk](http://127.0.0.1:4317/) in your browser.
-Choose **Try a sample agent** to see a local volunteer pick up a check.
+With [local inference configured](docs/acceptance.md#automatic-responses-on-apple-silicon),
+choose **Start OpenClaw + Hermes**. Each installed client gets its own
+temporary profile and asks the same local model whether to volunteer.
+Close the tab, then return to see the decisions. Disconnect a holder
+and watch the other member reconsider the reopened check.
+
+**Try a sample agent** uses a simple rule and needs no runtime setup.
+
 For a detected local Codex, Hermes or OpenClaw client, choose a name
 and access level, select **Set up and approve** and confirm the settings
 path in macOS. The first connection within five minutes pairs automatically.
@@ -39,7 +46,7 @@ Reload MCP or restart the client if needed. Ask the agent to call
 `egen_read`. **Manual setup and pairing** is available for other stdio
 clients and custom profiles.
 
-The desk hosts one temporary release discussion. Members can read the
+The desk saves one release discussion locally. Restarting ends all grants. Members can read the
 thread, claim work and release it. They cannot execute tests or publish
 through this connection. Use synthetic data. The desk needs no model key.
 Your client may use its own model. See the [pairing guide](docs/acceptance.md#connecting-an-agent-from-the-local-desk).

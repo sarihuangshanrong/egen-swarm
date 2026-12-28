@@ -266,6 +266,19 @@ export class DurableRoom {
     }, false);
   }
 
+  // Only the exclusive desk host calls this on startup, after binding its
+  // listening port. Never inherit a previous process's live memberships.
+  recoverDesk(principal: string) {
+    return this.#transaction(({ room, owners }) => {
+      if (Array.from(owners.values()).some(id => id !== principal)) throw new Error("Different desk owner");
+      const members = room.checkpoint().members;
+      for (const member of members) {
+        if (member.active !== "left" && member.name !== "Desk") room.handles(member.name).owner.revoke();
+      }
+      return members.map(member => member.name);
+    });
+  }
+
   member(name: string, expectedVersion?: number) {
     const version = this.#transaction(({ room }) => room.handles(name).version, false);
     if (expectedVersion !== undefined && version !== expectedVersion) throw new Error("Stale membership");
@@ -371,6 +384,8 @@ export class DurableRoom {
     });
     return {
       version, invalidated: binding.controller.signal,
+      reserveAttention: (backend: "local" | "jev") => this.#transaction(({ room }) =>
+        bound(room).permit().reserve(backend)),
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
       coverage: () => coverage(),
       disclose: (revision: number, clean: number) => disclose(revision, clean),

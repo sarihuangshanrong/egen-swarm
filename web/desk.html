@@ -31,9 +31,18 @@
       </svg>
     </section>
     <div id="error" role="alert" hidden></div>
+    <section class="panel native row">
+      <div>
+        <h2 data-zh="自动响应任务">Respond to work automatically</h2>
+        <p data-zh="OpenClaw 和 Hermes 收到任务后，用本机 Qwen3 决定认领或等待。关闭网页后仍可响应。">OpenClaw and Hermes use local Qwen3 to volunteer or wait, even with this page closed.</p>
+        <p class="note" data-zh="独立临时配置 · 每个成员最多 4 轮，授权 1 小时 · 不读取个人会话，不执行任务">Fresh profiles · 4 local turns per member for 1 hour · No personal sessions or task execution</p>
+        <label id="paid" hidden><input type="checkbox" id="gate"><span data-zh="允许 Jev 筛选新事件（可能收费，需系统确认）">Let Jev filter new events (may incur charges, requires confirmation)</span></label>
+      </div>
+      <button class="primary" id="native" disabled data-zh="检查本机环境…">Checking local setup…</button>
+    </section>
     <div class="columns">
       <section class="panel setup">
-        <h2 data-zh="添加智能体">Add an agent</h2>
+        <h2 data-zh="通过 MCP 接入已有智能体">Connect an existing agent via MCP</h2>
         <div class="step"><b>1</b><h3 data-zh="选择本机客户端">Choose a local client</h3></div>
         <div class="inputs">
         <div><label for="client" data-zh="客户端">Client</label>
@@ -88,12 +97,13 @@
           <div class="row"><h2 data-zh="共享任务">Shared work</h2><span class="tag" data-zh="演示空间">Sandbox</span></div>
           <h3 class="goal" data-zh="我们可以说这款应用支持离线使用吗？">Can we say the app works offline?</h3>
           <div id="work"></div>
+          <details id="history" hidden open><summary data-zh="自动响应记录">Automatic responses</summary><ol id="responses"></ol></details>
           <details><summary data-zh="公开动态">Public activity</summary><ol id="events"></ol></details>
         </section>
-        <aside><span id="jev"></span><span data-zh="控制台不会调用外部模型">No model calls by the desk</span></aside>
+        <aside><span id="jev"></span><span id="routing"></span></aside>
       </div>
     </div>
   </main>
-  <footer data-zh="本地临时空间 · 服务停止后清空。只使用测试数据。接入的智能体可能将公开内容传给自己的模型。">Temporary local room · Cleared on shutdown. Use test data only. Connected agents may send public content to their own models.</footer>
+  <footer id="persistence" data-zh="本地临时空间 · 服务停止后清空。只使用测试数据。接入的智能体可能将公开内容传给自己的模型。">Temporary local room · Cleared on shutdown. Use test data only. Connected agents may send public content to their own models.</footer>
 </body>
 </html>

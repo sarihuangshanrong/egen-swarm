@@ -7,34 +7,64 @@ import { z } from "zod";
 const [name, port] = process.argv.slice(2);
 if (!name || !port || !/^\d{1,5}$/.test(port) || +port < 1 || +port > 65535) throw new Error("Invalid desk configuration");
 const server = new McpServer({ name: "egen-swarm", version: "0.1.0-dev" });
-const key = generateKeyPairSync("ed25519");
-const socket = new WebSocket("ws://127.0.0.1:" + port + "/member", { maxPayload: 2_000_000,
-  handshakeTimeout: 5000, perMessageDeflate: false });
 const output = (data: unknown, isError = false) => ({
   content: [{ type: "text" as const, text: JSON.stringify(data) }], isError,
 });
 const waiting = new Map<number, (data: unknown) => void>();
 let next = 0;
 let status: Record<string, unknown> = { type: "connecting" };
-socket.on("open", () => socket.send(JSON.stringify({ name, first: process.env.EGEN_FIRST_PAIR,
-  pin: key.publicKey.export({ type: "spki", format: "der" }).toString("base64") })));
-socket.on("message", bytes => {
-  try {
-    const msg = JSON.parse(bytes.toString());
-    if (msg.type === "challenge" && /^[0-9a-f]{64}$/.test(msg.ticket) && status.type === "pending") {
-      const proof = sign(null, Buffer.from("Egen Swarm local member v1/" + msg.ticket), key.privateKey);
-      socket.send(JSON.stringify({ proof: proof.toString("hex") }));
-    } else if (msg.type === "pending" || msg.type === "connected") status = msg;
-    else if (msg.type === "result") waiting.get(msg.id)?.(msg.reply);
-    else socket.terminate();
-  } catch { socket.terminate(); }
+let socket: WebSocket;
+let retry: NodeJS.Timeout | undefined;
+let delay = 500;
+let closed = false;
+let first = process.env.EGEN_FIRST_PAIR;
+delete process.env.EGEN_FIRST_PAIR;
+
+function connect() {
+  const key = generateKeyPairSync("ed25519");
+  socket = new WebSocket("ws://127.0.0.1:" + port + "/member", { maxPayload: 2_000_000,
+    handshakeTimeout: 5000, perMessageDeflate: false });
+  socket.on("open", () => {
+    socket.send(JSON.stringify({ name, first, watch: true,
+      pin: key.publicKey.export({ type: "spki", format: "der" }).toString("base64") }));
+    first = undefined;
+  });
+  socket.on("message", bytes => {
+    try {
+      const msg = JSON.parse(bytes.toString());
+      if (msg.type === "challenge" && /^[0-9a-f]{64}$/.test(msg.ticket) && status.type === "pending") {
+        const proof = sign(null, Buffer.from("Egen Swarm local member v1/" + msg.ticket), key.privateKey);
+        socket.send(JSON.stringify({ proof: proof.toString("hex") }));
+      } else if (msg.type === "pending" || msg.type === "connected") {
+        status = msg;
+        delay = 500;
+      } else if (msg.type === "update" && status.type === "connected" && /^e[0-9]+$/.test(msg.event)) {
+        status.latestEvent = msg.event;
+      } else if (msg.type === "result") waiting.get(msg.id)?.(msg.reply);
+      else socket.close(1002);
+    } catch { socket.close(1002); }
+  });
+  socket.on("error", () => socket.terminate());
+  socket.on("close", code => {
+    // Never replay an outstanding action or reuse a grant. A normal close
+    // (including an owner denial or expiry) ends this bridge permanently.
+    const reconnect = !closed && code === 1006;
+    status = { type: "disconnected", next: reconnect
+      ? "Waiting for the desk. Compare the new pairing code before approving."
+      : "Restart this MCP server to request a new pairing." };
+    for (const finish of waiting.values()) finish({ type: "unknown", next: "Read the room again before acting." });
+    if (reconnect) {
+      retry = setTimeout(connect, delay);
+      delay = Math.min(15_000, delay * 2);
+    }
+  });
+}
+connect();
+process.stdin.on("end", () => {
+  closed = true;
+  clearTimeout(retry);
+  socket.terminate();
 });
-socket.on("error", () => socket.terminate());
-socket.on("close", () => {
-  status = { type: "disconnected", next: "Check the desk is open and restart this MCP server to pair again." };
-  for (const finish of waiting.values()) finish({ type: "refused" });
-});
-process.stdin.on("end", () => socket.terminate());
 
 async function request(action: string, args: object) {
   if (status.type !== "connected" || socket.readyState !== WebSocket.OPEN) return output(status, true);

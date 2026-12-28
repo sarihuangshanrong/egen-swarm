@@ -1919,3 +1919,21 @@ and repeat with the same configuration after disconnection. Require fresh
 consent on reuse or expiry. Exercise the browser in under 30 seconds and
 the file checks in under ten seconds. No model calls, personal settings
 or actual third-party sessions.
+
+## Can installed agents receive and answer a room event unattended?
+
+The starting desk has a read tool but no event-driven native session. A
+bridge that starts before the desk stays disconnected. Use a fresh public
+release room, local model weights and disposable OpenClaw and Hermes
+profiles. No recorded responses, private profiles or billable inference.
+Run the same opening through both adapters. Observe the first connection,
+event ID, model call, returned choice, elapsed time and the committed
+holder separately. Let each CLI return only offer or wait. Keep explicit
+waits, invalid output and competing or revoked offers separate. Require
+both clients to process a real event before interpreting any outcome.
+Allow 60 seconds per turn and at most four local turns per membership.
+Reopen a held check without sending another poll from an agent. Verify
+access loss cancels a pending choice, failed calls consume budget, and
+a restored desk reopens abandoned work without restoring consent.
+These trials establish integration only. They do not measure the quality
+of collaboration, cost savings, or independent ownership.

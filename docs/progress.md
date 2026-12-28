@@ -435,7 +435,15 @@ Retest The [automated setup checks](evidence/README.md#can-an-owner-set-up-a-cli
 
 Gap The local confirmation was simulated in disposable homes. Real owner independence, authorized model use and comparable Jev costs remain unverified.
 
-Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Check v2 grant consent before each trial.
+Observed The MCP bridge needed an explicit tool call and could miss a late host. Two installed clients reached local inference but the initial strict parser rejected both replies. Four later web turns failed during disk pressure.
+
+Decision Keep manual MCP pairing. Add independent opening listeners, explicit per-member limits, single-word choices and a generation check on commit. Serialize local weight loads. Restore public state on startup and require new grants. Keep Jev off unless separately authorized.
+
+Retest The [installed-client trials](evidence/README.md#can-installed-clients-respond-with-the-browser-closed) observed both arrival orders and four unattended reopenings. Both installed clients responded after the browser closed and again after a host restart. The offline suite exercised late MCP startup, revocation, stale offers, budget exhaustion and recovery.
+
+Gap A claim leaves both actual checks unverified. The active desk has one trusted owner, disposable sessions and shared weights. The earlier failures remain unexplained. Independent enrollment, execution receipts, authorized inference and verified pricing are outstanding.
+
+Next Connect the bounded choices to a separately authorized synthetic check and verify a returned receipt, refusal and lost reply. Require independent owner provisioning and metering before paired rules, Pi and Jev comparisons. Recheck v2 consent for each trial.
 
 ## Stage 7 · Continuity
 
