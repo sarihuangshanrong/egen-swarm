@@ -559,3 +559,16 @@ Feature: Finding work and keeping commitments without a lead
     When the other owner withdraws during the first receipt write
     Then both signers can verify their own receipt without another withdrawal
     And neither signer receives the other owner's proof or reopens the room
+
+  @ES-19 @ES-20
+  Scenario: A checking owner loses the shared folder during review
+    Given the current holder has received the check through its private folder
+    When both pages fall back to manual exchange before the decision
+    Then the requester still has the exact same check request
+    And one signed reply can launch that check only once
+
+  @ES-07 @ES-19
+  Scenario: A requester clears the room before a receipt write commits
+    Given a signed withdrawal has stopped the room
+    When the requester clears it while a receipt write is paused
+    Then resuming the write reveals no receipt bytes or false confirmation

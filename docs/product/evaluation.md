@@ -2291,3 +2291,17 @@ in nine seconds, no browser launches and no repeated provider charge.
 Repeat with the other signer first and hold a receipt write across the
 second withdrawal. A second room snapshot cannot invalidate the first
 owner's receipt. Clearing a room must still cancel pending delivery.
+
+## Can a pending check change transport without restarting?
+
+Promote the two local browser probes to the archive suite. Use fresh
+Chrome test folders, synthetic signers, rules and the offline release
+exercise. Compare a complete linked exercise with loss of the checking
+member's key during the first decision. Keep the exact pending request
+and require two approvals, two checks, one draft correction and one
+requester acceptance. Fail on a repeated dispatch or implicit consent.
+In a separate room hold a receipt write, clear the room, release the
+write and observe the actual stream outcome before inspecting its size.
+No proof bytes or confirmation may appear. Allow nine seconds per local
+action and the original ten minutes per room. Record all attempts,
+missing observations, elapsed times and inference cost per delivery.

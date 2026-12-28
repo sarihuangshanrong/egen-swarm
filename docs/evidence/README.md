@@ -6,6 +6,21 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Does a lost folder force another approval?
+
+**2026-12-28 · Automated Chrome profiles, local test folders.**
+The linked forward control delivered in 5,874 ms. Removing the
+checking member's key during the first approval left the original
+signed request available for manual exchange. The probe and repeat
+delivered in 7,213 and 7,000 ms with both observations, four replies,
+one acceptance and no duplicate launches. Clearing a different room
+during a held receipt write aborted the stream with zero proof bytes
+and no confirmation in both attempts (5,045 and 3,835 ms). Each clear
+left both observations missing and no delivery, as intended. Rules
+used no inference, so inference cost was $0 per verified delivery and
+undefined for the clears. These runs do not measure human effort,
+native picker behavior or remote synchronization.
+
 ## Do both withdrawal receipts survive a second stop?
 
 **2026-12-28 · Scripted signers on one Mac.** Two separate offline

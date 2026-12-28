@@ -587,7 +587,15 @@ Retest Both [isolated signers](evidence/README.md#do-both-withdrawal-receipts-su
 
 Gap No native picker or shared storage provider was tested. Folder contents persist after clearing. Independent human operation, matched live prices, the original requester decision, Jev access and release reviews remain outstanding.
 
-Next Exercise loss of folder access during a check and a room clear during a held write. Check that switching back to manual exchange preserves the correct pending operation without repeating an approval. Resume Jev only after the access condition changes.
+Observed The folder can disappear between the request and the signature. A clear can also arrive after opening a receipt stream.
+
+Decision Test recovery with the original pending request and observe the stream abort before inspecting the file.
+
+Retest Both [manual recoveries](evidence/README.md#does-a-lost-folder-force-another-approval) delivered without duplicate checks. Neither clear left proof bytes or a confirmation.
+
+Gap The folder tests use local test handles and scripted owners. A listed desk model does not establish that the matched Pi experiments can select or price it.
+
+Next Check explicit ZCode selection, provider-specific pricing and the historical Zhipu controls without paid inference. Resume Jev only after the access condition changes.
 
 ## Stage 7 · Continuity
 

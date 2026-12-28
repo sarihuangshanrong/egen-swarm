@@ -24,7 +24,7 @@ test("Private folder transport keeps decisions with the two signers",
       }, folder);
       await page.click("#folder" + member);
     }
-    for (const trial of ["forward", "reverse", "deny", "withdraw", "overlap", "conflict", "disconnect"] as const) {
+    for (const trial of ["forward", "reverse", "deny", "withdraw", "overlap", "conflict", "disconnect", "cutover", "clear"] as const) {
       const start = performance.now();
       checks.length = actions.length = 0;
       const context = await browser.newContext({ locale: "en-US" });
@@ -103,7 +103,7 @@ test("Private folder transport keeps decisions with the two signers",
         await host.locator("#inviteMira").waitFor({ state: "detached" });
         assert.deepEqual(actions, ["start", "reply"]);
       } else {
-        const [first, second] = trial === "reverse" || trial === "overlap" ? [b, a] as const : [a, b] as const;
+        const [first, second] = ["reverse", "overlap", "clear"].includes(trial) ? [b, a] as const : [a, b] as const;
         await first.locator("#join").waitFor();
         await second.locator("#join").waitFor();
         assert.deepEqual(actions, ["start"]);
@@ -117,9 +117,39 @@ test("Private folder transport keeps decisions with the two signers",
         assert.deepEqual(actions, ["start", "reply", "reply"]);
         assert.deepEqual(checks, []);
         assert.ok(await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        if (trial === "overlap") {
+        if (trial === "cutover") {
+          const original = await host.evaluate(async () => {
+            const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Jules");
+            const file = await (await dir.getFileHandle("egen-clean.json")).getFile();
+            await dir.removeEntry("egen-owner.json");
+            return JSON.parse(await file.text())[4];
+          });
+          await host.locator("#request").waitFor();
+          await second.locator("#unlinkJules").waitFor({ state: "detached" });
+          assert.equal(await host.inputValue("#request"), original);
+          assert.deepEqual(JSON.parse(original).slice(3, 5), ["clean", 1]);
+          assert.deepEqual(checks, []);
+          for (const scope of ["clean", "workaround"]) {
+            if (scope === "workaround") {
+              await host.waitForFunction(() =>
+                document.querySelector<HTMLTextAreaElement>("#request")?.value.includes("workaround"));
+              assert.deepEqual(checks, ["clean"]);
+              await second.fill("#code", await host.inputValue("#request"));
+              await second.click("#inspect");
+            }
+            await second.click("#allow");
+            await host.fill("#reply", await second.inputValue("#output"));
+            await host.click("#submit");
+          }
+          await host.locator("#accept").waitFor();
+          assert.equal(await host.innerText("#sources"), "run/42 · run/43");
+          await host.click("#accept");
+          await host.getByText("Draft accepted locally").waitFor();
+          assert.deepEqual(checks, ["clean", "workaround"]);
+          assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "accept"]);
+        } else if (trial === "overlap" || trial === "clear") {
           // Pause the first receipt between file creation and commit.
-          // Release it after the second owner's receipt has verified.
+          // Release it after another receipt has verified or the room is cleared.
           await host.evaluate(() => {
             const proto = FileSystemFileHandle.prototype;
             const create = proto.createWritable;
@@ -131,11 +161,35 @@ test("Private folder transport keeps decisions with the two signers",
                   document.addEventListener("commitReceipt", () => resolve(), { once: true });
                 });
               }
-              return create.call(this, options);
+              const stream = await create.call(this, options);
+              const abort = stream.abort.bind(stream);
+              stream.abort = async reason => {
+                await abort(reason);
+                document.body.dataset.aborted = "yes";
+              };
+              return stream;
             };
           });
           await first.click("#stop");
           await host.locator("body[data-held=yes]").waitFor();
+          if (trial === "clear") {
+            await host.click("#close");
+            await host.locator("#start").waitFor();
+            await host.evaluate(() => document.dispatchEvent(new Event("commitReceipt")));
+            await host.locator("body[data-aborted=yes]").waitFor();
+            const bytes = await host.evaluate(async () => {
+              const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Jules");
+              return (await (await dir.getFileHandle("egen-receipt.json")).getFile()).size;
+            });
+            assert.equal(bytes, 0);
+            assert.equal(await first.locator("#verified").count(), 0);
+            assert.deepEqual(actions, ["start", "reply", "reply", "withdraw", "close"]);
+            assert.deepEqual(checks, []);
+            assert.deepEqual(errors, []);
+            t.diagnostic(JSON.stringify({ trial, checks, actions, bytes, elapsedMs: Math.ceil(performance.now() - start) }));
+            await context.close();
+            continue;
+          }
           await second.click("#stop");
           await second.locator("#verified").waitFor();
           assert.equal(await first.locator("#verified").count(), 0);
