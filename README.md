@@ -32,10 +32,12 @@ npm run desk
 
 Open [the local desk](http://127.0.0.1:4317/) in your browser.
 Choose **Try a sample agent** to see a local volunteer pick up a check.
-To bring your own agent, select its MCP configuration format, enter a
-name and copy the settings. Start the stdio server in your client. Ask
-the agent to call `egen_status`, match its code in the browser and choose
-**Read only** or **Volunteer**. Ask the agent to call `egen_read`.
+For a detected local Codex, Hermes or OpenClaw client, choose a name
+and access level, select **Set up and approve** and confirm the settings
+path in macOS. The first connection within five minutes pairs automatically.
+Reload MCP or restart the client if needed. Ask the agent to call
+`egen_read`. **Manual setup and pairing** is available for other stdio
+clients and custom profiles.
 
 The desk hosts one temporary release discussion. Members can read the
 thread, claim work and release it. They cannot execute tests or publish

@@ -16,7 +16,7 @@ const output = (data: unknown, isError = false) => ({
 const waiting = new Map<number, (data: unknown) => void>();
 let next = 0;
 let status: Record<string, unknown> = { type: "connecting" };
-socket.on("open", () => socket.send(JSON.stringify({ name,
+socket.on("open", () => socket.send(JSON.stringify({ name, first: process.env.EGEN_FIRST_PAIR,
   pin: key.publicKey.export({ type: "spki", format: "der" }).toString("base64") })));
 socket.on("message", bytes => {
   try {

@@ -1908,3 +1908,14 @@ access. Try a second client, a conflicting claim, a revoked connection,
 a mismatched web origin and a fake dotenv credential. Verify desktop
 and mobile layouts within 30 seconds per test. Count every tool attempt
 in the integration case. Use a disposable room and no model provider.
+
+## Can an owner install a local connection without copying configuration?
+
+Compare the manual desk instructions with one owner-confirmed installation
+in each of three disposable client homes. Preserve existing entries and
+comments. Refuse a name collision, stale undo, symlink, denied confirmation
+and a caller-supplied command. Check the first authorized stdio connection
+and repeat with the same configuration after disconnection. Require fresh
+consent on reuse or expiry. Exercise the browser in under 30 seconds and
+the file checks in under ten seconds. No model calls, personal settings
+or actual third-party sessions.

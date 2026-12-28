@@ -95,3 +95,63 @@ for (const width of [1280, 390]) {
       assert.deepEqual(errors, []);
     });
 }
+
+test("Local desk installs one confirmed MCP entry, pairs once, and removes it without reading a personal profile",
+  { timeout: 30_000 }, async t => {
+    const { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { parse } = await import("smol-toml");
+    const home = mkdtempSync(join(tmpdir(), "egen-setup-"));
+    const path = join(home, ".codex/config.toml");
+    const original = '# untouched\n[mcp_servers.sample]\ncommand = "existing"\n';
+    mkdirSync(join(home, ".codex"));
+    writeFileSync(path, original);
+    const prompts: string[] = [];
+    const desk = await startDesk(0, false, { home, confirm: async message => { prompts.push(message); return true; } });
+    const clients: Client[] = [];
+    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
+      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    t.after(async () => {
+      await Promise.allSettled(clients.map(c => c.close()));
+      desk.close();
+      await browser.close();
+      rmSync(home, { recursive: true, force: true });
+    });
+    const page = await browser.newPage({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
+    page.setDefaultTimeout(6000);
+    await page.goto(desk.url);
+    await page.locator("#install").waitFor();
+    assert.equal(await page.inputValue("#client"), "codex");
+    assert.equal(await page.inputValue("#access"), "read");
+    assert.equal(await page.evaluate(async () => (await fetch("/desk", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "install", client: "codex", mode: "read", name: "Mira", command: "unrelated" }),
+    })).status), 400);
+    assert.equal(prompts.length, 0);
+    await page.click("#install");
+    await page.locator(".change").waitFor();
+    assert.match(prompts[0]!, /只读/);
+    assert.doesNotMatch(await page.innerText("body"), /EGEN_FIRST_PAIR|untouched|[a-f0-9]{64}/);
+    const table = parse(readFileSync(path, "utf8")).mcp_servers as Record<string, { command: string; args: string[]; env: Record<string, string> }>;
+    const connect = async () => {
+      const c = new Client({ name: "auto-test", version: "1" });
+      clients.push(c);
+      await c.connect(new StdioClientTransport(table["egen-mira"]!));
+      return c;
+    };
+    const first = await connect();
+    await page.locator(".state.read").waitFor();
+    assert.equal(!!(await first.callTool({ name: "egen_read", arguments: {} })).isError, false);
+    assert.ok((await first.callTool({ name: "egen_claim", arguments: { scope: "clean", generation: 0 } })).isError);
+    const second = await connect();
+    await page.locator(".state.pending").waitFor();
+    assert.ok((await second.callTool({ name: "egen_read", arguments: {} })).isError);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.click(".change .remove");
+    await page.locator(".change").waitFor({ state: "detached" });
+    await page.locator(".state.read").waitFor({ state: "detached" });
+    assert.equal(readFileSync(path, "utf8"), original);
+    assert.ok((await first.callTool({ name: "egen_read", arguments: {} })).isError);
+    assert.equal(prompts.length, 2);
+  });

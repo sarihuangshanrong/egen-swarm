@@ -427,6 +427,14 @@ Retest [Browser and bridge checks](evidence/README.md#can-a-browser-owner-admit-
 
 Gap One trusted owner controls this desk. Independent enrollment and unscripted collaboration are unverified. Key presence alone cannot establish Jev access, authorized spend or a verified rate.
 
+Observed Local setup required copying a platform-specific configuration and comparing a code. A name alone could not authorize the requesting process.
+
+Decision Offer owner-confirmed setup for three default profiles. Bind the selected permission to the first matching bridge for five minutes. Preserve manual pairing, reject conflicts and guard undo against intervening edits.
+
+Retest The [automated setup checks](evidence/README.md#can-the-desk-set-up-a-client-without-copying-settings) covered all three formats. One connection read the goal. A second using identical settings received no automatic grant. Undo restored the original bytes.
+
+Gap The local confirmation was simulated in disposable homes. Real owner independence, authorized model use and comparable Jev costs remain unverified.
+
 Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Check v2 grant consent before each trial.
 
 ## Stage 7 · Continuity

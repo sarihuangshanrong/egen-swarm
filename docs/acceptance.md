@@ -9,7 +9,32 @@ publishes a draft or connects a personal agent account.
 Run `npm run desk` and open [the browser UI](http://127.0.0.1:4317/).
 Keep the terminal running. Select Chinese or English in the header.
 **Try a sample agent** runs a rules fixture inside the host. Disconnect
-it to reopen its work. To use another client on the same machine, follow these steps.
+it to reopen its work.
+
+### Automatic setup on macOS
+
+Select Codex, Hermes or OpenClaw, choose a name and select **Read only**
+or **Volunteer**. Click **Set up and approve**. Check the exact file,
+member and permission in the macOS confirmation. The desk adds an MCP
+entry to the default `~/.codex/config.toml`, `~/.hermes/config.yaml` or
+`~/.openclaw/openclaw.json` file. Use manual setup for other profiles,
+unsupported syntax or installations outside the detected locations.
+Only the default profile is targeted even when a client uses a custom home.
+
+Start the client or reload its MCP servers. The first matching bridge
+within five minutes can use this approval once. Confirm the member appears
+in **Agents**, then ask it to call `egen_read`. A saved entry alone cannot
+demonstrate an active connection. Reentry and expired requests use manual
+pairing. The desk leaves existing processes and conversations alone.
+
+**Undo** removes the entry and disconnects its first automatic session.
+It is available during the current desk process while the file still matches
+the installed version. Undo multiple changes to a file in reverse order.
+If the file changed, disconnect the member and remove the entry through
+the client. Stopping the desk clears approvals and undo records. Installed
+settings stay in the client. Keep the settings private.
+
+### Manual setup and pairing
 
 1. Select the client format and give each agent a distinct name. Copy the
    generated settings. The Node and adapter paths refer to this installation.

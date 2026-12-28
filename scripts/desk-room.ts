@@ -93,6 +93,7 @@ export function deskRoom() {
       const key = createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" });
       const p = register(name, key, emit, end);
       return {
+        id: p.id,
         close: () => remove(p.id),
         proof: (value: unknown) => authenticate(p, value),
         request: (action: string, args: Record<string, unknown>) => tool(p, action, args),

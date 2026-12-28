@@ -6,11 +6,12 @@ import { pathToFileURL } from "node:url";
 import { WebSocketServer } from "ws";
 import ts from "typescript";
 import { jevConfig } from "../src/jev-config.ts";
+import { deskInstaller, desktopOptions, type InstallOptions } from "./desk-install.ts";
 import { deskRoom } from "./desk-room.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(resolve(root, file));
-export async function startDesk(port = 4317, configured = !!jevConfig().key) {
+export async function startDesk(port = 4317, configured = !!jevConfig().key, settings?: InstallOptions) {
   const room = deskRoom();
   const assets = new Map<string, [string, string | Buffer]>([
     ["/", ["text/html", read("web/desk.html")]],
@@ -22,6 +23,8 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key) {
   ]);
   const members = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
   let host = "";
+  const bridge = { command: process.execPath, strip: /^22\.(?:\d|1[0-7])\./.test(process.versions.node), entry: resolve(root, "adapters/mcp/stdio.ts"), port: String(port) };
+  let installer: ReturnType<typeof deskInstaller> | undefined;
   const app = createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -43,16 +46,22 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key) {
         body += chunk;
         if (body.length > 512) return fail(413);
       }
-      const { action, id, mode } = JSON.parse(body);
-      if (action === "example") room.example();
+      const payload = JSON.parse(body);
+      const { action, id, mode } = payload;
+      let result;
+      if (action === "install" || action === "undo") {
+        const allowed = action === "install" ? ["action", "client", "name", "mode", "zh"] : ["action", "id", "zh"];
+        if (!installer || Object.keys(payload).some(key => !allowed.includes(key))) return fail(400);
+        result = await installer.apply(payload);
+      } else if (action === "example") room.example();
       else if (action === "approve") {
         if (!room.approve(id, mode)) return fail(409);
       } else if (action === "remove") {
         if (!room.remove(id)) return fail(409);
       } else if (action !== "state") return fail(400);
-      const bridge = { command: process.execPath, strip: /^22\.(?:\d|1[0-7])\./.test(process.versions.node), entry: resolve(root, "adapters/mcp/stdio.ts"), port: String(port) };
+
       res.writeHead(200, { "content-type": "application/json" })
-        .end(JSON.stringify({ ...room.state(), configured, bridge }));
+        .end(JSON.stringify({ ...room.state(), configured, bridge, setup: installer?.status(), result }));
     } catch { fail(400); }
   });
   app.on("upgrade", (req, socket, head) => {
@@ -71,6 +80,8 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key) {
           if (!peer) {
             peer = room.attach(msg.name, msg.pin, emit, () => ws.terminate());
             clearTimeout(limit);
+            const mode = installer?.consume(msg.name, msg.first, peer.id);
+            if (mode && !room.approve(peer.id, mode)) peer.close();
           } else if ("proof" in msg) {
             if (!peer.proof(msg.proof)) throw new Error();
           } else if (Number.isSafeInteger(msg.id) && msg.args && Object.getPrototypeOf(msg.args) === Object.prototype) {
@@ -86,6 +97,8 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key) {
   if (!address || typeof address === "string") throw new Error("Cannot open local desk");
   port = address.port;
   host = "127.0.0.1:" + port;
+  bridge.port = String(port);
+  if (settings) installer = deskInstaller(settings, bridge, room.remove);
   return { url: "http://" + host, close() {
     room.close();
     for (const client of members.clients) client.terminate();
@@ -96,7 +109,7 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key) {
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const desk = await startDesk();
+  const desk = await startDesk(4317, undefined, desktopOptions());
   console.log("Egen Swarm · Open " + desk.url + " · Ctrl+C to end all memberships");
   process.once("SIGINT", () => desk.close());
   process.once("SIGTERM", () => desk.close());

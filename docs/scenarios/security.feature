@@ -283,3 +283,12 @@ Feature: A member's authority stays with its owner
     Then the reader cannot claim work and the volunteer cannot execute a tool
     And a disconnected volunteer loses access and leaves the check open
     And a new connection with the same display name requires fresh consent
+
+  @ES-01 @ES-19
+  Scenario: An owner installs one local agent with a first connection grant
+    Given the owner selects a client, a name and read access
+    When the approved client starts within five minutes
+    Then the first matching connection may read after its key proof
+    And a copied name cannot acquire the grant
+    And a second connection needs new approval
+    And undo cannot overwrite intervening changes to the client settings

@@ -2,6 +2,8 @@ import type { View } from "../src/space.ts";
 
 type State = {
   configured: boolean;
+  result?: string;
+  setup?: { available: string[]; changes: { id: string; client: string; name: string; waiting: boolean }[] };
   view: View;
   bridge: { strip: boolean; command: string; entry: string; port: string };
   peers: { name: string; id: string; code?: string; demo: boolean; status: "pending" | "connecting" | "read" | "volunteer" }[];
@@ -35,11 +37,22 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, cls =
 
 let bridge: State["bridge"] | undefined;
 let fields = false;
+let available: string[] = [];
+const clientLabels: Record<string, string> = { codex: "Codex", hermes: "Hermes", openclaw: "OpenClaw" };
+const paths: Record<string, string> = { codex: "~/.codex/config.toml", hermes: "~/.hermes/config.yaml", openclaw: "~/.openclaw/openclaw.json" };
+function automatic() {
+  const manual = !available.includes(client.value);
+  el("automatic").hidden = manual;
+  el<HTMLDetailsElement>("manual").open = manual;
+  el("target").textContent = tr("Add an MCP entry to ", "将新增一条 MCP 配置到 ") + (paths[client.value] ?? "");
+  el("feedback").hidden = true;
+}
 function config() {
   const valid = /^[\p{L}\p{N}][\p{L}\p{N}_-]{0,29}$/u.test(name.value)
     && !["ada", "sandbox", "journal", "timer"].includes(name.value.normalize("NFKC").toLowerCase());
   el("invalid").hidden = valid;
   button("copy").disabled = !valid || !bridge;
+  button("install").disabled = !valid || !bridge;
   if (!valid || !bridge) {
     el("code").textContent = valid ? "…" : tr("Choose another name.", "请换一个昵称。");
     return;
@@ -63,8 +76,8 @@ function config() {
     ? ["Name   " + id, "Type   stdio", "Cmd    " + command, ...args.map((arg, i) => "Arg " + (i + 1) + "  " + arg)].join("\n")
     : snippet;
 }
-name.oninput = config;
-client.onchange = config;
+name.oninput = () => { config(); el("feedback").hidden = true; };
+client.onchange = () => { automatic(); config(); };
 for (const id of ["fields", "json"]) button(id).onclick = () => {
   fields = id === "fields";
   button("fields").setAttribute("aria-pressed", String(fields));
@@ -114,13 +127,39 @@ function render(data: State) {
   const { peers, view } = data;
   if (!bridge) {
     bridge = data.bridge;
+    available = data.setup?.available ?? [];
+    if (available.length) client.value = available[0]!;
+    automatic();
     config();
   }
   el("jev").textContent = data.configured ? tr("Jev key detected · Untested", "已读取 Jev 密钥 · 未验证")
     : tr("Jev key not set", "未设置 Jev 密钥");
-  const key = JSON.stringify(data);
+  if (data.result) {
+    const messages: Record<string, string> = {
+      installed: tr("Settings saved. Open your client to connect.", "配置已保存。打开客户端即可连接。"),
+      removed: tr("Installation undone.", "已撤销配置。"),
+      exists: tr("That entry already exists. Use another name or pair manually.", "已存在同名配置，请换个昵称或手动配对。"),
+      changed: tr("Settings changed. Undo newer installs first or remove this entry manually.", "设置已变化，请先撤销较新的安装，或手动移除该项。"),
+      cancelled: tr("Cancelled. No changes made.", "已取消，没有修改配置。"),
+      busy: tr("Another setup is in progress.", "另一项配置正在进行中。"),
+    };
+    const output = el("feedback");
+    output.textContent = messages[data.result] ?? tr("Cannot safely update this file. Use manual setup.", "无法安全更新配置，请使用手动方式。");
+    output.hidden = false;
+  }
+  const key = JSON.stringify([data.setup, peers, view]);
   if (key === prior) return;
   prior = key;
+  el("changes").replaceChildren(...(data.setup?.changes ?? []).slice().reverse().map(item => {
+    const row = node("div", "", "change");
+    const text = node("div", clientLabels[item.client] + " · " + item.name);
+    text.append(node("small", item.waiting ? tr("Waiting for first connection", "等待首次连接")
+      : tr("Installed · Reconnect manually", "已安装 · 重连需手动配对")));
+    const undo = node("button", tr("Undo", "撤销安装"), "remove");
+    undo.onclick = () => send("undo", item.id);
+    row.append(text, undo);
+    return row;
+  }));
   el("count").textContent = String(peers.filter(p => ["read", "volunteer"].includes(p.status)).length);
   const list = el("peers");
   list.replaceChildren(...peers.sort((a, b) => Number(!!b.code) - Number(!!a.code)).map(peerCard));
@@ -148,9 +187,17 @@ async function send(action = "state", id?: string, mode?: string) {
   const request = ++version;
   busy = action !== "state";
   button("example").disabled = busy;
+  const setup = action === "install" || action === "undo";
+  const payload = action === "install" ? { action, client: client.value, name: name.value, mode, zh }
+    : action === "undo" ? { action, id, zh } : { action, id, mode };
+  if (setup) {
+    el("feedback").hidden = false;
+    el("feedback").textContent = tr("Confirm in the macOS dialog…", "请在 macOS 弹窗中确认…");
+    for (const input of document.querySelectorAll<HTMLInputElement>(".setup input,.setup select,.setup button")) input.disabled = true;
+  }
   try {
     const response = await fetch("/desk", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, id, mode }), signal: AbortSignal.timeout(4000) });
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(setup ? 70_000 : 4000) });
     if (!response.ok) throw new Error();
     const data: State = await response.json();
     if (request !== version) return;
@@ -160,15 +207,21 @@ async function send(action = "state", id?: string, mode?: string) {
     render(data);
   } catch {
     if (request !== version) return;
+    if (setup) el("feedback").hidden = true;
     el("server").textContent = tr("Check desk", "请检查连接");
     el("server").className = "flag offline";
     el("error").textContent = tr("Could not update. Check that the desk is running and refresh.",
       "更新失败，请确认服务仍在运行并刷新。");
     el("error").hidden = false;
   } finally {
+    if (setup) {
+      for (const input of document.querySelectorAll<HTMLInputElement>(".setup input,.setup select,.setup button")) input.disabled = false;
+      config();
+    }
     if (request === version) { busy = false; button("example").disabled = false; }
   }
 }
+button("install").onclick = () => send("install", undefined, el<HTMLSelectElement>("access").value);
 button("example").onclick = () => send("example");
 config();
 await send();

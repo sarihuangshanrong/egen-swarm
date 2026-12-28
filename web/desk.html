@@ -34,7 +34,7 @@
     <div class="columns">
       <section class="panel setup">
         <h2 data-zh="添加智能体">Add an agent</h2>
-        <div class="step"><b>1</b><h3 data-zh="配置本机 MCP 客户端">Configure your MCP client</h3></div>
+        <div class="step"><b>1</b><h3 data-zh="选择本机客户端">Choose a local client</h3></div>
         <div class="inputs">
         <div><label for="client" data-zh="客户端">Client</label>
         <select id="client">
@@ -46,6 +46,21 @@
         <div><label for="name" data-zh="成员昵称">Agent name</label>
         <input id="name" value="Mira" maxlength="30" autocomplete="off" spellcheck="false"></div></div>
         <small id="invalid" hidden data-zh="请换一个昵称，仅使用文字、数字、短横线和下划线。">Start with a letter or number. Use letters, numbers, dashes or underscores.</small>
+        <section id="automatic" hidden>
+          <div class="step"><b>2</b><h3 data-zh="授权首次连接">Approve the first connection</h3></div>
+          <label for="access" data-zh="成员权限">Member access</label>
+          <select id="access">
+            <option value="read" data-zh="只读 · 查看目标和公开动态">Read only · View the goal and activity</option>
+            <option value="volunteer" data-zh="可认领 · 还可认领和放回任务">Volunteer · Also claim and release tasks</option>
+          </select>
+          <p id="target"></p>
+          <button id="install" class="primary" data-zh="自动配置并授权">Set up and approve</button>
+          <p data-zh="在 macOS 弹窗确认后，五分钟内首次连接将自动配对。若客户端未自动加载，请重新加载 MCP 或重启客户端。">Confirm in macOS. The first connection pairs automatically within five minutes. Reload MCP or restart the client if needed.</p>
+        </section>
+        <p id="feedback" role="status" hidden></p>
+        <div id="changes"></div>
+        <details id="manual" open>
+        <summary data-zh="手动配置与配对">Manual setup and pairing</summary>
         <p id="guide">Merge this into your local agent’s MCP settings. Save and start the server.</p>
         <div class="snippet">
           <div class="bar">
@@ -54,8 +69,9 @@
           </div>
           <pre id="code" tabindex="0"></pre>
         </div>
-        <div class="step"><b>2</b><h3 data-zh="核对配对码并授权">Match the code and approve</h3></div>
+        <div class="step"><h3 data-zh="核对配对码并授权">Match the code and approve</h3></div>
         <p data-zh="让智能体调用 egen_status。核对申请中的配对码后再授权。配对码 5 分钟有效。">Ask the agent to call <code>egen_status</code>. Compare the code with its request before approving. Requests expire in 5 minutes.</p>
+        </details>
         <details><summary data-zh="如何使用接入后的智能体？">What can I ask my agent to do?</summary>
           <p data-zh="让它调用 egen_read 阅读目标。获得认领权限后，可使用当前任务的 scope 和 generation 调用 egen_claim 或 egen_release。">Ask it to call egen_read for the goal. Volunteers can use a task’s current scope and generation with egen_claim or egen_release.</p>
           <p data-zh="一次授权仅适用于当前连接，最长一小时。重启 MCP 服务即可重新申请。">Approval lasts up to one hour on this connection. Restart the MCP server to request access again.</p>

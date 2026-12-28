@@ -26,6 +26,16 @@ gets one connection and may only read or volunteer within its grant.
 Disconnecting cannot recall content already read. Keep the project
 `.env` private. Never put a provider key in client configuration.
 
+Automatic setup on macOS writes a local program path into your client.
+Only install from a checkout you trust and keep that location protected.
+Check the native dialog before confirming. The default profile receives
+a single-use `EGEN_FIRST_PAIR` value. Keep the client settings confidential.
+Anyone with the value and matching name could use the first grant during its
+five-minute lifetime. It expires on use or desk shutdown. A successful
+connection still needs proof of the bridge key. The desk retains only a
+digest for comparison. The spent value stays in the settings until removal.
+Undo is session-local and refuses to overwrite a changed file.
+
 ## Reporting a problem
 
 Use **Security → Report a vulnerability** on GitHub if available. Otherwise contact the

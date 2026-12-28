@@ -2573,3 +2573,26 @@ and incorrect proof. The UI reports a Boolean for Jev availability.
 This verifies local transport and access under one owner. Independent
 owners, third-party application sessions and live model quality remain
 outside this test.
+
+## Can the desk set up a client without copying settings?
+
+The baseline required manual configuration and a pairing-code comparison.
+The [installer tests](../../test/desk-install.test.ts) ran five round trips
+across TOML, YAML and JSON with comments. Duplicate installs and stale undo
+attempts refused to overwrite other settings. A separate test covered a
+cancelled confirmation, invalid YAML, a symlink, an expired grant and undo
+for a newly created file. All six tests passed in 101 ms including startup.
+
+An offline probe of disposable profiles used the installed Codex and
+OpenClaw CLIs to read the generated entry. Both reported the expected
+bridge path. The Python YAML parser in the Hermes environment also read
+that path. This did not start any personal client or establish how long
+a particular client retains a bridge.
+
+The [browser test](../../test/e2e/desk.test.ts) used an injected local
+confirmation in a temporary Codex home. The first stdio process read one
+goal and was refused a claim. The second process was refused a read. Undo
+restored the original file and the first process was refused a further
+read. Both trials passed in 2.92 and 2.99 seconds respectively. No model
+calls, external deliveries or usage charges were involved. Native dialog
+interaction and third-party hot reload remain outside the automated test.
