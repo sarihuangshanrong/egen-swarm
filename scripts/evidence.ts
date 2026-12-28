@@ -24,7 +24,8 @@ import { windowResults } from "./window-metrics.ts";
 import { isolatedResults } from "./isolated-metrics.ts";
 import { offerResults, reviewMs } from "./offer-metrics.ts";
 import { policies as reentryPolicies, reentryResults, reentryReviewMs } from "./reentry-metrics.ts";
-import { accuracy, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
+import { priceSource, typesafe, validRate } from "./jev-pricing.ts";
+import { accuracy, modelPriceMatches, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
 import { overlapResults } from "./overlap-metrics.ts";
 import { inspectionResults } from "./inspection-metrics.ts";
 import { coverageResults, releaseDeadlineMs } from "./release-attention.ts";
@@ -63,6 +64,22 @@ export function evidence(root: string, roadmap: string) {
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
     const metered = data.inference === "live" && Object.values(routes).some(route => route.model === data.model);
+    const rate = data.jevPricing ?? data.jevUsdPerRequest;
+    let comparisonRoute = data.model;
+    if (data.jevPricing !== undefined || data.jevPriceSource !== undefined) {
+      assert.equal(data.jevPricing, typesafe);
+      assert.equal(data.jevPriceSource, priceSource);
+      assert.equal(data.jevUsdPerRequest, undefined);
+      const models = new Set<string>();
+      for (const row of data.trials as Delivery[]) {
+        if (row.estimatedModelUsd !== null) assert.ok(modelPriceMatches(row, rate), "Invalid token estimate");
+        for (const input of row.jevInputs ?? []) if (input) models.add(input.model);
+      }
+      comparisonRoute = models.size === 1 ? JSON.stringify([data.model, rate, ...models]) : undefined;
+    } else if (rate != null) {
+      assert.equal(typeof rate, "number");
+      comparisonRoute = JSON.stringify([data.model, rate]);
+    }
     if (data.meter !== undefined) {
       const rows: Delivery[] = data.trials;
       const { attempts, matched, reads, elapsedMs } = data.meter;
@@ -280,10 +297,10 @@ export function evidence(root: string, roadmap: string) {
     if (data.experiment === "citation-history" || data.experiment === "history") {
       const live = data.experiment === "history";
       assert.equal(data.deadlineMs, live ? attentionDeadlineMs : findingDeadlineMs);
-      if (live) assert.ok(metered, "Unrecognized live history model");
+      if (live) assert.ok(metered || data.inference === "simulated", "Unrecognized live history model");
       else assert.equal(data.model, null);
       if (live) assert.equal(data.lookupDeadlineMs, findingDeadlineMs);
-      const scores = live ? compareHistory(data.trials, data.jevUsdPerRequest) : historyResults(data.trials);
+      const scores = live ? compareHistory(data.trials, rate) : historyResults(data.trials);
       assert.deepEqual(data.summary, scores.summary);
       assert.equal(data.complete, scores.complete);
       if ("comparison" in scores) assert.deepEqual(data.comparison, scores.comparison);
@@ -533,7 +550,7 @@ export function evidence(root: string, roadmap: string) {
       assert.equal(data.complete, completeAttention(rows, live));
       assert.deepEqual(data.summary, attentionSummary(rows));
       if (data.findings) {
-        const findings = decisionFindings(rows, data.findings.outcomes, live, data.jevUsdPerRequest);
+        const findings = decisionFindings(rows, data.findings.outcomes, live, rate);
         assert.deepEqual(data.findings, findings);
         if ("comparison" in findings) {
           const { reasons, estimatedModelSavingsPct } = findings.comparison;
@@ -545,10 +562,10 @@ export function evidence(root: string, roadmap: string) {
           + (item.usdPerVerified ?? "unknown") + ")").join(" · "));
       }
       if (live) {
-        const prices = attentionPrices(rows, data.jevUsdPerRequest);
+        const prices = attentionPrices(rows, rate);
         assert.deepEqual(data.prices, prices);
-        if (metered && data.complete && prices.priced && data.findings && ["rules", "magpie", "jev"].every(mode =>
-          data.findings.summary[mode].usdPerVerified !== null)) mixed.add(data.model);
+        if (metered && comparisonRoute && data.complete && prices.priced && data.findings && ["rules", "magpie", "jev"].every(mode =>
+          data.findings.summary[mode].usdPerVerified !== null)) mixed.add(comparisonRoute);
         console.log(file, "Estimated USD per correct on-time judgment · rules", prices.rules.usdPerCorrect ?? "unknown",
           "· Pi", prices.magpie.usdPerCorrect ?? "unknown", "· Jev with escalation", prices.jev.usdPerCorrect ?? "unknown");
       }
@@ -604,19 +621,19 @@ export function evidence(root: string, roadmap: string) {
     assert.deepEqual(summarize(arm("magpie")), data.magpie);
     assert.deepEqual(arm("jev").length ? summarize(arm("jev")) : null, data.hybrid);
     assert.equal(data.deadlineMs, 30_000);
-    assert.deepEqual(compareRelease(arm("rules"), arm("magpie"), arm("jev"), data.jevUsdPerRequest), data.comparison);
-    if (metered && matched && data.experiment === "paired" && data.jevUsdPerRequest > 0
+    assert.deepEqual(compareRelease(arm("rules"), arm("magpie"), arm("jev"), rate), data.comparison);
+    if (metered && comparisonRoute && matched && data.experiment === "paired" && validRate(rate)
       && rows.every(r => !r.incomplete && r.estimatedModelUsd !== null)
       && data.magpie.usdPerVerified > 0 && data.hybrid?.usdPerVerified > 0
       && data.comparison.reasons.every((reason: string) =>
         reason === "Lost verified delivery" || reason === "Additional missed wakes")
-      && arm("jev").every(r => r.jevCalls > 0) && arm("magpie").every(r => r.piCalls > 0)) paired.add(data.model);
-    const rate = data.comparison.estimatedModelSavingsPct;
+      && arm("jev").every(r => r.jevCalls > 0) && arm("magpie").every(r => r.piCalls > 0)) paired.add(comparisonRoute);
+    const savings = data.comparison.estimatedModelSavingsPct;
     console.log(file, "Pi verified", data.magpie.verified + "/" + data.magpie.attempted,
       "· estimated model USD per verified delivery", data.magpie.usdPerVerified?.toPrecision(4) ?? "unknown",
       "· Pi missed wakes", data.magpie.attention?.missed ?? "unknown",
       "· Jev route missed wakes", data.hybrid?.attention?.missed ?? "unknown",
-      "· Jev savings", rate == null ? "unknown" : rate.toFixed(2) + "%");
+      "· Jev savings", savings == null ? "unknown" : savings.toFixed(2) + "%");
     const limits = replacementLimits(arm("magpie"));
     if (limits) console.log("Hypothetical one-for-one break-even USD per request without fallback · pooled",
       limits.pooled.toPrecision(4), "· case range", limits.lowest.toPrecision(4), "to", limits.highest.toPrecision(4));
@@ -624,7 +641,7 @@ export function evidence(root: string, roadmap: string) {
   if (/^\| 6 · [^|]+\| Verified /m.test(roadmap)) {
     assert.ok(paired.size, "Missing priced, matched Jev and Pi evidence");
     assert.ok(mixed.size, "Missing complete priced mixed attention comparison");
-    assert.ok([...paired].some(model => mixed.has(model)), "Comparisons require the same Magpie route");
+    assert.ok([...paired].some(model => mixed.has(model)), "Comparisons require the same Magpie route and Jev pricing basis");
   }
   if (/^\| 7 · [^|]+\| Verified /m.test(roadmap)) {
     assert.ok(transfer, "Missing complete transfer controls");

@@ -178,7 +178,8 @@ test("A single Jev diagnostic hides provider errors and distinguishes a complete
   t.mock.method(globalThis, "fetch", async (_url: unknown, options: RequestInit) => {
     assert.equal(options.redirect, "error");
     if (++calls === 1) return new Response("private-error", { status: 451 });
-    return Response.json({ answers: { attention: { type: "choice", choice: "uncertain", confidence: 1,
+    return Response.json({ id: "private-diagnostic", model: "jev-1.14.0", usage: { input_tokens: 92, output_tokens: 7 },
+      answers: { attention: { type: "choice", choice: "uncertain", confidence: 1,
       probabilities: { wake: 0, wait: 0, uncertain: 1 } } } });
   });
   const failed = await checkJev("synthetic-key");
@@ -189,5 +190,9 @@ test("A single Jev diagnostic hides provider errors and distinguishes a complete
   const ok = await checkJev("synthetic-key");
   assert.ok(ok.completed);
   assert.equal(ok.decision, "uncertain");
+  assert.equal(ok.model, "jev-1.14.0");
+  assert.equal(ok.inputTokens, 92);
+  assert.equal(ok.tokens, 99);
+  assert.doesNotMatch(JSON.stringify(ok), /private-diagnostic/);
   assert.equal(calls, 2);
 });

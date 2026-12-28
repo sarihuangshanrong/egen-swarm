@@ -76,6 +76,30 @@ only when separately authorized. Subtract earlier attempts yourself.
 The limits apply to one invocation and are not shared with the desk,
 other commands or concurrent processes.
 
+#### TypeSafe input pricing
+
+Preview the public global schedule without calling a model.
+
+```sh
+npm run measure -- --mixed --zcode --plan --jev-pricing=typesafe --max-jev=7
+```
+
+The example should stop one request short of the required eight.
+The pricing option is available for `--paired`, `--mixed` and
+`--history`. Leave `JEV_USD_PER_REQUEST` unset when using it. The
+option selects the [published estimate](https://typesafe.ai/pricing)
+reviewed on 2026-12-28. Review that schedule before use. It covers
+the global endpoint only. The [model alias](https://docs.typesafe.ai/models)
+can move. Inspect the returned version, UTC day and input count for
+each classified request. The model response reports input and output
+separately. Output is excluded from the dollar estimate.
+
+An unsupported version, missing input count, failed response or
+request spanning midnight UTC leaves its price unknown. A diagnostic
+can show the returned version and input count independently of whether
+a price was configured. No option verifies a bill, grants access or
+changes the request limit. See the [fixture results](evidence/README.md#what-does-one-jev-decision-cost).
+
 #### Late usage estimates in a comparison
 
 The five metered commands read local Magpie usage after the last
@@ -771,7 +795,8 @@ and the two always-wait routes. These checks need no live credentials.
 
 The [optional live comparison](product/evaluation.md#matched-history-judgments)
 uses `npm run measure -- --history` with authorized Magpie access,
-`TYPESAFE_API_KEY` and a positive `JEV_USD_PER_REQUEST`. It can incur
+`TYPESAFE_API_KEY` and [input pricing](#typesafe-input-pricing) or a
+verified flat fee. It can incur
 charges for up to 24 Jev and 48 GLM calls. Check the approved budget
 before running it. It is excluded from automated acceptance. Inspect
 route costs separately from the comparison verdict. An incomplete or

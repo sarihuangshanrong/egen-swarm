@@ -13,7 +13,7 @@ export async function checkJev(key: string) {
   return {
     httpStatus: receipt.httpStatus ?? null, completed: receipt.completed === true,
     expected, decision: receipt.completed ? answer : null, elapsedMs: Math.ceil(performance.now() - start),
-    tokens: receipt.tokens ?? null,
+    tokens: receipt.tokens ?? null, inputTokens: receipt.jevInput?.tokens ?? null, model: receipt.jevInput?.model ?? null,
   };
 }
 

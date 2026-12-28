@@ -2484,3 +2484,22 @@ unaltered files against a hypothetical verified Stage 6. Fail if the
 fixture qualifies, if ordinary development review rejects accurate
 simulated data, or if a changed count of matched requests survives
 review. Do not alter the actual roadmap.
+
+### Does the meter count Jev input or total tokens?
+
+Use the [TypeSafe price schedule](https://typesafe.ai/pricing) reviewed
+on 2026-12-28 and the [versioned model table](https://docs.typesafe.ai/models).
+The previous runner accepts only a flat fee. Compare two completed Jev
+requests with unequal input counts, output tokens, and one paid Pi
+escalation. For the global endpoint require $0.042 per million input
+tokens for Jev 1.14 and $0.021 for 1.16 during its introductory window
+through 2026-12-31 UTC. Recheck the following day. Do not price a
+missing version, an alias, unknown model, missing input count, failed
+classifier, ambiguous date or conflicting price configuration.
+
+Use a 30-second limit per synthetic matrix. Check both release orders
+and the eight mixed cases. Count simulated sends, findings, deliveries,
+misses, prices and elapsed time. A plan must send no inference.
+Recalculate each row and reject altered input counts or mismatched
+pricing sources. Retain prior flat-price reports. Never classify
+a test provider as an actual charge.

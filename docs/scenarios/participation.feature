@@ -340,3 +340,12 @@ Feature: Joining a space and deciding when to participate
     When the reviewer evaluates the two reports against the live milestone
     Then the reports identify simulated inference and cannot satisfy the milestone
     And the reviewer can still check their redacted results and reject inconsistent totals
+
+  @ES-03 @ES-09 @ES-21
+  Scenario: Estimate Jev input charges from the classifier's actual model
+    Given an owner selects the published TypeSafe schedule for a comparison
+    When two decisions have different input lengths and one needs a Pi escalation
+    Then each Jev estimate counts input tokens only at the returned model's rate
+    And the Pi charge is counted once
+    And missing usage or an unresolved model version leaves the comparison unpriced
+    And the public activity contains no provider identifier or billing detail

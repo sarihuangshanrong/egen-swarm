@@ -1,3 +1,4 @@
+import type { JevRate } from "./jev-pricing.ts";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import { finding, prepareInspection, type CheckResult } from "../src/check-evidence.ts";
@@ -32,7 +33,7 @@ export function deliverDecision(row: AttentionRow, lookup = queryArchive): Deliv
   return { caseId, mode, result, launches, error, wallUs: Math.ceil((performance.now() - start) * 1000) };
 }
 
-export function decisionFindings(rows: AttentionRow[], outcomes: Delivery[], live: boolean, rate?: number | null) {
+export function decisionFindings(rows: AttentionRow[], outcomes: Delivery[], live: boolean, rate?: JevRate | null) {
   const expected = plan(live);
   const complete = completeAttention(rows, live);
   assert.ok(outcomes.length === rows.length && rows.length <= expected.length);

@@ -1,3 +1,4 @@
+import { priceSource, typesafe, validRate, type JevRate } from "./jev-pricing.ts";
 import { jevConfig } from "../src/jev-config.ts";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -34,10 +35,11 @@ if (!option || (offline && flags.length) || (!offline && !maximumRequests)
 }
 const requestLimits: { jev?: number; pi?: number } = {};
 for (const flag of flags) {
+  if (flag === "--jev-pricing=typesafe" && maximumRequests?.jev) continue;
   if (flag === "--plan" || flag === "--zcode") continue;
   const match = /^--max-(jev|pi)=(0|[1-9][0-9]*)$/.exec(flag);
   if (!match || !Number.isSafeInteger(Number(match[2]))) {
-    console.error("Choose --plan, --zcode, --max-jev=N or --max-pi=N. Limits must be nonnegative integers.");
+    console.error("Choose --plan, --zcode, --jev-pricing=typesafe, --max-jev=N or --max-pi=N. Limits must be nonnegative integers.");
     process.exit(1);
   }
   requestLimits[match[1] === "jev" ? "jev" : "pi"] = Number(match[2]);
@@ -60,17 +62,20 @@ const provider = flags.includes("--zcode") ? "zcode" : "zhipu";
 const engine = () => magpieEngine(undefined, undefined, provider);
 const usesJev = Boolean(maximumRequests?.jev);
 const { key: jevKey, rate } = usesJev ? jevConfig() : { key: undefined, rate: undefined };
-const jevUsd = usesJev && rate?.trim() ? Number(rate) : undefined;
+const byInput = flags.includes("--jev-pricing=typesafe");
+if (byInput && rate) throw new Error("Choose TypeSafe input pricing or JEV_USD_PER_REQUEST, never both");
+const jevUsd: JevRate | undefined = byInput ? typesafe : rate ? Number(rate) : undefined;
+const tariff = byInput ? { jevPricing: typesafe, jevPriceSource: priceSource } : { jevUsdPerRequest: jevUsd ?? null };
 if (flags.includes("--plan")) {
   const route = await inspectRoute(provider).catch((error: unknown) => {
     if (!(error instanceof MagpieError)) throw error;
     console.error(error.message);
     return undefined;
   });
-  const priced = jevUsd !== undefined && Number.isFinite(jevUsd) && jevUsd > 0;
+  const priced = validRate(jevUsd);
   const listed = route ? Boolean(route.id) : null;
   console.log(JSON.stringify({ experiment: option.slice(2), provider, model: routes[provider].model,
-    listed, maximumRequests, ...budget, jev: usesJev ? { keyConfigured: Boolean(jevKey), positiveRateConfigured: priced } : null,
+    listed, maximumRequests, ...budget, jev: usesJev ? { keyConfigured: Boolean(jevKey), positiveRateConfigured: priced, ...(byInput && tariff) } : null,
     inference: "none", upstreamAccess: "untested", pricing: "unverified" }));
   process.exit(fits && listed && (!usesJev || (jevKey && priced)) ? 0 : 1);
 }
@@ -78,11 +83,11 @@ if (usesJev && !jevKey) {
   console.error("No TYPESAFE_API_KEY. No paired trial or savings claim can be made.");
   process.exit(1);
 }
-if (jevUsd !== undefined && (!Number.isFinite(jevUsd) || jevUsd <= 0)) throw new Error("Invalid Jev request rate");
+if (jevUsd !== undefined && !validRate(jevUsd)) throw new Error("Invalid Jev request rate");
 
-if (option === "--history" && !jevUsd) throw new Error("History comparison requires JEV_USD_PER_REQUEST");
+if (option === "--history" && !jevUsd) throw new Error("History comparison requires JEV_USD_PER_REQUEST or --jev-pricing=typesafe");
 
-if (provider === "zcode" && usesJev && !jevUsd) throw new Error("ZCode comparison requires JEV_USD_PER_REQUEST");
+if (provider === "zcode" && usesJev && !jevUsd) throw new Error("ZCode comparison requires JEV_USD_PER_REQUEST or --jev-pricing=typesafe");
 
 function reconcile(attempts: Receipt[]) {
   return reconcilePrices(attempts, provider, timeout => {
@@ -134,7 +139,7 @@ async function delivery() {
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   const group = (mode: string) => trials.filter(r => r.mode === mode);
   return {
-    meter, deadlineMs, jevUsdPerRequest: jevUsd ?? null, rules: summarize(group("rules")),
+    meter, deadlineMs, ...tariff, rules: summarize(group("rules")),
     magpie: summarize(group("magpie")), hybrid: group("jev").length ? summarize(group("jev")) : null,
     comparison: compareRelease(group("rules"), group("magpie"), group("jev"), jevUsd), trials,
   };
@@ -156,7 +161,7 @@ async function attention() {
   const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   return {
-    ...(!offline && { meter }), deadlineMs: attentionDeadlineMs, jevUsdPerRequest: jevUsd ?? null,
+    ...(!offline && { meter }), deadlineMs: attentionDeadlineMs, ...tariff,
     complete: completeAttention(trials, !offline),
     prices: offline ? undefined : attentionPrices(trials, jevUsd),
     findings: decisionFindings(trials, trials.map(row => deliverDecision(row)), !offline, jevUsd),
@@ -168,7 +173,7 @@ async function history() {
   const rows = await runHistory(await engine(), jevClassifier(jevKey!));
   const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
-  return { meter, deadlineMs: attentionDeadlineMs, lookupDeadlineMs: findingDeadlineMs, jevUsdPerRequest: jevUsd,
+  return { meter, deadlineMs: attentionDeadlineMs, lookupDeadlineMs: findingDeadlineMs, ...tariff,
     ...compareHistory(trials, jevUsd), trials };
 }
 

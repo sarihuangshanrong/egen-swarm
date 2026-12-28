@@ -33,6 +33,7 @@ export interface Receipt {
   responseId?: string;
   httpStatus?: number;
   tokens?: number;
+  jevInput?: { model: string; tokens: number; day: string };
   completed?: boolean;
 }
 
@@ -96,7 +97,21 @@ export function jevClassifier(apiKey: string): Classifier {
       },
     }, {
       apiKey, signal, maxRetries: 0,
-      fetch: (url, options) => fetch(url, { ...options, redirect: "error" }),
+      fetch: async (url, options) => {
+        const day = new Date().toISOString().slice(0, 10);
+        const response = await fetch(url, { ...options, redirect: "error" });
+        // Pi reports the requested alias and total tokens. Only the global
+        // endpoint's versioned response can establish the input estimate.
+        if (receipt && response.ok && String(url) === "https://api.typesafe.ai/v1/systemone") {
+          const body = await response.clone().json().catch(() => undefined);
+          const tokens = body?.usage?.input_tokens;
+          if (typeof body?.model === "string" && /^jev-\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(body.model)
+            && Number.isSafeInteger(tokens) && tokens > 0 && day === new Date().toISOString().slice(0, 10)) {
+            receipt.jevInput = { model: body.model, tokens, day };
+          }
+        }
+        return response;
+      },
       onResponse({ status }) { if (receipt) receipt.httpStatus = status; },
     });
     account(receipt, result);

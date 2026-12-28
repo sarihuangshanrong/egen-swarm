@@ -683,7 +683,15 @@ Retest [Five timing controls](evidence/README.md#what-if-the-last-price-arrives-
 
 Gap Simulated rates establish no savings. Independent owners, user review, restored Jev access, approved inference and verified prices remain outstanding.
 
-Next Verify the release archive on both supported runtimes. Check how the reviewer accounts for operator provenance independently of matched pricing. Do not repeat paid requests on unchanged evidence.
+Observed Both archive checks passed. The public TypeSafe tariff depends on input length and the model version, but the ZCode comparison required a flat fee. Total token counts included free output.
+
+Decision Support an explicit global input schedule with a versioned source, UTC date and provider input count. Keep previous flat fee reports readable. Require a consistent pricing basis for paired and mixed evidence.
+
+Retest [Three fixture matrices](evidence/README.md#what-does-one-jev-decision-cost) matched token totals and Pi escalations. All three were 2.1% more expensive under forced escalation. No live benefit is established.
+
+Gap A public schedule does not prove billed amounts, authorized service access or two independently provisioned operators. The earlier rejection, remaining allowance and original requester decision are unresolved.
+
+Next Rehearse both runtime installations and verify the remaining operator evidence separately from matched pricing. Preserve the unresolved live comparison until the access and request limits change.
 
 ## Stage 7 · Continuity
 

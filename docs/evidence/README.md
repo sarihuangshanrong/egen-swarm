@@ -6,6 +6,46 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## What does one Jev decision cost?
+
+**2026-12-28 · Public schedule, simulated usage.** The old command
+required a flat rate for ZCode and rejected the input pricing option.
+[TypeSafe prices input tokens](https://typesafe.ai/pricing). The
+[model table](https://docs.typesafe.ai/models) distinguishes the
+`jev-latest` alias from the version that actually responds. The
+[API response](https://docs.typesafe.ai/api/system-one) includes usage.
+The global schedule reviewed here prices one million input tokens
+at $0.042, with a $0.021 introductory rate on Jev 1.16 through
+2026-12-31 UTC. The estimate excludes output tokens. The US-only
+endpoint has [different pricing](https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost)
+and is outside this calculation.
+
+The fixture reported 1,000 input and 125 output tokens on Jev 1.14.
+Every classifier response escalated to a simulated $0.002 Pi call.
+Both passes used the same inputs. The table compares the Pi and
+hybrid routes, including the cost of unsuccessful attempts
+in each unit price. Times include the controls and process setup.
+
+| Trial | Pi / Jev sends across routes | Verified per model route | Pi USD per verified result | Hybrid USD per verified result | First / repeat ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Paired release | 32 / 16 | 6 of 6 | 0.005333 | 0.005445 | 321 / 267 |
+| Mixed findings | 16 / 8 | 8 of 8 | 0.002 | 0.002042 | 1,797 / 1,806 |
+| History | 48 / 24 | 16 of 24 | 0.003 | 0.003063 | 3,587 / 3,547 |
+
+There were no missed wakes. Each model route made four unnecessary
+reads on mixed requests and lost four history conflicts. Escalating
+every time added 2.1% to these simulated unit costs. A separate
+two-request check billed 100 discounted and 200 standard input
+tokens plus one Pi escalation at $0.0020105 in total. The following
+day the same 100 tokens used the standard rate. The reviewer refused
+a changed source or altered count for each matrix.
+
+The [read-only preview](../acceptance.md#typesafe-input-pricing)
+found the requested ZCode route and recognized the public schedule.
+It still reported shortfalls of one Jev request for mixed and 17 for
+paired. No new Jev or Magpie inference was attempted. The earlier HTTP
+451 remains unresolved. Actual account costs and quality remain unknown.
+
 ## What if the last price arrives late?
 
 **2026-12-28 · Scripted responses and a temporary local usage CLI.**
@@ -980,7 +1020,7 @@ call and no escalation. They say nothing about the price or accuracy of Jev.
 An [accounting counterexample](../../test/metrics.test.ts) supplied a synthetic zero
 total for a hybrid route with calls to both backends. The comparison mistakenly
 reported 100% savings. No published trial used that input. The release comparison now
-requires a positive flat rate, reconciles classifier-only totals to the rate and requires
+requires a positive tariff, reconciles classifier-only totals to that tariff and requires
 additional cost for Pi escalation. Missing prices and inconsistent totals leave savings
 unknown. Even a consistent estimate still requires provider records to verify the bill.
 
@@ -3074,16 +3114,17 @@ For the five live `measure` commands, append `--plan` to read the local
 model list and check configuration without starting inference or reading
 usage. The default Pi route remains Zhipu. Append `--zcode` to select
 the exact ZCode model for both direct calls and escalations. ZCode
-comparisons with Jev require a positive flat rate. Use the same provider
-for paired and mixed evidence. The desk setting does not change these
+comparisons with Jev require a positive tariff. Keep the same Magpie
+route and Jev pricing basis for paired and mixed evidence. The desk setting does not change these
 experiments. Removing `--plan` can incur the full request counts above.
 Use [per-run allowances](../acceptance.md#checking-the-request-allowance)
 to reject a comparison that may exceed the remaining approved requests.
 
 Each Jev run requires an authorized [runtime key](../acceptance.md#connecting-an-agent-from-the-local-desk).
 For a verified flat per-request tariff only, set `JEV_USD_PER_REQUEST` to the positive USD
-rate your account pays. Leave it unset for unknown, token-based or variable pricing. In
-that case request counts remain useful and savings stay unknown. The classifier is
+rate your account pays. Leave it unset for token-based pricing and use
+[`--jev-pricing=typesafe`](../acceptance.md#typesafe-input-pricing) only when
+the public global schedule applies. Unknown prices cannot support savings. The classifier is
 `jev-latest`. Both live release routes use the same per-member four-call limit, 15-second attention
 deadline and approved observation. A clear classification bypasses chat. Uncertainty can
 invoke Pi. The first incomplete call stops new release, mixed or history trials. The

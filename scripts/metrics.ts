@@ -1,3 +1,4 @@
+import { classifierCost, typesafe, validRate, type JevRate } from "./jev-pricing.ts";
 import { matchesRoute, type MagpieProvider } from "../src/magpie-routes.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { parse } from "csv-parse/sync";
@@ -89,23 +90,24 @@ export async function reconcilePrices(attempts: Receipt[], provider: MagpieProvi
   return { prices, meter: { attempts: remote.length, matched: prices.size, reads, elapsedMs: Math.ceil(now() - started) } };
 }
 
-export function usage(attempts: Receipt[], prices: Map<Receipt, number>, jevUsd?: number) {
+export function usage(attempts: Receipt[], prices: Map<Receipt, number>, jevUsd?: JevRate) {
   const pi = attempts.filter(r => r.backend === "remote");
   const jev = attempts.filter(r => r.backend === "jev");
   const piEstimatesUsd = pi.map(r => prices.get(r) ?? null);
-  const classifierCost = jev.length === 0 ? 0
-    : jevUsd && jevUsd > 0 && jev.every(r => r.completed) ? jev.length * jevUsd : null;
+  const jevInputs = jev.length && jevUsd === typesafe ? jev.map(r => r.jevInput ?? null) : undefined;
+  const cost = jev.every(r => r.completed) ? classifierCost(jev.length, jevUsd, jevInputs) : null;
   const incomplete = attempts.filter(r => !r.completed).length;
   const jevFailureStatuses = jev.filter(r => !r.completed).map(({ httpStatus }) =>
     httpStatus && Number.isInteger(httpStatus) && httpStatus >= 100 && httpStatus <= 599 ? httpStatus : null);
   return {
+    ...(jevInputs && { jevInputs }),
     ...(jevFailureStatuses.length && { jevFailureStatuses }),
     ...(pi.length && { piEstimatesUsd }),
     piCalls: pi.length, jevCalls: jev.length, incomplete,
     piTokens: sum(pi.map(r => r.tokens)), jevTokens: sum(jev.map(r => r.tokens)),
     // A truncated stream can still be billed. A failed classifier has no confirmed tariff.
     estimatedModelUsd: pi.length + jev.length !== attempts.length ? null
-      : sum([...piEstimatesUsd, classifierCost]),
+      : sum([...piEstimatesUsd, cost]),
   };
 }
 
@@ -141,7 +143,7 @@ export function summarize(rows: Delivery[]) {
   };
 }
 
-export function compare(pi: Delivery[], hybrid: Delivery[], jevUsd?: number | null) {
+export function compare(pi: Delivery[], hybrid: Delivery[], jevUsd?: JevRate | null) {
   if (!hybrid.length) return { estimatedModelSavingsPct: null, reasons: ["Jev was not measured"] };
   const baseline = summarize(pi);
   const candidate = summarize(hybrid);
@@ -153,7 +155,7 @@ export function compare(pi: Delivery[], hybrid: Delivery[], jevUsd?: number | nu
   }
   if (pi.some(r => r.piCalls < 1 || r.jevCalls) || hybrid.some(r => !r.jevCalls)) reasons.push("Route not exercised");
   if ([...pi, ...hybrid].some(r => r.estimatedModelUsd === 0)) reasons.push("Unpriced live request");
-  if (jevUsd == null || !Number.isFinite(jevUsd) || jevUsd <= 0) {
+  if (!validRate(jevUsd)) {
     reasons.push("Missing positive Jev tariff");
   } else if ([...pi, ...hybrid].some(r => !modelPriceMatches(r, jevUsd))) {
     reasons.push("Missing or inconsistent per-call estimates");
@@ -216,19 +218,17 @@ export function releaseGaps(rules: Delivery[], pi: Delivery[], hybrid: Delivery[
 
 // Check one redacted estimate per Pi request, including each escalation.
 // A positive difference over the Jev tariff can still hide missing charges.
-export function modelPriceMatches(row: Pick<Delivery, "piCalls" | "piEstimatesUsd" | "jevCalls" | "estimatedModelUsd">,
-  jevUsd?: number | null) {
+export function modelPriceMatches(row: Pick<Delivery, "piCalls" | "piEstimatesUsd" | "jevCalls" | "jevInputs" | "estimatedModelUsd">,
+  jevUsd?: JevRate | null) {
   const { piCalls, jevCalls, estimatedModelUsd, piEstimatesUsd = [] } = row;
   if (!Number.isSafeInteger(jevCalls) || jevCalls < 0 || !Number.isSafeInteger(piCalls)
     || !Array.isArray(piEstimatesUsd) || piEstimatesUsd.length !== piCalls
     || piEstimatesUsd.some(n => n === null || !Number.isFinite(n) || n <= 0)
     || estimatedModelUsd === null || !Number.isFinite(estimatedModelUsd)) return false;
-  const rate = jevUsd ?? 0;
-  if (jevCalls && (!Number.isFinite(rate) || rate <= 0)) return false;
-  return estimatedModelUsd === sum([...piEstimatesUsd, jevCalls ? rate * jevCalls : 0]);
+  return estimatedModelUsd === sum([...piEstimatesUsd, classifierCost(jevCalls, jevUsd, row.jevInputs)]);
 }
 
-export function compareRelease(rules: Delivery[], pi: Delivery[], hybrid: Delivery[], jevUsd?: number | null) {
+export function compareRelease(rules: Delivery[], pi: Delivery[], hybrid: Delivery[], jevUsd?: JevRate | null) {
   const comparison = compare(pi, hybrid, jevUsd);
   if (!hybrid.length) return comparison;
   const reasons = [...comparison.reasons, ...releaseGaps(rules, pi, hybrid)];

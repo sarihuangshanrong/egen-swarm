@@ -314,3 +314,22 @@ test("Gateway rechecks keep one export and cannot extend the price deadline", as
     assert.equal(none.meter.reads, 0);
   }
 });
+
+test("Only resolved TypeSafe input units qualify for a version-specific estimate", async () => {
+  const { typesafe } = await import("../scripts/jev-pricing.ts");
+  const input = { model: "jev-1.16.0", tokens: 100, day: "2026-12-31" };
+  const pi: Receipt = { backend: "remote", completed: true };
+  const jev: Receipt = { backend: "jev", completed: true, tokens: 125, jevInput: input };
+  const other: Receipt = { ...jev, tokens: 225, jevInput: { ...input, tokens: 200, model: "jev-1.14.0" } };
+  const priced = usage([pi, jev, other], new Map([[pi, 0.002]]), typesafe);
+  assert.equal(priced.estimatedModelUsd, 0.0020105);
+  assert.equal(priced.jevTokens, 350);
+  assert.equal(usage([{ ...jev, jevInput: { ...input, day: "2027-01-01" } }], new Map(), typesafe).estimatedModelUsd, 0.0000042);
+  for (const bad of [{ tokens: 0 }, { tokens: 1.1 }, { day: "2026-12-32" }, { model: "jev-latest" },
+    { model: "jev-9.99.0" }, { day: "2026-12-15" }]) {
+    assert.equal(usage([{ ...jev, jevInput: { ...input, ...bad } }], new Map(), typesafe).estimatedModelUsd, null);
+  }
+  for (const bad of [{ ...jev, completed: false }, { ...jev, jevInput: undefined }]) {
+    assert.equal(usage([jev, bad], new Map(), typesafe).estimatedModelUsd, null);
+  }
+});

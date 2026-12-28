@@ -1,3 +1,4 @@
+import type { JevRate } from "./jev-pricing.ts";
 import { InnerWorld, type Classifier, type Decision, type PiEngine, type Receipt } from "../src/inner-world.ts";
 import { finding, parseCheckPacket } from "../src/check-evidence.ts";
 import { AgentMemory } from "../src/memory.ts";
@@ -103,7 +104,7 @@ export function completeAttention(rows: AttentionRow[], live: boolean) {
 }
 
 // Response coverage, cost attribution and decision quality are separate questions.
-export function attentionPrices(rows: AttentionRow[], jevUsd?: number | null) {
+export function attentionPrices(rows: AttentionRow[], jevUsd?: JevRate | null) {
   const complete = completeAttention(rows, true);
   function price(mode: "magpie" | "jev" | "rules") {
     const group = rows.filter(r => r.mode === mode);

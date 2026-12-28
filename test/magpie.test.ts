@@ -226,10 +226,15 @@ test("Measurement preview reads only the local catalog and never starts a paid c
     listed: true, maximumRequests: { pi: 48, jev: 24 }, jev: { keyConfigured: true, positiveRateConfigured: true },
     inference: "none", upstreamAccess: "untested", pricing: "unverified" });
   await assert.rejects(preview(args), { code: 1, stdout: /"positiveRateConfigured":false/ });
+  const tokenPlan = JSON.parse((await preview([...args, "--jev-pricing=typesafe"])).stdout);
+  assert.equal(tokenPlan.jev.jevPricing, "typesafe-global-2026-12-28");
+  assert.equal(tokenPlan.jev.positiveRateConfigured, true);
+  assert.equal(tokenPlan.inference, "none");
+  assert.equal(tokenPlan.pricing, "unverified");
   await assert.rejects(preview(["--baseline", "--plan"]), { code: 1, stdout: /"listed":false/ });
   await assert.rejects(preview(["--mixed", "--zcode"]), { code: 1, stderr: /requires JEV_USD_PER_REQUEST/ });
   for (const invalid of [["--mixed-rules", "--zcode"], [...args, "--plan"], ["--paired", "--z-code"]]) {
     await assert.rejects(preview(invalid), { code: 1, stderr: /Choose/ });
   }
-  assert.deepEqual(requests, Array(3).fill("GET /v1/models"));
+  assert.deepEqual(requests, Array(4).fill("GET /v1/models"));
 });

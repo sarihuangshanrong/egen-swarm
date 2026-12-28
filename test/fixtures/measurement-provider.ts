@@ -20,7 +20,8 @@ globalThis.fetch = async input => {
     }
     if (fault === "race") await delay(30);
     if (fault === "malformed") return Response.json({ answers: {} });
-    return Response.json({ id: "sensitive-id", answers: { attention: {
+    return Response.json({ id: "sensitive-id", model: "jev-1.14.0",
+      usage: { input_tokens: 1000, output_tokens: 125 }, answers: { attention: {
       type: "choice", choice: "uncertain", confidence: 1, probabilities: { wait: 0, wake: 0, uncertain: 1 },
     } } });
   }

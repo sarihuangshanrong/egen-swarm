@@ -1,3 +1,4 @@
+import type { JevRate } from "./jev-pricing.ts";
 import assert from "node:assert/strict";
 import { finding, type CheckResult } from "../src/check-evidence.ts";
 import { currentEvidence, historyExcerpt } from "../src/check-history.ts";
@@ -72,7 +73,7 @@ export async function runHistory(pi: PiEngine, jev: Classifier, query = queryArc
   return rows;
 }
 
-export function compareHistory(rows: PricedHistory[], rate?: number | null) {
+export function compareHistory(rows: PricedHistory[], rate?: JevRate | null) {
   assert.ok(rows.length > 0 && rows.length <= comparisonPlan.length);
   const checked = rows.map((r, i) => {
     const { snapshot, scenario, reverse, mode, actual, assessmentMs, deliveryMs, launches, error, result } = r;

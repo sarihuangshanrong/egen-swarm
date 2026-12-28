@@ -20,6 +20,7 @@ function runExperiment(t: TestContext, experiment: string, fault: string, flags:
     resolve(import.meta.dirname, "../scripts/measure.ts"), "--" + experiment, "--zcode", ...flags], {
     cwd, encoding: "utf8", timeout: 30_000, env: { PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT,
       EGEN_IGNORE_DOTENV: "1", EGEN_TEST_FAULT: fault, JEV_API_KEY: "fixture-only", JEV_USD_PER_REQUEST: "0.001",
+      ...(flags.includes("--jev-pricing=typesafe") && { JEV_USD_PER_REQUEST: "" }),
       MAGPIE_BASE_URL: "http://127.0.0.1:1/v1", MAGPIE_CLI: meter, NODE_NO_WARNINGS: "1" },
   });
   assert.equal(run.status, status, run.stderr);
@@ -34,7 +35,8 @@ function runExperiment(t: TestContext, experiment: string, fault: string, flags:
     const matched = report.trials.flatMap((r: { piEstimatesUsd?: number[] }) => r.piEstimatesUsd ?? []).filter(Boolean).length;
     t.diagnostic(JSON.stringify({ timing, status: run.status, reads, matched, sends: calls.length,
       elapsed: Math.ceil(performance.now() - started), meter: report.meter, inference: report.inference,
-      pi: report.findings?.summary.magpie ?? report.magpie, hybrid: report.findings?.summary.jev ?? report.hybrid }));
+      pi: report.findings?.summary.magpie ?? report.magpie ?? report.summary?.magpie,
+      hybrid: report.findings?.summary.jev ?? report.hybrid ?? report.summary?.jev }));
     assert.equal(report.meter.reads, reads);
     assert.equal(report.meter.matched, matched);
   }
@@ -146,6 +148,7 @@ test("The whole experiment must fit each supplied request allowance before eithe
     assert.equal(out.shortfall.jev ?? 0, Math.max(out.maximumRequests.jev - 7, 0));
   }
   assert.deepEqual(JSON.parse(run("mixed", ["--max-jev=7"], 1)).shortfall, { jev: 1 });
+  assert.match(run("mixed", ["--plan", "--jev-pricing=typesafe"], 1), /never both/);
   for (const invalid of [["--max-jev=7", "--max-jev=8"], ["--max-jev=-1"], ["--max-pi=1.2"],
     ["--max-pi=9007199254740992"], ["--max-jev="]]) {
     assert.match(run("paired", invalid, 1), /Choose/);
@@ -210,5 +213,30 @@ test("Simulated provider and meter cannot qualify as live evidence", t => {
   for (const invalid of [{ matched: 0 }, { attempts: 17 }, { reads: 0 }, { reads: 4 }, { elapsedMs: -1 }]) {
     writeFileSync(path, JSON.stringify({ ...mixed, meter: { ...mixed.meter, ...invalid } }));
     assert.throws(() => evidence(dir, ""), assert.AssertionError);
+  }
+});
+
+test("Recalculate TypeSafe input estimates across the release, mixed and history trials", t => {
+  const dir = mkdtempSync(join(tmpdir(), "egen-token-review-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const experiment of ["paired", "mixed", "history"]) {
+    const { report, calls } = runExperiment(t, experiment, "meter", ["--jev-pricing=typesafe"], 0, "immediate");
+    assert.equal(report.jevUsdPerRequest, undefined);
+    assert.equal(report.jevPricing, "typesafe-global-2026-12-28");
+    const path = join(dir, experiment + ".json");
+    writeFileSync(path, JSON.stringify(report));
+    assert.doesNotThrow(() => evidence(dir, ""));
+    const rows = report.trials.filter((r: { jevCalls: number }) => r.jevCalls);
+    const first = rows[0];
+    assert.equal(first.jevInputs[0].model, "jev-1.14.0");
+    assert.equal(first.jevTokens, first.jevCalls * 1125);
+    assert.equal(first.estimatedModelUsd, Number((first.jevCalls * 0.000042 + first.piCalls * 0.002).toPrecision(12)));
+    assert.equal(rows.flatMap((r: { jevInputs: unknown[] }) => r.jevInputs).length, calls.filter(c => c === "jev").length);
+    writeFileSync(path, JSON.stringify({ ...report, jevPriceSource: "unverified" }));
+    assert.throws(() => evidence(dir, ""), assert.AssertionError);
+    first.jevInputs[0].tokens++;
+    writeFileSync(path, JSON.stringify(report));
+    assert.throws(() => evidence(dir, ""), /Invalid token estimate/);
+    rmSync(path);
   }
 });
