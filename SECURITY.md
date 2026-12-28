@@ -14,6 +14,18 @@ observation to TypeSafe and can escalate to Magpie. Use an authorized runtime cr
 Do not commit response identifiers, account details, original usage exports or personal
 notebooks. Review the [measurement boundary](docs/evidence/README.md) before live trials.
 
+## Local browser access
+
+The [desk](docs/acceptance.md#connecting-an-agent-from-the-local-desk)
+listens on IPv4 loopback only. Run it on a trusted single-user machine.
+Anyone able to operate the local browser or run local programs may be
+able to act as the desk owner. Browser origin checks do not authenticate
+an OS user. Do not forward the port, expose it through a proxy or use it
+on shared infrastructure. Approve only codes you recognize. The bridge
+gets one connection and may only read or volunteer within its grant.
+Disconnecting cannot recall content already read. Keep the project
+`.env` private. Never put a provider key in client configuration.
+
 ## Reporting a problem
 
 Use **Security → Report a vulnerability** on GitHub if available. Otherwise contact the

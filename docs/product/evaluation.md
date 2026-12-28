@@ -1897,3 +1897,14 @@ is still active. Reject each transition. Keep offline release preparation
 available during both blocks and accept the sequence with all reviews
 verified. Run the status checks in ten seconds without inference or
 publication. This checks sequencing only.
+
+## Can a user connect a local agent from a browser?
+
+Start from the read-only replay. A new user should be able to pair a local
+stdio MCP client, see its request, compare its code and allow reading or
+volunteering without giving it execution rights. Before consent, after
+disconnect and on a stale generation the same client must have no write
+access. Try a second client, a conflicting claim, a revoked connection,
+a mismatched web origin and a fake dotenv credential. Verify desktop
+and mobile layouts within 30 seconds per test. Count every tool attempt
+in the integration case. Use a disposable room and no model provider.

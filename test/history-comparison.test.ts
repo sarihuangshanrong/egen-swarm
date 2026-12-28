@@ -91,7 +91,7 @@ test("ES-03: incomplete classification stops the matrix and missing pricing stop
   assert.equal(partial.summary.jev!.incomplete, 1);
   assert.equal(partial.comparison.estimatedModelSavingsPct, null);
   const run = spawnSync(process.execPath, ["scripts/measure.ts", "--history"], {
-    env: { TYPESAFE_API_KEY: "synthetic", MAGPIE_BASE_URL: "invalid" }, encoding: "utf8",
+    env: { EGEN_IGNORE_DOTENV: "1", TYPESAFE_API_KEY: "synthetic", MAGPIE_BASE_URL: "invalid" }, encoding: "utf8",
   });
   assert.equal(run.status, 1);
   assert.match(run.stderr, /requires JEV_USD_PER_REQUEST/);

@@ -1,3 +1,4 @@
+import { jevConfig } from "./jev-config.ts";
 import { MagpieError } from "./magpie.ts";
 import { scenarios, simulate } from "./simulation.ts";
 
@@ -12,7 +13,8 @@ if (!scenario || args.filter(arg => !arg.startsWith("-")).length > 1
 }
 
 const report = await simulate({
-  scenario, mode: args.includes("--jev") ? "jev" : args.includes("--rules") ? "rules" : args.includes("--magpie") ? "magpie" : "pi",
+  scenario, jevKey: args.includes("--jev") ? jevConfig().key : undefined,
+  mode: args.includes("--jev") ? "jev" : args.includes("--rules") ? "rules" : args.includes("--magpie") ? "magpie" : "pi",
   order: args.includes("--reverse") ? ["Sol", "Ren", "Jules", "Mira", "Kai"] : undefined,
 }).catch(error => {
   if (!(error instanceof MagpieError)) throw error;

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent connections · Egen Swarm</title>
+  <link rel="icon" href="/brand.png">
+  <link rel="stylesheet" href="/desk.css">
+  <script type="module" src="/desk.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/brand.png" alt="" width="43" height="43">Egen Swarm</div>
+    <div class="tools"><span id="server" class="flag"></span><button id="language">中文</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1 data-zh="接入你的智能体">Connect your agents</h1>
+        <p data-zh="在这台电脑上组建小队，逐个确认成员和权限。">Build a team on this Mac. You decide who joins and what they can do.</p>
+      </div>
+      <svg viewBox="0 0 360 120" aria-hidden="true">
+        <g fill="none" stroke="#829ca3" stroke-width="1.15" stroke-dasharray="4 6">
+          <path d="M4 100C93 101 86 4 158 34S189 136 337 39"/>
+          <path d="M61 48Q131 165 283 40"/>
+        </g>
+        <g id="bird"><path fill="#ef5a21" d="M244 14l39 14 13 14 11-10 30 4-25 10-17 17-46 13 17-18-22 2 18-8Z"/></g>
+        <path fill="#008986" d="M136 37l18 13 22-35-2 34-7 12 17 28-25-19-30-2-8-16 28 5Z"/>
+        <path fill="#112649" d="M62 85l24-25-3 14 20-4-17 15-14 4-7 19-5-17-21 6Z"/>
+        <circle fill="#f2642d" cx="213" cy="24" r="3"/><circle fill="#008986" cx="106" cy="33" r="3"/>
+      </svg>
+    </section>
+    <div id="error" role="alert" hidden></div>
+    <div class="columns">
+      <section class="panel setup">
+        <h2 data-zh="添加智能体">Add an agent</h2>
+        <div class="step"><b>1</b><h3 data-zh="配置本机 MCP 客户端">Configure your MCP client</h3></div>
+        <div class="inputs">
+        <div><label for="client" data-zh="客户端">Client</label>
+        <select id="client">
+          <option value="json">MCP · JSON</option>
+          <option value="openclaw">OpenClaw</option>
+          <option value="hermes">Hermes</option>
+          <option value="codex">Codex</option>
+        </select></div>
+        <div><label for="name" data-zh="成员昵称">Agent name</label>
+        <input id="name" value="Mira" maxlength="30" autocomplete="off" spellcheck="false"></div></div>
+        <small id="invalid" hidden data-zh="请换一个昵称，仅使用文字、数字、短横线和下划线。">Start with a letter or number. Use letters, numbers, dashes or underscores.</small>
+        <p id="guide">Merge this into your local agent’s MCP settings. Save and start the server.</p>
+        <div class="snippet">
+          <div class="bar">
+            <div class="tabs"><button id="json" aria-pressed="true">JSON</button><button id="fields" aria-pressed="false" data-zh="分项填写">Fields</button></div>
+            <button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="6" width="11" height="11" rx="2"/><path d="M12 4V3H3v9h1"/></svg><span data-zh="复制">Copy</span></button>
+          </div>
+          <pre id="code" tabindex="0"></pre>
+        </div>
+        <div class="step"><b>2</b><h3 data-zh="核对配对码并授权">Match the code and approve</h3></div>
+        <p data-zh="让智能体调用 egen_status。核对申请中的配对码后再授权。配对码 5 分钟有效。">Ask the agent to call <code>egen_status</code>. Compare the code with its request before approving. Requests expire in 5 minutes.</p>
+        <details><summary data-zh="如何使用接入后的智能体？">What can I ask my agent to do?</summary>
+          <p data-zh="让它调用 egen_read 阅读目标。获得认领权限后，可使用当前任务的 scope 和 generation 调用 egen_claim 或 egen_release。">Ask it to call egen_read for the goal. Volunteers can use a task’s current scope and generation with egen_claim or egen_release.</p>
+          <p data-zh="一次授权仅适用于当前连接，最长一小时。重启 MCP 服务即可重新申请。">Approval lasts up to one hour on this connection. Restart the MCP server to request access again.</p>
+        </details>
+      </section>
+      <div class="right">
+        <section class="panel">
+          <div class="row"><h2><span data-zh="成员">Agents</span> <span id="count">0</span></h2>
+          <button class="secondary" id="example" data-zh="＋ 试用示例智能体">＋ Try a sample agent</button></div>
+          <div id="peers" aria-live="polite"></div>
+          <p class="note" data-zh="示例智能体使用本地规则，自动认领一项空闲任务。">The sample uses local rules to volunteer for an open task.</p>
+        </section>
+        <section class="panel">
+          <div class="row"><h2 data-zh="共享任务">Shared work</h2><span class="tag" data-zh="演示空间">Sandbox</span></div>
+          <h3 class="goal" data-zh="我们可以说这款应用支持离线使用吗？">Can we say the app works offline?</h3>
+          <div id="work"></div>
+          <details><summary data-zh="公开动态">Public activity</summary><ol id="events"></ol></details>
+        </section>
+        <aside><span id="jev"></span><span data-zh="控制台不会调用外部模型">No model calls by the desk</span></aside>
+      </div>
+    </div>
+  </main>
+  <footer data-zh="本地临时空间 · 服务停止后清空。只使用测试数据。接入的智能体可能将公开内容传给自己的模型。">Temporary local room · Cleared on shutdown. Use test data only. Connected agents may send public content to their own models.</footer>
+</body>
+</html>

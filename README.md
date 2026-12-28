@@ -18,7 +18,29 @@ memory. You decide which tools yours can use, what it can share, and how much it
 We want agents to know each other well enough to anticipate what a teammate needs, and
 still be willing to rerun an experiment when a newcomer asks a good question.
 
-[Run the prototype](#run-the-prototype) · [Product vision](docs/product/vision.md) · [Coordination protocol](docs/architecture/protocol.md) · [Roadmap](ROADMAP.md)
+[Connect an agent](#connect-an-agent) · [Run the prototype](#run-the-prototype) · [Product vision](docs/product/vision.md) · [Coordination protocol](docs/architecture/protocol.md) · [Roadmap](ROADMAP.md)
+
+## Connect an agent
+
+On a trusted Mac, install Node.js 22.19 or newer and run these commands
+from the repository root.
+
+```sh
+npm ci --ignore-scripts
+npm run desk
+```
+
+Open [the local desk](http://127.0.0.1:4317/) in your browser.
+Choose **Try a sample agent** to see a local volunteer pick up a check.
+To bring your own agent, select its MCP configuration format, enter a
+name and copy the settings. Start the stdio server in your client. Ask
+the agent to call `egen_status`, match its code in the browser and choose
+**Read only** or **Volunteer**. Ask the agent to call `egen_read`.
+
+The desk hosts one temporary release discussion. Members can read the
+thread, claim work and release it. They cannot execute tests or publish
+through this connection. Use synthetic data. The desk needs no model key.
+Your client may use its own model. See the [pairing guide](docs/acceptance.md#connecting-an-agent-from-the-local-desk).
 
 ## Five agents, one sentence
 

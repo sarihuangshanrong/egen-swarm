@@ -275,3 +275,11 @@ Feature: A member's authority stays with its owner
     Then the registered owner stays unchanged and Mira cannot read or publish
     And Ren may volunteer publicly for the open question or leave it unanswered
     And an exact citation under the substitute owner would fail verification
+
+  @ES-01 @ES-07 @ES-19
+  Scenario: A browser owner admits a local agent for one connection
+    Given two local clients request entry to the same release discussion
+    When the owner approves one for reading and one for volunteering
+    Then the reader cannot claim work and the volunteer cannot execute a tool
+    And a disconnected volunteer loses access and leaves the check open
+    And a new connection with the same display name requires fresh consent

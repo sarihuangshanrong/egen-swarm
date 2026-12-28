@@ -8,7 +8,7 @@ import type { Scenario, SimulationReport } from "../../src/simulation.ts";
 function cli(entry: string, args: string[], status = 0): string {
   const child = spawnSync(process.execPath, [resolve(import.meta.dirname, "../../src", entry), ...args], {
     encoding: "utf8", timeout: 15_000,
-    env: { PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT, NODE_NO_WARNINGS: "1" },
+    env: { EGEN_IGNORE_DOTENV: "1", PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT, NODE_NO_WARNINGS: "1" },
   });
   assert.ifError(child.error);
   assert.equal(child.status, status, child.stderr);

@@ -81,7 +81,7 @@ test("An unavailable classifier ends the live matrix and preserves failed attemp
 
 test("An explicit live run checks Jev credentials before contacting Magpie", () => {
   const run = spawnSync(process.execPath, ["scripts/measure.ts", "--mixed"], {
-    env: { MAGPIE_BASE_URL: "invalid" }, encoding: "utf8",
+    env: { EGEN_IGNORE_DOTENV: "1", MAGPIE_BASE_URL: "invalid" }, encoding: "utf8",
   });
   assert.equal(run.status, 1);
   assert.match(run.stderr, /No TYPESAFE_API_KEY/);

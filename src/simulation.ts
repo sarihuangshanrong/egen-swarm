@@ -26,6 +26,7 @@ export function offlineEngine(answer: "wake" | "wait" = "wake"): PiEngine {
 
 export interface Options {
   scenario: Scenario;
+  jevKey?: string;
   mode?: "pi" | "rules" | "magpie" | "jev";
   receipts?: Receipt[];
   attention?: GapCounts;
@@ -36,18 +37,18 @@ export interface Options {
 }
 
 export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", "Jules", "Ren", "Sol"],
-  receipts, attention, scriptedWait }: Options) {
+  receipts, attention, scriptedWait, jevKey = process.env.TYPESAFE_API_KEY }: Options) {
   if (scriptedWait && mode !== "pi") throw new Error("Scripted waits require the offline Pi fixture");
   if (order.length !== 5 || new Set(order).size !== 5) throw new Error("Expected five peers");
   const twoOwners = scenario === "cancelled" || scenario === "completed" || scenario === "unknown";
   if ((mode === "magpie" || mode === "jev") && twoOwners) {
     throw new MagpieError("Bo permits local inference only. Use live models with single, open or reminders.");
   }
-  if (mode === "jev" && !process.env.TYPESAFE_API_KEY?.trim()) {
+  if (mode === "jev" && !jevKey?.trim()) {
     throw new MagpieError("Jev requires TYPESAFE_API_KEY. No live calls were made.");
   }
   const calls: Receipt[] = [];
-  const jev = mode === "jev" ? jevClassifier(process.env.TYPESAFE_API_KEY!) : undefined;
+  const jev = mode === "jev" ? jevClassifier(jevKey!) : undefined;
   const live = mode === "magpie" || jev ? await magpieEngine() : undefined;
   const bench = new Sandbox();
   const space = new Space("Ada", bench);

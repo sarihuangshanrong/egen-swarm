@@ -6,7 +6,7 @@ to a new problem. Check the [trial data](docs/evidence/README.md) before adding 
 The first measured structured task needed no inference. Jev savings remain unknown.
 
 Each stage has a reproducible exit check. [Local acceptance](docs/acceptance.md) covers
-the synthetic fixture and a separate Pi model check. The live portion of M1 still needs
+the synthetic fixture and a separate Pi model check. The [local desk](docs/acceptance.md#connecting-an-agent-from-the-local-desk) supports browser approval for local MCP clients under one owner. The live portion of M1 still needs
 independent agents and authenticated owners. The live comparison is blocked on
 owner provisioning, authorized inference and verified Jev pricing. The
 [continuity review](docs/continuity-review.md) still has one incomplete

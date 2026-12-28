@@ -1,3 +1,4 @@
+import { jevConfig } from "../src/jev-config.ts";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { compareHistory, runHistory } from "./history-comparison.ts";
@@ -22,11 +23,11 @@ if (!option || process.argv.length !== 3
   process.exit(1);
 }
 const usesJev = option === "--history" || option === "--paired" || option === "--mixed";
-if (usesJev && !process.env.TYPESAFE_API_KEY?.trim()) {
+const { key: jevKey, rate } = usesJev ? jevConfig() : { key: undefined, rate: undefined };
+if (usesJev && !jevKey) {
   console.error("No TYPESAFE_API_KEY. No paired trial or savings claim can be made.");
   process.exit(1);
 }
-const rate = process.env.JEV_USD_PER_REQUEST;
 const jevUsd = usesJev && rate?.trim() ? Number(rate) : undefined;
 if (jevUsd !== undefined && (!Number.isFinite(jevUsd) || jevUsd <= 0)) throw new Error("Invalid Jev request rate");
 
@@ -62,7 +63,7 @@ async function delivery() {
         const start = performance.now();
         let result: SimulationReport;
         try {
-          result = await simulate({ scenario, mode, receipts, order, attention });
+          result = await simulate({ scenario, mode, jevKey, receipts, order, attention });
         } catch (error) {
           if (!(error instanceof MagpieError)) throw error;
           console.error(error.message);
@@ -98,7 +99,7 @@ async function growth() {
 const offline = option === "--mixed-rules" || localOwners;
 async function attention() {
   const rows = await mixed(offline ? undefined : {
-    jev: jevClassifier(process.env.TYPESAFE_API_KEY!), pi: await magpieEngine(),
+    jev: jevClassifier(jevKey!), pi: await magpieEngine(),
   });
   const prices = offline ? new Map<Receipt, number>() : reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
@@ -112,7 +113,7 @@ async function attention() {
 }
 
 async function history() {
-  const rows = await runHistory(await magpieEngine(), jevClassifier(process.env.TYPESAFE_API_KEY!));
+  const rows = await runHistory(await magpieEngine(), jevClassifier(jevKey!));
   const prices = reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   return { deadlineMs: attentionDeadlineMs, lookupDeadlineMs: findingDeadlineMs, jevUsdPerRequest: jevUsd,

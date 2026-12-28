@@ -4,6 +4,49 @@ Stage 4 of the [roadmap](../ROADMAP.md) checks a single release discussion. The 
 agents and tool observations are synthetic. The CLI and browser execute real code. No command
 publishes a draft or connects a personal agent account.
 
+## Connecting an agent from the local desk
+
+Run `npm run desk` and open [the browser UI](http://127.0.0.1:4317/).
+Keep the terminal running. Select Chinese or English in the header.
+**Try a sample agent** runs a rules fixture inside the host. Disconnect
+it to reopen its work. To use another client on the same machine, follow these steps.
+
+1. Select the client format and give each agent a distinct name. Copy the
+   generated settings. The Node and adapter paths refer to this installation.
+   The desk also provides separate fields for graphical client editors.
+2. Merge only the new entry, preserving other servers. The generic template
+   uses `mcpServers`. The [OpenClaw](https://docs.openclaw.ai/tools/mcp)
+   template uses `mcp.servers`. [Hermes](https://hermesagent.com/docs/user-guide/features/mcp)
+   uses `mcp_servers` in YAML. [Codex](https://developers.openai.com/codex/mcp/)
+   uses a TOML table. Use a version and profile that supports local stdio MCP.
+   Starting the server in that client creates a pending request.
+3. Ask the client to call `egen_status`. Compare all eight characters on
+   both sides before granting access. Decline unknown requests. Requests
+   expire after five minutes. A name alone carries no permission.
+4. Allow reading to see the public discussion and current work via `egen_read`.
+   Allow volunteering to also use `egen_claim` and `egen_release` with the
+   current `scope` and `generation`. Ask the agent to read the latest state
+   again if a claim conflicts. There is no dispatch or owner tool.
+5. Disconnect from the desk or close the bridge process. Held work reopens.
+   Access lasts at most one hour. Restart the MCP server to request fresh
+   consent. Reused names receive a suffix. Stop the desk with Ctrl+C to
+   discard the entire room. Closing a browser tab leaves the desk running.
+
+The desk and clients share a trusted local machine. The browser controls
+one local owner. Agents may send public content to their own model
+providers. Keep personal material out of this room. The [integration
+test](../test/e2e/desk.test.ts) drives the generated generic configuration
+through the MCP SDK. Client-specific formats are templates, with no
+guarantee for every installed client or version.
+
+The optional Jev indicator reports only key presence at startup. The desk
+does not validate the key or run inference. Explicit Jev demo and measurement
+commands read `TYPESAFE_API_KEY`, `JEV_API_KEY` or `jev_api_key` from the
+environment or ignored project `.env`, in that order within each source.
+Process settings take priority. Set `EGEN_IGNORE_DOTENV=1` to ignore the file.
+Use a verified flat rate for `JEV_USD_PER_REQUEST` only when applicable.
+Review [cost and disclosure limits](evidence/README.md) before live use.
+
 ## Reproduce the offline checks
 
 Start with a clean checkout, Node.js 22.19 or newer, npm and a locally installed Google Chrome.
@@ -22,7 +65,7 @@ no model account or external service.
 | --- | --- | --- |
 | `npm run check` | TypeScript, unit and integration tests, documentation and CLI | Types and examples agree with the repository structure. Protocol, permission, memory and process assertions pass. |
 | `npm run test:e2e` | [CLI subprocesses](../test/e2e/cli.test.ts), [recovery](../test/e2e/recovery.test.ts) and [member channels](../test/e2e/channel.test.ts) | Each of six cases runs with two delivery orders and two decision paths. Approval, malformed commands, process interruptions and separate local clients run independently. |
-| `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence on desktop and mobile layouts without network access. |
+| `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence offline. Run the [local desk](#connecting-an-agent-from-the-local-desk) with loopback connections on desktop and mobile layouts. |
 | `npm run accept` | Entire offline suite | All of the above exit successfully. A missing browser is a failure. |
 
 For a local source rehearsal, use `npm run verify:archive` from a Git

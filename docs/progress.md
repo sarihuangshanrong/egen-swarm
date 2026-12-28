@@ -419,6 +419,14 @@ Retest [Both orders](evidence/README.md#what-authority-did-the-owner-sign) refus
 
 Gap The owner policies and CLI replies are synthetic. Two independent owners, isolated unscripted runtimes, authorized inference and verified Jev rates remain unavailable.
 
+Observed The public replay could show activity but offered no way to connect an agent. The initial mobile check sampled the old holder before the disconnect response arrived.
+
+Decision Offer a loopback browser desk with per-connection approval, a signed stdio MCP bridge, limited actions and an isolated local sample. Keep the Jev key on the host.
+
+Retest [Browser and bridge checks](evidence/README.md#can-a-browser-owner-admit-and-remove-a-local-agent) exercised three admissions, six expected refusals and a reopened task. Both viewport checks passed twice after waiting for the disconnect response.
+
+Gap One trusted owner controls this desk. Independent enrollment and unscripted collaboration are unverified. Key presence alone cannot establish Jev access, authorized spend or a verified rate.
+
 Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Check v2 grant consent before each trial.
 
 ## Stage 7 · Continuity

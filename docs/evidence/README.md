@@ -2133,7 +2133,7 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure -- --growth` | Six labeled judgments under four conditions. 24 GLM requests. |
 | `npm run progress` | Recalculate published outcomes and inspect gaps offline. |
 
-Each run using Jev requires an authorized `TYPESAFE_API_KEY` in the runtime environment.
+Each Jev run requires an authorized [runtime key](../acceptance.md#connecting-an-agent-from-the-local-desk).
 For a verified flat per-request tariff only, set `JEV_USD_PER_REQUEST` to the positive USD
 rate your account pays. Leave it unset for unknown, token-based or variable pricing. In
 that case request counts remain useful and savings stay unknown. The classifier is
@@ -2551,3 +2551,25 @@ blocked and accepted the fully verified control. The four status tests
 finished in 310 ms without model calls. No release was published.
 The command checks recorded stages. It cannot establish that all
 independent work is exhausted or authorize publication.
+
+## Can a browser owner admit and remove a local agent?
+
+The public replay has no member connection. The [desk test](../../test/e2e/desk.test.ts)
+used its generated configuration to launch two independent stdio bridges
+and then a third for reentry. Three pending reads failed. One reader could
+not volunteer. An admitted volunteer claimed the clean check once, lost
+a conflicting second claim, and lost read access on disconnect. A new
+connection needed fresh approval and the next generation. The 21 MCP
+tool calls included six expected refusals. No dispatch, billing or
+personal profile was involved.
+
+The first desktop check passed in 10.91 s. The first mobile check read
+the DOM before disconnection finished and failed at 0.60 s. Waiting for
+the held row to disappear reproduced the actual end state. Both subsequent
+runs passed at 1280 and 390 pixels, taking 10.91 and 0.71 s, then 11.00
+and 0.71 s. The [negative checks](../../test/desk.test.ts) also rejected
+a mismatched origin, browser-originated member socket, expired request
+and incorrect proof. The UI reports a Boolean for Jev availability.
+This verifies local transport and access under one owner. Independent
+owners, third-party application sessions and live model quality remain
+outside this test.
