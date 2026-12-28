@@ -176,7 +176,8 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   await asset.saveAs(path);
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
   const file = pathToFileURL(path).href;
-  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify", "mismatch", "unresolved", "interrupt", "resume", "late"] as const) {
+  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify",
+    "mismatch", "unresolved", "interrupt", "delayed", "delayed-reverse", "resume", "late"] as const) {
     const start = performance.now();
     if (outcome === "portable") {
       await b.context().setOffline(true);
@@ -267,7 +268,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       continue;
     }
     const order: [Page, string][] = [[a, "Mira"], [b, "Jules"]];
-    if (outcome === "reverse") order.reverse();
+    if (outcome === "reverse" || outcome === "delayed-reverse") order.reverse();
     for (const [page, name] of order) {
       const selector = "#invite" + name;
       await review(page, await host.inputValue(selector));
@@ -437,7 +438,39 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       continue;
     }
     assert.ok(await holder.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    if (outcome === "revoke" || outcome === "deny") {
+    if (outcome === "delayed" || outcome === "delayed-reverse") {
+      await holder.click("#allow");
+      let resume!: () => void;
+      const release = new Promise<void>(resolve => { resume = resolve; });
+      await host.route("**/room", async route => {
+        assert.equal(route.request().postDataJSON()[0], "reply");
+        await release;
+        await route.continue();
+      }, { times: 1 });
+      const receipt = holder === a ? "#receiptMira" : "#receiptJules";
+      const waiting = host.waitForRequest(r => r.postDataJSON()?.[0] === "reply");
+      let original: string, late: Promise<number>;
+      try {
+        await submit(await holder.inputValue("#output"));
+        await waiting;
+        await holder.click("#stop");
+        await host.click("#withdrawLabel");
+        await host.fill("#withdrawCode", await holder.inputValue("#output"));
+        await host.click("#withdrawNow");
+        original = await host.inputValue(receipt);
+        late = host.waitForResponse(r => r.request().postDataJSON()?.[0] === "reply").then(r => r.status());
+      } finally {
+        resume();
+      }
+      assert.equal(await late, 409);
+      await confirmReceipt(holder, outcome);
+      assert.equal(await host.inputValue(receipt), original);
+      assert.equal(await host.isVisible("#error"), false);
+      assert.equal((await save("stopped", 2)).withdrawals, 1);
+      assert.deepEqual(calls, []);
+      assert.deepEqual(choices, []);
+      assert.ok(performance.now() - start < 30_000);
+    } else if (outcome === "revoke" || outcome === "deny") {
       await holder.click(outcome === "revoke" ? "#stop" : "#deny");
       await loseResponse();
       await submit(await holder.inputValue("#output"));

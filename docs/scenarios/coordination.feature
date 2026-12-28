@@ -728,3 +728,11 @@ Feature: Finding work and keeping commitments without a lead
     When the signing tab observes expiry and its device clock moves back
     Then inspecting the same request cannot restore the buttons or the reply
     And withdrawal remains available
+
+  @ES-07 @ES-19 @ES-20
+  Scenario: Withdrawal reaches the room before an earlier approval
+    Given the owner signed a pending check and its reply is still in transit
+    When the requester confirms a signed withdrawal before the reply arrives
+    Then the delayed approval cannot launch the check or reopen the room
+    And the withdrawal receipt still verifies for its original signer
+    And both checks remain missing

@@ -4152,3 +4152,26 @@ full acceptance retry passed 476 unit and integration tests, 41 CLI
 checks and 19 browser checks with no skips. The two replay cases took
 3,176 and 2,725 ms. These replay controls made no paid calls and
 attempted no deliveries.
+
+## Can an earlier approval overtake a confirmed withdrawal?
+
+In the [installed baseline](2026-12-28-device-routing-field.json)
+withdrawal preceded approval. In this extension the owner signed
+once, the requester submitted that approval and the browser transport
+held it until a withdrawal reached the same host through the
+independent stop control. Only then did the first request reach the
+room. Both members took the checker position in separate rooms.
+
+Two disposable browser trials completed in 2,584 and 2,007 ms with
+fresh profile setup and cleanup. The [regression](../../test/e2e/owners-web.test.ts)
+reused existing browser contexts and took 1,358 and 1,378 ms within
+the cases. It verified the receipts in 33 ms each, including one
+offline signer. These timings have different setup boundaries.
+
+All four delayed submissions returned HTTP 409. Each original receipt
+remained unchanged and verified, with one withdrawal per room. All
+four reports stayed stopped with eight missing checks in total, zero
+launches, zero model turns and zero verified deliveries. The rules
+fixture cost USD 0. Price per verified result is undefined. Real
+synchronization, independent operators and paid routes were outside
+these trials.

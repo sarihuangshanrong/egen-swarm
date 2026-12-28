@@ -795,7 +795,15 @@ Retest [Both owners](evidence/README.md#can-a-repeat-request-solicit-another-sig
 
 Gap Two independently provisioned owners, itemized pricing, live Jev access and the original requester review remain outstanding. A signing tab cannot confirm host delivery on its own.
 
-Next Delay the first signed check in transit until after the owner has withdrawn. Verify the withdrawal reaches the requester first in both enrollment orders. Release the delayed answer and check the stopped room, original receipt, zero launches and missing checks.
+Observed The installed withdrawal control stopped before approval. It could not establish what the requester would see when an earlier signed reply arrived later.
+
+Decision Hold the first signed approval in the browser transport until a separate withdrawal succeeds. Reverse enrollment and include one offline signer.
+
+Retest All [four delayed approvals](evidence/README.md#can-an-earlier-approval-overtake-a-confirmed-withdrawal) returned HTTP 409. The same receipts verified, no checks launched and both checks remained missing in each stopped room.
+
+Gap These manual tabs share a test machine. Independent owners, distinct charge records, live Jev access and the original requester decision remain outstanding.
+
+Next Interrupt the private folder after signing and before delivery. Check whether the owner can recover the original reply manually without another signature or a new deadline. Compare both orders with a withdrawal while the folder is unavailable.
 
 ## Stage 7 · Continuity
 

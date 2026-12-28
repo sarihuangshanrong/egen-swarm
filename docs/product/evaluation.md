@@ -2817,3 +2817,15 @@ original deadline. Check a new second operation independently and
 retain withdrawal. Count offers, signatures, launches and any
 delivery separately. Allow 30 seconds per profile with a controlled
 clock. No real account, operation or private exchange is involved.
+
+### Withdrawal overtakes an approval
+
+Compare two manual loopback rooms to the installed pre-check
+withdrawals. In both orders, hold an already signed first approval
+at the browser transport, submit withdrawal first, then release
+the approval. Require a 409 without refreshing or replacing the
+withdrawal receipt. Verify the receipt offline, then save a stopped
+report with two missing checks and no browser launch or paid turn.
+Count every room, browser launch, model turn and verified result.
+Time limit 30 seconds per room including cleanup. No live operators,
+personal sessions or paid providers. Use the rules fixture for price.
