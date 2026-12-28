@@ -6,6 +6,7 @@ type State = {
   checks?: ReturnType<ReturnType<typeof import("../scripts/desk-checks.ts").deskChecks>["state"]>;
   nativeReady: boolean;
   remoteModel?: string;
+  usage?: { attempts: number; matched: number; usd: number | null; refreshing: boolean };
   jevEnabled: boolean;
   observations: import("../scripts/native-listener.ts").Observation[];
   result?: string;
@@ -154,7 +155,15 @@ function render(data: State) {
   }
   el("jev").textContent = data.configured ? tr("Jev key detected · Untested", "已读取 Jev 密钥 · 未验证")
     : tr("Jev key not set", "未设置 Jev 密钥");
-  if (data.result) {
+  el("meter").hidden = !data.usage;
+  if (data.usage) {
+    const { attempts, matched, usd, refreshing } = data.usage;
+    button("usage").disabled = !attempts || refreshing;
+    el("estimate").textContent = matched + "/" + attempts + tr(" matched · ", " 已匹配 · ")
+      + (usd === null ? tr("Estimate unknown", "估算费用未知") : tr("Gateway estimate USD ", "网关估算 USD ") + usd)
+      + tr(" · Last 60 minutes only", " · 仅核对最近 60 分钟");
+  }
+  if (data.result && data.result !== "unavailable") {
     const messages: Record<string, string> = {
       installed: tr("Settings saved. Open your client to connect.", "配置已保存。打开客户端即可连接。"),
       removed: tr("Installation undone.", "已撤销配置。"),
@@ -312,7 +321,7 @@ async function send(action = "state", id?: string, mode?: string) {
   }
   try {
     const response = await fetch("/desk", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload), signal: AbortSignal.timeout(setup || paid ? 70_000 : 4000) });
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(setup || paid ? 70_000 : action === "usage" ? 15_000 : 4000) });
     if (!response.ok) throw new Error();
     const data: State = await response.json();
     if (request !== version) return;
@@ -338,6 +347,7 @@ async function send(action = "state", id?: string, mode?: string) {
   }
 }
 button("install").onclick = () => send("install", undefined, el<HTMLSelectElement>("access").value);
+button("usage").onclick = () => send("usage");
 button("native").onclick = () => send("native");
 button("example").onclick = () => send("example");
 config();

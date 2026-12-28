@@ -459,7 +459,15 @@ Retest The [browser and draft exercise](evidence/README.md#did-the-two-browser-c
 
 Gap The live v1 remains for requester review. Browser automation played the local test owner. There is no independent second owner, contested live v2, matched provider billing or verified cost per delivery. The earlier disk-pressure failures are unresolved.
 
-Next Bind the installed-client results to matched provider receipts without retaining private identifiers. Reject mismatched routes and duplicate usage. Recheck separate owner grants and the challenged revision before any paired rules, Pi and Jev trial.
+Observed Time-window totals can include other work. A client can also reject an answer after a billable response. The first refresh-race test waited for the competing call and inadvertently let the original read finish.
+
+Decision Keep per-process keyed digests, allow an explicit local usage check and require a complete set of unique ZCode matches before reporting a total. Include rejected completions. Exercise both refreshes before yielding to asynchronous output.
+
+Retest The [offline meter checks](evidence/README.md#when-is-a-gateway-estimate-complete) matched a truncated answer and rejected duplicate, partial, switched and stale exports. An unavailable reader invalidated the last amount. The CLI reported response identifiers for all six earlier calls, but the original application had no retained keys for matching.
+
+Gap A live match, actual bills, a second independent owner, comparison against rules and Jev, and a challenged live revision are still missing. The local v1 has not been accepted.
+
+Next Exercise the meter on the next authorized new task. Test separate owner consent and a disputed revision under the same browser fixture before spending on paired model comparisons. Keep the original live review separate.
 
 ## Stage 7 · Continuity
 

@@ -5,6 +5,7 @@ import type { Runtime } from "./local-runtime.ts";
 
 export type NativeOptions = {
   drafts?: boolean;
+  usage?: ReturnType<typeof import("./desk-usage.ts").deskUsage>;
   remoteModel?: typeof import("../src/magpie.ts").zcodeModel;
   choose: (runtime: Runtime, input: ClaimQuestion, signal: AbortSignal, onRequest: () => void) => Promise<unknown>;
   jev?: Classifier;

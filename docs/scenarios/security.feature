@@ -301,3 +301,11 @@ Feature: A member's authority stays with its owner
     And a denial or a lost member connection before dispatch cannot start it
     And the browser can verify only the matching fixture result
     And losing the delivery after completion cannot cause a second run
+
+  @ES-19 @ES-21
+  Scenario: A desk owner reconciles gateway usage for this process
+    Given a gateway may report unrelated requests and duplicate response identifiers
+    When the owner checks the estimate for the desk decisions
+    Then only unique responses on the expected provider and model may contribute
+    And a missing match leaves the total unknown
+    And the browser receives neither gateway identifiers nor unrelated usage

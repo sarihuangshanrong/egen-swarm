@@ -76,6 +76,9 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
           if (!room.canStartPair(payload.jev)) return fail(409);
           for (const runtime of ["openclaw", "hermes"] as const) room.startNative(runtime, payload.jev);
         }
+      } else if (action === "usage") {
+        if (Object.keys(payload).length !== 1 || !options.native?.usage) return fail(400);
+        if (!await options.native.usage.refresh()) result = "unavailable";
       } else if (action === "reviewCheck") {
         if (typeof id !== "string" || Object.keys(payload).length !== 2) return fail(400);
         if (!room.reviewCheck(id)) return fail(409);
@@ -96,7 +99,7 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
       } else if (action !== "state") return fail(400);
 
       res.writeHead(200, { "content-type": "application/json" })
-        .end(JSON.stringify({ ...room.state(), configured, bridge, setup: installer?.status(), result }));
+        .end(JSON.stringify({ ...room.state(), usage: options.native?.usage?.state(), configured, bridge, setup: installer?.status(), result }));
     } catch { fail(400); }
   });
   app.on("upgrade", (req, socket, head) => {

@@ -41,6 +41,15 @@ The [observed desk run](evidence/README.md#did-the-desk-reach-zcode)
 is separate from the historical Pi/Zhipu measurement commands. The
 optional Jev filter stays off unless separately enabled and approved.
 
+Select **Check usage** after a ZCode decision to compare this process's
+attempts with the local Magpie export for the last hour. The CLI defaults
+to the installed Mac app. Set `MAGPIE_CLI` to a trusted executable in
+the host environment for a different location. Only unique exact matches
+on ZCode GLM-5.3-Flash with a positive gateway estimate count. Every
+attempt must match before a total appears. A failed completion may still
+have a price. A restart drops the private matching data. This estimate
+does not include Jev, browser checks, infrastructure or other clients.
+
 ### Automatic responses on Apple silicon
 
 The desk runs listeners in its own process. Each new turn launches an

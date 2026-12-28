@@ -6,6 +6,18 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## When is a gateway estimate complete?
+
+The [meter check](../product/evaluation.md#can-a-desk-estimate-survive-duplicate-usage)
+used synthetic gateway responses. One rejected truncation matched one
+USD 0.00023 estimate. Two separate responses matched USD 0.00046. A
+new request invalidated the in-progress read. Missing and duplicated
+identifiers, rerouting, an incomplete export, invalid prices and a failed
+CLI produced no total. Only counts and a complete estimate reached the
+owner response. See [offline cases](../../test/desk-usage.test.ts).
+No additional model completions were purchased. The original live run
+preceded the meter. Its time-window estimate remains unreconciled.
+
 ## Did the two browser checks reach review?
 
 **2026-12-28 · One owner, two installed clients.** The

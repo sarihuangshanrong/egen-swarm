@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { deskUsage } from "../scripts/desk-usage.ts";
+import { startDesk } from "../scripts/desk.ts";
+import { zcodeCompletion, zcodeModel } from "../src/magpie.ts";
+
+const header = "response_id,requested_model,provider,served_model,swapped,status,cost_usd,other\n";
+const row = "synthetic-id,zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.00023,private-account\n";
+
+test("A truncated decision remains billable and only aggregate estimates reach the desk", async t => {
+  const server = createServer((req, res) => {
+    res.end(JSON.stringify(req.url === "/v1/models" ? { data: [{ id: zcodeModel }] }
+      : { id: "synthetic-id", model: zcodeModel, choices: [{ finish_reason: "length", message: { content: "offer" } }] }));
+  }).listen(0, "127.0.0.1");
+  t.after(() => { server.close(); server.closeAllConnections(); });
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const usage = deskUsage(async () => header + row + row.replace("synthetic-id", "unrelated"));
+  await assert.rejects(zcodeCompletion("public", new AbortController().signal, "http://127.0.0.1:" + address.port + "/v1",
+    "", usage.begin()), /Incomplete/);
+  const desk = await startDesk(0, false, undefined, { native: { remoteModel: zcodeModel, usage, async choose() {} } });
+  t.after(() => desk.close());
+  const post = (payload: object) => fetch(desk.url + "/desk", {
+    method: "POST", headers: { origin: desk.url, "sec-fetch-site": "same-origin", "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  assert.equal((await post({ action: "usage", csv: row })).status, 400);
+  const body = await (await post({ action: "usage" })).text();
+  assert.doesNotMatch(body, /synthetic-id|private-account|unrelated/);
+  assert.deepEqual(JSON.parse(body).usage, { attempts: 1, matched: 1, usd: 0.00023, refreshing: false });
+});
+
+test("Usage rejects missing, repeated, rerouted, unpriced and failed rows", async () => {
+  for (const bad of ["", row + row, row.replace("false", "true"), row.replace("200", "503"),
+    row.replace("0.00023", "0"), row.replace("0.00023", ""), row.replace("0.00023", "Infinity"),
+    row.replace("zcode/", "zhipu/"), row.replace(",zcode,", ",other,"), row.replace(",GLM-", ",GLX-")]) {
+    const usage = deskUsage(async () => header + bad);
+    usage.begin()("synthetic-id");
+    await usage.refresh();
+    assert.equal(usage.state().matched, 0);
+    assert.equal(usage.state().usd, null);
+  }
+  const usage = deskUsage(async () => header + row);
+  usage.begin()("synthetic-id");
+  const second = usage.begin();
+  await usage.refresh();
+  assert.equal(usage.state().matched, 1);
+  assert.equal(usage.state().usd, null);
+  second("synthetic-id");
+  await usage.refresh();
+  assert.equal(usage.state().matched, 0);
+  assert.equal(usage.state().usd, null);
+});
+
+test("Usage refresh fails closed when another request arrives or the export fails", async () => {
+  let fail = false;
+  const usage = deskUsage(async () => {
+    if (fail) throw new Error("private");
+    return header + row + row.replace("synthetic-id", "second");
+  });
+  assert.ok(!await usage.refresh());
+  usage.begin()("synthetic-id");
+  const pending = usage.refresh();
+  const overlapping = usage.refresh();
+  usage.begin()("second");
+  assert.ok(!await overlapping);
+  assert.ok(!await pending);
+  assert.equal(usage.state().usd, null);
+  assert.ok(await usage.refresh());
+  assert.equal(usage.state().usd, 0.00046);
+  fail = true;
+  assert.ok(!await usage.refresh());
+  assert.equal(usage.state().usd, null);
+});

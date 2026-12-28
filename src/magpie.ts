@@ -39,7 +39,8 @@ async function discover(base: string, key?: string, signal?: AbortSignal) {
 // The desk has its own explicit route. Historical Pi measurements retain
 // their original provider and pricing rules.
 export async function zcodeCompletion(prompt: string, signal: AbortSignal,
-  base = process.env.MAGPIE_BASE_URL ?? defaultBase, key = process.env.MAGPIE_API_KEY) {
+  base = process.env.MAGPIE_BASE_URL ?? defaultBase, key = process.env.MAGPIE_API_KEY,
+  onResponse?: (id: string) => void) {
   const { baseUrl, ids } = await discover(base, key, signal);
   if (!ids.includes(zcodeModel)) throw new MagpieError("ZCode GLM-5.3-Flash is unavailable");
   const response = await fetch(baseUrl + "/chat/completions", {
@@ -49,9 +50,10 @@ export async function zcodeCompletion(prompt: string, signal: AbortSignal,
       reasoning_effort: "low", messages: [{ role: "user", content: prompt }] }),
   });
   if (!response.ok) throw new MagpieError("Magpie rejected the decision request");
-  const result = await response.json() as { model?: string; choices?: {
+  const result = await response.json() as { id?: string; model?: string; choices?: {
     finish_reason: string; message?: { content?: string; tool_calls?: unknown[]; function_call?: unknown };
   }[] };
+  if (typeof result.id === "string" && result.id.trim()) onResponse?.(result.id);
   const choice = result.choices?.[0];
   if (!result.model || !/^(?:zcode\/)?glm-5\.3-flash$/i.test(result.model)
     || result.choices?.length !== 1 || choice?.finish_reason !== "stop" || choice.message?.tool_calls?.length

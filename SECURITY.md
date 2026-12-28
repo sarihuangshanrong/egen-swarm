@@ -57,6 +57,12 @@ fixed public label and task state to TypeSafe after separate enablement
 and owner confirmation. Direct requests bypass the filter. A connection
 has at most four decisions and four optional filter attempts.
 
+The optional usage check reads the local Magpie CLI export for the last
+hour on the host. It keeps only keyed response digests in memory and
+returns aggregate counts and an estimate. No raw export, account label
+or provider response identifier is stored by the desk. Use a trusted
+`MAGPIE_CLI` and restrict access to the local account.
+
 A native holder may request a fixed browser check. The desk owner
 reviews the exact claim, check and generation for two minutes. The member
 must dispatch again after approval. The shared slot accepts one run at

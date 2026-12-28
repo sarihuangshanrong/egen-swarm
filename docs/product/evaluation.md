@@ -1981,3 +1981,14 @@ permitted only if both wait. No model may accept or publish a version.
 Test stale approval, a missing receipt and duplicate submissions offline.
 Leave live acceptance to the requester. This is a fixed sentence and
 does not measure free-form writing or a contested version 2.
+
+## Can a desk estimate survive duplicate usage?
+
+The first six browser and draft requests could only be grouped by time.
+Use offline CSV fixtures for a valid result, billed truncation, duplicate
+request, duplicate usage, missing price, changed provider, model switch
+and overlapping refresh. Match a process-local digest of each response
+to exactly one ZCode row. Publish only attempt and match counts and a
+complete estimate. Any unknown amount invalidates the total. Use a
+ten-second timeout and no inference. Do not infer actual charges or
+retrospectively assign previous requests to the desk.
