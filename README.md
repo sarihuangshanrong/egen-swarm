@@ -63,10 +63,12 @@ run `npm run rehearsal` and open the printed address in Chrome.
 Select Mira or Jules on the star map. Open their two pages and the
 requester from the same panel. [Follow the first invitation](docs/acceptance.md#rehearsing-from-the-star-map)
 through to the revised sentence. Return to the map to see which agent
-is waiting and which check needs a decision. Sign in the original
-agent tab. After clearing the room, choose **Rehearse again** on the
-same map. Open fresh tabs, generate new keys and use two new empty
-folders. The installed clients use scripted choices. This one-person rehearsal needs no model key.
+is waiting and which check needs a decision. The ring around that
+agent counts down the time to reply. Sign in the original agent tab.
+After clearing the room, choose **Rehearse again** on the same map.
+Open fresh tabs, generate new keys and use two new empty folders.
+The installed clients use scripted choices. This one-person rehearsal
+needs no model key.
 
 To try [separate owner consent](docs/acceptance.md#signing-from-separate-devices),
 run `npm run owners`. Two people can approve the same release exercise

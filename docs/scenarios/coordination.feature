@@ -890,3 +890,18 @@ Feature: Finding work and keeping commitments without a lead
     Then the map keeps the launch links hidden
     And the room can be replaced after the room deadline
     And the old requester cannot clear its replacement
+
+  @ES-19 @ES-20
+  Scenario: The highlighted agent has a limited time to answer
+    Given a local rehearsal is waiting for one owner's check decision
+    When the operator returns to the star map
+    Then only the requested agent shows the remaining reply time
+    And the timer disappears when the map loses contact or the request expires
+    And the map cannot approve the check
+
+  @ES-04 @ES-19 @ES-20
+  Scenario: A live reader and an unrelated local rehearsal share the desk
+    Given a read-only peer is on the map
+    When a rehearsal agent has a pending check
+    Then only the separate rehearsal panel shows the agent's time
+    And the live peer receives no rehearsal details

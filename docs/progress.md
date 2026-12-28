@@ -899,7 +899,15 @@ Retest All four second rooms verified delivery with new keys in the same Chrome 
 
 Gap Scripted local clients and simulated time cannot prove independent operation. Jev access, matched live costs, separate owners and original requester review remain outstanding.
 
-Next Check whether the map shows how much time the highlighted agent has left to respond. Measure freshness on a member switch, network interruption and expiry. Keep signing authority in the original tab.
+Observed Both map sizes identified the waiting agent but gave no time to answer. Adding a portrait clock worked until a live reader took the map and hid the rehearsal portraits.
+
+Decision Use the requester's remaining check interval, subtract the fetch time and count down on the waiting portrait. Move the same clock to the rehearsal panel for a separate live peer. Remove the timer on loss of contact or expiry. Keep the signing tab authoritative.
+
+Retest The [reply clock](evidence/README.md#can-the-map-show-the-reply-window-for-the-right-agent) followed the correct agent at all sixteen approvals across eight scripted rooms. Six deliveries verified. Two withdrawals left one check missing each. The peer received identical MCP responses before and during the check. Node 22 also passed two consecutive installed rooms.
+
+Gap This local map cannot confirm an answer arrived or a signer is still present. The installed clients followed scripted offers. Independent owners, Jev access, matched live costs and the original requester decision remain open.
+
+Next Test whether both owners can tell a signed reply waiting for delivery from a check that actually started. Stall only the final transfer, revisit the star map in both signing orders and compare its cue with the requester report. Preserve any missing check.
 
 ## Stage 7 · Continuity
 

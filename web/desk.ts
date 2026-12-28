@@ -227,12 +227,48 @@ function describeCue(cue: Cue): [string, string] {
   }
 }
 let lastCue = "", stale: number | undefined, sawRoom = false;
+// This clock is advisory. Refresh its deadline even when the agent and
+// scope have not changed. The signing tab still owns the decision.
+const cueClock = node("span", "", "cueClock");
+const cueValue = node("span", "");
+cueClock.append(cueValue);
+cueClock.setAttribute("role", "timer");
+cueClock.setAttribute("aria-live", "off");
+// A connected peer takes the map. Never put the rehearsal clock on
+// that peer, even if it happens to use the same client or name.
+function placeClock() {
+  const map = el("discover");
+  const target = map.hidden ? el("rehearsalInfo").querySelector("h2") : map.querySelector(".attention .avatar");
+  if (target && cueClock.parentElement !== target) target.append(cueClock);
+}
+let tick: number | undefined;
+function showRemaining(cue: Cue, remaining: number) {
+  window.clearTimeout(tick);
+  if (cue.phase !== "check") {
+    cueClock.remove();
+    return;
+  }
+  const end = performance.now() + remaining;
+  function update() {
+    const left = end - performance.now();
+    if (left <= 0) return; // The cue timeout also clears the highlight.
+    const seconds = Math.ceil(left / 1000);
+    const text = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    cueValue.textContent = text;
+    cueClock.ariaLabel = tr("Time to reply ", "剩余答复时间 ") + text;
+    cueClock.style.setProperty("--arc", Math.min(seconds * 3, 360) + "deg");
+    cueClock.classList.toggle("urgent", seconds <= 30);
+    tick = window.setTimeout(update, Math.ceil(left - (seconds - 1) * 1000));
+  }
+  update();
+}
 function showCue(cue: Cue, elapsed = 0) {
   if (!dual.requester) return;
   window.clearTimeout(stale);
   // A failed or stalled request cannot leave an old approval on screen.
   const remaining = cue.phase === "check" ? cue.remainingMs - elapsed : Infinity;
-  if (remaining <= 0) cue = { phase: "expired" };
+  if (remaining < 1) cue = { phase: "expired" };
+  showRemaining(cue, remaining);
   if (cue.phase !== "offline") {
     const ttl = 3000 - elapsed;
     stale = window.setTimeout(() => showCue({ phase: remaining <= ttl ? "expired" : "offline" }), Math.min(remaining, ttl));
@@ -289,6 +325,7 @@ function showCue(cue: Cue, elapsed = 0) {
       steps.append(item);
     }
     info.append(steps);
+    if (cue.phase === "check") placeClock();
   }
   if (el<HTMLDialogElement>("dual").open) (active ? el("roomGuide") : requester).focus();
 }
@@ -367,6 +404,7 @@ function updateMap(data: State) {
   button("prev").disabled = offset === 0;
   button("next").disabled = offset + 4 >= live.length;
   el("discover").hidden = !!data.peers.length;
+  if (cueClock.isConnected) placeClock();
   el("shortcuts").hidden = !!data.peers.length;
   el("peers").hidden = !data.peers.length;
   el("count").hidden = !data.peers.length;

@@ -439,7 +439,11 @@ summary. Its own sample discussion is separate.
    folders. The command cannot remove your browser-selected folders.
 
 Once the map detects a room, the launch links give way to the current
-step. Look for the highlighted agent and the check name. Return to
+step. Look for the highlighted agent and the check name. A
+[reply clock](evidence/README.md#can-the-map-show-the-reply-window-for-the-right-agent)
+counts down on that portrait during a check. It turns amber in the
+last 30 seconds. When a separate peer occupies the map, look for
+the clock in the rehearsal panel instead. Return to
 that agent's original tab to approve or decline. The map cannot restore
 a signing key, approve a request or confirm receipt. If a tab is lost,
 check the requester's current state before ending the exercise.
@@ -453,7 +457,8 @@ requester tab. Once the room expires the report is gone.
 The visible desk polls every 1.2 seconds and checks again on return.
 An unavailable status replaces the last prompt on a failed refresh
 or after three seconds without a fresh result. Browser suspension can
-delay updates. An owner decision still needs to reach the requester.
+delay updates. The clock is an estimate. Allow time for an owner's
+decision to reach the requester.
 Use the requester tab for the latest confirmed state.
 
 Run `npm run verify:rehearsal` to check concurrent launches, navigation,

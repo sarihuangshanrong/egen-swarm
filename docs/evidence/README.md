@@ -4862,3 +4862,65 @@ credential could not clear the replacement. These are server timings.
 They exclude browser refresh and do not measure a real ten-minute wait.
 Each interruption left two missing checks and no verified delivery.
 The fresh rooms were enrollment probes only. No model ran.
+
+## Can the map show the reply window for the right agent?
+
+The [display trial](../product/evaluation.md#can-the-map-show-the-current-agents-reply-window)
+used a controlled requester projection. At 1bd2a35 the map identified
+Mira but showed no clock after 4,158 ms at 1280 px and 4,096 ms at
+320 px. With the clock, the English and Chinese pages respectively
+showed 1:10 after 154 and 142 ms, then 1:09 after 1,013 and 1,011 ms
+from navigation. When the request switched to Jules the clock moved
+in 798 and 285 ms. Both showed 0:26. The timer disappeared during
+a network failure and remained absent on expiry. No horizontal
+overflow, additional origin or non-state action was observed.
+
+With a read-only MCP peer the first implementation hid the timer
+with the rehearsal portraits. The four-second visibility test failed.
+The same clock now moves into the separate rehearsal panel. Isolation
+checks passed in 7,278 and 7,512 ms on Node 26 and 22 respectively,
+including setup. The live peer had no clock and its MCP observations
+did not change. Each room in this control stopped before the first
+check, missing both checks with zero delivery and no model use.
+Separately, one Node 22 navigation control timed out at 40 s before
+the timer change. It passed alone in 3,481 ms and the later full
+five-case run passed in 29,227 ms. The cause remains unknown.
+
+The installed clients used scripted offers and real requester times.
+Each of these four pairs kept the original pages open. The second
+room reversed the enrollment order and ended in acceptance. At each
+of the sixteen approvals one clock appeared on the expected agent
+within two seconds of the requester's remaining time. No clock
+remained on withdrawal or acceptance. Timings below are milliseconds.
+
+| First signer | First ending | First room | Second room | Slowest return | Verified | Missing |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Jules | Withdrew | 23,286 | 30,089 | 902 | 1 | 1 |
+| Jules | Accepted | 25,873 | 26,422 | 1,086 | 2 | 0 |
+| Mira | Withdrew | 23,560 | 22,791 | 1,138 | 1 | 1 |
+| Mira | Accepted | 23,432 | 25,215 | 1,062 | 2 | 0 |
+
+A separate Chinese visual check at 1360 px took 27,705 ms. It
+returned to Mira with 1:58 and 1:59 left and showed no clock after
+acceptance. Returns including screenshot capture took 1,074, 738
+and 465 ms. One delivery was verified with no missing checks.
+All nine rooms used four scripted decisions each. No page errors
+or requester status reads after the first check were recorded.
+Model charges were USD 0 per verified delivery by construction.
+Local compute and operator time were unpriced. No owner independence
+or live model behavior was measured.
+
+After moving the clock when a peer joins, a Node 22.19.0 repeat
+accepted both rooms at 320 px. Jules first took 29,573 ms with
+returns of 1,054, 1,132 and 739 ms. Mira first took 23,993 ms
+with returns of 386, 530 and 232 ms. Each had four scripted turns,
+zero missing checks, no page errors and one verified delivery at
+USD 0 in model charges. The test used the same local fixture.
+
+The Node 26 acceptance run during the installed trials passed
+483 unit and integration, 41 CLI and recovery, and 37 browser
+cases. The three suites took 48,473, 6,933 and 267,346 ms.
+The combined time exceeded the archive runner's 300 s limit under
+this concurrent load. This was a working-tree test, not an archive
+rehearsal. After the separate reader adjustment, type checking and
+all five default rehearsal tests passed on Node 26.

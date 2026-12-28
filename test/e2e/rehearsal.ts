@@ -109,6 +109,7 @@ test("A rehearsal loses contact, recovers and expires without a second signing t
   });
   const state = async (phase: string) => {
     await page.waitForSelector('#rehearsalInfo[data-phase="' + phase + '"]');
+    assert.equal(await page.locator("#discover [role=timer]").count(), Number(phase === "check"));
     if (phase !== "check" && phase !== "enroll") assert.ok(await page.isHidden("#discover .attention"));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   };
@@ -116,6 +117,8 @@ test("A rehearsal loses contact, recovers and expires without a second signing t
   await state("check");
   await page.reload();
   await state("check");
+  assert.match(await page.innerText('[data-client="openclaw"] .cueClock'), /^1:(09|10)$/);
+  await page.waitForFunction(() => document.querySelector(".cueClock")?.textContent === "1:09");
   await page.click("#discover .attention");
   assert.match(await page.innerText("#roomGuide"), /Mira.*Offline after setup/);
   assert.equal(await page.locator("#dual a:visible").count(), 0);
@@ -129,6 +132,7 @@ test("A rehearsal loses contact, recovers and expires without a second signing t
   status = { phase: "check", member: "Jules", scope: "clean", remainingMs: 600 };
   await state("check");
   assert.equal(await page.innerText("#discover .attention strong"), "Jules");
+  assert.equal(await page.innerText('[data-client="hermes"] .cueClock.urgent'), "0:01");
   status = { phase: "expired" };
   await state("expired");
   await page.click("#pairSetup");
@@ -205,6 +209,10 @@ test("An active room is visible only on its own map and stays outside MCP", {
   assert.deepEqual(remote.rehearsal, { phase: "ready" });
   assert.equal(local.rehearsal.phase, "check");
   assert.equal(local.rehearsal.member, "Jules");
+  const visibleClock = desk.locator("[role=timer]:visible");
+  await visibleClock.waitFor({ timeout: 4000 });
+  assert.equal(await desk.locator("#rehearsalInfo [role=timer]:visible").count(), 1);
+  assert.equal(await desk.locator("#nodes [role=timer]").count(), 0);
   assert.ok(await other.isHidden("#rehearsalInfo"));
   const after = await inspect();
   assert.ok(JSON.stringify(before) === JSON.stringify(after));
@@ -301,8 +309,13 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
           assert.ok(ms < 4000);
           assert.ok(await desk.isHidden("#mapStatus"));
           assert.equal(await desk.locator("#discover .attention").count(), Number(pending));
+          assert.equal(await desk.locator("#discover [role=timer]").count(), Number(pending));
           if (pending) {
             assert.equal(await desk.innerText("#discover .attention strong"), second);
+            const time = await desk.innerText("#discover .attention [role=timer]");
+            assert.match(time, /^[0-2]:[0-5][0-9]$/);
+            const seconds = Number(time[0]) * 60 + Number(time.slice(2));
+            assert.ok("remainingMs" in rehearsal && seconds > 0 && Math.abs(seconds - rehearsal.remainingMs / 1000) <= 2);
             assert.equal(await desk.innerText("#rehearsalInfo [aria-current] strong"), phase === "clean"
               ? reverse ? "首次启动" : "First launch" : reverse ? "完成设置后" : "After setup");
           }

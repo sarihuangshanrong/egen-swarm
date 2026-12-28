@@ -3192,3 +3192,23 @@ fresh launches. Check that the old requester cannot clear the next
 room. Never reopen just because an approval expired or a page vanished.
 Count attempts, checks, elapsed time and delivery. These synthetic
 interruptions expect no verified deliveries and no model work.
+
+### Can the map show the current agent's reply window?
+
+Use 1bd2a35 as a baseline. At 320 px in Chinese and 1280 px in
+English give Mira a synthetic 70-second window on the second check.
+Require one timer on Mira alone within four seconds, a decrease
+within two seconds and a move to Jules on the first check within
+four seconds of a switch. Show no remaining time on network failure
+or expiry. Keep the original agent tab as the only signing surface.
+Record any extra destinations or actions, horizontal overflow and
+wrong member. Repeat with real requester timestamps from installed
+scripted clients. Use the same 65-second room and four-second return
+bounds as the previous pairs. The isolated display trials have no
+delivery or model cost. Count all rooms and missing checks separately.
+
+With the same local room open, connect a read-only MCP peer. The
+live peer owns its own map position. Require the named rehearsal
+agent's time to remain visible elsewhere within four seconds. Do
+not put the rehearsal on the live peer or in its MCP responses.
+Use a synthetic first check and clear without starting either check.
