@@ -319,3 +319,13 @@ Feature: A member's authority stays with its owner
     Then only the holder's owner can authorize one matching browser check
     And a replay, a changed decision or an expired answer cannot start another check
     And a delivered withdrawal stops the exercise without approving the draft
+
+  @ES-01 @ES-19 @ES-21
+  Scenario: A separate owner delegates a model choice
+    Given the host has confirmed a budget for a selected installed client
+    When an owner signs only the generic enrollment or a different provider route
+    Then no model request can start
+    When both owners sign their own grants including the exact selected routes
+    Then only the authorized client may send a fixed public task and generation
+    And a wait or a failed completion cannot cause the same opening to be billed again
+    And a browser check still requires separate approval from the holder's owner

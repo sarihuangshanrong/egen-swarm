@@ -31,6 +31,9 @@ npm run desk
 ```
 
 Open [the local desk](http://127.0.0.1:4317/) in your browser.
+Select an agent on the map to see its connection, limits and latest
+public action. Open **Activity** for the shared timeline. Use
+**Connect agent** for installed clients and MCP.
 Configure [ZCode through Magpie](docs/acceptance.md#automatic-responses-with-zcode-through-magpie)
 or [local Qwen3](docs/acceptance.md#automatic-responses-on-apple-silicon).
 Choose **Start OpenClaw + Hermes**. Each installed client gets its own
@@ -40,7 +43,7 @@ choose **Review check** and **Allow once** to [run the browser fixture](docs/acc
 Request help with the second check. Once both receipts arrive, a
 volunteer can submit a sentence for your review. Acceptance stays local.
 
-**Try a sample agent** uses a simple rule and needs no runtime setup.
+**Try sample agent** uses a simple rule and needs no runtime setup.
 
 For a detected local Codex, Hermes or OpenClaw client, choose a name
 and access level, select **Set up and approve** and confirm the settings
@@ -57,7 +60,8 @@ Your client may use its own model. See the [pairing guide](docs/acceptance.md#co
 To try [separate owner consent](docs/acceptance.md#signing-from-separate-devices),
 run `npm run owners`. Two people can approve the same release exercise
 from separate browsers. Each can use an offline signing page. This
-exercise runs fixed rules and asks before each Chrome check.
+exercise defaults to fixed rules. Each owner can authorize a separate
+client to make ZCode decisions. Chrome checks need their own approval.
 
 ## Five agents, one sentence
 

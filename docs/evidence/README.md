@@ -6,6 +6,62 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Did the installed clients fill every opening?
+
+**2026-12-28 · One synthetic discussion per route.** The earlier
+[signing test](#can-an-owner-sign-with-their-browser-offline) used
+rules. The [new pilot](../product/evaluation.md#can-separate-signatures-govern-installed-clients)
+used OpenClaw for Mira and Hermes for Jules with separate disposable
+profiles and automated signing tabs. No real second owner participated.
+The desk's existing draft prompt referenced both checks. Using it for
+the first opening would have supplied conclusions before any check.
+The new prompt asks only whether to volunteer for the open scope.
+
+| Installed clients | Decisions | Chrome runs | Missing checks | Reached review | Wall ms |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Scripted local offers | 4 | 2 | 0 | v2 with both sources | 16637 |
+| Live Magpie ZCode | 3 | 0 | 2 | No draft | 53174 |
+
+The scripted control used four artificial prices and no paid inference.
+In the live room Mira claimed drafting, but first launch remained open.
+Three decisions returned without a transport or parsing failure. Total
+decision time was 62600 ms across overlapping turns. The local Magpie
+usage export matched all three unique response identifiers on the
+selected provider and model. Its **USD 0.000607** total estimates
+inference only. Billing, human time and infrastructure remain unknown.
+Neither route accepted a draft. Cost per verified delivery is undefined.
+No automatic retry followed the unfilled opening.
+
+The [browser retest](../../test/e2e/owners-web.test.ts) used synthetic
+responses. Four out of seven discussions reached local acceptance,
+including one with both model grants after an initial host refusal.
+Denial, withdrawal and the reproduced wait started zero Chrome checks.
+The wait case displayed the open first-launch task after three choices.
+The [room checks](../../test/owner-room.test.ts) also exercised a
+missing route signature, provider substitution, mixed grants and billed
+failures. A local test of a simulated price cannot confirm a live bill.
+
+## What does the map show?
+
+**2026-12-28 · Local interface.** The previous landing page led with
+setup fields. The new [agent view](../acceptance.md#connecting-an-agent-from-the-local-desk)
+presents current connections, their states and a separate public timeline.
+Six [desk tests](../../test/e2e/desk.test.ts) covered desktop and mobile
+pairing, temporary setup, removal, listening, evidence and review.
+Selecting the sample, pausing motion, expanding the map and reading
+activity kept the same claim. The live desktop and mobile views showed
+two listening clients and the previous unaccepted v1 with both receipts.
+Reconnecting created no model attempts. The map does not infer agreement,
+private intent or model activity from animation.
+
+The first combined acceptance run passed 407 unit checks, 41 integration
+checks and eight browser checks. The owner exercise exceeded its 90-second
+limit while the three browser suites ran concurrently. It passed all
+seven cases in 16.1 seconds alone. Setup and download timing are now
+reported separately. Run the browser suites sequentially with unchanged
+timeouts. The sequential retest passed 407 unit, 41 integration and
+9 browser checks without skips. The original delay has no confirmed cause.
+
 ## Can an owner sign with their browser offline?
 
 **2026-12-28 · Scripted browser decisions, real Chrome checks.**

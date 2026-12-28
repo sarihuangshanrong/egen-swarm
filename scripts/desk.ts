@@ -1,3 +1,4 @@
+import { portraits } from "../web/portraits.ts";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { once } from "node:events";
@@ -19,9 +20,12 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
   let room: ReturnType<typeof deskRoom>;
   let confirming = false;
   const assets = new Map<string, [string, string | Buffer]>([
-    ["/", ["text/html", read("web/desk.html")]],
+    ["/", ["text/html", portraits(read("web/desk.html").toString())]],
     ["/brand.png", ["image/png", read("docs/assets/egen-swarm.png")]],
     ["/desk.css", ["text/css", read("web/desk.css")]],
+    ["/constellation.ts", ["text/javascript", ts.transpileModule(read("web/constellation.ts").toString(), {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+    }).outputText]],
     ["/desk.js", ["text/javascript", ts.transpileModule(read("web/desk.ts").toString(), {
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
     }).outputText]],

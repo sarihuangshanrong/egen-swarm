@@ -491,7 +491,15 @@ Retest The [browser matrix](evidence/README.md#can-an-owner-sign-with-their-brow
 
 Gap Browser automation supplied all decisions on one Mac. The new manual relay requires a trusted requester to submit withdrawals. An independent live owner, matched ZCode cost, accepted live draft and Jev access and pricing remain outstanding.
 
-Next Exercise independently provisioned owner consent on a fresh task. Match usage on the next authorized ZCode decision. Resume the limited Jev access check only after the provider access condition changes. Keep the release gate closed pending matched live evidence.
+Observed The desk started with configuration fields. Its draft prompt assumed two completed checks. Reusing it for an opening in the separate owner room would have described evidence that did not exist.
+
+Decision Put connected members and public activity first. Ask about drafting without future results. Bind the optional runtime, provider and disclosure to each selected owner's signature. Limit each opening to one decision and leave unclaimed work visible.
+
+Retest The [agent map](evidence/README.md#what-does-the-map-show) kept both receipts and the pending v1 after restart. The [installed clients](evidence/README.md#did-the-installed-clients-fill-every-opening) reached a challenged v2 with scripted offers. The live attempt matched three of three gateway estimates but left first launch open. The offline reproduction displayed that gap with no repeated question.
+
+Gap Two automated signing browsers do not establish independent owners. The new live task had no verified delivery. ZCode estimates exclude actual billing. Jev access and pricing remain unresolved. The original desk draft awaits requester review.
+
+Next Test a voluntary response to a newly stated evidence gap after a wait, with equal call limits and a no-intervention control. Do not repeat unchanged live trials. Seek an independently operated second member and resume the limited Jev check only after the access condition changes.
 
 ## Stage 7 · Continuity
 

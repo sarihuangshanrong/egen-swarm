@@ -162,11 +162,11 @@ export function hermesText(stdout: string, id: string | undefined, prior?: strin
   return lines[0]!;
 }
 
-export function volunteerPrompt(input: ClaimQuestion, includeTurn = true) {
+export function volunteerPrompt(input: ClaimQuestion, includeTurn = true, draft: "opening" | "verified" = "verified") {
   const check = { clean: "test a fresh installation without cached files", workaround: "check offline use after online setup",
     draft: "draft the release note" }[input.scope];
   if (!check || !Number.isSafeInteger(input.generation)) throw new Error("Invalid public task");
-  if (input.scope === "draft") {
+  if (input.scope === "draft" && draft === "verified") {
     return "Run/42 failed offline with an empty cache. Run/43 succeeded offline after online setup. "
       + "Would you volunteer to submit this exact sentence for review with both references? " + qualified
       + " Draft generation " + input.generation + "." + (includeTurn ? " Turn " + input.turn + "." : "")
@@ -179,14 +179,14 @@ export function volunteerPrompt(input: ClaimQuestion, includeTurn = true) {
 }
 
 async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, choice: "offer" | "wait" | Provider,
-  signal: AbortSignal, count: () => void, liveModel = "Qwen3-0.6B") {
+  signal: AbortSignal, count: () => void, liveModel = "Qwen3-0.6B", draft?: "opening" | "verified") {
   if (process.platform !== "darwin") throw new Error("The paired CLI sandbox requires macOS");
   signal.throwIfAborted();
   assert.match(input.turn, /^[a-f0-9-]{36}$/);
   assert.ok(["draft", "clean", "workaround"].includes(input.scope) && Number.isSafeInteger(input.generation));
   const live = typeof choice === "function";
   const model = live ? liveModel : "egen-fixture";
-  const prompt = live ? volunteerPrompt(input)
+  const prompt = live ? volunteerPrompt(input, true, draft)
     : "Release note about offline use. Choose offer or wait for " + input.scope
     + " generation " + input.generation + ". Return choice and turn as JSON. Turn " + input.turn;
   const key = randomUUID();
@@ -260,10 +260,10 @@ export function nativeChoice(text: string) {
 
 // Native turns always require a provider. They have no fixture fallback.
 export async function nativeTurn(runtime: Runtime, input: ClaimQuestion, infer: Provider, signal: AbortSignal,
-  count: () => void, model?: string) {
+  count: () => void, model?: string, draft?: "opening" | "verified") {
   if (typeof infer !== "function") throw new Error("A live local provider is required");
   const dir = mkdtempSync(join(realpathSync(tmpdir()), "egen-live-"));
-  try { return await runTurn({ dir, history: [] }, runtime, input, infer, signal, count, model); }
+  try { return await runTurn({ dir, history: [] }, runtime, input, infer, signal, count, model, draft); }
   finally { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); }
 }
 

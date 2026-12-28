@@ -95,8 +95,13 @@ smallest synthetic example that demonstrates the issue. Replace any real data be
 
 `npm run owners` starts a separate loopback service on port 4318.
 Use a trusted Mac, a trusted requester and synthetic data. Both
-members are restricted local rules processes on the requester's Mac.
-The requester retains administrative access. Verify each public key,
+members are restricted local processes on the requester's Mac.
+Rules are the default. Optional installed clients use isolated temporary
+profiles. The host must confirm the account use in macOS. Each selected
+member needs an additional owner signature covering the exact invitation,
+client, disclosure, ZCode model and three-call limit. Only a fixed public
+task and generation can reach the gateway. Opening the page or selecting
+an avatar does not authorize inference. The requester retains administrative access. Verify each public key,
 invitation and reply over an authenticated private channel. Distinct
 keys alone cannot establish two independent people.
 

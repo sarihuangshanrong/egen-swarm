@@ -1,3 +1,4 @@
+import { portraits } from "../web/portraits.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
@@ -5,12 +6,18 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
+import { desktopOptions, type InstallOptions } from "./desk-install.ts";
+import { clientsAvailable } from "./desk-mlx.ts";
+import { zcodeEngine } from "./desk-model.ts";
+import { runtimes, type Member } from "./owner-choices.ts";
 import { ownerRoom } from "./owner-room.ts";
 import { checkBrowser, type BrowserCheck } from "./desk-browser.ts";
 
-export async function startOwners(port = 4318, check: BrowserCheck = checkBrowser) {
+type Host = { confirm: InstallOptions["confirm"]; engine: () => ReturnType<typeof zcodeEngine> };
+
+export async function startOwners(port = 4318, check: BrowserCheck = checkBrowser, native?: Host) {
   const read = (path: string) => readFileSync(resolve(import.meta.dirname, "../" + path));
-  const html = read("web/owners.html");
+  const html = portraits(read("web/owners.html").toString());
   const logo = read("docs/assets/egen-swarm.png");
   const style = read("web/desk.css").toString();
   const script = ts.transpileModule(read("web/owners.ts").toString(), {
@@ -19,14 +26,13 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   const digest = (text: string) => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
   const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src "
     + digest(style) + "; script-src " + digest(script);
-  const portable = html.toString()
+  const portable = html
     .replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '">')
     .replace('<link rel="icon" href="/brand.png">', "")
-    .replace("/brand.png", () => "data:image/png;base64," + logo.toString("base64"))
     .replace('<link rel="stylesheet" href="/desk.css">', () => "<style>" + style + "</style>")
     .replace('<script type="module" src="/owners.js"></script>', () => '<script type="module">' + script + "</script>");
   const assets = new Map<string, [string, Buffer | string]>([
-    ["/", ["text/html", html]], ["/sign", ["text/html", html]],
+    ["/", ["text/html", native ? html.toString().replace("<body ", "<body data-zcode ") : html]], ["/sign", ["text/html", html]],
     ["/owner.html", ["text/html", portable]], ["/brand.png", ["image/png", logo]],
     ["/desk.css", ["text/css", style]], ["/owners.js", ["text/javascript", script]],
   ]);
@@ -58,7 +64,15 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
       const command = JSON.parse(body);
       if (!Array.isArray(command) || command.length !== 2) return fail(400);
       const [action, value] = command;
-      if (action === "start" && Array.isArray(value)) {
+      if (action === "start" || action === "zcode") {
+        const paid = action === "zcode";
+        const pins = paid ? value.pins : value;
+        if (!Array.isArray(pins) || pins.length !== 2 || pins.some(pin => typeof pin !== "string" || pin.length !== 60)
+          || pins[0] === pins[1]) return fail(400);
+        const members: Member[] = paid ? value.members : [];
+        if (paid && (!native || Object.keys(value).length !== 3 || typeof value.zh !== "boolean"
+          || !Array.isArray(members) || !members.length || members.length > 2 || new Set(members).size !== members.length
+          || members.some(name => typeof name !== "string" || !Object.hasOwn(runtimes, name)))) return fail(400);
         const previous = active;
         if (previous) {
           const live = await previous.ready.then(room => {
@@ -66,7 +80,16 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
           }, () => false);
           if (live || active !== previous) return fail(409);
         }
-        const session = { token: randomBytes(32).toString("hex"), ready: ownerRoom(value, check) };
+        async function prepare() {
+          if (!paid) return ownerRoom(pins, check);
+          const labels = members.map(name => name + " / " + runtimes[name]).join(", ");
+          const prompt = value.zh
+            ? "允许 " + labels + " 在双方签署后将公开任务类型和轮次发给 Magpie 的 zcode/GLM-5.3-Flash？每位最多 3 次，可能收费。"
+            : "Allow " + labels + " to send public task scope and generation to Magpie zcode/GLM-5.3-Flash after both sign? Up to 3 paid calls each.";
+          if (!native || !await native.confirm(prompt)) throw new Error("Cancelled");
+          return ownerRoom(pins, check, Date.now, { members, engine: native.engine() });
+        }
+        const session = { token: randomBytes(32).toString("hex"), ready: prepare() };
         active = session;
         const room = await session.ready;
         return send({ token: session.token, ...room.state() });
@@ -80,6 +103,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         return send({});
       }
       const result = action === "reply" ? await room.respond(value)
+        : action === "usage" && value === null ? await room.usage()
         : action === "accept" ? room.accept(value) : action === "state" && value === null ? room.state() : undefined;
       return result ? send(result) : fail(409);
     } catch { fail(400); }
@@ -97,7 +121,9 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const app = await startOwners();
+  const host = desktopOptions();
+  const app = await startOwners(4318, checkBrowser, host && clientsAvailable()
+    ? { confirm: host.confirm, engine: () => zcodeEngine("opening") } : undefined);
   console.log("Egen Swarm · Requester " + app.url + " · Owner " + app.url + "/sign");
   process.once("SIGINT", () => void app.close());
   process.once("SIGTERM", () => void app.close());

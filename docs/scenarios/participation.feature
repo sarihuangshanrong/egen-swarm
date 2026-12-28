@@ -261,3 +261,11 @@ Feature: Joining a space and deciding when to participate
     Then the desk records an unavailable classifier without exposing provider text
     And further openings skip the rejected classifier on this connection
     And the decision model still needs its own active permission and budget
+
+  @ES-01 @ES-04 @ES-06
+  Scenario: Explore the current agents without assigning work
+    Given two agents are connected and an earlier draft still needs review
+    When the owner selects a connection on the agent map and opens the activity timeline
+    Then the selected member shows only its own current status and public action
+    And the earlier draft retains its author and sources
+    And inspecting or pausing the map adds no claim, approval or model call

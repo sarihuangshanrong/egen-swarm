@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { chromium } from "playwright-core";
+import { zcodeModel } from "../src/magpie.ts";
+import { checkBrowser } from "./desk-browser.ts";
+import { clientsAvailable } from "./desk-mlx.ts";
+import { zcodeEngine } from "./desk-model.ts";
+import { deskUsage } from "./desk-usage.ts";
+import { ownerRoom } from "./owner-room.ts";
+import { startOwners } from "./owners.ts";
+
+// Standalone synthetic experiment. The only live option requires explicit
+// account authorization. No active desk, owner or saved room is used.
+const args = process.argv.slice(2);
+const live = args.length === 1 && args[0] === "--live";
+assert.ok(!args.length || live, "Expected no arguments or --live");
+assert.ok(clientsAvailable(), "Install both clients first");
+const prompts: string[] = [];
+const checks: string[] = [];
+const gateway = createServer(async (req, res) => {
+  if (req.url === "/v1/models") return res.end(JSON.stringify({ data: [{ id: zcodeModel }] }));
+  if (req.url !== "/v1/chat/completions" || req.method !== "POST" || req.headers.authorization) {
+    return res.writeHead(403).end();
+  }
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  const { messages } = JSON.parse(body);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].role, "user");
+  const prompt = messages[0].content;
+  assert.doesNotMatch(prompt, /run\/4|[a-f0-9-]{36}|Mira|Jules|user|owner|key|session|failed|succeeded/i);
+  prompts.push(prompt);
+  res.end(JSON.stringify({ id: "fixture-" + prompts.length, model: zcodeModel,
+    choices: [{ finish_reason: "stop", message: { content: "offer" } }] }));
+});
+if (!live) {
+  gateway.listen(0, "127.0.0.1");
+  await once(gateway, "listening");
+  const address = gateway.address();
+  assert.ok(address && typeof address === "object");
+  process.env.MAGPIE_BASE_URL = "http://127.0.0.1:" + address.port + "/v1";
+  process.env.MAGPIE_API_KEY = "";
+}
+const usage = live ? deskUsage() : deskUsage(async () => "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
+  + prompts.map((_, i) => "fixture-" + (i + 1) + "," + zcodeModel + ",zcode,GLM-5.3-Flash,false,200,0.001").join("\n"));
+const engine = zcodeEngine("opening", usage);
+const app = await startOwners(0);
+let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+let room: Awaited<ReturnType<typeof ownerRoom>> | undefined;
+const start = performance.now();
+const members = ["Mira", "Jules"] as const;
+let reachedReview = false;
+try {
+  browser = await chromium.launch(process.env.EGEN_CHROME_PATH
+    ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+  const owners = new Map<string, Awaited<ReturnType<typeof browser.newPage>>>();
+  const pins = [];
+  for (const member of members) {
+    const page = await browser.newPage();
+    await page.goto(app.url + "/sign");
+    await page.click("#" + member);
+    pins.push(await page.inputValue("#pin"));
+    owners.set(member, page);
+  }
+  room = await ownerRoom(pins, async (scope, signal) => {
+    checks.push(scope);
+    return checkBrowser(scope, signal);
+  }, Date.now, { members: [...members], engine });
+  for (const { name, request } of room.state().invitations) {
+    const page = owners.get(name)!;
+    await page.fill("#code", request);
+    await page.click("#inspect");
+    assert.match(await page.innerText("#grant"), /zcode\/GLM-5.3-Flash/);
+    await page.click("#join");
+    assert.equal(usage.state().attempts, 0);
+    assert.ok(await room.respond(await page.inputValue("#output")));
+  }
+  for (const check of ["clean", "workaround"]) {
+    const pending: ReturnType<typeof room.state>["pending"] = room.state().pending;
+    if (!pending) break;
+    assert.equal(JSON.parse(pending.request)[3], check);
+    const page = owners.get(pending.name)!;
+    await page.fill("#code", pending.request);
+    await page.click("#inspect");
+    await page.click("#allow");
+    assert.ok(await room.respond(await page.inputValue("#output")));
+  }
+  const { view, phase, models } = room.state();
+  reachedReview = phase === "review" && view.draft?.version === 2 && !view.draft.disputed
+    && view.draft.sources.join(",") === "run/42,run/43"
+    && view.events.filter(e => e.type === "draft.challenged").length === 1;
+  assert.equal(view.accepted, undefined);
+  assert.doesNotMatch(JSON.stringify(view), /owner-|[a-f0-9]{64}|ticket|signature|private-id|zcode/i);
+  console.log({ phase, claims: view.events.filter(e => e.type === "work.claimed").map(e => [e.actor, e.scope]),
+    decisions: models!.turns, failed: models!.failed, elapsedDecisionMs: models!.elapsedMs,
+    draft: view.draft?.version ?? null, citations: view.draft?.sources, accepted: false });
+  if (!live) {
+    assert.equal(prompts.length, 4);
+    assert.ok(reachedReview);
+    assert.deepEqual(checks, ["clean", "workaround"]);
+  }
+} catch {
+  process.exitCode = 1;
+  console.error("Incomplete installed-client exercise");
+} finally {
+  const wallMs = Math.ceil(performance.now() - start);
+  await usage.refresh();
+  console.log({ live, reachedReview, checks, wallMs, usage: usage.state() });
+  if (!reachedReview || usage.state().matched !== usage.state().attempts || usage.state().usd === null) process.exitCode = 1;
+  await room?.close();
+  await browser?.close();
+  await app.close();
+  gateway.close();
+  gateway.closeAllConnections();
+}

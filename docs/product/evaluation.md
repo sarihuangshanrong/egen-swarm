@@ -2041,3 +2041,26 @@ and missing evidence. Stop on any unauthorized launch, credential
 disclosure or unsupported acceptance. Time spent copying messages by
 hand remains unknown in the automated control. A second browser on
 one computer cannot supply the independent human owner evidence.
+
+## Can separate signatures govern installed clients?
+
+Use the two-owner release exercise above as the rules baseline. For
+each selected member require an additional signature binding the
+installed client, Magpie route, disclosure and maximum of three paid
+choices, one per available scope. Keep the host account's confirmation
+separate. Test a missing signature, a substituted route, mixed grants,
+unanimous waits, simultaneous offers and a truncated response. No CLI
+or model decision may authorize Chrome. A draft opening before the
+checks must not describe future observations. Stop on private egress,
+a repeated paid question, unexpected execution or misattribution.
+
+Exercise the installed CLIs first with a scripted local provider.
+For the authorized ZCode pilot use one fresh synthetic discussion
+with automated signing browsers and requester review left pending.
+Budget at most six completions total, 60 seconds per choice, two
+minutes per approval, 30 seconds per Chrome check and ten minutes per
+room. Require a challenged v1, exact observations for both checks
+and a supported v2. Preserve waits and failures. Only the requester
+can count an accepted delivery. Match every request against unique
+gateway records. Report estimates separately from bills. Neither
+two browser contexts nor two CLIs establish independent human owners.

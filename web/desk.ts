@@ -1,3 +1,4 @@
+import { constellation } from "./constellation.ts";
 import type { View } from "../src/space.ts";
 
 type State = {
@@ -27,7 +28,7 @@ const zh = (localStorage.getItem("language") ?? navigator.language).startsWith("
 const tr = (en: string, cn: string) => zh ? cn : en;
 if (zh) {
   document.documentElement.lang = "zh-CN";
-  document.title = "智能体接入 · Egen Swarm";
+  document.title = "智能体空间 · Egen Swarm";
   for (const tag of document.querySelectorAll<HTMLElement>("[data-zh]")) tag.textContent = tag.dataset.zh!;
   button("language").textContent = "EN";
 }
@@ -114,17 +115,167 @@ const outcomes = {
   failed: tr("Failed", "响应失败"), cancelled: tr("Cancelled", "已取消"),
   limit: phases.limit!, filtered: tr("Skipped by Jev", "Jev 建议等待"),
 };
+for (const id of ["home", "log", "owners", "connect"]) {
+  const b = button(id);
+  b.ariaLabel = b.title = b.textContent!.trim();
+}
+button("prev").ariaLabel = tr("Previous agents", "上一组成员");
+button("next").ariaLabel = tr("Next agents", "下一组成员");
+const galaxy = constellation(el<HTMLCanvasElement>("field"));
+type Peer = State["peers"][number];
+let snapshot: State | undefined, selected = "", offset = 0;
+function show(id: string) {
+  const panel = el<HTMLDialogElement>(id);
+  panel.showModal();
+  panel.scrollTop = 0;
+}
+for (const panel of document.querySelectorAll("dialog")) {
+  const close = panel.querySelector<HTMLButtonElement>(".close")!;
+  close.ariaLabel = tr("Close", "关闭");
+  close.onclick = () => panel.close();
+  panel.onclick = e => {
+    const box = panel.getBoundingClientRect();
+    if (e.target === panel && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) panel.close();
+  };
+}
+button("connect").onclick = () => show("joinPanel");
+button("engine").onclick = () => show("settings");
+button("owners").onclick = () => show("dual");
+el<HTMLAnchorElement>("dualLink").href = "http://127.0.0.1:4318/#" + (zh ? "zh" : "en");
+button("log").onclick = button("more").onclick = () => show("activity");
+button("home").onclick = () => { selectPeer(""); window.scrollTo({ top: 0 }); };
+function motion() {
+  const b = button("motion");
+  b.title = b.ariaLabel = galaxy.running ? tr("Pause animation", "暂停动画") : tr("Play animation", "播放动画");
+  b.classList.toggle("still", !galaxy.running);
+}
+motion();
+button("motion").onclick = () => { galaxy.setRunning(!galaxy.running); motion(); };
+const expand = button("expand");
+expand.ariaLabel = expand.title = tr("Focus map", "专注星图");
+expand.onclick = () => {
+  expand.setAttribute("aria-pressed", String(document.body.classList.toggle("wide")));
+};
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (selected) selectPeer("");
+  else if (document.body.classList.contains("wide")) expand.click();
+});
+const tone = (p: Peer) => p.native?.runtime === "openclaw" ? "#ff897c" : p.native?.runtime === "hermes"
+  ? "#b59bff" : p.demo ? "#ffcc7a" : "#65e5d3";
+function avatar(p: Peer) {
+  const item = node("span", "", "avatar");
+  item.style.setProperty("--tint", tone(p));
+  item.append(el<HTMLTemplateElement>("face-" + (p.native?.runtime ?? "member")).content.cloneNode(true));
+  return item;
+}
+function describe(p: Peer) {
+  return p.native ? phases[p.native.phase] ?? modes[p.status] : p.demo ? tr("Sample", "示例") : modes[p.status];
+}
+function selectPeer(id: string) {
+  if (!snapshot) return;
+  selected = id;
+  const index = snapshot.peers.filter(p => !p.code).findIndex(p => p.id === id);
+  if (index >= 0) offset = Math.floor(index / 4) * 4;
+  updateMap(snapshot);
+}
+function updateMap(data: State) {
+  snapshot = data;
+  const live = data.peers.filter(p => !p.code && p.status !== "connecting");
+  if (offset >= live.length) offset = 0;
+  const visible = live.slice(offset, offset + 4);
+  const selectedPeer = live.find(p => selected === p.id);
+  if (!selectedPeer) selected = "";
+  el("route").textContent = data.remoteModel?.split("/").at(-1)
+    ?? (data.nativeReady ? "Qwen3-0.6B" : tr("Local runtime", "本机环境"));
+  el("runtime").textContent = data.nativeReady ? el("model").textContent : tr("Local runtime unavailable", "本机运行环境未就绪");
+  el("stage").textContent = data.view.accepted ? tr("Accepted", "已验收") : data.view.draft ? tr("Review", "待审阅")
+    : live.length ? tr("In progress", "进行中") : tr("Open", "待认领");
+  el("mapStatus").textContent = live.length + tr(" connected", " 个已连接") + "  /  "
+    + live.filter(p => p.native?.phase === "listening").length + tr(" listening", " 个监听中");
+  el("pages").hidden = live.length <= 4;
+  el("page").textContent = (1 + offset / 4) + "/" + Math.ceil(live.length / 4);
+  button("prev").disabled = offset === 0;
+  button("next").disabled = offset + 4 >= live.length;
+  const positions = visible.length === 1 ? [[.19, .46]] : visible.length < 3 ? [[.19, .405], [.81, .595]]
+    : [[.17,.29],[.83,.58],[.22,.65],[.75,.27]];
+  const nodes = el("nodes");
+  nodes.replaceChildren();
+  const markers = visible.map((p, i) => {
+    const [x, y] = positions[i]! as [number, number];
+    const active = p.native?.phase === "thinking" || p.native?.phase === "attention";
+    const orbit = node("button", "", "orbit" + (active ? " thinking" : ""));
+    orbit.setAttribute("aria-pressed", String(selected === p.id));
+    orbit.style.left = (x * 100) + "%";
+    orbit.style.top = (y * 100) + "%";
+    orbit.style.setProperty("--tint", tone(p));
+    const label = node("span", "", "caption");
+    label.append(node("strong", p.name), node("small", describe(p)));
+    orbit.append(avatar(p), label);
+    orbit.onclick = () => selectPeer(selected === p.id ? "" : p.id);
+    nodes.append(orbit);
+    return { x, y, tint: tone(p), active };
+  });
+  if (!visible.length) {
+    const join = node("button", tr("Connect your first agent", "接入首个智能体"), "join-empty");
+    join.onclick = () => show("joinPanel");
+    nodes.append(join);
+  }
+  galaxy.update(markers);
+  const focus = el("focus");
+  focus.hidden = !selectedPeer;
+  focus.replaceChildren();
+  if (selectedPeer) {
+    const p = selectedPeer;
+    const name = node("strong", p.name);
+    const close = node("button", "×");
+    close.ariaLabel = tr("Close", "关闭");
+    close.onclick = () => selectPeer("");
+    const last = data.view.events.findLast(e => e.actor === p.name);
+    const info = node("div", "");
+    info.append(name, node("p", describe(p) + " · " + modes[p.status] + (p.native ? " · " + p.native.turns + "/" + p.native.limit + tr(" decisions", " 轮决策") : "")),
+      node("p", last ? activityText(last) : tr("No public actions on this connection", "本次连接暂无公开动作")));
+    focus.append(avatar(p), info, close);
+  }
+}
+button("prev").onclick = () => { offset -= 4; selectPeer(""); };
+button("next").onclick = () => { offset += 4; selectPeer(""); };
+function activityText(e: View["events"][number]) {
+  if (!zh) return e.message;
+  const scope = e.scope === "draft" ? "起草发布说明" : e.scope === "clean" ? "检查首次安装" : "检查设置后的离线使用";
+  const label: Record<string, string> = {
+    "goal.opened": "发起讨论：这款应用可以离线使用吗？",
+    "work.claimed": "已认领 · " + scope,
+    "work.requested": "请求协助 · " + scope,
+    "work.open": "已重新开放 · " + scope,
+    "sandbox.dispatched": "已启动浏览器检查 · " + scope,
+    "sandbox.observed": e.scope === "clean" ? "首次离线启动失败" : "首次设置后可离线使用",
+    "draft.submitted": "提交了草稿 " + e.message.split(" ")[0] + "，引用 " + (e.sources?.join("、") ?? ""),
+    "draft.accepted": "已在本机验收，未发布",
+  };
+  return label[e.type] ?? e.message;
+}
+function eventItem(e: View["events"][number]) {
+  const li = node("li", "");
+  const line = node("div", "", "row");
+  line.append(node("strong", e.actor), node("small", e.id.toUpperCase()));
+  li.append(line, node("p", activityText(e)));
+  return li;
+}
+
 function peerCard(p: State["peers"][number]) {
   const card = node("div", "", "peer"), row = node("div", "", "row");
-  const avatar = node("div", "", "agent"), title = node("div", "");
+  const identity = node("button", "", "agent"), title = node("div", "");
   const n = p.native;
   const info = n ? phases[n.phase] + " · " + n.turns + "/" + n.limit + tr(" decisions", " 轮决策")
     + (n.jev ? " · Jev × " + n.jev : "") : (p.demo ? tr("Sample · ", "示例 · ") : "MCP · ") + modes[p.status];
   title.append(node("strong", p.name), node("span", info,
     "state " + p.status));
   if (n?.latest) title.append(node("small", n.latest.event + " · " + outcomes[n.latest.outcome]));
-  avatar.append(node("span", Array.from(p.name)[0]!.toUpperCase(), "initial"), title);
-  row.append(avatar);
+  identity.append(avatar(p), title);
+  identity.disabled = !!p.code || p.status === "connecting";
+  identity.onclick = () => { selectPeer(p.id); el("sky").scrollIntoView({ block: "nearest" }); };
+  row.append(identity);
   card.append(row);
   const remove = node("button", p.code ? tr("Decline", "拒绝") : tr("Disconnect", "断开"), "remove");
   remove.onclick = () => send("remove", p.id);
@@ -138,7 +289,11 @@ function peerCard(p: State["peers"][number]) {
     }
     actions.append(remove);
     card.append(actions);
-  } else row.append(remove);
+  } else {
+    remove.title = remove.ariaLabel = remove.textContent + " " + p.name;
+    remove.textContent = "×";
+    row.append(remove);
+  }
   return card;
 }
 
@@ -214,9 +369,7 @@ function render(data: State) {
   list.replaceChildren(...peers.sort((a, b) => Number(!!b.code) - Number(!!a.code)).map(peerCard));
   if (!peers.length) {
     const empty = node("div", "", "empty");
-    empty.innerHTML = '<svg viewBox="0 0 80 45" aria-hidden="true"><path stroke="#809ba0" fill="none" stroke-dasharray="3 4" d="M5 37Q40 -14 74 38"/><path fill="#007d78" d="m7 22 14 7 14-17-4 18 4 11-12-7-12 3Z"/><path fill="#f26630" d="m42 3 16 9 5 8 6-4 9 2-11 7-20 4 7-7Z"/></svg>';
-    empty.append(node("h3", tr("Ready for your first agent", "等待第一个智能体")),
-      node("p", tr("Pairing requests will appear here.", "新的配对申请将显示在这里。")));
+    empty.append(node("p", tr("Pair a client or try a sample agent to see it here.", "接入本机客户端，或试用示例智能体，观察它如何认领任务。")));
     list.append(empty);
   }
   const labels = { draft: tr("Draft a sentence", "起草发布说明"), clean: tr("Check a fresh install", "检查首次安装"),
@@ -302,7 +455,9 @@ function render(data: State) {
     }
     checks.append(block);
   }
-  el("events").replaceChildren(...view.events.slice(-20).reverse().map(e => node("li", e.actor + " · " + e.message)));
+  el("recent").replaceChildren(...view.events.slice(-4).reverse().map(eventItem));
+  el("events").replaceChildren(...view.events.slice().reverse().map(eventItem));
+  updateMap(data);
 }
 let version = 0;
 let busy = false;
@@ -333,11 +488,15 @@ async function send(action = "state", id?: string, mode?: string) {
     el("error").hidden = true;
     if (action === "native") el<HTMLInputElement>("gate").checked = false;
     render(data);
+    if (action === "native" && !data.result) el<HTMLDialogElement>("joinPanel").close();
   } catch {
     if (request !== version) return;
     if (setup) el("feedback").hidden = true;
     el("server").textContent = tr("Check desk", "请检查连接");
     el("server").className = "flag offline";
+    const panel = document.querySelector("dialog[open]");
+    if (panel) panel.prepend(el("error"));
+    else document.body.append(el("error"));
     el("error").textContent = tr("Could not update. Check that the desk is running and refresh.",
       "更新失败，请确认服务仍在运行并刷新。");
     el("error").hidden = false;

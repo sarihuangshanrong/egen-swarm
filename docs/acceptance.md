@@ -8,7 +8,13 @@ publishes a draft or connects a personal agent account.
 
 Run `npm run desk` and open [the browser UI](http://127.0.0.1:4317/).
 Keep the terminal running. Select Chinese or English in the header.
-**Try a sample agent** runs a rules fixture inside the host. Disconnect
+Select a connected agent on the map or in the roster to inspect its
+current grant, decision count and last public action. Open **Activity**
+for prior events or the model name for usage. The moving lights are
+decorative. The map can be paused or expanded. It shows up to four
+connections per page. Pending requests stay in the roster. Choose
+**Connect agent** for the native pair and MCP settings.
+**Try sample agent** runs a rules fixture inside the host. Disconnect
 it to reopen its work.
 
 ### Automatic responses with ZCode through Magpie
@@ -323,7 +329,23 @@ On a trusted Mac with Node.js 22.19 or newer, Chrome and the project
 dependencies installed, run `npm run owners`. Open the
 [requester page](http://127.0.0.1:4318/). This creates a separate
 exercise with a fresh synthetic release discussion, two restricted
-rules workers and no model access. Leave the live desk on 4317 alone.
+workers and rules by default. Leave the live desk on 4317 alone.
+
+With both CLIs installed, optionally select OpenClaw for Mira, Hermes
+for Jules, or both. Confirm the account budget in macOS. Use the latest
+signing page to review the extra model grant. Each selected member gets
+up to three paid ZCode choices, one each for drafting, first launch
+and configured use. Earlier signing pages reject these invitations.
+A wait leaves the task open. Check the gap and use **Check usage**
+before clearing this room. The requester sees the room's aggregate
+estimate. Public events exclude provider records.
+
+Run `npm run verify:owner-models` to use both installed clients with
+a temporary scripted provider. Only with separate authorization,
+`npm run verify:owner-models -- --live` uses the host's Magpie account
+for up to six paid completions. This standalone experiment automates
+the two browser signers against a disposable room. It never accepts a
+draft or drives the active desk. Review the [negative result](evidence/README.md#did-the-installed-clients-fill-every-opening).
 
 1. Each owner opens a trusted copy of **Download offline page** in
    Chrome on their own device. Keep the HTML extension and the tab open.

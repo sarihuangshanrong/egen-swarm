@@ -5,12 +5,13 @@ import { join } from "node:path";
 import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
 import { notebook, ownerClient, principal } from "./two-owners.ts";
+import { ownerChoices, type OwnerModels } from "./owner-choices.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 
 const names = ["Mira", "Jules"] as const;
 type Client = ReturnType<typeof ownerClient>;
 type Approval = NonNullable<ReturnType<ReturnType<typeof signedApprovalAdapter>["connect"]>>;
-type Phase = "enroll" | "check" | "review" | "accepted" | "stopped";
+type Phase = "enroll" | "check" | "review" | "accepted" | "stopped" | "idle" | "failed";
 
 function pin(value: string) {
   if (typeof value !== "string" || value.length !== 60) throw new Error("Invalid pin");
@@ -23,7 +24,7 @@ function pin(value: string) {
 
 // One disposable release discussion. The host only receives the two public
 // keys and signed answers. Each member key stays inside its restricted worker.
-export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.now) {
+export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.now, models?: OwnerModels) {
   if (pins.length !== 2 || pins[0] === pins[1]) throw new Error("Two distinct owner keys required");
   const keys = new Map(names.map((name, i) => [principal(name), pin(pins[i]!)]));
   const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada", ownerKeys: keys });
@@ -46,24 +47,27 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     return closed;
   }
   try {
+    const decisions = ownerChoices(room, models, current);
     for (const name of names) {
+      const remote = !!decisions.route(name);
       room.join(name, principal(name), { actions: ["claim", "dispatch", "challenge", "draft"],
-        execution: "ask", runs: 2, modelCalls: 0, backends: [] });
+        execution: "ask", runs: 2, modelCalls: remote ? 3 : 0, backends: remote ? ["remote"] : [] });
       mkdirSync(join(root, name), { mode: 0o700 });
       const db = notebook(name, join(root, name, "private.db"));
       try { db.remember({ id: "seed", kind: "method", topic: "private", text: randomUUID() }); }
       finally { db.close(); }
     }
     for (const name of names) clients.push(ownerClient(room, root, name, name === "Mira" ? "Jules" : "Mira",
-      lifetime.signal, false, true));
+      lifetime.signal, false, true, decisions.choice(name), 60_000));
     const peers = await Promise.all(names.map(async (name, i) => {
       const client = clients[i]!, owner = principal(name), key = keys.get(owner)!;
       const member = await client.enrollment();
       const entry = memberAdmission(room, name, owner, key, pin(member.pin), until, now);
       const port = signedApprovalAdapter(room, name, owner, key);
-      const invite = JSON.stringify(["join", pins[i], entry.statement, port.ticket]);
+      const route = decisions.route(name);
+      const invite = JSON.stringify(["join", pins[i], entry.statement, port.ticket, ...(route ? [route] : [])]);
       const identity = JSON.parse(entry.statement)[8] as string;
-      return { name, client, key, entry, port, invite, identity, session: undefined as Approval | undefined };
+      return { name, client, key, entry, port, invite, route, identity, session: undefined as Approval | undefined };
     }));
     type Peer = typeof peers[number];
     let phase: Phase = "enroll";
@@ -75,7 +79,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     }
     function state() {
       current();
-      return { phase, until, view: room.view(), invitations: peers.filter(p => !p.session)
+      return { phase, until, view: room.view(), models: decisions.state(), invitations: peers.filter(p => !p.session)
         .map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
     }
@@ -83,8 +87,16 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     // only a fresh proposal from the holder, never a host-generated dispatch.
     async function advance() {
       for (let round = 0; round < 14; round++) {
-        const proposals = await Promise.all(order.map(p => p.client.propose()));
+        const turns = await Promise.allSettled(order.map(p => p.client.propose()));
         current(pending?.deadline);
+        const proposals = turns.map(turn => {
+          if (turn.status === "rejected") throw turn.reason;
+          return turn.value;
+        });
+        if (proposals.every(p => p.type === "wait")) {
+          phase = decisions.state()?.failed ? "failed" : "idle";
+          return;
+        }
         for (const [i, proposal] of proposals.entries()) {
           if (proposal.type === "wait") continue;
           const peer = order[i]!;
@@ -121,7 +133,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       throw new Error("No progress");
     }
     async function respond(raw: string) {
-      if (busy || closed || phase === "accepted" || phase === "stopped" || typeof raw !== "string" || raw.length > 600) return;
+      if (busy || closed || !["enroll", "check", "review"].includes(phase) || typeof raw !== "string" || raw.length > 600) return;
       let message;
       try { message = JSON.parse(raw); } catch { return; }
       if (!Array.isArray(message) || message.length !== 3) return;
@@ -138,7 +150,9 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
           peer.client.owner.revoke();
           pending = undefined;
           phase = "stopped";
-        } else if (phase === "enroll" && action === "join" && !peer.session && Array.isArray(proof) && proof.length === 2) {
+        } else if (phase === "enroll" && action === "join" && !peer.session && Array.isArray(proof) && proof.length === (peer.route ? 3 : 2)) {
+          // Generic remote permission alone cannot authorize a provider.
+          if (peer.route && !valid(JSON.stringify(["Egen Swarm model consent v1", peer.invite]), proof[2])) return;
           // Check both halves before consuming either one-use challenge.
           if (!valid("Egen Swarm local approval v1/" + peer.port.ticket, proof[1])) return;
           const port = peer.entry.approve(proof[0]);
@@ -161,7 +175,12 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         throw error;
       } finally { busy = false; }
     }
-    return { state, respond, close, accept(version: number) {
+    return { state, respond, close, async usage() {
+      current();
+      if (busy || !models) return;
+      await decisions.refresh();
+      return state();
+    }, accept(version: number) {
       current();
       if (busy || phase !== "review" || version !== 2) return;
       room.accept("Ada", version);

@@ -23,7 +23,11 @@ for (const width of [1280, 390]) {
       page.on("request", req => { if (new URL(req.url()).origin !== desk.url) errors.push("offsite"); });
       page.on("pageerror", err => errors.push(err.message));
       await page.goto(desk.url);
+      await page.click("#engine");
       await page.locator("#jev").filter({ hasText: "Jev" }).waitFor();
+      await page.keyboard.press("Escape");
+      assert.equal(await page.locator(".orbit").count(), 0);
+      await page.click("#connect");
       const fill = (name: string) => page.fill("#name", name);
       await fill("unsafe/name");
       assert.ok(await page.isDisabled("#copy"));
@@ -33,6 +37,7 @@ for (const width of [1280, 390]) {
         await page.selectOption("#client", format);
         assert.ok((await page.innerText("#code")).includes(marker));
       }
+      await page.keyboard.press("Escape");
       const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
       assert.ok(await fits());
       if (width === 390) {
@@ -40,16 +45,30 @@ for (const width of [1280, 390]) {
         await page.click("#example");
         await page.locator(".slot.held").waitFor();
         assert.equal(await page.innerText(".holder"), "Pip");
+        await page.click(".orbit");
+        assert.match(await page.innerText("#focus"), /Pip/);
+        await page.click("#motion");
+        assert.ok(await page.locator("#motion.still").isVisible());
+        await page.click("#expand");
+        assert.ok(await page.locator("body.wide").isVisible());
+        await page.click("#expand");
+        await page.click("#more");
+        assert.match(await page.innerText("#events"), /Pip/);
+        await page.keyboard.press("Escape");
         await page.click(".remove");
         await page.locator(".held").waitFor({ state: "detached" });
         await page.click("#language");
+        await page.getByRole("heading", { name: "Agent constellation" }).waitFor();
+        await page.click("#connect");
         await page.getByRole("heading", { name: "Connect your agents" }).waitFor();
         assert.ok(await fits());
       } else {
         const connect = async (name: string, mode: "read" | "volunteer") => {
+          await page.click("#connect");
           await fill(name);
           const config = JSON.parse(await page.innerText("#code")).mcpServers["egen-" + name.toLowerCase()];
           assert.deepEqual(Object.keys(config), ["command", "args"]);
+          await page.keyboard.press("Escape");
           const client = new Client({ name: "egen-test", version: "1" });
           clients.push(client);
           await client.connect(new StdioClientTransport({ ...config, env: {} }));
@@ -121,6 +140,7 @@ test("Local desk installs one confirmed MCP entry, pairs once, and removes it wi
     const page = await browser.newPage({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
     page.setDefaultTimeout(6000);
     await page.goto(desk.url);
+    await page.click("#connect");
     await page.locator("#install").waitFor();
     assert.equal(await page.inputValue("#client"), "codex");
     assert.equal(await page.inputValue("#access"), "read");
@@ -140,6 +160,7 @@ test("Local desk installs one confirmed MCP entry, pairs once, and removes it wi
       await c.connect(new StdioClientTransport(table["egen-mira"]!));
       return c;
     };
+    await page.keyboard.press("Escape");
     const first = await connect();
     await page.locator(".state.read").waitFor();
     assert.equal(!!(await first.callTool({ name: "egen_read", arguments: {} })).isError, false);
@@ -148,6 +169,7 @@ test("Local desk installs one confirmed MCP entry, pairs once, and removes it wi
     await page.locator(".state.pending").waitFor();
     assert.ok((await second.callTool({ name: "egen_read", arguments: {} })).isError);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.click("#connect");
     await page.click(".change .remove");
     await page.locator(".change").waitFor({ state: "detached" });
     await page.locator(".state.read").waitFor({ state: "detached" });
@@ -175,6 +197,7 @@ test("Desk keeps listening after a browser closes and shows the next request on 
     context.setDefaultTimeout(5000);
     const page = await context.newPage();
     await page.goto(desk.url);
+    await page.click("#connect");
     await page.click("#native");
     await page.locator(".holder").filter({ hasText: "OpenClaw" }).waitFor();
     assert.equal(await page.isVisible("#paid"), false);
@@ -187,6 +210,7 @@ test("Desk keeps listening after a browser closes and shows the next request on 
     resume();
     const second = await context.newPage();
     await second.goto(desk.url);
+    await second.click("#log");
     await second.locator("#responses li").nth(3).waitFor({ timeout: 5000 });
     assert.equal(await second.locator(".holder").count(), 2);
     assert.ok(await second.isDisabled("#native"));
@@ -251,6 +275,7 @@ test("Desk checks a real empty and configured browser cache before requester rev
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-CN" });
     page.setDefaultTimeout(15_000);
     await page.goto(desk.url);
+    await page.click("#connect");
     await page.click("#native");
     for (const ref of ["run/42", "run/43"]) {
       if (ref === "run/43") await page.click(".slot button");

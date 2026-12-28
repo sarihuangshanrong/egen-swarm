@@ -9,7 +9,7 @@ import { releaseProposal } from "../src/peer.ts";
 import type { Command, View } from "../src/space.ts";
 
 // Synthetic local fixture. The parent gives this process access to one notebook.
-const [name, owner, own, other, version, mode, space, thread] = process.argv.slice(2);
+const [name, owner, own, other, version, mode, space, thread, deadline] = process.argv.slice(2);
 if (!name || !owner || !own || !other || !space || !thread || !process.send || !process.permission) {
   throw new Error("Missing restricted client");
 }
@@ -76,7 +76,7 @@ try {
       const command = await releaseProposal(name, view, view.events.some(e => e.type === "goal.opened"),
         async () => view.events[0]?.sources?.includes("run/41") === true);
       if (command?.type === "claim" && mode === "runtime") {
-        const choice = claimChoice(command, 20_000);
+        const choice = claimChoice(command, deadline === "60000" ? 60_000 : 20_000);
         process.send(choice.input);
         const [reply] = await once(process, "message");
         const decision = choice.settle(reply);
