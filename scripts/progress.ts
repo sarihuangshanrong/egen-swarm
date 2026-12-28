@@ -47,6 +47,12 @@ export function progress(roadmap: string, reviews: string) {
     stages.push({ number, name: title.join(" · "), status, expectation, exit, question, next, gap });
   }
   if (!stages.length || sections.size !== stages.length) throw new Error("Roadmap and review coverage differ");
+  // The roadmap permits parallel preparation. Its release decision depends
+  // on the two live milestones even when both have a documented blocker.
+  const statusOf = (number: number) => stages.find(stage => stage.number === number)?.status;
+  if (statusOf(8) === "Verified" && (statusOf(6) !== "Verified" || statusOf(7) !== "Verified")) {
+    throw new Error("Release requires verified live collaboration and continuity reviews");
+  }
   const open = stages.filter(s => s.status === "Active" || s.status === "Queued");
   if (open.length && (open[0]!.status !== "Active" || open.slice(1).some(s => s.status !== "Queued"))) {
     throw new Error("Activate the earliest actionable stage and queue the rest");
@@ -62,5 +68,5 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   if (current) {
     console.log("Stage", current.number, "of", total, "·", current.name);
     for (const key of ["expectation", "exit", "question", "gap", "next"] as const) console.log(key, "·", current[key]);
-  } else console.log(blocked.length ? "No independent stage remains." : "All stage reviews recorded.");
+  } else console.log(blocked.length ? "No active stage is recorded. Review blockers and independent work before stopping." : "All stage reviews recorded.");
 }

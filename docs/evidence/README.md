@@ -2534,3 +2534,20 @@ scripted requests and two simulated reads per verified draft. Neither
 route used external inference. Both signers are fixtures under one trusted
 supervisor. These results cannot establish the independence or judgment
 quality of two live owners.
+
+## Can release verification skip the live reviews?
+
+The archive of `eca86f4` passed 405 acceptance checks and four previous
+host checks on each of the [two runtimes](../release-readiness.md#reproduction-matrix).
+The two SHA-256 digests matched. These checks covered v2 enrollment.
+Neither result supplied independent owner or transfer evidence.
+
+An in-memory copy with the previous-host evidence linked in the first
+observation accepted a verified release with both live stages blocked.
+The [sequencing test](../../test/progress.test.ts) initially failed on
+that case. After the correction it rejected all five blocked or active
+combinations in the test, allowed release preparation with both stages
+blocked and accepted the fully verified control. The four status tests
+finished in 310 ms without model calls. No release was published.
+The command checks recorded stages. It cannot establish that all
+independent work is exhausted or authorize publication.

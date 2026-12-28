@@ -39,3 +39,16 @@ test("A later finding supersedes an earlier gap in the active handoff", () => {
   assert.equal(current.gap, "Restart passed. Live pricing is still missing.");
   assert.equal(current.next, "Compare the same outcomes.");
 });
+
+test("Release preparation can proceed independently but release verification requires both live stages", () => {
+  const stages = Array.from({ length: 8 }, (_, i) => i + 1);
+  const notes = stages.map(review).join("\n");
+  const roadmap = (six: string, seven: string, eight: string) =>
+    stages.map(id => row(id, [six, seven, eight][id - 6] ?? "Verified")).join("\n");
+  for (const [six, seven] of [["Blocked", "Blocked"], ["Verified", "Blocked"],
+    ["Blocked", "Verified"], ["Active", "Verified"], ["Verified", "Active"]] as const) {
+    assert.throws(() => progress(roadmap(six, seven, "Verified"), notes), /Release requires/);
+  }
+  assert.equal(progress(roadmap("Blocked", "Blocked", "Active"), notes).current?.number, 8);
+  assert.equal(progress(roadmap("Verified", "Verified", "Verified"), notes).blocked.length, 0);
+});

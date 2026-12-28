@@ -489,7 +489,7 @@ Next When authorized, repeat all 24 predeclared live transfer judgments in a sep
 
 Question Can a new installation reproduce the supported behavior and recover from a failed upgrade without repeating an effect?
 
-Observed An older host accepted a use after retirement. A first copy-based upgrade also recreated a missing review table, losing decisions.
+Observed An [older host](evidence/README.md#can-an-older-installation-recover-before-cutover) accepted a use after retirement. A first copy-based upgrade also recreated a missing review table, losing decisions.
 
 Decision Use a separate format marker on both the room and organization. Upgrade only a stopped database into a new directory. Reject missing review storage and publish the ready filename only after validation.
 
@@ -520,5 +520,13 @@ Decision Keep generated summaries with the exact source they test. Require a wor
 Retest The [archive comparison](evidence/README.md#can-a-clean-source-archive-lose-a-check) passed all 403 acceptance checks plus four prior-host checks per runtime on the same 348 files. No skips occurred.
 
 Gap A verified private reporting route, the Stage 6 and 7 live evidence and a reviewed release revision are outstanding. The installation results cover one macOS arm64 machine.
+
+Observed The status command reported that no independent stage remained solely because the last three rows were blocked. A linked release review marked verified also passed sequencing with both live stages blocked.
+
+Decision Report the recorded status without inferring that work is exhausted. Enforce the two live prerequisites at release verification while allowing independent preparation.
+
+Retest The [sequence check](evidence/README.md#can-release-verification-skip-the-live-reviews) rejected five premature release decisions. Independent preparation and the fully verified control passed.
+
+Gap Independent owners, authorized metering and the incomplete transfer comparison still block the live reviews. The private reporting route and release revision remain unconfirmed.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

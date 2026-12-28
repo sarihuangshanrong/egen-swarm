@@ -1888,3 +1888,12 @@ no peer interruption and no execution. Repeat with additional sharing,
 backend, spending, reminder and disclosure permissions. Check the exact
 signed scope with disposable keys. Allow ten seconds per order and count
 every admission, including refusals. No external model or personal key.
+
+## Can the release review bypass a live milestone?
+
+Use an in-memory eight-stage roadmap and linked reviews. Mark release
+verified while either live stage is blocked, both are blocked or one
+is still active. Reject each transition. Keep offline release preparation
+available during both blocks and accept the sequence with all reviews
+verified. Run the status checks in ten seconds without inference or
+publication. This checks sequencing only.
