@@ -619,7 +619,15 @@ Retest [Two browser tabs](evidence/README.md#can-reconnect-approval-grow-after-a
 
 Gap Live consent, independent operation, the original review, a verified Jev tariff, upstream access and release review are outstanding.
 
-Next Verify the archive and the fresh desk without changing the active room. Check that reconnecting after a cancelled confirmation cannot reuse an old selection. Retain the paid request limits.
+Observed Both archives matched and the isolated desk displayed the configured route. Cancellation cleared the filter, but a three-member phone review exposed an unreachable avatar at 320 px.
+
+Decision Place details below the map on narrow screens, including in expanded view. Keep the floating card on desktop.
+
+Retest All four [mobile switches](evidence/README.md#can-a-phone-switch-directly-between-agents) completed without overlapping names or avatars. The two-tab regression still rejected a changed membership.
+
+Gap Browser fixtures cannot establish human consent or remote cost. Independent owners, original review, verified Jev pricing and access, and independent release reviews remain open.
+
+Next Rehearse the mobile changes in the source archive. Check keyboard navigation across membership changes, including focus recovery after disconnect. Keep the current requester decision with its owner.
 
 ## Stage 7 · Continuity
 

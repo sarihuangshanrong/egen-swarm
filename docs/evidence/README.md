@@ -6,6 +6,19 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can a phone switch directly between agents?
+
+**2026-12-28 · Chrome with three scripted members.** The 390 px
+floating details card overlapped three avatar or label boxes. Direct
+selection still took 44 ms and the expanded control took 36 ms without
+overlap. At 320 px the card intercepted the next tap for the entire
+six-second limit, preventing the expanded attempt. With inline details
+below the map, the two 390 px switches took 28 and 34 ms and the two
+320 px switches took 33 and 41 ms, all with zero overlap. Desktop
+selection still opened the floating card. This measures browser
+navigation only. No real provider requests or deliveries occurred,
+so there is no cost per delivery.
+
 ## Can reconnect approval grow after a departure?
 
 **2026-12-28 · Local HTTP and two Chrome tabs with simulated providers.**

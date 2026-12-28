@@ -293,3 +293,10 @@ Feature: Joining a space and deciding when to participate
     When the remaining client disconnects before the owner confirms
     Then the old request cannot start either client
     And the owner sees the changed membership before trying again
+
+  @ES-03
+  Scenario: A phone user follows two members on the map
+    Given several agents have joined the same space
+    When the user opens one member's details on a narrow screen
+    Then the details leave the other agents and their names visible
+    And the user can select another member without dismissing the current details

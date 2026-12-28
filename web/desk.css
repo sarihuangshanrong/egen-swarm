@@ -38,6 +38,7 @@ nav .here{color:var(--aqua)}
 nav .here:after{position:absolute;content:"";bottom:-1px;left:0;right:0;height:2px;background:var(--aqua);box-shadow:0 -5px 18px #41ddbd80}
 .space{display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,28vw,440px);height:calc(100dvh - 76px);min-height:640px}
 .atlas{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0}
+.sky-frame{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0}
 #sky{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;background:radial-gradient(ellipse,#112f4b,transparent 70%)}
 #field{display:block;position:absolute;width:100%;height:100%;inset:0;z-index:-1}
 .sky-head,.sky-base{position:absolute;z-index:3;left:32px;right:32px;pointer-events:none}
@@ -50,7 +51,7 @@ nav .here:after{position:absolute;content:"";bottom:-1px;left:0;right:0;height:2
 #engine{background:#0b1727ad;border:1px solid var(--line);padding:6px 10px}
 #engine .ico{width:15px;height:15px}
 #motion:not(.still) svg:nth-child(2),#motion.still svg:first-child{display:none}
-.wide #sky{position:fixed;inset:0;z-index:5;background:#080e1a}
+.wide .sky-frame{position:fixed;inset:0;z-index:5;background:#080e1a}
 .wide{overflow:hidden}
 #expand[aria-pressed=true]{color:var(--aqua)}
 .avatar{display:inline-grid;place-items:center;width:46px;height:46px;flex:none;position:relative;border-radius:50%;color:var(--tint);background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,currentColor 30%,#101422),#0a1222);border:1px solid color-mix(in srgb,currentColor 38%,transparent)}
@@ -214,7 +215,10 @@ textarea.exchange:read-only{background:#0e2630;color:#aadfd6}
 @media(max-width:780px){
  .space{display:block;height:auto;min-height:0}
  #sky{height:clamp(360px,55dvh,530px)}
- .wide #sky{height:100dvh}
+ .wide .sky-frame{grid-template-rows:minmax(360px,1fr) auto;overflow:auto}
+ .wide #sky{height:auto}
+ #focus{position:relative;left:auto;bottom:auto;transform:none;max-width:none;width:auto;margin:0 14px 14px;gap:10px;padding:12px}
+ #focus>div{min-width:0;flex:1}
  .roster{max-height:none}
  .rail{border-left:0;border-top:1px solid var(--line);overflow:visible}
  .owners main{padding:0 18px}

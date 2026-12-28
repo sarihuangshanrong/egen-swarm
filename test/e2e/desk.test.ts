@@ -351,6 +351,20 @@ test("Agent connections show the route, pending owner confirmation and each rema
       assert.equal(decisions.length, 0);
       await page.click("#native");
       await page.locator(".orbit").nth(1).waitFor();
+      if (width === 390) {
+        await page.locator(".orbit").first().click();
+        for (const target of ["Hermes", "OpenClaw"]) {
+          if (target === "OpenClaw") await page.click("#expand");
+          await page.locator(".orbit").filter({ hasText: target }).click();
+          await page.locator("#focus").filter({ hasText: target }).waitFor();
+          assert.ok(await page.locator("#focus").evaluate(card => {
+            const top = card.getBoundingClientRect().top;
+            return [...document.querySelectorAll(".orbit,.caption")].every(el => el.getBoundingClientRect().bottom <= top);
+          }));
+        }
+        await page.click("#expand");
+        await page.keyboard.press("Escape");
+      }
       await page.click("#connect");
       assert.equal(await page.locator("#nativePair .joined").count(), 2);
       assert.ok(await page.isDisabled("#native"));

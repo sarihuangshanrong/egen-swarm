@@ -2346,3 +2346,13 @@ replacement. Fail on any unexpected join or inference, a reused approval,
 or a missed warning within six seconds. Record all attempts, wall time
 and client decisions. Use only synthetic prompts and simulated approvals.
 No verified release or unit price is expected.
+
+## Can a phone switch agents while details are open?
+
+At 390 px, select one of three scripted members and compare the
+floating card with an inline mobile layout. Test the normal and expanded
+map. Count avatar or label overlap with the card, and verify selection
+can move directly to another member within six seconds without closing
+the card. Keep the desktop map usable and check 320 px as a narrow
+control. These are local navigation attempts with no delivery or live
+inference.
