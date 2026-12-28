@@ -1,0 +1,175 @@
+import { createPublicKey, randomUUID, verify } from "node:crypto";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DurableRoom } from "../src/durable-room.ts";
+import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
+import { notebook, ownerClient, principal } from "./two-owners.ts";
+import type { BrowserCheck } from "./desk-browser.ts";
+
+const names = ["Mira", "Jules"] as const;
+type Client = ReturnType<typeof ownerClient>;
+type Approval = NonNullable<ReturnType<ReturnType<typeof signedApprovalAdapter>["connect"]>>;
+type Phase = "enroll" | "check" | "review" | "accepted" | "stopped";
+
+function pin(value: string) {
+  if (typeof value !== "string" || value.length !== 60) throw new Error("Invalid pin");
+  const key = createPublicKey({ key: Buffer.from(value, "base64"), format: "der", type: "spki" });
+  if (key.asymmetricKeyType !== "ed25519" || key.export({ format: "der", type: "spki" }).toString("base64") !== value) {
+    throw new Error("Expected an Ed25519 public key");
+  }
+  return key;
+}
+
+// One disposable release discussion. The host only receives the two public
+// keys and signed answers. Each member key stays inside its restricted worker.
+export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.now) {
+  if (pins.length !== 2 || pins[0] === pins[1]) throw new Error("Two distinct owner keys required");
+  const keys = new Map(names.map((name, i) => [principal(name), pin(pins[i]!)]));
+  const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada", ownerKeys: keys });
+  const root = mkdtempSync(join(realpathSync(tmpdir()), "egen-consent-"));
+  const lifetime = new AbortController();
+  const clients: Client[] = [];
+  const until = now() + 600_000;
+  let closed: Promise<void> | undefined;
+  const timer = setTimeout(() => void close(), 600_000);
+  timer.unref();
+  function close() {
+    if (!closed) {
+      clearTimeout(timer);
+      lifetime.abort();
+      closed = Promise.allSettled(clients.map(client => client.stop())).then(() => {
+        room.close();
+        rmSync(root, { recursive: true, force: true });
+      });
+    }
+    return closed;
+  }
+  try {
+    for (const name of names) {
+      room.join(name, principal(name), { actions: ["claim", "dispatch", "challenge", "draft"],
+        execution: "ask", runs: 2, modelCalls: 0, backends: [] });
+      mkdirSync(join(root, name), { mode: 0o700 });
+      const db = notebook(name, join(root, name, "private.db"));
+      try { db.remember({ id: "seed", kind: "method", topic: "private", text: randomUUID() }); }
+      finally { db.close(); }
+    }
+    for (const name of names) clients.push(ownerClient(room, root, name, name === "Mira" ? "Jules" : "Mira",
+      lifetime.signal, false, true));
+    const peers = await Promise.all(names.map(async (name, i) => {
+      const client = clients[i]!, owner = principal(name), key = keys.get(owner)!;
+      const member = await client.enrollment();
+      const entry = memberAdmission(room, name, owner, key, pin(member.pin), until, now);
+      const port = signedApprovalAdapter(room, name, owner, key);
+      const invite = JSON.stringify(["join", pins[i], entry.statement, port.ticket]);
+      const identity = JSON.parse(entry.statement)[8] as string;
+      return { name, client, key, entry, port, invite, identity, session: undefined as Approval | undefined };
+    }));
+    type Peer = typeof peers[number];
+    let phase: Phase = "enroll";
+    let pending: { peer: Peer; id: string; request: string; deadline: number } | undefined;
+    let busy = false;
+    const order: Peer[] = [];
+    function current(deadline = until) {
+      if (lifetime.signal.aborted || now() >= deadline) throw new Error("Expired");
+    }
+    function state() {
+      current();
+      return { phase, until, view: room.view(), invitations: peers.filter(p => !p.session)
+        .map(p => ({ name: p.name, request: p.invite })),
+        pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
+    }
+    // Both peers see the same snapshot each round. A signed answer permits
+    // only a fresh proposal from the holder, never a host-generated dispatch.
+    async function advance() {
+      for (let round = 0; round < 14; round++) {
+        const proposals = await Promise.all(order.map(p => p.client.propose()));
+        current(pending?.deadline);
+        for (const [i, proposal] of proposals.entries()) {
+          if (proposal.type === "wait") continue;
+          const peer = order[i]!;
+          const command = proposal.command;
+          const result = peer.client.send(proposal);
+          if (command.type !== "dispatch") continue;
+          if (result.type === "refused") {
+            const queue = peer.session!.request({ type: "pending" });
+            const item = queue.type === "pending" && queue.requests.length === 1 && queue.requests[0];
+            if (!item || pending || item.check !== command.scope || item.generation !== command.generation) {
+              throw new Error("Unexpected approval");
+            }
+            const deadline = Math.min(until, now() + 120_000);
+            const request = JSON.stringify(["check", peer.identity, item.id, item.check, item.generation, deadline]);
+            pending = { peer, id: item.id, request, deadline };
+          } else {
+            if (pending?.peer !== peer) throw new Error("Unapproved operation");
+            current(pending.deadline);
+            const scope = command.scope, operation = room.view().work[scope].operation;
+            if (!operation) throw new Error("No operation");
+            pending = undefined;
+            const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(30_000)]);
+            const observed = await check(scope, signal);
+            signal.throwIfAborted();
+            current();
+            if (observed !== (scope === "clean" ? "empty-offline" : "cached-offline")) throw new Error("Unexpected result");
+            room.resolve(operation, "completed");
+            room.reconcile(operation);
+          }
+        }
+        if (pending) { phase = "check"; return; }
+        if (room.view().draft?.version === 2 && room.executions === 2) { phase = "review"; return; }
+      }
+      throw new Error("No progress");
+    }
+    async function respond(raw: string) {
+      if (busy || closed || phase === "accepted" || phase === "stopped" || typeof raw !== "string" || raw.length > 600) return;
+      let message;
+      try { message = JSON.parse(raw); } catch { return; }
+      if (!Array.isArray(message) || message.length !== 3) return;
+      const [name, action, proof] = message;
+      const peer = peers.find(p => p.name === name);
+      if (!peer || typeof action !== "string") return;
+      busy = true;
+      try {
+        current(pending?.deadline);
+        const valid = (value: string, signature: unknown) => typeof signature === "string" && /^[0-9a-f]{128}$/.test(signature)
+          && verify(null, Buffer.from(value), peer.key, Buffer.from(signature, "hex"));
+        const signed = (request: string) => valid(JSON.stringify(["Egen Swarm owner reply v1", request, action]), proof);
+        if (action === "stop" && signed(peer.identity)) {
+          peer.client.owner.revoke();
+          pending = undefined;
+          phase = "stopped";
+        } else if (phase === "enroll" && action === "join" && !peer.session && Array.isArray(proof) && proof.length === 2) {
+          // Check both halves before consuming either one-use challenge.
+          if (!valid("Egen Swarm local approval v1/" + peer.port.ticket, proof[1])) return;
+          const port = peer.entry.approve(proof[0]);
+          if (!port) return;
+          peer.session = peer.port.connect(peer.port.ticket, proof[1]);
+          if (!peer.session) throw new Error("Missing approval proof");
+          if (await peer.client.start({ admit: async () => port }) !== 2) throw new Error("Isolation failed");
+          order.push(peer);
+          if (order.length === 2) await advance();
+        } else if (phase === "check" && pending?.peer === peer && (action === "allow-once" || action === "deny")
+          && signed(pending.request)) {
+          const reply = peer.session!.request({ type: "decide", id: pending.id, answer: action });
+          if (reply.type !== "decided") throw new Error("No decision");
+          if (action === "deny") { phase = "stopped"; pending = undefined; }
+          else await advance();
+        } else return;
+        return state();
+      } catch (error) {
+        await close();
+        throw error;
+      } finally { busy = false; }
+    }
+    return { state, respond, close, accept(version: number) {
+      current();
+      if (busy || phase !== "review" || version !== 2) return;
+      room.accept("Ada", version);
+      phase = "accepted";
+      return state();
+    } };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}

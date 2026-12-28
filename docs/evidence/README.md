@@ -6,6 +6,48 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can an owner sign with their browser offline?
+
+**2026-12-28 · Scripted browser decisions, real Chrome checks.**
+The [prior runner](#could-two-test-owners-review-browser-evidence)
+generated both test signers. The new [exercise](../acceptance.md#signing-from-separate-devices)
+takes two independently generated browser keys. All automation here ran
+on one Mac. The [plan](../product/evaluation.md#can-two-owners-approve-without-giving-the-host-their-keys)
+requires explicit approval for each run. The host's rules clients
+received no permission to call a model.
+
+The first [room test](../../test/owner-room.test.ts) passed four of
+five cases. An incorrect login proof consumed valid enrollment consent
+and stopped the room. Checking both proofs before either is consumed
+restored a correct retry. All five passed on retest, including an
+answer at the exact deadline, a mismatched observation and concurrent
+submission. The mismatched fixture returned no reviewable draft.
+
+The initial [web control](../../test/e2e/owners-web.test.ts) completed
+two discussions and blocked two. The same four outcomes held with a
+second local origin. The first portable run completed the connected
+case and timed out opening a temporary file without the HTML extension.
+Two cases were unattempted. Saving the actual download under its
+suggested name restored both successful and both blocked paths.
+The final matrix added a positive check with the offline owner holding
+the operation. Wall times include interaction and the refusal probes.
+
+| Second browser | Enrollment order | Outcome | Chrome launches | Wall ms |
+| --- | --- | --- | ---: | ---: |
+| Separate local origin | Mira first | v2 accepted | 2 | 2873 |
+| Offline file | Mira first | v2 accepted | 2 | 2732 |
+| Offline file | Jules first | v2 accepted | 2 | 2634 |
+| Offline file | Mira first | Denied | 0 | 1147 |
+| Offline file | Mira first | Withdrawn | 0 | 1154 |
+
+All three accepted revisions cited both observations after a challenge.
+No required check was missed. Duplicate keys, changed grants, wrong
+owners, changed answers and reused signatures produced no extra run.
+Across all five attempts this was 3513.33 ms and two launches per
+verified result, with zero provider requests. Human relay time,
+independent ownership, infrastructure cost and model quality remain
+unmeasured. No private decision material is included here.
+
 ## Did Jev return a decision?
 
 **2026-12-28 · Live access check.** The [integration plan](../product/evaluation.md#does-jev-respond-on-the-authorized-desk-path)

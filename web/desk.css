@@ -93,3 +93,9 @@ footer{text-align:center;padding:26px 0}
 .slot.verified code{flex:none}
 #draft h3{margin:8px 0}
 #draft .accept{margin-top:12px}
+textarea.exchange{width:100%;resize:vertical;font:13px/1.5 Menlo,monospace;border-radius:9px;border:1px solid #bcc8ce;color:var(--ink);padding:10px}
+textarea.exchange:read-only{background:#f4f7f7}
+.owners .setup a{color:var(--teal);font-weight:600;display:inline-block;margin-top:12px}
+.owners .setup button{margin:12px 10px 0 0;padding:10px 16px}
+.owners .setup p{overflow-wrap:anywhere}
+.setup .exchange+button{margin:2px 0 12px}

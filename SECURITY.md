@@ -90,3 +90,25 @@ smallest synthetic example that demonstrates the issue. Replace any real data be
 - The room publishes a fixed set of facts. A member's private audit contains reason codes.
 
 [Implementation and limits](docs/architecture/security.md) · [Tests](test/security.test.ts)
+
+## Separate owner exercise
+
+`npm run owners` starts a separate loopback service on port 4318.
+Use a trusted Mac, a trusted requester and synthetic data. Both
+members are restricted local rules processes on the requester's Mac.
+The requester retains administrative access. Verify each public key,
+invitation and reply over an authenticated private channel. Distinct
+keys alone cannot establish two independent people.
+
+The signer creates a temporary non-exportable Ed25519 private key
+in its browser tab. Use only a trusted copy of the signer. The offline
+HTML includes its own code and styling. Its content policy limits
+resources but cannot authenticate a file supplied by someone else.
+Do not paste unrelated secrets, post private exchanges in the shared
+room, expose either service externally or forward these ports.
+
+Each approval covers one member, check, generation, request and deadline.
+Delivery is manual. A signed denial or withdrawal takes effect when
+submitted to the host. It cannot undo a previous launch. Closing a
+signing tab loses the key and does not revoke an earlier grant.
+This disposable exercise has no restart recovery or automatic delivery.

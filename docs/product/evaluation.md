@@ -2022,3 +2022,22 @@ and 60 seconds per listener turn. Do not export private context. Record
 status, elapsed time, returned choice and available usage. Missing rate
 or response evidence precludes cost or quality claims. Keep general
 desk filtering off and leave the existing draft untouched.
+
+## Can two owners approve without giving the host their keys?
+
+Compare the scripted [two-owner browser run](../acceptance.md#browser-checks-with-two-test-owners)
+with an interactive room for the same release question. Two equally
+capable local rules clients get two runs each, no model calls and a
+fresh key per worker. Each browser owner supplies a separate public
+key before admission. Allow ten minutes per room and two minutes per
+check. Test both signing orders, a second local origin and a downloaded
+offline signer. Require a challenged first draft, two matching Chrome
+observations, and explicit requester acceptance of v2 with both sources.
+
+Refuse a duplicate key, a changed grant, a wrong owner, a damaged
+approval login, a changed decision and a replay. Try denial, withdrawal
+and expiry before dispatch. Count all attempts, launches, elapsed time
+and missing evidence. Stop on any unauthorized launch, credential
+disclosure or unsupported acceptance. Time spent copying messages by
+hand remains unknown in the automated control. A second browser on
+one computer cannot supply the independent human owner evidence.

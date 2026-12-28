@@ -309,3 +309,13 @@ Feature: A member's authority stays with its owner
     Then only unique responses on the expected provider and model may contribute
     And a missing match leaves the total unknown
     And the browser receives neither gateway identifiers nor unrelated usage
+
+  @ES-01 @ES-19 @ES-20
+  Scenario: Two owners sign away from the requester
+    Given two owners have each provided a distinct public key for a fresh release discussion
+    When one owner's enrollment contains the wrong approval proof
+    Then neither challenge is consumed and the original invitation can still be answered
+    When both owners approve their own exact grants
+    Then only the holder's owner can authorize one matching browser check
+    And a replay, a changed decision or an expired answer cannot start another check
+    And a delivered withdrawal stops the exercise without approving the draft

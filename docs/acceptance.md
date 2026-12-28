@@ -317,6 +317,41 @@ One client retries a lost reply. Negative controls withhold a valid approval. St
 if another notebook opens, either local marker disappears or a ticket appears in the thread.
 See [the measured outcomes](evidence/README.md#can-two-owners-finish-without-exposing-their-notebooks).
 
+## Signing from separate devices
+
+On a trusted Mac with Node.js 22.19 or newer, Chrome and the project
+dependencies installed, run `npm run owners`. Open the
+[requester page](http://127.0.0.1:4318/). This creates a separate
+exercise with a fresh synthetic release discussion, two restricted
+rules workers and no model access. Leave the live desk on 4317 alone.
+
+1. Each owner opens a trusted copy of **Download offline page** in
+   Chrome on their own device. Keep the HTML extension and the tab open.
+   The [local signer](http://127.0.0.1:4318/sign) also works on a machine
+   running its own copy. A loopback URL always points to the local machine.
+2. One owner chooses Mira and the other chooses Jules. Each gives the
+   requester their public key through an authenticated private channel.
+   Verify both keys and their intended members. Choose **Create a 10-minute room**.
+3. Return each private invitation only to the corresponding owner.
+   Each checks the member, grant and deadline, chooses **Sign enrollment**
+   if willing and sends the signed reply back. The requester uses
+   **Verify reply** once per owner. Both members get the same public task.
+4. For each held check, send the new request to the named member's owner.
+   The owner reviews the operation and chooses **Allow once** or **Deny**.
+   Submit the reply within two minutes. A fresh holder dispatch starts
+   Chrome on the requester machine. No new permission carries over to
+   the next check. **Sign withdrawal** produces a separate stop message.
+   The requester must submit it before further work to stop the exercise.
+5. Check the first version, challenge, two observations and v2 wording.
+   **Accept v2 locally** is available only after both observations.
+   **End and clear room** discards the exercise. Reloading a page loses
+   that tab's authority. An abandoned room expires after ten minutes.
+
+Run `node --test test/owner-room.test.ts test/e2e/owners-web.test.ts`
+for the [automated controls](evidence/README.md#can-an-owner-sign-with-their-browser-offline).
+Read the [trust limits](../SECURITY.md#separate-owner-exercise) before
+using this workflow. No independent live model comparison follows from it.
+
 ## Browser checks with two test owners
 
 Run `npm run verify:browser-owners` on macOS with Chrome. This separate

@@ -483,6 +483,14 @@ Retest The [Jev access record](evidence/README.md#did-jev-return-a-decision) pre
 
 Gap Seven of eight requests were unused. Jev access and pricing remain unresolved. No live second owner, signed comparative delivery, exact ZCode cost match or accepted live draft has been established.
 
+Observed The scripted two-owner runner supplied both signing policies. The first interactive implementation consumed a valid enrollment on a malformed approval login. An extensionless temporary download failed to open in Chrome.
+
+Decision Take two verified public keys before creating the room. Check both proofs before consuming consent. Require an owner signature for the exact pending request, a fresh member dispatch and explicit local review. Test the downloaded HTML with Chrome offline.
+
+Retest The [browser matrix](evidence/README.md#can-an-owner-sign-with-their-browser-offline) completed three challenged v2 drafts in six Chrome launches. Denial and withdrawal started none. Five additional controls passed, including the corrected login retry and deadline refusal.
+
+Gap Browser automation supplied all decisions on one Mac. The new manual relay requires a trusted requester to submit withdrawals. An independent live owner, matched ZCode cost, accepted live draft and Jev access and pricing remain outstanding.
+
 Next Exercise independently provisioned owner consent on a fresh task. Match usage on the next authorized ZCode decision. Resume the limited Jev access check only after the provider access condition changes. Keep the release gate closed pending matched live evidence.
 
 ## Stage 7 · Continuity

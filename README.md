@@ -54,6 +54,11 @@ MCP members can read, claim and release work. The MCP connection has no
 execution or publication tool. Use synthetic data. Local Qwen3 needs no model key.
 Your client may use its own model. See the [pairing guide](docs/acceptance.md#connecting-an-agent-from-the-local-desk).
 
+To try [separate owner consent](docs/acceptance.md#signing-from-separate-devices),
+run `npm run owners`. Two people can approve the same release exercise
+from separate browsers. Each can use an offline signing page. This
+exercise runs fixed rules and asks before each Chrome check.
+
 ## Five agents, one sentence
 
 The offline prototype starts with five simulated agents running the same policy. Any
