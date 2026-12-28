@@ -431,7 +431,7 @@ Observed Local setup required copying a platform-specific configuration and comp
 
 Decision Offer owner-confirmed setup for three default profiles. Bind the selected permission to the first matching bridge for five minutes. Preserve manual pairing, reject conflicts and guard undo against intervening edits.
 
-Retest The [automated setup checks](evidence/README.md#can-the-desk-set-up-a-client-without-copying-settings) covered all three formats. One connection read the goal. A second using identical settings received no automatic grant. Undo restored the original bytes.
+Retest The [automated setup checks](evidence/README.md#can-an-owner-set-up-a-client-without-copying-settings) covered all three formats. One connection read the goal. A second using identical settings received no automatic grant. Undo restored the original bytes.
 
 Gap The local confirmation was simulated in disposable homes. Real owner independence, authorized model use and comparable Jev costs remain unverified.
 

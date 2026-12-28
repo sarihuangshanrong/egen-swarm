@@ -2574,7 +2574,7 @@ This verifies local transport and access under one owner. Independent
 owners, third-party application sessions and live model quality remain
 outside this test.
 
-## Can the desk set up a client without copying settings?
+## Can an owner set up a client without copying settings?
 
 The baseline required manual configuration and a pairing-code comparison.
 The [installer tests](../../test/desk-install.test.ts) ran five round trips
