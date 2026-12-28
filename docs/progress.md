@@ -731,7 +731,15 @@ Retest [Owner installation exercise](evidence/README.md#can-owners-run-agent-cho
 
 Gap Independent operators, real synchronized devices, the original requester decision, Jev access and matched model pricing are still missing. Scripted decisions cannot establish live quality.
 
-Next Recheck the clean archives. Let owners verify local gateway usage for only their signed turns. Test incomplete and repeated matches and an explicit choice to share an aggregate. Never send gateway identifiers or credentials to the requester.
+Observed An offline pair of device ledgers accepted hexadecimal text as a USD amount. A repeated provider response across the two ledgers was indistinguishable from two distinct charges using the totals alone.
+
+Decision Share one decimal and header check between the desktop and comparison readers. Never infer distinct bills from aggregate prices alone.
+
+Retest [Device price preflight](evidence/README.md#can-two-local-price-summaries-establish-a-combined-cost) rejected ambiguous prices in both readers across 13 row fixtures. The six-case simulated pair still cannot prove disjoint charges.
+
+Gap No independent operator or live provider pricing has been verified. The Jev route, original requester approval and matched live trials are still outstanding.
+
+Next Give each owner an explicit local usage check for its own signed choices, including late or cancelled attempts. Test missing and repeated matches. Keep provider IDs private and withhold combined prices until distinct billing can be established.
 
 ## Stage 7 · Continuity
 

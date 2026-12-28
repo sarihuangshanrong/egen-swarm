@@ -1,7 +1,7 @@
 import { classifierCost, typesafe, validRate, type JevRate } from "./jev-pricing.ts";
-import { matchesRoute, type MagpieProvider } from "../src/magpie-routes.ts";
+import type { MagpieProvider } from "../src/magpie-routes.ts";
 import { setTimeout as delay } from "node:timers/promises";
-import { parse } from "csv-parse/sync";
+import { gatewayPrice, gatewayRows } from "./gateway-usage.ts";
 import type { Decision, Receipt } from "../src/inner-world.ts";
 import type { GapCounts } from "../src/peer.ts";
 
@@ -26,15 +26,8 @@ function chargeSnapshot(csv: string, attempts: Receipt[], provider: MagpieProvid
     if (ids.has(id)) { conflict = true; ids.set(id, null); }
     else ids.set(id, receipt);
   }
-  let invalidHeader = false;
-  const rows: Record<string, string>[] = parse(csv, { bom: true, skip_empty_lines: true,
-    columns(header: string[]) {
-      const fields = ["response_id", "provider", "requested_model", "served_model", "status", "swapped", "cost_usd"];
-      if (fields.some(key => header.filter(name => name === key).length !== 1)) invalidHeader = true;
-      return header;
-    },
-  });
-  if (invalidHeader) return { prices: result, conflict: true };
+  const rows = gatewayRows(csv);
+  if (!rows) return { prices: result, conflict: true };
   const seen = new Set<string>();
   for (const row of rows) {
     const id = row.response_id;
@@ -46,8 +39,8 @@ function chargeSnapshot(csv: string, attempts: Receipt[], provider: MagpieProvid
       continue;
     }
     seen.add(id);
-    const usd = Number(row.cost_usd);
-    if (matchesRoute(row, provider) && usd > 0 && Number.isFinite(usd)) result.set(receipt, usd);
+    const usd = gatewayPrice(row, provider);
+    if (usd !== undefined) result.set(receipt, usd);
     else conflict = true;
   }
   return { prices: result, conflict };

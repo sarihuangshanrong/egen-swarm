@@ -3799,3 +3799,27 @@ scripted cost per verified delivery is USD 0 and the live cost is
 unknown. Decisions made on an owner account report unknown billing
 to the requester. No live model, physical separation, real folder
 provider or independent operator is established by these results.
+
+## Can two local price summaries establish a combined cost?
+
+A synthetic four-turn probe used two in-memory gateway exports,
+one turn for the first owner and three for the second. Each matched
+decision was assigned USD 0.001. Six controls took 6 ms. Withheld,
+missing and repeated data gave no total. A normal pair gave USD 0.004.
+One hexadecimal string made the proposed total USD 16.003. Two
+separate summaries with a repeated response ID also gave USD 0.004.
+They were indistinguishable from distinct charges at the aggregate
+level. No owner data was shared and no combined billing feature was
+enabled.
+
+The first [13-row regression test](../../test/desk-usage.test.ts)
+failed in 11.67 ms. Both readers accepted a hexadecimal literal as
+USD 16. The desk also accepted duplicate columns. A shared parser now
+checks required columns and accepts only positive finite base-ten
+amounts. The same 13 rows passed in 5.03 ms. All 15 usage and comparison
+tests passed in 1.84 s. The six-case rerun took 5 ms. The malformed
+amount now leaves the estimate unknown. Overlapping and independent
+summaries still look identical. Keep device costs unknown at the
+requester until there is separate billing evidence. These parser probes
+had no real provider requests, browser checks or verified deliveries.
+Actual spend was zero and unit cost is undefined.

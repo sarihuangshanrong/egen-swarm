@@ -650,3 +650,10 @@ Feature: Finding work and keeping commitments without a lead
     Then a stop notice for the other device binds only its own invitation
     And the second device requests cancellation without receiving the withdrawal
     And earlier charges remain unresolved
+
+  @ES-03 @ES-21
+  Scenario: A matching gateway row contains an ambiguous price
+    Given a billed response matches the selected provider and model
+    When its USD amount uses a non-decimal literal or a duplicate column
+    Then the local estimate and the comparison both remain unpriced
+    And the owner keeps the response identifier private

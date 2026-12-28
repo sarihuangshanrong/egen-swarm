@@ -2624,3 +2624,17 @@ device. Require an independently verified stop message there before
 the same 60-second deadline. Delay one scripted turn and observe its
 local abort. A stale or cross-room notice must not count as a receipt.
 Report the measurement separately from confirmed gateway cancellation.
+
+### Can a device or comparison accept a malformed price?
+
+A six-case synthetic preflight on 4ccdc1d found that the existing desk
+matcher accepted hexadecimal input as USD. Use the same synthetic
+receipt in the desktop matcher and the comparison path. Within 10 s
+each must preserve valid positive decimal and exponent amounts and
+reject hexadecimal, octal, binary, padded, blank, zero, overflow or
+ambiguous price columns. A truncated decision can still be billed.
+Count all test attempts. No paid requests, browser checks or releases
+are expected. Recheck the original four-turn simulated pair with
+missing, repeated, non-decimal and withheld data. Keep the aggregate
+unknown when the two independent reports cannot establish distinct
+billing. Do not transfer response IDs.

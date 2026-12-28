@@ -75,3 +75,22 @@ test("Usage refresh fails closed when another request arrives or the export fail
   assert.ok(!await usage.refresh());
   assert.equal(usage.state().usd, null);
 });
+
+test("Desk and comparison agree on positive decimal gateway prices", async () => {
+  const { charges } = await import("../scripts/metrics.ts");
+  const receipt = { backend: "remote", responseId: "synthetic-id" } as const;
+  const inputs = ["0x10", "0b11", "0o10", " 2 ", "1e309", "0", "", "1.3e-5", "0.001", "7"];
+  const fixtures = inputs.map((value, i) => ({ csv: header + row.replace("0.00023", value), expected: i < 7 ? null : Number(value) }));
+  for (const key of ["cost_usd", "provider", "response_id"]) {
+    fixtures.push({ csv: header.replace("other", key) + row.replace("private-account",
+      key === "cost_usd" ? "0.00023" : key === "provider" ? "zcode" : "synthetic-id"), expected: null });
+  }
+  const actual = [];
+  for (const { csv } of fixtures) {
+    const meter = deskUsage(async () => csv);
+    meter.begin()(receipt.responseId);
+    await meter.refresh();
+    actual.push([meter.state().usd, charges(csv, [receipt], "zcode").get(receipt) ?? null]);
+  }
+  assert.deepEqual(actual, fixtures.map(({ expected }) => [expected, expected]));
+});

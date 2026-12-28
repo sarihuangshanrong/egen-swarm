@@ -1,8 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHmac, randomBytes } from "node:crypto";
 import { promisify } from "node:util";
-import { parse } from "csv-parse/sync";
-import { matchesRoute } from "../src/magpie-routes.ts";
+import { gatewayPrice, gatewayRows } from "./gateway-usage.ts";
 
 async function readUsage() {
   const cli = process.env.MAGPIE_CLI ?? "/Applications/magpie.app/Contents/MacOS/magpie";
@@ -45,7 +44,8 @@ export function deskUsage(read = readUsage) {
       try {
         const csv = await read();
         if (revision !== version) return false;
-        const rows: Record<string, string>[] = parse(csv, { columns: true, bom: true, skip_empty_lines: true });
+        const rows = gatewayRows(csv);
+        if (!rows) return false;
         const prices = new Map<string, number>();
         const seen = new Set<string>();
         for (const row of rows) {
@@ -54,8 +54,8 @@ export function deskUsage(read = readUsage) {
           if (ids.get(hash) !== 1) continue;
           if (seen.has(hash)) { prices.delete(hash); continue; }
           seen.add(hash);
-          const cost = Number(row.cost_usd);
-          if (matchesRoute(row, "zcode") && cost > 0 && Number.isFinite(cost)) prices.set(hash, cost);
+          const cost = gatewayPrice(row, "zcode");
+          if (cost !== undefined) prices.set(hash, cost);
         }
         matched = prices.size;
         const total = [...prices.values()].reduce((a, b) => a + b, 0);
