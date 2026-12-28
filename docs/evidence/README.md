@@ -6,6 +6,53 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can a requester follow each agent and keep the result?
+
+**2026-12-28 · Synthetic browser owners on one Mac.** The room
+state exposed private invitations to the requester and had no
+download. A first projection still counted one delivery after
+removing the original draft event. The [retest](../../test/owner-room.test.ts)
+requires the two observed checks, a challenge from the other member,
+two ordered drafts and a separate requester decision. Removing or
+repeating any draft, dispatch or observation event invalidated the
+count. So did moving the challenge before the observation, attributing
+it to the writer or substituting a stale acceptance reference.
+
+The [browser run](../../test/e2e/owners-web.test.ts) saved 16 files in
+11 rooms in 36–58 ms each. The five supported drafts each scored zero
+before local acceptance and one after it. Three used rules with zero
+inference cost, one used four fixture responses at USD 0.001 each,
+and one had five attempts without a refreshed price. The five stopped
+rooms and one idle room each missed two checks. In all, 11 checks
+started, ten returned evidence and one remained unresolved. Every
+unaccepted result and the unpriced acceptance had null cost per
+delivery. Export triggered no new inference, usage lookup or browser
+check. No keys, codes, message bodies, owner labels or usage IDs
+appeared in the downloads.
+
+The old list could not isolate either agent. In the same five review
+rooms, selecting each member and restoring all 11 or 12 events took
+101–177 ms per room. Jules wrote the draft in the reversed order.
+Mira wrote it in the other four rooms, including the one where Mira
+also checked first use. Switching language at 320 px kept Jules in
+focus. No filter sent a request, cleared an unsent reply or changed
+the shared draft.
+
+The installed OpenClaw and Hermes clients used a loopback provider
+and scripted signers in three further trials. Elapsed time starts
+at room creation and ends at the snapshot or first stop.
+
+| Trial | Elapsed ms | Matched / attempts | Fixture USD | Missing checks | Accepted |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wait | 3,938 | 3/3 | 0.003 | 2 | 0 |
+| Clarify and reach review | 8,195 | 5/5 | 0.005 | 0 | 0 |
+| Withdraw during both choices | 1,696 | 0/2 | Unknown | 2 | 0 |
+
+The cancellation closed both pending local connections. The three
+trials yielded no unit price. All figures here concern the synthetic
+offline exercise. Downloaded JSON can be edited. Neither independent
+human operation nor a gateway charge follows from this evidence.
+
 ## Can the owner check a withdrawal offline?
 
 **2026-12-28 · Synthetic owners on one Mac.** Both original signer

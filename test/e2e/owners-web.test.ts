@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -101,6 +101,32 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     await host.fill("#reply", reply);
     await host.click("#submit");
     if (bad) await host.locator("#error").waitFor();
+  };
+  const save = async (phase: string, missing: number, verified = 0) => {
+    const before = [posts, calls.length, choices.length], start = performance.now();
+    const download = host.waitForEvent("download", { timeout: 9000 });
+    await host.click("#report");
+    const file = await download;
+    assert.equal(file.suggestedFilename(), "egen-room-" + phase + ".json");
+    const text = readFileSync((await file.path())!, "utf8");
+    await file.delete();
+    const elapsed = Math.ceil(performance.now() - start);
+    assert.ok(elapsed < 9000);
+    assert.doesNotMatch(text, /Mira|Jules|Owner-[AB]\b|[0-9a-f]{64}|ticket|message|event|signature|receipt|invite|prompt|token|MCowBQ/i);
+    const data = JSON.parse(text);
+    assert.equal(data.format, "egen.owner-room.v1");
+    assert.equal(data.origin, "scripted");
+    assert.equal(data.independentOwners, "unverified");
+    assert.equal(data.phase, phase);
+    assert.equal(data.checks.missing, missing);
+    assert.equal(data.verifiedDeliveries, verified);
+    assert.equal(data.draft.accepted, verified === 1);
+    assert.equal(data.decisions.turns, choices.length);
+    assert.equal(data.inference.attempts, choices.length);
+    if (!verified) assert.equal(data.inference.usdPerVerifiedDelivery, null);
+    assert.deepEqual([posts, calls.length, choices.length], [before[0]! + 1, before[1], before[2]]);
+    t.diagnostic(JSON.stringify({ phase, exportMs: elapsed, verified, missing }));
+    return data;
   };
   let previous = "";
   const rejectReceipt = async (page: Page, code: string) => {
@@ -220,6 +246,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await submit(await a.inputValue("#output"));
       await host.getByText("Room stopped", { exact: true }).waitFor();
       await confirmReceipt(a, outcome);
+      assert.equal((await save("stopped", 2)).enrolled, 0);
       assert.deepEqual(calls, []);
       assert.deepEqual(choices, []);
       await host.click("#close");
@@ -263,6 +290,9 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       assert.equal(await host.inputValue("#withdrawCode"), "");
       await confirmReceipt(b, outcome);
       const current = await host.inputValue("#receiptJules");
+      const report = await save("stopped", 2);
+      assert.equal(report.inference.usd, null);
+      assert.equal(report.decisions.cancelled, 2);
       assert.match(await host.innerText("#turns"), /2 cancelled/);
       assert.match(await host.innerText("#cost"), /0\/2.*Cost unknown/);
       assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -290,6 +320,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       assert.match(await host.innerText("#evidence"), /run.41.*Cached/);
       assert.equal(await host.innerText("#leftFaceState"), "Draft holder");
       if (outcome === "idle") {
+        await save("idle", 2);
         await host.click("#close");
         await host.locator("#start").waitFor();
         t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
@@ -341,6 +372,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.equal(await host.locator("#interrupt").isVisible(), false);
         await confirmReceipt(a, "second withdrawal");
       }
+      assert.equal((await save("stopped", 2)).withdrawals, outcome === "deny" ? 0 : 2);
       assert.deepEqual(calls, []);
     } else {
       await holder.click("#allow");
@@ -359,6 +391,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await recover();
         await host.getByText("Room stopped", { exact: true }).waitFor();
         await confirmReceipt(a, outcome);
+        assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);
         assert.match(await host.innerText("#unresolved"), /unknown/);
         const late = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
         deliver();
@@ -399,8 +432,41 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.match(await host.innerText("#details"), /Run.41 used cached files/);
         assert.equal(await host.innerText("#rightFaceState"), "Challenged v1");
       }
+      const startFocus = performance.now(), beforeFocus = posts;
+      const history = () => host.locator("#recent li").allInnerTexts();
+      const original = await history();
+      const writer = outcome === "reverse" ? "Jules" : "Mira";
+      await host.fill("#reply", "unsent");
+      for (const name of ["Mira", "Jules"]) {
+        assert.equal(await host.locator("#focus" + name).count(), 1);
+        await host.click("#focus" + name);
+        const focused = await history();
+        assert.deepEqual(focused, original.filter(line => line.startsWith(name)));
+        assert.match(focused.join(" "), name === writer ? /v2/ : /First use needs a connection/);
+        assert.equal(await host.innerText("#sources"), "run/42 · run/43");
+      }
+      if (outcome === "reverse") {
+        await host.setViewportSize({ width: 320, height: 760 });
+        await host.click("#language");
+        assert.equal(await host.getAttribute("#focusJules", "aria-pressed"), "true");
+        assert.match(await host.innerText("#recent"), /v2/);
+        assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await host.click("#language");
+        await host.setViewportSize({ width: 1280, height: 850 });
+      }
+      await host.click("#focusAll");
+      assert.deepEqual(await history(), original);
+      assert.equal(await host.inputValue("#reply"), "unsent");
+      assert.equal(posts, beforeFocus);
+      const focusMs = Math.ceil(performance.now() - startFocus);
+      assert.ok(focusMs < 9000);
+      t.diagnostic(JSON.stringify({ outcome, focusMs, writer, events: original.length }));
+      const draft = await save("review", 0);
+      assert.equal(draft.draft.supported, true);
       await host.click("#accept");
       await host.getByText("Draft accepted locally").waitFor();
+      const accepted = await save("accepted", 0, 1);
+      assert.equal(accepted.inference.usdPerVerifiedDelivery, outcome === "signed" ? 0.004 : signedRoom ? null : 0);
       assert.deepEqual(calls, ["clean", "workaround"]);
     }
     assert.deepEqual(errors, []);

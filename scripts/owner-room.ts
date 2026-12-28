@@ -7,12 +7,12 @@ import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
 import { notebook, ownerClient, principal } from "./two-owners.ts";
 import { ownerChoices, type OwnerModels } from "./owner-choices.ts";
+import { ownerReport, type Origin, type Phase } from "./owner-report.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 
 const names = ["Mira", "Jules"] as const;
 type Client = ReturnType<typeof ownerClient>;
 type Approval = NonNullable<ReturnType<ReturnType<typeof signedApprovalAdapter>["connect"]>>;
-type Phase = "enroll" | "check" | "review" | "accepted" | "stopped" | "idle" | "failed";
 
 function pin(value: string) {
   if (typeof value !== "string" || value.length !== 60) throw new Error("Invalid pin");
@@ -25,7 +25,8 @@ function pin(value: string) {
 
 // One disposable release discussion. The host only receives the two public
 // keys and signed answers. Each member key stays inside its restricted worker.
-export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.now, models?: OwnerModels) {
+export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.now, models?: OwnerModels,
+  origin: Origin = "scripted") {
   if (pins.length !== 2 || pins[0] === pins[1]) throw new Error("Two distinct owner keys required");
   const keys = new Map(names.map((name, i) => [principal(name), pin(pins[i]!)]));
   const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada", ownerKeys: keys });
@@ -35,7 +36,8 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
   const withdrawal = new AbortController();
   const work = AbortSignal.any([lifetime.signal, withdrawal.signal]);
   const clients: Client[] = [];
-  const until = now() + 600_000;
+  const started = now(), until = started + 600_000;
+  let finished: number | undefined;
   let closed: Promise<void> | undefined;
   const timer = setTimeout(() => void close(), 600_000);
   timer.unref();
@@ -165,6 +167,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         current();
         if (!stopped) {
           phase = "stopped";
+          finished = now();
           pending = undefined;
           withdrawal.abort();
         }
@@ -193,7 +196,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
           && signed(pending.request)) {
           const reply = peer.session!.request({ type: "decide", id: pending.id, answer: action });
           if (reply.type !== "decided") throw new Error("No decision");
-          if (action === "deny") { phase = "stopped"; pending = undefined; }
+          if (action === "deny") { phase = "stopped"; finished = now(); pending = undefined; }
           else await advance();
         } else return;
         return state();
@@ -220,7 +223,13 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       } finally { busy = false; }
     }
     const updating = () => busy && !withdrawal.signal.aborted;
-    return { state, respond, requestEvidence, close, snapshot: () => updating() ? undefined : state(), async usage() {
+    function report() {
+      current();
+      if (updating()) return;
+      return ownerReport(room.view(), phase, decisions.state(), origin, order.length,
+        receipts.length, Math.max(0, (finished ?? now()) - started));
+    }
+    return { state, respond, requestEvidence, close, report, snapshot: () => updating() ? undefined : state(), async usage() {
       current();
       if (updating() || !models) return;
       await decisions.refresh();
@@ -230,6 +239,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       if (busy || phase !== "review" || version !== 2) return;
       room.accept("Ada", version);
       phase = "accepted";
+      finished = now();
       return state();
     } };
   } catch (error) {

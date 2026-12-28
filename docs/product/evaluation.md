@@ -2168,3 +2168,37 @@ codes after a lost second response, with the first code unchanged.
 A duplicate, an approval or a denial cannot create a receipt.
 Neither the second request nor a replay may revive work. Apply the
 same deadlines and privacy checks as for one withdrawal.
+
+## What can a requester take away before a room expires?
+
+The baseline is the authenticated room state. Check for private
+invitations, check requests and withdrawal proofs at the boundaries.
+Offer an explicit local download from the requester tab. In the same
+eleven-room browser exercise, require a JSON file within nine seconds
+for each outcome, with no extra choices, meter reads or tool launches.
+Compare the supported draft before and after acceptance, a denial,
+an idle wait, a withdrawal and a missing browser receipt.
+
+Recompute the count of verified deliveries from the exact observations,
+challenge, supported version and explicit requester decision. Preserve
+failures, cancellations, missing checks, time from room creation, and
+the difference between reserved turns and recorded inference attempts.
+Use a null unit price for unmatched usage or no verified result.
+Label test prices and automation explicitly and leave independent
+ownership unverified. Fail on extra data, private identifiers, any raw
+text, a positive delivery before acceptance or a report from an
+unauthorized requester. A downloaded snapshot is a local observation
+and cannot establish a live human trial or serve as a billing record.
+
+## Can the requester follow either agent through a correction?
+
+The requester sees a reverse chronological list with an actor on
+each line. Before acceptance in all five completed browser rooms,
+try isolating the author and challenger separately, including reversed
+admission and an author who also checks evidence. Within nine seconds
+show only the selected member's public actions, preserve order and the
+current shared draft, and restore the original list on demand. Test a
+language change, a 320 px viewport and an unsent reply. Reject a false
+attribution, a lost input, a request to the server or any change to
+grants, roles, checks or acceptance. This measures visibility in a
+scripted room. Human comprehension needs a separate trial.

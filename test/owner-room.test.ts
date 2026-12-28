@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
+import { ownerReport } from "../scripts/owner-report.ts";
 import { ownerRoom } from "../scripts/owner-room.ts";
 import { deskUsage } from "../scripts/desk-usage.ts";
 import { volunteerPrompt } from "../scripts/local-runtime.ts";
@@ -35,6 +36,9 @@ test("The private owner room requires a local requester session", async t => {
       "sec-fetch-site": "same-origin", "content-type": "application/json" }, body: JSON.stringify(["state", null]) });
     assert.equal(response.status, 403);
   }
+  assert.equal((await fetch(app.url + "/room", { method: "POST", headers: { origin: app.url,
+    "sec-fetch-site": "same-origin", "content-type": "application/json" },
+    body: JSON.stringify(["report", null]) })).status, 403);
   const page = await fetch(app.url + "/sign");
   assert.match(page.headers.get("content-security-policy")!, /connect-src 'none'/);
 });
@@ -128,6 +132,8 @@ for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdra
       assert.equal(room.state().clarification, undefined);
       assert.equal(room.state().phase, condition === "invalid" ? "failed" : "idle");
       assert.equal(room.state().models!.failed, condition === "invalid" ? 2 : 0);
+      assert.equal(room.report()!.decisions.failed, condition === "invalid" ? 2 : 0);
+      assert.equal(room.report()!.checks.missing, 2);
       assert.equal(calls.length, 2);
       assert.deepEqual(checks, []);
     } else {
@@ -147,6 +153,21 @@ for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdra
     }
     const summary = await room.usage();
     assert.equal(summary!.models!.usage.usd, calls.length * 0.001);
+    const report = room.report()!;
+    assert.equal(report.inference.pricing, "fixture");
+    assert.equal(report.inference.usd, calls.length * 0.001);
+    assert.equal(report.inference.usdPerVerifiedDelivery, null);
+    assert.equal(report.verifiedDeliveries, 0);
+    if (summary?.phase === "review") {
+      assert.equal(report.draft.supported, true);
+      assert.equal(report.draft.accepted, false);
+      assert.equal(room.accept(2)?.phase, "accepted");
+      const accepted = room.report()!;
+      assert.equal(accepted.verifiedDeliveries, 1);
+      assert.equal(accepted.inference.usdPerVerifiedDelivery, calls.length * 0.001);
+      assert.equal(accepted.independentOwners, "unverified");
+      assert.deepEqual(room.report(), accepted);
+    }
     assert.doesNotMatch(JSON.stringify(summary), /private-id/);
     assert.doesNotMatch(JSON.stringify(summary!.view), /[0-9a-f]{64}|zcode|hermes|openclaw/i);
   });
@@ -203,6 +224,7 @@ for (const scenario of ["control", "offer", "reverse", "two gaps", "wait again",
     }
     const posted = room.requestEvidence(after);
     assert.equal(room.snapshot(), undefined);
+    assert.equal(room.report(), undefined);
     const [result, duplicate] = await Promise.all([posted, room.requestEvidence(after)]);
     assert.deepEqual(room.snapshot(), result);
     assert.equal(duplicate, undefined);
@@ -331,6 +353,16 @@ for (const during of ["draft", "clarification", "browser", "workaround"] as cons
       assert.equal(final.models!.cancelled, stopped.models!.cancelled);
       assert.equal(final.models!.usage.attempts, expected);
       assert.equal(final.models!.usage.usd, null);
+      const report = room.report()!;
+      assert.equal(report.verifiedDeliveries, 0);
+      assert.equal(report.phase, "stopped");
+      assert.equal(report.withdrawals, 1);
+      assert.equal(report.checks.clean.unresolved, during === "browser");
+      assert.equal(report.checks.missing, during === "workaround" ? 1 : 2);
+      assert.equal(report.decisions.cancelled, stopped.models!.cancelled);
+      assert.equal(report.inference.attempts, expected);
+      assert.equal(report.inference.usd, null);
+      assert.equal(report.inference.usdPerVerifiedDelivery, null);
       assert.deepEqual(checks, during === "browser" || during === "workaround" ? ["clean"] : []);
       assert.equal(final.view.events.filter(e => e.type === "sandbox.observed").length, Number(during === "workaround"));
       assert.doesNotMatch(JSON.stringify(final.view), /[0-9a-f]{64}|zcode|hermes|openclaw/i);
@@ -463,3 +495,53 @@ for (const index of [0, 1]) {
       assert.equal(checks, 0);
     });
 }
+
+test("The portable outcome excludes pending invitations, approvals and receipts",
+  { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const a = owner("Mira"), b = owner("Jules");
+    const room = await ownerRoom([a.pin, b.pin], async () => { throw new Error("No launch"); });
+    t.after(room.close);
+    const [ma, mb] = room.state().invitations;
+    assert.ok(JSON.stringify(room.state()).includes(a.pin));
+    assert.ok(!JSON.stringify(room.report()).includes(a.pin));
+    await room.respond(a.enroll(ma!.request));
+    await room.respond(b.enroll(mb!.request));
+    const pending = room.state().pending!;
+    assert.ok(!JSON.stringify(room.report()).includes(JSON.parse(pending.request)[2]));
+    const stopped = (await room.respond(b.stop(mb!.request)))!;
+    const text = JSON.stringify(room.report());
+    assert.ok(!text.includes(stopped.receipts[0]!.code));
+    assert.doesNotMatch(text, /Mira|Jules|Owner-[AB]\b|[0-9a-f]{64}|message|ticket|approval|prompt|private|\btoken\b/i);
+  });
+
+test("A verified outcome requires the complete ordered evidence and requester decision",
+  { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const a = owner("Mira"), b = owner("Jules");
+    let now = Date.now();
+    const room = await ownerRoom([a.pin, b.pin], async scope =>
+      scope === "clean" ? "empty-offline" : "cached-offline", () => now);
+    t.after(room.close);
+    const [ma, mb] = room.state().invitations;
+    await room.respond(a.enroll(ma!.request));
+    await room.respond(b.enroll(mb!.request));
+    for (let i = 0; i < 2; i++) {
+      const { name, request } = room.state().pending!;
+      await room.respond((name === a.name ? a : b).allow(request));
+    }
+    now += 1234;
+    const { view } = room.accept(2)!;
+    now += 7654;
+    assert.equal(room.report()!.elapsedMs, 1234);
+    assert.equal(room.report()!.verifiedDeliveries, 1);
+    const report = (events: typeof view.events) =>
+      ownerReport({ ...view, events }, "accepted", undefined, "scripted", 2, 0, 1234);
+    const { events } = view;
+    for (const event of events.filter(e => /^(draft|sandbox)\./.test(e.type))) {
+      assert.equal(report(events.filter(e => e !== event)).verifiedDeliveries, 0, "missing " + event.type);
+      assert.equal(report(events.flatMap(e => e === event ? [e, e] : [e])).verifiedDeliveries, 0, "repeated " + event.type);
+    }
+    const challenge = events.find(e => e.type === "draft.challenged")!;
+    assert.equal(report([challenge, ...events.filter(e => e !== challenge)]).verifiedDeliveries, 0);
+    assert.equal(report(events.map(e => e === challenge ? { ...e, actor: view.work.draft.holder! } : e)).verifiedDeliveries, 0);
+    assert.equal(report([...events.slice(0, -1), { ...events.at(-1)!, sources: ["run/41"] }]).verifiedDeliveries, 0);
+  });

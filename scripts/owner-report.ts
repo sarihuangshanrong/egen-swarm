@@ -1,0 +1,68 @@
+import { broad, qualified, type View } from "../src/space.ts";
+import { runs, type Check } from "../src/sandbox.ts";
+import type { ownerChoices } from "./owner-choices.ts";
+
+export type Phase = "enroll" | "check" | "review" | "accepted" | "stopped" | "idle" | "failed";
+export type Origin = "scripted" | "automated-gateway" | "local";
+type Choices = ReturnType<ReturnType<typeof ownerChoices>["state"]>;
+
+// This is an allowlist projection of the synthetic release exercise. Do
+// not serialize the room, event messages, signer material or model records.
+export function ownerReport(view: View, phase: Phase, models: Choices, origin: Origin,
+  enrolled: number, withdrawals: number, elapsedMs: number) {
+  const { events, draft } = view;
+  function check(scope: Check) {
+    const run = runs[scope];
+    const dispatches = events.filter(e => e.type === "sandbox.dispatched" && e.scope === scope);
+    const observations = events.filter(e => e.type === "sandbox.observed" && e.scope === scope);
+    const item = observations[0];
+    const verified = view.work[scope].phase === "verified" && dispatches.length === 1
+      && observations.length === 1 && item?.actor === "Sandbox" && item.message === run.observation
+      && item.sources?.length === 1 && item.sources[0] === run.ref
+      && events.indexOf(dispatches[0]!) < events.indexOf(item);
+    return { started: dispatches.length, observed: verified ? run.ref : null,
+      unresolved: dispatches.length > 0 && !verified };
+  }
+  const clean = check("clean"), workaround = check("workaround");
+  const missing = Number(!clean.observed) + Number(!workaround.observed);
+  const drafts = events.filter(e => e.type === "draft.submitted");
+  const challenges = events.filter(e => e.type === "draft.challenged");
+  const [first, revision] = drafts;
+  const [challenge] = challenges;
+  const observedAt = (scope: Check) => events.findIndex(e => e.type === "sandbox.observed" && e.scope === scope);
+  const citesBoth = (sources?: string[]) => sources?.length === 2
+    && sources.includes(runs.clean.ref) && sources.includes(runs.workaround.ref);
+  const writer = view.work.draft.holder;
+  const challenged = !!clean.observed && !!first && !!challenge && challenges.length === 1
+    && first.actor === writer && first.message === "v1 — " + broad
+    && first.sources?.length === 1 && first.sources[0] === "run/41"
+    && challenge.actor === (writer === "Mira" ? "Jules" : "Mira")
+    && challenge.sources?.length === 1 && challenge.sources[0] === runs.clean.ref
+    && events.indexOf(first) < observedAt("clean") && observedAt("clean") < events.indexOf(challenge);
+  const supported = !missing && challenged && drafts.length === 2 && !!revision
+    && revision.actor === writer && revision.message === "v2 — " + qualified && citesBoth(revision.sources)
+    && events.indexOf(challenge) < observedAt("workaround") && observedAt("workaround") < events.indexOf(revision)
+    && draft?.version === 2 && !draft.disputed && draft.text === qualified && citesBoth(draft.sources);
+  const last = events.at(-1);
+  const accepted = phase === "accepted" && view.accepted === 2 && last?.type === "draft.accepted"
+    && last.actor === "Ada" && citesBoth(last.sources) && events.filter(e => e.type === "draft.accepted").length === 1;
+  const delivered = accepted && supported && enrolled === 2 && !withdrawals;
+  const usage = models?.usage;
+  const attempts = usage?.attempts ?? 0;
+  const matched = usage?.matched ?? 0;
+  const priced = usage && !usage.refreshing && attempts > 0 && attempts === matched
+    && attempts === models?.turns && usage.usd !== null && Number.isFinite(usage.usd) && usage.usd > 0;
+  const usd = !models ? 0 : priced ? usage.usd : null;
+  return {
+    format: "egen.owner-room.v1", task: "synthetic-offline-release", origin,
+    independentOwners: "unverified", phase, elapsedMs, enrolled, withdrawals,
+    checks: { clean, workaround, missing },
+    draft: { version: draft?.version ?? null, challenged, supported, accepted },
+    verifiedDeliveries: Number(delivered),
+    decisions: { configuredClients: models?.members.length ?? 0, turns: models?.turns ?? 0,
+      failed: models?.failed ?? 0, cancelled: models?.cancelled ?? 0 },
+    inference: { attempts, matched,
+      pricing: !models ? "rules" : origin === "scripted" ? "fixture" : "gateway-estimate",
+      usd, usdPerVerifiedDelivery: delivered ? usd : null },
+  };
+}

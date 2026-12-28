@@ -392,6 +392,14 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
 5. If the room continues, check the first version, challenge, two
    observations and v2 wording.
    **Accept v2 locally** is available only after both observations.
+   Select **Mira** or **Jules** in **Shared activity** to follow one
+   member. **All** restores the observations and requester decisions.
+6. For model routes use **Check usage** before **Save outcome · JSON**.
+   Save before clearing or expiry. The [local snapshot](evidence/README.md#can-a-requester-follow-each-agent-and-keep-the-result)
+   shows the elapsed time, missing evidence, acceptance and inference
+   estimates. It counts a result only after acceptance. A null unit
+   cost means no verified delivery or incomplete pricing. Rules cost
+   zero for inference. Scripted prices are fixtures.
    **End and clear room** discards the exercise. Reloading a page loses
    that tab's authority. An abandoned room expires after ten minutes.
 

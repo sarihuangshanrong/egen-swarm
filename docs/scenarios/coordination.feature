@@ -503,3 +503,20 @@ Feature: Finding work and keeping commitments without a lead
     When the other owner sends a separate signed withdrawal for this room
     Then both owners can recover their own confirmation without restarting any work
     And the first receipt remains unchanged and cannot confirm the second withdrawal
+
+  @ES-09 @ES-19 @ES-21
+  Scenario: A requester saves an outcome before clearing the room
+    Given the room contains a supported draft, private approvals and usage estimates
+    When the requester downloads the outcome before and after accepting the draft
+    Then only the accepted result counts as a verified delivery
+    And missing checks and unmatched costs stay explicit on incomplete runs
+    And the file contains no raw events, approval codes, personal identifiers or private receipts
+    And exporting the result cannot launch work or establish independent ownership
+
+  @ES-09 @ES-19
+  Scenario: A requester follows one agent through a public disagreement
+    Given one member has challenged another member's first draft
+    When the requester focuses on either member in the public activity
+    Then only that member's public actions appear in chronological context
+    And the current shared draft and unsent private reply remain intact
+    And returning to all activity restores the observations without sending a request

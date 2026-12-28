@@ -79,7 +79,7 @@ try {
   room = await ownerRoom(pins, async (scope, signal) => {
     checks.push(scope);
     return checkBrowser(scope, signal);
-  }, Date.now, { members: [...members], engine });
+  }, Date.now, { members: [...members], engine }, live ? "automated-gateway" : "scripted");
   for (const { name, request } of room.state().invitations) {
     const page = owners.get(name)!;
     await page.fill("#code", request);
@@ -169,6 +169,16 @@ try {
   const wallMs = Math.ceil(performance.now() - start);
   await usage.refresh();
   const totals = usage.state();
+  if (room) {
+    try {
+      const report = room.report()!;
+      assert.equal(report.verifiedDeliveries, 0);
+      assert.equal(report.inference.usdPerVerifiedDelivery, null);
+      assert.equal(report.checks.missing, 2 - checks.length);
+      assert.equal(report.inference.attempts, totals.attempts);
+      console.log(JSON.stringify(report));
+    } catch { process.exitCode = 1; }
+  }
   console.log({ live, control, clarify, withdraw, reachedReview, checks, wallMs, usage: totals });
   const accounted = withdraw ? totals.attempts === 2 && totals.matched === 0 && totals.usd === null
     : totals.matched === totals.attempts && totals.usd !== null;

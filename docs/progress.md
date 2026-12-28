@@ -531,7 +531,15 @@ Retest The [offline verification](evidence/README.md#can-the-owner-check-a-withd
 
 Gap A trusted host and private relay remain necessary. The signer must keep the original tab open. Independent human owners, a matched live comparison, verified prices, Jev access and the original requester review remain outstanding.
 
-Next Give the requester a portable, privacy-checked record of an independently run room before it expires. Preserve misses, stop status, unknown costs and explicit acceptance. Test complete, partial and stopped rooms and separate human attestations from scripted evidence. Resume Jev only after the access condition changes.
+Observed Raw requester state contained private invitations. A first outcome projection counted a delivery even with the initial draft removed. The public list also lacked a way to follow either member independently.
+
+Decision Export fixed outcome fields on request only. Require an ordered correction, observed evidence and local acceptance. Keep owner independence unverified. Filter activity locally by the actual actor and retain pending input.
+
+Retest The [browser and installed client trials](evidence/README.md#can-a-requester-follow-each-agent-and-keep-the-result) produced 16 downloads across eleven rooms. All five review rooms preserved the draft and unsent reply while filtering. Five scripted acceptances counted after review. None of the three loopback client trials counted.
+
+Gap A browser mismatch or expired check can still close the room before the requester saves the failure. Independent owners, matched live trials, prices, Jev access and the original requester decision remain outstanding.
+
+Next Preserve a minimal failure outcome on a mismatched Chrome result, lost client and expired check without reviving a grant, retrying work or fabricating a withdrawal receipt. Respect the ten-minute room lifetime. Resume Jev only after the access condition changes.
 
 ## Stage 7 · Continuity
 

@@ -69,6 +69,7 @@ const describe = (scope: string) => scope === "clean" ? say("First launch offlin
   : say("Offline launch after online setup", "完成联网设置后离线启动");
 let token = "", state: State | undefined, uncertain = false;
 let revision = 0;
+let actorFilter = "All";
 async function post(action: string, value: unknown) {
   const before = revision;
   const result = await fetch("/room", { method: "POST", headers: { "content-type": "application/json",
@@ -77,6 +78,16 @@ async function post(action: string, value: unknown) {
   // An earlier enrollment or check response can arrive after a stop.
   if (before !== revision) return;
   if (result && !result.ok && (action !== "state" || result.status !== 409)) throw new Error();
+  if (action === "report") {
+    if (data?.format !== "egen.owner-room.v1") throw new Error();
+    const file = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "egen-room-" + data.phase + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    return;
+  }
   if (action === "withdraw" || (data?.phase === "stopped" && state?.phase !== "stopped") || action === "close") {
     revision++;
     busy = undefined;
@@ -94,7 +105,7 @@ async function post(action: string, value: unknown) {
     withdrawal.value = "";
     interrupt.open = false;
   }
-  if (action === "close") { token = ""; state = undefined; }
+  if (action === "close") { token = ""; state = undefined; actorFilter = "All"; }
   else { token = data.token ?? token; state = data; }
   render();
 }
@@ -268,20 +279,71 @@ function requester() {
       button(main, "usage", say("Check usage", "核对用量"), () => post("usage", null), "secondary");
     }
   }
+  const record = add(main, "div", "", "record");
+  button(record, "report", say("Save outcome · JSON", "保存协作记录 · JSON"), () => post("report", null), "secondary");
+  add(record, "p", say("Checks, decisions, usage and review status only. No keys, messages or signed codes.",
+    "仅含检查、决策、用量和审阅状态，不含密钥、消息正文或签名码。"));
   button(main, "close", say("End and clear room", "结束并清除房间"), () => post("close", null), "remove");
   add(details, "h2", say("Shared activity", "公开动态"));
   if (view.draft) {
     add(details, "p", "v" + view.draft.version + " · " + view.draft.text);
     add(details, "p", view.draft.sources.join(" · "), "sources");
   }
+  activity(view);
+}
+
+function activity(view: State["view"]) {
+  const filters = add(details, "div", "", "focusAgents");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", say("Filter public activity", "筛选公开动态"));
   const timeline = add(details, "ol", "", "recent");
-  for (const event of view.events.slice().reverse()) {
-    const entry = add(timeline, "li", "");
-    add(entry, "strong", event.actor);
-    const translated = zh && event.type === "goal.evidence" ? event.scope === "clean"
+  const events = view.events.slice().reverse();
+  const controls = ["All", "Mira", "Jules"].map(actor => {
+    const filter = add(filters, "button", actor === "All" ? say("All", "全部") : actor, "focus" + actor);
+    filter.setAttribute("aria-controls", "recent");
+    if (actor !== "All") {
+      const icon = (byId(actor === "Mira" ? "leftFace" : "rightFace").cloneNode(true) as HTMLElement);
+      icon.removeAttribute("id");
+      icon.className = "avatar";
+      filter.prepend(icon);
+    }
+    filter.onclick = () => { actorFilter = actor; show(); };
+    return { actor, filter };
+  });
+  function show() {
+    for (const { actor, filter } of controls) filter.setAttribute("aria-pressed", String(actorFilter === actor));
+    timeline.replaceChildren();
+    for (const event of events) {
+      if (actorFilter !== "All" && event.actor !== actorFilter) continue;
+      const entry = add(timeline, "li", "");
+      entry.dataset.actor = event.actor;
+      const line = add(entry, "div", "");
+      line.className = "row";
+      add(line, "strong", event.actor);
+      add(line, "small", event.id.toUpperCase());
+      add(entry, "p", activityText(event));
+    }
+    if (!timeline.childElementCount) add(timeline, "li", say("No public actions yet", "暂无公开动作"));
+  }
+  show();
+}
+
+function activityText(event: State["view"]["events"][number]) {
+  if (!zh) return event.message;
+  const scope = event.scope === "draft" ? "起草发布说明" : describe(event.scope!);
+  switch (event.type) {
+    case "goal.opened": return "应用能离线使用吗？请起草一句说明，暂不发布。";
+    case "goal.evidence": return event.scope === "clean"
       ? "run/41 使用了缓存。谁愿意验证空缓存首次离线启动？"
-      : "run/42 只覆盖了首次启动。谁愿意验证联网设置后能否离线使用？" : event.message;
-    add(entry, "p", translated);
+      : "run/42 只覆盖了首次启动。谁愿意验证联网设置后能否离线使用？";
+    case "work.claimed": return "已认领 · " + scope;
+    case "sandbox.dispatched": return "已启动检查 · " + scope;
+    case "sandbox.observed": return (event.scope === "clean" ? "首次离线启动失败" : "完成联网设置后离线启动成功")
+      + " · " + event.sources?.[0];
+    case "draft.submitted": return "提交了草稿 " + event.message.split(" ")[0] + "，引用 " + event.sources?.join("、");
+    case "draft.challenged": return "质疑 v1 · 首次使用仍需联网，见 run/42。";
+    case "draft.accepted": return "已在本地验收 v2，未对外发布。";
+    default: return event.message;
   }
 }
 

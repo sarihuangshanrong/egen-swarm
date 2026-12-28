@@ -133,3 +133,9 @@ original signing tab verifies locally. An untrusted host can misstate
 its own behavior. The receipt makes no claim about provider billing,
 remote cancellation or the identity of the person at the keyboard.
 This disposable exercise has no restart recovery or automatic delivery.
+
+Only the requester session can download a room outcome. The JSON
+contains fixed exercise labels, observation references, elapsed time,
+counts and cost estimates. Keep the file private if even usage and
+timing are sensitive. A saved file survives room deletion, is unsigned
+and cannot establish identity, independent control or actual charges.

@@ -322,3 +322,18 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .owners #returnReceipt,.owners #verified{margin-top:16px;padding:15px;border-radius:14px;border:1px solid #2f6969;background:linear-gradient(130deg,#103737,#132336);color:var(--aqua)}
 .owners #returnReceipt textarea{display:block}
 .owners #awaitReceipt{color:#ffd598}
+
+.owners #record{margin-top:18px;border-top:1px solid var(--line)}
+.owners #record p{font-size:13px}
+
+#focusAgents{display:flex;gap:5px;margin:16px 0;padding:4px;background:#080f1f;border-radius:14px;border:1px solid var(--line)}
+.owners #focusAgents button{flex:1;gap:6px;padding:6px 3px;min-height:40px;margin:0;--tint:var(--aqua);color:#b7c9e0}
+.owners #focusAgents #focusMira,.owners #recent [data-actor=Mira]{--tint:#ff998b}
+.owners #focusAgents #focusJules,.owners #recent [data-actor=Jules]{--tint:#c5adff}
+#focusAgents .avatar{width:26px;height:26px}
+.owners #focusAgents button[aria-pressed=true]{border-color:color-mix(in srgb,var(--tint) 42%,transparent);background:color-mix(in srgb,var(--tint) 12%,transparent);color:var(--tint)}
+.owners #recent strong{color:var(--tint,var(--aqua))}
+.owners #recent li:before{background:var(--tint,#76b9ce)}
+.owners #recent p{margin-top:3px;color:#bbcce1}
+.owners #sources{color:var(--aqua);font:12px Menlo,monospace}
+@media(max-width:380px){.owners #focusAgents button{font-size:12px;gap:3px}#focusAgents .avatar{width:21px;height:21px}}
