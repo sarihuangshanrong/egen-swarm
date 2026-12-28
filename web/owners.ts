@@ -298,7 +298,11 @@ async function exchange(link: Link) {
   if (!before || before.until <= Date.now()) return;
   const current = () => state === before && !uncertain && before.until > Date.now();
   const receipt = before.receipts.find(r => r.name === link.member);
-  if (receipt) return link.send("receipt", receipt.code, current);
+  // Another withdrawal or a status read can replace the snapshot
+  // while this immutable receipt is still being written.
+  if (receipt) return link.send("receipt", receipt.code, () =>
+    state?.until === before.until && before.until > Date.now()
+    && state.receipts.some(r => r.name === link.member && r.code === receipt.code));
   if (["accepted", "failed"].includes(before.phase)) return;
   await link.check();
   const canStop = () => state === before && !stopping && !withdraw.disabled
@@ -316,7 +320,7 @@ async function exchange(link: Link) {
   if (!check || Date.now() < check.deadline) {
     await link.send(scope ?? "invitation", (invite ?? check)!.request,
       () => state?.until === before.until && !uncertain && state.until > Date.now()
-        && (check ? state.pending === check && Date.now() < check.deadline
+        && (check ? state.pending?.request === check.request && Date.now() < check.deadline
           : state.invitations.some(i => i.request === invite?.request)));
   }
   if (!ready()) return;

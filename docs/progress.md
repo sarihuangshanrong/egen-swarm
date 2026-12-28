@@ -579,7 +579,15 @@ Retest The [folder controls](evidence/README.md#can-private-folders-carry-the-ex
 
 Gap Browser-private storage proves local handoff only. Independent people on separately provisioned devices, matched live costs, Jev access, the original requester decision and independent release reviews remain outstanding.
 
-Next Exercise the downloaded signer with isolated browser profiles and a controlled private directory transport. Inject a delayed write and simultaneous withdrawal during an outstanding choice. Keep an actual independent-owner pilot separate. Resume Jev only after access changes.
+Observed With separate offline profiles, two near-simultaneous withdrawals stopped work but the second snapshot interrupted the first receipt write. Only one owner could confirm the stop in the diagnostic repeat.
+
+Decision Bind the pending write to the current room, member and unchanged receipt. Preserve writes across equivalent state refreshes and cancel them when the link closes or expires.
+
+Retest Both [isolated signers](evidence/README.md#do-both-withdrawal-receipts-survive-a-second-stop) verified their receipts. The regression case also forced the second receipt to finish first. Two delayed approval controls reached acceptance with zero premature launches.
+
+Gap No native picker or shared storage provider was tested. Folder contents persist after clearing. Independent human operation, matched live prices, the original requester decision, Jev access and release reviews remain outstanding.
+
+Next Exercise loss of folder access during a check and a room clear during a held write. Check that switching back to manual exchange preserves the correct pending operation without repeating an approval. Resume Jev only after the access condition changes.
 
 ## Stage 7 · Continuity
 

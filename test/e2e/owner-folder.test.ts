@@ -24,7 +24,7 @@ test("Private folder transport keeps decisions with the two signers",
       }, folder);
       await page.click("#folder" + member);
     }
-    for (const trial of ["forward", "reverse", "deny", "withdraw", "conflict", "disconnect"] as const) {
+    for (const trial of ["forward", "reverse", "deny", "withdraw", "overlap", "conflict", "disconnect"] as const) {
       const start = performance.now();
       checks.length = actions.length = 0;
       const context = await browser.newContext({ locale: "en-US" });
@@ -103,7 +103,7 @@ test("Private folder transport keeps decisions with the two signers",
         await host.locator("#inviteMira").waitFor({ state: "detached" });
         assert.deepEqual(actions, ["start", "reply"]);
       } else {
-        const [first, second] = trial === "reverse" ? [b, a] as const : [a, b] as const;
+        const [first, second] = trial === "reverse" || trial === "overlap" ? [b, a] as const : [a, b] as const;
         await first.locator("#join").waitFor();
         await second.locator("#join").waitFor();
         assert.deepEqual(actions, ["start"]);
@@ -117,7 +117,34 @@ test("Private folder transport keeps decisions with the two signers",
         assert.deepEqual(actions, ["start", "reply", "reply"]);
         assert.deepEqual(checks, []);
         assert.ok(await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        if (trial === "withdraw" || trial === "deny") {
+        if (trial === "overlap") {
+          // Pause the first receipt between file creation and commit.
+          // Release it after the second owner's receipt has verified.
+          await host.evaluate(() => {
+            const proto = FileSystemFileHandle.prototype;
+            const create = proto.createWritable;
+            proto.createWritable = async function(options) {
+              if (this.name === "egen-receipt.json") {
+                proto.createWritable = create;
+                document.body.dataset.held = "yes";
+                await new Promise<void>(resolve => {
+                  document.addEventListener("commitReceipt", () => resolve(), { once: true });
+                });
+              }
+              return create.call(this, options);
+            };
+          });
+          await first.click("#stop");
+          await host.locator("body[data-held=yes]").waitFor();
+          await second.click("#stop");
+          await second.locator("#verified").waitFor();
+          assert.equal(await first.locator("#verified").count(), 0);
+          await host.evaluate(() => document.dispatchEvent(new Event("commitReceipt")));
+          await first.locator("#verified").waitFor();
+          assert.deepEqual(actions, ["start", "reply", "reply", "withdraw", "withdraw"]);
+          assert.deepEqual(checks, []);
+          assert.equal(await host.locator("#error").isVisible(), false);
+        } else if (trial === "withdraw" || trial === "deny") {
           if (trial === "withdraw") {
             await first.click("#stop");
             await first.locator("#verified").waitFor();

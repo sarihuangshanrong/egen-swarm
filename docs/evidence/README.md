@@ -6,6 +6,36 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Do both withdrawal receipts survive a second stop?
+
+**2026-12-28 · Scripted signers on one Mac.** Two separate offline
+Chrome profiles opened the actual downloaded HTML. A test bridge
+substituted the picker and file handles with separate temporary
+directories, one per owner. Both owners withdrew during two pending
+scripted choices. The first run timed out waiting for both receipts.
+A diagnostic repeat showed both choices cancelled, two withdrawal
+requests, two receipt paths but only one verified confirmation.
+The second stop had replaced the snapshot while the first file was
+still being written.
+
+The host now checks that the *same receipt* still belongs to the
+member and room. The next simultaneous run completed in 4,203 ms.
+Both signers verified a private receipt, both pending choices were
+cancelled, no checks started and both observations were missing.
+All three interruption attempts produced zero deliveries. No real
+provider was contacted. The two fixture attempts in the successful
+retest were unmatched, with unknown cost and no unit price.
+
+Two rules controls held the first decision write for 750 and 751 ms.
+Each completed both real Chrome checks only after the signed response
+was available. The requester accepted one result per run, in 8,077
+and 7,549 ms through clearing, with zero inference cost. The
+[regression case](../../test/e2e/owner-folder.test.ts) held Jules's
+receipt until Mira verified hers. Both verified in 5,361 ms through
+clearing. No browser check or model call ran, both observations were
+missing and no unit cost applied. Browser test doubles do not validate
+a native folder picker, a sync provider or separate human operators.
+
 ## Can private folders carry the exchange?
 
 **2026-12-28 · Scripted local Chrome contexts.** The [manual

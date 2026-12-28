@@ -552,3 +552,10 @@ Feature: Finding work and keeping commitments without a lead
     When the participant tries to exchange a request
     Then the existing file stays intact and the participant can use manual exchange
     And no choice, authorization or tool action follows from that conflict
+
+  @ES-07 @ES-19 @ES-20
+  Scenario: A private receipt is in transit while the other owner withdraws
+    Given both members have signed and the first owner has withdrawn
+    When the other owner withdraws during the first receipt write
+    Then both signers can verify their own receipt without another withdrawal
+    And neither signer receives the other owner's proof or reopens the room

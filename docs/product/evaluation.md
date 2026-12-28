@@ -2279,3 +2279,15 @@ or browser call, a signature without an owner action or a duplicate
 submission. Count attempts, missing checks, time, verified results
 and inference dollars. Distinguish local browser storage from a real
 folder picker, cross-device replication or independent human review.
+
+## Can both owners confirm near-simultaneous withdrawals?
+
+In two new isolated offline signing profiles use the downloaded
+HTML and test-only directory handles backed by fresh local temporary
+files. Hold the first approval write for 750 ms in a rules control.
+Start two outstanding scripted provider choices in the interruption
+case. Have both signers withdraw. Require two distinct confirmations
+in nine seconds, no browser launches and no repeated provider charge.
+Repeat with the other signer first and hold a receipt write across the
+second withdrawal. A second room snapshot cannot invalidate the first
+owner's receipt. Clearing a room must still cancel pending delivery.
