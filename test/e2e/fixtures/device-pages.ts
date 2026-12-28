@@ -5,7 +5,8 @@ import type { Member } from "../../../scripts/owner-choices.ts";
 
 // Three origins, three separate Chrome profiles. Only copy committed
 // envelopes between the two private directories for a given owner.
-export async function select(page: Page, member: Member, target: Page, beforeClean?: (request: string) => Promise<void>) {
+export async function select(page: Page, member: Member, target: Page, beforeClean?: (request: string) => Promise<void>,
+  directory: string = member) {
   const binding = "mirror" + member;
   await page.exposeFunction(binding, async (key: string, text: string) => {
     const envelope = JSON.parse(text);
@@ -18,7 +19,7 @@ export async function select(page: Page, member: Member, target: Page, beforeCle
       const writable = await dest.createWritable();
       await writable.write(text);
       await writable.close();
-    }, { id: member, key, text });
+    }, { id: directory, key, text });
   });
   await page.evaluate(({ id, binding }) => {
     const picker = async () => {
@@ -46,7 +47,7 @@ export async function select(page: Page, member: Member, target: Page, beforeCle
       return dir;
     };
     Object.defineProperty(window, "showDirectoryPicker", { configurable: true, value: picker });
-  }, { id: member, binding });
+  }, { id: directory, binding });
   await page.click("#folder" + member);
 }
 

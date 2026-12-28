@@ -712,3 +712,44 @@ for (const first of ["Mira", "Jules"]) {
       }
     });
 }
+
+test("Abandoned rehearsals release the map at room expiry", {
+  skip: process.platform !== "darwin", timeout: 15_000,
+}, async t => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() });
+  for (const interrupted of ["enroll", "check"]) {
+    const app = await startOwners(0, async () => { throw new Error("Unexpected check"); });
+    t.after(app.close);
+    const a = owner("Mira"), b = owner("Jules");
+    const next = [owner("Mira").pin, owner("Jules").pin];
+    const send = (action: string, value: unknown, token?: string) => fetch(app.url + "/room", {
+      method: "POST", headers: { origin: app.url, "sec-fetch-site": "same-origin",
+        "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) },
+      body: JSON.stringify([action, value]),
+    });
+    const { token, invitations } = await (await send("start", [a.pin, b.pin])).json();
+    assert.ok((await send("reply", a.enroll(invitations[0].request), token)).ok);
+    if (interrupted === "check") {
+      const { pending } = await (await send("reply", b.enroll(invitations[1].request), token)).json();
+      const answer = b.allow(pending.request);
+      t.mock.timers.tick(120_000);
+      const failure = await (await send("reply", answer, token)).json();
+      assert.equal(failure.failure, "check-expired");
+    }
+    t.mock.timers.tick(interrupted === "check" ? 479_999 : 599_999);
+    assert.equal(app.rehearsalStatus().phase, interrupted === "check" ? "expired" : "enroll");
+    assert.equal((await send("start", next)).status, 409);
+    const report = await (await send("report", null, token)).json();
+    assert.equal(report.verifiedDeliveries, 0);
+    assert.equal(report.checks.clean.started + report.checks.workaround.started, 0);
+    const began = performance.now();
+    t.mock.timers.tick(1);
+    t.diagnostic(JSON.stringify({ interrupted, readyMs: Math.ceil(performance.now() - began), phase: app.rehearsalStatus().phase }));
+    assert.equal(app.rehearsalStatus().phase, "ready");
+    const replacement = await (await send("start", next)).json();
+    assert.ok(replacement.token && replacement.token !== token);
+    assert.equal((await send("close", null, token)).status, 403);
+    assert.deepEqual(app.rehearsalStatus(), { phase: "enroll", member: null });
+    assert.ok((await send("close", null, replacement.token)).ok);
+  }
+});

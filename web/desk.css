@@ -656,6 +656,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
  .welcome .gaze{transition:transform .14s ease-out}
 }
 
+#newRound{padding:10px 12px;color:var(--aqua);background:#113037;border-radius:10px}
 #ownerLinks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 16px}
 #ownerLinks a{--tint:#ff957f;display:grid;justify-items:center;gap:2px;padding:14px 4px;border:1px solid color-mix(in srgb,var(--tint) 36%,#182736);border-radius:16px;color:var(--text);text-decoration:none;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--tint) 19%,transparent),transparent 75%),#0b1425}
 #ownerLinks a+a{--tint:#bdadff}

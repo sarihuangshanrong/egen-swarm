@@ -217,14 +217,16 @@ function describeCue(cue: Cue): [string, string] {
     case "accepted": return [tr("Draft v2 accepted", "修订稿已验收"), tr("Check both agent tabs for signed receipts.", "请到两位智能体的原标签页核验回执。")];
     case "denied": return [tr("Check denied", "检查已拒绝"), requesterTab];
     case "withdrawn": return [tr("Owner withdrew", "所有者已撤回"), requesterTab];
-    case "expired": return [tr("Time expired", "已超时"), tr("Check the requester tab before starting over.", "重新开始前，请核对请求人页面。")];
+    case "expired": return [tr("Time expired", "已超时"), tr(
+      "Save the report and end the room in the requester tab. If that tab is gone, wait for the room to expire.",
+      "请在请求人页面保存记录并结束房间。若已关闭该页，请等待房间自动到期。")];
     case "failed": return [tr("Interrupted", "协作中断"), requesterTab];
     case "idle": return [tr("No volunteer", "暂时无人认领"), requesterTab];
     case "offline": return [tr("Status unavailable", "状态暂不可用"), tr("Check the rehearsal service and the original tabs.", "请检查演练服务和原标签页。")];
     case "ready": return [tr("Open rehearsal", "打开双智能体演练"), ""];
   }
 }
-let lastCue = "", stale: number | undefined;
+let lastCue = "", stale: number | undefined, sawRoom = false;
 function showCue(cue: Cue, elapsed = 0) {
   if (!dual.requester) return;
   window.clearTimeout(stale);
@@ -242,7 +244,10 @@ function showCue(cue: Cue, elapsed = 0) {
   const active = cue.phase !== "ready";
   const waiting = cue.phase === "check" || cue.phase === "enroll";
   const [title, note] = describeCue(cue);
-  const headline = (actor ? actor + " · " : "") + title;
+  if (active && cue.phase !== "offline") sawRoom = true;
+  const repeat = sawRoom && !active;
+  el("newRound").hidden = !repeat;
+  const headline = repeat ? tr("Rehearse again", "再演练一轮") : (actor ? actor + " · " : "") + title;
   const info = el("rehearsalInfo");
   info.dataset.phase = cue.phase;
   info.dataset.member = actor ?? "";

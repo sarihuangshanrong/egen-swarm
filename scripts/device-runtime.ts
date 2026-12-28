@@ -9,6 +9,7 @@ export type Device = {
   name: Member; mode: DeviceMode; choose: NativeOptions["choose"];
   confirm: (message: string) => Promise<boolean>;
   installation?: () => Installation;
+  bindRehearsal?: (name: Member, invite: string) => AbortSignal | undefined;
   usage?: Pick<ReturnType<typeof deskUsage>, "state" | "refresh">;
 };
 function verifies(pin: string, statement: string, proof: unknown) {
@@ -17,9 +18,47 @@ function verifies(pin: string, statement: string, proof: unknown) {
     && verify(null, Buffer.from(statement), key, Buffer.from(proof, "hex"));
 }
 
-// One local process, one owner consent. No requester endpoint, provider URL,
-// prompt, tool command or arbitrary model selection is accepted here.
+// A standalone owner service is single-use. Only the in-process scripted
+// launcher has a binding to a local room. No browser command can reset it.
 export function ownerAgent(device: Device, now = Date.now) {
+  const bind = device.bindRehearsal;
+  if (!bind) return singleAdmission(device, now);
+  if (device.mode !== "rehearsal" || device.usage) throw new Error("Expected a scripted device");
+  let current = singleAdmission(device, now);
+  let room: AbortSignal | undefined;
+  let closed = false;
+  function retire() {
+    current.stop();
+    room = undefined;
+    current = singleAdmission(device, now);
+  }
+  return {
+    async handle(action: string, input: unknown, authorization?: string) {
+      if (closed) return;
+      if (action === "enable") {
+        if (!Array.isArray(input) || typeof input[0] !== "string") return;
+        const signal = bind(device.name, input[0]);
+        if (!signal || signal.aborted || (room && room !== signal)) return;
+        if (!room) {
+          room = signal;
+          signal.addEventListener("abort", retire, { once: true });
+        }
+      }
+      const active = current;
+      const result = await active.handle(action, input, authorization);
+      // A cancelled client can finish after the next owner has signed.
+      if (!closed && current === active) return result;
+    },
+    stop() {
+      closed = true;
+      room?.removeEventListener("abort", retire);
+      current.stop();
+    },
+  };
+}
+
+// One fresh capability, turn budget and cancellation signal per consent.
+function singleAdmission(device: Device, now: () => number) {
   const { name, mode } = device;
   const runtime = runtimes[name];
   const lifetime = new AbortController();

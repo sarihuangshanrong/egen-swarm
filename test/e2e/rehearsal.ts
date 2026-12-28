@@ -1,3 +1,4 @@
+import { deviceProtocol } from "../../src/owner-device.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { owner } from "../fixtures/owner-field.ts";
@@ -217,14 +218,14 @@ test("An active room is visible only on its own map and stays outside MCP", {
 });
 
 if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true, false]) {
-  for (const stop of [true, false]) {
-    const first = reverse ? "Jules" : "Mira", second = reverse ? "Mira" : "Jules";
-    test("Return to map / " + first + " first / " + (stop ? "withdraw" : "accept"), {
-      skip: process.platform !== "darwin", timeout: 65_000,
+  for (const withdraw of [true, false]) {
+    const opener = reverse ? "Jules" : "Mira";
+    test("Return to map / " + opener + " first / " + (withdraw ? "withdraw" : "accept"), {
+      skip: process.platform !== "darwin", timeout: 135_000,
     }, async t => {
       const browser = await launchChrome();
       t.after(() => browser.close());
-      const start = performance.now();
+      let start = performance.now();
       const app = await startRehearsal();
       t.after(app.close);
       const context = await browser.newContext({ viewport: { width: reverse ? 320 : 1280, height: 844 } });
@@ -241,7 +242,6 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
         if (new URL(r.url()).origin !== app.url || (r.method() === "POST" && r.postDataJSON().action !== "state")) unexpected++;
       });
       await desk.goto(app.url + (reverse ? "/#zh" : "/#en"));
-      await desk.click("#pairSetup");
       async function open(name: keyof typeof app.links) {
         const link = name === "requester" ? desk.locator("#dualLink") : desk.locator("#ownerLinks a", { hasText: name });
         const opened = context.waitForEvent("page");
@@ -250,81 +250,167 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
         await page.waitForURL(app.links[name] + (reverse ? "/#zh" : "/#en"));
         return page;
       }
-      const a = await open(first), b = await open(second), host = await open("requester");
-      await desk.keyboard.press("Escape");
-      for (const [member, page] of [[first, a], [second, b]] as const) {
-        await page.click("#jump" + member);
-        await select(page, member, host);
-        await page.locator("#folderKey").waitFor({ state: "attached" });
-        await select(host, member, page);
-        await host.waitForSelector("#unlink" + member);
-      }
-      await host.click("#start");
-      const joined = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply" && r.ok());
-      await a.click("#join");
-      await joined;
-      assert.equal(choices, 0);
-      await b.click("#join");
-      const returns: number[] = [];
-      async function inspect(phase: "clean" | "workaround" | "withdrawn" | "accepted") {
-        const begin = performance.now();
-        const pending = phase === "clean" || phase === "workaround";
-        const actor = pending ? second : phase === "withdrawn" ? first : "";
-        const response = desk.waitForResponse(r => r.url() === app.url + "/desk" && r.ok(), { timeout: 4000 });
-        await desk.bringToFront();
-        const { rehearsal } = await (await response).json();
-        if (pending) {
-          assert.deepEqual(rehearsal, { phase: "check", member: second, scope: phase, remainingMs: rehearsal.remainingMs });
-          assert.ok(rehearsal.remainingMs > 0 && rehearsal.remainingMs <= 120_000);
-        } else assert.deepEqual(rehearsal, actor ? { phase, member: actor } : { phase });
-        const selector = '#rehearsalInfo[data-phase="' + rehearsal.phase + '"][data-member="' + actor + '"]';
-        await desk.locator(selector).waitFor({ timeout: 4000 });
-        const ms = Math.ceil(performance.now() - begin);
-        returns.push(ms);
-        assert.ok(ms < 4000);
-        assert.ok(await desk.isHidden("#mapStatus"));
-        assert.equal(await desk.locator("#discover .attention").count(), Number(pending));
-        if (pending) {
-          assert.equal(await desk.innerText("#discover .attention strong"), second);
-          assert.equal(await desk.innerText("#rehearsalInfo [aria-current] strong"), phase === "clean"
-            ? reverse ? "首次启动" : "First launch" : reverse ? "完成设置后" : "After setup");
-        }
-        assert.ok(await desk.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await desk.click(pending ? "#discover .attention" : "#pairSetup");
-        assert.ok(await desk.isVisible("#roomGuide"));
-        assert.equal(await desk.locator("#dual a:visible").count(), 0);
-        assert.equal(context.pages().length, 4);
+      const keys = new Set<string>();
+      for (const round of [1, 2]) {
+        const first = round === 1 ? opener : opener === "Mira" ? "Jules" : "Mira";
+        const second = first === "Mira" ? "Jules" : "Mira";
+        const stop = round === 1 && withdraw;
+        if (round === 2) start = performance.now();
+        choices = 0;
+        await desk.click("#pairSetup");
+        if (round === 2) await desk.waitForSelector("#newRound", { timeout: 4000 });
+        const launching = performance.now();
+        const a = await open(first), b = await open(second), host = await open("requester");
+        await Promise.all([a, b].map(p => p.waitForSelector('#clientStatus[data-state="found"]', { timeout: 5000 })));
+        const ready = Math.ceil(performance.now() - launching);
+        assert.ok(ready < 5000);
         await desk.keyboard.press("Escape");
-      }
-      await b.waitForSelector("#allow");
-      await inspect("clean");
-      await b.click("#allow");
-      await b.locator("#allow").waitFor({ state: "detached" });
-      await b.waitForSelector("#allow");
-      await inspect("workaround");
-      if (stop) {
-        await a.click("#stop");
-        await a.waitForSelector("#verified");
-        await b.waitForSelector("#deviceStopped");
-        await inspect("withdrawn");
-      } else {
+        for (const [member, page] of [[first, a], [second, b]] as const) {
+          await page.click("#jump" + member);
+          const directory = member + round;
+          await select(page, member, host, undefined, directory);
+          await page.locator("#folderKey").waitFor({ state: "attached" });
+          const key = await page.inputValue("#folderKey");
+          assert.ok(!keys.has(key));
+          keys.add(key);
+          await select(host, member, page, undefined, directory);
+          await host.waitForSelector("#unlink" + member);
+        }
+        await host.click("#start");
+        const joined = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply" && r.ok());
+        await a.click("#join");
+        await joined;
+        assert.equal(choices, 0);
+        await b.click("#join");
+        const returns: number[] = [];
+        async function inspect(phase: "clean" | "workaround" | "withdrawn" | "accepted") {
+          const begin = performance.now();
+          const pending = phase === "clean" || phase === "workaround";
+          const actor = pending ? second : phase === "withdrawn" ? first : "";
+          const response = desk.waitForResponse(r => r.url() === app.url + "/desk" && r.ok(), { timeout: 4000 });
+          await desk.bringToFront();
+          const { rehearsal } = await (await response).json();
+          if (pending) {
+            assert.deepEqual(rehearsal, { phase: "check", member: second, scope: phase, remainingMs: rehearsal.remainingMs });
+            assert.ok(rehearsal.remainingMs > 0 && rehearsal.remainingMs <= 120_000);
+          } else assert.deepEqual(rehearsal, actor ? { phase, member: actor } : { phase });
+          const selector = '#rehearsalInfo[data-phase="' + rehearsal.phase + '"][data-member="' + actor + '"]';
+          await desk.locator(selector).waitFor({ timeout: 4000 });
+          const ms = Math.ceil(performance.now() - begin);
+          returns.push(ms);
+          assert.ok(ms < 4000);
+          assert.ok(await desk.isHidden("#mapStatus"));
+          assert.equal(await desk.locator("#discover .attention").count(), Number(pending));
+          if (pending) {
+            assert.equal(await desk.innerText("#discover .attention strong"), second);
+            assert.equal(await desk.innerText("#rehearsalInfo [aria-current] strong"), phase === "clean"
+              ? reverse ? "首次启动" : "First launch" : reverse ? "完成设置后" : "After setup");
+          }
+          assert.ok(await desk.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          await desk.click(pending ? "#discover .attention" : "#pairSetup");
+          assert.ok(await desk.isVisible("#roomGuide"));
+          assert.equal(await desk.locator("#dual a:visible").count(), 0);
+          assert.equal(context.pages().length, 1 + 3 * round);
+          await desk.keyboard.press("Escape");
+        }
+        await b.waitForSelector("#allow");
+        await inspect("clean");
         await b.click("#allow");
-        await host.click("#accept");
-        for (const page of [a, b]) await page.waitForSelector("#acceptedOutcome");
-        await inspect("accepted");
+        await b.locator("#allow").waitFor({ state: "detached" });
+        await b.waitForSelector("#allow");
+        await inspect("workaround");
+        if (stop) {
+          await a.click("#stop");
+          await a.waitForSelector("#verified");
+          await b.waitForSelector("#deviceStopped");
+          await inspect("withdrawn");
+        } else {
+          await b.click("#allow");
+          await host.click("#accept");
+          for (const page of [a, b]) await page.waitForSelector("#acceptedOutcome");
+          await inspect("accepted");
+        }
+        const report = await outcome(host);
+        const { verified, usd, missingChecks } = ownerField([report]).summary;
+        await host.click("#close");
+        await host.waitForSelector("#start");
+        await desk.waitForSelector("#rehearsalInfo", { state: "hidden", timeout: 4000 });
+        const elapsed = Math.ceil(performance.now() - start);
+        t.diagnostic(JSON.stringify({ first, stop, round, ready, returns, elapsed, choices, unexpected, verified, usd, missingChecks,
+          statusAfterClean: report.exercise.statusAfterClean }));
+        assert.equal(report.exercise.statusAfterClean, false);
+        assert.equal(verified, Number(!stop));
+        assert.equal(missingChecks, Number(stop));
+        assert.equal(usd, 0);
+        assert.equal(choices, 4);
+        assert.equal(unexpected, 0);
+        assert.ok(elapsed < 65_000);
       }
-      const report = await outcome(host);
-      const { verified, usd, missingChecks } = ownerField([report]).summary;
-      const elapsed = Math.ceil(performance.now() - start);
-      t.diagnostic(JSON.stringify({ first, stop, returns, elapsed, choices, unexpected, verified, usd, missingChecks,
-        statusAfterClean: report.exercise.statusAfterClean }));
-      assert.equal(report.exercise.statusAfterClean, false);
-      assert.equal(verified, Number(!stop));
-      assert.equal(missingChecks, Number(stop));
-      assert.equal(usd, 0);
-      assert.equal(choices, 4);
-      assert.equal(unexpected, 0);
-      assert.ok(elapsed < 65_000);
     });
   }
+}
+
+for (const first of ["Mira", "Jules"] as const) {
+  test("Clear before the second owner signs / " + first, {
+    skip: process.platform !== "darwin", timeout: 20_000,
+  }, async t => {
+    const app = await startRehearsal();
+    t.after(app.close);
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const desk = await browser.newPage({ locale: "en-US", viewport: { width: 320, height: 780 } });
+    desk.setDefaultTimeout(4500);
+    await desk.goto(app.url + (first === "Mira" ? "/#zh" : "/#en"));
+    const second = first === "Mira" ? "Jules" : "Mira";
+    async function send(target: keyof typeof app.links, action: string, value: unknown, token?: string) {
+      const origin = app.links[target];
+      return fetch(origin + (target === "requester" ? "/room" : "/agent"), {
+        method: "POST", headers: { origin, "sec-fetch-site": "same-origin", "content-type": "application/json",
+          ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]),
+      });
+    }
+    async function create() {
+      const owners = { Mira: owner("Mira"), Jules: owner("Jules") };
+      const response = await send("requester", "devices", { protocol: deviceProtocol,
+        pins: [owners.Mira.pin, owners.Jules.pin], routes: { Mira: "rehearsal", Jules: "rehearsal" } });
+      assert.ok(response.ok);
+      const { invitations, token } = await response.json();
+      function enrollment(name: keyof typeof owners) {
+        const invite = invitations.find((entry: { name: string }) => entry.name === name).request;
+        const reply = owners[name].enroll(invite);
+        return { reply, enable: [invite, owners[name].pin, JSON.parse(reply)[2][2], false] };
+      }
+      return { token, early: enrollment(first), late: enrollment(second) };
+    }
+    const old = await create();
+    const { token: oldDevice } = await (await send(first, "enable", old.early.enable)).json();
+    assert.ok(oldDevice);
+    assert.ok((await send("requester", "reply", old.early.reply, old.token)).ok);
+    await desk.waitForSelector('#rehearsalInfo[data-member="' + second + '"]');
+    assert.ok((await send("requester", "close", null, old.token)).ok);
+    assert.equal((await send(second, "enable", old.late.enable)).status, 409);
+    await desk.waitForSelector("#rehearsalInfo", { state: "hidden" });
+    await desk.click("#pairSetup");
+    await desk.waitForSelector("#newRound");
+    assert.match(await desk.innerText("#newRound"), first === "Mira" ? /上一轮已清除/ : /last room was cleared/);
+    assert.equal(await desk.locator("#dual a:visible").count(), 3);
+    assert.ok(await desk.locator("#dual").evaluate(el => el.scrollWidth <= el.clientWidth));
+    const next = await create();
+    assert.ok(next.token !== old.token);
+    assert.equal((await send("requester", "close", null, old.token)).status, 403);
+    assert.equal((await send("requester", "reply", old.late.reply, old.token)).status, 403);
+    assert.equal((await send("requester", "reply", old.late.reply, next.token)).status, 409);
+    assert.equal((await send(second, "enable", old.late.enable)).status, 409);
+    assert.equal((await send(first, "enable", old.early.enable)).status, 409);
+    for (const member of [first, second] as const) assert.ok((await send(member, "installation", null)).ok);
+    assert.ok((await send(first, "enable", next.early.enable)).ok);
+    assert.equal((await send(first, "stop", null, oldDevice)).status, 409);
+    assert.ok((await send(second, "enable", next.late.enable)).ok);
+    assert.ok((await send("requester", "reply", next.late.reply, next.token)).ok);
+    const report = await (await send("requester", "report", null, next.token)).json();
+    assert.equal(report.enrolled, 1);
+    assert.equal(report.decisions.turns, 0);
+    assert.equal(report.checks.clean.started, 0);
+    assert.ok((await send("requester", "close", null, next.token)).ok);
+  });
 }

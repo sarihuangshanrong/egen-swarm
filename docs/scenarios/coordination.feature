@@ -867,3 +867,26 @@ Feature: Finding work and keeping commitments without a lead
     When the map loses contact or the check expires
     Then it must no longer present the previous approval as current
     And other desks and agents receive no room credentials or rehearsal updates
+
+  @ES-01 @ES-07 @ES-19 @ES-20
+  Scenario: A rehearsal starts again after the requester clears a room
+    Given the first scripted room finished or an owner withdrew
+    When the operator clears it and opens both agents from the same map
+    Then both agents can use fresh keys and separate empty folders
+    And no old reply or device permission can start or stop the new work
+    And the new room waits for both owners to sign again
+
+  @ES-01 @ES-07 @ES-19
+  Scenario: A second signer arrives after the rehearsal was cleared
+    Given only one owner signed the original invitation
+    When the second owner attempts to activate the old invitation
+    Then no device decision can run for the retired room
+    And signing the current invitation remains possible
+
+  @ES-01 @ES-07 @ES-19 @ES-20
+  Scenario: A requester disappears while a rehearsal is open
+    Given a scripted rehearsal still has time to save the report
+    When a signing tab closes or a check expires
+    Then the map keeps the launch links hidden
+    And the room can be replaced after the room deadline
+    And the old requester cannot clear its replacement

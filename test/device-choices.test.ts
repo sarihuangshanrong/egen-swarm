@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ownerRoom } from "../scripts/owner-room.ts";
-import { ownerAgent } from "../scripts/device-runtime.ts";
+import { ownerAgent, type Device } from "../scripts/device-runtime.ts";
 import { DeviceVersionError, deviceRoute, deviceStatement, parseInvitation, stoppedStatement } from "../src/owner-device.ts";
 import { ownerField } from "../scripts/owner-field.ts";
 import { owner } from "./fixtures/owner-field.ts";
@@ -204,4 +204,85 @@ test("A signed device agreement for another version cannot enable a turn", {
   }
   assert.equal(room.state().invitations.length, 2);
   assert.equal(work, 0);
+});
+
+test("Only a local scripted device can retire a consent and discard a late choice", {
+  skip: process.platform !== "darwin", timeout: 15_000,
+}, async t => {
+  const rooms: Awaited<ReturnType<typeof ownerRoom>>[] = [];
+  const unexpected = async () => { throw new Error("Unexpected work"); };
+  async function fresh() {
+    const a = owner("Mira"), b = owner("Jules");
+    const room = await ownerRoom([a.pin, b.pin], unexpected, Date.now, undefined, "scripted", undefined,
+      { Mira: "rehearsal", Jules: "rehearsal" });
+    rooms.push(room);
+    t.after(room.close);
+    const [first, second] = room.state().invitations;
+    const i = first!.request, j = second!.request;
+    const enable = (s: typeof a, invite: string) => [invite, s.pin, JSON.parse(s.enroll(invite))[2][2], false];
+    return { a, b, room, i, j, first: enable(a, i), second: enable(b, j) };
+  }
+  let turns = 0, interrupted = 0;
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  t.after(release);
+  const device = {
+    name: "Mira", mode: "rehearsal", confirm: unexpected, installation: () => "found",
+    bindRehearsal: (name, invite) => rooms.at(-1)?.bindRehearsal(name, invite),
+    async choose(_runtime, question, signal, count) {
+      count();
+      if (++turns === 1) {
+        signal.addEventListener("abort", () => interrupted++);
+        await held;
+      }
+      return { turn: question.turn, choice: "wait" };
+    },
+  } satisfies Device;
+  assert.throws(() => ownerAgent({ ...device, mode: "zcode" }), /scripted device/);
+  const local = ownerAgent(device), standalone = ownerAgent({ ...device, bindRehearsal: undefined });
+  t.after(local.stop);
+  t.after(standalone.stop);
+  const previous = await fresh();
+  const original = await local.handle("enable", previous.first);
+  assert.ok(original && "token" in original);
+  const oldAuth = "Bearer " + original.token;
+  assert.ok(await standalone.handle("enable", previous.first));
+  async function opening(s: typeof previous) {
+    assert.ok(await s.room.respond(s.a.enroll(s.i)));
+    assert.deepEqual(s.room.questions()!.questions, []);
+    const pending = s.room.respond(s.b.enroll(s.j)).catch(() => undefined);
+    for (let i = 0; i < 250 && s.room.questions()!.questions.length < 2; i++) await sleep(10);
+    const questions = s.room.questions()!.questions;
+    assert.equal(questions.length, 2);
+    return { pending, question: questions.find(q => q.name === "Mira")!.request };
+  }
+  const prior = await opening(previous);
+  const late = local.handle("choose", prior.question, oldAuth);
+  assert.equal(turns, 1);
+  await previous.room.close();
+  await prior.pending;
+  assert.equal(interrupted, 1);
+  assert.ok(!await local.handle("enable", previous.first));
+  const next = await fresh();
+  assert.ok(!await standalone.handle("enable", next.first));
+  assert.ok(!await standalone.handle("installation", null));
+  assert.deepEqual(await local.handle("installation", null), { installation: "found" });
+  assert.ok(!await local.handle("enable", previous.first));
+  assert.ok(!await next.room.respond(previous.a.enroll(previous.i)));
+  assert.ok(!await next.room.respond(previous.a.stop(previous.i), true));
+  const enabled = await local.handle("enable", next.first);
+  assert.ok(enabled && "token" in enabled && enabled.token !== original.token);
+  const auth = "Bearer " + enabled.token;
+  assert.ok(!await local.handle("stop", null, oldAuth));
+  release();
+  assert.ok(!await late);
+  const active = await opening(next);
+  assert.ok(!await local.handle("choose", active.question, oldAuth));
+  assert.ok(!await local.handle("choose", prior.question, auth));
+  assert.ok(!next.room.answer(previous.a.vote(previous.i, prior.question)));
+  assert.equal(turns, 1);
+  assert.deepEqual(await local.handle("choose", active.question, auth), { choice: "wait" });
+  assert.equal(turns, 2);
+  await next.room.close();
+  await active.pending;
 });

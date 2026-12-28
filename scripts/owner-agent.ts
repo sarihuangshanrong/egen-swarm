@@ -8,11 +8,11 @@ import type { Device } from "./device-runtime.ts";
 import { runtimes, type Member } from "./owner-choices.ts";
 import { startOwners } from "./owners.ts";
 
-export function startOwnerAgent(name: Member, mode: Device["mode"]) {
+export function startOwnerAgent(name: Member, mode: Device["mode"], bindRehearsal?: Device["bindRehearsal"]) {
   const mac = desktopOptions();
   if (!mac) throw new Error("Owner devices require macOS");
   const engine = mode === "zcode" ? zcodeEngine("opening") : undefined;
-  const device: Device = { name, mode, confirm: mac.confirm,
+  const device: Device = { name, mode, bindRehearsal, confirm: mac.confirm,
     installation: () => inspectInstallation(runtimes[name]),
     usage: engine?.usage, choose: engine?.choose ??
       ((runtime, input, signal, count) => scriptedTurn(runtime, input, "offer", signal, count)) };

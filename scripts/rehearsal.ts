@@ -14,9 +14,9 @@ export async function startRehearsal() {
   try {
     const requester = await startOwners(0);
     services.push(requester);
-    const mira = await startOwnerAgent("Mira", "rehearsal");
+    const mira = await startOwnerAgent("Mira", "rehearsal", requester.bindRehearsal);
     services.push(mira);
-    const jules = await startOwnerAgent("Jules", "rehearsal");
+    const jules = await startOwnerAgent("Jules", "rehearsal", requester.bindRehearsal);
     services.push(jules);
     const links = { requester: requester.url, Mira: mira.url, Jules: jules.url };
     const desk = await startDesk(0, false, undefined, {}, { ...links, status: requester.rehearsalStatus });

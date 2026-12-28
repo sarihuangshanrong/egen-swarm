@@ -4775,3 +4775,90 @@ clients at 1360 px. With screenshot capture, returns took 620,
 1,163 and 1,092 ms. Jules withdrew after the first receipt. The
 run took 21,362 ms with four scripted choices, one missing check,
 no requester status read and no delivery. No model charge applied.
+
+## Can consecutive rehearsals start on the same map?
+
+The [plan](../product/evaluation.md#can-two-consecutive-rehearsals-share-a-launcher-without-sharing-consent)
+used one Mac, installed OpenClaw and Hermes with disposable profiles,
+scripted offers, automated Chrome approvals and test directories. Each
+row below keeps the local processes alive and uses a fresh browser
+context for the second room. Time starts at page setup and ends at
+clear or the first blocked installation check. Withdrawals followed
+the first verified check.
+
+| Build | First owner and ending (ms) | Second owner and ending (ms) | Decisions | Verified deliveries | Missing checks |
+| --- | --- | --- | ---: | ---: | ---: |
+| d43d1ce | Mira accepted (18,065) | Jules blocked (520) | 4 + 0 | 1 | 2 |
+| d43d1ce | Jules withdrew (16,950) | Mira blocked (486) | 4 + 0 | 0 | 3 |
+| Room binding | Mira accepted (16,782) | Jules accepted (19,069) | 4 + 4 | 2 | 0 |
+| Room binding | Jules withdrew (16,736) | Mira accepted (16,883) | 4 + 4 | 1 | 1 |
+
+Both clients were still installed. The two device processes remembered
+their first admissions and refused the next installation reads. Only
+devices bound to a local scripted invitation now retire with the room.
+A controlled delayed completion returned nothing after replacement.
+Old invitations, control credentials and signed answers did not work
+in the replacement. In two early clears, one per enrollment order,
+the previous second signer could not activate the expired invitation.
+One fresh signature still produced zero decisions.
+
+The same-context variant kept the original three pages open. Its
+first four attempts stopped at the first approval after 20,077,
+17,724, 17,863 and 21,336 ms respectively. The test looked for the
+installation prompt again after enrollment. No approval ran, so
+those attempts verified zero deliveries and missed eight checks.
+No decision totals were captured. The corrected test checks installation
+only when opening the pages. It times returns at both approvals and
+the final outcome. The second room always reverses the signing order
+and completes. All times below are milliseconds.
+
+| First signer | Round | Ending | Clients ready | Three returns | Through clear | Verified | Missing |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| Jules | 1 | Withdrew | 276 | 684 / 892 / 1069 | 23,335 | 0 | 1 |
+| Mira | 2 | Accepted | 295 | 1106 / 1124 / 684 | 22,790 | 1 | 0 |
+| Jules | 1 | Accepted | 290 | 787 / 607 / 165 | 22,252 | 1 | 0 |
+| Mira | 2 | Accepted | 411 | 227 / 1102 / 177 | 21,559 | 1 | 0 |
+| Mira | 1 | Withdrew | 412 | 167 / 1120 / 1058 | 20,956 | 0 | 1 |
+| Jules | 2 | Accepted | 321 | 410 / 100 / 170 | 22,916 | 1 | 0 |
+| Mira | 1 | Accepted | 345 | 1032 / 1106 / 740 | 23,470 | 1 | 0 |
+| Jules | 2 | Accepted | 282 | 1027 / 996 / 245 | 21,603 | 1 | 0 |
+
+The first two pairs used Chinese at 320 px and the others English at
+1280 px. All eight rooms used four scripted decisions each. There
+were no extra decisions, unrecognized origins, page errors or recorded
+requester status reads after the first check. Both planned withdrawals
+left one check missing each. All four second rounds verified delivery.
+Model charges were USD 0 per verified delivery by construction. No
+price applies to groups without delivery. Time and local compute were
+unpriced. This is a single-operator exercise with test storage.
+
+Six standalone installed controls also passed. Forward, reverse
+and manual handoff took 19,734, 22,704 and 17,998 ms with four
+scripted decisions and one verified delivery each. Denial, withdrawal
+and withdrawal during handoff took 13,023, 6,633 and 15,432 ms with
+three, two and three decisions respectively and two missing checks
+each. Model charges were again zero. These controls preserve the
+separate single-use device path. No paid device was exercised.
+
+## Can a lost requester leave the map stuck?
+
+The [expiry control](../product/evaluation.md#can-an-abandoned-rehearsal-release-the-map-at-its-own-deadline)
+advanced a simulated Node server clock to the ten-minute deadline.
+It left one room with a single signature and another with a late
+answer to the first check. Both still projected an expired room
+after 4,004 and 4,014 ms. The room had disposed of its work but
+the service still referenced the original session.
+
+The service now releases that specific session on the room timer.
+A shorter approval expiry preserves the incomplete report until
+the room deadline. Across three trials with separate mock clocks,
+enrollment recovered within 1 ms each time. The second case still
+timed out at 4,008, 4,001 and 4,001 ms. It passed alone within 1 ms.
+Both cases passed together using a single forward-moving mock clock,
+including Node 22.19.0 and 26.15.0. In both, a replacement was refused
+one millisecond before expiry and the original report was available.
+The service returned ready within 1 ms of the clock tick. The old
+credential could not clear the replacement. These are server timings.
+They exclude browser refresh and do not measure a real ten-minute wait.
+Each interruption left two missing checks and no verified delivery.
+The fresh rooms were enrollment probes only. No model ran.

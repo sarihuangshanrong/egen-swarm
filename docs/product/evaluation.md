@@ -3146,3 +3146,49 @@ remain identical to their values before enrollment. No approval,
 browser launch, decision request or delivery is expected. Reject any
 signer material on the desk or MCP path. This trial has no price per
 delivery.
+
+### Can two consecutive rehearsals share a launcher without sharing consent?
+
+Use d43d1ce on one Mac as the baseline. From one star map open the
+three local services. Run Mira first through acceptance, then attempt a
+second room with Jules first. Repeat with Jules first and a withdrawal
+after the first check, then Mira first. After explicit clearing keep
+the old tabs available while opening fresh browser storage for new
+keys and private folders on the same services. Use installed clients,
+scripted decisions and Chrome test folders. Require both new installation
+checks within 5 s of the links reopening and completion within 65 s per
+room. A retired page or late reply must not activate, stop or approve
+work in the new room. Count each room attempt, decisions, missing checks,
+elapsed time and verified results. A blocked second start misses both
+checks. Scripted turns cost USD 0 in model charges by construction.
+
+After a correction repeat both orders and probe old enable requests,
+device capabilities, requester credentials and signed replies against
+the new session. Require fresh consent before any new turn and two
+verified checks for each completed room. Also clear a room before
+both owners join, try a delay at shutdown and check the standalone
+device lifetime. Never reset an independently operated or paid
+device from a requester action.
+
+Vary storage by keeping one Chrome context and the same map alive
+across both runs. Leave the three retired tabs open. Select different
+test directories for the new round within each origin. Cross both
+first signers with both initial endings. Reverse enrollment and
+complete the second room in all four pairs. Require the map to offer
+three fresh launches, each key to differ, both clients ready within
+five seconds of opening the links and no additional decisions from
+the old pages. Preserve the 65 s per-room and 4 s return bounds.
+
+### Can an abandoned rehearsal release the map at its own deadline?
+
+Use the repeated rehearsal launcher as the baseline. Leave a requester
+without a close command in two cases. Stop after one owner joins or
+let a signed answer arrive at the two-minute approval deadline.
+Advance only the test server clock and timers. Before the ten-minute
+room deadline the map must keep the room visible. Another start must
+fail and the original requester must still be able to save the report.
+After the room timer expires allow four seconds for the map to offer
+fresh launches. Check that the old requester cannot clear the next
+room. Never reopen just because an approval expired or a page vanished.
+Count attempts, checks, elapsed time and delivery. These synthetic
+interruptions expect no verified deliveries and no model work.

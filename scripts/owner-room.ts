@@ -54,7 +54,13 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
   const started = now(), until = started + 600_000;
   let finished: number | undefined;
   let closed: Promise<void> | undefined;
-  const timer = setTimeout(() => void close(), 600_000);
+  // A failed check stops work but leaves the report available. Only the
+  // room deadline retires an abandoned requester session automatically.
+  const expired = new AbortController();
+  const timer = setTimeout(() => {
+    void close();
+    expired.abort();
+  }, 600_000);
   timer.unref();
   let outcome: ReturnType<typeof ownerReport> | undefined;
   function close() {
@@ -334,7 +340,14 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       }
       return { phase };
     }
-    return { state, respond, review, requestEvidence, close, report, failure, rehearsalStatus,
+    // A local rehearsal device can activate only for its own outstanding
+    // invitation. This predicate never returns the invitation to the caller.
+    function bindRehearsal(name: Member, invite: string) {
+      if (devices?.[name] !== "rehearsal" || phase !== "enroll" || now() >= until || work.aborted) return;
+      if (peers.some(p => p.name === name && !p.session && p.invite === invite)) return work;
+    }
+    return { state, respond, review, requestEvidence, close, report, failure, rehearsalStatus, bindRehearsal,
+      expired: expired.signal,
       questions: () => queue && { questions: queue.questions() },
       answer: (raw: string) => queue?.answer(raw) ? { ok: true } : undefined,
     snapshot() {

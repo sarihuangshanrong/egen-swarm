@@ -53,7 +53,12 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     ["/desk.css", ["text/css", style]], ["/owners.js", ["text/javascript", script]],
   ]);
   let host = "";
-  type Session = { token: string; ready: ReturnType<typeof ownerRoom>; status?: () => RehearsalStatus };
+  type Session = {
+    token: string;
+    ready: ReturnType<typeof ownerRoom>;
+    status?: () => RehearsalStatus;
+    bind?: Device["bindRehearsal"];
+  };
   let active: Session | undefined;
   function rehearsalStatus(): RehearsalStatus {
     return active ? active.status?.() ?? { phase: "working" } : { phase: "ready" };
@@ -124,6 +129,10 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
           throw error;
         });
         session.status = room.rehearsalStatus;
+        session.bind = room.bindRehearsal;
+        room.expired.addEventListener("abort", () => {
+          if (active === session) active = undefined;
+        }, { once: true });
         return send({ token: session.token, ...room.state() });
       }
       const session = active;
@@ -154,7 +163,10 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   const address = app.address();
   if (!address || typeof address === "string") throw new Error("No loopback address");
   host = "127.0.0.1:" + address.port;
-  return { url: "http://" + host, rehearsalStatus, async close() {
+  function bindRehearsal(name: Member, invite: string) {
+    return active?.bind?.(name, invite);
+  }
+  return { url: "http://" + host, rehearsalStatus, bindRehearsal, async close() {
     agent?.stop();
     app.close();
     app.closeAllConnections();

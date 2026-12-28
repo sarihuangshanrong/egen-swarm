@@ -118,6 +118,13 @@ The map has no room credential, signs no messages and records no
 requester status read. Keep the original signing tabs open. The
 ordinary desk and MCP transport receive no rehearsal projection.
 
+Only the in-process scripted clients can enroll again on the same
+launcher. Each needs its own outstanding invitation from the current
+room and fresh signed consent. Closing the room or recording withdrawal
+cancels outstanding turns and retires both device credentials. A late
+completion is discarded. The map cannot reset a device. Standalone
+services, including paid devices, remain single-use.
+
 **Owner-operated choices.** A separate `npm run owner-agent` process
 exposes a single-member loopback service. Its page can call that local
 origin. The offline signing file and `/sign` still prohibit connections.

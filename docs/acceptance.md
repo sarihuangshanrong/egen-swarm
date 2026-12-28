@@ -427,9 +427,16 @@ summary. Its own sample discussion is separate.
    offers. Expect no model prompt or charge for these two routes.
 4. Follow the requesting agent for each check. Approve each separately
    to run the local browser fixture. Inspect the revised claim on the
-   requester page and check both owner receipts. End the room, stop
-   the command with Ctrl+C and remove the two rehearsal folders.
-   The command cannot remove your browser-selected folders.
+   requester page and check both owner receipts. Save the outcome
+   before choosing **End and clear room** on the requester page.
+5. To repeat, keep the map and command open. Close the two agent tabs
+   and requester tab. Select **Rehearse again** on the map (**Open
+   rehearsal** after reloading it). Open all three pages again with
+   new keys and two new empty folders. Both owners sign again. This
+   works only with the scripted launcher. Restart each standalone
+   owner service for a new room.
+6. When finished, stop the command with Ctrl+C and remove the rehearsal
+   folders. The command cannot remove your browser-selected folders.
 
 Once the map detects a room, the launch links give way to the current
 step. Look for the highlighted agent and the check name. Return to
@@ -437,6 +444,11 @@ that agent's original tab to approve or decline. The map cannot restore
 a signing key, approve a request or confirm receipt. If a tab is lost,
 check the requester's current state before ending the exercise.
 Never recreate a key to answer an outstanding invitation.
+
+If you lose the requester tab, keep the map open. The [room deadline](evidence/README.md#can-a-lost-requester-leave-the-map-stuck)
+releases the map ten minutes after room creation. A two-minute
+approval timeout alone leaves time to save a report in the original
+requester tab. Once the room expires the report is gone.
 
 The visible desk polls every 1.2 seconds and checks again on return.
 An unavailable status replaces the last prompt on a failed refresh
@@ -450,6 +462,8 @@ With both clients
 installed, run `EGEN_TEST_INSTALLED_DEVICES=1 npm run verify:rehearsal`
 to [return to the map](evidence/README.md#can-a-returning-operator-find-the-correct-agent)
 in each enrollment order at both approvals and after withdrawal or acceptance.
+The [second round](evidence/README.md#can-consecutive-rehearsals-start-on-the-same-map)
+deliberately leaves the old tabs open and reverses the signing order.
 The [observed results](evidence/README.md#can-one-star-map-open-the-right-rehearsal)
 also include separately timed deliveries. This exercise uses one
 operator and does not test independent owners.

@@ -891,7 +891,15 @@ Retest All twelve [map returns](evidence/README.md#can-a-returning-operator-find
 
 Gap The map reports requester knowledge. It cannot prove a live owner tab, delivery or operator independence. The installed trials still use scripted choices. Jev access, independently provisioned owners, matched live costs and original requester review remain outstanding.
 
-Next Test a second room from the same rehearsal after clearing the first one. Check whether new keys and fresh folders are sufficient for a second run, whether a late response from the previous tab is rejected, and whether a completed or withdrawn device needs a restart.
+Observed Both [second rooms](evidence/README.md#can-consecutive-rehearsals-start-on-the-same-map) initially lost both clients. Fresh pages and folders could not retire a process-level admission. A lost requester also left the map on an expired room after the ten-minute timer.
+
+Decision Bind only the local scripted devices to their specific invitation and room lifetime. Release the requester session at room expiry. A shorter check timeout preserves the report. Keep standalone and paid processes single-use.
+
+Retest All four second rooms verified delivery with new keys in the same Chrome context. Both signed withdrawals in the first rooms left one missing check each. Old permissions and a delayed choice failed to cross rooms. [Abandoned sessions](evidence/README.md#can-a-lost-requester-leave-the-map-stuck) recovered under a simulated clock. The separate standalone controls passed.
+
+Gap Scripted local clients and simulated time cannot prove independent operation. Jev access, matched live costs, separate owners and original requester review remain outstanding.
+
+Next Check whether the map shows how much time the highlighted agent has left to respond. Measure freshness on a member switch, network interruption and expiry. Keep signing authority in the original tab.
 
 ## Stage 7 · Continuity
 
