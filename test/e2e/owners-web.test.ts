@@ -175,7 +175,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   await asset.saveAs(path);
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
   const file = pathToFileURL(path).href;
-  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify", "mismatch", "unresolved", "interrupt", "late"] as const) {
+  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify", "mismatch", "unresolved", "interrupt", "resume", "late"] as const) {
     const start = performance.now();
     if (outcome === "portable") {
       await b.context().setOffline(true);
@@ -351,15 +351,44 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     assert.equal(await other.locator("#output,#allow,#deny").count(), 0);
     assert.match(await other.innerText("#error"), other === a ? /Mira/ : /Jules/);
     assert.equal(await host.locator("#accept").count(), 0);
+    if (outcome === "resume") {
+      for (const delta of [-30_000, 121_000]) {
+        await holder.evaluate(offset => {
+          const original = Date.now.bind(Date);
+          Date.now = () => original() + offset;
+        }, delta);
+        await review(holder, request);
+        await holder.locator("#error").waitFor();
+        assert.match(await holder.innerText("#error"), /设备时间|clocks/);
+        assert.equal(await holder.locator("#output,#allow,#deny").count(), 0);
+        await holder.evaluate(() => { Date.now = () => +new Date(); });
+      }
+    }
     await review(holder, request);
     await holder.locator("#allow").waitFor();
     for (const page of [holder, host]) {
       assert.match(await page.innerText("#deadline"), holder === a ? /Mira/ : /Jules/);
       assert.match(await page.innerText("#deadline"), /[12]:[0-5][0-9]/);
     }
-    if (outcome === "late") {
+    if (outcome === "late" || outcome === "resume") {
       const before = posts;
-      await holder.clock.setFixedTime(new Date(Date.now() + 121_000));
+      if (outcome === "resume") {
+        await holder.click("#allow");
+        await holder.locator("#output").waitFor();
+        assert.match(await holder.innerText("#signedLocally"), /本机签名|Signed locally/);
+        const expired = await holder.evaluate(() => {
+          // Resume before any interval can tick. A clock rollback must not restore a code.
+          const wall = Date.now;
+          Date.now = () => wall() + 121_000;
+          window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+          Date.now = wall;
+          window.dispatchEvent(new Event("focus"));
+          return !document.getElementById("output");
+        });
+        assert.ok(expired);
+        await holder.click("#language");
+        assert.equal(await holder.locator("#output,#signedLocally").count(), 0);
+      } else await holder.clock.setFixedTime(new Date(Date.now() + 121_000));
       await holder.locator("#allow").waitFor({ state: "detached" });
       assert.equal(await holder.locator("#deny,#output").count(), 0);
       assert.ok(await holder.isVisible("#stop"));

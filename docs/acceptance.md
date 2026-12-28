@@ -377,7 +377,10 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    [misdirected request](evidence/README.md#what-if-the-reply-is-late-or-meant-for-another-agent)
    clears the last reply on inspection. An expired check loses its
    decision buttons. The host must receive the reply within two
-   minutes even if the devices disagree. A fresh holder dispatch starts
+   minutes even if the devices disagree. Signing does not confirm
+   delivery. A [resumed tab](evidence/README.md#can-a-signed-reply-outlive-the-check)
+   clears expired replies. Verify the current state on the requester
+   screen before trying another action. A fresh holder dispatch starts
    Chrome on the requester machine. No new permission carries over to
    the next check. **Sign withdrawal** produces a separate stop message.
    The requester opens **Submit an owner’s withdrawal**, pastes the

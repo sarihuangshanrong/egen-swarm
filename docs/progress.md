@@ -563,7 +563,15 @@ Retest Both [offline cases](evidence/README.md#what-if-the-reply-is-late-or-mean
 
 Gap Separate devices may disagree about the clock. The relay still needs ten transfers. Independent operators, matched live prices, Jev access, the original requester decision and release reviews remain outstanding.
 
-Next Compare requester and signer behavior under clock skew, delayed delivery and a suspended tab. Preserve host enforcement and prevent a stale decision from being mistaken for confirmation. Resume Jev only after access changes.
+Observed A real host rejected a reply held for 120,723 ms. A simulated page restore still offered the stale signature for copying. A slow clock produced a generic error.
+
+Decision Keep the deadline visible after signing, distinguish signing from host acceptance and check both elapsed and wall time on focus, resume, copy and signature completion.
+
+Retest The [clock trials](evidence/README.md#can-a-signed-reply-outlive-the-check) found no stale output after resuming and rolling the clock back. All three expiry cases started zero checks.
+
+Gap Owners still need ten manual transfers. Independent operation, matched live costs, Jev access and release reviews remain outstanding.
+
+Next Test an opt-in private folder per signer against the two-order ten-transfer baseline. Automate transport only. Preserve explicit consent, private keys in the tab, offline use and a manual fallback.
 
 ## Stage 7 · Continuity
 

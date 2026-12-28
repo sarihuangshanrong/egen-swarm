@@ -57,6 +57,7 @@ function field(parent: HTMLElement, id: string, label: string, output?: string) 
     const copy = add(parent, "button", say("Copy", "复制"));
     copy.className = "secondary";
     copy.onclick = () => run(async () => {
+      if (id === "output" && (area !== byId("output") || (replyWindow && !validWindow()))) return;
       area.select();
       await navigator.clipboard.writeText(output);
       copy.textContent = say("Copied", "已复制");
@@ -67,29 +68,50 @@ function field(parent: HTMLElement, id: string, label: string, output?: string) 
 const time = (deadline: number) => new Date(deadline).toLocaleTimeString(zh ? "zh-CN" : "en-US");
 const describe = (scope: string) => scope === "clean" ? say("First launch offline with an empty cache", "空缓存首次离线启动")
   : say("Offline launch after online setup", "完成联网设置后离线启动");
+// A local clock can rule out a reply. Only the host can accept one.
+class ClockError extends Error {}
+let replyWindow: { deadline: number; end: number; expired: boolean } | undefined;
+let refreshClock: (() => void) | undefined;
 let ticking: number | undefined;
+function validWindow() {
+  refreshClock?.();
+  return !replyWindow?.expired;
+}
+for (const event of ["pageshow", "focus"]) window.addEventListener(event, () => refreshClock?.());
+for (const event of ["visibilitychange", "resume"]) document.addEventListener(event, () => refreshClock?.());
+
 function countdown(member: string, deadline: number) {
   const clock = add(main, "div", "", "deadline");
   clock.setAttribute("role", "timer");
   add(clock, "strong", member);
   const remaining = add(clock, "span", "");
   function update() {
-    const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    const left = deadline - Date.now();
+    const windowLeft = replyWindow ? Math.min(left, replyWindow.end - performance.now()) : left;
+    const skew = signer && left > 120_000;
+    const seconds = skew || replyWindow?.expired ? 0 : Math.max(0, Math.ceil(windowLeft / 1000));
     clock.classList.toggle("urgent", seconds <= 30);
     remaining.textContent = seconds ? say("Reply in ", "剩余 ") + Math.floor(seconds / 60)
-      + ":" + String(seconds % 60).padStart(2, "0") : say("Check expired", "检查授权已过期");
+      + ":" + String(seconds % 60).padStart(2, "0") : skew
+      ? say("Check device time", "请核对设备时间") : say("Check expired", "检查授权已过期");
     if (!seconds) {
       clearInterval(ticking);
-      // Only the two check decisions expire here. The owner can still
-      // withdraw using the separate invitation while the room is open.
-      if (signer) {
+      if (signer && replyWindow) {
+        replyWindow.expired = true;
         byId("allow")?.remove();
         byId("deny")?.remove();
+        if (output) {
+          output = "";
+          details.replaceChildren();
+          add(details, "h2", say("Reply unavailable", "回复已失效"));
+          add(details, "p", say("The host has not confirmed this decision. Check the requester’s screen.",
+            "此页无法确认决定是否生效，请查看请求人页面。"));
+        }
       }
     }
   }
+  refreshClock = update;
   ticking = window.setInterval(update, 500);
-  update();
 }
 let token = "", state: State | undefined, uncertain = false;
 let revision = 0;
@@ -401,7 +423,8 @@ let proposal: { raw: string; deadline: number; scope?: string; runtime?: string;
 const challenge = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
 function fresh(deadline: number, ms: number) {
   const now = Date.now();
-  if (!Number.isSafeInteger(deadline) || deadline <= now || deadline > now + ms) throw new Error();
+  if (!Number.isSafeInteger(deadline)) throw new Error();
+  if (deadline <= now || deadline > now + ms) throw new ClockError();
 }
 async function inspect(raw: string) {
   proposal = undefined;
@@ -430,6 +453,7 @@ async function inspect(raw: string) {
     && typeof input[2] === "string" && /^[a-f0-9-]{36}$/.test(input[2])
     && ["clean", "workaround"].includes(input[3]) && input[4] === 1) {
     fresh(input[5], 120_000);
+    replyWindow = { deadline: input[5], end: performance.now() + (input[5] - Date.now()), expired: false };
     proposal = { raw, deadline: input[5], scope: input[3], id: admission.id };
   } else throw new Error();
   output = "";
@@ -441,13 +465,21 @@ async function sign(value: string) {
 }
 async function answer(action: "join" | "stop" | "deny" | "allow-once") {
   const request = proposal;
-  if (action !== "stop") fresh(request!.deadline, request!.scope ? 120_000 : 600_000);
+  if (action !== "stop") {
+    if (!validWindow()) return;
+    fresh(request!.deadline, request!.scope ? 120_000 : 600_000);
+  }
   const subject = action === "stop" ? admission?.invite ?? request!.raw : request!.raw;
   const proof = action === "join" ? [
     await sign(request!.statement!),
     await sign("Egen Swarm local approval v1/" + request!.ticket),
     await sign(JSON.stringify(["Egen Swarm invitation consent v1", request!.raw])),
   ] : await sign(JSON.stringify(["Egen Swarm owner reply v1", subject, action]));
+  if (action === "stop") replyWindow = undefined;
+  else {
+    if (!validWindow()) return;
+    fresh(request!.deadline, request!.scope ? 120_000 : 600_000);
+  }
   if (request?.host) admission = { id: request.id, host: request.host, invite: request.raw };
   output = JSON.stringify([name, action, proof]);
   if (action === "stop" || action === "deny") ended = action;
@@ -494,13 +526,17 @@ function owner() {
     const input = field(main, "code", admission ? say("Check request", "检查请求码") : say("Private invitation", "私密邀请"));
     button(main, "inspect", say("Review request", "查看请求"), async () => {
       output = "";
+      replyWindow = undefined;
       try { await inspect(input.value.trim()); }
-      catch {
+      catch (cause) {
         proposal = undefined;
         render();
         error.hidden = false;
-        error.textContent = name + say(" · Check the member, original tab, full code and deadline.",
-          " · 请确认请求发给这位智能体，并在原标签页核对完整代码和截止时间。");
+        error.textContent = name + (cause instanceof ClockError
+          ? say(" · Outside the time window. Check both clocks and the deadline.",
+            " · 已超出有效时间，请核对双方设备时间和截止时间。")
+          : say(" · Check the member, original tab, full code and deadline.",
+          " · 请确认请求发给这位智能体，并在原标签页核对完整代码和截止时间。"));
       }
     });
   } else if (proposal) {
@@ -519,6 +555,7 @@ function owner() {
       button(main, "join", say("Sign enrollment", "签署接入授权"), () => answer("join"));
     }
   }
+  if (!proposal && replyWindow) countdown(name, replyWindow.deadline);
   if (!ended && (admission || proposal)) button(main, "stop", say("Sign withdrawal", "签署撤回"), () => answer("stop"), "remove");
   if (verified) {
     add(details, "h2", say("Receipt verified offline", "回执已离线核验"));
@@ -527,7 +564,11 @@ function owner() {
     return;
   }
   add(details, "h2", output ? say("Send your reply", "发送你的回复") : say("Your consent", "你的授权"));
-  if (output) field(details, "output", say("Return privately to the requester", "私下发回给请求人"), output);
+  if (output && !replyWindow?.expired) {
+    if (replyWindow) add(details, "p", say("Signed locally. Only the requester can confirm delivery.",
+      "已在本机签名。请在请求人页面确认是否生效。"), "signedLocally");
+    field(details, "output", say("Return privately to the requester", "私下发回给请求人"), output);
+  }
   add(details, "p", say("Each check runs only against the host’s local demo in Chrome. A reply or withdrawal takes effect when the requester submits it. Closing this tab loses your key.",
     "检查仅在主机的 Chrome 上运行演示应用。回复或撤回需请求人提交后才生效。关闭此标签页会丢失密钥。"));
 }
@@ -553,6 +594,7 @@ function memberStatus(member: string) {
 }
 function render() {
   clearInterval(ticking);
+  refreshClock = undefined;
   document.documentElement.lang = zh ? "zh" : "en";
   byId("language").textContent = zh ? "English" : "中文";
   byId("role").textContent = signer ? say("Owner", "所有者") : say("Requester", "请求人");
@@ -572,6 +614,7 @@ function render() {
   details.replaceChildren();
   withdrawalControl();
   if (signer) owner(); else requester();
+  validWindow();
 }
 byId("language").onclick = () => {
   if (busy) return;

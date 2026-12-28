@@ -6,6 +6,29 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can a signed reply outlive the check?
+
+**2026-12-28 · Synthetic offline owners.** In one real-time trial a
+signer returned a valid signature after the driver held it for
+120,723 ms. The host rejected it at 121,760 ms of room time. Both
+observations remained missing. The unmodified signer still offered
+an expired answer for copying on a simulated page restore. A signer
+30 seconds behind received an unrelated generic error.
+
+After correction the [browser exercise](../../test/e2e/owners-web.test.ts)
+used fourteen rooms. One room tested offsets of minus 30 and plus
+121 seconds, then a simulated page restore after signing, followed by
+a clock rollback and a language switch. Both offsets produced time
+warnings. The old answer disappeared before another timer tick and
+stayed unavailable. That room took 1,161 ms. The separate pre-signing
+expiry case took 1,789 ms. Each missed both checks. Together with the
+real-time trial these produced zero launches, zero verified deliveries
+and zero inference expense under rules, with no unit cost. Five
+scripted review rooms still reached acceptance. The simulated restore
+does not establish behavior under every device's sleep policy.
+The host cannot know when the signer clicked, only when it receives
+the reply.
+
 ## What if the reply is late or meant for another agent?
 
 **2026-12-28 · Scripted browser clocks and offline signing pages.**

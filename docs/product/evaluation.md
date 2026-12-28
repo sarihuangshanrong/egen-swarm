@@ -2244,3 +2244,17 @@ while the room is live. Within nine seconds per action verify no
 network call from either offline signer, no browser work, and no
 auto-submission. Also finish the normal and reverse orders with
 the same number of decisions and checks.
+
+## Can a sleeping signing page offer a stale reply?
+
+Baseline the two-minute checks before and after signing, including
+a delayed handoff on a real host clock. Compare a signer ahead by
+121 seconds, a signer behind by 30 seconds, a backward clock change
+after inspection and a tab whose timer callbacks are suspended while
+a signed reply is visible. Require a specific time warning, no new
+copy of an expired answer on resume, no false confirmation and no
+request from the signing page. An owner may still withdraw during
+the room lifetime. A host rejects a late reply even if it was signed
+in time. Allow nine seconds per simulated interaction, ten minutes per
+room and measure actual held time separately. Count checks, misses,
+deliveries, inference attempts and price for every trial.

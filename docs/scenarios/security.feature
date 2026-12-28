@@ -329,3 +329,11 @@ Feature: A member's authority stays with its owner
     Then only the authorized client may send a fixed public task and generation
     And a wait or a failed completion cannot cause the same opening to be billed again
     And a browser check still requires separate approval from the holder's owner
+
+  @ES-19 @ES-20
+  Scenario: A signer resumes with an expired reply
+    Given an owner signed a particular check without sending the reply
+    When the signing tab resumes after the deadline
+    Then the old answer is unavailable for copying and carries no confirmation
+    And a previously copied answer arriving late cannot start a check
+    And the separate withdrawal remains available for the live room
