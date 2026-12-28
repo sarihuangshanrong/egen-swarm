@@ -153,7 +153,7 @@ test("a stalled observer loses the pending turn when the trial ends", async t =>
   const cancel = new AbortController();
   const env = { HOME: "", OPENCLAW_HOME: "", OPENCLAW_CONFIG_PATH: "", OPENCLAW_STATE_DIR: "",
     TMPDIR: "", PATH: "", NO_COLOR: "1" };
-  const child = launchReviewObserver({ command: process.execPath, args: ["-e", "process.stdin.resume()"],
+  const child = launchReviewObserver({ command: process.execPath, prefix: [], args: ["-e", "process.stdin.resume()"],
     options: { cwd: process.cwd(), env }, cliVersion: "fixture", remove() {} }, turn.input, cancel.signal);
   cancel.abort();
   await assert.rejects(child.reply, /Observer protocol failure/);

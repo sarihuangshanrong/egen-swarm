@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
+import { clientNode } from "./client-node.ts";
 import { qualified } from "../src/space.ts";
 import type { ClaimQuestion } from "../src/claim-choice.ts";
 
@@ -96,7 +97,7 @@ function stageCore(dir: string, cli: string) {
   return bundled;
 }
 
-function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string, model: string) {
+function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string, model: string, node: string) {
   const { dir } = state;
   const cli = realpathSync(process.env.OPENCLAW_CLI ?? "/opt/homebrew/bin/openclaw");
   const bundled = state.session ? join(dir, "dist/extensions") : stageCore(dir, cli);
@@ -110,11 +111,11 @@ function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string, m
   }), { mode: 0o600 });
   const session = state.session ??= randomUUID();
   return {
-    args: [process.execPath, cli, "agent", "--local", "--session-id", session, "--json", "--message", prompt],
+    args: [node, cli, "agent", "--local", "--session-id", session, "--json", "--message", prompt],
     env: { OPENCLAW_HOME: dir, OPENCLAW_STATE_DIR: dir, OPENCLAW_CONFIG_PATH: config,
       OPENCLAW_BUNDLED_PLUGINS_DIR: bundled, OPENCLAW_DISABLE_PLUGIN_REGISTRY_MIGRATION: "1",
       OPENCLAW_NO_RESPAWN: "1", npm_config_offline: "true" },
-    params: [] as string[], reads: "",
+    params: ["-D", "RUNTIME=" + dirname(node)], reads: '(deny file-write* (subpath (param "RUNTIME")))',
     answer(stdout: string) {
       const result = JSON.parse(stdout);
       assert.equal(result.meta.agentMeta.sessionId, session);
@@ -200,15 +201,17 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
     } else text = JSON.stringify({ choice, turn: input.turn });
     return text;
   }, model, key, count, state.history);
-  const base = realpathSync(tmpdir());
+  const base = realpathSync(tmpdir()), home = realpathSync(homedir());
   const { dir } = state;
+  let node: ReturnType<typeof clientNode> | undefined;
   try {
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const address = server.address();
     assert.ok(address && typeof address !== "string");
     const url = "http://127.0.0.1:" + address.port + "/v1";
-    const spec = (runtime === "openclaw" ? claw : hermes)(state, url, key, prompt, model);
+    if (runtime === "openclaw") node = clientNode(dir, process.execPath, [home, base]);
+    const spec = node ? claw(state, url, key, prompt, model, node.path) : hermes(state, url, key, prompt, model);
     const profile = `(version 1)
       (allow default)
       (deny network*)
@@ -222,7 +225,7 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
     // The built-in signal path may reject before a CLI which handles
     // SIGTERM exits. Wait for execFile to drain and close before cleanup.
     signal.throwIfAborted();
-    const pending = run("/usr/bin/sandbox-exec", ["-D", "HOME=" + realpathSync(homedir()),
+    const pending = run("/usr/bin/sandbox-exec", ["-D", "HOME=" + home,
       "-D", "BASE=" + base, "-D", "TEMP=" + dir, ...spec.params, "-p", profile, ...spec.args], {
       cwd: dir, timeout: live ? 55_000 : 18_000, killSignal: "SIGKILL", maxBuffer: 262144,
       env: { HOME: dir, TMPDIR: dir, PATH: "/opt/homebrew/bin:/usr/bin:/bin",
@@ -249,6 +252,7 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
     await inference?.catch(() => {});
     server.close();
     server.closeAllConnections();
+    node?.close();
   }
 }
 

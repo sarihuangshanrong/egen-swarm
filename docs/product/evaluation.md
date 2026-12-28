@@ -2550,3 +2550,28 @@ independence, runtime isolation, real client decisions, refusal of the
 unrelated signer, recovery and the absence of disclosure. No code can
 verify the people behind keys. Human review cannot replace missing
 observations, and pricing alone cannot satisfy this gate.
+
+### Can two installed clients choose from separate source copies?
+
+Compare the single-process CLI harness with two temporary application
+copies sharing only the signed membership harness. Give OpenClaw the
+minimum supported Node under the home directory and Hermes the current
+system installation. Exchange the installations as a control. Pass only
+one public claim question per process. Reject extra fields and accept
+only the matching turn with an offer or wait. Use fresh profiles,
+scripted loopback responses and the simulated receiver.
+
+Run normal delivery and revocation during first approval with both
+enrollment orders, under 30 seconds per pair. Require one verified
+delivery and two executions for normal runs, a rejected reconnect and
+no execution under revocation, and four denied peer reads per pair.
+Count failed setups and unknown observations. Keep inference USD,
+latency and CLI attempts separate from live measurements. Do not
+broaden access to the home directory or reuse an executable from a
+previous client turn. This probes installation paths on one host.
+
+Probe the separate OpenClaw observer with the same home installation.
+Retain the file and SQLite denial controls, four observer decisions and
+two interruptions. Allow 30 seconds per observer. No browser launch,
+inference or verified release is expected. Any change in notebook
+access, stale advice or replay invalidates the change.

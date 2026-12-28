@@ -614,3 +614,11 @@ Feature: Finding work and keeping commitments without a lead
     Then the reviewer can count the checks and stopped attempts
     But neither review counts nor matched model prices establish independent ownership
     And a missing control or a disputed result remains visible
+
+  @ES-02 @ES-07 @ES-19
+  Scenario: A client uses a runtime installed in a protected home directory
+    Given a restricted adapter has a separate disposable profile
+    When it asks its installed client for a choice
+    Then the client can start without access to the owner's home directory
+    And the next turn cannot run a binary left by the previous turn
+    And a revoked connection cannot submit the choice

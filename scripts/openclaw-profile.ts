@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { clientNode } from "./client-node.ts";
 
 const profile = `(version 1)
 (allow default)
 (deny network*)
+(deny file-write* (subpath (param "RUNTIME")))
 (deny file-read* file-write* (subpath (param "PRIVATE_ROOT")))
 (deny file-read* file-write* (subpath (param "USER_HOME")))`;
 
@@ -29,13 +31,17 @@ export function openClawProfile(privateRoot = homedir()) {
         entries: { "egen-observer": { enabled: true } } },
       logging: { file: join(dir, "openclaw.log") },
     }));
+    const home = realpathSync(homedir()), blocked = realpathSync(privateRoot);
+    const node = clientNode(dir, process.execPath, [home, blocked]);
+    const prefix = ["-D", "USER_HOME=" + home, "-D", "PRIVATE_ROOT=" + blocked,
+      "-D", "RUNTIME=" + dirname(node.path), "-p", profile];
     const env = {
       HOME: dir, OPENCLAW_HOME: dir, OPENCLAW_CONFIG_PATH: config, OPENCLAW_STATE_DIR: join(dir, "state"),
-      TMPDIR: dir, PATH: dirname(process.execPath) + ":/usr/bin:/bin", NO_COLOR: "1",
+      TMPDIR: dir, PATH: dirname(node.path) + ":/usr/bin:/bin", NO_COLOR: "1",
     };
     return {
       cliVersion: String(pkg.version), remove, command: "/usr/bin/sandbox-exec",
-      args: ["-D", "USER_HOME=" + realpathSync(homedir()), "-D", "PRIVATE_ROOT=" + realpathSync(privateRoot), "-p", profile, process.execPath, cli, "egen-observe"],
+      prefix, args: [...prefix, node.path, cli, "egen-observe"],
       options: { cwd: dir, env },
     };
   } catch (error) {

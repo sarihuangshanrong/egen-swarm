@@ -6,6 +6,49 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can a home installation start both clients?
+
+**2026-12-28 · Installed OpenClaw and Hermes, scripted decisions.**
+The [clean source rehearsal](../release-readiness.md#reproduction-matrix)
+at `837446a` passed under both Node versions. A separate client launch
+still failed. Node 22.19.0 lived inside a directory denied to OpenClaw.
+The process exited with SIGSEGV before producing a choice. Hermes
+answered the isolated probe. Exchanging the Node installations worked.
+Granting read access only to the Node file in a disposable probe failed,
+as did adding ancestor metadata. A temporary copy of the same binary
+worked without adding read access to the protected tree.
+
+The [installation check](../acceptance.md#separate-installations-for-volunteer-decisions)
+runs ordinary delivery and revocation in each order. The first
+three passes used a development harness. The last two used the
+repeatable command. All times include setup for the signed pair and
+client turns. The initial failures returned no trustworthy check
+totals. The other passes had two deliveries, four simulated executions,
+four missing checks under revocation, two rejected reconnects and
+16 denied peer reads per pass.
+
+| OpenClaw / Hermes wrapper | Normal ms in both orders | Revocation ms in both orders | Verified / blocked / failed | Turn attempts |
+| --- | --- | --- | --- | ---: |
+| Home 22 / system 26 before correction | 3,047 / 2,387 | 2,242 / 1,971 | 0 / 0 / 4 | 8 |
+| System 26 / home 22 | 7,181 / 8,769 | 4,811 / 6,000 | 2 / 2 / 0 | 14 |
+| Staged 22 / system 26 | 6,251 / 9,190 | 4,187 / 5,561 | 2 / 2 / 0 | 14 |
+| Command with staged 22 | 6,025 / 8,541 | 4,141 / 5,498 | 2 / 2 / 0 | 14 |
+| Command with protected runtime directory | 6,037 / 8,510 | 4,220 / 5,491 | 2 / 2 / 0 | 14 |
+
+The separate observer also crashed at its first launch under home
+Node. After staging, both runtimes passed file and SQLite denial
+controls. Open, held, competing and revoked observations took
+1,469 / 1,159 / 1,192 / 1,131 ms under Node 22 and
+1,199 / 956 / 947 / 930 ms under Node 26. Both discarded the two
+stale answers and passed two interruption checks. The seven signed
+candidate tests with CLI enabled passed in 13,235 ms under Node 22.
+
+The local scripted provider cost $0 inference per verified delivery.
+An arm with no deliveries has no unit price. These were separate
+wrapper processes on one Mac with disposable profiles. The harness
+still supplied both owner keys and decisions. No real operator,
+customer session or live model comparison is represented.
+
 ## Can matched prices establish independent operation?
 
 **2026-12-28 · Automated controls.** A temporary matched-price

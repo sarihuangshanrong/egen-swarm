@@ -1162,8 +1162,8 @@ the selected route. They do not measure model quality, cost savings or agent ind
 ## Independent delivery during observer failure
 
 Run `npm run measure:survival` with the same macOS and OpenClaw setup as
-[the pending review](#observer-advice-on-pending-work). Use Node installed
-outside the home directory so the observer sandbox can execute it.
+[the pending review](#observer-advice-on-pending-work). Use the same
+trusted OpenClaw package layout as the two-client check below.
 Compare the [72 attempts](evidence/2026-12-28-observer-survival.json).
 Each arm should reopen 24 journals, post 16 verified citations and keep
 eight original reservations pending. Inspect startup failures and killed
@@ -1172,7 +1172,7 @@ check that losing a payer, changing an author or adding a read removes credit.
 
 ## Two local agent runtimes
 
-On macOS run `npm run measure:runtimes` with Node outside the home directory.
+On macOS run `npm run measure:runtimes` with a trusted Node installation.
 The tested setup used Homebrew Node 26.15.0, OpenClaw 2026.4.27 and Hermes
 Agent 0.12.0. The launcher expects `/opt/homebrew/bin/openclaw` and
 `~/.local/bin/hermes` pointing into a `hermes-agent/venv/bin` installation.
@@ -1197,6 +1197,28 @@ and two revocations without execution on each route, 11 turns through
 each CLI, and zero external inference. The harness controls choices and
 approval policy. A new process and session on each turn cannot establish
 long-term identity, model judgment or learning.
+
+### Separate installations for volunteer decisions
+
+Run `npm run verify:installations` for two disposable source copies
+using the current Node. Optionally pass two trusted absolute Node
+executable paths after `--`, first for the OpenClaw wrapper and
+second for the Hermes wrapper. Each accepts a single public claim
+question through standard input. An extra command must fail before
+starting a client. Both installed clients use scripted providers.
+The [four cases](evidence/README.md#can-a-home-installation-start-both-clients)
+include two enrollment orders with ordinary delivery and two with
+revocation. The requester, simulated checks and signing fixtures
+remain local. This command does not pair remote owners.
+
+A Node executable in the protected home tree can fail before reaching
+OpenClaw. Both the choice and observer launchers can stage the current
+executable in their disposable profile. This was tested with a
+standalone macOS arm64 Node 22.19.0 binary. The OpenClaw package itself
+must remain readable to the sandbox. Keep it outside the home and
+temporary trees. An executable requiring libraries relative to its
+original directory or a machine that forbids running temporary binaries
+may need a system installation.
 
 ## Resuming a private CLI session
 

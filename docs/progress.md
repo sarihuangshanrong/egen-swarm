@@ -707,7 +707,15 @@ Retest [Ten automated rooms](evidence/README.md#can-matched-prices-establish-ind
 
 Gap No independent operator review, live paired and mixed comparison, restored Jev route or original requester decision is available. A local report cannot certify operator identity.
 
-Next Check both supported source installations. Exercise the operator workflow using independently provisioned adapters when available. Check whether an owner can run the choice adapter on a separate installation without transferring provider credentials or granting command authority.
+Observed The two clean source installations at `837446a` matched. Four additional client trials failed when the OpenClaw process used a Node executable inside a protected home. The separate observer failed too.
+
+Decision Keep the home tree denied. Stage only the current executable in a fresh protected directory when required. Exercise both installed client wrappers in separate disposable source copies using only the public question.
+
+Retest [Installation paths](evidence/README.md#can-a-home-installation-start-both-clients) reproduced ordinary delivery and revocation in both orders. The observer and cancellation controls passed. No real owner or paid choice participated.
+
+Gap The two wrappers still run under one local account. Independent operator evidence, the original requester decision, Jev access, verified pricing and the full live comparisons remain unresolved.
+
+Next Recheck the clean archives. Exercise owner-operated choices on separate installations with a bound request, explicit consent and a stale-reply control. Keep the requester outside the owner's provider credentials.
 
 ## Stage 7 · Continuity
 

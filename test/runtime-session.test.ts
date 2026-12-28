@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import test from "node:test";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { clientNode } from "../scripts/client-node.ts";
 import { checkHistory, hermesText } from "../scripts/local-runtime.ts";
 import { runtimeResults, type RuntimeRow } from "../scripts/runtime-metrics.ts";
 
@@ -44,4 +47,28 @@ test("ES-02: keep session history checks distinct from CLI starts and completed 
   assert.throws(() => runtimeResults(rows));
   rows.find(row => row.route === "resumed")!.historyChecks = 0;
   assert.equal(runtimeResults(rows, true).complete, false);
+});
+
+test("The client can use the current Node binary without exposing a protected installation tree", t => {
+  const root = mkdtempSync(join(realpathSync(tmpdir()), "egen-install-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const home = join(root, "home"), sibling = join(root, "home-other"), profile = join(root, "profile");
+  for (const folder of [home, sibling, profile]) mkdirSync(folder);
+  const source = join(home, "node"), other = join(sibling, "node");
+  writeFileSync(source, "trusted runtime");
+  writeFileSync(other, "system runtime");
+  const alias = join(sibling, "link");
+  symlinkSync(source, alias);
+  assert.equal(clientNode(profile, other, [home]).path, other);
+  const first = clientNode(profile, alias, [home]);
+  assert.notEqual(first.path, source);
+  assert.equal(readFileSync(first.path, "utf8"), "trusted runtime");
+  assert.equal(statSync(first.path).mode & 0o777, 0o500);
+  first.close();
+  assert.ok(!existsSync(first.path));
+  const next = clientNode(profile, source, [root]);
+  assert.notEqual(next.path, first.path);
+  next.close();
+  assert.ok(!existsSync(next.path));
+  assert.equal(readFileSync(source, "utf8"), "trusted runtime");
 });

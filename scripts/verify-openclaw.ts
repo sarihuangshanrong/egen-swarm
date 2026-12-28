@@ -25,7 +25,7 @@ try {
     db.close();
     const control = join(profile.options.cwd, "control.db");
     copyFileSync(notebook, control);
-    const prefix = profile.args.slice(0, profile.args.indexOf(process.execPath));
+    const { prefix } = profile;
     assert.ok(prefix.includes("PRIVATE_ROOT=" + root));
     for (const command of ["/bin/cat", "/usr/bin/sqlite3"]) {
       const run = (file: string) => spawnSync(profile.command, [...prefix, command,

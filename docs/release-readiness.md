@@ -37,17 +37,20 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-The [clean snapshot checks](evidence/README.md#can-release-verification-skip-the-live-reviews)
-cover commit `eca86f4` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+The [earlier rehearsal](evidence/README.md#can-release-verification-skip-the-live-reviews)
+covered `eca86f4`. The current table covers `837446a` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh export, temporary home and locked dependencies.
 These observations cover the indicated versions only. This checkpoint
-includes v2 enrollment. Consult the local archive summaries
-for the exact revision under test.
+includes owner field review. Both exports contained 397 files and
+matched byte for byte. The optional [installed client check](evidence/README.md#can-a-home-installation-start-both-clients)
+found a separate startup issue after that rehearsal. Its correction
+postdates this table. Consult the local archive summaries for the exact
+revision under test.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 362/362 | 41/41 | 2/2 | 4/4 |
-| 26.15.0 | 11.21.3 | 362/362 | 41/41 | 2/2 | 4/4 |
+| 22.19.0 | 10.9.3 | 466/466 | 41/41 | 11/11 | 4/4 |
+| 26.15.0 | 11.21.3 | 466/466 | 41/41 | 11/11 | 4/4 |
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git

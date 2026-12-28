@@ -52,7 +52,12 @@ scope and generation and sends it to Magpie. The local gateway can
 forward it to a paid provider. Check its routing and usage separately.
 No client transcript or gateway credentials go into the task. Only synthetic
 release checks are supported. These controls assume trusted executables,
-model files and a trusted OS account. The optional Jev filter sends a
+model files and a trusted OS account. If the current Node executable lives inside
+a tree denied to OpenClaw, the launcher copies that executable into a
+fresh temporary directory for the client. The sandbox denies writes
+there. It gains no access to the original tree. Normal cleanup removes
+the temporary copy. A forced exit can leave temporary files.
+The optional Jev filter sends a
 fixed public label and task state to TypeSafe after separate enablement
 and owner confirmation. Direct requests bypass the filter. A connection
 has at most four decisions and four optional filter attempts.
