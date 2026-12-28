@@ -1003,7 +1003,11 @@ Retest [Mixed cost controls](evidence/README.md#what-does-a-mixed-field-total-me
 
 Gap The grouped results cannot demonstrate matched quality, identify independent owners, verify distinct device charges or substitute for working Jev access and the original requester's decision.
 
-Next Check the mixed cost display in both offline archives and retain the exact revision, test counts and rollback results.
+Retest [Mixed cost archives](evidence/README.md#are-the-mixed-cost-archives-reproducible) at `cbc844e` matched Git and one another. Both passed 565 acceptance and four rollback tests in fresh homes. The slower acceptance finished 99,720 ms before the limit.
+
+Gap Reproducibility does not resolve unequal case mixes. Live pricing, verified Jev access, independent operators and the original requester remain outstanding. Private reporting is still disabled.
+
+Next Compare two synthetic configurations with equal delivery counts but different enrollment orders or missing recovery controls. Identify the unmatched conditions without dropping any charge, failure or late result. Keep the independent operator review separate from any claim of matched quality.
 
 ## Stage 7 · Continuity
 

@@ -50,7 +50,8 @@ and continuity evidence before a release decision.
   it with the original check code until the existing deadline. A local
   write cannot confirm delivery. The [owner
   exercise review](acceptance.md#reviewing-the-owner-exercise) checks
-  the reported outcomes in both orders. Operator independence requires
+  the reported outcomes in both orders. Mixed sets show separate
+  configuration costs alongside the overall total. Operator independence requires
   separate review even when every recorded opinion is positive.
 - Participating goals can share a founding purpose, cited practices
   and reservations. A Gathering keeps discussion separate from jointly
@@ -76,8 +77,8 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [agent map checkpoint](evidence/README.md#did-the-agent-map-archives-meet-the-deadline)
-at `78a01f0` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [mixed cost checkpoint](evidence/README.md#are-the-mixed-cost-archives-reproducible)
+at `cbc844e` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
 dependencies. The archives contained 422 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
@@ -105,7 +106,7 @@ A skipped platform test leaves that configuration unverified.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The minimum runtime finished with 96,760 ms to spare.
+The minimum runtime finished with 99,720 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

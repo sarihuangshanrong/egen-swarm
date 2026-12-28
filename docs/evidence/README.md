@@ -5454,3 +5454,23 @@ its blob. Both digests were
 This used temporary homes on the same Mac without live inference.
 GitHub private vulnerability reporting remained disabled on a
 read-only check. This checkpoint predates the mixed cost display.
+
+## Are the mixed cost archives reproducible?
+
+The [paired check](../product/evaluation.md#can-rule-deliveries-dilute-the-cost-of-a-model-decision)
+used `cbc844e`, two temporary homes and sequential offline installs
+on macOS 15.2 arm64 with Chrome 159.0.8154.113. Both passed 483 unit
+and integration cases including the expanded cost controls, 41 CLI
+and recovery cases, 41 browser cases and four earlier host rollback
+tests. No test was skipped or retried. No live inference was used.
+
+| Runtime | Offline install | Acceptance | Prior host | Margin to 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Node 26.15.0 and npm 11.21.3 | 1,705 ms | 190,120 ms | 388 ms | 109,880 ms |
+| Node 22.19.0 and npm 10.9.3 | 1,629 ms | 200,280 ms | 413 ms | 99,720 ms |
+
+Each archive matched all 422 paths in Git, the corresponding blobs
+and a fresh compressed export. Both SHA-256 digests were
+`5cf4eecc344731b520827ca04fc6eace67f7ad34c44b7bf2158c4caf9612893f`.
+This development checkpoint does not cover subsequent revisions.
+It provides no live quality or price comparison.
