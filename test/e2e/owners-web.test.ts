@@ -19,7 +19,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   const waiting = new Promise<void>(resolve => { pending = resolve; });
   const released = new Promise<void>(resolve => { finish = resolve; });
   t.after(() => finish());
-  let delayReceipt = false;
+  let delayReceipt = false, mismatch = false;
   let observed!: () => void, deliver!: () => void;
   const completed = new Promise<void>(resolve => { observed = resolve; });
   const delayedReceipt = new Promise<void>(resolve => { deliver = resolve; });
@@ -31,7 +31,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       observed();
       await delayedReceipt;
     }
-    return result;
+    return mismatch ? "cached-offline" : result;
   }, {
     async confirm(prompt) {
       assert.match(prompt, /Mira \/ openclaw, Jules \/ hermes/);
@@ -175,7 +175,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   await asset.saveAs(path);
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
   const file = pathToFileURL(path).href;
-  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify", "unresolved", "interrupt"] as const) {
+  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify", "mismatch", "unresolved", "interrupt"] as const) {
     const start = performance.now();
     if (outcome === "portable") {
       await b.context().setOffline(true);
@@ -185,6 +185,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     choices.length = 0;
     blocking = outcome === "interrupt";
     delayReceipt = outcome === "unresolved";
+    mismatch = outcome === "mismatch";
     const signedRoom = outcome === "signed" || outcome === "idle" || outcome === "clarify" || blocking;
     await Promise.all([host.goto(app.url), a.goto(app.url + "/sign"), b.goto(offline ? file : remote.url + "/sign")]);
     assert.equal(await b.evaluate(() => navigator.onLine), !offline);
@@ -379,8 +380,25 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       const first = await holder.inputValue("#output");
       await submit(first.replace("allow-once", "deny"), true);
       assert.deepEqual(calls, []);
-      if (outcome === "clarify") await loseResponse();
+      if (outcome === "clarify" || mismatch) await loseResponse();
       await submit(first);
+      if (mismatch) {
+        await recover();
+        await host.locator("#interrupted").waitFor();
+        assert.match(await host.innerText("#main"), /unexpected result/);
+        assert.equal(await host.locator("textarea:visible,#accept,#submit,#recover,#usage").count(), 0);
+        const report = await save("failed", 2);
+        assert.equal(report.failure, "unexpected-observation");
+        assert.equal(report.withdrawals, 0);
+        assert.equal(report.checks.clean.unresolved, true);
+        assert.deepEqual(calls, ["clean"]);
+        assert.deepEqual(choices, []);
+        assert.deepEqual(errors, []);
+        await host.click("#close");
+        await host.locator("#start").waitFor();
+        t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
+        continue;
+      }
       if (delayReceipt) {
         await completed;
         await a.click("#stop");

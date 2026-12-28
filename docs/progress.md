@@ -539,7 +539,23 @@ Retest The [browser and installed client trials](evidence/README.md#can-a-reques
 
 Gap A browser mismatch or expired check can still close the room before the requester saves the failure. Independent owners, matched live trials, prices, Jev access and the original requester decision remain outstanding.
 
-Next Preserve a minimal failure outcome on a mismatched Chrome result, lost client and expired check without reviving a grant, retrying work or fabricating a withdrawal receipt. Respect the ten-minute room lifetime. Resume Jev only after the access condition changes.
+Observed A late approval, unexpected first observation and second check exception each destroyed the outcome before export.
+
+Decision Stop both workers and dispose of their notebooks. Keep a fixed failure summary for the original requester until clear or the original deadline. Do not sign a withdrawal or retry a check.
+
+Retest The [interruption trials](evidence/README.md#can-a-requester-save-an-interrupted-run) covered loss of either worker, both check boundaries and two expiry conditions. One browser status read recovered a dropped mismatch response. All seven cases yielded zero deliveries.
+
+Gap No trial establishes separate human control or matched live prices. Jev access, the original requester decision and independent release reviews remain outstanding.
+
+Observed The instructions require a separate private channel but do not quantify the number of transfers or their size.
+
+Decision Count each key, invitation, check request and signed response separately. Use two offline signing contexts and repeat in reverse order.
+
+Retest Both [scripted relay runs](evidence/README.md#how-much-relay-work-remains-for-the-owners) required ten transfers. The longest field was 615 characters. Four Chrome checks returned evidence and both local reviews completed.
+
+Gap Scripted transfer times exclude human review and copy time. Two independent operators, matched live prices, Jev access, the original requester decision and release reviews remain outstanding.
+
+Next Test the effect of a late or misdirected private reply during an actual handoff. Make the intended member and remaining approval time visible without sending codes to an external service or automatically approving a check. Resume Jev only after access changes.
 
 ## Stage 7 · Continuity
 

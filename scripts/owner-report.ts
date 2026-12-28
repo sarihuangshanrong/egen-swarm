@@ -3,13 +3,14 @@ import { runs, type Check } from "../src/sandbox.ts";
 import type { ownerChoices } from "./owner-choices.ts";
 
 export type Phase = "enroll" | "check" | "review" | "accepted" | "stopped" | "idle" | "failed";
+export type Failure = "check-expired" | "unexpected-observation" | "check-interrupted" | "member-interrupted" | "room-error";
 export type Origin = "scripted" | "automated-gateway" | "local";
 type Choices = ReturnType<ReturnType<typeof ownerChoices>["state"]>;
 
 // This is an allowlist projection of the synthetic release exercise. Do
 // not serialize the room, event messages, signer material or model records.
 export function ownerReport(view: View, phase: Phase, models: Choices, origin: Origin,
-  enrolled: number, withdrawals: number, elapsedMs: number) {
+  enrolled: number, withdrawals: number, elapsedMs: number, failure?: Failure) {
   const { events, draft } = view;
   function check(scope: Check) {
     const run = runs[scope];
@@ -55,7 +56,7 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
   const usd = !models ? 0 : priced ? usage.usd : null;
   return {
     format: "egen.owner-room.v1", task: "synthetic-offline-release", origin,
-    independentOwners: "unverified", phase, elapsedMs, enrolled, withdrawals,
+    independentOwners: "unverified", phase, failure, elapsedMs, enrolled, withdrawals,
     checks: { clean, workaround, missing },
     draft: { version: draft?.version ?? null, challenged, supported, accepted },
     verifiedDeliveries: Number(delivered),

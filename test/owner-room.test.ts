@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
+import { ownerClient } from "../scripts/two-owners.ts";
 import { ownerReport } from "../scripts/owner-report.ts";
 import { ownerRoom } from "../scripts/owner-room.ts";
 import { deskUsage } from "../scripts/desk-usage.ts";
@@ -67,8 +68,16 @@ for (const condition of ["bad-login", "expired", "disagree", "double-submit"] as
       now = pending!.deadline;
       await assert.rejects(room.respond(signed), /Expired/);
       assert.throws(() => room.state());
+      assert.equal(room.report()!.failure, "check-expired");
+      assert.equal(room.report()!.checks.clean.started, 0);
+      now = pending!.deadline + 600_000;
+      assert.throws(() => room.report());
     } else if (condition === "disagree") {
       await assert.rejects(room.respond(signed), /Unexpected result/);
+      assert.equal(room.report()!.failure, "unexpected-observation");
+      assert.equal(room.report()!.checks.clean.unresolved, true);
+      await room.close();
+      assert.throws(() => room.report());
       assert.throws(() => room.state());
     } else if (condition === "double-submit") {
       const [first, second] = await Promise.all([room.respond(signed), room.respond(signed)]);
@@ -545,3 +554,54 @@ test("A verified outcome requires the complete ordered evidence and requester de
     assert.equal(report(events.map(e => e === challenge ? { ...e, actor: view.work.draft.holder! } : e)).verifiedDeliveries, 0);
     assert.equal(report([...events.slice(0, -1), { ...events.at(-1)!, sources: ["run/41"] }]).verifiedDeliveries, 0);
   });
+
+for (const fault of ["Mira", "Jules", "second check", "room deadline"] as const) {
+  test("Only an incomplete outcome survives interruption / " + fault,
+    { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const a = owner("Mira"), b = owner("Jules");
+      const clients: ReturnType<typeof ownerClient>[] = [];
+      const checks: string[] = [];
+      let now = Date.now();
+      const room = await ownerRoom([a.pin, b.pin], async scope => {
+        checks.push(scope);
+        if (scope === "workaround") throw new Error("private browser error");
+        return "empty-offline";
+      }, () => now, undefined, "scripted", (...args) => {
+        const client = ownerClient(...args);
+        clients.push(client);
+        return client;
+      });
+      t.after(room.close);
+      const { invitations, until } = room.state();
+      await room.respond(a.enroll(invitations[0]!.request));
+      await room.respond(b.enroll(invitations[1]!.request));
+      const first = b.allow(room.state().pending!.request);
+      if (fault === "room deadline") now = until;
+      else if (fault === "second check") await room.respond(first);
+      else await clients[fault === "Mira" ? 0 : 1]!.stop();
+      await assert.rejects(room.respond(fault === "second check" ? b.allow(room.state().pending!.request) : first));
+      assert.throws(() => room.state());
+      if (fault === "room deadline") {
+        assert.throws(() => room.report());
+        assert.equal(room.failure(), undefined);
+        return;
+      }
+      const result = room.report()!;
+      assert.equal(result.failure, fault === "second check" ? "check-interrupted" : "member-interrupted");
+      assert.equal(result.withdrawals, 0);
+      assert.equal(result.verifiedDeliveries, 0);
+      assert.equal(result.inference.usdPerVerifiedDelivery, null);
+      assert.equal(result.checks.missing, fault === "second check" ? 1 : 2);
+      assert.equal(result.checks.workaround.unresolved, fault === "second check");
+      assert.equal(await room.respond(first), undefined);
+      assert.equal(await room.respond(a.stop(invitations[0]!.request)), undefined);
+      assert.throws(() => room.accept(2));
+      assert.doesNotMatch(JSON.stringify(result), /private|Mira|Jules|receipt|[a-f0-9]{64}/i);
+      assert.deepEqual(checks, fault === "second check" ? ["clean", "workaround"] : []);
+      now = until - 1;
+      assert.deepEqual(room.report(), result);
+      now = until;
+      assert.throws(() => room.report());
+      assert.equal(room.failure(), undefined);
+    });
+}

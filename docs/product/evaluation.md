@@ -2202,3 +2202,32 @@ language change, a 320 px viewport and an unsent reply. Reject a false
 attribution, a lost input, a request to the server or any change to
 grants, roles, checks or acceptance. This measures visibility in a
 scripted room. Human comprehension needs a separate trial.
+
+## What survives an interrupted owner exercise?
+
+Start with the signed two-member release exercise and the existing
+expired and mismatched approvals. Stop either isolated client before
+the first signed check. Inject a wrong first observation, an exception
+at the second check and a two-minute approval expiry. Compare each
+failure with an explicit denial, a signed withdrawal and the normal
+accepted case. Allow 15 seconds per isolated test and nine seconds
+to recover and download after dropping the browser response.
+
+Require a minimal reason and outcome for the original requester until
+the earlier of clearing and the original ten-minute deadline. Preserve
+completed observations and count a started check without confirmation
+as unresolved. Reject extra work, exposed exception text, signing
+material, fresh consent, acceptance or an invented withdrawal receipt.
+A full room expiry must leave no downloadable result. Report all
+attempts and keep unmatched charges unknown.
+
+## How many handoffs does the offline exercise require?
+
+Use the documented path with a new requester context, two fresh
+offline signing contexts, rules and two real Chrome checks. Count
+each private transfer by direction, including public keys. Require
+ten successful transfers or fewer and a supported local acceptance
+within the ten-minute room. Compare both admission orders. Count any
+extra send, visible error, unapproved check, network request from a
+signer or action after clear as a failure. Retain counts and lengths
+only. These are scripted timings without human relay or review time.

@@ -78,6 +78,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         const previous = active;
         if (previous) {
           const live = await previous.ready.then(room => {
+            if (room.failure()) return true;
             try { room.state(); return true; } catch { return false; }
           }, () => false);
           if (live || active !== previous) return fail(409);
@@ -104,12 +105,13 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         if (active === session) active = undefined;
         return send({});
       }
-      const result = action === "reply" ? await room.respond(value)
+      const interrupted = () => room.failure();
+      const result = action === "reply" ? await room.respond(value).catch(interrupted)
         : action === "withdraw" ? await room.respond(value, true)
-        : action === "evidence" ? await room.requestEvidence(value)
+        : action === "evidence" ? await room.requestEvidence(value).catch(interrupted)
         : action === "report" && value === null ? room.report()
         : action === "usage" && value === null ? await room.usage()
-        : action === "accept" ? room.accept(value) : action === "state" && value === null ? room.snapshot() : undefined;
+        : action === "accept" ? room.accept(value) : action === "state" && value === null ? room.failure() ?? room.snapshot() : undefined;
       return result ? send(result) : fail(409);
     } catch { fail(400); }
   });

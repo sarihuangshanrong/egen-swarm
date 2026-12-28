@@ -411,6 +411,13 @@ without resending the action. Verify the current holder and deadline
 before continuing. This cannot recover a lost initial session,
 a cleared room, an expired grant or a closed tab.
 
+If the requester sees **Collaboration interrupted**, save the
+[incomplete outcome](evidence/README.md#can-a-requester-save-an-interrupted-run)
+before the room expires. A disconnected member, late check answer
+or unexpected observation can end work. A missing response can still
+be read once work has stopped. This read cannot renew consent, resume
+the exercise, issue a withdrawal receipt or refresh missing prices.
+
 Run `node --test test/owner-room.test.ts test/e2e/owners-web.test.ts`
 for the [automated controls](evidence/README.md#can-an-owner-sign-with-their-browser-offline).
 Read the [trust limits](../SECURITY.md#separate-owner-exercise) before

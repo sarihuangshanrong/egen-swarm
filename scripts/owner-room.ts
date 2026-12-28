@@ -7,7 +7,7 @@ import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
 import { notebook, ownerClient, principal } from "./two-owners.ts";
 import { ownerChoices, type OwnerModels } from "./owner-choices.ts";
-import { ownerReport, type Origin, type Phase } from "./owner-report.ts";
+import { ownerReport, type Failure, type Origin, type Phase } from "./owner-report.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 
 const names = ["Mira", "Jules"] as const;
@@ -26,7 +26,7 @@ function pin(value: string) {
 // One disposable release discussion. The host only receives the two public
 // keys and signed answers. Each member key stays inside its restricted worker.
 export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.now, models?: OwnerModels,
-  origin: Origin = "scripted") {
+  origin: Origin = "scripted", createClient = ownerClient) {
   if (pins.length !== 2 || pins[0] === pins[1]) throw new Error("Two distinct owner keys required");
   const keys = new Map(names.map((name, i) => [principal(name), pin(pins[i]!)]));
   const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada", ownerKeys: keys });
@@ -41,9 +41,14 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
   let closed: Promise<void> | undefined;
   const timer = setTimeout(() => void close(), 600_000);
   timer.unref();
+  let outcome: ReturnType<typeof ownerReport> | undefined;
   function close() {
+    clearTimeout(timer);
+    outcome = undefined;
+    return dispose();
+  }
+  function dispose() {
     if (!closed) {
-      clearTimeout(timer);
       lifetime.abort();
       closed = Promise.allSettled(clients.map(client => client.stop())).then(() => {
         room.close();
@@ -63,7 +68,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       try { db.remember({ id: "seed", kind: "method", topic: "private", text: randomUUID() }); }
       finally { db.close(); }
     }
-    for (const name of names) clients.push(ownerClient(room, root, name, name === "Mira" ? "Jules" : "Mira",
+    for (const name of names) clients.push(createClient(room, root, name, name === "Mira" ? "Jules" : "Mira",
       work, false, true, decisions.choice(name), 60_000));
     // This key only attests to a stop in this disposable room. Both owners
     // sign their own complete invitation before any turn can start.
@@ -84,9 +89,13 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     let pending: { peer: Peer; id: string; request: string; deadline: number } | undefined;
     const receipts: { name: typeof names[number]; code: string }[] = [];
     let busy = false;
+    let reason: Failure = "room-error";
     const order: Peer[] = [];
     function current(deadline = until) {
-      if (lifetime.signal.aborted || now() >= deadline) throw new Error("Expired");
+      if (lifetime.signal.aborted || now() >= deadline) {
+        if (deadline < until) reason = "check-expired";
+        throw new Error("Expired");
+      }
     }
     function state() {
       current();
@@ -105,7 +114,10 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         work.throwIfAborted();
         current(pending?.deadline);
         const proposals = turns.map(turn => {
-          if (turn.status === "rejected") throw turn.reason;
+          if (turn.status === "rejected") {
+            reason = "member-interrupted";
+            throw turn.reason;
+          }
           return turn.value;
         });
         if (proposals.every(p => p.type === "wait")) {
@@ -134,10 +146,15 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
             if (!operation) throw new Error("No operation");
             pending = undefined;
             const signal = AbortSignal.any([work, AbortSignal.timeout(30_000)]);
+            reason = "check-interrupted";
             const observed = await check(scope, signal);
             signal.throwIfAborted();
             current();
-            if (observed !== (scope === "clean" ? "empty-offline" : "cached-offline")) throw new Error("Unexpected result");
+            if (observed !== (scope === "clean" ? "empty-offline" : "cached-offline")) {
+              reason = "unexpected-observation";
+              throw new Error("Unexpected result");
+            }
+            reason = "room-error";
             room.resolve(operation, "completed");
             room.reconcile(operation);
           }
@@ -201,9 +218,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         } else return;
         return state();
       } catch (error) {
-        if (withdrawal.signal.aborted && !closed) return state();
-        await close();
-        throw error;
+        return await interrupted(error);
       } finally { busy = false; }
     }
     async function requestEvidence(after: string) {
@@ -217,19 +232,33 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         await advance();
         return state();
       } catch (error) {
-        if (withdrawal.signal.aborted && !closed) return state();
-        await close();
-        throw error;
+        return await interrupted(error);
       } finally { busy = false; }
+    }
+    // Destroy both workers and their notebooks even when the requester
+    // still has time to collect an incomplete, read-only outcome.
+    async function interrupted(error: unknown) {
+      if (withdrawal.signal.aborted && !closed) return state();
+      try {
+        if (!closed && now() < until) {
+          outcome = ownerReport(room.view(), "failed", decisions.state(), origin,
+            order.length, receipts.length, Math.max(0, now() - started), reason);
+        }
+      } finally { await dispose(); }
+      throw error;
+    }
+    function failure() {
+      if (outcome && now() < until) return { failure: outcome.failure!, until };
     }
     const updating = () => busy && !withdrawal.signal.aborted;
     function report() {
+      if (failure()) return structuredClone(outcome);
       current();
       if (updating()) return;
       return ownerReport(room.view(), phase, decisions.state(), origin, order.length,
         receipts.length, Math.max(0, (finished ?? now()) - started));
     }
-    return { state, respond, requestEvidence, close, report, snapshot: () => updating() ? undefined : state(), async usage() {
+    return { state, respond, requestEvidence, close, report, failure, snapshot: () => updating() ? undefined : state(), async usage() {
       current();
       if (updating() || !models) return;
       await decisions.refresh();

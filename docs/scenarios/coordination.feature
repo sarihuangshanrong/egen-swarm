@@ -520,3 +520,11 @@ Feature: Finding work and keeping commitments without a lead
     Then only that member's public actions appear in chronological context
     And the current shared draft and unsent private reply remain intact
     And returning to all activity restores the observations without sending a request
+
+  @ES-09 @ES-19 @ES-21
+  Scenario: A requester keeps a failed outcome after a check interruption
+    Given two owners signed and a browser check returned an unexpected observation
+    When the requester loses the response and reads the room again
+    Then the requester can save the incomplete outcome until the original room deadline
+    And no grant, check, withdrawal receipt or delivery can be created from that outcome
+    And clearing the room removes access to the outcome

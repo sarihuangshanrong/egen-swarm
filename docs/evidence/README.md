@@ -6,6 +6,59 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## How much relay work remains for the owners?
+
+**2026-12-28 · Two scripted runs on one Mac.** Starting each time with
+three new Chrome contexts, the requester downloaded the signing HTML
+and both signers opened it offline. The browser driver transferred
+each field directly and compared its value at the destination. Each
+run needed two public keys, two private invitations, two enrollment
+replies, two check requests and two check replies. The count excludes
+distributing the HTML and authenticating the owners out of band.
+
+| First admission | Transfers | Characters | Room to acceptance ms | Total through clear ms |
+| --- | ---: | ---: | ---: | ---: |
+| Mira | 10 | 2,759 | 2,099 | 3,028 |
+| Jules | 10 | 2,757 | 2,033 | 2,639 |
+
+The other agent challenged v1 in both runs. Four real Chrome checks
+returned four observations. Both local acceptances counted, with zero
+missing checks, visible errors or network requests by the signers.
+Rules used zero inference dollars per verified exercise. A transfer
+reached 615 characters. The driver bypassed human copy time, so these
+durations cannot predict whether two people can meet the two-minute
+approval window. No automatic transport between devices was tested.
+
+## Can a requester save an interrupted run?
+
+**2026-12-28 · Synthetic signers and isolated local agents.** A
+late check approval, a mismatched first result and a second check
+exception all made the first download attempt fail with an expired
+room. After the change, [six isolated cases](../../test/owner-room.test.ts)
+retained only the following outcomes. The two disconnections actually
+stopped the corresponding restricted worker. The clock and browser
+results in these cases were controlled.
+
+| Interruption | Checks started | Confirmed | Missing | Download |
+| --- | ---: | ---: | ---: | --- |
+| First approval submitted late | 0 | 0 | 2 | Check expired |
+| First result disagreed | 1 | 0 | 2 | Unexpected observation |
+| Mira disconnected | 0 | 0 | 2 | Member interrupted |
+| Jules disconnected | 0 | 0 | 2 | Member interrupted |
+| Exception on second check | 2 | 1 | 1 | Check interrupted |
+| Full room expired | 0 | 0 | 2 | None |
+
+The [browser exercise](../../test/e2e/owners-web.test.ts) added a
+twelfth room. The test replaced one real Chrome observation with the
+wrong result and dropped the response. A single read recovered the
+failure in 40 ms and the requester saved it in 54 ms. The room took
+1,934 ms through clearing. The started check stayed unresolved, both
+observations were missing, and no second check ran. All seven
+interruptions used rules, cost zero for inference and yielded zero
+verified deliveries. No unit price or withdrawal receipt followed.
+An explicit clear and the original deadline both ended access.
+There is no recovery across host restarts or loss of the requester tab.
+
 ## Can a requester follow each agent and keep the result?
 
 **2026-12-28 · Synthetic browser owners on one Mac.** The room

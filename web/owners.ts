@@ -70,6 +70,7 @@ const describe = (scope: string) => scope === "clean" ? say("First launch offlin
 let token = "", state: State | undefined, uncertain = false;
 let revision = 0;
 let actorFilter = "All";
+let failure: ReturnType<Awaited<ReturnType<typeof ownerRoom>>["failure"]>;
 async function post(action: string, value: unknown) {
   const before = revision;
   const result = await fetch("/room", { method: "POST", headers: { "content-type": "application/json",
@@ -105,7 +106,9 @@ async function post(action: string, value: unknown) {
     withdrawal.value = "";
     interrupt.open = false;
   }
-  if (action === "close") { token = ""; state = undefined; actorFilter = "All"; }
+  failure = data.failure ? data : undefined;
+  if (failure) { state = undefined; revision++; }
+  else if (action === "close") { token = ""; state = undefined; actorFilter = "All"; }
   else { token = data.token ?? token; state = data; }
   render();
 }
@@ -139,7 +142,30 @@ function withdrawalControl() {
   byId("withdrawPrompt").textContent = say("Signed withdrawal from either owner", "任一所有者签署的撤回码");
   withdraw.textContent = another ? say("Verify withdrawal", "验证撤回") : say("Verify and stop", "验证并停止");
 }
+function outcomeControls() {
+  const record = add(main, "div", "", "record");
+  button(record, "report", say("Save outcome · JSON", "保存协作记录 · JSON"), () => post("report", null), "secondary");
+  add(record, "p", say("Checks, decisions, usage and review status only. No keys, messages or signed codes.",
+    "仅含检查、决策、用量和审阅状态，不含密钥、消息正文或签名码。"));
+  button(main, "close", say("End and clear room", "结束并清除房间"), () => post("close", null), "remove");
+}
 function requester() {
+  if (failure) {
+    const message = {
+      "check-expired": say("The check approval expired.", "单次检查的授权已超时。"),
+      "unexpected-observation": say("Chrome returned an unexpected result.", "Chrome 返回的检查结果与预期不符。"),
+      "check-interrupted": say("A browser check was interrupted.", "浏览器检查已中断。"),
+      "member-interrupted": say("An agent could not complete its turn.", "有智能体未能完成本轮操作。"),
+      "room-error": say("The room could not continue.", "房间无法继续运行。"),
+    }[failure.failure];
+    add(main, "h2", say("Collaboration interrupted", "协作已中断"), "interrupted");
+    add(main, "p", message + say(" No retry. Save the outcome before ", " 不会重试。请在以下时间之前保存记录 ") + time(failure.until));
+    outcomeControls();
+    add(details, "h2", say("No delivery", "未完成交付"));
+    add(details, "p", say("Both agents have stopped. A check without a confirmed result remains unresolved. Earlier requests may still be billed.",
+      "两位智能体都已停止。没有确认结果的检查仍标为未解决，已发出的请求仍可能收费。"));
+    return;
+  }
   if (!state) {
     add(main, "h2", say("Connect two agents", "接入两位智能体"));
     add(main, "p", say("Obtain each public key directly from its owner over a trusted private channel. Verify the full keys before starting.",
@@ -279,11 +305,7 @@ function requester() {
       button(main, "usage", say("Check usage", "核对用量"), () => post("usage", null), "secondary");
     }
   }
-  const record = add(main, "div", "", "record");
-  button(record, "report", say("Save outcome · JSON", "保存协作记录 · JSON"), () => post("report", null), "secondary");
-  add(record, "p", say("Checks, decisions, usage and review status only. No keys, messages or signed codes.",
-    "仅含检查、决策、用量和审阅状态，不含密钥、消息正文或签名码。"));
-  button(main, "close", say("End and clear room", "结束并清除房间"), () => post("close", null), "remove");
+  outcomeControls();
   add(details, "h2", say("Shared activity", "公开动态"));
   if (view.draft) {
     add(details, "p", "v" + view.draft.version + " · " + view.draft.text);
@@ -483,6 +505,7 @@ function memberStatus(member: string) {
     if (ended === "stop") return say("Awaiting receipt", "等待回执");
     return say("Selected", "已选择");
   }
+  if (failure) return say("Stopped", "已停止");
   if (!state || uncertain) return "";
   const { phase, invitations, pending, view } = state;
   if (phase === "stopped") return say("Stopped", "已停止");
@@ -507,7 +530,7 @@ function render() {
     byId(side + "Name").textContent = member;
     byId(side + "State").textContent = status;
   }
-  document.body.classList.toggle("pairing", !signer && !state);
+  document.body.classList.toggle("pairing", !signer && !state && !failure);
   main.replaceChildren();
   details.replaceChildren();
   withdrawalControl();
