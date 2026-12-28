@@ -479,13 +479,30 @@ does not imply selection or permission to launch a check.
 In paid mode, choose **Check local usage** before closing the tab.
 This reads the last hour of ZCode usage from that Mac's Magpie CLI.
 You can check again after withdrawal or denial for up to one hour
-after enrollment. Keep the device process running. Attempts can
-include unsuccessful route discovery. Only complete, unique matches
-produce a USD estimate. Check late or repeated records with the
+after enrollment. Keep the device process running. One signed opening
+consumes one decision even if the client cannot start. A model request
+counts when Egen Swarm attempts a completion POST. A failed model list
+lookup does not count. Rejection, a lost reply or a stop after submission
+still leaves an attempt. A lookup without any attempt in this process
+does not read the account export.
+
+The local decision panel distinguishes a blocked launcher, a failed
+turn before submission and a possible charge after interruption.
+When the local result is missing, check usage before closing the tab.
+The owner estimate still requires a unique match for every decision. Check late or repeated records with the
 provider. No price or response ID travels to the requester. An unavailable
 export clears the previous estimate. A valid header with no matching
 charges shows zero matches. Retry the read without repeating a choice.
 The same distinction applies to the desk and requester-funded choices.
+
+Run `npm run verify:device-failures` on a test Mac with Chrome and
+both clients installed. Each case uses one installed client and a
+waiting peer fixture. Both owners take the installed side in turn.
+The runner supplies a temporary loopback gateway, dummy credentials,
+an empty synthetic ledger and simulated consent. It exercises model
+list failure, completion rejection and withdrawal during either request.
+Expect no real inference or account access. See the [failure
+measurements](evidence/README.md#which-failed-turns-attempt-a-model-request).
 
 Run `npm run verify:devices` on a test Mac with both clients installed.
 It uses separate source copies, isolated Chrome profiles, automated

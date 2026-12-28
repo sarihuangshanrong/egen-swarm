@@ -4432,3 +4432,54 @@ one Mac. A readable launcher can still fail during execution.
 The final Node 26.15 acceptance run passed 479 unit and integration
 checks, 41 CLI checks and 31 browser checks without skips. The installed
 symlink trials above were separate from acceptance.
+
+## Which failed turns attempt a model request?
+
+The [failure plan](../product/evaluation.md#does-a-failed-local-turn-send-a-model-request)
+compared the device meter with requests observed by a temporary
+gateway. Each room ran one installed CLI in a fresh restricted profile
+and one scripted waiting peer. The two credentials, account confirmation,
+Chrome folder exchange, provider and ledger were test fixtures. No real
+account was consulted. Times include setup through reading the local
+meter. The 60-second limit applies per room.
+
+| Installed client | Failure | Baseline ms | Node 26 ms | Node 22 ms | With folder inspection, Node 26 ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| OpenClaw | Discovery | 7,999 | 7,393 | 9,364 | 8,262 |
+| Hermes | Discovery | 5,732 | 5,695 | 5,658 | 6,866 |
+| OpenClaw | Completion rejected | 6,723 | 6,659 | 7,557 | 7,643 |
+| Hermes | Completion rejected | 5,717 | 5,657 | 6,694 | 5,757 |
+| OpenClaw | Withdraw during completion | 6,946 | 6,896 | 8,770 | 7,929 |
+| Hermes | Withdraw during completion | 6,383 | 6,683 | 6,499 | 6,620 |
+| OpenClaw | Withdraw during discovery | — | — | — | 8,727 |
+| Hermes | Withdraw during discovery | — | — | — | 7,102 |
+
+At `d125ad1` both discovery failures counted one attempt and queried
+the usage export despite zero completion POSTs. All six baseline pages
+lacked a local explanation. The meter now starts immediately before
+the completion fetch. A POST attempt does not prove receipt or billing.
+All twenty retests agreed with the gateway. Each room had one catalog
+lookup. Discovery failure and cancellation during lookup produced no
+model attempts or ledger reads. Every other room attempted one POST
+and one explicit usage read. No route retried. A signed withdrawal
+closed each held connection and both devices showed the stop.
+The final eight requester folders contained four signed failures and
+no votes from the four withdrawing owners. The browser and report
+checks found no private diagnostic in the requester or peer view.
+
+Each of the 26 rooms enrolled two devices, asked two questions,
+started zero browser checks, missed two checks and delivered nothing.
+Fixture inference cost USD 0. Unit cost is undefined. The requester
+correctly retained unknown pricing for the simulated account. The
+separate browser meter control took 6,771 ms, matched a late row
+after withdrawal, then invalidated the estimate on duplication.
+The full acceptance run passed 480 unit and integration checks, 41
+CLI cases and 31 browser cases without skips. The installed tests
+above ran separately.
+
+A read-only preflight still found the ZCode model in the local
+catalog. With the seven unused Jev requests as a hypothetical cap,
+mixed was short by one, paired and history by seventeen each. These
+commands made no inference requests and established no change in the
+earlier HTTP 451 result. The integration allowance grants no authority
+to run a full comparison.

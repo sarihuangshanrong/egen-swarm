@@ -835,7 +835,15 @@ Retest The [launcher loss trials](evidence/README.md#what-happens-when-an-enroll
 
 Gap A file check cannot guarantee runtime availability. No live independent owners, matched pricing, Jev access or original requester decision were established.
 
-Next Test a valid installation whose process fails after starting. Distinguish an attempted turn with unknown cost from a blocked launch, without sending provider output or retrying. Reverse the affected owner and include a separate withdrawal during the turn.
+Observed Both installed clients recorded a model attempt for a failed catalog lookup. The owner saw no distinction between that failure and a rejected completion.
+
+Decision Count each ZCode completion when submission starts. Keep failed attempts and unknown prices visible locally. Do not disclose the submission status in the signed vote or repeat an interrupted decision.
+
+Retest The [installed failure matrix](evidence/README.md#which-failed-turns-attempt-a-model-request) retained six baseline failures. Twenty corrected runs matched the loopback counter, including withdrawal before and after submission. A late fixture charge matched after cancellation and duplication removed the estimate.
+
+Gap The gateway, account and peer were controlled. Independent owners, itemized charges, Jev access and the original requester decision are outstanding.
+
+Next Check a room containing both a matched completion and a failure before submission. Test both orders and a late charge. Ensure the owner can distinguish a matched request from a fully priced room and the requester cannot claim a verified price from partial evidence.
 
 ## Stage 7 · Continuity
 

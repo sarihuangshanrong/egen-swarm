@@ -324,6 +324,7 @@ type Opening = typeof openings[number];
 type Decision = "deciding" | "offer" | "wait" | "failed" | "interrupted";
 const decisions = new Map<Opening, Decision>();
 const unavailable = new Set<Opening>();
+const noRequest = new Set<Opening>();
 type Estimate = { turns: number; attempts: number; matched: number | null; usd: number | null; checked: boolean };
 let capability = "", readToken = "", readingUsage = false, usageRevision = 0;
 let estimate: Estimate | undefined, readError = false;
@@ -352,6 +353,20 @@ function renderDevice() {
       + say(" did not start. Check the launcher, installation and sandbox on this Mac. No retry for this question.",
         " 未启动。请检查本机启动文件、安装目录和沙箱。本次提问不会重试。");
   }
+  const failures = byId("turnFailure");
+  failures.replaceChildren();
+  for (const [scope, status] of decisions) {
+    if (unavailable.has(scope) || (status !== "failed" && status !== "interrupted")) continue;
+    const explanation = deviceMode === "rehearsal"
+      ? say("Scripted turn ended without a decision. No paid calls.", "演练未获得决策，没有付费调用。")
+      : noRequest.has(scope)
+        ? say("No model request was attempted. Check the local client and Magpie model list.",
+          "未发起模型请求。请检查本机客户端和 Magpie 模型列表。")
+        : say("A model request may still be billed. Check local usage.",
+          "此前的模型请求仍可能收费。请核对本机用量。");
+    add(failures, "div", labels[scope] + " · " + explanation + say(" No retry.", " 本次不会重试。"));
+  }
+  failures.hidden = !failures.childElementCount;
   const meter = byId("deviceMeter");
   meter.hidden = !readToken;
   if (!readToken) return;
@@ -503,11 +518,16 @@ async function localTurn(link: Link) {
     fresh(deadline, 50_000);
     decision(scope, "deciding");
     try {
-      const { choice, clientUnavailable } = await localCall("choose", raw);
+      const { choice, clientUnavailable, modelAttempted } = await localCall("choose", raw);
+      if (choice === "failed") {
+        if (clientUnavailable === true) unavailable.add(scope);
+        else if (modelAttempted === false) noRequest.add(scope);
+        // Withdrawal may have already updated the local timeline.
+        if (decisions.get(scope) === "interrupted") renderDevice();
+      }
       const current = () => active() && Date.now() < deadline;
       if (!current()) return;
       if (choice !== "offer" && choice !== "wait" && choice !== "failed") throw new Error();
-      if (choice === "failed" && clientUnavailable === true) unavailable.add(scope);
       const proof = await sign(answerStatement(consent.invite, raw, choice));
       if (!current()) return;
       await link.send(`vote-${scope}`, JSON.stringify([name, scope, choice, proof]), current);

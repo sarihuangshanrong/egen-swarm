@@ -151,7 +151,8 @@ for (const condition of ["cancelled", "malformed", "before-provider"] as const) 
       assert.deepEqual(await refresh(), { turns: 1, attempts: 1, matched: null, usd: null, checked: false });
     }
     assert.ok(await device.handle("stop", null, write));
-    assert.deepEqual(await pending, { choice: "failed" });
+    assert.deepEqual(await pending, { choice: "failed", modelAttempted: condition !== "before-provider" });
+    assert.equal(await device.handle("choose", raw, write), undefined);
     assert.equal(reads, 0);
     const attempted = condition !== "before-provider";
     const unknown = { turns: 1, attempts: Number(attempted), matched: attempted ? 0 : null, usd: null, checked: attempted };

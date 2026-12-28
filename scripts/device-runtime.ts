@@ -87,6 +87,7 @@ export function ownerAgent(device: Device, now = Date.now) {
     turns++;
     const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(Math.max(0, deadline - now()))]);
     busy = true;
+    const before = usage?.state().attempts;
     let count = 0;
     try {
       // Consume the signed opening even if the installation disappeared.
@@ -100,7 +101,10 @@ export function ownerAgent(device: Device, now = Date.now) {
         && (result.choice === "offer" || result.choice === "wait")) return { choice: result.choice };
     } catch { /* A failed turn stays spent. Do not return provider output. */ }
     finally { busy = false; }
-    return { choice: "failed" };
+    // The process has only one active decision. Its usage delta belongs
+    // to this opening. A count cannot tell us whether a charge settled.
+    return { choice: "failed", ...(usage && before !== undefined
+      ? { modelAttempted: usage.state().attempts > before } : {}) };
   }
   return { handle, stop };
 }

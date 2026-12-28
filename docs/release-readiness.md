@@ -26,7 +26,10 @@ and continuity evidence before a release decision.
   [local client decisions](acceptance.md#running-a-client-on-the-owners-mac)
   on separate installations. The browser trials use scripted offers.
   Each owner can check a local estimate, including after a signed stop.
-  The requester has no evidence of distinct charges. The [installed
+  The current ZCode counter excludes failed catalog lookups. Earlier
+  desk and owner estimates could include them as attempts. A submitted
+  request can still incur a charge after cancellation. The requester
+  has no evidence of distinct charges. The [installed
   rehearsal](acceptance.md#rehearsing-the-ten-owner-cases) uses automated
   approvals and includes real expiry deadlines. A signer can withdraw
   during a stalled write. A device can switch one reply to a manual

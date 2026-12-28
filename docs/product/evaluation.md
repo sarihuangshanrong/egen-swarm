@@ -2961,3 +2961,34 @@ other agent to submit v1. Deny the check. Require a verified denial,
 three decision requests, one failure, no browser launches, no
 delivery and two missing checks per room within 60 s. Keep the same
 fixture price and restore neither an opening nor an expired grant.
+
+### Does a failed local turn send a model request?
+
+At d125ad1 the usage reader starts counting before model discovery.
+Compare the counter with the actual requests observed by a synthetic
+loopback gateway. In separate rooms let Mira and Jules each enroll
+first with their installed client, a disposable profile, an injected
+account confirmation and a private, empty usage export. The second
+device is a scripted waiting peer. Test three conditions in both
+orders. Reject discovery, reject completion after discovery, or hold
+completion until the first owner withdraws. Use only dummy credentials
+and a fresh gateway on a random port. Never consult an account.
+
+Within 60 seconds per room expect one discovery, zero, one and one
+completion attempts respectively, no retries or private details in
+the room report, two missing checks, no launches and no deliveries.
+Require a local explanation that survives translation. Distinguish
+a blocked launcher, a failed local turn without a completion attempt,
+and a completion with uncertain charges. A stop must cancel the
+pending operation and remain verifiable. No paid estimate without
+a unique match. Record simulated spend at USD 0, leaving cost per
+verified delivery undefined. Repeat the withdrawal with a late
+synthetic charge in the existing browser control.
+
+In two further rooms hold the model list response instead. Withdraw
+after the lookup reaches the fixture. Within the same 60 s require
+zero completion attempts, no usage reads and a verified stop. After
+the aborted call settles the owner must see that no model submission
+was attempted. Check the synthetic requester folder in all conditions.
+Accept only a four-field failure vote for a completed failure and no
+vote for the withdrawn owner. No provider detail may appear there.

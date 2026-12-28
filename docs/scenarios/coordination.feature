@@ -782,3 +782,19 @@ Feature: Finding work and keeping commitments without a lead
     Then the unavailable client does not launch and only its owner sees the local explanation
     And the requester sees a failed decision with both checks missing
     And repairing the installation does not renew the consumed question
+
+  @ES-07 @ES-19 @ES-21
+  Scenario: A working local client cannot reach the configured model
+    Given an owner starts a valid client for a signed question
+    When the model list cannot be read before the completion request
+    Then the owner sees a failed turn without a model submission
+    And no usage row or second decision is requested for this failure
+    And the requester learns no local diagnostic
+
+  @ES-07 @ES-19 @ES-21
+  Scenario: The owner withdraws while a completion is outstanding
+    Given an installed client has attempted a model request
+    When the owner withdraws before a reply arrives
+    Then the owner can verify the stop and check for a later charge
+    And the incomplete decision cannot create an offer or start a check
+    And the price stays unknown until the local usage matches

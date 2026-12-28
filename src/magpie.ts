@@ -40,9 +40,13 @@ async function discover(base: string, key?: string, signal?: AbortSignal) {
 // their original provider and pricing rules.
 export async function zcodeCompletion(prompt: string, signal: AbortSignal,
   base = process.env.MAGPIE_BASE_URL ?? defaultBase, key = process.env.MAGPIE_API_KEY,
-  onResponse?: (id: string) => void) {
+  tracking?: { begin(): (id: string) => void } | ((id: string) => void)) {
   const { baseUrl, ids } = await discover(base, key, signal);
   if (!ids.includes(zcodeModel)) throw new MagpieError("ZCode GLM-5.3-Flash is unavailable");
+  // A catalog lookup consumes no inference. Count a submission even if
+  // the gateway later rejects it or the caller never receives a reply.
+  signal.throwIfAborted();
+  const onResponse = typeof tracking === "function" ? tracking : tracking?.begin();
   const response = await fetch(baseUrl + "/chat/completions", {
     method: "POST", redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
     headers: { "content-type": "application/json", ...(key ? { authorization: "Bearer " + key } : {}) },

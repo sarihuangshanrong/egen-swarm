@@ -20,7 +20,7 @@ test("A truncated decision remains billable and only aggregate estimates reach t
   assert.ok(address && typeof address !== "string");
   const usage = deskUsage(async () => header + row + row.replace("synthetic-id", "unrelated"));
   await assert.rejects(zcodeCompletion("public", new AbortController().signal, "http://127.0.0.1:" + address.port + "/v1",
-    "", usage.begin()), /Incomplete/);
+    "", usage), /Incomplete/);
   const desk = await startDesk(0, false, undefined, { native: { remoteModel: zcodeModel, usage, async choose() {} } });
   t.after(() => desk.close());
   const post = (payload: object) => fetch(desk.url + "/desk", {
@@ -115,4 +115,47 @@ test("An empty export fails, while a valid header alone records a successful che
     assert.equal(usage.state().matched, 0);
     assert.equal(usage.state().usd, null);
   }
+});
+
+test("ZCode counts completion attempts even on rejection, but never counts discovery or cancellation before submission", async t => {
+  let mode: "offline" | "missing" | "abort" | "rejected" | "complete" = "offline";
+  let posts = 0, reads = 0;
+  const stop = new AbortController();
+  const server = createServer((req, res) => {
+    if (req.url === "/v1/models") {
+      if (mode === "offline") return res.writeHead(503).end();
+      if (mode === "abort") stop.abort();
+      return res.end(JSON.stringify({ data: mode === "missing" ? [] : [{ id: zcodeModel }] }));
+    }
+    posts++;
+    if (mode === "rejected") return res.writeHead(503).end();
+    res.end(JSON.stringify({ id: "synthetic-id", model: zcodeModel,
+      choices: [{ finish_reason: "stop", message: { content: "wait" } }] }));
+  }).listen(0, "127.0.0.1");
+  t.after(() => { server.close(); server.closeAllConnections(); });
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const usage = deskUsage(async () => { reads++; return header + row; });
+  const run = () => zcodeCompletion("public", mode === "abort" ? stop.signal : AbortSignal.timeout(3000),
+    "http://127.0.0.1:" + address.port + "/v1", "", usage);
+  for (mode of ["offline", "missing", "abort"] as const) {
+    await assert.rejects(run());
+    assert.equal(usage.state().attempts, 0);
+    assert.equal(await usage.refresh(), false);
+  }
+  assert.equal(reads, 0);
+  assert.equal(posts, 0);
+  mode = "complete";
+  assert.equal(await run(), "wait");
+  assert.equal(await usage.refresh(), true);
+  assert.equal(usage.state().usd, 0.00023);
+  mode = "rejected";
+  await assert.rejects(run());
+  assert.equal(posts, 2);
+  assert.equal(usage.state().attempts, 2);
+  assert.equal(usage.state().usd, null);
+  assert.equal(await usage.refresh(), true);
+  assert.equal(usage.state().matched, 1);
+  assert.equal(usage.state().usd, null);
 });
