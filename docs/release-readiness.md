@@ -72,10 +72,10 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [requester feedback checkpoint](evidence/README.md#do-the-requester-feedback-archives-match)
-at `c2e41a2` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [interrupted approval checkpoint](evidence/README.md#do-the-interrupted-approval-archives-match)
+at `653984b` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 419 files and matched byte for
+dependencies. The archives contained 422 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
@@ -100,7 +100,7 @@ A skipped platform test leaves that configuration unverified.
 
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
-The minimum runtime finished with less than 14 seconds to spare.
+The minimum runtime finished with 10,061 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

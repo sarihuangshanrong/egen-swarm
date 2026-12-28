@@ -5225,3 +5225,26 @@ preflight listed ZCode GLM-5.3-Flash and found no positive Jev rate.
 Seven remaining requests fall short by one for the mixed trial and
 seventeen for the paired trial. Neither provider was called for a
 decision. The earlier HTTP 451 remains the last Jev access result.
+
+## Do the interrupted approval archives match?
+
+The [two offline rehearsals](../product/evaluation.md#can-the-interrupted-approval-revision-run-from-clean-archives)
+used `653984b` on macOS 15.2 arm64 with Chrome 159.0.8154.113.
+Both used fresh temporary homes with no live model calls. Both passed
+483 unit and integration checks, 41 CLI and recovery cases, 37 browser
+cases including offline reply recovery and four separate prior-host
+upgrade and rollback tests. Neither run needed a retry or skipped a test.
+
+| Runtime | Offline install | Acceptance | Prior host | Margin to 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Node 26.15.0 and npm 11.21.3 | 1,680 ms | 285,196 ms | 377 ms | 14,804 ms |
+| Node 22.19.0 and npm 10.9.3 | 1,578 ms | 289,939 ms | 526 ms | 10,061 ms |
+
+The compressed archives matched byte for byte. Each local report
+matched the selected Git revision and SHA-256 digest
+`45c787f122784cb8d904ea111fd6fbfb298512de6c46161227954f6dad8f8f77`.
+Each file list matched all 422 Git paths. Extracted content matched
+the respective blobs. This verifies a development revision on one
+Mac. The installed device tests ran separately. The repository's
+private vulnerability reporting setting was still disabled on a
+read-only check. No package or release was published.

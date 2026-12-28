@@ -1113,4 +1113,12 @@ Retest The [requester feedback archives](evidence/README.md#do-the-requester-fee
 
 Gap The verified revision covers local behavior on one Mac. Both live reviews, a confirmed private reporting route and a reviewed release revision remain outstanding.
 
+Observed The previous source check omitted the new recovery and folder tests. A read-only GitHub recheck still found private vulnerability reporting disabled.
+
+Decision Repeat the offline install, acceptance and prior-host tests in sequence on both supported local runtimes. Check both retained manifests against the same revision.
+
+Retest The [approval archives](evidence/README.md#do-the-interrupted-approval-archives-match) at `653984b` matched byte for byte. Both runtimes passed 561 acceptance and four rollback checks. The smaller margin was 10,061 ms.
+
+Gap A development checkpoint cannot establish independent operator results or replace final release review. Both live reviews and a verified private contact route remain open.
+
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.
