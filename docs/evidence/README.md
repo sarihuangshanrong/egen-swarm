@@ -6,6 +6,19 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Does a member finish while the tab is closed?
+
+The first source rehearsal after adding the two-signer exercise failed
+during acceptance. A direct retest timed out in the mobile listener
+case. The old case passed alone in 4,617 ms but waited for both model
+answers before closing the page. It could not prove processing during
+the gap. The [revised case](../../test/e2e/desk.test.ts) holds both
+second-task decisions until the request is acknowledged and the last
+page closes. It checks the results in a new page under the same browser
+context, with the same 25-second test limit. It passed alone in 2,859 ms.
+The cause of the earlier timeout is unknown. These are injected decisions
+and a real browser, with no model requests.
+
 ## Could two test owners review browser evidence?
 
 **2026-12-28 · Offline authorization exercise.** The [plan](../product/evaluation.md#can-separate-test-owners-challenge-a-draft-with-browser-evidence)

@@ -158,25 +158,34 @@ test("Local desk installs one confirmed MCP entry, pairs once, and removes it wi
 
 test("Desk keeps listening after a browser closes and shows the next request on mobile",
   { timeout: 25_000 }, async t => {
+    let resume!: () => void;
+    const afterClose = new Promise<void>(resolve => { resume = resolve; });
     const desk = await startDesk(0, false, undefined, { native: {
-      async choose(runtime, { turn }, _signal, count) {
+      async choose(runtime, { turn, scope }, _signal, count) {
         count();
+        if (scope === "workaround") await afterClose;
         return { turn, choice: runtime === "openclaw" ? "offer" : "wait" };
       },
     } });
-    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
-    t.after(async () => { desk.close(); await browser.close(); });
-    const page = await browser.newPage({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
-    page.setDefaultTimeout(5000);
+    t.after(() => { resume(); desk.close(); });
+    const browser = await chromium.launch({ timeout: 10_000, ...(process.env.EGEN_CHROME_PATH
+      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" }) });
+    t.after(() => browser.close());
+    const context = await browser.newContext({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
+    context.setDefaultTimeout(5000);
+    const page = await context.newPage();
     await page.goto(desk.url);
     await page.click("#native");
     await page.locator(".holder").filter({ hasText: "OpenClaw" }).waitFor();
     assert.equal(await page.isVisible("#paid"), false);
+    const requested = page.waitForResponse(res => res.url() === desk.url + "/desk"
+      && res.request().postDataJSON()?.action === "ask");
     await page.locator(".slot button").click();
-    await page.locator("#responses li").nth(3).waitFor();
+    assert.equal((await requested).status(), 200);
     await page.close();
-    const second = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    assert.equal(context.pages().length, 0);
+    resume();
+    const second = await context.newPage();
     await second.goto(desk.url);
     await second.locator("#responses li").nth(3).waitFor({ timeout: 5000 });
     assert.equal(await second.locator(".holder").count(), 2);
