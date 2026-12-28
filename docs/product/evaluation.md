@@ -1992,3 +1992,16 @@ to exactly one ZCode row. Publish only attempt and match counts and a
 complete estimate. Any unknown amount invalidates the total. Use a
 ten-second timeout and no inference. Do not infer actual charges or
 retrospectively assign previous requests to the desk.
+
+## Can separate test owners challenge a draft with browser evidence?
+
+Use the two signed synthetic owner processes with fixed offers and
+separate notebooks. Compare the historical simulated receiver to fresh
+Chrome checks in both arrival orders. Run a normal delivery, a lost
+dispatch reply, a denial, expiry and revocation in each order. Keep the
+existing 30-second deadline per delivery. Both positive cases must
+challenge the initial broad claim, verify both browser receipts and
+accept only the supported v2. Any launch in the three negative cases,
+duplicate charge, or unchanged claim after a contrary result fails the
+experiment. Preserve all attempts. No live inference, private data or
+production owner credentials are involved.

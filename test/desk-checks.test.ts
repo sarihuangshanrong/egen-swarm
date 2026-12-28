@@ -172,3 +172,12 @@ test("ES-09: waiting leaves the draft open and two later offers submit only one 
   assert.deepEqual(room.state().observations.filter(o => o.scope === "draft").map(o => o.outcome),
     ["wait", "wait", "held", "stale"]);
 });
+
+test("A contrary browser observation stops the two-owner rehearsal before acceptance", async () => {
+  const { twoOwners } = await import("../scripts/two-owners.ts");
+  const checks: string[] = [];
+  await assert.rejects(twoOwners("control", false, "membership",
+    async (_, question) => ({ turn: question.turn, choice: "offer" }),
+    async check => { checks.push(check); return "cached-offline"; }), { code: "ERR_ASSERTION" });
+  assert.deepEqual(checks, ["clean"]);
+});

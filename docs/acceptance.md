@@ -307,6 +307,18 @@ One client retries a lost reply. Negative controls withhold a valid approval. St
 if another notebook opens, either local marker disappears or a ticket appears in the thread.
 See [the measured outcomes](evidence/README.md#can-two-owners-finish-without-exposing-their-notebooks).
 
+## Browser checks with two test owners
+
+Run `npm run verify:browser-owners` on macOS with Chrome. This separate
+[rehearsal](../scripts/verify-browser-owners.ts) uses two restricted
+member processes, two synthetic signers and scripted offers. No model
+credentials or running desk are needed. It exercises each arrival order
+with normal delivery, reconnect after a lost reply, denial, expiration
+and revocation. Expect four challenged v1 drafts followed by reviewed v2
+deliveries and six stops without a browser launch. The script returns
+a nonzero status for a missing check or any unexpected launch. See
+[measured results](evidence/README.md#could-two-test-owners-review-browser-evidence).
+
 ## Private approval connection
 
 Run `node --test test/e2e/approval.test.ts`. A separate synthetic owner reconnects before

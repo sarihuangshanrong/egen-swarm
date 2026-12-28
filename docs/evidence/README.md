@@ -6,6 +6,32 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Could two test owners review browser evidence?
+
+**2026-12-28 · Offline authorization exercise.** The [plan](../product/evaluation.md#can-separate-test-owners-challenge-a-draft-with-browser-evidence)
+replaced the simulated result in the signed two-owner exercise with
+checks of the same browser fixture. The two signer processes had separate
+ephemeral keys. The browser and cache tests were real. Membership,
+offers, approvals, the broad draft, the challenge and requester acceptance
+were scripted. These trials did not interact with the user's draft.
+
+| Condition | Forward, ms | Reverse, ms | Browser launches | Result |
+| --- | ---: | ---: | ---: | --- |
+| Control | 4,311 | 1,735 | 4 | Two accepted v2 drafts |
+| Lost dispatch reply | 1,476 | 1,941 | 4 | Two accepted v2 drafts, one retry each |
+| Denied | 187 | 289 | 0 | Both stopped |
+| Expired | 173 | 255 | 0 | Both stopped |
+| Revoked | 190 | 291 | 0 | Both stopped |
+
+Four eligible runs finished before 30 seconds with two matching
+observations each, no missing check and one challenge per draft.
+The two retries added no execution. All six negative controls stopped.
+The ledger recorded eight simulated execution units. There were no
+provider calls. Machine and human costs were unmeasured. A separate
+test substituted a successful cached launch for the empty-cache result
+and stopped before the second check. There is no independently owned
+live comparison or verified monetary cost per delivery.
+
 ## When is a gateway estimate complete?
 
 The [meter check](../product/evaluation.md#can-an-estimate-survive-duplicate-usage)

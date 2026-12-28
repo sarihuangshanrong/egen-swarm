@@ -1,3 +1,4 @@
+import type { BrowserCheck } from "./desk-browser.ts";
 import type { ClaimQuestion } from "../src/claim-choice.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -159,7 +160,8 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
 }
 
 // Both peers decide independently before the host delivers proposals in the selected order.
-export async function twoOwners(condition: Condition, reverse: boolean, route: Route = "host", choose?: RuntimeChoice) {
+export async function twoOwners(condition: Condition, reverse: boolean, route: Route = "host", choose?: RuntimeChoice,
+  browser?: BrowserCheck) {
   const start = performance.now();
   const signal = AbortSignal.timeout(limitMs);
   const root = mkdtempSync(join(realpathSync(tmpdir()), "egen-owners-"));
@@ -259,8 +261,14 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
         }
       }
       const { work, draft } = room.view();
-      for (const item of [work.clean, work.workaround]) {
+      for (const check of ["clean", "workaround"] as const) {
+        const item = work[check];
         if (!item.operation || item.phase !== "in-flight") continue;
+        if (browser) {
+          const observed = await browser(check, signal);
+          signal.throwIfAborted();
+          assert.equal(observed, check === "clean" ? "empty-offline" : "cached-offline");
+        }
         room.resolve(item.operation, "completed");
         room.reconcile(item.operation);
       }

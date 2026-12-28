@@ -467,7 +467,15 @@ Retest The [offline meter checks](evidence/README.md#when-is-a-gateway-estimate-
 
 Gap A live match, actual bills, a second independent owner, comparison against rules and Jev, and a challenged live revision are still missing. The local v1 has not been accepted.
 
-Next Exercise the meter on the next authorized new task. Test separate owner consent and a disputed revision under the same browser fixture before spending on paired model comparisons. Keep the original live review separate.
+Observed The live desk has one owner and proposed a supported v1. The separate two-owner rehearsal had simulated all check results, including the evidence against a broad first draft.
+
+Decision Use the two isolated test signers and require fresh browser observations before resolving either operation. Keep their synthetic requester and scripted offers separate from the installed-client record.
+
+Retest The [two-owner exercise](evidence/README.md#could-two-test-owners-review-browser-evidence) verified four v2 deliveries and blocked six unauthorized runs in both arrival orders. Two lost replies added no execution. A substituted result halted the rehearsal.
+
+Gap Separate test signers do not establish independent production ownership. The live v1 remains unaccepted. A signed live comparison, matched provider amounts and Jev billing authorization remain outstanding.
+
+Next Exercise a separately provisioned owner path on a fresh task with v2 grant review. Verify a complete process-local ZCode match on the next authorized model decision. Require a Jev budget and pricing evidence before live cost comparisons.
 
 ## Stage 7 · Continuity
 

@@ -445,3 +445,11 @@ Feature: Finding work and keeping commitments without a lead
     Then only the current draft holder can submit the proposed version
     And a late volunteer cannot overwrite it
     And the requester may accept that version once without publishing it
+
+  @ES-07 @ES-09 @ES-20
+  Scenario: Independent test signers challenge a broad claim with observed fixtures
+    Given two isolated owner processes have signed separate member grants
+    When the original dispatch reply is lost and a member reconnects
+    Then each authorized browser check runs exactly once
+    And an observed contradiction blocks acceptance of the broad version
+    And an owner refusal, revoked grant or expired approval prevents launch
