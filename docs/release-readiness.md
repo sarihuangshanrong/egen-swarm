@@ -69,18 +69,18 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [decision accounting checkpoint](evidence/README.md#can-the-new-request-counters-be-reproduced-offline)
-at `294c2de` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [requester feedback checkpoint](evidence/README.md#do-the-requester-feedback-archives-match)
+at `c2e41a2` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 417 files and matched byte for
+dependencies. The archives contained 419 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 480/480 | 41/41 | 35/35 | 4/4 |
-| 26.15.0 | 11.21.3 | 480/480 | 41/41 | 35/35 | 4/4 |
+| 22.19.0 | 10.9.3 | 483/483 | 41/41 | 37/37 | 4/4 |
+| 26.15.0 | 11.21.3 | 483/483 | 41/41 | 37/37 | 4/4 |
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git
@@ -96,6 +96,9 @@ A skipped platform test leaves that configuration unverified.
 ## Source archive rehearsal
 
 Run `npm run verify:archive` once under each Node.js version above.
+Run these checks sequentially without competing browser rehearsals.
+The minimum runtime finished with less than 14 seconds to spare.
+A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed
 HEAD. It excludes uncommitted changes and local state. It checks file modes,

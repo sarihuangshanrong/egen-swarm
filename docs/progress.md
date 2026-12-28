@@ -915,7 +915,15 @@ Retest [Delayed delivery](evidence/README.md#can-a-saved-reply-be-mistaken-for-a
 
 Gap Missing evidence of independent owners, matched prices, Jev access and original requester review still precludes M1. The ten cases used scripted offers. Concurrent acceptance exceeded the separate source archive time budget.
 
-Next Rehearse the committed source on both supported runtimes without concurrent trials. Retain any deadline miss. Then isolate delayed first approvals under load using the new phase and decision counters.
+Observed The first approval failed to appear within 20 seconds once in the second room on Node 22.19.0. No evidence identified the stalled component.
+
+Decision Keep the deadline. Record only counts and phase on timeout. Run two installed launchers concurrently with opposite signing orders.
+
+Retest [Four concurrent-launcher rooms](evidence/README.md#can-a-saved-reply-be-mistaken-for-a-running-check) all verified with no missing checks. The earlier timeout remains unexplained. Both sequential offline archive rehearsals passed.
+
+Gap Real independent owners, the original requester, working Jev access and matched live quality and cost evidence are still missing. The controlled load was limited to one Mac.
+
+Next Interrupt the connection immediately after the final signed check reaches the server. Test whether the requester can distinguish an in-progress check from a lost result and recover the same revised draft without a second launch. Try both enrollment orders and a withdrawal during recovery.
 
 ## Stage 7 · Continuity
 
@@ -1056,5 +1064,13 @@ Decision Rehearse the same committed source on both runtimes without competing i
 Retest The [decision accounting archives](evidence/README.md#can-the-new-request-counters-be-reproduced-offline) matched across 417 files and passed 556 acceptance and four previous-host checks per runtime. The minimum runtime had 12,970 ms left in its acceptance window.
 
 Gap The verified source is a development checkpoint on a single Mac. A confirmed reporting route, both live reviews and a reviewed release revision are still missing.
+
+Observed Concurrent working-tree acceptance exceeded 300 seconds after adding requester feedback. GitHub private vulnerability reporting still returned disabled on a read-only recheck.
+
+Decision Keep the existing limit and run the offline verifiers sequentially. Compare the retained archives, manifests and Git file list for the same commit.
+
+Retest The [requester feedback archives](evidence/README.md#do-the-requester-feedback-archives-match) matched across 419 files at `c2e41a2`. Both runtimes passed 561 acceptance and four previous-host tests each. The smaller margin was 13,738 ms.
+
+Gap The verified revision covers local behavior on one Mac. Both live reviews, a confirmed private reporting route and a reviewed release revision remain outstanding.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

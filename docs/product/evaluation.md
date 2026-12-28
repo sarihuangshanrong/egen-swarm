@@ -3276,3 +3276,16 @@ a matching revision, identical archive digests and four upgrade tests
 on each runtime. Record every attempt and avoid changing the deadline.
 This checks reproducibility on one machine. There is no live inference,
 customer delivery or cost per verified task.
+
+### Does a second busy launcher reproduce the missing first approval?
+
+Use c2e41a2 on Node 22.19.0. One earlier second room with Jules
+first missed the 20 s wait for its initial approval and the retry
+passed. Run two separate installed scripted launcher pairs concurrently,
+one per opening order, on this Mac. Reverse the second room within
+each launcher. Keep all deadlines unchanged. Expect four verified
+deliveries, no missing check, four scripted choices per room, and
+zero model charges. Preserve the first failure even if all four pass.
+Count a missing initial approval as two missing checks. Record only
+public phase and counts on timeout. This is a controlled source of
+load, not a reconstruction of the earlier machine state.

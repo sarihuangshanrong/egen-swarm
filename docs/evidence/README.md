@@ -5016,3 +5016,36 @@ independent operation remained unverified.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Mira first (ms) | 35,209 | 21,534 | 146,473 | 18,725 | 17,158 |
 | Jules first (ms) | 21,989 | 20,534 | 140,326 | 16,484 | 13,881 |
+
+A [two-launcher control](../product/evaluation.md#does-a-second-busy-launcher-reproduce-the-missing-first-approval)
+on Node 22.19.0 did not reproduce the missed first approval. Both
+pairs ran concurrently. Mira then Jules took 24,909 and 26,395 ms.
+Jules then Mira took 28,499 and 21,612 ms. All four rooms reached
+the first prompt in time and completed both checks. Each room had
+four scripted choices, one verified delivery, no missing checks or
+unexpected requests and USD 0 model charges. Concurrent launchers
+alone did not explain the earlier failure.
+
+## Do the requester feedback archives match?
+
+Both [offline rehearsals](../product/evaluation.md#does-the-requester-feedback-revision-fit-the-offline-archive-limit)
+used commit `c2e41a2` on macOS 15.2 arm64 with Chrome 159.0.8154.113.
+One verifier ran at a time. Each used a fresh temporary home, offline
+install and earlier Git host. Each passed 483 unit and integration
+checks, 41 CLI and recovery cases, 37 browser cases and four separate
+upgrade and rollback tests without skips or retries.
+
+| Runtime | Install | Acceptance | Prior host | Margin to 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Node 26.15.0 and npm 11.21.3 | 1,514 ms | 279,452 ms | 354 ms | 20,548 ms |
+| Node 22.19.0 and npm 10.9.3 | 1,548 ms | 286,262 ms | 412 ms | 13,738 ms |
+
+Both compressed archives matched byte for byte. Each retained report
+matched the revision and measured SHA-256 digest
+`672edee2c908a994aeb3561f00d2fd99741d9b38ba454dbf55828ee547ce335e`.
+The two file lists matched all 419 files in Git. The verifier checked
+extracted bytes against the Git blobs. The previous [accounting
+checkpoint](#can-the-new-request-counters-be-reproduced-offline)
+contained 417 files and 556 acceptance checks. This is a local
+development revision with no publication, live model comparison or
+independent delivery measurement.
