@@ -2215,3 +2215,28 @@ stages the installed core extensions. Restricting all metadata on the parent
 temporary directory broke OpenClaw path validation. Allowing metadata on
 that one directory restored startup. A preliminary signed pair completed
 before the comparison. These setup probes were outside the two-arm matrix.
+
+## Does a returning runtime see its own prior offer?
+
+[12 attempts](2026-12-28-runtime-sessions.json) · [Plan](../product/evaluation.md#does-a-cli-session-preserve-only-its-own-history) · [Reproduction](../acceptance.md#resuming-a-private-cli-session)
+
+In a setup probe, Hermes returned the right synthetic history and answer
+but the client rejected its quiet-mode resume banner. Matching the exact
+session identifier on both output streams restored parsing. Three turns
+in each runtime then passed. The signed client separately rejected a
+previous draft offer sent back for the clean check.
+
+| Session | Verified | Revoked | Scripted replies | Returning histories checked | Total ms per verified result |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 4/6 | 2/6 | 22 | 0 | 7,152 |
+| Resumed within the release | 4/6 | 2/6 | 22 | 10 | 5,841 |
+
+Every returning request included the earlier synthetic choices in order.
+The in-process scorer checked transport counts separately from owner
+approvals and tool dispatches. One profile per member avoided staging some
+files again, while both schedules still started a process for each turn.
+The time difference includes those setup costs. Both schedules used two
+simulated sandbox units per verified result, with no billable inference.
+These repeated synthetic tasks provide no evidence of learning or lower
+model cost. The host still controls the association between a signed client
+and the local profile. The sessions end with the trial.

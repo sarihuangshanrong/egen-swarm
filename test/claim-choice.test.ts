@@ -68,3 +68,20 @@ test("ES-09: a runtime result needs an exact delivery, both tools, both sessions
   assert.equal(runtimeResults(rows.slice(0, -1)).complete, false);
   assert.throws(() => runtimeResults(rows.toReversed()));
 });
+
+test("ES-02, ES-04: a signed client cannot reuse its draft offer to volunteer for a check",
+  { skip: process.platform !== "darwin" }, async () => {
+    const earlier = new Map<string, string>();
+    let stale = 0;
+    await assert.rejects(twoOwners("control", false, "membership", async (name, q) => {
+      const previous = earlier.get(name);
+      if (previous) {
+        assert.equal(q.scope, "clean");
+        stale++;
+      }
+      earlier.set(name, q.turn);
+      return { turn: previous ?? q.turn, choice: "offer" };
+    }), /Rejected runtime reply/);
+    assert.equal(stale, 1);
+    assert.equal(earlier.size, 2);
+  });

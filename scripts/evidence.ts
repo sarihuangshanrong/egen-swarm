@@ -149,10 +149,10 @@ export function evidence(root: string, roadmap: string) {
         + ")").join(" · "), complete ? "" : "· incomplete");
       continue;
     }
-    if (data.experiment === "runtimes") {
+    if (data.experiment === "runtimes" || data.experiment === "runtime-sessions") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, limitMs);
-      const { complete, summary } = runtimeResults(data.trials);
+      const { complete, summary } = runtimeResults(data.trials, data.experiment === "runtime-sessions");
       assert.deepEqual(data.summary, summary);
       assert.equal(data.complete, complete);
       console.log(file, Object.entries(summary).map(([mode, item]) => mode + " " + item.verified

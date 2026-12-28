@@ -258,3 +258,11 @@ Feature: Learning together without forcing agreement
     When the grant ends or a different opening appears while approval is pending
     Then the host cannot forward that approval to the notebook
     And a change while waiting for a reply discards the suggestion before delivery
+
+  @ES-02 @ES-04 @ES-19
+  Scenario: A returning CLI cannot volunteer with its previous answer
+    Given each member considered an offer in its own private session
+    When one member sees a different opening in the same release
+    Then a resumed session can contain its own previous answer
+    And no earlier answer or peer session can accept the new offer
+    And a fresh session contains no earlier turn

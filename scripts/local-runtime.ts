@@ -14,8 +14,32 @@ const run = promisify(execFile);
 const model = "egen-fixture";
 
 // Each CLI gets one synthetic provider on a different loopback port. The
-// provider has no upstream, room access, API keys, transcripts or tools.
-function completion(prompt: string, text: string, key: string, count: () => void) {
+// provider sees only the synthetic session and has no upstream or room access.
+type Exchange = { prompt: string; answer: string };
+type Profile = { dir: string; session?: string; history: Exchange[] };
+
+export function checkHistory(messages: unknown, prompt: string, expected: Exchange[]) {
+  assert.ok(Array.isArray(messages));
+  // Extra session text can appear inside a legitimate user or system
+  // message. Check the synthetic turn markers before filtering by role.
+  const markers = (value: unknown) => JSON.stringify(value).replaceAll("\\", "")
+    .match(/(?:Turn |"turn":")[a-f0-9-]{36}/g) ?? [];
+  assert.deepEqual(markers(messages), markers([...expected, prompt]));
+  const turns = messages.filter(m => m.role !== "system" && m.role !== "developer");
+  assert.equal(turns.length, 2 * expected.length + 1);
+  for (const [index, previous] of expected.entries()) {
+    const query = turns[2 * index], response = turns[2 * index + 1];
+    assert.ok(query.role === "user" && JSON.stringify(query.content).includes(previous.prompt));
+    assert.equal(response.role, "assistant");
+    const content = response.content;
+    assert.ok(content === previous.answer || (Array.isArray(content) && content.length === 1
+      && content[0].type === "text" && content[0].text === previous.answer));
+  }
+  const last = turns.at(-1);
+  assert.ok(last.role === "user" && JSON.stringify(last.content).includes(prompt));
+}
+
+function completion(prompt: string, text: string, key: string, count: () => void, history: Exchange[]) {
   let served = false, invalid = false;
   const server = createServer(async (req, res) => {
     try {
@@ -37,8 +61,7 @@ function completion(prompt: string, text: string, key: string, count: () => void
       assert.equal(body.model, model);
       assert.equal(body.stream, true);
       assert.ok(!body.tools?.length);
-      const last = body.messages.at(-1);
-      assert.ok(last.role === "user" && JSON.stringify(last.content).includes(prompt));
+      checkHistory(body.messages, prompt, history);
       served = true;
       res.writeHead(200, { "content-type": "text/event-stream" });
       const base = { id: "chatcmpl-egen", object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model };
@@ -56,8 +79,7 @@ function completion(prompt: string, text: string, key: string, count: () => void
 
 // Load only built-in core surfaces. Scanning optional plugins otherwise
 // attempts npm installs even in local mode on some OpenClaw versions.
-function claw(dir: string, baseUrl: string, apiKey: string, prompt: string) {
-  const cli = realpathSync(process.env.OPENCLAW_CLI ?? "/opt/homebrew/bin/openclaw");
+function stageCore(dir: string, cli: string) {
   const src = join(dirname(cli), "dist"), dist = join(dir, "dist");
   const bundled = join(dist, "extensions");
   mkdirSync(bundled, { recursive: true });
@@ -68,6 +90,13 @@ function claw(dir: string, baseUrl: string, apiKey: string, prompt: string) {
   for (const name of ["speech", "memory", "image-generation", "media-understanding", "video-generation"]) {
     cpSync(join(src, "extensions", name + "-core"), join(bundled, name + "-core"), { recursive: true });
   }
+  return bundled;
+}
+
+function claw(state: Profile, baseUrl: string, apiKey: string, prompt: string) {
+  const { dir } = state;
+  const cli = realpathSync(process.env.OPENCLAW_CLI ?? "/opt/homebrew/bin/openclaw");
+  const bundled = state.session ? join(dir, "dist/extensions") : stageCore(dir, cli);
   const config = join(dir, "openclaw.json");
   writeFileSync(config, JSON.stringify({
     agents: { defaults: { workspace: dir, skipBootstrap: true, model: { primary: "egen/" + model } } },
@@ -76,7 +105,7 @@ function claw(dir: string, baseUrl: string, apiKey: string, prompt: string) {
       models: [{ id: model, name: model, contextWindow: 64000, maxTokens: 512 }] } } },
     logging: { file: join(dir, "cli.log") },
   }), { mode: 0o600 });
-  const session = randomUUID();
+  const session = state.session ??= randomUUID();
   return {
     args: [process.execPath, cli, "agent", "--local", "--session-id", session, "--json", "--message", prompt],
     env: { OPENCLAW_HOME: dir, OPENCLAW_STATE_DIR: dir, OPENCLAW_CONFIG_PATH: config,
@@ -92,7 +121,8 @@ function claw(dir: string, baseUrl: string, apiKey: string, prompt: string) {
   };
 }
 
-function hermes(dir: string, baseUrl: string, apiKey: string, prompt: string) {
+function hermes(state: Profile, baseUrl: string, apiKey: string, prompt: string) {
+  const { dir } = state;
   const cli = realpathSync(process.env.HERMES_CLI ?? join(homedir(), ".local/bin/hermes"));
   const code = dirname(dirname(dirname(cli)));
   const python = dirname(dirname(realpathSync(join(dirname(cli), "python3"))));
@@ -102,18 +132,34 @@ function hermes(dir: string, baseUrl: string, apiKey: string, prompt: string) {
   assert.ok(code.endsWith("/hermes-agent") && code !== homedir() && python !== homedir() && python !== "/");
   return {
     args: [cli, "chat", "--provider", "custom", "--model", model, "--ignore-user-config", "--ignore-rules",
-      "--toolsets", "egen-empty", "--max-turns", "1", "-Q", "-q", prompt],
+      ...(state.session ? ["--resume", state.session] : []), "--toolsets", "egen-empty", "--max-turns", "1", "-Q", "-q", prompt],
     env: { HERMES_HOME: dir, PYTHONDONTWRITEBYTECODE: "1", OPENAI_API_KEY: apiKey, CUSTOM_BASE_URL: baseUrl },
     params: ["-D", "CODE=" + code, "-D", "PY=" + python, "-D", "DOTENV=" + join(code, ".env")],
     reads: '(allow file-read* (subpath (param "CODE")) (subpath (param "PY"))) (deny file-read* (literal (param "DOTENV")))',
-    answer(stdout: string) {
-      // Hermes 0.12 prints an unknown-toolset warning even in quiet mode.
-      return stdout.replace(/^Warning: Unknown toolsets: egen-empty\r?\n/, "").trim();
+    answer(stdout: string, stderr: string) {
+      const id = stderr.match(/^session_id: ([A-Za-z0-9_-]{1,100})$/m)?.[1];
+      const text = hermesText(stdout, id, state.session);
+      state.session = id;
+      return text;
     },
   };
 }
 
-export async function scriptedTurn(runtime: Runtime, input: ClaimQuestion, choice: "offer" | "wait",
+// Even in quiet mode Hermes 0.12 adds a session banner. Accept only
+// the exact expected ID. Never extract a plausible JSON line from prose.
+export function hermesText(stdout: string, id: string | undefined, prior?: string) {
+  if (!id || !/^[A-Za-z0-9_-]{1,100}$/.test(id) || (prior && prior !== id)) throw new Error("Hermes session mismatch");
+  const lines = stdout.trim().split(/\r?\n/);
+  if (lines[0] === "Warning: Unknown toolsets: egen-empty") lines.shift();
+  if (prior) {
+    const banner = lines.shift()?.match(/^↻ Resumed session ([A-Za-z0-9_-]+) \(\d+ user messages?, \d+ total messages?\)$/);
+    if (banner?.[1] !== prior) throw new Error("Missing or unexpected session banner");
+  }
+  if (lines.length !== 1) throw new Error("Ambiguous Hermes output");
+  return lines[0]!;
+}
+
+async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, choice: "offer" | "wait",
   signal: AbortSignal, count: () => void) {
   if (process.platform !== "darwin") throw new Error("The paired CLI sandbox requires macOS");
   signal.throwIfAborted();
@@ -123,16 +169,16 @@ export async function scriptedTurn(runtime: Runtime, input: ClaimQuestion, choic
     + " generation " + input.generation + ". Return choice and turn as JSON. Turn " + input.turn;
   const key = randomUUID();
   const text = JSON.stringify({ choice, turn: input.turn });
-  const { server, ok } = completion(prompt, text, key, count);
+  const { server, ok } = completion(prompt, text, key, count, state.history);
   const base = realpathSync(tmpdir());
-  const dir = mkdtempSync(join(base, "egen-cli-"));
+  const { dir } = state;
   try {
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const address = server.address();
     assert.ok(address && typeof address !== "string");
     const url = "http://127.0.0.1:" + address.port + "/v1";
-    const spec = (runtime === "openclaw" ? claw : hermes)(dir, url, key, prompt);
+    const spec = (runtime === "openclaw" ? claw : hermes)(state, url, key, prompt);
     const profile = `(version 1)
       (allow default)
       (deny network*)
@@ -143,19 +189,48 @@ export async function scriptedTurn(runtime: Runtime, input: ClaimQuestion, choic
       (allow file-read-metadata (literal (param "BASE")))
       (allow file-read* (subpath (param "TEMP")))
       ${spec.reads}`;
-    const { stdout } = await run("/usr/bin/sandbox-exec", ["-D", "HOME=" + realpathSync(homedir()),
+    const { stdout, stderr } = await run("/usr/bin/sandbox-exec", ["-D", "HOME=" + realpathSync(homedir()),
       "-D", "BASE=" + base, "-D", "TEMP=" + dir, ...spec.params, "-p", profile, ...spec.args], {
       cwd: dir, timeout: 18_000, signal, killSignal: "SIGKILL", maxBuffer: 262144,
       env: { HOME: dir, TMPDIR: dir, PATH: "/opt/homebrew/bin:/usr/bin:/bin",
         NO_COLOR: "1", LANG: "en_US.UTF-8", ...spec.env },
     });
     assert.ok(ok());
-    const result = spec.answer(stdout);
+    const result = spec.answer(stdout, stderr);
     assert.equal(result, text);
+    state.history.push({ prompt, answer: text });
     return JSON.parse(result) as unknown;
   } finally {
     server.close();
     server.closeAllConnections();
-    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
   }
+}
+
+// One disposable profile per signed synthetic member and release. Failed
+// exchanges invalidate the profile rather than admitting partial history.
+export function scriptedSession(runtime: Runtime) {
+  const state: Profile = { dir: mkdtempSync(join(realpathSync(tmpdir()), "egen-cli-")), history: [] };
+  let busy = false, closed = false;
+  function close() {
+    if (busy) throw new Error("Runtime turn still active");
+    closed = true;
+    rmSync(state.dir, { recursive: true, force: true, maxRetries: 3 });
+  }
+  return {
+    close,
+    async turn(input: ClaimQuestion, choice: "offer" | "wait", signal: AbortSignal, count: () => void) {
+      if (busy || closed) throw new Error("Unavailable runtime session");
+      busy = true;
+      try { return await runTurn(state, runtime, input, choice, signal, count); }
+      catch { closed = true; throw new Error("Runtime exchange failed for " + runtime); }
+      finally { busy = false; }
+    },
+  };
+}
+
+export async function scriptedTurn(runtime: Runtime, input: ClaimQuestion, choice: "offer" | "wait",
+  signal: AbortSignal, count: () => void) {
+  const session = scriptedSession(runtime);
+  try { return await session.turn(input, choice, signal, count); }
+  finally { session.close(); }
 }

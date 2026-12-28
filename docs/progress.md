@@ -387,7 +387,15 @@ Retest In [12 attempts](evidence/2026-12-28-runtimes.json) and another 12 after 
 
 Gap The local supervisor provisions synthetic identities. The installed CLIs used fresh sessions and scripted completions. Neither cross-turn isolation nor live collaboration is established. Jev access, matched prices and spending authority remain unavailable.
 
-Next Resume each runtime within one membership, check that only its own previous synthetic turn returns and attempt to reuse an old decision. Compare fresh and resumed sessions. Keep direct decisions available when an optional observer fails.
+Observed A returning Hermes process included the previous user question and reply, but its quiet-mode session banner caused the initial parser to reject the current answer. Both CLIs could restore the expected private context within a release.
+
+Decision Require the same session ID on both Hermes output streams on resume. Check ordered user and assistant turns and their synthetic markers. Close a failed profile. Bind every candidate to a new, short-lived choice in its original client.
+
+Retest The [12 attempts](evidence/2026-12-28-runtime-sessions.json) and a repeat after adding the marker check each delivered four verified drafts and two blocked revocations per route. All ten returning histories per run matched. The resumed profile cost 5,841 and 5,978 ms of total elapsed time per verified draft. A stale draft reply failed to claim the clean check. Local acceptance passed 292 unit and integration tests, 41 end-to-end tests and two browser tests.
+
+Gap The tests revoke a grant during approval, after the candidate session replied. An in-flight turn might survive a revocation or client replacement. The synthetic host supplies the identity association and scripted provider. No priced, authorized Jev comparison is available.
+
+Next Revoke a membership or replace the active client while a candidate reply is pending. Verify that a late answer cannot create a proposal, access a fresh snapshot or cause another CLI turn. Confirm that the independent peer can still volunteer. Repeat with the two owners reversed.
 
 ## Stage 7 · Continuity
 

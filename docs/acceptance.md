@@ -688,3 +688,16 @@ and two revocations without execution on each route, 11 turns through
 each CLI, and zero external inference. The harness controls choices and
 approval policy. A new process and session on each turn cannot establish
 long-term identity, model judgment or learning.
+
+## Resuming a private CLI session
+
+With the [same two runtimes](#two-local-agent-runtimes), run
+`npm run measure:runtimes -- --sessions`. Compare the
+[12 attempts](evidence/2026-12-28-runtime-sessions.json) with the result
+under `.local/`. Both schedules start new CLI processes. One uses a new
+profile every turn. The other resumes the member's session in its private
+profile within this release. Expect 22 scripted replies and four accepted
+drafts per schedule. All ten resumed calls must include that member's prior
+questions and answers. Check the simulated revocations separately. Run
+`node --test test/runtime-session.test.ts test/claim-choice.test.ts` for
+crossed sessions, malformed output and reuse of an old offer.

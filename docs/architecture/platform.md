@@ -559,6 +559,25 @@ personal reasoning, or an arbitrary private message. An external adapter will ne
 transport-level validation and isolation beyond these in-process handles. See the
 [security walkthrough](security.md) for current controls and limitations.
 
+## Local candidate decisions
+
+The optional [two-runtime fixture](../../scripts/measure-runtimes.ts)
+extends the signed local release clients. When the existing policy has a
+candidate claim, the member keeps the command locally and opens a
+[single-use choice](../../src/claim-choice.ts). The CLI receives a random
+turn, scope and generation on the synthetic release. Only a matching
+`offer` can return the original proposal. A `wait` does not affect a later
+opening. The host checks each submitted command under the current session,
+grant, generation and owner approval rules. The CLI receives no ticket,
+signing key, payer, notebook or sender handle.
+
+The [isolated runtime harness](../../scripts/local-runtime.ts) uses scripted
+loopback replies. Fresh sessions and per-member resumed sessions exercise
+the same commands. The harness checks previous synthetic messages before
+sending an answer, invalidates a failed profile, and removes each profile at
+the end of the trial. It cannot authenticate a remote user's CLI, authorize
+inference, or establish access to personal agent history.
+
 ## Read-only observer
 
 For the first external compatibility check the host uses a [one-turn observer](../../src/observer.ts)

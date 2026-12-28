@@ -1676,3 +1676,16 @@ must change who drafts. A rejected, crossed, expired or repeated answer
 cannot authorize an offer. Count failed attempts, CLI turns, local requests,
 wall time and simulated checks. No external provider, price or model claim.
 This measures transport through real CLIs against scripted local completions.
+
+## Does a CLI session preserve only its own history?
+
+Compare fresh and resumed CLI profiles on the six signed release cases in
+[both orders](#two-installed-runtimes-and-a-scripted-provider). Hold choices,
+tool grants and the 30 second deadline constant. In a resumed profile require
+each earlier synthetic user turn and its actual answer in the next local
+completion. Reject another member's turn, missing history, session changes,
+tool definitions and any reuse of a previous reply to authorize a claim.
+Fresh profiles must contain no earlier turn. Expect ten checks of returning
+sessions per six attempts, four verified drafts and two revocations. Count
+all launches, script requests and wall time including failures. One simulated
+unit per execution. Neither profile may consult a paid provider.
