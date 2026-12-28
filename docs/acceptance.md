@@ -425,7 +425,38 @@ or unexpected observation can end work. A missing response can still
 be read once work has stopped. This read cannot renew consent, resume
 the exercise, issue a withdrawal receipt or refresh missing prices.
 
-Run `node --test test/owner-room.test.ts test/e2e/owners-web.test.ts`
+### Optional private folder exchange
+
+Chrome can carry signed messages through folders that the participants
+already share privately. Use the latest signer. Each folder needs
+exactly two authorized participants, the requester and **one** owner.
+Use a fresh empty folder per member per exercise. Egen Swarm provides
+no sync service or access controls on those folders. A local test
+can use two folders on one trusted Mac.
+
+1. The owner chooses their member on the signing page and selects
+   **Choose empty folder**. Grant access to just that member's folder.
+   The signer writes a public key. Keep the page open.
+2. The requester uses **Read key from folder** on that member's card.
+   Compare the displayed key with **Verify my public key** on the
+   signing page over a separate authenticated channel. Repeat for
+   the other member or use manual exchange for that member.
+3. Create the room only after both keys match. The signer sees the
+   invitation, reviews the grant and chooses whether to sign. The
+   requester page submits signed replies automatically. Checks still
+   require individual decisions. Only the requester accepts a draft.
+4. Keep both pages open and active while exchanging files. After a
+   withdrawal, wait for offline receipt verification before clearing.
+   Save the outcome on the requester page. Remove the folders from
+   all devices after clearing. Room deletion does not delete files.
+
+If the folder picker is absent, permissions fail, a folder changes or
+sync stalls, use **Switch to manual** on both pages. Check the current
+state before copying anything. Files already written can still arrive.
+An expired grant cannot be restored. See the [folder trial](evidence/README.md#can-private-folders-carry-the-exchange)
+for the exact test boundary.
+
+Run `node --test --test-concurrency=1 test/owner-room.test.ts test/e2e/owners-web.test.ts test/e2e/owner-folder.test.ts`
 for the [automated controls](evidence/README.md#can-an-owner-sign-with-their-browser-offline).
 Read the [trust limits](../SECURITY.md#separate-owner-exercise) before
 using this workflow. No independent live model comparison follows from it.

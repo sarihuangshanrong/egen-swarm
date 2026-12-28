@@ -1,0 +1,188 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium, type Page } from "playwright-core";
+import { startOwners } from "../../scripts/owners.ts";
+import { checkBrowser } from "../../scripts/desk-browser.ts";
+
+test("Private folder transport keeps decisions with the two signers",
+  { skip: process.platform !== "darwin", timeout: 90_000 }, async t => {
+    const checks: string[] = [], errors: string[] = [], actions: string[] = [];
+    const app = await startOwners(0, async (scope, signal) => {
+      checks.push(scope);
+      return checkBrowser(scope, signal);
+    });
+    t.after(app.close);
+    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
+      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    t.after(() => browser.close());
+    // Exercise Chrome's file implementation in an isolated test profile.
+    // Substitute only the picker. No real user directory is ever opened.
+    async function select(page: Page, folder: string, member: string) {
+      await page.evaluate(id => {
+        Object.defineProperty(window, "showDirectoryPicker", { configurable: true, value: async () =>
+          (await navigator.storage.getDirectory()).getDirectoryHandle(id, { create: true }) });
+      }, folder);
+      await page.click("#folder" + member);
+    }
+    for (const trial of ["forward", "reverse", "deny", "withdraw", "conflict", "disconnect"] as const) {
+      const start = performance.now();
+      checks.length = actions.length = 0;
+      const context = await browser.newContext({ locale: "en-US" });
+      context.setDefaultTimeout(9000);
+      const host = await context.newPage();
+      const a = await context.newPage(), b = await context.newPage();
+      for (const page of [host, a, b]) {
+        page.on("pageerror", e => errors.push(e.message));
+        page.on("request", req => {
+          if (new URL(req.url()).origin !== app.url) errors.push("Egress");
+          if (req.method() === "POST") {
+            if (page !== host) errors.push("Signer posted");
+            actions.push(req.postDataJSON()[0]);
+          }
+        });
+        await page.goto(app.url + (page === host ? "/" : "/sign"));
+      }
+      await b.setViewportSize({ width: 320, height: 780 });
+      if (trial === "conflict") {
+        await a.evaluate(async () => {
+          const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("occupied", { create: true });
+          await dir.getFileHandle("unrelated", { create: true });
+        });
+        await a.click("#Mira");
+        await select(a, "occupied", "Mira");
+        await a.locator("#error").waitFor();
+        assert.equal(await a.locator("#unlinkMira").count(), 0);
+      } else await a.click("#Mira");
+      await b.click("#Jules");
+      for (const [owner, member] of [[a, "Mira"], [b, "Jules"]] as const) {
+        const key = await owner.inputValue("#pin");
+        await select(owner, member, member);
+        await owner.locator("#unlink" + member).waitFor();
+        assert.equal(await owner.inputValue("#folderKey"), key);
+        if (trial === "conflict" && member === "Mira") {
+          await select(host, member, "Jules");
+          await host.locator("#error").waitFor();
+          assert.equal(await host.inputValue("#b"), "");
+        }
+        await select(host, member, member);
+        await host.locator("#unlink" + member).waitFor();
+        assert.equal(await host.inputValue(member === "Mira" ? "#a" : "#b"), key);
+      }
+      assert.deepEqual(actions, []);
+      if (trial === "conflict") {
+        await host.evaluate(async () => {
+          const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Mira");
+          const stream = await (await dir.getFileHandle("egen-invitation.json", { create: true })).createWritable();
+          await stream.write("Existing file");
+          await stream.close();
+        });
+        await a.locator("#code").waitFor();
+      }
+      await host.click("#start");
+      if (trial === "disconnect") {
+        await b.locator("#join").waitFor();
+        await host.evaluate(async () => {
+          const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Jules");
+          await dir.removeEntry("egen-owner.json");
+        });
+        await host.locator("#inviteJules").waitFor();
+        await b.locator("#unlinkJules").waitFor({ state: "detached" });
+        assert.deepEqual(actions, ["start"]);
+        assert.deepEqual(checks, []);
+      } else if (trial === "conflict") {
+        await host.locator("#inviteMira").waitFor();
+        assert.equal(await host.evaluate(async () => {
+          const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Mira");
+          return (await (await dir.getFileHandle("egen-invitation.json")).getFile()).text();
+        }), "Existing file");
+        await a.fill("#code", await host.inputValue("#inviteMira"));
+        await a.click("#inspect");
+        await a.click("#join");
+        await host.fill("#reply", await a.inputValue("#output"));
+        await host.click("#submit");
+        await host.locator("#inviteMira").waitFor({ state: "detached" });
+        assert.deepEqual(actions, ["start", "reply"]);
+      } else {
+        const [first, second] = trial === "reverse" ? [b, a] as const : [a, b] as const;
+        await first.locator("#join").waitFor();
+        await second.locator("#join").waitFor();
+        assert.deepEqual(actions, ["start"]);
+        assert.equal(await host.locator("#inviteMira,#inviteJules,#reply").count(), 0);
+        await first.click("#join");
+        await host.getByText(/joined. Waiting/).waitFor();
+        assert.deepEqual(actions, ["start", "reply"]);
+        await second.click("#join");
+        await second.locator("#allow").waitFor();
+        assert.equal(await first.locator("#allow").count(), 0);
+        assert.deepEqual(actions, ["start", "reply", "reply"]);
+        assert.deepEqual(checks, []);
+        assert.ok(await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (trial === "withdraw" || trial === "deny") {
+          if (trial === "withdraw") {
+            await first.click("#stop");
+            await first.locator("#verified").waitFor();
+            assert.equal(await second.locator("#verified").count(), 0);
+          } else await second.click("#deny");
+          await host.getByText("Room stopped", { exact: true }).waitFor();
+          assert.deepEqual(checks, []);
+          assert.deepEqual(actions, ["start", "reply", "reply", trial === "withdraw" ? "withdraw" : "reply"]);
+        } else {
+          if (trial === "reverse") {
+            await host.evaluate(() => {
+              const fetch = window.fetch;
+              window.fetch = async (...args) => {
+                window.fetch = fetch;
+                const response = await fetch(...args);
+                await response.arrayBuffer();
+                throw new Error("Lost response");
+              };
+            });
+          }
+          await second.click("#allow");
+          if (trial === "reverse") {
+            await host.locator("#recover").waitFor();
+            assert.equal(await second.locator("#allow").count(), 0);
+            await host.click("#recover");
+          }
+          await second.getByText("Offline launch after online setup", { exact: false }).waitFor();
+          assert.deepEqual(checks, ["clean"]);
+          await second.click("#allow");
+          await host.locator("#accept").waitFor();
+          assert.deepEqual(actions, ["start", "reply", "reply", "reply", ...(trial === "reverse" ? ["state"] : []), "reply"]);
+          assert.deepEqual(checks, ["clean", "workaround"]);
+          assert.equal(await host.innerText("#sources"), "run/42 · run/43");
+          await host.click("#accept");
+          await host.getByText("Draft accepted locally").waitFor();
+        }
+        assert.equal(await host.locator("#reply,#request").count(), 0);
+        assert.doesNotMatch(await host.innerText("#details"), /MCowBQ|[a-f0-9]{64}|egen-owner/);
+      }
+      const files = await host.evaluate(async () => {
+        const root = await navigator.storage.getDirectory();
+        const names: Record<string, string[]> = {};
+        for (const member of ["Mira", "Jules"]) {
+          const folder = await root.getDirectoryHandle(member);
+          const found = names[member] = [] as string[];
+          for await (const file of folder.keys()) {
+            const body = await (await (await folder.getFileHandle(file)).getFile()).text();
+            if (body !== "Existing file" && (JSON.parse(body)[1] !== member
+              || /PRIVATE KEY|bearer |egen-room|gateway|private.db/i.test(body))) throw new Error("Disclosure");
+            found.push(file);
+          }
+        }
+        return names;
+      });
+      if (trial === "forward" || trial === "reverse") {
+        const writer = trial === "forward" ? "Mira" : "Jules";
+        assert.equal(files[writer]!.length, 3);
+        assert.equal(files[writer === "Mira" ? "Jules" : "Mira"]!.length, 7);
+      }
+      assert.deepEqual(errors, []);
+      await host.click("#close");
+      await host.locator("#start").waitFor();
+      assert.equal(await host.inputValue("#a"), "");
+      assert.equal(await host.inputValue("#b"), "");
+      t.diagnostic(JSON.stringify({ trial, checks, actions, elapsedMs: Math.ceil(performance.now() - start) }));
+      await context.close();
+    }
+  });

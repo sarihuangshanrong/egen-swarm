@@ -19,6 +19,10 @@ and continuity evidence before a release decision.
   [single-owner desk trial](evidence/README.md#did-the-two-browser-checks-reach-review)
   used installed OpenClaw and Hermes, ZCode decisions and two Chrome
   checks of a synthetic app. Independent production owners remain unverified.
+- Owners can opt into [private folder exchange](acceptance.md#optional-private-folder-exchange)
+  for the signed exercise. Separate private folders and independent key
+  verification are required. Manual exchange remains available. Chrome
+  test storage cannot establish cross-device delivery.
 - Participating goals can share a founding purpose, cited practices
   and reservations. A Gathering keeps discussion separate from jointly
   confirmed outcomes. The prototype supports [retirement and restoration](acceptance.md#reviewing-a-disputed-practice)

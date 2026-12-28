@@ -22,7 +22,11 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   const html = portraits(read("web/owners.html").toString());
   const logo = read("docs/assets/egen-swarm.png");
   const style = read("web/desk.css").toString();
-  const script = ts.transpileModule(read("web/owners.ts").toString(), {
+  // Keep the downloadable signing page self-contained under its script hash.
+  const source = read("web/owners.ts").toString().replace(
+    'import { chooseFolder, folderPicker } from "./owner-folder.ts";',
+    () => read("web/owner-folder.ts").toString());
+  const script = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
   const digest = (text: string) => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";

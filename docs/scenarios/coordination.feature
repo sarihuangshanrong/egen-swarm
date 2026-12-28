@@ -536,3 +536,19 @@ Feature: Finding work and keeping commitments without a lead
     Then no previous reply can be copied as the answer to that check
     And an expired check offers no approval while withdrawal remains separate
     And the original requester gets no automatic decision
+
+  @ES-01 @ES-19 @ES-20
+  Scenario: Owners opt into separate private folders
+    Given each owner has selected a different dedicated empty folder
+    And the requester has checked both public keys and chosen the matching folders
+    When either owner signs the invitation first
+    Then each new request appears only for its intended signer without copying a code
+    And each check waits for an explicit single-use decision
+    And only the requester can accept the resulting draft
+
+  @ES-07 @ES-19 @ES-20
+  Scenario: A folder cannot replace consent
+    Given a folder belongs to the wrong member or contains conflicting data
+    When the participant tries to exchange a request
+    Then the existing file stays intact and the participant can use manual exchange
+    And no choice, authorization or tool action follows from that conflict

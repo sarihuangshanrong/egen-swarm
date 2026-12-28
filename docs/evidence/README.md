@@ -6,6 +6,45 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can private folders carry the exchange?
+
+**2026-12-28 · Scripted local Chrome contexts.** The [manual
+baseline](#how-much-relay-work-remains-for-the-owners) required ten
+transfers per completed room. The [folder test](../../test/e2e/owner-folder.test.ts)
+substituted the browser picker with two dedicated directories in
+Chrome's private test storage. Two signing tabs shared these with a
+requester in the same isolated browser profile. Every room started
+with a fresh profile. Both complete runs used ten files, no copied
+fields and four explicit signing actions. The writer's folder held
+three files and the checking member's held seven. The requester
+accepted the draft separately. Reversing admission reversed the roles.
+
+| Trial | Through clearing ms | Chrome checks | Missing | Verified deliveries |
+| --- | ---: | ---: | ---: | ---: |
+| Mira first | 5,278 | 2 | 0 | 1 |
+| Jules first, dropped reply | 6,000 | 2 | 0 | 1 |
+| Deny first check | 3,697 | 0 | 2 | 0 |
+| Other owner withdraws | 3,839 | 0 | 2 | 0 |
+| Existing file, manual fallback | 1,848 | 0 | 2 | 0 |
+| Removed owner key | 2,737 | 0 | 2 | 0 |
+
+One status read recovered the lost POST response without repeating a
+check. The withdrawing signer verified the receipt. An occupied folder,
+a wrong member and a conflicting file all failed closed. The existing
+file was unchanged. Manual enrollment still worked. Losing the key
+file disconnected the transport without posting a decision. No signer
+posted to the room. Rules used no inference, so each completed exercise
+cost zero inference dollars. Unfinished exercises have no unit price.
+
+The initial five-room pass, before adding disconnection and dropping
+a response, also completed twice with four checks and no extra launches.
+Its other three rooms each missed both checks. The completed times
+were 5,461 and 5,282 ms. Polling took longer than scripted field
+transfer. No human timing, external storage, native picker interaction,
+independent owner authentication or cross-device sync was measured.
+The downloaded file cannot use the same browser-private test storage
+in this Chrome environment. The offline manual path is tested separately.
+
 ## Can a signed reply outlive the check?
 
 **2026-12-28 · Synthetic offline owners.** In one real-time trial a

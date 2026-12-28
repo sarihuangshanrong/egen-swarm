@@ -1,3 +1,4 @@
+import { chooseFolder, folderPicker } from "./owner-folder.ts";
 import type { ownerRoom } from "../scripts/owner-room.ts";
 
 type State = ReturnType<Awaited<ReturnType<typeof ownerRoom>>["state"]>;
@@ -26,7 +27,7 @@ function button(parent: HTMLElement, id: string, label: string, task: () => unkn
   const el = add(parent, "button", label, id);
   el.className = style;
   el.onclick = () => {
-    if (busy || withdraw.disabled) return;
+    if (busy || withdraw.disabled || delivering || stopping) return;
     busy = el;
     el.disabled = true;
     const old = el.textContent;
@@ -153,6 +154,7 @@ async function post(action: string, value: unknown) {
     interrupt.open = false;
   }
   failure = data.failure ? data : undefined;
+  if (failure || action === "close") for (const member of links.keys()) unlink(member);
   if (failure) { state = undefined; revision++; }
   else if (action === "close") { token = ""; state = undefined; actorFilter = "All"; }
   else { token = data.token ?? token; state = data; }
@@ -188,6 +190,151 @@ function withdrawalControl() {
   byId("withdrawPrompt").textContent = say("Signed withdrawal from either owner", "任一所有者签署的撤回码");
   withdraw.textContent = another ? say("Verify withdrawal", "验证撤回") : say("Verify and stop", "验证并停止");
 }
+type Link = Awaited<ReturnType<typeof chooseFolder>>;
+const links = new Map<string, Link>();
+const reading = new Set<Link>();
+let delivering = false, stopping = false;
+function unlink(member: string) {
+  links.get(member)?.close();
+  links.delete(member);
+}
+function manual(member: string) {
+  unlink(member);
+  render();
+  error.hidden = false;
+  error.textContent = member + say(" · Folder unavailable or unexpected file. Check the room before exchanging codes manually.",
+    " · 文件夹不可用或文件不匹配。请先核对房间状态，再手动传码。");
+}
+function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextAreaElement) {
+  if (!folderPicker()) return;
+  const wrap = add(parent, "div", "", "link" + member);
+  wrap.className = "folder";
+  function show() {
+    wrap.replaceChildren();
+    const link = links.get(member);
+    if (input) {
+      input.readOnly = !!link;
+      if (link) input.value = link.pin;
+    }
+    if (link) {
+      add(wrap, "strong", member + say(" · Private folder connected", " · 已连接私密文件夹"));
+      button(wrap, "unlink" + member, say("Switch to manual", "改用手动传码"), () => {
+        unlink(member);
+        if (input) { input.value = ""; show(); }
+        else render();
+      }, "secondary");
+      return;
+    }
+    button(wrap, "folder" + member, signer ? say("Choose empty folder", "选择空文件夹")
+      : say("Read key from folder", "从文件夹接入"), async () => {
+      try {
+        const linked = await chooseFolder(member, signer ? pin : undefined);
+        if ([...links.values()].some(other => other.pin === linked.pin)) throw new Error();
+        links.set(member, linked);
+        if (signer) render(); else show();
+      } catch (cause) {
+        if (cause instanceof DOMException && cause.name === "AbortError") return;
+        error.hidden = false;
+        error.textContent = member + (signer ? say(" · Choose a new empty private folder.", " · 请选择新的空白私密文件夹。")
+          : say(" · Choose this owner’s folder containing only their new key.", " · 请选择仅含这位所有者新公钥的文件夹。"));
+      }
+    }, "secondary");
+  }
+  show();
+}
+function folderStatus() {
+  if (!links.size) return;
+  const box = add(main, "section", "", "folderStatus");
+  for (const member of links.keys()) connectFolder(box, member);
+  add(box, "p", say("Signed replies travel automatically. Keep both tabs open. Files remain until you remove them.",
+    "已签署的回复会自动传递。请保持双方页面打开，文件需自行清理。"));
+}
+
+async function receiveOwner(link: Link) {
+  if (busy || verified) return;
+  const ready = () => !busy && !proposal && !ended && !verified;
+  if (ended === "stop") {
+    const receipt = await link.take("receipt", () => !busy && !verified);
+    if (receipt) await verifyReceipt(receipt);
+    return;
+  }
+  if (!ready()) return;
+  for (const topic of (admission ? ["clean", "workaround"] as const : ["invitation"] as const)) {
+    const raw = await link.take(topic, ready);
+    if (!raw) continue;
+    output = "";
+    replyWindow = undefined;
+    const body = JSON.parse(raw);
+    if (topic === "invitation" ? body[0] !== "join" : body[0] !== "check" || body[3] !== topic) throw new Error();
+    await inspect(raw);
+    return;
+  }
+}
+
+// Deliver only an already signed owner answer. The room verifies the
+// signature against its own pending request. Never retry a lost POST.
+function deliver(link: Link, raw: string, expected: "join" | "check" | "stop") {
+  const message = JSON.parse(raw);
+  if (!Array.isArray(message) || message.length !== 3 || message[0] !== link.member
+    || (expected === "check" ? !["allow-once", "deny"].includes(message[1]) : message[1] !== expected)) throw new Error();
+  const proof = message[2];
+  const signature = (v: unknown) => typeof v === "string" && /^[0-9a-f]{128}$/.test(v);
+  if (expected === "join" ? !Array.isArray(proof) || proof.length !== 3 || !proof.every(signature)
+    : !signature(proof)) throw new Error();
+  const stop = expected === "stop";
+  if (stop) stopping = true; else delivering = true;
+  void post(stop ? "withdraw" : "reply", raw).catch(() => {
+    if (links.get(link.member) === link) manual(link.member);
+  }).finally(() => { if (stop) stopping = false; else delivering = false; });
+}
+
+async function exchange(link: Link) {
+  if (signer) {
+    if (verified || ended === "deny") return;
+    await link.check();
+    return receiveOwner(link);
+  }
+  const before = state;
+  if (!before || before.until <= Date.now()) return;
+  const current = () => state === before && !uncertain && before.until > Date.now();
+  const receipt = before.receipts.find(r => r.name === link.member);
+  if (receipt) return link.send("receipt", receipt.code, current);
+  if (["accepted", "failed"].includes(before.phase)) return;
+  await link.check();
+  const canStop = () => state === before && !stopping && !withdraw.disabled
+    && (before.phase !== "stopped" || before.receipts.length === 1);
+  if (canStop()) {
+    const raw = await link.take("stop", canStop);
+    if (raw) return deliver(link, raw, "stop");
+  }
+  const ready = () => current() && !busy && !delivering && !stopping && !withdraw.disabled;
+  if (!ready()) return;
+  const invite = before.invitations.find(i => i.name === link.member);
+  const check = before.pending?.name === link.member ? before.pending : undefined;
+  if (!invite && !check) return;
+  const scope = check ? JSON.parse(check.request)[3] as "clean" | "workaround" : undefined;
+  if (!check || Date.now() < check.deadline) {
+    await link.send(scope ?? "invitation", (invite ?? check)!.request,
+      () => state?.until === before.until && !uncertain && state.until > Date.now()
+        && (check ? state.pending === check && Date.now() < check.deadline
+          : state.invitations.some(i => i.request === invite?.request)));
+  }
+  if (!ready()) return;
+  const raw = await link.take(scope ? `${scope}-answer` : "join", ready);
+  if (raw) deliver(link, raw, scope ? "check" : "join");
+}
+function pollFolders() {
+  for (const link of links.values()) {
+    if (reading.has(link)) continue;
+    reading.add(link);
+    void exchange(link).catch(() => {
+      if (links.get(link.member) === link) manual(link.member);
+    }).finally(() => reading.delete(link));
+  }
+}
+window.setInterval(pollFolders, 500);
+window.addEventListener("focus", pollFolders);
+
 function outcomeControls() {
   const record = add(main, "div", "", "record");
   button(record, "report", say("Save outcome · JSON", "保存协作记录 · JSON"), () => post("report", null), "secondary");
@@ -216,6 +363,8 @@ function requester() {
     add(main, "h2", say("Connect two agents", "接入两位智能体"));
     add(main, "p", say("Obtain each public key directly from its owner over a trusted private channel. Verify the full keys before starting.",
       "通过可信的私密渠道向两位所有者分别索取公钥，开始前逐一核对完整公钥。"));
+    if (folderPicker()) add(main, "p", say("Optional automatic exchange · Choose one new private shared folder per owner. Only signed decisions can start work. Verify both keys before creating the room.",
+      "可选自动传递 · 每位所有者单独使用一个新的私密共享文件夹。签名回复将自动提交，创建房间前请分别核对公钥。"));
     const pair = add(main, "div", "", "pair");
     const choices: HTMLInputElement[] = [];
     const keys: HTMLTextAreaElement[] = [];
@@ -247,11 +396,16 @@ function requester() {
       const pin = field(card, id, member + say(" · Owner public key", " · 所有者公钥"));
       pin.placeholder = say("Paste the complete public key", "粘贴完整公钥");
       keys.push(pin);
+      connectFolder(card, member, pin);
     }
     if (available) add(main, "p", say("Optional clients use Magpie zcode/GLM-5.3-Flash to decide whether to volunteer. Paid calls require Mac and owner approval.",
       "开启客户端后，由 Magpie 的 zcode/GLM-5.3-Flash 决定是否认领。付费调用需本机和所有者确认。"));
     button(main, "start", say("Create a 10-minute room", "创建 10 分钟房间"), () => {
       const pins = keys.map(pin => pin.value.trim());
+      for (const [i, member] of ["Mira", "Jules"].entries()) {
+        const link = links.get(member);
+        if (link && link.pin !== pins[i]) throw new Error();
+      }
       const members = choices.filter(box => box.checked).map(box => box.value);
       return members.length ? post("zcode", { pins, members, zh }) : post("start", pins);
     });
@@ -266,8 +420,8 @@ function requester() {
     link.href = "/sign" + (zh ? "#zh" : "#en");
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    add(details, "p", say("Relay individual invitations and signed replies privately. Members use fixed rules by default. A browser run needs separate approval within two minutes.",
-      "分别私下传递邀请和签名回复。成员默认使用固定规则，每次浏览器检查都需要在两分钟内单独批准。"));
+    add(details, "p", say("Each owner can choose a new empty folder shared only with you. Connect the matching folder above or exchange codes privately. Each browser check needs approval within two minutes.",
+      "每位所有者可选择仅与你共享的新空文件夹。你在上方接入对应文件夹，也可私下手动传码。每次检查仍需在两分钟内单独批准。"));
     return;
   }
   if (uncertain) {
@@ -291,6 +445,7 @@ function requester() {
     failed: say("Decision unavailable", "未获得有效决策"),
   }[phase]);
   add(main, "p", say("Room expires at ", "房间到期时间 ") + time(until));
+  folderStatus();
   if (phase === "idle" || phase === "failed") {
     const gap = view.work.draft.phase === "open" ? say("Draft the release note", "起草发布说明")
       : describe(view.work.clean.phase === "open" ? "clean" : "workaround");
@@ -312,18 +467,19 @@ function requester() {
     add(main, "p", (invitations[0]!.name === "Jules" ? "Mira" : "Jules") + say(" joined. Waiting for the other signature.", " 已加入，等待另一位所有者签署。"));
   }
   if (phase === "enroll") for (const { name, request } of invitations) {
+    if (links.has(name)) continue;
     field(main, "invite" + name, say("Send privately to ", "私下发送给 ") + name + say("’s owner", " 的所有者"), request);
   }
   if (pending) {
     add(main, "p", pending.name + " · " + describe(JSON.parse(pending.request)[3]) + " · " + say("Reply by ", "截止 ") + time(pending.deadline));
     countdown(pending.name, pending.deadline);
-    field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
+    if (!links.has(pending.name)) field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
   }
   if (phase === "review") {
     add(main, "p", view.draft!.text);
     button(main, "accept", say("Accept v2 locally", "本地验收 v2"), () => post("accept", view.draft!.version));
   }
-  if (["enroll", "check", "review", "idle"].includes(phase)) {
+  if (links.size < 2 && ["enroll", "check", "review", "idle"].includes(phase)) {
     const reply = field(main, "reply", phase === "idle" ? say("Signed withdrawal", "签名撤回码") : say("Signed reply or withdrawal", "签名回复或撤回码"));
     button(main, "submit", say("Verify reply", "验证回复"), () => post("reply", reply.value.trim()));
   }
@@ -331,9 +487,10 @@ function requester() {
     const box = add(main, "section", "", "returnReceipt");
     add(box, "strong", say("Withdrawal received", "已收到撤回签名"));
     for (const { name, code } of state.receipts) {
+      if (links.has(name)) continue;
       field(box, "receipt" + name, say("Return privately to ", "私下发回给 ") + name + say("’s owner", " 的所有者"), code);
     }
-    add(box, "p", say("Send this receipt before clearing the room. The owner can verify the stop in the original signing tab.",
+    add(box, "p", links.size ? say("Keep the room open until each owner verifies their receipt. Send any visible code privately.", "请等待所有者核验回执再清除房间。若显示回执码，请私下转交。") : say("Send this receipt before clearing the room. The owner can verify the stop in the original signing tab.",
       "请在清除房间前发回此回执。所有者可在原签署页离线验证房间已停止。"));
   }
   if (phase === "stopped" && [view.work.clean, view.work.workaround].some(
@@ -485,6 +642,20 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
   if (action === "stop" || action === "deny") ended = action;
   proposal = undefined;
   render();
+  const link = links.get(name);
+  if (link) {
+    const topic = action === "join" || action === "stop" ? action
+      : request!.scope === "clean" ? "clean-answer" : "workaround-answer";
+    const signed = output;
+    try {
+      await link.send(topic, signed, () => signed === output && validWindow());
+      if (links.get(name) === link && signed === output) {
+        const notice = byId("relayNotice");
+        if (notice) notice.textContent = say("Saved in the private folder. Check receipt on the requester’s screen.",
+          "签名已写入私密文件夹。请在请求人页面确认是否生效。");
+      }
+    } catch { manual(name); }
+  }
 }
 async function verifyReceipt(code: string) {
   if (!admission || ended !== "stop" || !/^[0-9a-f]{128}$/.test(code)) throw new Error();
@@ -496,6 +667,15 @@ async function verifyReceipt(code: string) {
 }
 function owner() {
   add(main, "h2", name || say("Choose your member", "选择你的成员"));
+  const linked = links.has(name);
+  if (linked && !verified) {
+    folderStatus();
+    if (!admission && !ended) {
+      const compare = add(main, "details", "");
+      add(compare, "summary", say("Verify my public key", "核对我的公钥"));
+      field(compare, "folderKey", name, pin);
+    }
+  }
   if (!name) {
     for (const member of ["Mira", "Jules"]) button(main, member, member, async () => {
       const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]) as CryptoKeyPair;
@@ -509,20 +689,30 @@ function owner() {
       "验证通过 · 房间主机已确认你的撤回，本次协作已停止。"), "verified");
     add(main, "p", say("Earlier requests may still be billed.", "此前已发出的请求仍可能收费。"));
   } else if (ended === "stop") {
-    add(main, "p", say("Awaiting confirmation. Return the signed withdrawal privately and keep this tab open.",
+    add(main, "p", linked ? say("Waiting for the host receipt. Keep this tab open.", "等待主机回执，请保留此标签页。")
+      : say("Awaiting confirmation. Return the signed withdrawal privately and keep this tab open.",
       "等待确认。请私下发回撤回码，并保留此标签页。"), "awaitReceipt");
-    const input = field(main, "receiptCode", say("Receipt from the requester", "请求人发回的回执"));
-    input.maxLength = 600;
-    button(main, "verifyReceipt", say("Verify offline", "离线验证"), async () => {
-      try { await verifyReceipt(input.value.trim()); }
-      catch {
-        error.hidden = false;
-        error.textContent = say("Receipt did not verify. Check the member, room and complete code.",
-          "回执验证失败。请核对成员、房间和完整回执码。");
-      }
-    });
+    if (!linked) {
+      const input = field(main, "receiptCode", say("Receipt from the requester", "请求人发回的回执"));
+      input.maxLength = 600;
+      button(main, "verifyReceipt", say("Verify offline", "离线验证"), async () => {
+        try { await verifyReceipt(input.value.trim()); }
+        catch {
+          error.hidden = false;
+          error.textContent = say("Receipt did not verify. Check the member, room and complete code.",
+            "回执验证失败。请核对成员、房间和完整回执码。");
+        }
+      });
+    }
+  } else if (linked && !proposal && !ended) {
+    add(main, "p", admission ? say("Waiting for a check request.", "等待检查请求。") : say("Waiting for a private invitation.", "等待私密邀请。"));
   } else if (!ended && !proposal) {
     if (!admission) field(main, "pin", say("Give this public key to the requester", "把此公钥交给请求人"), pin);
+    if (!admission && folderPicker()) {
+      add(main, "p", say("Optional · Use a new empty folder shared only with the requester. Your public key and signed replies will be sent automatically. Your private key stays here.",
+        "可选 · 使用仅与请求人共享的新空文件夹。公钥与签名回复会自动传递，私钥留在本页。"));
+      connectFolder(main, name);
+    }
     const input = field(main, "code", admission ? say("Check request", "检查请求码") : say("Private invitation", "私密邀请"));
     button(main, "inspect", say("Review request", "查看请求"), async () => {
       output = "";
@@ -563,13 +753,16 @@ function owner() {
       "回执与本次邀请和撤回签名一致。现在可以关闭此标签页。"));
     return;
   }
-  add(details, "h2", output ? say("Send your reply", "发送你的回复") : say("Your consent", "你的授权"));
+  add(details, "h2", linked ? say("Private exchange", "私密传递") : output ? say("Send your reply", "发送你的回复") : say("Your consent", "你的授权"));
   if (output && !replyWindow?.expired) {
     if (replyWindow) add(details, "p", say("Signed locally. Only the requester can confirm delivery.",
       "已在本机签名。请在请求人页面确认是否生效。"), "signedLocally");
-    field(details, "output", say("Return privately to the requester", "私下发回给请求人"), output);
+    if (linked) add(details, "p", say("Check receipt on the requester’s screen.", "请在请求人页面确认是否生效。"), "relayNotice");
+    else field(details, "output", say("Return privately to the requester", "私下发回给请求人"), output);
   }
-  add(details, "p", say("Each check runs only against the host’s local demo in Chrome. A reply or withdrawal takes effect when the requester submits it. Closing this tab loses your key.",
+  add(details, "p", linked ? say("Each check runs against the host’s local demo. Only the host can confirm a signed reply. Closing this tab loses your key.",
+    "每次检查仅在主机上运行演示应用。签名回复需主机核验后才生效，关闭此标签页会丢失密钥。")
+    : say("Each check runs only against the host’s local demo in Chrome. A reply or withdrawal takes effect when the requester submits it. Closing this tab loses your key.",
     "检查仅在主机的 Chrome 上运行演示应用。回复或撤回需请求人提交后才生效。关闭此标签页会丢失密钥。"));
 }
 for (const [side, id] of [["leftFace", "openclaw"], ["rightFace", "hermes"]] as const) {
@@ -627,7 +820,7 @@ byId("language").onclick = () => {
       dest.checked = field.checked;
       dest.dispatchEvent(new Event("change"));
     }
-    else dest.value = field.value;
+    else if (dest) dest.value = field.value;
   }
 };
 render();

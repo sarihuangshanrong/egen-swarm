@@ -59,7 +59,9 @@ Your client may use its own model. See the [pairing guide](docs/acceptance.md#co
 
 To try [separate owner consent](docs/acceptance.md#signing-from-separate-devices),
 run `npm run owners`. Two people can approve the same release exercise
-from separate browsers. Each can use an offline signing page. This
+from separate browsers. Each can use an offline signing page. To skip
+copying codes, connect a [private folder per owner](docs/acceptance.md#optional-private-folder-exchange).
+The requester receives signed replies automatically. This
 exercise defaults to fixed rules. Each owner can authorize a separate
 client to make ZCode decisions. Chrome checks need their own approval.
 If a check goes unclaimed, the requester can share the missing evidence

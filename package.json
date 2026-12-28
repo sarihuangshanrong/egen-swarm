@@ -22,7 +22,7 @@
     "demo:security": "node src/security-demo.ts",
     "test:e2e": "node --test test/e2e/cli.test.ts test/e2e/recovery.test.ts test/e2e/channel.test.ts test/e2e/owners.test.ts test/e2e/approval.test.ts",
     "replay": "node scripts/build-replay.ts",
-    "test:browser": "npm run replay && node --test --test-concurrency=1 test/e2e/browser.test.ts test/e2e/desk.test.ts test/e2e/owners-web.test.ts",
+    "test:browser": "npm run replay && node --test --test-concurrency=1 test/e2e/browser.test.ts test/e2e/desk.test.ts test/e2e/owners-web.test.ts test/e2e/owner-folder.test.ts",
     "accept": "npm run check && npm run test:browser",
     "test:openclaw": "node scripts/verify-openclaw.ts && node scripts/interrupt-observer.ts",
     "measure:openclaw": "node scripts/measure-observer.ts",

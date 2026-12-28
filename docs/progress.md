@@ -571,7 +571,15 @@ Retest The [clock trials](evidence/README.md#can-a-signed-reply-outlive-the-chec
 
 Gap Owners still need ten manual transfers. Independent operation, matched live costs, Jev access and release reviews remain outstanding.
 
-Next Test an opt-in private folder per signer against the two-order ten-transfer baseline. Automate transport only. Preserve explicit consent, private keys in the tab, offline use and a manual fallback.
+Observed Completing the signed room required ten private transfers even with both signers available. Browser storage under a downloaded file cannot substitute for the origin's test filesystem.
+
+Decision Allow owners and the requester to opt into a fresh, dedicated shared folder per member. Keep private keys in signing tabs, verify every signed reply at the host and fall back to manual exchange on conflicts. No sync provider is configured.
+
+Retest The [folder controls](evidence/README.md#can-private-folders-carry-the-exchange) completed both orders with no copying. Four explicit signatures and one separate acceptance remained necessary. Denial, withdrawal, conflicting files and disconnection started zero checks. A lost reply required one read.
+
+Gap Browser-private storage proves local handoff only. Independent people on separately provisioned devices, matched live costs, Jev access, the original requester decision and independent release reviews remain outstanding.
+
+Next Exercise the downloaded signer with isolated browser profiles and a controlled private directory transport. Inject a delayed write and simultaneous withdrawal during an outstanding choice. Keep an actual independent-owner pilot separate. Resume Jev only after access changes.
 
 ## Stage 7 · Continuity
 

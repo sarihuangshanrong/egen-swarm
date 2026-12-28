@@ -2258,3 +2258,24 @@ the room lifetime. A host rejects a late reply even if it was signed
 in time. Allow nine seconds per simulated interaction, ten minutes per
 room and measure actual held time separately. Count checks, misses,
 deliveries, inference attempts and price for every trial.
+
+## Can two private folders replace the ten copy steps?
+
+Use the same synthetic offline release note, separate approval for
+each check and the two admission orders from the manual baseline.
+Give each signer an empty, dedicated browser test directory. Model a
+private shared folder by handing the same browser filesystem handle
+to the requester. Never open a user directory or start external sync.
+The trusted folder must be provisioned independently of the exercise.
+Require zero copied fields, two explicit enrollments, two explicit
+check decisions and one separate requester acceptance. Compare the
+first approval with a denial and an owner withdrawal. Test a wrong
+member, unrelated content, stale files, a dropped connection and
+manual recovery. A signer must never post to the room server.
+
+Allow nine seconds per local exchange and ten minutes per room.
+Reject cross-owner files, an overwritten file, an extra inference
+or browser call, a signature without an owner action or a duplicate
+submission. Count attempts, missing checks, time, verified results
+and inference dollars. Distinguish local browser storage from a real
+folder picker, cross-device replication or independent human review.

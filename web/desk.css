@@ -341,3 +341,10 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .owners #deadline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0;padding:10px 14px;border:1px solid #2f6969;border-radius:12px;color:var(--aqua);background:linear-gradient(105deg,#103737,#10253e)}
 .owners #deadline span{font-size:14px;font-variant-numeric:tabular-nums}
 .owners #deadline.urgent{border-color:#86504a;color:#ffbcad;background:#331f2d}
+
+.owners .folder{margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.owners .folder strong{color:var(--aqua);font-size:14px}
+.owners .folder button{margin:0;padding:8px 12px}
+.owners #folderStatus{margin:16px 0;padding:1px 14px 14px;background:linear-gradient(125deg,#0c3438,#112039);border:1px solid #27505c;border-radius:13px}
+.owners #folderStatus .folder{justify-content:space-between}
+.owners #folderStatus p{font-size:13px}
