@@ -51,7 +51,11 @@ and continuity evidence before a release decision.
   write cannot confirm delivery. The [owner
   exercise review](acceptance.md#reviewing-the-owner-exercise) checks
   the reported outcomes in both orders. Mixed sets show separate
-  configuration costs alongside the overall total. Operator independence requires
+  configuration costs alongside the overall total. The
+  [case comparison](acceptance.md#comparing-owner-cases) identifies missing
+  and repeated cases by configuration and enrollment order. Verify the
+  clocks and pricing sources before comparing latency or costs.
+  Operator independence requires
   separate review even when every recorded opinion is positive.
 - Participating goals can share a founding purpose, cited practices
   and reservations. A Gathering keeps discussion separate from jointly
@@ -77,18 +81,18 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [mixed cost checkpoint](evidence/README.md#are-the-mixed-cost-archives-reproducible)
-at `cbc844e` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [owner comparison checkpoint](evidence/README.md#can-the-owner-comparison-be-reproduced-offline)
+at `dbb9696` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 422 files and matched byte for
+dependencies. The archives contained 427 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 483/483 | 41/41 | 41/41 | 4/4 |
-| 26.15.0 | 11.21.3 | 483/483 | 41/41 | 41/41 | 4/4 |
+| 22.19.0 | 10.9.3 | 484/484 | 41/41 | 41/41 | 4/4 |
+| 26.15.0 | 11.21.3 | 484/484 | 41/41 | 41/41 | 4/4 |
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git
@@ -106,7 +110,7 @@ A skipped platform test leaves that configuration unverified.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The minimum runtime finished with 99,720 ms to spare.
+The minimum runtime finished with 100,197 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

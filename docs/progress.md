@@ -1025,7 +1025,11 @@ Gap A shared local rehearsal cannot stand in for independently operated accounts
 
 Retest [Real approval windows](evidence/README.md#same-ten-cases-with-real-deadlines) paired ten cases in both orders. The four verified rooms averaged 5.46 seconds on rules and 16.42 seconds on installed scripted clients. Both sets included all six stops and no repeated launch. These observations cannot establish model latency or savings.
 
-Next Verify both offline source archives and run the read-only comparison from each runtime on the included packets. Check the earliest outstanding live evidence before advancing.
+Retest [Offline owner comparison](evidence/README.md#can-the-owner-comparison-be-reproduced-offline) returned byte-identical reports from both verified archives. Each runtime passed 566 acceptance and four rollback checks.
+
+Gap Magpie still listed GLM-5.3-Flash. The no-inference mixed plan reported a shortfall of one Jev request and unverified pricing. The previous HTTP 451 remains unresolved. No independent owner evidence arrived.
+
+Next Check whether someone reading the shared goal can follow the member who claimed a check without asking for help, changing the claim or following a later connection by mistake.
 
 ## Stage 7 · Continuity
 

@@ -5579,3 +5579,24 @@ Some cases ran concurrently. The clients used different processes
 and exchange steps. These figures cannot isolate inference latency.
 The two sets were automated on one host and establish no live
 quality, savings or owner independence.
+
+## Can the owner comparison be reproduced offline?
+
+**2026-12-28 · Local Git archive, macOS arm64.** Two sequential
+exports of `dbb9696` each matched the 427 paths and bytes in Git
+and an independent archive of the same revision. Their SHA-256 was
+`2fd0a1bbe74ea555047677099abd80747de27402182b214d2f32a20fb5310130`.
+
+| Node | Offline install (ms) | Acceptance (ms) | Prior host checks (ms) |
+| --- | ---: | ---: | ---: |
+| 26.15.0 | 1,578 | 188,732 | 379 |
+| 22.19.0 | 1,585 | 199,803 | 471 |
+
+Each run passed 484 unit and integration, 41 CLI and 41 browser
+tests within 300 seconds, plus all four upgrade and rollback tests.
+There were no skips. Running the [comparison](../acceptance.md#comparing-owner-cases)
+from each extracted tree on its included packets produced the same
+output as the working directory, SHA-256
+`ca092871aea872e93f838df0f6c3e254333ca331ed25a4b20ca9c2010bcfee75`.
+This reproduced case coverage only. Neither archive establishes
+independent owners or live pricing. Both remained local.
