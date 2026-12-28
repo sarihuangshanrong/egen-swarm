@@ -1029,7 +1029,15 @@ Retest [Offline owner comparison](evidence/README.md#can-the-owner-comparison-be
 
 Gap Magpie still listed GLM-5.3-Flash. The no-inference mixed plan reported a shortfall of one Jev request and unverified pricing. The previous HTTP 451 remains unresolved. No independent owner evidence arrived.
 
-Next Check whether someone reading the shared goal can follow the member who claimed a check without asking for help, changing the claim or following a later connection by mistake.
+Observed [Following a claim](evidence/README.md#who-claimed-this-check) failed with both a desktop click and a phone keyboard. The plain name did not select anyone.
+
+Decision Connect the holder portrait to the same public view as an activity entry. Only a currently admitted member gets a button. Keep requesting help separate.
+
+Retest Both selections focused the correct agent with no mutation request. A returning client did not inherit the previous activity. Two distinct claims fit a 320-pixel layout.
+
+Gap A local MCP pair and a sample agent can test navigation but cannot establish independent participation, matched costs or the original requester's decision.
+
+Next Check the full desk revision on both offline runtimes, including mobile help requests and rollback. Check whether an off-page holder is reachable without changing the current claim.
 
 ## Stage 7 · Continuity
 

@@ -519,20 +519,27 @@ function activityText(e: View["events"][number]) {
   };
   return label[e.type] ?? e.message;
 }
+function followButton(peer: Peer, cls: "holder" | "actor") {
+  const inspect = node("button", "", cls);
+  inspect.ariaLabel = tr("Follow ", "关注 ") + peer.name;
+  inspect.append(avatar(peer));
+  if (cls === "holder") {
+    inspect.style.setProperty("--tint", tone(peer));
+    inspect.append(node("b", peer.name));
+  }
+  inspect.onclick = () => {
+    if (el<HTMLDialogElement>("activity").open) el<HTMLDialogElement>("activity").close();
+    selectPeer(peer.id);
+    el("sky").scrollIntoView({ block: "nearest" });
+    el("nodes").querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  };
+  return inspect;
+}
 function eventItem(e: View["events"][number]) {
   const li = node("li", "");
   const peer = snapshot?.peers.find(p => p.name === e.actor && admitted(p));
   if (peer) {
-    const inspect = node("button", "", "actor");
-    inspect.ariaLabel = tr("Follow ", "关注 ") + peer.name;
-    inspect.append(avatar(peer));
-    inspect.onclick = () => {
-      if (el<HTMLDialogElement>("activity").open) el<HTMLDialogElement>("activity").close();
-      selectPeer(peer.id);
-      el("sky").scrollIntoView({ block: "nearest" });
-      el("nodes").querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
-    };
-    li.append(inspect);
+    li.append(followButton(peer, "actor"));
   } else {
     li.append(node("span", e.actor.slice(0, 1).toUpperCase(), "initial"));
   }
@@ -671,9 +678,9 @@ function render(data: State, setup: boolean) {
   el("work").replaceChildren(...(["draft", "clean", "workaround"] as const).map(scope => {
     const { holder, phase } = view.work[scope];
     const row = node("div", "", "slot" + (holder ? " held" : ""));
-    row.append(node("span", labels[scope]), node("span", holder ?? tr("Open", "待认领"), holder ? "holder" : "open"));
+    row.append(node("span", labels[scope]));
     if (scope === "draft" && view.draft) {
-      row.replaceChildren(row.firstChild!, node("strong", "v" + view.draft.version + " · "
+      row.append(node("strong", "v" + view.draft.version + " · "
         + (view.accepted ? tr("Accepted", "已验收") : tr("For review", "待审阅"))));
     } else if (phase === "verified") {
       const event = view.events.find(e => e.type === "sandbox.observed" && e.scope === scope);
@@ -682,13 +689,18 @@ function render(data: State, setup: boolean) {
       row.className = "slot verified";
       row.replaceChildren(node("span", result), node("code", event?.sources?.[0] ?? "", "tag"));
     } else if (phase === "in-flight" || phase === "unknown") {
-      row.replaceChildren(row.firstChild!, node("strong", phase === "in-flight" ? tr("Checking…", "检查中…")
+      row.append(node("strong", phase === "in-flight" ? tr("Checking…", "检查中…")
         : tr("Awaiting receipt", "等待回执")));
     } else if ((scope !== "draft" || (data.checks && view.work.clean.phase === "verified"
       && view.work.workaround.phase === "verified")) && phase === "open" && active.some(p => p.native?.phase !== "limit")) {
       const ask = node("button", tr("Request help", "发出请求"), "secondary");
       ask.onclick = () => send("ask", scope);
-      row.replaceChildren(row.firstChild!, ask);
+      row.append(ask);
+    } else if (holder) {
+      const peer = peers.find(p => p.name === holder && admitted(p));
+      row.append(peer ? followButton(peer, "holder") : node("span", holder, "holder"));
+    } else {
+      row.append(node("span", tr("Open", "待认领"), "open"));
     }
     return row;
   }));

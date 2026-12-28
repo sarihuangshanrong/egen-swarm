@@ -112,13 +112,17 @@ nav .here:after{position:absolute;content:"";bottom:-1px;left:0;right:0;height:2
 .stream{border-bottom:1px solid var(--line)}
 .goal{margin:19px 0;font-size:19px;line-height:1.5;font-weight:560}
 .slot{padding:11px 0;border-top:1px solid #202c3c;font-size:13px;color:#bccae1;gap:6px}
-.slot span:first-child:before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;border:1.5px solid #71809a;border-radius:50%}
+.slot>span:first-child:before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;border:1.5px solid #71809a;border-radius:50%}
 .slot.verified span:first-child:before{content:"✓";border:0;color:var(--aqua);font-size:14px}
 .slot.verified code{background:#182b3e;color:#9fcaed}
 .slot button,.slot code,.slot strong{flex:none}
 .slot strong{font-size:12px;color:#f4c988}
 .slot button{font-size:12px;padding:4px 8px}
 .holder{overflow-wrap:anywhere;color:var(--aqua);max-width:45%}
+.slot button.holder{color:var(--tint);background:color-mix(in srgb,var(--tint) 7%,transparent);border-color:color-mix(in srgb,var(--tint) 30%,transparent);padding:4px 11px 4px 4px;border-radius:22px}
+.slot button.holder:is(:hover,:focus-visible){border-color:var(--tint);box-shadow:0 0 15px color-mix(in srgb,var(--tint) 20%,transparent)}
+.holder .avatar{width:26px;height:26px}
+.holder b{min-width:0;line-height:1.4}
 .open{color:var(--muted)}
 .check{background:linear-gradient(126deg,#142a38,#111f32);border:1px solid #244759;border-radius:13px;padding:16px;margin-top:13px}
 .check p,.note,footer,.check small,#settings aside{color:var(--sub);font-size:13px}

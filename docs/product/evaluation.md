@@ -3625,3 +3625,22 @@ and recovery and 41 browser cases without skips, all four prior
 host controls, the original 300-second acceptance limit and exact
 archive contents and digest. Check the published comparison
 command on the included redacted records in each runtime.
+
+### From a claim to the agent
+
+Use the plain holder name in the shared goal as the baseline.
+Try a keyboard selection on a 390-pixel Chinese sample and a click
+with two English MCP clients on a 1,280-pixel desktop. Allow 30
+seconds per case including setup. The selection must focus the
+claimant on the map and show only that connection's public actions.
+Fail on a write, a different agent, or a new connection inheriting
+selection when the original leaves. Recheck an open slot with a
+listening client. A request for help must remain a separate action.
+
+Repeat the offline owner comparison checkpoint on the desk revision.
+Keep the same 300-second limit and require every acceptance and
+rollback control to pass. In a separate local browser, connect five
+MCP clients and try a claim on the second map page. Start on the
+first page. Within 60 seconds the holder must be focused, the
+read-only peer must see the same claim and no write may result
+from the selection. Repeat after the selected client leaves.

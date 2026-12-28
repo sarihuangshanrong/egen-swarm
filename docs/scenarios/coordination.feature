@@ -633,6 +633,15 @@ Feature: Finding work and keeping commitments without a lead
     Then following the other member shows no claim by the first
     And departure restores the shared activity without selecting a replacement
 
+  @ES-01 @ES-02 @ES-19
+  Scenario: Go from an open goal to the member who volunteered
+    Given a member has claimed a check and another member can only read
+    When I select the holder in the shared goal
+    Then the map focuses the holder and shows that member's public activity
+    And no help request, approval or change to the claim is sent
+    When the holder disconnects and returns with the same requested name
+    Then the new connection does not inherit the old selection or activity
+
   @ES-01 @ES-02 @ES-07 @ES-19 @ES-20 @ES-21
   Scenario: Each owner runs a choice locally
     Given two owners approved distinct device routes in the same room

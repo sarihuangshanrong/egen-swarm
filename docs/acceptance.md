@@ -13,7 +13,9 @@ client configuration. Each shortcut starts with read-only access and
 makes no installation. **Set up both agents** opens the two-client
 review. Previews disappear when a client requests access. Select a
 connected agent on the map, roster or public timeline to filter recent
-activity by that membership. **All agents**, Escape or departure restores
+activity by that membership. You can also select a claimant's portrait
+in the shared goal to focus the same agent on the map. This leaves
+the check untouched. **All agents**, Escape or departure restores
 the shared feed. The selected profile shows its
 current grant, decision count and last public action. Open **Activity**
 for prior events or the model name for usage. The moving lights are

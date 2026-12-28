@@ -66,7 +66,11 @@ for (const width of [1280, 390]) {
         await page.click("#example");
         await page.locator(".slot.held").waitFor();
         assert.equal(await page.innerText(".holder"), "Pip");
-        await page.click(".orbit");
+        const before = mutations.slice();
+        await page.locator(".holder").press("Enter");
+        assert.ok(await page.isVisible('.orbit[aria-pressed=true]:focus'));
+        assert.deepEqual(mutations, before);
+        assert.ok(await fits());
         assert.match(await page.innerText("#focus"), /Pip/);
         assert.deepEqual(await page.locator("#recent strong").allTextContents(), ["Pip"]);
         await page.click("#unfollow");
@@ -126,7 +130,12 @@ for (const width of [1280, 390]) {
         assert.equal((await b.call("read")).view.work.clean.holder, "Mira");
         await page.locator(".holder").waitFor();
         const mira = page.locator(".orbit").filter({ hasText: "Mira" });
-        await mira.click();
+        const before = mutations.slice();
+        await page.click(".holder");
+        assert.ok(await mira.evaluate(el => el === document.activeElement));
+        assert.equal(await mira.getAttribute("aria-pressed"), "true");
+        assert.deepEqual(mutations, before);
+        assert.equal((await b.call("read")).view.work.clean.holder, "Mira");
         assert.equal(await page.innerText("#focus p:first-of-type"), "MCP · Volunteer");
         assert.equal(await mira.locator("small").innerText(), "Task claimed");
         assert.equal(await page.locator(".orbit").filter({ hasText: "Jules" }).locator("small").innerText(), "Read only");
@@ -142,6 +151,8 @@ for (const width of [1280, 390]) {
         assert.equal((await a.call("read", {}, true)).type, "disconnected");
         assert.equal((await b.call("read")).view.work.clean.phase, "open");
         const c = await connect("Mira", "volunteer");
+        assert.ok(await page.isHidden("#focus"));
+        assert.equal(await page.locator(".holder").count(), 0);
         await c.row.locator(".agent").click();
         assert.match(await page.innerText("#feedTitle"), /Mira-2/);
         assert.equal(await page.locator("#recent strong").count(), 0);
@@ -242,7 +253,7 @@ test("Desk keeps listening after a browser closes and shows the next request on 
     assert.equal(await page.isVisible("#paid"), false);
     const requested = page.waitForResponse(res => res.url() === desk.url + "/desk"
       && res.request().postDataJSON()?.action === "ask");
-    await page.locator(".slot button").click();
+    await page.getByRole("button", { name: "发出请求" }).click();
     assert.equal((await requested).status(), 200);
     await page.close();
     assert.equal(context.pages().length, 0);
@@ -316,7 +327,7 @@ test("Desk checks a real empty and configured browser cache before requester rev
     await page.click("#connect");
     await page.click("#native");
     for (const ref of ["run/42", "run/43"]) {
-      if (ref === "run/43") await page.click(".slot button");
+      if (ref === "run/43") await page.getByRole("button", { name: "发出请求" }).click();
       await page.click(".review");
       await page.locator(".allow").waitFor();
       assert.equal(await page.locator("#draft .accept").count(), 0);

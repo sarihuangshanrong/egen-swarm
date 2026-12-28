@@ -5600,3 +5600,25 @@ output as the working directory, SHA-256
 `ca092871aea872e93f838df0f6c3e254333ca331ed25a4b20ca9c2010bcfee75`.
 This reproduced case coverage only. Neither archive establishes
 independent owners or live pricing. Both remained local.
+
+## Who claimed this check?
+
+**2026-12-28 · Local browser with scripted clients.** Selecting the
+plain holder name failed to focus its map portrait in both baseline
+cases. Retests used the same [selection criteria](../product/evaluation.md#from-a-claim-to-the-agent).
+
+| Input | Baseline (ms) | Retest (ms) |
+| --- | ---: | ---: |
+| Desktop click, two MCP processes | 7,280 failed | 10,606 passed |
+| Phone keyboard, sample member | 755 failed | 1,204 passed |
+
+Times include setup and teardown. Baselines stopped at the first
+failed assertion. Both retests selected the right agent and filtered
+the public feed without a write. A read-only peer still saw the same
+claim. Removing the holder cleared the selection. Reusing its requested
+name did not inherit its feed. A separate Chinese run with both clients
+and Pip took 9,080 ms. Two different claims fit at 320 and 390 pixels.
+The separate mobile help request still reached the listener.
+The navigation probes requested no inference and ran no checks on the
+demo app. Both browser results were missing by design, with zero
+deliveries and no defined cost per delivery.
