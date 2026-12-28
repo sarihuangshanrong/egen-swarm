@@ -4556,3 +4556,58 @@ The acceptance run passed 480 unit and integration checks, 41 CLI
 cases and 35 browser checks. A read-only repository query still
 reported private vulnerability reporting disabled. No release or
 repository setting changed.
+
+## Can the new request counters be reproduced offline?
+
+Two source rehearsals of `294c2de` on macOS 15.2 arm64 and Chrome
+159.0.8154.113 passed [the checkpoint](../product/evaluation.md#reproduce-the-decision-accounting-checkpoint)
+without retries or skips. Each fresh installation ran 480 unit and
+integration checks, 41 CLI cases, 35 browser checks and four extra
+previous-host recovery checks. The [prior revision](#can-a-clean-archive-reproduce-the-folder-handoff)
+had 414 files, four fewer unit and integration checks and eight fewer
+browser checks. The installed-client suite is separate.
+
+| Runtime | Offline install | Acceptance | Previous host | Margin to 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Node 22.19.0 and npm 10.9.3 | 1,559 ms | 287,030 ms | 409 ms | 12,970 ms |
+| Node 26.15.0 and npm 11.21.3 | 1,591 ms | 275,168 ms | 353 ms | 24,832 ms |
+
+The retained archives matched byte for byte. Both contained the same
+417 files as the committed manifest. The archive SHA-256 was
+`b563c250016aec3e82e5ce4407943a93237f6a2313714b94f09627906bd1ecb1`.
+Rechecking both reports against the archived bytes, current test
+counts and exact revision found no mismatch. Both installations used
+the same machine. This development build was neither selected for
+release nor published.
+
+## Do three packaged participants still cooperate?
+
+The [three-copy test](../product/evaluation.md#can-the-checked-archive-start-all-three-participants)
+used the retained Node 26 archive from `294c2de`. Outside the checkout,
+extract once per role and run `npm ci --offline --no-audit --no-fund --ignore-scripts`
+in each extracted root with a fresh installation home and the same
+local npm cache. Extraction plus installation took 1,776 ms for the
+requester, 1,665 ms for Mira and 1,506 ms for Jules. The archive tool
+warned about the shell locale but completed all three extractions.
+TypeScript, Playwright Core and ws each resolved inside the relevant
+copy. None contained the desk directory or a project environment file.
+
+Run the packaged requester with `startOwners(0, undefined, undefined, "local")`
+and the packaged `scripts/owner-agent.ts` entry with `--rehearsal`
+for each member. Only that member's launcher is available to its
+process. The test driver used the existing Chrome and folder fixtures,
+three fresh loopback services and isolated browser contexts per room.
+There was no paid engine. The times include process and browser teardown.
+
+| Enrollment and outcome | Wall ms | Decisions | Checks launched | Missing | Verified |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mira first, accept | 18,022 | 4 | 2 | 0 | 1 |
+| Jules first, accept | 18,279 | 4 | 2 | 0 | 1 |
+| Jules first, withdraw | 13,220 | 3 | 0 | 2 | 0 |
+
+Both accepted rooms returned supported v2 receipts to both owners.
+The third room verified one withdrawal at v1 and delivered the stop
+to the other device. No page error or cross-origin browser call was
+observed. Scripted inference cost USD 0 per simulated delivery.
+The three copies shared one Mac, installed binaries and an automated
+operator. They do not demonstrate independent operators or real sync.

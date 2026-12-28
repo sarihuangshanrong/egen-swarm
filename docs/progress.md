@@ -859,7 +859,15 @@ Retest Both supported Node versions reproduced the [zero-request case](evidence/
 
 Gap No local simulation can verify the operators or the provider invoice. The live comparison and original requester decision remain outstanding.
 
-Next Rehearse a clean installation of the current owner pages under both supported Node versions. The last archive predates installation diagnosis and the failed-turn accounting changes. Preserve the existing acceptance timeout, inspect any overrun and compare artifacts before the field handoff.
+Observed The installation driver shared dependencies with its checkout. The previous offline archive omitted installation diagnosis and the new billing controls.
+
+Decision Compare both archive builds. Install the same checked source in three independent directories and run both orders and withdrawal against the packaged services.
+
+Retest The [three installed copies](evidence/README.md#do-three-packaged-participants-still-cooperate) produced two scripted v2 receipts per accepted room and one verified withdrawal across three attempts. Neither owner needed the other launcher.
+
+Gap One Mac, mirrored test folders and synthetic operators cannot show independent field operation or provide live charges. The original requester decision, Jev access and matched comparisons are outstanding.
+
+Next Check version drift before a field handoff. Compare the prior and current archived owner pages against the same requester. Test whether operators can distinguish incompatible grant or accounting behavior before approval without disclosing local paths, keys or identities.
 
 ## Stage 7 · Continuity
 
@@ -992,5 +1000,13 @@ Decision Rebuild the same committed revision in both environments, keep the prev
 Retest The [transfer checkpoint](evidence/README.md#can-a-clean-archive-reproduce-the-folder-handoff) matched across 414 files and passed 544 acceptance and four prior-host checks on each runtime without skips.
 
 Gap Both runs used one Mac. The live reviews, a verified reporting route and a reviewed release revision remain open.
+
+Observed The expanded owner suite changed the source manifest and reduced the margin to the release acceptance deadline. A read-only GitHub check still returned disabled for private vulnerability reporting.
+
+Decision Rehearse the same committed source on both runtimes without competing installations or adjusted deadlines.
+
+Retest The [decision accounting archives](evidence/README.md#can-the-new-request-counters-be-reproduced-offline) matched across 417 files and passed 556 acceptance and four previous-host checks per runtime. The minimum runtime had 12,970 ms left in its acceptance window.
+
+Gap The verified source is a development checkpoint on a single Mac. A confirmed reporting route, both live reviews and a reviewed release revision are still missing.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

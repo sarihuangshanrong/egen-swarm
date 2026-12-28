@@ -3036,3 +3036,25 @@ previous-host checks per installation. Retain each failure, keep
 the 300-second command deadline and reject any skipped case. The
 separate installed client experiments do not run in the source
 archive. Do not query private accounts or publish either artifact.
+
+### Can the checked archive start all three participants?
+
+Use the offline archive at 294c2de. The existing installed-client
+fixture links the developer's dependency directory. A source-only
+handoff must work without it. Extract three copies to distinct fresh
+directories outside the checkout, run a separate locked offline
+installation in each with no install scripts, and check dependency
+resolution stays in each copy. Allow 60 s per installation.
+Start the requester on an ephemeral loopback port using the packaged
+application without a paid route. Start each owner with its own
+launcher and an absent peer path, using rehearsal mode. Do not
+carry over credentials, desk state or personal CLI sessions.
+
+Test both enrollment orders with mirrored test folders. Within 60 s
+per room including teardown require four decision requests, two
+checks, one supported v2 and receipts on both owner pages. In another
+room withdraw at the first approval. Require three decisions, no
+check launch, a verified withdrawal and a stop at the peer. Retain
+the original failures, exported check counts and scripted provenance.
+A fixture inference price cannot establish live spend or operator
+independence.

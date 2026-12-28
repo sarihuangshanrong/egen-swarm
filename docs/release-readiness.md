@@ -50,18 +50,18 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [folder handoff checkpoint](evidence/README.md#can-a-clean-archive-reproduce-the-folder-handoff)
-at `aef3aa4` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [decision accounting checkpoint](evidence/README.md#can-the-new-request-counters-be-reproduced-offline)
+at `294c2de` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 414 files and matched byte for
-byte. The separate six-case installed-client exercises used scripted
-responses on this Mac. These results cover only the stated versions
+dependencies. The archives contained 417 files and matched byte for
+byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
+used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 476/476 | 41/41 | 27/27 | 4/4 |
-| 26.15.0 | 11.21.3 | 476/476 | 41/41 | 27/27 | 4/4 |
+| 22.19.0 | 10.9.3 | 480/480 | 41/41 | 35/35 | 4/4 |
+| 26.15.0 | 11.21.3 | 480/480 | 41/41 | 35/35 | 4/4 |
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git
