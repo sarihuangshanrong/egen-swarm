@@ -270,7 +270,10 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
   t.mock.method(console, "log", () => {});
   assert.throws(() => check(model, "fixture"), /Missing complete priced/);
   assert.throws(() => check("zhipu/glm-5.3-flash", "live"), /same Magpie route/);
-  assert.doesNotThrow(() => check(model, "live"));
+  assert.throws(() => check(model, "live"), /independent owner/);
+  const { copyFileSync } = await import("node:fs");
+  copyFileSync(join(import.meta.dirname, "../docs/evidence/2026-12-28-owner-field.json"), join(dir, "operators.json"));
+  assert.throws(() => check(model, "live"), /independent owner/);
 });
 
 test("Gateway rechecks keep one export and cannot extend the price deadline", async () => {

@@ -42,6 +42,7 @@ import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 import { reproducedRevisions, revisionDeadline, revisionResults } from "./revision-metrics.ts";
 import { methodDeadline, methodResults } from "./method-metrics.ts";
 import { ownerResults as continuityResults } from "./owner-continuity-metrics.ts";
+import { reviewedField } from "./owner-field.ts";
 import { limitMs, ownerExperiments, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
@@ -55,6 +56,7 @@ export function evidence(root: string, roadmap: string) {
   const mixed = new Set<string>();
   let transfer = false;
   let revisions = false;
+  let operators = false;
   const reports = readdirSync(root).filter(file => file.endsWith(".json")).map(file => {
     const raw = readFileSync(resolve(root, file), "utf8");
     assert.doesNotMatch(raw, /"(responseId|apiKey|ticket|marker|pin|signature|owner|prompt|memories|headers|authorization|privateText)"\s*:/i);
@@ -63,6 +65,13 @@ export function evidence(root: string, roadmap: string) {
     return { file: data.inference === "simulated" ? file + " [simulated]" : file, data };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "owner-field") {
+      const { reviewed, summary } = reviewedField(data);
+      if (reviewed) operators = true;
+      console.log(file, summary.verified, "deliveries ·", summary.missingChecks, "missing checks ·",
+        summary.disputed, "disputes ·", reviewed ? "operator review recorded" : "operator review outstanding");
+      continue;
+    }
     const metered = data.inference === "live" && Object.values(routes).some(route => route.model === data.model);
     const rate = data.jevPricing ?? data.jevUsdPerRequest;
     let comparisonRoute = data.model;
@@ -642,6 +651,7 @@ export function evidence(root: string, roadmap: string) {
     assert.ok(paired.size, "Missing priced, matched Jev and Pi evidence");
     assert.ok(mixed.size, "Missing complete priced mixed attention comparison");
     assert.ok([...paired].some(model => mixed.has(model)), "Comparisons require the same Magpie route and Jev pricing basis");
+    assert.ok(operators, "Missing independent owner field review");
   }
   if (/^\| 7 · [^|]+\| Verified /m.test(roadmap)) {
     assert.ok(transfer, "Missing complete transfer controls");

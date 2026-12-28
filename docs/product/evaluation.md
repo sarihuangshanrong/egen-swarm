@@ -2521,3 +2521,32 @@ from delivery, or if raising a discrepancy changes acceptance, launches
 work, discloses a proof in the saved summary or establishes independent
 human participation. A signer disagreeing with an accepted draft is the
 counterexample to treating delivery as consensus.
+
+### Do matched prices imply independent operation?
+
+Run the current matched-price fixture with the roadmap marked Verified
+in memory. It has neither owners nor a field review. This is the
+counterexample. Repeat after requiring a separate review of operator
+evidence. An automated pair, including one with two positive opinions,
+must remain ineligible.
+
+For a field review, collect one fresh room per case in both enrollment
+orders. Compare ordinary acceptance with a status read after the first
+check and before the second. The read measures recovery capability.
+Only an observer can attest to a lost reply. Separately let the first
+approval expire, withdraw the checking member while it is pending, or
+deny it. Probe a misdirected request before allowing it. Allow ten
+minutes per live room and two minutes per approval. Require one
+execution of each check on success and zero for the six stops.
+
+Exercise the same ten cases with automated keys, a controlled clock
+for expiry, rules and local Chrome. Allow 30 seconds per automated room.
+Report every attempt, elapsed time, verified deliveries, launches,
+missing checks, disputed results and inference USD per verified delivery.
+Recheck with a missing case, duplicate export, disputed opinion, wrong
+order, unmatched price, extra private field and stale reviewer record.
+Require a separate human review covering authentication, operator
+independence, runtime isolation, real client decisions, refusal of the
+unrelated signer, recovery and the absence of disclosure. No code can
+verify the people behind keys. Human review cannot replace missing
+observations, and pricing alone cannot satisfy this gate.

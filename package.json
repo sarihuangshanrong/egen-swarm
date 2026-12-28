@@ -68,6 +68,7 @@
     "upgrade:room": "node scripts/upgrade-room.ts",
     "test:recovery": "node --test test/e2e/recovery.test.ts",
     "measure": "node scripts/measure.ts",
+    "review:owners": "node scripts/review-owners.ts",
     "owners": "node scripts/owners.ts",
     "verify:owner-models": "node scripts/verify-owner-models.ts"
   },

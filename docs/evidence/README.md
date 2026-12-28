@@ -6,6 +6,41 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can matched prices establish independent operation?
+
+**2026-12-28 · Automated controls.** A temporary matched-price
+fixture labeled live passed the earlier Stage 6 evidence check without
+an owner report. It simulated 16 Jev sends, 32 Pi sends, 18 verified
+deliveries across three arms and zero missed wakes. The new check
+rejected it both alone and with the [ten automated room exports](2026-12-28-owner-field.json).
+The fixture makes no claim about provider availability or cost.
+
+The [owner exercise](../acceptance.md#reviewing-the-owner-exercise)
+used two automated keys per room, fresh restricted workers, a local
+rules policy and actual Chrome checks of the demo app. Both owners
+confirmed all four supported releases. Every room rejected a
+wrong-member decision. The recovery arm discarded the first response
+and read status before the next approval. Times below measure the
+harness through the final observation, excluding worker teardown.
+
+| Room | Mira first ms | Jules first ms | Deliveries | Launches | Missing checks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal acceptance | 2,681 | 1,024 | 2 | 4 | 0 |
+| Recovered after first check | 1,031 | 1,045 | 2 | 4 | 0 |
+| First approval expired | 89 | 91 | 0 | 0 | 4 |
+| Checking owner withdrew | 92 | 89 | 0 | 0 | 4 |
+| First check denied | 93 | 87 | 0 | 0 | 4 |
+
+The ten attempts took 6,322 ms in total. The two expiry cases advanced
+the room clock by 120 seconds each. The packet therefore records
+246,294 ms of room time, including those advances. The four verified
+deliveries cost $0 each for inference under rules. The six blocked
+attempts have no unit price. No provider calls occurred. Neither the
+eight positive opinions nor a clean automated matrix establishes
+independent operators or live model behavior. Missing, duplicate and
+misordered rows, contradictory totals, an unmatched price, a stale
+assessment and an unresolved disagreement failed review in tests.
+
 ## Can each owner check what the agents changed?
 
 **2026-12-28 · Automated synthetic release.** At baseline, the

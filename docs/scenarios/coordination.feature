@@ -606,3 +606,11 @@ Feature: Finding work and keeping commitments without a lead
     Then the requester sees both opinions without reopening any work
     And the saved result counts each opinion once without identifying a signer
     And independent human participation remains unverified
+
+  @ES-01 @ES-07 @ES-09 @ES-19 @ES-20
+  Scenario: The requester reviews operator evidence separately from pricing
+    Given two enrollment orders and ten saved owner outcomes
+    When both scripted signers confirm the same two supported releases
+    Then the reviewer can count the checks and stopped attempts
+    But neither review counts nor matched model prices establish independent ownership
+    And a missing control or a disputed result remains visible

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
+import { createPublicKey, verify } from "node:crypto";
 import { ownerClient } from "../scripts/two-owners.ts";
 import { ownerReport } from "../scripts/owner-report.ts";
 import { ownerRoom } from "../scripts/owner-room.ts";
@@ -8,30 +8,7 @@ import { deskUsage } from "../scripts/desk-usage.ts";
 import { volunteerPrompt } from "../scripts/local-runtime.ts";
 import { zcodeModel } from "../src/magpie.ts";
 import { startOwners } from "../scripts/owners.ts";
-
-function owner(name: string) {
-  const pair = generateKeyPairSync("ed25519");
-  const signature = (text: string) => sign(null, Buffer.from(text), pair.privateKey).toString("hex");
-  return {
-    name, pin: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
-    enroll(invite: string, bad = false) {
-      const [, , statement, ticket] = JSON.parse(invite);
-      const proof = [signature(statement), signature("Egen Swarm local approval v1/" + (bad ? "0" : ticket))];
-      proof.push(signature(JSON.stringify(["Egen Swarm invitation consent v1", invite])));
-      return JSON.stringify([name, "join", proof]);
-    },
-    review(invite: string, code: string, verdict: string) {
-      const text = JSON.stringify(["Egen Swarm outcome review v1", invite, code, verdict]);
-      return JSON.stringify([name, verdict, signature(text)]);
-    },
-    stop(invitation: string) {
-      return JSON.stringify([name, "stop", signature(JSON.stringify(["Egen Swarm owner reply v1", invitation, "stop"]))]);
-    },
-    allow(request: string, action = "allow-once") {
-      return JSON.stringify([name, action, signature(JSON.stringify(["Egen Swarm owner reply v1", request, action]))]);
-    },
-  };
-}
+import { owner } from "./fixtures/owner-field.ts";
 
 test("The private owner room requires a local requester session", async t => {
   const app = await startOwners(0);

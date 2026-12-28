@@ -9,7 +9,7 @@ import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
 import { notebook, ownerClient, principal } from "./two-owners.ts";
 import { ownerChoices, type OwnerModels } from "./owner-choices.ts";
-import { ownerReport, type Failure, type Origin, type Phase } from "./owner-report.ts";
+import { ownerReport, type Exercise, type Failure, type Origin, type Phase } from "./owner-report.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 
 const names = ["Mira", "Jules"] as const;
@@ -95,6 +95,12 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     let busy = false;
     let reason: Failure = "room-error";
     const order: Peer[] = [];
+    let statusAfterClean = false, withdrawnCheck: Check | null = null;
+    function exercise(): Exercise {
+      return { order: order.length !== 2 ? null : order[0]!.name === names[0] ? "forward" : "reverse",
+        statusAfterClean, withdrawnCheck,
+        expiredCheck: pending && now() >= pending.deadline ? pending.scope : null };
+    }
     function current(deadline = until) {
       if (lifetime.signal.aborted || now() >= deadline) {
         if (deadline < until) reason = "check-expired";
@@ -105,7 +111,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       const view = room.view();
       const gap = phase === "idle" ? evidenceGap(view) : undefined;
-      return { phase, until, view, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
+      return { phase, until, view, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
         clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(),
         invitations: peers.filter(p => phase === "enroll" && !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
@@ -187,6 +193,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         if (receipts.some(r => r.name === name) || !signed(peer.invite)) return;
         current();
         if (!stopped) {
+          if (pending?.peer === peer && now() < pending.deadline) withdrawnCheck = pending.scope;
           phase = "stopped";
           finished = now();
           pending = undefined;
@@ -253,7 +260,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       try {
         if (!closed && now() < until) {
           outcome = ownerReport(room.view(), "failed", decisions.state(), origin,
-            order.length, receipts.length, Math.max(0, now() - started), reason);
+            order.length, receipts.length, Math.max(0, now() - started), { failure: reason, exercise: exercise() });
         }
       } finally { await dispose(); }
       throw error;
@@ -267,9 +274,11 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       if (updating()) return;
       return ownerReport(room.view(), phase, decisions.state(), origin, order.length,
-        receipts.length, Math.max(0, (finished ?? now()) - started), undefined, denial?.scope,
-        outcomes.length ? { confirmed: outcomes.filter(o => o.verdict === "confirmed").length,
-          disputed: outcomes.filter(o => o.verdict === "disputed").length } : undefined);
+        receipts.length, Math.max(0, (finished ?? now()) - started), {
+          deniedCheck: denial?.scope, exercise: exercise(),
+          reviews: outcomes.length ? { confirmed: outcomes.filter(o => o.verdict === "confirmed").length,
+            disputed: outcomes.filter(o => o.verdict === "disputed").length } : undefined,
+        });
     }
     // A review records one opinion per signer. It cannot dispatch work or
     // change the requester decision, even if the reply arrives twice.
@@ -290,7 +299,14 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       result.verdict = verdict;
       return state();
     }
-    return { state, respond, review, requestEvidence, close, report, failure, snapshot: () => updating() ? undefined : state(), async usage() {
+    return { state, respond, review, requestEvidence, close, report, failure, snapshot() {
+      if (updating()) return;
+      current();
+      // A status read is observable. The reason for it is not.
+      if (pending?.scope === "workaround" && now() < pending.deadline
+        && room.view().work.clean.phase === "verified") statusAfterClean = true;
+      return state();
+    }, async usage() {
       current();
       if (updating() || !models) return;
       await decisions.refresh();

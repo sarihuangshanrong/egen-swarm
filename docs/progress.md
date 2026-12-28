@@ -699,7 +699,15 @@ Retest [Owner review](evidence/README.md#can-each-owner-check-what-the-agents-ch
 
 Gap Automated signing tabs on one host cannot establish independent operation. Matched live pricing, Jev access, two independently provisioned owners and the original requester decision remain outstanding.
 
-Next Rehearse clean installation and rollback on both runtimes. Check the offline packet against the same revision and keep independent operator evidence separate from review counts.
+Observed Both archive rehearsals and the unpacked signer passed. The Stage 6 evidence command accepted a matched price fixture without any independent owner observation.
+
+Decision Classify requester exports by enrollment order, receipt checks and first approval outcome. Require a separate human assessment of independent operation against the same set before recording M1 as verified.
+
+Retest [Ten automated rooms](evidence/README.md#can-matched-prices-establish-independent-operation) returned four deliveries and six expected stops. Eight automated confirmations still failed the independent owner gate. The original matched-price fixture also failed alone.
+
+Gap No independent operator review, live paired and mixed comparison, restored Jev route or original requester decision is available. A local report cannot certify operator identity.
+
+Next Check both supported source installations. Exercise the operator workflow using independently provisioned adapters when available. Check whether an owner can run the choice adapter on a separate installation without transferring provider credentials or granting command authority.
 
 ## Stage 7 · Continuity
 

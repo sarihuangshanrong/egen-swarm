@@ -553,6 +553,56 @@ for the [automated controls](evidence/README.md#can-an-owner-sign-with-their-bro
 Read the [trust limits](../SECURITY.md#separate-owner-exercise) before
 using this workflow. No independent live model comparison follows from it.
 
+### Reviewing the owner exercise
+
+Create a separate folder for **outcome downloads only**. Never select
+a signing or exchange folder. Save one final JSON per room before
+expiry. Keep the original attempts, including failures. For each row
+run once with Mira enrolled first and once with Jules enrolled first.
+Verify the order from the requester screen if using folders. Probe a
+misdirected check with a fresh unrelated signing tab under your control.
+Confirm there is no decision or launch. Do not share a code publicly.
+
+| Case | What to check |
+| --- | --- |
+| Accepted | Both checks run once. Accept only a supported v2. No intermediate status read. |
+| Recovered | After the first check reply is lost, use **Check room status** before signing the second. Verify the first receipt and accept the supported v2. **Recheck first result** exercises the same read without losing a reply. |
+| Expired | Let the first request expire. Save while the check is expired and the room is still open. Do not resend a decision. |
+| Withdrawn | The owner of the pending first check withdraws before the deadline. Verify their receipt. |
+| Denied | Deny the first request. Verify its receipt and zero launches. |
+
+Run `npm run review:owners -- <folder>` on the requester machine.
+The command writes a new local packet under `.local/`. Its start time
+is the review time. Keep the individual exports separate. Missing,
+repeated and unusable cases leave the set incomplete. An unexpected
+field or invalid amount rejects the input without echoing its contents.
+Retain incomplete sets separately when repeating a full experiment.
+An expired approval accounts for two missing checks, as do a timely
+withdrawal and a denial. No recheck can extend a deadline.
+
+The command never confirms who used a key. A complete automated set
+still fails the live review. A human reviewer must separately compare
+the original observations with both owners, check independent provisioning
+and the installed runtimes, and investigate disagreements. A status
+read alone cannot establish an actual lost reply. A rules run provides
+control evidence. The live comparison also needs a delivery with both
+installed clients choosing without a scripted provider, after separate
+authorization, and matched positive prices for every model attempt.
+Do not initiate paid calls to fill a test fixture.
+
+Only after checking this evidence, a maintainer can record a top-level
+`review` in a copy of the packet. It contains the exact packet `basis`
+digest, `authenticatedOwners` set to two, and the following checks
+confirmed individually as true. They are `independentlyProvisioned`,
+`isolatedRuntimes`, `unscriptedChoices`, `unrelatedSignerRefused`,
+`lostReplyChecked` and `noDisclosure`. Record `disputes` as `none` or
+`resolved` according to the retained counts and the actual resolution.
+Leave out the review if any check is unknown or a dispute is open.
+Keep identities and supporting records private. After a disclosure
+review, the redacted copy can be evaluated in `docs/evidence` by
+`npm run progress`. The digest detects mismatched records. It
+does not authenticate authors or certify their statements.
+
 ## Browser checks with two test owners
 
 Run `npm run verify:browser-owners` on macOS with Chrome. This separate

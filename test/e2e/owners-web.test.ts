@@ -503,6 +503,16 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       }
       if (outcome === "clarify") await recover();
       await host.waitForFunction(() => (document.querySelector<HTMLTextAreaElement>("#request")?.value ?? "").includes("workaround"));
+      if (outcome === "reverse") {
+        const before = await host.inputValue("#request");
+        await host.fill("#reply", "unsent");
+        const status = host.waitForRequest(r => r.method() === "POST");
+        await host.click("#readStatus");
+        assert.deepEqual((await status).postDataJSON(), ["state", null]);
+        await host.locator("#statusAfterClean").waitFor();
+        assert.equal(await host.inputValue("#reply"), "unsent");
+        assert.equal(await host.inputValue("#request"), before);
+      }
       await submit(first, true);
       assert.deepEqual(calls, ["clean"]);
       const second = order[1]![0];
@@ -562,6 +572,8 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await host.click("#accept");
       await host.getByText("Draft accepted locally").waitFor();
       const accepted = await save("accepted", 0, 1);
+      assert.equal(accepted.exercise.order, outcome === "reverse" ? "reverse" : "forward");
+      assert.equal(accepted.exercise.statusAfterClean, outcome === "reverse" || outcome === "clarify");
       assert.deepEqual(accepted.reviews, { confirmed: 0, disputed: 0 });
       if (outcome === "portable") {
         const started = performance.now();

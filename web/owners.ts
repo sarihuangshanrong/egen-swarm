@@ -366,8 +366,8 @@ window.addEventListener("focus", pollFolders);
 function outcomeControls() {
   const record = add(main, "div", "", "record");
   button(record, "report", say("Save outcome · JSON", "保存协作记录 · JSON"), () => post("report", null), "secondary");
-  add(record, "p", say("Checks, decisions, usage and review status only. No keys, messages or signed codes.",
-    "仅含检查、决策、用量和审阅状态，不含密钥、消息正文或签名码。"));
+  add(record, "p", say("Includes enrollment order, checks, status reads, usage and reviews. No keys, messages or signed codes.",
+    "含接入顺序、检查、状态读取、用量和复核情况，不含密钥、消息正文或签名码。"));
   button(main, "close", say("End and clear room", "结束并清除房间"), () => post("close", null), "remove");
 }
 // A key in a field has not been authenticated or enrolled.
@@ -526,6 +526,17 @@ function requester() {
   if (pending) {
     add(main, "p", pending.name + " · " + describe(JSON.parse(pending.request)[3]) + " · " + say("Reply by ", "截止 ") + time(pending.deadline));
     countdown(pending.name, pending.deadline);
+    if (view.work.clean.phase === "verified") {
+      if (state.statusAfterClean) {
+        add(main, "p", say("run/42 · First result rechecked. No repeat launch.",
+          "run/42 · 已核对首次检查记录，未重复执行。"), "statusAfterClean");
+      } else button(main, "readStatus", say("Recheck first result", "复核首次检查记录"), async () => {
+        const reply = byId("reply") as HTMLTextAreaElement | null;
+        await post("state", null);
+        const next = byId("reply") as HTMLTextAreaElement | null;
+        if (next && reply && state?.pending?.request === pending.request) next.value = reply.value;
+      }, "secondary");
+    }
     if (!links.has(pending.name)) field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
   }
   if (phase === "review") {
