@@ -2336,3 +2336,13 @@ and English desktop layouts with no horizontal page or dialog scroll.
 Allow six seconds per UI action, count attempts and unintended requests,
 and keep test profiles separate from personal sessions. No delivery or
 real model spend is expected.
+
+## Can an outstanding confirmation expand to another member?
+
+Start with both scripted clients, disconnect one and hold confirmation
+for its replacement. In another tab disconnect the remaining client,
+then approve the original request. Compare with a stable one-client
+replacement. Fail on any unexpected join or inference, a reused approval,
+or a missed warning within six seconds. Record all attempts, wall time
+and client decisions. Use only synthetic prompts and simulated approvals.
+No verified release or unit price is expected.

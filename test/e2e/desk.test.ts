@@ -311,10 +311,11 @@ test("Agent connections show the route, pending owner confirmation and each rema
       const start = performance.now();
       const home = mkdtempSync(join(tmpdir(), "egen-pair-"));
       let cancel!: (ok: boolean) => void;
-      const choice = new Promise<boolean>(resolve => { cancel = resolve; });
-      let approvals = 0, classifications = 0;
+      let choice = new Promise<boolean>(resolve => { cancel = resolve; });
+      const prompts: string[] = [];
+      let classifications = 0;
       const decisions: string[] = [];
-      const desk = await startDesk(0, true, { home, confirm: async () => { approvals++; return choice; } }, {
+      const desk = await startDesk(0, true, { home, confirm: async message => { prompts.push(message); return choice; } }, {
         native: {
           remoteModel: zcodeModel,
           async jev() { classifications++; return "wait"; },
@@ -326,8 +327,9 @@ test("Agent connections show the route, pending owner confirmation and each rema
         },
       });
       t.after(() => { cancel(false); desk.close(); rmSync(home, { recursive: true, force: true }); });
-      const page = await browser.newPage({ locale: width === 390 ? "zh-CN" : "en-US", viewport: { width, height: 844 } });
-      page.setDefaultTimeout(6000);
+      const context = await browser.newContext({ locale: width === 390 ? "zh-CN" : "en-US", viewport: { width, height: 844 } });
+      context.setDefaultTimeout(6000);
+      const page = await context.newPage();
       await page.goto(desk.url);
       await page.click("#connect");
       await page.locator("#paid").waitFor();
@@ -360,10 +362,36 @@ test("Agent connections show the route, pending owner confirmation and each rema
       assert.deepEqual(await page.locator("#nativePair .joined b").allTextContents(), ["Hermes"]);
       assert.ok(await page.isEnabled("#native"));
       assert.ok(await fits());
-      assert.equal(approvals, 1);
+      assert.equal(prompts.length, 1);
       assert.equal(classifications, 0);
       assert.deepEqual(decisions.sort(), ["hermes", "openclaw"]);
-      t.diagnostic(JSON.stringify({ width, approvals, classifications, decisions, elapsedMs: Math.ceil(performance.now() - start) }));
-      await page.close();
+
+      // Stable replacement starts only the missing client.
+      await page.click("#native");
+      await page.locator(".orbit").nth(1).waitFor();
+      await page.locator(".peer").filter({ hasText: "OpenClaw" }).locator(".remove").click();
+      await page.locator(".orbit").nth(1).waitFor({ state: "detached" });
+      assert.deepEqual(decisions.sort(), ["hermes", "openclaw", "openclaw"]);
+      const other = await context.newPage();
+      await other.goto(desk.url);
+      await other.locator(".orbit").waitFor();
+      choice = new Promise<boolean>(resolve => { cancel = resolve; });
+      await page.click("#connect");
+      await page.check("#gate");
+      await page.click("#native");
+      await page.locator("#joining").filter({ hasText: /macOS/ }).waitFor();
+      await other.locator(".remove").click();
+      await other.locator(".orbit").waitFor({ state: "detached" });
+      assert.match(prompts[1]!, /4 in total|合计最多 4 次/);
+      cancel(true);
+      await page.locator("#joining").filter({ hasText: /members changed|成员已变化/ }).waitFor();
+      await page.locator("#nativePair .joined").waitFor({ state: "detached" });
+      assert.equal(await page.locator(".orbit").count(), 0);
+      assert.equal(await page.isChecked("#gate"), false);
+      assert.equal(decisions.length, 3);
+      assert.equal(classifications, 0);
+      t.diagnostic(JSON.stringify({ width, prompts: prompts.length, classifications, decisions,
+        elapsedMs: Math.ceil(performance.now() - start) }));
+      await context.close();
     }
   });

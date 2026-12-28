@@ -611,7 +611,15 @@ Retest [Desktop and phone](evidence/README.md#who-is-joining-the-space) both can
 
 Gap Scripted decisions cannot verify upstream access or human authorization. The original requester review, independent operators, Jev access and tariff, and release reviews remain outstanding.
 
-Next Rehearse the updated desk from clean archives and verify an isolated local connection page without disturbing an open review. Check how an interrupted confirmation is presented when another tab changes membership. Keep live comparisons within approved budgets.
+Observed Approving a single replacement after a second departure started both clients and made two unexpected simulated classifier requests.
+
+Decision Bind a replacement to the exact surviving membership before and after confirmation. Limit the displayed maximum to the requested clients.
+
+Retest [Two browser tabs](evidence/README.md#can-reconnect-approval-grow-after-a-departure) in both languages rejected the stale request. The stable control started only the missing client.
+
+Gap Live consent, independent operation, the original review, a verified Jev tariff, upstream access and release review are outstanding.
+
+Next Verify the archive and the fresh desk without changing the active room. Check that reconnecting after a cancelled confirmation cannot reuse an old selection. Retain the paid request limits.
 
 ## Stage 7 · Continuity
 

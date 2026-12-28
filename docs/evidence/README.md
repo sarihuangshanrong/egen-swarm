@@ -6,6 +6,25 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can reconnect approval grow after a departure?
+
+**2026-12-28 · Local HTTP and two Chrome tabs with simulated providers.**
+While approval for one missing client was pending, removing its partner
+expanded the request to two new members and two unintended classifier
+attempts in 31 ms. Binding the request to the remaining membership
+rejected the repeat with HTTP 409 in 26 ms, zero new members and zero
+classifier attempts. A single replacement now shows a four-request
+maximum in the simulated system prompt.
+
+The first browser harness stopped before opening a second tab because
+the profile allowed only one page. In explicit multi-page contexts, the
+English desktop and Chinese mobile sequences completed in 1,953 and
+1,813 ms. Each saw two confirmation prompts, one cancellation and one
+conflict warning. The stable control started both clients once and
+reconnected OpenClaw alone. Neither interrupted request rejoined a
+member or ran the classifier. No actual inference, verified release
+or per-delivery cost was observed.
+
 ## Who is joining the space?
 
 **2026-12-28 · Local Chrome and scripted responses.** The old dialog

@@ -286,3 +286,10 @@ Feature: Joining a space and deciding when to participate
     And cancelling leaves both disconnected
     And a later connection shows the individual state of each client
     And removing one client preserves the other connection
+
+  @ES-03 @ES-19
+  Scenario: A reconnect confirmation cannot cover an additional client
+    Given the owner is confirming a reconnect for one missing client
+    When the remaining client disconnects before the owner confirms
+    Then the old request cannot start either client
+    And the owner sees the changed membership before trying again

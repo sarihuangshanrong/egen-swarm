@@ -482,7 +482,8 @@ async function send(action = "state", id?: string, mode?: string) {
   button("example").disabled = busy;
   const setup = action === "install" || action === "undo";
   const paid = action === "native" && !el("paid").hidden && el<HTMLInputElement>("gate").checked;
-  const payload = action === "native" ? { action, jev: paid, zh, remoteModel } : action === "ask" ? { action, scope: id }
+  const payload = action === "native" ? { action, jev: paid, zh, remoteModel,
+    remaining: snapshot?.peers.find(p => p.native)?.id } : action === "ask" ? { action, scope: id }
     : action === "acceptDraft" ? { action, version: Number(id) }
     : action === "install" ? { action, client: client.value, name: name.value, mode, zh }
     : action === "undo" ? { action, id, zh } : { action, id, mode };
@@ -503,6 +504,12 @@ async function send(action = "state", id?: string, mode?: string) {
   try {
     const response = await fetch("/desk", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload), signal: AbortSignal.timeout(setup || paid ? 70_000 : action === "usage" ? 15_000 : 4000) });
+    if (action === "native" && response.status === 409) {
+      joining.textContent = tr("Connection busy or members changed. Review the current agents before trying again.",
+        "接入正在进行或成员已变化，请核对当前智能体后重试。");
+      prior = "";
+      return;
+    }
     if (!response.ok) throw new Error();
     const data: State = await response.json();
     if (request !== version) return;

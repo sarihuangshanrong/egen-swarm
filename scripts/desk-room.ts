@@ -142,8 +142,11 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions; ch
     return result;
   }
   return {
-    canStartPair(withJev: boolean) {
-      const missing = 2 - [...peers.values()].filter(p => p.native).length;
+    canStartPair(withJev: boolean, remaining?: string) {
+      const current = [...peers.values()].filter(p => p.native);
+      // A request to reconnect one client must not restart a departed peer.
+      if (current[0]?.id !== remaining) return false;
+      const missing = 2 - current.length;
       return !!options.native && (!withJev || !!options.native.jev) && missing > 0 && peers.size + missing <= 24;
     },
     startNative(runtime: Runtime, withJev = false) {

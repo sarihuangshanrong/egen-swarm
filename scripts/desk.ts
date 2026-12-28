@@ -65,19 +65,21 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
       } else if (action === "native") {
         if (typeof payload.jev !== "boolean" || typeof payload.zh !== "boolean"
           || payload.remoteModel !== options.native?.remoteModel
-          || Object.keys(payload).some(k => !["action", "jev", "zh", "remoteModel"].includes(k))) return fail(400);
-        if (confirming || !room.canStartPair(payload.jev)) return fail(409);
+          || (payload.remaining !== undefined && typeof payload.remaining !== "string")
+          || Object.keys(payload).some(k => !["action", "jev", "zh", "remoteModel", "remaining"].includes(k))) return fail(400);
+        if (confirming || !room.canStartPair(payload.jev, payload.remaining)) return fail(409);
         if (payload.jev) {
           if (!settings) return fail();
           confirming = true;
           try {
+            const max = payload.remaining === undefined ? 8 : 4;
             if (!await settings.confirm(payload.zh
-              ? "允许新连接向 Jev 发送公开任务类型？每个成员最多 4 次，合计最多 8 次，可能产生费用。"
-              : "Send public task labels to Jev? Up to 4 paid requests per new member, 8 in total.")) result = "cancelled";
+              ? "允许新连接向 Jev 发送公开任务类型？每位新成员最多 4 次，合计最多 " + max + " 次，可能产生费用。"
+              : "Send public task labels to Jev? Up to 4 paid requests per new member, " + max + " in total.")) result = "cancelled";
           } finally { confirming = false; }
         }
         if (!result) {
-          if (!room.canStartPair(payload.jev)) return fail(409);
+          if (!room.canStartPair(payload.jev, payload.remaining)) return fail(409);
           for (const runtime of ["openclaw", "hermes"] as const) room.startNative(runtime, payload.jev);
         }
       } else if (action === "usage") {
