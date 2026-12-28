@@ -2388,3 +2388,25 @@ ten seconds per order. Each completed release trace contained two
 simulated executions, including the one already completed at the fork.
 No external calls, billing data or real remote effects were involved.
 The default synthetic-layout test exercises a retry using the new host.
+
+## Clean installation matrix
+
+On macOS 15.2 arm64 we exported `6722cd3` twice with `git archive` into
+empty temporary directories. Both used separate temporary homes, the npm
+package cache and an installed Chrome 159.0.8154.113. An initial attempt
+to obtain the minimum runtime via the npm platform package failed with
+`ETARGET`. We used the Node.js distribution archive and checked its
+published SHA-256 checksum before running it.
+
+| Runtime | Locked offline install | Acceptance | Passed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| Node.js 22.19.0, npm 10.9.3 | 2.283 s | 26.211 s | 390 | 0 |
+| Node.js 26.15.0, npm 11.21.3 | 1.275 s | 28.574 s | 390 | 0 |
+
+Both installations used `npm ci --ignore-scripts --offline` and
+`npm run accept`. In a separate negative control on 26.15.0, an invalid
+`EGEN_CHROME_PATH` failed both viewport checks and returned status 1.
+The Git-backed upgrade suite also passed 4/4 on each runtime in the
+checkout. No provider calls were made. The clean installation requires
+a cache or package network access. The [release checklist](../release-readiness.md)
+requires a new run on the final revision.

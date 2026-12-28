@@ -465,4 +465,12 @@ Retest The [previous host](evidence/README.md#can-an-older-installation-recover-
 
 Gap This covers a simulated local receiver and rollback before new work. The supported platform matrix, clean release installation, reporting route and release notes still require review.
 
-Next Verify installation and acceptance from the tracked files in a clean directory. Test the minimum Node.js release and the current local version. Record any missing browser dependency and unsupported platform explicitly.
+Observed The first npm attempt could not resolve the minimum platform binary. The public repository's GitHub private vulnerability reporting switch was disabled at review.
+
+Decision Check the minimum runtime's distribution archive against its published checksum and use a clean tracked export for each installation. List tested configurations and deployment boundaries in the [draft release notes](release-readiness.md).
+
+Retest Both [clean exports](evidence/README.md#clean-installation-matrix) passed 390 checks without skips. Both browser checks failed with a deliberately missing executable. Both Git-backed upgrade checks passed all four cases.
+
+Gap Release checks cover one macOS arm64 machine. A verified private reporting route and a rerun at the release revision remain necessary. Neither live collaboration nor continuity has exited.
+
+Next Recheck private reporting when authorized. After further runtime changes repeat the clean installations, interrupted upgrade and release file audit on the exact revision being considered.

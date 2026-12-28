@@ -1796,3 +1796,13 @@ the same operation, one original reservation, no new dispatch on replay,
 one settlement per check, the same two citations and accepted version.
 Use ten seconds per local path. Include both simulated sandbox executions
 per completed release. No paid model calls or live tools are involved.
+
+## Can a clean installation reproduce the release checks?
+
+Export the tracked snapshot without a working tree, installed packages or
+local state. Run the documented install and acceptance commands on macOS
+arm64 using the declared minimum Node.js 22.19.0 and the current 26.15.0.
+Use a local Chrome with a fresh profile. Count all failed setups, skipped
+tests and timeouts as incomplete attempts. A missing required browser
+must fail its check. Allow five minutes per configuration. No live model
+or private adapter account belongs in this trial.

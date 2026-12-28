@@ -12,6 +12,7 @@ owner provisioning, authorized inference and verified Jev pricing. Independent
 continuity work can proceed while M1 remains open.
 
 Run `npm run progress` to see the current experiment, the exit check and any blockers.
+See [release readiness](docs/release-readiness.md) for tested configurations and upgrade limits.
 Read the [stage reviews](docs/progress.md) for evidence and decisions. Verified applies only
 to the scope in the row. A stage boundary triggers a review and immediate follow-through.
 
