@@ -371,7 +371,15 @@ Retest The [120 attempts](evidence/2026-12-28-pending-observer.json) reproduced 
 
 Gap A callback completing before cleanup does not establish that the public answer or original charge survives an observer crash. The current experiment marks an interrupted attempt incomplete and stops. No Hermes executable was available on PATH. The observer uses a scripted local rule. Jev access, comparative pricing and authorized spend remain unavailable. No inference or new spending occurred.
 
-Next Interrupt the isolated observer while a willing peer independently recovers a real synthetic receipt. Check whether the journal preserves the citation, original payer and one replacement charge after restart. Compare uninterrupted and interrupted cases with missing proof, revocation and voluntary refusal. Account for failed observer starts separately from delivery quality. Keep the live comparison open until both an authorized model route and a price are available.
+Observed The [observer failure comparison](evidence/README.md#can-a-peer-finish-when-its-observer-fails) reproduced an interrupted backup with a citation but no journal check. An observer error escaped after the peer posted.
+
+Decision Preserve the peer outcome, classify observer failure separately and check the exact view, reference and three reservations after reopening.
+
+Retest All [72 attempts](evidence/2026-12-28-observer-survival.json) reopened correctly. Clean, killed and failed launches each yielded 16/24 timely citations for 40 simulated reads. A second 72 attempts matched the outcomes. No inference ran.
+
+Gap The kill occurs during startup. No independent personal runtime took a turn in this test. This machine has Hermes Agent 0.12.0 and OpenClaw 2026.4.27. The earlier missing executable reflects the previous environment. Jev credentials, rates and a live spending allowance remain outstanding.
+
+Next Run the two installed agent CLIs against isolated synthetic providers with fresh sessions. Require a voluntary choice from each, reject a crossed or stale reply and compare either arrival order and revocation. Keep external inference and personal profiles out of the test.
 
 ## Stage 7 · Continuity
 

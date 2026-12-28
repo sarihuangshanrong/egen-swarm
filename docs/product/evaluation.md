@@ -1639,3 +1639,25 @@ trial. Preserve a redacted event trace and investigate the failure before repeat
 
 These studies motivate tests. Their results do not establish that this design will work in a
 different group, with different agents, or at a different price.
+
+## Can a peer finish when its observer fails?
+
+Predeclare three schedules for the same pending review. Run OpenClaw alongside
+independent member decisions, terminate the observer with a frame outstanding,
+or fail the launch with a missing executable. Use the two existing archive
+snapshots (124 and 125), both owner orders, and six cases per schedule. Keep
+the five-second full deadline and measure public posts within 750 ms from
+trial start. Include shutdown, a second SQLite reopen and failed starts.
+
+Predict 16 verified citations per 24 attempts per schedule. A backup may
+recover the check after revocation. A retry can recover delayed proof.
+Missing proof and a voluntary stop must leave the original operation pending.
+A rejected observer promise used to interrupt scoring even if a peer had
+already posted. Fail on a lost or unsupported citation, changed author,
+changed pending reference, displaced original payer, extra lookup, duplicate
+read or missing charge. Recheck the public view and all three reservations
+after closing the journal. Count observer starts, failed starts, interruptions
+and unexpected failures separately. Charge one simulated unit per archive
+launch including the lost first read. Query prices and cash cost are unknown.
+No live inference. This tests loss of an observer process and reopening the
+database in the same supervisor, not a simultaneous host and receiver crash.

@@ -403,3 +403,13 @@ Feature: Finding work and keeping commitments without a lead
     Then the peer can post an exact citation without waiting for the observation
     And the stale reply cannot affect the next check even if its phase also says pending
     And neither member receives the other's private decision or receipt
+
+  @ES-03 @ES-04 @ES-07 @ES-09 @ES-19
+  Scenario: An observer failure does not undo another member's decision
+    Given an earlier read has no receipt and still holds its original charge
+    And a member requests a private observation while a peer decides whether to recover the check
+    When the observer cannot start or stops with a request in flight
+    Then the failure grants no permission to retry or to act for the peer
+    And only confirmed exit and a fresh voluntary offer permit a replacement read
+    And reopening the journal preserves the citation and both payers after delivery
+    And a voluntary stop or missing proof leaves only the original reservation

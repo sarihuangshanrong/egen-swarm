@@ -649,3 +649,14 @@ supported cases passed through the local Magpie gateway.
 
 These observations establish that an intervention can reach the review step through
 the selected route. They do not measure model quality, cost savings or agent independence.
+
+## Independent delivery during observer failure
+
+Run `npm run measure:survival` with the same macOS and OpenClaw setup as
+[the pending review](#observer-advice-on-pending-work). Use Node installed
+outside the home directory so the observer sandbox can execute it.
+Compare the [72 attempts](evidence/2026-12-28-observer-survival.json).
+Each arm should reopen 24 journals, post 16 verified citations and keep
+eight original reservations pending. Inspect startup failures and killed
+processes separately. Run `node --test test/observer-survival.test.ts` to
+check that losing a payer, changing an author or adding a read removes credit.

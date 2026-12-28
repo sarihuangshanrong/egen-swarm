@@ -1,6 +1,7 @@
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { assess } from "../adapters/openclaw/index.ts";
-import { observePendingReview } from "../src/review-observer.ts";
+import { independentReview, observePendingReview } from "../src/review-observer.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { launchReviewObserver } from "./openclaw-process.ts";
 import { openClawProfile } from "./openclaw-profile.ts";
@@ -8,15 +9,6 @@ import type { observationCounts, PendingPlan } from "./pending-observer-metrics.
 
 type Session = Parameters<typeof observePendingReview>[0];
 export type PendingChoice = NonNullable<ReturnType<Session["prepareRecovery"]>>;
-
-// A transport error must not tear down a peer's private pipe while
-// its work is in flight. Both branches retain the same trial deadline.
-export async function finishObserverWork(work: Promise<boolean>, reply: Promise<unknown>) {
-  const [peer, observation] = await Promise.allSettled([work, reply]);
-  if (peer.status === "rejected") throw peer.reason;
-  if (observation.status === "rejected") throw observation.reason;
-  return [peer.value, observation.value] as const;
-}
 
 // Give the peer its ordinary opportunity while a separate owner observes.
 // Consume an answer only after the peer has been free to act on its choice.
@@ -32,6 +24,7 @@ export async function pendingObserver(options: {
   peer: () => Promise<boolean>;
   member: (turn?: PendingChoice, attention?: "wake" | "wait") => Promise<void>;
   version: (version: string) => void;
+  survival?: import("./survival-metrics.ts").Survival;
 }) {
   const { root, start, plan, first, second, signal, counts } = options;
   const elapsed = () => Math.ceil((performance.now() - start) * 1000);
@@ -51,8 +44,9 @@ export async function pendingObserver(options: {
     if (plan.route.startsWith("cli-")) {
       profile = openClawProfile(root);
       options.version(profile.cliVersion);
+      if (options.survival?.fault === "missing") profile.command = join(root, "missing-cli");
       handle = launchReviewObserver(profile, observed.input, signal);
-      counts.processes++;
+      counts.processes += Number(handle.started);
     }
     counts.requests++;
     const reply = (handle?.reply ?? Promise.resolve(assess(observed.input))).then(value => {
@@ -64,7 +58,13 @@ export async function pendingObserver(options: {
       if (!handled && concurrent) await options.member();
       return handled;
     });
-    const [handled, answer] = await finishObserverWork(work, reply);
+    if (options.survival?.fault === "kill") handle!.interruptPending();
+    const { member: handled, observer } = await independentReview(work, reply);
+    if (observer.status === "rejected") {
+      if (!options.survival || !concurrent) throw observer.reason;
+      return;
+    }
+    const answer = observer.value;
     const next = observed.settle(answer);
     counts.settledUs = elapsed();
     assert.equal(observed.settle(answer), undefined);
@@ -89,6 +89,9 @@ export async function pendingObserver(options: {
     handle?.close();
     const clean = await handle?.exited;
     profile?.remove();
-    if (handle) assert.equal(clean, true);
+    if (handle && options.survival) {
+      options.survival.exit = clean ? "clean" : handle.launchError() === "ENOENT" ? "missing"
+        : handle.signal() === "SIGKILL" ? "kill" : "failed";
+    } else if (handle) assert.equal(clean, true);
   }
 }

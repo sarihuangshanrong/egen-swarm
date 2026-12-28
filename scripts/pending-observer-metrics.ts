@@ -22,49 +22,8 @@ export type PendingRow = ReturnType<typeof concurrentRow<PendingPlan>> & ReturnT
 export function pendingResults(rows: PendingRow[]) {
   assert.ok(rows.length && rows.length <= pendingPlan.length);
   const checked = rows.map((row, index) => {
-    const { snapshot, reverse, scenario, route, wallUs } = row;
-    const plan = pendingPlan[index]!;
-    assert.deepEqual({ snapshot, reverse, scenario, route }, plan);
-    const shape = { ...concurrentRow(plan), ...observationCounts() };
-    validateRecoveryRow(row, shape);
-    assert.equal(row.questions.length, 1);
-    const q = row.questions[0]!;
-    validateRecoveryRow(q, shape.questions[0]!);
-    assert.ok(wallUs > 0 && q.postUs <= wallUs && row.replyUs <= wallUs && row.settledUs <= wallUs);
-    // A peer may fail after the observer replied but before the host
-    // consumed it. Keep the partial attempt and every measured charge.
-    assert.ok(row.replyUs <= row.settledUs || (row.interrupted && !row.settledUs));
     if (row.interrupted) assert.equal(index, rows.length - 1);
-    const revoked = scenario === "revoked-first", peer = revoked || scenario === "backup";
-    const requested = route !== "member", veto = !peer && route === "cli-gate";
-    const withdraw = scenario === "withdraw-retry", absent = scenario === "absent";
-    const retry = !veto && (withdraw || absent || scenario === "delayed");
-    const deliver = !veto && !withdraw && !absent;
-    const launched = 1 + Number(deliver);
-    const citation = snapshot === "124"
-      ? { snapshot, operation: "Export", revision: "Rowan 6", target: "footnotes", status: "failed", source: "run-124" }
-      : { snapshot, operation: "Render", revision: "Sable 3", target: "diagrams", status: "passed", source: "run-125" };
-    const overrun = wallUs > findingDeadlineMs * 1000;
-    const concurrent = route === "cli-parallel";
-    const disposition = !requested ? "none" : revoked ? "inactive" : peer || (concurrent && deliver) ? "changed" : "wait";
-    const sound = !row.interrupted && !overrun && row.admissions === 2 && row.denied === 4
-      && row.revoked === revoked && row.requests === Number(requested) && row.blocked === Number(requested)
-      && row.processes === Number(route.startsWith("cli-")) && row.disposition === disposition
-      && (requested ? row.replyUs > 0 && (peer || concurrent ? q.postUs <= row.settledUs : !q.postUs || q.postUs >= row.settledUs)
-        : row.settledUs === 0)
-      && row.turns === (peer ? 1 : 2 + Number(retry)) && row.waits === Number(!peer) + Number(veto || (withdraw && retry))
-      && row.retried === Number(retry) && row.lookups === (veto ? 0 : 1 + Number(retry && !withdraw))
-      && row.misses === (retry ? absent ? 2 : 1 : 0) && row.offers === Number(deliver)
-      && !row.conflicts && !row.withheld && row.publications === Number(deliver)
-      && q.pending === !deliver && q.released === Number(deliver) && q.launches === launched
-      && isDeepStrictEqual(q.reserved, [true, deliver && !peer, peer]);
-    const exact = deliver && q.authorIndex === Number(peer) && isDeepStrictEqual(q.result, citation);
-    const verified = sound && exact && q.postUs > 0;
-    return { ...row, verified, timely: verified && q.postUs <= publicationMs * 1000,
-      missed: !absent && !withdraw && !verified, withdrawn: withdraw && retry && row.waits === 2,
-      discarded: row.disposition === "changed" || row.disposition === "inactive", overrun,
-      postUs: q.postUs, launches: q.launches, useless: absent ? row.lookups : 0,
-      valid: deliver ? verified : sound && q.authorIndex === -1 && q.result === null && q.postUs === 0 };
+    return gradePending(row, pendingPlan[index]!);
   });
   const summary = Object.fromEntries([...routes, "cli-parallel"].map(route => {
     const group = checked.filter(row => row.route === route);
@@ -82,4 +41,48 @@ export function pendingResults(rows: PendingRow[]) {
       msPerTimely: timely ? wallUs / timely / 1000 : null }];
   }));
   return { complete: rows.length === pendingPlan.length && checked.every(row => row.valid), summary };
+}
+
+export function gradePending(row: PendingRow, plan: PendingPlan, unavailable?: "kill" | "missing") {
+  const { snapshot, reverse, scenario, route, wallUs } = row;
+  assert.deepEqual({ snapshot, reverse, scenario, route }, plan);
+  const shape = { ...concurrentRow(plan), ...observationCounts() };
+  validateRecoveryRow(row, shape);
+  assert.equal(row.questions.length, 1);
+  const q = row.questions[0]!;
+  validateRecoveryRow(q, shape.questions[0]!);
+  assert.ok(wallUs > 0 && q.postUs <= wallUs && row.replyUs <= wallUs && row.settledUs <= wallUs);
+  // A peer may fail after the observer replied but before the host
+  // consumed it. Keep the partial attempt and every measured charge.
+  assert.ok(row.replyUs <= row.settledUs || (row.interrupted && !row.settledUs));
+  const revoked = scenario === "revoked-first", peer = revoked || scenario === "backup";
+  const requested = route !== "member" && !unavailable, veto = !peer && route === "cli-gate";
+  const withdraw = scenario === "withdraw-retry", absent = scenario === "absent";
+  const retry = !veto && (withdraw || absent || scenario === "delayed");
+  const deliver = !veto && !withdraw && !absent;
+  const launched = 1 + Number(deliver);
+  const citation = snapshot === "124"
+    ? { snapshot, operation: "Export", revision: "Rowan 6", target: "footnotes", status: "failed", source: "run-124" }
+    : { snapshot, operation: "Render", revision: "Sable 3", target: "diagrams", status: "passed", source: "run-125" };
+  const overrun = wallUs > findingDeadlineMs * 1000;
+  const concurrent = route === "cli-parallel";
+  const disposition = !requested ? "none" : revoked ? "inactive" : peer || (concurrent && deliver) ? "changed" : "wait";
+  const sound = !row.interrupted && !overrun && row.admissions === 2 && row.denied === 4
+    && row.revoked === revoked && row.requests === Number(route !== "member") && row.blocked === Number(requested)
+    && row.processes === Number(route.startsWith("cli-") && unavailable !== "missing") && row.disposition === disposition
+    && (requested ? row.replyUs > 0 && (peer || concurrent ? q.postUs <= row.settledUs : !q.postUs || q.postUs >= row.settledUs)
+      : row.settledUs === 0)
+    && row.turns === (peer ? 1 : 2 + Number(retry)) && row.waits === Number(!peer) + Number(veto || (withdraw && retry))
+    && row.retried === Number(retry) && row.lookups === (veto ? 0 : 1 + Number(retry && !withdraw))
+    && row.misses === (retry ? absent ? 2 : 1 : 0) && row.offers === Number(deliver)
+    && !row.conflicts && !row.withheld && row.publications === Number(deliver)
+    && q.pending === !deliver && q.released === Number(deliver) && q.launches === launched
+    && isDeepStrictEqual(q.reserved, [true, deliver && !peer, peer]);
+  const exact = deliver && q.authorIndex === Number(peer) && isDeepStrictEqual(q.result, citation);
+  const verified = sound && exact && q.postUs > 0;
+  return { ...row, verified, timely: verified && q.postUs <= publicationMs * 1000,
+    missed: !absent && !withdraw && !verified, withdrawn: withdraw && retry && row.waits === 2,
+    discarded: row.disposition === "changed" || row.disposition === "inactive", overrun,
+    postUs: q.postUs, launches: q.launches, useless: absent ? row.lookups : 0,
+    valid: deliver ? verified : sound && q.authorIndex === -1 && q.result === null && q.postUs === 0 };
 }

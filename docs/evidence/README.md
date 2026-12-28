@@ -2155,3 +2155,32 @@ unit cost is undefined. The signed percentage change is 100 × (Pi unit cost −
 cost) / Pi unit cost. Report it only on matched cases with positive baseline, no lost
 delivery, no duplicate execution and complete calls and prices. A negative result means the
 hybrid costs more. Report latency separately. Stop on unauthorized action or disclosure.
+
+## Can a peer finish when its observer fails?
+
+[72 attempts](2026-12-28-observer-survival.json) · [Plan](../product/evaluation.md#can-a-peer-finish-when-its-observer-fails) · [Run locally](../acceptance.md#independent-delivery-during-observer-failure)
+
+**A posted answer survived even when the observer never started.** In a
+preliminary backup case the peer posted after 379 ms, but a rejected
+observation caused the runner to mark the whole attempt interrupted and
+skip reopening the journal. The host now keeps the two outcomes separate.
+A failed observation supplies no advice and creates no member turn.
+
+| Observer | Verified within 750 ms | Journal matched | Starts | Failed starts | Killed | p95 post ms | Total ms per verified answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Clean | 16/24 | 24/24 | 24 | 0 | 0 | 440 | 2,054 |
+| Interrupted | 16/24 | 24/24 | 24 | 0 | 24 | 564 | 505 |
+| Missing executable | 16/24 | 24/24 | 0 | 24 | 0 | 452 | 500 |
+
+Each arm used 32 status queries and 40 archive launches including the lost
+first reads, or 2.5 simulated launch units per verified answer. Four cases
+lacked proof and four members declined to query again. All attempts finished
+within five seconds. Reopening checked the public record, pending reference
+and reservations for the original payer and both potential replacements.
+
+We sent SIGKILL with a frame outstanding during startup. The CLI need not
+have finished loading. The missing executable is local to the temporary
+fixture. The observer runs a fixed rule. The supervisor reopens SQLite
+in process. No model ran, query prices are unknown and these timings
+include shutdown. Killing an observer early avoids most of its startup
+work. This result does not measure the benefit of using a live model.

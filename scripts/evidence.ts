@@ -8,6 +8,7 @@ import { interestResults, interestTradeoff } from "./interest-metrics.ts";
 import { exitResults, lookupThreshold } from "./exit-metrics.ts";
 import { receiverResults, offsetMs, slowMs } from "./receiver-metrics.ts";
 import { deadlineResults, publicationMs } from "./review-deadline-metrics.ts";
+import { survivalResults } from "./survival-metrics.ts";
 import { pendingResults } from "./pending-observer-metrics.ts";
 import { observationResults } from "./review-observation-metrics.ts";
 import { admissionResults } from "./admission-metrics.ts";
@@ -145,6 +146,19 @@ export function evidence(root: string, roadmap: string) {
         + item.launches + " launches, " + item.requests + " observations, "
         + (item.msPerTimely === null ? "no timely result" : item.msPerTimely.toFixed(2) + " ms per timely result")
         + ")").join(" · "), complete ? "" : "· incomplete");
+      continue;
+    }
+    if (data.experiment === "observer-survival") {
+      assert.equal(data.model, null);
+      assert.equal(data.deadlineMs, findingDeadlineMs);
+      assert.equal(data.publicationMs, publicationMs);
+      if (data.complete) assert.match(data.cliVersion, /^\d+\.\d+\.\d+$/);
+      const { complete, summary } = survivalResults(data.trials);
+      assert.deepEqual(data.summary, summary);
+      assert.equal(data.complete, complete);
+      console.log(file, Object.entries(summary).map(([mode, item]) => mode + " " + item.verified
+        + "/" + item.attempts + " verified (" + item.durable + " reopened, " + item.killed + " killed, "
+        + item.failedStarts + " failed starts, " + item.launches + " launches)").join(" · "), complete ? "" : "· incomplete");
       continue;
     }
     if (data.experiment === "pending-observer") {

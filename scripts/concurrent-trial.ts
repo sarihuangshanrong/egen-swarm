@@ -9,6 +9,7 @@ import { InspectionJournal } from "../src/inspection-journal.ts";
 import { reviewAdmission } from "../src/local-adapter.ts";
 import { reviewRecovery } from "../src/review-recovery.ts";
 import { observationCounts, type PendingPlan, type PendingRow } from "./pending-observer-metrics.ts";
+import type { Survival } from "./survival-metrics.ts";
 import { pendingObserver, type PendingChoice } from "./pending-observer.ts";
 import { privateTransfer } from "./private-transfer.ts";
 import { acquisition, privateCounts, type PrivatePlan, type PrivateRow, type RetryPlan, type RetryRow } from "./retry-transfer-metrics.ts";
@@ -22,9 +23,9 @@ const clean = (value: object) => assert.doesNotMatch(JSON.stringify(value), /acc
 export function concurrentTrial(plan: ConcurrentPlan): Promise<ConcurrentRow>;
 export function concurrentTrial(plan: RetryPlan): Promise<RetryRow>;
 export function concurrentTrial(plan: PrivatePlan): Promise<PrivateRow>;
-export function concurrentTrial(plan: PendingPlan, version: (version: string) => void): Promise<PendingRow>;
+export function concurrentTrial(plan: PendingPlan, version: (version: string) => void, survival?: Survival): Promise<PendingRow>;
 export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | PrivatePlan | PendingPlan,
-  version?: (version: string) => void) {
+  version?: (version: string) => void, survival?: Survival) {
   const pending = plan.snapshot === "124" || plan.snapshot === "125" ? plan : undefined;
   const observed = observationCounts();
   const isolated = plan.snapshot === "122" || plan.snapshot === "123";
@@ -126,7 +127,7 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
     const before = reader.read()!;
     assert.equal(before.commitment?.state, "pending");
     clean(before);
-    return { space, journal, reader, before, q, launch, target, prior };
+    return { space, journal, reader, before, q, launch, target, prior, open };
   }
 
   async function enroll(index: number, room: Awaited<ReturnType<typeof seed>>) {
@@ -326,7 +327,7 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
     const second = await enroll(1, b);
     const peers = scenario === "late" ? [second] : [first, second];
     if (pending && version) {
-      await pendingObserver({ root, start, signal, plan: pending, counts: observed, version,
+      await pendingObserver({ root, start, signal, plan: pending, counts: observed, version, survival,
         first: first.session, second: second.session,
         request: () => first.client.ask({ type: "review-attention" }),
         async peer() {
@@ -362,6 +363,19 @@ export async function concurrentTrial(plan: ConcurrentPlan | RetryPlan | Private
     assert.deepEqual(await receiver.ask({ type: "counts" }), {
       launches: row.questions.reduce((n, q) => n + q.launches, earlier.priorLaunches), queries: row.lookups,
     });
+    if (survival) {
+      assert.ok(pending && route === "cli-parallel" && a === b);
+      const view = a.reader.read()!;
+      const reference = a.journal.pendingReview();
+      a.journal.close();
+      stores.delete(a.journal);
+      const reopened = a.open();
+      assert.deepEqual(reopened.bind("Requester").read(), view);
+      assert.equal(reopened.pendingReview(), reference);
+      assert.equal(!!reference, a.q.pending);
+      survival.reservations = ["Original", ...names].map(name => reopened.reserved(payer(name)));
+      survival.reopened = true;
+    }
     await Promise.all([...pipes].map(p => p.close()));
   } catch (error) {
     row.interrupted = true;

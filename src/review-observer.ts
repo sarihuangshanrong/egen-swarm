@@ -90,3 +90,12 @@ export function observePendingReview(session: Pick<Session, "request" | "prepare
     },
   };
 }
+
+// Independent work may already have posted by the time a read-only observer
+// fails. Preserve that outcome without treating the failure as a model answer.
+// A failure of the member's own work must still propagate to the caller.
+export async function independentReview<T>(work: Promise<T>, reply: Promise<unknown>) {
+  const [member, observer] = await Promise.allSettled([work, reply]);
+  if (member.status === "rejected") throw member.reason;
+  return { member: member.value, observer };
+}

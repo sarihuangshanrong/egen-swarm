@@ -24,7 +24,11 @@ function launchObserver<T extends CleanObservation | ReviewObservation>(profile:
     if (!child.killed && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
   }
 
-  child.on("error", fail);
+  let launchError: string | undefined;
+  child.on("error", (error: NodeJS.ErrnoException) => {
+    if (!child.pid) launchError = error.code;
+    fail();
+  });
   child.once("exit", code => {
     if (!closing || code !== 0) fail();
   });
@@ -77,7 +81,8 @@ function launchObserver<T extends CleanObservation | ReviewObservation>(profile:
     if (!pending || closing || failed) throw new Error("No pending observation");
     return child.kill("SIGKILL");
   }
-  return { exchange, close, exited, abort: fail, interruptPending, signal: () => child.signalCode };
+  return { exchange, close, exited, abort: fail, interruptPending, signal: () => child.signalCode,
+    started: !!child.pid, launchError: () => launchError };
 }
 
 // Restart is an explicit host decision. The previous grant cannot silently follow a revision.
@@ -104,5 +109,6 @@ export function launchReviewObserver(profile: ReturnType<typeof openClawProfile>
   signal.addEventListener("abort", process.abort, { once: true });
   void process.exited.then(() => signal.removeEventListener("abort", process.abort));
   const reply = process.exchange(frame);
-  return { reply, close: process.close, exited: process.exited };
+  return { reply, close: process.close, exited: process.exited, started: process.started,
+    interruptPending: process.interruptPending, signal: process.signal, launchError: process.launchError };
 }

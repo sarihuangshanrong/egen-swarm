@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { finishObserverWork } from "../scripts/pending-observer.ts";
+import { independentReview } from "../src/review-observer.ts";
 import { pendingPlan, pendingResults, type PendingRow } from "../scripts/pending-observer-metrics.ts";
 
 function report() {
@@ -80,11 +80,14 @@ test("ES-04, ES-07: a failed observer does not close a peer's pipe while its dec
   const peer = new Promise<boolean>(resolve => { finish = resolve; });
   let finished = false;
   const observer = Promise.reject(new Error("Interrupted observer"));
-  const outcome = finishObserverWork(peer, observer).finally(() => { finished = true; });
-  const rejected = assert.rejects(outcome, /Interrupted observer/);
+  const outcome = independentReview(peer, observer).finally(() => { finished = true; });
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(finished, false);
   finish(true);
-  await rejected;
+  const result = await outcome;
+  assert.equal(result.member, true);
+  assert.equal(result.observer.status, "rejected");
+  assert.match(result.observer.reason.message, /Interrupted observer/);
+  await assert.rejects(independentReview(Promise.reject(new Error("Peer failed")), observer), /Peer failed/);
   assert.equal(finished, true);
 });
