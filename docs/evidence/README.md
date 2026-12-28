@@ -8,7 +8,7 @@ elapsed times and Magpie usage records are real.
 
 ## When is a gateway estimate complete?
 
-The [meter check](../product/evaluation.md#can-a-desk-estimate-survive-duplicate-usage)
+The [meter check](../product/evaluation.md#can-an-estimate-survive-duplicate-usage)
 used synthetic gateway responses. One rejected truncation matched one
 USD 0.00023 estimate. Two separate responses matched USD 0.00046. A
 new request invalidated the in-progress read. Missing and duplicated

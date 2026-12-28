@@ -2,6 +2,7 @@ import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { generateMessages } from "@cucumber/gherkin";
 import { IdGenerator, SourceMediaType } from "@cucumber/messages";
+import { checkSourceText } from "./verify-archive.ts";
 import MarkdownIt from "markdown-it";
 
 const root = resolve(import.meta.dirname, "..");
@@ -37,7 +38,10 @@ function outsideRoot(target: string): boolean {
 for (const path of globSync(["*.md", "docs/**/*.md", ".github/**/*.md"], { cwd: root }).sort()) {
   let trace = false;
   let row: string[] | undefined;
-  for (const token of md.parse(read(path), {})) {
+  const content = read(path);
+  try { checkSourceText(content); }
+  catch { errors.push(path + " requires review under the archive privacy check."); }
+  for (const token of md.parse(content, {})) {
     if (path.split(sep).join("/") === "docs/architecture/traces.md") {
       if (token.type === "table_open") trace = false;
       if (token.type === "tr_open") row = [];

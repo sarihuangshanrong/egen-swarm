@@ -1982,7 +1982,7 @@ Test stale approval, a missing receipt and duplicate submissions offline.
 Leave live acceptance to the requester. This is a fixed sentence and
 does not measure free-form writing or a contested version 2.
 
-## Can a desk estimate survive duplicate usage?
+## Can an estimate survive duplicate usage?
 
 The first six browser and draft requests could only be grouped by time.
 Use offline CSV fixtures for a valid result, billed truncation, duplicate
