@@ -54,8 +54,13 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
   }
   return {
     choice, route,
-    state: () => models && ({ members: models.members, turns: asked.size, failed, cancelled, elapsedMs,
-      usage: models.engine.usage.state() }),
+    state() {
+      if (!models) return;
+      const usage = models.engine.usage.state();
+      // A complete request ledger can still cover only part of the room.
+      return { members: models.members, turns: asked.size, failed, cancelled, elapsedMs,
+        usage: { ...usage, usd: usage.attempts === asked.size ? usage.usd : null } };
+    },
     refresh: () => models?.engine.usage.refresh(),
   };
 }

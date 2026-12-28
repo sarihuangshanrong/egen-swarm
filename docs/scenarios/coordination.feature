@@ -798,3 +798,26 @@ Feature: Finding work and keeping commitments without a lead
     Then the owner can verify the stop and check for a later charge
     And the incomplete decision cannot create an offer or start a check
     And the price stays unknown until the local usage matches
+
+  @ES-07 @ES-21
+  Scenario: One owner has a matched request and an unsubmitted decision
+    Given one local decision failed before submission and another reached the model gateway
+    When a matching charge appears for the submitted request
+    Then only the owner sees the match and why the decision total remains unknown
+    And a duplicate row removes the match without repeating either decision
+    And the requester still has no device price
+
+  @ES-21
+  Scenario: The requester funds two turns with a price for only one
+    Given one hosted turn never submitted a model request
+    And a second turn has one unique matching charge
+    When the requester checks usage
+    Then the local status, translated page and exported report all withhold the room total
+    And the requester can see how many requests matched
+
+  @ES-21
+  Scenario: Neither hosted decision reaches the model
+    Given both owners consented to hosted model decisions
+    When neither client can submit a request
+    Then the requester sees zero model requests and an unknown room price
+    And no usage lookup or decision retry starts

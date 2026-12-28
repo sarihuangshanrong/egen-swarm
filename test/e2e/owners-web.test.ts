@@ -684,6 +684,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         t.diagnostic("Manual outcome and two reviews in " + Math.ceil(performance.now() - started) + " ms");
       }
       assert.equal(accepted.inference.usdPerVerifiedDelivery, outcome === "signed" ? 0.004 : signedRoom ? null : 0);
+      if (!signedRoom) assert.equal(await host.locator("#usage,#cost").count(), 0);
       assert.deepEqual(calls, ["clean", "workaround"]);
     }
     assert.deepEqual(errors, []);
@@ -692,3 +693,96 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
   }
 });
+
+test("Requester partial pricing agrees with the room report in both orders",
+  { timeout: 48_000, skip: process.platform !== "darwin" }, async t => {
+    const { owner } = await import("../fixtures/owner-field.ts");
+    const { outcome } = await import("./fixtures/device-pages.ts");
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    for (const failed of ["openclaw", "hermes", "both"] as const) await t.test(failed, async t => {
+      const started = performance.now();
+      let launches = 0, reads = 0, turns = 0;
+      const usage = deskUsage(async () => {
+        reads++;
+        return "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
+        + "private-id,zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.00037\n";
+      });
+      const app = await startOwners(0, async () => { launches++; throw new Error("Unexpected check"); }, {
+        confirm: async () => true,
+        engine: () => ({ remoteModel: zcodeModel, usage, async choose(runtime, input, _signal, count) {
+          turns++;
+          if (failed === "both" || runtime === failed) throw new Error("No submission");
+          count();
+          usage.begin()("private-id");
+          return { turn: input.turn, choice: "wait" };
+        } }),
+      });
+      t.after(app.close);
+      const page = await browser.newPage({ locale: "en-US", viewport: { width: 320, height: 780 } });
+      try {
+        page.setDefaultTimeout(5000);
+        await page.goto(app.url);
+        const a = owner("Mira"), b = owner("Jules");
+        await page.fill("#a", a.pin);
+        await page.fill("#b", b.pin);
+        await page.check("#useMira");
+        await page.check("#useJules");
+        await page.click("#start");
+        for (const member of failed === "openclaw" ? [a, b] : [b, a]) {
+          const field = page.locator("#invite" + member.name);
+          await page.fill("#reply", member.enroll(await field.inputValue()));
+          await page.click("#submit");
+          await field.waitFor({ state: "detached" });
+        }
+        await page.locator("#gap").waitFor();
+        if (failed === "both") {
+          const report = await outcome(page);
+          const en = await page.locator("#cost").allInnerTexts();
+          await page.click("#language");
+          const zh = await page.locator("#cost").allInnerTexts();
+          const elapsedMs = Math.ceil(performance.now() - started);
+          t.diagnostic(JSON.stringify({ failed, elapsedMs, turns, reads, launches,
+            attempts: report.inference.attempts, missing: report.checks.missing, visible: !!en.length }));
+          assert.equal(turns, 2);
+          assert.equal(reads, 0);
+          assert.equal(launches, 0);
+          assert.equal(report.inference.attempts, 0);
+          assert.equal(report.inference.usd, null);
+          assert.equal(report.decisions.failed, 2);
+          assert.equal(report.checks.missing, 2);
+          assert.equal(report.verifiedDeliveries, 0);
+          assert.ok(await page.isHidden("#usage"));
+          assert.match(en.join(""), /0 model requests.*Cost unknown/);
+          assert.match(zh.join(""), /0 次模型请求.*费用未知/);
+          assert.ok(elapsedMs < 15_000);
+          return;
+        }
+        const read = page.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "usage");
+        await page.click("#usage");
+        const state = await (await read).json();
+        await page.locator("#cost").filter({ hasText: "1/1" }).waitFor();
+        const report = await outcome(page);
+        const en = await page.innerText("#cost");
+        await page.click("#language");
+        const zh = await page.innerText("#cost");
+        const elapsedMs = Math.ceil(performance.now() - started);
+        t.diagnostic(JSON.stringify({ failed, elapsedMs, launches, missing: report.checks.missing,
+          verified: report.verifiedDeliveries, decisions: report.decisions, reportUsd: report.inference.usd,
+          pageShowsAmount: en.includes("0.00037"), serviceShowsAmount: JSON.stringify(state).includes("0.00037") }));
+        assert.equal(report.checks.missing, 2);
+        assert.equal(report.decisions.turns, 2);
+        assert.equal(report.decisions.failed, 1);
+        assert.equal(report.verifiedDeliveries, 0);
+        assert.equal(report.inference.matched, 1);
+        assert.equal(report.inference.usd, null);
+        assert.equal(launches, 0);
+        assert.doesNotMatch(en + zh, /0\.00037|private-id/);
+        assert.ok(!/0\.00037|private-id/.test(JSON.stringify(state)));
+        assert.match(en, /Cost unknown.*without a model request/);
+        assert.match(zh, /费用未知.*未发起模型请求/);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.ok(elapsedMs < 15_000);
+      } finally { await page.close(); }
+    });
+  });

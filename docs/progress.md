@@ -843,7 +843,23 @@ Retest The [installed failure matrix](evidence/README.md#which-failed-turns-atte
 
 Gap The gateway, account and peer were controlled. Independent owners, itemized charges, Jev access and the original requester decision are outstanding.
 
-Next Check a room containing both a matched completion and a failure before submission. Test both orders and a late charge. Ensure the owner can distinguish a matched request from a fully priced room and the requester cannot claim a verified price from partial evidence.
+Observed A full request match left two device decisions unpriced without explanation. On the requester-funded route the local service and page displayed a partial amount while the exported report withheld the total.
+
+Decision Exclude partial amounts from hosted room state. Explain the difference between matched requests and decision totals on both pages. Keep the original match count visible.
+
+Retest [Partial coverage](evidence/README.md#does-one-matched-request-price-a-whole-room) preserved the 0, 1, 0 match sequence in both orders and both installed clients. A repeated charge removed the match. The requester service, translated UI and download agreed after correction.
+
+Gap A local estimate cannot establish an invoice or independent operation. Matched live costs, Jev access, two independent owners and the original requester decision are outstanding.
+
+Observed With two hosted failures before submission, the export showed zero attempts but the requester page hid all usage information.
+
+Decision Report zero requests and an unknown price after every configured turn fails before submission. Offer no account read in that state. Keep the rules-only view unchanged.
+
+Retest Both supported Node versions reproduced the [zero-request case](evidence/README.md#does-one-matched-request-price-a-whole-room) without a ledger read, browser launch, retry or delivery.
+
+Gap No local simulation can verify the operators or the provider invoice. The live comparison and original requester decision remain outstanding.
+
+Next Rehearse a clean installation of the current owner pages under both supported Node versions. The last archive predates installation diagnosis and the failed-turn accounting changes. Preserve the existing acceptance timeout, inspect any overrun and compare artifacts before the field handoff.
 
 ## Stage 7 · Continuity
 

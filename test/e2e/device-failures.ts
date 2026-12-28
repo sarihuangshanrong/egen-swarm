@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import test from "node:test";
+import type { Page } from "playwright-core";
 import { setTimeout as delay } from "node:timers/promises";
 import { launchChrome } from "../../scripts/chrome.ts";
 import { inspectInstallation } from "../../scripts/client-installation.ts";
@@ -12,14 +13,44 @@ import { startOwners } from "../../scripts/owners.ts";
 import { zcodeModel } from "../../src/magpie.ts";
 import { outcome, select } from "./fixtures/device-pages.ts";
 
+async function checkPartialPrice(local: Page, requester: Page, peer: Page) {
+  const counts: number[] = [];
+  let explained = false;
+  for (const expected of [0, 1, 0]) {
+    const read = local.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "usage");
+    await local.click("#checkUsage");
+    const estimate = await (await read).json();
+    await local.locator("#checkUsage:enabled").waitFor();
+    counts.push(estimate.matched);
+    assert.deepEqual(estimate, { turns: 2, attempts: 1, matched: expected, usd: null, checked: true });
+    assert.equal(await local.innerText("#localPrice"), "Price unknown");
+    if (expected === 1) {
+      const en = await local.innerText("#meterNote");
+      await local.click("#language");
+      const zh = await local.innerText("#meterNote");
+      explained = /decision.*without a model request/i.test(en) && /决策.*未发起模型请求/.test(zh);
+      assert.ok(await local.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await local.click("#language");
+    } else assert.doesNotMatch(await local.innerText("#meterNote"), /without a model request/);
+    for (const remote of [requester, peer]) {
+      assert.ok(await remote.isHidden("#deviceMeter"));
+      assert.doesNotMatch(await remote.innerText("body"), /0\.00037|private-charge/);
+    }
+  }
+  return { counts, explained };
+}
+
 // Exercise the installed CLI and real decision path against a private
 // loopback fixture. No account confirmation, real key or usage reader.
-for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discovery"] as const) {
+for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discovery",
+  "partial-first", "partial-last"] as const) {
   for (const name of ["Mira", "Jules"] as const) {
     test("Installed failure / " + name + " / " + condition, {
       skip: process.platform !== "darwin", timeout: 65_000,
     }, async t => {
       const start = performance.now();
+      const partial = condition === "partial-first" || condition === "partial-last";
+      const peerFirst = condition === "partial-last";
       const stopping = condition === "withdraw" || condition === "withdraw-discovery";
       const beforePost = condition === "discovery" || condition === "withdraw-discovery";
       let discoveries = 0, posts = 0, reads = 0, launches = 0, closed = false;
@@ -29,12 +60,16 @@ for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discover
         if (req.method === "GET" && req.url === "/v1/models") {
           discoveries++;
           if (condition === "withdraw-discovery") return res.once("close", () => { closed = true; });
-          if (condition === "discovery") return res.writeHead(503).end("private-discovery");
+          if (condition === "discovery" || (partial && discoveries === (peerFirst ? 2 : 1))) {
+            return res.writeHead(503).end("private-discovery");
+          }
           return res.end(JSON.stringify({ data: [{ id: zcodeModel }] }));
         }
         if (req.method !== "POST" || req.url !== "/v1/chat/completions") errors.push("unknown route");
         posts++;
         req.resume();
+        if (partial) return res.end(JSON.stringify({ model: zcodeModel, id: "private-charge",
+          choices: [{ finish_reason: "stop", message: { content: "offer" } }] }));
         if (condition === "withdraw") res.once("close", () => { closed = true; });
         else res.writeHead(503).end("private-provider");
       }).listen(0, "127.0.0.1");
@@ -54,7 +89,9 @@ for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discover
       }
       const usage = deskUsage(async () => {
         reads++;
-        return "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n";
+        const row = "private-charge," + zcodeModel + ",zcode,GLM-5.3-Flash,false,200,0.00037\n";
+        return "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
+          + (partial ? row.repeat(reads - 1) : "");
       });
       const engine = zcodeEngine("opening", usage);
       const host = await startOwners(0, async () => { launches++; throw new Error("Unexpected check"); });
@@ -67,7 +104,7 @@ for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discover
       const peerName = name === "Mira" ? "Jules" : "Mira";
       const second = await startOwners(0, undefined, undefined, "scripted", {
         name: peerName, mode: "rehearsal", confirm: async () => false,
-        async choose(_runtime, question, _signal, count) { count(); return { choice: "wait", turn: question.turn }; },
+        async choose(_runtime, question, _signal, count) { count(); return { choice: partial ? "offer" : "wait", turn: question.turn }; },
       });
       t.after(second.close);
       const browser = await launchChrome();
@@ -91,9 +128,43 @@ for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discover
         await requester.locator("#unlink" + member).waitFor();
       }
       await requester.click("#start");
-      await local.click("#join");
+      await (peerFirst ? peer : local).click("#join");
       await requester.getByText(/joined. Waiting/).waitFor();
-      await peer.click("#join");
+      await (peerFirst ? local : peer).click("#join");
+      if (partial) {
+        if (peerFirst) await requester.locator("#gap").waitFor({ timeout: 42_000 });
+        else {
+          await local.locator("#deny").click({ timeout: 42_000 });
+          await local.locator("#verified").waitFor();
+          await peer.locator("#deviceStopped").waitFor();
+        }
+        const report = await outcome(requester);
+        const price = await checkPartialPrice(local, requester, peer);
+        const elapsedMs = Math.ceil(performance.now() - start);
+        t.diagnostic(JSON.stringify({ name, condition, discoveries, posts, reads, elapsedMs, ...price,
+          phase: report.phase, decisions: report.decisions, launches, missing: report.checks.missing,
+          verified: report.verifiedDeliveries }));
+        assert.equal(discoveries, 2);
+        assert.equal(posts, 1);
+        assert.equal(reads, 3);
+        assert.equal(launches, 0);
+        assert.equal(report.phase, peerFirst ? "failed" : "stopped");
+        assert.equal(report.decisions.turns, 3);
+        assert.equal(report.decisions.failed, 1);
+        assert.equal(report.checks.missing, 2);
+        assert.equal(report.verifiedDeliveries, 0);
+        assert.equal(report.inference.usd, null);
+        assert.doesNotMatch(JSON.stringify(report), /private-charge|0\.00037|modelAttempted/);
+        const after = await outcome(requester);
+        // Denial freezes the timer. A room with no offer keeps aging.
+        if (peerFirst) assert.ok(after.elapsedMs >= report.elapsedMs);
+        else assert.equal(after.elapsedMs, report.elapsedMs);
+        assert.deepEqual({ ...after, elapsedMs: report.elapsedMs }, report);
+        assert.deepEqual(errors, []);
+        assert.ok(elapsedMs < 60_000);
+        assert.ok(price.explained);
+        return;
+      }
       if (stopping) {
         const arrived = () => beforePost ? discoveries : posts;
         for (let i = 0; i < 600 && !arrived(); i++) await delay(50);

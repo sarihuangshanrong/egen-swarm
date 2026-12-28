@@ -328,6 +328,13 @@ const noRequest = new Set<Opening>();
 type Estimate = { turns: number; attempts: number; matched: number | null; usd: number | null; checked: boolean };
 let capability = "", readToken = "", readingUsage = false, usageRevision = 0;
 let estimate: Estimate | undefined, readError = false;
+function coverageNote(turns: number, attempts: number, matched: number | null) {
+  if (!attempts || matched !== attempts || turns <= attempts) return "";
+  const skipped = turns - attempts;
+  return say(skipped + (skipped === 1 ? " decision ended" : " decisions ended")
+    + " without a model request. The matches cover submitted requests only. No total is shown.",
+    skipped + " 次决策未发起模型请求。账单只匹配了已提交的请求，无法给出全部决策的总价。");
+}
 function renderDevice() {
   const track = byId("deviceTrack");
   track.hidden = !deviceMode || !admission;
@@ -384,6 +391,8 @@ function renderDevice() {
     if (matched !== null) counts += say(` · ${matched} matched`, ` · ${matched} 条匹配`);
   }
   byId("matchedUsage").textContent = counts;
+  const note = estimate?.checked ? coverageNote(estimate.turns, estimate.attempts, estimate.matched) : "";
+  if (note) { byId("meterNote").textContent = note; return; }
   byId("meterNote").textContent = readError ? say("Usage unavailable. Keep this tab and the local service open. Access lasts one hour after joining.",
     "无法核对，请保持此页面和本机服务运行。接入后一小时内可查。")
     : say("Read the last hour of Magpie usage on this Mac. Late or duplicate rows can affect estimates. No model call or sharing.",
@@ -945,9 +954,14 @@ function requester() {
       const status = usage.refreshing ? say("Checking…", "核对中…")
         : usage.unavailable ? say("Usage unavailable", "无法核对用量")
         : usage.matched === null ? say("Not checked", "尚未核对") : say("Matched ", "已匹配 ") + usage.matched + "/" + usage.attempts;
-      add(main, "p", status + " · "
-        + (usage.usd === null ? say("Cost unknown", "费用未知") : say("Gateway estimate USD ", "网关估算 USD ") + usage.usd), "cost");
+      const note = coverageNote(turns, usage.attempts, usage.matched);
+      const price = usage.usd === null ? say("Cost unknown", "费用未知")
+        : say("Gateway estimate USD ", "网关估算 USD ") + usage.usd;
+      add(main, "p", status + " · " + price + (note ? " · " + note : ""), "cost");
       button(main, "usage", say("Check usage", "核对用量"), () => post("usage", null), "secondary");
+    } else if (phase === "failed" && turns > 0 && failed === turns) {
+      add(main, "p", say("0 model requests · Cost unknown. Check the local clients and Magpie model list.",
+        "0 次模型请求 · 费用未知。请检查本机客户端和 Magpie 模型列表。"), "cost");
     }
   }
   outcomeControls();

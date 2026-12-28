@@ -4483,3 +4483,76 @@ mixed was short by one, paired and history by seventeen each. These
 commands made no inference requests and established no change in the
 earlier HTTP 451 result. The integration allowance grants no authority
 to run a full comparison.
+
+## Does one matched request price a whole room?
+
+The [partial coverage plan](../product/evaluation.md#does-one-matched-charge-cover-two-openings)
+put two local decisions on one installed client. The peer was
+scripted. A loopback failure prevented one submission and the other
+request received a scripted offer. The device owner read an empty
+fixture export, a single USD 0.00037 row and a duplicate. No account
+or private operator data was used. Times are milliseconds through
+all three reads.
+
+| Client | Discovery failed on | Baseline | Node 22 | Node 26 | Shared wording retest |
+| --- | --- | ---: | ---: | ---: | ---: |
+| OpenClaw | Draft | 13,961 | 15,784 | 11,641 | 15,314 |
+| Hermes | Draft | 10,329 | 11,429 | 10,218 | 11,558 |
+| OpenClaw | First check | 10,410 | 14,060 | 10,554 | 14,599 |
+| Hermes | First check | 8,339 | 10,526 | 8,373 | 10,225 |
+
+All sixteen rooms attempted three decisions including the peer and
+one completion on the installed side. Failed drafting was followed
+by denial of the first check. Failed first checks left the question
+open. No room started a check or delivered a draft. Each missed both
+checks. Each sequence matched 0, 1 and 0 requests. At `68d8d34` the
+device showed a full match and unknown price without saying why.
+All twelve retests explained the unsubmitted decision in English
+and Chinese and removed the explanation when the match disappeared.
+No read changed the outcome or triggered another question.
+
+The full twelve-room Node 26 run also repeated the eight
+[failure controls](#which-failed-turns-attempt-a-model-request).
+Mira and Jules took 7,856 and 6,926 ms for failed discovery, 7,678 and
+5,830 ms for rejected submission, 8,764 and 7,067 ms for withdrawal
+during submission and 7,915 and 7,262 ms during discovery. The same
+counts held, with zero checks launched and two missing per room.
+
+**Requester-funded counterexample.** With one mocked wait and a
+failure before submission, the service and browser showed USD 0.00037
+as the estimate while the export withheld a room price. The first
+failure stopped the original test after OpenClaw (1,303 ms). Running
+the cases separately exposed the discrepancy in both orders (881 and
+699 ms). Suppressing the incomplete total in the room state and
+explaining coverage in both views corrected both orders in 923 and
+718 ms. Each of those five rooms made two decisions with one match,
+no launch, two missing checks and zero deliveries.
+
+Two separate hosted controls used both installed clients with a
+scripted gateway. Four matched requests totaling USD 0.004 in the
+fixture reached v2 review in 9,875 ms with both checks and no
+acceptance. Withdrawal during two requests closed both connections
+in a 3,846 ms trial. Neither matched. The stop launched neither
+check and both were missing. All controls here cost USD 0 in actual
+inference. Cost per verified delivery is undefined.
+
+**No submissions.** Both hosted turns failed before model submission.
+A test filter initially selected no subcases and supplied no evidence.
+With the parent selected, the page omitted the count and price status
+at 670 ms. Both languages now show zero model requests and an unknown
+price without a usage control. The following repeat groups each made
+two decisions per room, started no checks, missed both checks and
+verified nothing. The zero-request controls made no usage reads.
+The one-match controls rechecked the two hosted failure orders above.
+
+| Hosted probe | OpenClaw failure ms | Hermes failure ms | Both failed ms |
+| --- | ---: | ---: | ---: |
+| Before zero-request wording | 1,496 | 756 | 670 |
+| After, Node 26 | 1,160 | 1,059 | 657 |
+| After, Node 22 | 1,054 | 769 | 717 |
+| Acceptance, Node 26 | 741 | 683 | 643 |
+
+The acceptance run passed 480 unit and integration checks, 41 CLI
+cases and 35 browser checks. A read-only repository query still
+reported private vulnerability reporting disabled. No release or
+repository setting changed.

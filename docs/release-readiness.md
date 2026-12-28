@@ -28,8 +28,9 @@ and continuity evidence before a release decision.
   Each owner can check a local estimate, including after a signed stop.
   The current ZCode counter excludes failed catalog lookups. Earlier
   desk and owner estimates could include them as attempts. A submitted
-  request can still incur a charge after cancellation. The requester
-  has no evidence of distinct charges. The [installed
+  request can still incur a charge after cancellation. A matched
+  request is insufficient to price a room with additional unsubmitted
+  decisions. The requester has no evidence of distinct device charges. The [installed
   rehearsal](acceptance.md#rehearsing-the-ten-owner-cases) uses automated
   approvals and includes real expiry deadlines. A signer can withdraw
   during a stalled write. A device can switch one reply to a manual

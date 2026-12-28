@@ -489,19 +489,25 @@ does not read the account export.
 The local decision panel distinguishes a blocked launcher, a failed
 turn before submission and a possible charge after interruption.
 When the local result is missing, check usage before closing the tab.
-The owner estimate still requires a unique match for every decision. Check late or repeated records with the
-provider. No price or response ID travels to the requester. An unavailable
-export clears the previous estimate. A valid header with no matching
+The owner estimate still requires a unique match for every decision.
+If only one of two decisions submitted a request, a matched charge
+covers only that request. The page explains why the total remains
+unknown. Check late or repeated records with the provider. No price
+or response ID travels to the requester. An unavailable export clears
+the previous estimate. A valid header with no matching
 charges shows zero matches. Retry the read without repeating a choice.
 The same distinction applies to the desk and requester-funded choices.
 
 Run `npm run verify:device-failures` on a test Mac with Chrome and
-both clients installed. Each case uses one installed client and a
-waiting peer fixture. Both owners take the installed side in turn.
+both clients installed. Each of twelve rooms uses one installed client
+and one scripted peer. Both owners take the installed side in turn.
 The runner supplies a temporary loopback gateway, dummy credentials,
-an empty synthetic ledger and simulated consent. It exercises model
-list failure, completion rejection and withdrawal during either request.
-Expect no real inference or account access. See the [failure
+a synthetic ledger and simulated consent. It exercises model list
+failure, completion rejection and withdrawal during either request.
+In four rooms the peer offers to write and the installed side fails
+either before or after one successful submission. The runner checks
+a delayed charge and a duplicate. Expect no real inference or account
+access. See the [failure
 measurements](evidence/README.md#which-failed-turns-attempt-a-model-request).
 
 Run `npm run verify:devices` on a test Mac with both clients installed.
@@ -531,7 +537,11 @@ check with both agents once. This may use one more paid choice from the
 writer's existing allowance. The provider still sees only the scope and
 generation. A second wait leaves the check open. A signed withdrawal can
 stop the idle room. Use **Check usage** before clearing the room. Only
-the requester sees the aggregate estimate.
+the requester sees the aggregate estimate. A complete match for fewer
+requests than decisions leaves the room total unknown in the service,
+the requester page and the outcome report. If every decision fails
+before submission, the requester sees zero model requests, an unknown
+price and no usage button. Rules-only rooms make no inference calls.
 
 Run `npm run verify:owner-models` to use both installed clients with
 a temporary scripted provider. Compare the same initial wait with

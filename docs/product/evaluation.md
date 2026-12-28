@@ -2992,3 +2992,47 @@ the aborted call settles the owner must see that no model submission
 was attempted. Check the synthetic requester folder in all conditions.
 Accept only a four-field failure vote for a completed failure and no
 vote for the withdrawn owner. No provider detail may appear there.
+
+### Does one matched charge cover two openings?
+
+At 68d8d34 give each installed owner two questions on one device.
+Fail discovery on the first question, then offer to check and deny
+that check. In a separate room let the peer enroll first and win
+drafting. The installed device offers on the draft and fails discovery
+on the check. Repeat both with the clients reversed. Use a loopback
+gateway and a scripted peer. In 60 seconds per room expect three
+decisions across the room, one failed turn, one attempted completion,
+no launch, two missing checks and no delivery. The fixture costs USD 0.
+
+Read the owner's synthetic usage before a row arrives, after one
+positive row and after its duplication. Require 0, 1 and 0 matches.
+A single matched request and two decisions must leave the overall
+price unknown, with an explanation in both languages. The requester
+and peer receive no amount or billing detail. The second and third
+reads cannot generate new decisions or change the recorded outcome.
+
+Repeat the partial coverage test on the requester-funded route.
+Use synthetic signatures, mocked confirmation, a failed decision
+before submission and one scripted wait matched to USD 0.00037.
+Reverse the failing member. In 15 seconds per room expect one
+matched request, two decisions, no launch, two missing checks,
+no verified delivery and no aggregate room price in either the
+local JSON response, the page or the downloaded report.
+
+For a boundary control let both mocked hosted clients fail after
+approval and before submitting a request. Expect two failed turns,
+no usage read, zero model attempts, an explicit unknown price and no
+retry within 15 seconds. Preserve the two missing checks, zero
+launches and no delivery. A rules room must retain its separate
+zero-inference status. Inspect both interface languages.
+
+### Reproduce the decision accounting checkpoint
+
+Repeat the offline archive procedure at the committed checkpoint
+covering the new counters. Compare with aef3aa4. Require the same
+source archive across Node 22.19.0 and 26.15.0, 480 unit and
+integration checks, 41 CLI cases, 35 browser checks and four
+previous-host checks per installation. Retain each failure, keep
+the 300-second command deadline and reject any skipped case. The
+separate installed client experiments do not run in the source
+archive. Do not query private accounts or publish either artifact.
