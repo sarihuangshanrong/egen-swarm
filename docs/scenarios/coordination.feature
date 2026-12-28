@@ -528,3 +528,11 @@ Feature: Finding work and keeping commitments without a lead
     Then the requester can save the incomplete outcome until the original room deadline
     And no grant, check, withdrawal receipt or delivery can be created from that outcome
     And clearing the room removes access to the outcome
+
+  @ES-09 @ES-19
+  Scenario: An offline signer receives the wrong request or misses its deadline
+    Given the owner has returned a signed enrollment reply
+    When a check for another agent is inspected or the current check expires
+    Then no previous reply can be copied as the answer to that check
+    And an expired check offers no approval while withdrawal remains separate
+    And the original requester gets no automatic decision

@@ -67,6 +67,30 @@ function field(parent: HTMLElement, id: string, label: string, output?: string) 
 const time = (deadline: number) => new Date(deadline).toLocaleTimeString(zh ? "zh-CN" : "en-US");
 const describe = (scope: string) => scope === "clean" ? say("First launch offline with an empty cache", "空缓存首次离线启动")
   : say("Offline launch after online setup", "完成联网设置后离线启动");
+let ticking: number | undefined;
+function countdown(member: string, deadline: number) {
+  const clock = add(main, "div", "", "deadline");
+  clock.setAttribute("role", "timer");
+  add(clock, "strong", member);
+  const remaining = add(clock, "span", "");
+  function update() {
+    const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    clock.classList.toggle("urgent", seconds <= 30);
+    remaining.textContent = seconds ? say("Reply in ", "剩余 ") + Math.floor(seconds / 60)
+      + ":" + String(seconds % 60).padStart(2, "0") : say("Check expired", "检查授权已过期");
+    if (!seconds) {
+      clearInterval(ticking);
+      // Only the two check decisions expire here. The owner can still
+      // withdraw using the separate invitation while the room is open.
+      if (signer) {
+        byId("allow")?.remove();
+        byId("deny")?.remove();
+      }
+    }
+  }
+  ticking = window.setInterval(update, 500);
+  update();
+}
 let token = "", state: State | undefined, uncertain = false;
 let revision = 0;
 let actorFilter = "All";
@@ -270,7 +294,8 @@ function requester() {
   }
   if (pending) {
     add(main, "p", pending.name + " · " + describe(JSON.parse(pending.request)[3]) + " · " + say("Reply by ", "截止 ") + time(pending.deadline));
-    field(main, "request", say("Send to the holder’s owner", "发给当前执行者的所有者"), pending.request);
+    countdown(pending.name, pending.deadline);
+    field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
   }
   if (phase === "review") {
     add(main, "p", view.draft!.text);
@@ -467,13 +492,24 @@ function owner() {
   } else if (!ended && !proposal) {
     if (!admission) field(main, "pin", say("Give this public key to the requester", "把此公钥交给请求人"), pin);
     const input = field(main, "code", admission ? say("Check request", "检查请求码") : say("Private invitation", "私密邀请"));
-    button(main, "inspect", say("Review request", "查看请求"), () => inspect(input.value.trim()));
+    button(main, "inspect", say("Review request", "查看请求"), async () => {
+      output = "";
+      try { await inspect(input.value.trim()); }
+      catch {
+        proposal = undefined;
+        render();
+        error.hidden = false;
+        error.textContent = name + say(" · Check the member, original tab, full code and deadline.",
+          " · 请确认请求发给这位智能体，并在原标签页核对完整代码和截止时间。");
+      }
+    });
   } else if (proposal) {
     add(main, "p", (proposal.scope ? describe(proposal.scope) : say("Join release / offline", "加入 release / offline"))
       + " · " + say("Until ", "截止 ") + time(proposal.deadline));
     if (proposal.scope) {
       button(main, "allow", say("Allow once", "允许一次"), () => answer("allow-once"));
       button(main, "deny", say("Deny", "拒绝"), () => answer("deny"), "remove");
+      countdown(name, proposal.deadline);
     } else {
       add(main, "p", say("Claim work, challenge a claim, submit drafts and request up to two separately approved checks.",
         "允许认领、质疑、提交草稿及申请最多两次单独审批的检查。"));
@@ -516,6 +552,7 @@ function memberStatus(member: string) {
   return say("Joined", "已加入");
 }
 function render() {
+  clearInterval(ticking);
   document.documentElement.lang = zh ? "zh" : "en";
   byId("language").textContent = zh ? "English" : "中文";
   byId("role").textContent = signer ? say("Owner", "所有者") : say("Requester", "请求人");

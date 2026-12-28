@@ -373,7 +373,11 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    **Verify reply** once per owner. Both members get the same public task.
 4. For each held check, send the new request to the named member's owner.
    The owner reviews the operation and chooses **Allow once** or **Deny**.
-   Submit the reply within two minutes. A fresh holder dispatch starts
+   Confirm the member and remaining time on both screens. A
+   [misdirected request](evidence/README.md#what-if-the-reply-is-late-or-meant-for-another-agent)
+   clears the last reply on inspection. An expired check loses its
+   decision buttons. The host must receive the reply within two
+   minutes even if the devices disagree. A fresh holder dispatch starts
    Chrome on the requester machine. No new permission carries over to
    the next check. **Sign withdrawal** produces a separate stop message.
    The requester opens **Submit an owner’s withdrawal**, pastes the

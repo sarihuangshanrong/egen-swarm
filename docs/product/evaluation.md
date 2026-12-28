@@ -2231,3 +2231,16 @@ within the ten-minute room. Compare both admission orders. Count any
 extra send, visible error, unapproved check, network request from a
 signer or action after clear as a failure. Retain counts and lengths
 only. These are scripted timings without human relay or review time.
+
+## Can an owner spot a misdirected or late request?
+
+After enrollment, route a genuine check to the other signer. Look
+for an old reply that could be copied by mistake. In a separate
+room advance the intended signer's local clock by 121 seconds
+during inspection. Require the correct member and a live deadline
+on both pages. A bad request must expose no stale output. A late
+one must offer no approval, and a withdrawal remains available
+while the room is live. Within nine seconds per action verify no
+network call from either offline signer, no browser work, and no
+auto-submission. Also finish the normal and reverse orders with
+the same number of decisions and checks.

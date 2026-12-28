@@ -175,7 +175,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   await asset.saveAs(path);
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
   const file = pathToFileURL(path).href;
-  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify", "mismatch", "unresolved", "interrupt"] as const) {
+  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify", "mismatch", "unresolved", "interrupt", "late"] as const) {
     const start = performance.now();
     if (outcome === "portable") {
       await b.context().setOffline(true);
@@ -348,9 +348,31 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     const other = order[outcome === "clarify" ? 1 : 0]![0];
     await review(other, request);
     await other.locator("#error").waitFor();
+    assert.equal(await other.locator("#output,#allow,#deny").count(), 0);
+    assert.match(await other.innerText("#error"), other === a ? /Mira/ : /Jules/);
     assert.equal(await host.locator("#accept").count(), 0);
     await review(holder, request);
     await holder.locator("#allow").waitFor();
+    for (const page of [holder, host]) {
+      assert.match(await page.innerText("#deadline"), holder === a ? /Mira/ : /Jules/);
+      assert.match(await page.innerText("#deadline"), /[12]:[0-5][0-9]/);
+    }
+    if (outcome === "late") {
+      const before = posts;
+      await holder.clock.setFixedTime(new Date(Date.now() + 121_000));
+      await holder.locator("#allow").waitFor({ state: "detached" });
+      assert.equal(await holder.locator("#deny,#output").count(), 0);
+      assert.ok(await holder.isVisible("#stop"));
+      assert.match(await holder.innerText("#deadline"), /过期|expired/);
+      assert.equal(before, posts);
+      assert.deepEqual(choices, []);
+      assert.deepEqual(calls, []);
+      assert.deepEqual(errors, []);
+      await host.click("#close");
+      await host.locator("#start").waitFor();
+      t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
+      continue;
+    }
     assert.ok(await holder.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (outcome === "revoke" || outcome === "deny") {
       await holder.click(outcome === "revoke" ? "#stop" : "#deny");

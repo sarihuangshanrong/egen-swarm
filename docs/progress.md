@@ -555,7 +555,15 @@ Retest Both [scripted relay runs](evidence/README.md#how-much-relay-work-remains
 
 Gap Scripted transfer times exclude human review and copy time. Two independent operators, matched live prices, Jev access, the original requester decision and release reviews remain outstanding.
 
-Next Test the effect of a late or misdirected private reply during an actual handoff. Make the intended member and remaining approval time visible without sending codes to an external service or automatically approving a check. Resume Jev only after access changes.
+Observed An invalid check left the previous enrollment reply available for copying. A local clock jump prevented signing but left the expired action visible.
+
+Decision Clear stale output when inspecting a new request. Display the member and remaining time on both screens. Remove expired check decisions and keep withdrawal independent.
+
+Retest Both [offline cases](evidence/README.md#what-if-the-reply-is-late-or-meant-for-another-agent) removed the misleading controls. Thirteen browser rooms included a late decision with zero requests posted and five completed reviews.
+
+Gap Separate devices may disagree about the clock. The relay still needs ten transfers. Independent operators, matched live prices, Jev access, the original requester decision and release reviews remain outstanding.
+
+Next Compare requester and signer behavior under clock skew, delayed delivery and a suspended tab. Preserve host enforcement and prevent a stale decision from being mistaken for confirmation. Resume Jev only after access changes.
 
 ## Stage 7 · Continuity
 

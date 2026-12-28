@@ -6,6 +6,25 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## What if the reply is late or meant for another agent?
+
+**2026-12-28 · Scripted browser clocks and offline signing pages.**
+After a misdirected check the signer rejected the request but still
+offered the previous enrollment reply for copying. Advancing the
+other signer's clock by 121 seconds blocked signing but left the
+approval button visible. Neither case initiated a check.
+
+After correction the same two offline cases showed no old output
+and no approval. In the [thirteen-room browser run](../../test/e2e/owners-web.test.ts)
+the requester and signer both saw the current holder and remaining
+time. The late case took 1,770 ms with a simulated clock jump. It
+kept withdrawal available, posted no decision and launched no check.
+Both observations were missing, verified deliveries were zero and
+rules cost zero for inference, with no unit price. The five completed
+rooms still passed local review, including reversed admission.
+A signer countdown uses that device's clock. The host independently
+checks the actual deadline at submission.
+
 ## How much relay work remains for the owners?
 
 **2026-12-28 · Two scripted runs on one Mac.** Starting each time with
