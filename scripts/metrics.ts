@@ -1,3 +1,4 @@
+import { matchesRoute, type MagpieProvider } from "../src/magpie-routes.ts";
 import { parse } from "csv-parse/sync";
 import type { Decision, Receipt } from "../src/inner-world.ts";
 import type { GapCounts } from "../src/peer.ts";
@@ -12,7 +13,7 @@ export function sum(values: (number | undefined | null)[]) {
   return Number(total.toPrecision(12));
 }
 
-export function charges(csv: string, attempts: Receipt[]) {
+export function charges(csv: string, attempts: Receipt[], provider: MagpieProvider = "zhipu") {
   const result = new Map<Receipt, number>();
   const ids = new Map<string, Receipt | null>();
   for (const receipt of attempts) {
@@ -32,9 +33,7 @@ export function charges(csv: string, attempts: Receipt[]) {
     }
     seen.add(id);
     const usd = Number(row.cost_usd);
-    if (row.status === "200" && row.swapped === "false" && row.provider === "zhipu"
-      && row.served_model === "glm-5.3-flash" && row.requested_model === "zhipu/glm-5.3-flash"
-      && usd > 0 && Number.isFinite(usd)) result.set(receipt, usd);
+    if (matchesRoute(row, provider) && usd > 0 && Number.isFinite(usd)) result.set(receipt, usd);
   }
   return result;
 }

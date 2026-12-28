@@ -2305,3 +2305,20 @@ write and observe the actual stream outcome before inspecting its size.
 No proof bytes or confirmation may appear. Allow nine seconds per local
 action and the original ten minutes per room. Record all attempts,
 missing observations, elapsed times and inference cost per delivery.
+
+## Can the desk and matched experiments select the same provider?
+
+Compare the unflagged Pi control with explicit ZCode on the same
+loopback model list. Give discovery five seconds. A plan may only read
+the list and local configuration. Fail on a completion, usage query,
+key disclosure or inference report during planning. A listed model
+does not establish upstream access. Reject missing tariffs before
+starting a ZCode comparison with Jev.
+
+With local fixtures, run the six release cases in both Pi and Jev
+escalation modes alongside rules. Keep the release deadline and
+128-token Pi limit. Count every attempt and missed wake. Use fabricated
+response IDs and prices only to test arithmetic. Fail on silent
+provider changes, private memory disclosure, pricing a duplicate or
+swapped route, or combining different providers to verify Stage 6.
+Keep fixture outcomes separate from live quality and cost evidence.

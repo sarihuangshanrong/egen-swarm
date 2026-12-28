@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createHmac, randomBytes } from "node:crypto";
 import { promisify } from "node:util";
 import { parse } from "csv-parse/sync";
-import { zcodeModel } from "../src/magpie.ts";
+import { matchesRoute } from "../src/magpie-routes.ts";
 
 async function readUsage() {
   const cli = process.env.MAGPIE_CLI ?? "/Applications/magpie.app/Contents/MacOS/magpie";
@@ -55,8 +55,7 @@ export function deskUsage(read = readUsage) {
           if (seen.has(hash)) { prices.delete(hash); continue; }
           seen.add(hash);
           const cost = Number(row.cost_usd);
-          if (row.provider === "zcode" && row.requested_model === zcodeModel && row.served_model === "GLM-5.3-Flash"
-            && row.swapped === "false" && row.status === "200" && cost > 0 && Number.isFinite(cost)) prices.set(hash, cost);
+          if (matchesRoute(row, "zcode") && cost > 0 && Number.isFinite(cost)) prices.set(hash, cost);
         }
         matched = prices.size;
         const total = [...prices.values()].reduce((a, b) => a + b, 0);

@@ -44,12 +44,14 @@ import { ownerResults as continuityResults } from "./owner-continuity-metrics.ts
 import { limitMs, ownerExperiments, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
 
+import { routes } from "../src/magpie-routes.ts";
+
 type Run = Delivery & { mode: string };
 
 // Recalculate outcomes from redacted trial rows. The reviewer still checks provenance and scope.
 export function evidence(root: string, roadmap: string) {
-  let paired = false;
-  let mixed = false;
+  const paired = new Set<string>();
+  const mixed = new Set<string>();
   let transfer = false;
   let revisions = false;
   const reports = readdirSync(root).filter(file => file.endsWith(".json")).map(file => {
@@ -59,8 +61,7 @@ export function evidence(root: string, roadmap: string) {
     return { file, data: JSON.parse(raw) };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
-    // Only this model is matched by the current Magpie cost reconciler.
-    const metered = data.inference === "live" && data.model === "zhipu/glm-5.3-flash";
+    const metered = data.inference === "live" && Object.values(routes).some(route => route.model === data.model);
     if (data.experiment === "retry-transfer" || data.experiment === "private-transfer") {
       assert.equal(data.model, null);
       assert.equal(data.deadlineMs, findingDeadlineMs);
@@ -267,7 +268,8 @@ export function evidence(root: string, roadmap: string) {
     if (data.experiment === "citation-history" || data.experiment === "history") {
       const live = data.experiment === "history";
       assert.equal(data.deadlineMs, live ? attentionDeadlineMs : findingDeadlineMs);
-      assert.equal(data.model, live ? "zhipu/glm-5.3-flash" : null);
+      if (live) assert.ok(metered, "Unrecognized live history model");
+      else assert.equal(data.model, null);
       if (live) assert.equal(data.lookupDeadlineMs, findingDeadlineMs);
       const scores = live ? compareHistory(data.trials, data.jevUsdPerRequest) : historyResults(data.trials);
       assert.deepEqual(data.summary, scores.summary);
@@ -534,7 +536,7 @@ export function evidence(root: string, roadmap: string) {
         const prices = attentionPrices(rows, data.jevUsdPerRequest);
         assert.deepEqual(data.prices, prices);
         if (metered && data.complete && prices.priced && data.findings && ["rules", "magpie", "jev"].every(mode =>
-          data.findings.summary[mode].usdPerVerified !== null)) mixed = true;
+          data.findings.summary[mode].usdPerVerified !== null)) mixed.add(data.model);
         console.log(file, "Estimated USD per correct on-time judgment · rules", prices.rules.usdPerCorrect ?? "unknown",
           "· Pi", prices.magpie.usdPerCorrect ?? "unknown", "· Jev with escalation", prices.jev.usdPerCorrect ?? "unknown");
       }
@@ -593,7 +595,7 @@ export function evidence(root: string, roadmap: string) {
       && data.magpie.usdPerVerified > 0 && data.hybrid?.usdPerVerified > 0
       && data.comparison.reasons.every((reason: string) =>
         reason === "Lost verified delivery" || reason === "Additional missed wakes")
-      && arm("jev").every(r => r.jevCalls > 0) && arm("magpie").every(r => r.piCalls > 0)) paired = true;
+      && arm("jev").every(r => r.jevCalls > 0) && arm("magpie").every(r => r.piCalls > 0)) paired.add(data.model);
     const rate = data.comparison.estimatedModelSavingsPct;
     console.log(file, "Pi verified", data.magpie.verified + "/" + data.magpie.attempted,
       "· estimated model USD per verified delivery", data.magpie.usdPerVerified?.toPrecision(4) ?? "unknown",
@@ -605,8 +607,9 @@ export function evidence(root: string, roadmap: string) {
       limits.pooled.toPrecision(4), "· case range", limits.lowest.toPrecision(4), "to", limits.highest.toPrecision(4));
   }
   if (/^\| 6 · [^|]+\| Verified /m.test(roadmap)) {
-    assert.ok(paired, "Missing priced, matched Jev and Pi evidence");
-    assert.ok(mixed, "Missing complete priced mixed attention comparison");
+    assert.ok(paired.size, "Missing priced, matched Jev and Pi evidence");
+    assert.ok(mixed.size, "Missing complete priced mixed attention comparison");
+    assert.ok([...paired].some(model => mixed.has(model)), "Comparisons require the same Magpie route");
   }
   if (/^\| 7 · [^|]+\| Verified /m.test(roadmap)) {
     assert.ok(transfer, "Missing complete transfer controls");

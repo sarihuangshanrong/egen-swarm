@@ -6,7 +6,8 @@ import { findingDeadlineMs } from "./finding-metrics.ts";
 import { decisionFindings, deliverDecision } from "./decision-findings.ts";
 import { simulate, type SimulationReport } from "../src/simulation.ts";
 import { jevClassifier, type Receipt } from "../src/inner-world.ts";
-import { MagpieError, magpieEngine } from "../src/magpie.ts";
+import { routes } from "../src/magpie-routes.ts";
+import { inspectRoute, MagpieError, magpieEngine } from "../src/magpie.ts";
 import { charges, compareRelease, summarize, usage } from "./metrics.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, mixed } from "./mixed.ts";
 import { outcome, verifiedRelease, releaseDeadlineMs } from "./release-attention.ts";
@@ -17,30 +18,57 @@ import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 const option = process.argv[2];
 const ownerMode = option?.startsWith("--") ? ownerExperiments.get(option.slice(2)) : undefined;
 const localOwners = ownerMode !== undefined;
-if (!option || process.argv.length !== 3
-  || (!localOwners && !["--baseline", "--paired", "--growth", "--mixed-rules", "--mixed", "--history"].includes(option))) {
-  console.error("Choose --mixed-rules, --owners, --approvals, --proof, --membership or --parallel offline or --baseline, --paired, --mixed, --history or --growth with live models.");
+const flags = process.argv.slice(3);
+const offline = option === "--mixed-rules" || localOwners;
+// Maximum attempts including Pi escalation. A plan grants no permission to spend.
+const limits = new Map([
+  ["--baseline", { pi: 24, jev: 0 }], ["--growth", { pi: 24, jev: 0 }],
+  ["--paired", { pi: 48, jev: 24 }], ["--history", { pi: 48, jev: 24 }],
+  ["--mixed", { pi: 16, jev: 8 }],
+]);
+if (!option || (offline && flags.length) || flags.length !== new Set(flags).size
+  || flags.some(flag => flag !== "--plan" && flag !== "--zcode")
+  || (!offline && !limits.has(option))) {
+  console.error("Choose --mixed-rules, --owners, --approvals, --proof, --membership or --parallel offline or --baseline, --paired, --mixed, --history or --growth with live models. Append --plan for discovery only and --zcode for ZCode.");
   process.exit(1);
 }
-const usesJev = option === "--history" || option === "--paired" || option === "--mixed";
+const provider = flags.includes("--zcode") ? "zcode" : "zhipu";
+const engine = () => magpieEngine(undefined, undefined, provider);
+const usesJev = Boolean(limits.get(option)?.jev);
 const { key: jevKey, rate } = usesJev ? jevConfig() : { key: undefined, rate: undefined };
+const jevUsd = usesJev && rate?.trim() ? Number(rate) : undefined;
+if (flags.includes("--plan")) {
+  const route = await inspectRoute(provider).catch((error: unknown) => {
+    if (!(error instanceof MagpieError)) throw error;
+    console.error(error.message);
+    return undefined;
+  });
+  const priced = jevUsd !== undefined && Number.isFinite(jevUsd) && jevUsd > 0;
+  const listed = route ? Boolean(route.id) : null;
+  console.log(JSON.stringify({ experiment: option.slice(2), provider, model: routes[provider].model,
+    listed, maximumRequests: limits.get(option), jev: usesJev ? { keyConfigured: Boolean(jevKey), positiveRateConfigured: priced } : null,
+    inference: "none", upstreamAccess: "untested", pricing: "unverified" }));
+  process.exit(listed && (!usesJev || (jevKey && priced)) ? 0 : 1);
+}
 if (usesJev && !jevKey) {
   console.error("No TYPESAFE_API_KEY. No paired trial or savings claim can be made.");
   process.exit(1);
 }
-const jevUsd = usesJev && rate?.trim() ? Number(rate) : undefined;
 if (jevUsd !== undefined && (!Number.isFinite(jevUsd) || jevUsd <= 0)) throw new Error("Invalid Jev request rate");
 
 if (option === "--history" && !jevUsd) throw new Error("History comparison requires JEV_USD_PER_REQUEST");
+
+if (provider === "zcode" && usesJev && !jevUsd) throw new Error("ZCode comparison requires JEV_USD_PER_REQUEST");
 
 function reconcile(attempts: Receipt[]) {
   try {
     const binary = process.env.MAGPIE_CLI ?? (process.platform === "darwin"
       ? "/Applications/magpie.app/Contents/MacOS/magpie" : "magpie");
-    const csv = execFileSync(binary, ["usage", "--csv", "--model", "glm-5.3-flash", "--last", "30m"],
+    const filter = provider === "zcode" ? ["--provider", provider] : ["--model", routes[provider].served];
+    const csv = execFileSync(binary, ["usage", "--csv", ...filter, "--last", "30m"],
       { encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "ignore"],
         env: { PATH: process.env.PATH, HOME: process.env.HOME, SYSTEMROOT: process.env.SYSTEMROOT } });
-    return charges(csv, attempts);
+    return charges(csv, attempts, provider);
   } catch {
     console.error("No matched Magpie usage data. Model cost is unknown.");
     return new Map<Receipt, number>();
@@ -63,7 +91,7 @@ async function delivery() {
         const start = performance.now();
         let result: SimulationReport;
         try {
-          result = await simulate({ scenario, mode, jevKey, receipts, order, attention });
+          result = await simulate({ scenario, mode, provider, jevKey, receipts, order, attention });
         } catch (error) {
           if (!(error instanceof MagpieError)) throw error;
           console.error(error.message);
@@ -90,16 +118,15 @@ async function delivery() {
 }
 
 async function growth() {
-  const rows = await transfer();
+  const rows = await transfer(await engine());
   const prices = reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices) }));
   return { deadlineMs: transferDeadline, ...reviewTransfer(trials), trials };
 }
 
-const offline = option === "--mixed-rules" || localOwners;
 async function attention() {
   const rows = await mixed(offline ? undefined : {
-    jev: jevClassifier(jevKey!), pi: await magpieEngine(),
+    jev: jevClassifier(jevKey!), pi: await engine(),
   });
   const prices = offline ? new Map<Receipt, number>() : reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
@@ -113,7 +140,7 @@ async function attention() {
 }
 
 async function history() {
-  const rows = await runHistory(await magpieEngine(), jevClassifier(jevKey!));
+  const rows = await runHistory(await engine(), jevClassifier(jevKey!));
   const prices = reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   return { deadlineMs: attentionDeadlineMs, lookupDeadlineMs: findingDeadlineMs, jevUsdPerRequest: jevUsd,
@@ -125,7 +152,7 @@ const result = localOwners ? await owners(ownerMode)
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" ? await attention() : await delivery();
 const report = { started, experiment: option.slice(2), inference: offline ? "none" : "live",
-  model: offline ? null : "zhipu/glm-5.3-flash",
+  model: offline ? null : routes[provider].model,
   scope: localOwners ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
     : offline ? "Synthetic attention controls and local archive readings. No inference."
     : "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.", ...result };

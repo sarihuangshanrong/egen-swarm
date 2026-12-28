@@ -595,7 +595,15 @@ Retest Both [manual recoveries](evidence/README.md#does-a-lost-folder-force-anot
 
 Gap The folder tests use local test handles and scripted owners. A listed desk model does not establish that the matched Pi experiments can select or price it.
 
-Next Check explicit ZCode selection, provider-specific pricing and the historical Zhipu controls without paid inference. Resume Jev only after the access condition changes.
+Observed The gateway listed ZCode while Pi accepted only Zhipu. The previous meter could not attribute even an exact ZCode fixture row.
+
+Decision Keep historical controls unchanged. Select ZCode explicitly for direct and escalated Pi requests. Preview maximum calls and configuration without inference. Require both comparisons to use the same provider.
+
+Retest [Discovery and two fixture matrices](evidence/README.md#can-pi-use-zcode) preserved all attempts. Escalating every classification increased simulated cost per delivery by half.
+
+Gap A list entry does not verify streaming access. Jev previously returned HTTP 451 and lacks a verified flat price. Independent human operation, original requester review and release reviews remain outstanding.
+
+Next Verify the new source archive on both supported Node versions. Check whether the Web connection flow explains the selected model and any wait for an owner before a member joins. Resume live comparisons only with working access, pricing and sufficient authorization.
 
 ## Stage 7 · Continuity
 

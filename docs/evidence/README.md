@@ -6,6 +6,29 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can Pi use ZCode?
+
+**2026-12-28 · Real loopback discovery, simulated decisions and prices.**
+The local list included `zcode/GLM-5.3-Flash`. The old Pi selector
+rejected the list and its meter matched zero of one fabricated ZCode
+row. Explicit ZCode discovery now succeeds while the historical Zhipu
+control remains unavailable on that list. The local paired and mixed
+previews detected a key but no positive Jev tariff. Neither contacted
+Jev. The earlier HTTP 451 remains unresolved.
+
+In each of two fixture matrices all 18 releases were verified with
+zero missed wakes (2–9 ms and 2–12 ms per release). All 16 synthetic
+classifier responses were uncertain. Each escalated, producing 32
+scripted Pi requests including 16 direct controls. All 32 matched
+the fabricated meter. At $0.002 per Pi response and $0.001 per Jev
+response, spend per verified release was $0 for rules, $0.00533 for
+Pi and $0.008 for the hybrid. The first assertion rejected a floating
+point result of −50.000000000000014% savings. The repeat allowed a
+rounding tolerance of 0.0000000001 percentage points. Different
+providers could not jointly satisfy Stage 6 review. No paid inference
+occurred. These results test accounting and cannot establish real
+model quality, latency or savings.
+
 ## Does a lost folder force another approval?
 
 **2026-12-28 · Automated Chrome profiles, local test folders.**
@@ -2813,6 +2836,14 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure -- --growth` | Six labeled judgments under four conditions. 24 GLM requests. |
 | `npm run progress` | Recalculate published outcomes and inspect gaps offline. |
 
+For the five live `measure` commands, append `--plan` to read the local
+model list and check configuration without starting inference or reading
+usage. The default Pi route remains Zhipu. Append `--zcode` to select
+the exact ZCode model for both direct calls and escalations. ZCode
+comparisons with Jev require a positive flat rate. Use the same provider
+for paired and mixed evidence. The desk setting does not change these
+experiments. Removing `--plan` can incur the full request counts above.
+
 Each Jev run requires an authorized [runtime key](../acceptance.md#connecting-an-agent-from-the-local-desk).
 For a verified flat per-request tariff only, set `JEV_USD_PER_REQUEST` to the positive USD
 rate your account pays. Leave it unset for unknown, token-based or variable pricing. In
@@ -2823,7 +2854,7 @@ invoke Pi. Classifier failures invalidate a savings claim. If an entire case has
 Jev responses the runner stops the comparison early and retains the partial results.
 
 The runner reads recent model usage from the local Magpie CLI. Set `MAGPIE_CLI` to its
-executable if necessary. It accepts a unique response ID, matching Zhipu model, successful
+executable if necessary. It accepts a unique response ID, matching provider and requested and served models, successful
 HTTP status, no substitution and a positive estimate. Missing or ambiguous attribution stays
 unknown. Response IDs, raw gateway records, account details, credentials and model text stay
 out of the reports. Store only reviewed, redacted JSON from `.local/` here. Record the tariff

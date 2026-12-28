@@ -192,3 +192,44 @@ test("ZCode refuses missing routes, substitutions, truncation and tool calls wit
   assert.equal(posts, 3);
   await assert.rejects(zcodeCompletion("public", new AbortController().signal, "https://example.org/v1"), MagpieError);
 });
+
+test("ZCode must be explicit, with no fallback to Zhipu or the unprefixed model", async t => {
+  const ids = ["zcode/GLM-5.3-Flash"];
+  const url = await gateway(t, (req, res) => {
+    assert.equal(req.url, "/v1/models");
+    res.end(JSON.stringify({ data: ids.map(id => ({ id })) }));
+  });
+  await assert.rejects(magpieEngine(url, ""), /Zhipu/);
+  ids.push(model, "glm-5.3-flash");
+  assert.equal((await magpieEngine(url, "")).model.id, model);
+  assert.equal((await magpieEngine(url, "", "zcode")).model.id, ids[0]);
+  ids.shift();
+  await assert.rejects(magpieEngine(url, "", "zcode"), /ZCode/);
+});
+
+test("Measurement preview reads only the local catalog and never starts a paid comparison", async t => {
+  const requests: string[] = [];
+  const url = await gateway(t, (req, res) => {
+    requests.push(req.method + " " + req.url);
+    res.end(JSON.stringify({ data: [{ id: "zcode/GLM-5.3-Flash" }] }));
+  });
+  const preview = (options: string[], price = "") => promisify(execFile)(process.execPath,
+    [resolve(import.meta.dirname, "../scripts/measure.ts"), ...options], {
+      env: { PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT, NODE_NO_WARNINGS: "1",
+        MAGPIE_BASE_URL: url, EGEN_IGNORE_DOTENV: "1", JEV_API_KEY: "fixture-only", JEV_USD_PER_REQUEST: price },
+      timeout: 10_000,
+    });
+  const args = ["--paired", "--zcode", "--plan"];
+  const { stdout, stderr } = await preview(args, "0.003");
+  assert.equal(stderr, "");
+  assert.deepEqual(JSON.parse(stdout), { experiment: "paired", provider: "zcode", model: "zcode/GLM-5.3-Flash",
+    listed: true, maximumRequests: { pi: 48, jev: 24 }, jev: { keyConfigured: true, positiveRateConfigured: true },
+    inference: "none", upstreamAccess: "untested", pricing: "unverified" });
+  await assert.rejects(preview(args), { code: 1, stdout: /"positiveRateConfigured":false/ });
+  await assert.rejects(preview(["--baseline", "--plan"]), { code: 1, stdout: /"listed":false/ });
+  await assert.rejects(preview(["--mixed", "--zcode"]), { code: 1, stderr: /requires JEV_USD_PER_REQUEST/ });
+  for (const invalid of [["--mixed-rules", "--zcode"], [...args, "--plan"], ["--paired", "--z-code"]]) {
+    await assert.rejects(preview(invalid), { code: 1, stderr: /Choose/ });
+  }
+  assert.deepEqual(requests, Array(3).fill("GET /v1/models"));
+});

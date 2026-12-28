@@ -163,3 +163,112 @@ test("Matching early results cannot price the full release matrix", () => {
   pi[0]!.piCalls = 4;
   assert.deepEqual(replacementLimits(pi), { pooled: 0.08 / 18, lowest: 0.0025, highest: 0.005 });
 });
+
+test("ZCode prices require a unique unswapped response on the exact selected route", () => {
+  const header = "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n";
+  const row = "x,zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.001\n";
+  const request: Receipt = { backend: "remote", responseId: "x", completed: false };
+  assert.equal(charges(header + row, [request]).size, 0);
+  assert.equal(charges(header + row, [request], "zcode").get(request), 0.001);
+  assert.equal(charges(header + row, [request, request], "zcode").size, 0);
+  for (const bad of [row + row, row.replace("false", "true"), row.replace(",zcode,", ",zhipu,"),
+    row.replace("zcode/", "zhipu/"), row.replace(",GLM-", ",glm-"), row.replace("0.001", "0"),
+    row.replace("200", "403")]) {
+    assert.equal(charges(header + bad, [request], "zcode").size, 0);
+  }
+});
+
+test("The six release pairs keep ZCode on direct Pi and every uncertain Jev escalation", async t => {
+  const { outcome, verifiedRelease } = await import("../scripts/release-attention.ts");
+  const base = process.env.MAGPIE_BASE_URL;
+  process.env.MAGPIE_BASE_URL = "http://127.0.0.1:12345/v1";
+  t.after(() => {
+    if (base === undefined) delete process.env.MAGPIE_BASE_URL;
+    else process.env.MAGPIE_BASE_URL = base;
+  });
+  const model = "zcode/GLM-5.3-Flash";
+  const requests: string[] = [];
+  let jev = 0;
+  t.mock.method(globalThis, "fetch", async (url: URL | string, init?: RequestInit) => {
+    if (String(url).endsWith("/models")) return Response.json({ data: [{ id: model }] });
+    if (String(url).endsWith("/systemone")) {
+      jev++;
+      return Response.json({ id: "fake-jev-" + jev, usage: { input_tokens: 12, output_tokens: 3 },
+        answers: { attention: { type: "choice", choice: "uncertain",
+          probabilities: { wake: 0, wait: 0, uncertain: 1 }, confidence: 1 } } });
+    }
+    assert.equal(String(url), "http://127.0.0.1:12345/v1/chat/completions");
+    requests.push(String(init?.body));
+    const choices = [{ index: 0, delta: { role: "assistant", content: "wake" }, finish_reason: "stop" }];
+    return new Response("data: " + JSON.stringify({ id: "fake-pi-" + requests.length, model, choices })
+      + "\n\ndata: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
+  });
+  const rows = [];
+  for (const scenario of ["single", "open", "reminders"] as const) for (const reverse of [false, true]) {
+    const modes = ["rules", "magpie", "jev"] as const;
+    for (const mode of reverse ? [...modes].reverse() : modes) {
+      const receipts: Receipt[] = [];
+      const attention = { assessed: 0, missed: 0, uncertain: 0 };
+      const order = reverse ? ["Sol", "Ren", "Jules", "Mira", "Kai"] : undefined;
+      const start = performance.now();
+      const result = await simulate({ scenario, mode, provider: "zcode", order, receipts, attention, jevKey: "fixture" });
+      const wallMs = Math.ceil(performance.now() - start);
+      rows.push({ mode, caseId: scenario + (reverse ? "-reverse" : "-forward"), attention, receipts, wallMs,
+        executions: result.executions, verified: verifiedRelease(outcome(result), scenario === "reminders", wallMs) });
+    }
+  }
+  const csv = "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
+    + requests.map((_, i) => "fake-pi-" + (i + 1) + "," + model + ",zcode,GLM-5.3-Flash,false,200,0.002\n").join("");
+  const prices = charges(csv, rows.flatMap(row => row.receipts), "zcode");
+  const tariff = 0.001;
+  const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, tariff) }));
+  const group = (mode: string) => trials.filter(row => row.mode === mode);
+  t.diagnostic(JSON.stringify({ jev, pi: requests.length, matched: prices.size, verified: trials.filter(r => r.verified).length,
+    missed: trials.reduce((sum, r) => sum + r.attention.missed, 0), wallMs: trials.map(r => r.wallMs) }));
+  assert.equal(jev, 16);
+  assert.equal(requests.length, 32);
+  assert.equal(prices.size, 32);
+  for (const request of requests) {
+    const body = JSON.parse(request);
+    assert.equal(body.model, model);
+    assert.equal(body.max_tokens, 128);
+    assert.equal(body.stream, true);
+    assert.equal(body.tools, undefined);
+    assert.deepEqual(JSON.parse(body.messages[1].content[0].text).memories, []);
+  }
+  assert.ok(trials.every(r => r.verified && !r.attention.missed && !r.incomplete));
+  const comparison = compareRelease(group("rules"), group("magpie"), group("jev"), tariff);
+  assert.deepEqual(comparison.reasons, []);
+  assert.ok(Math.abs(comparison.estimatedModelSavingsPct! + 50) < 1e-10);
+
+  // Exercise the reviewer with temporary, synthetic reports only.
+  const { evidence } = await import("../scripts/evidence.ts");
+  const { attentionPrices, attentionSummary, plan } = await import("../scripts/mixed.ts");
+  const { decisionFindings, deliverDecision } = await import("../scripts/decision-findings.ts");
+  const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const dir = mkdtempSync(join(tmpdir(), "egen-provider-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const common = { started: "fixture", inference: "live", model, jevUsdPerRequest: tariff };
+  writeFileSync(join(dir, "paired.json"), JSON.stringify({ ...common, experiment: "paired",
+    deadlineMs: 30_000, rules: summarize(group("rules")), magpie: summarize(group("magpie")),
+    hybrid: summarize(group("jev")), comparison, trials }));
+  const decisions = plan(true).map(({ caseId, mode, expected }) => {
+    const pi: Receipt = { backend: "remote", completed: true };
+    const classifier: Receipt = { backend: "jev", completed: true };
+    const calls = mode === "magpie" ? [pi] : mode === "jev" ? [classifier] : [];
+    return { caseId, mode, expected, actual: expected, wallMs: 1, ...usage(calls, new Map([[pi, 0.002]]), tariff) };
+  });
+  const mixed = { ...common, experiment: "mixed", deadlineMs: 15_000, trials: decisions, complete: true,
+    summary: attentionSummary(decisions), prices: attentionPrices(decisions, tariff),
+    findings: decisionFindings(decisions, decisions.map(row => deliverDecision(row)), true, tariff) };
+  const check = (route: string, inference: string) => {
+    writeFileSync(join(dir, "mixed.json"), JSON.stringify({ ...mixed, model: route, inference }));
+    evidence(dir, "| 6 · Live collaboration · M1 | Verified |");
+  };
+  t.mock.method(console, "log", () => {});
+  assert.throws(() => check(model, "fixture"), /Missing complete priced/);
+  assert.throws(() => check("zhipu/glm-5.3-flash", "live"), /same Magpie route/);
+  assert.doesNotThrow(() => check(model, "live"));
+});

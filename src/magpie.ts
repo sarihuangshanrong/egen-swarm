@@ -1,8 +1,8 @@
 import { normalizeContext, type Model } from "@earendil-works/pi-ai";
 import { streamSimple } from "@earendil-works/pi-ai/api/openai-completions";
 import type { PiEngine } from "./inner-world.ts";
+import { routes, type MagpieProvider } from "./magpie-routes.ts";
 
-const routes = ["zhipu/glm-5.3-flash", "glm-5.3-flash"];
 const completionLimit = 128;
 
 export class MagpieError extends Error {}
@@ -17,7 +17,7 @@ function endpoint(value: string) {
 }
 
 const defaultBase = "http://127.0.0.1:3425/v1";
-export const zcodeModel = "zcode/GLM-5.3-Flash";
+export const zcodeModel = routes.zcode.model;
 
 async function discover(base: string, key?: string, signal?: AbortSignal) {
   const baseUrl = endpoint(base);
@@ -63,12 +63,21 @@ export async function zcodeCompletion(prompt: string, signal: AbortSignal,
   return choice.message.content.trim();
 }
 
+export async function inspectRoute(provider: MagpieProvider,
+  base = process.env.MAGPIE_BASE_URL ?? defaultBase, key = process.env.MAGPIE_API_KEY) {
+  const { baseUrl, ids } = await discover(base, key);
+  const route = routes[provider];
+  const candidates = provider === "zhipu" ? [route.model, route.served] : [route.model];
+  return { baseUrl, id: candidates.find(id => ids.includes(id)) };
+}
+
 export async function magpieEngine(
   base = process.env.MAGPIE_BASE_URL ?? defaultBase,
   key = process.env.MAGPIE_API_KEY,
+  provider: MagpieProvider = "zhipu",
 ): Promise<PiEngine> {
-  const { baseUrl, ids } = await discover(base, key);
-  const id = routes.find(route => ids.includes(route));
+  const { baseUrl, id } = await inspectRoute(provider, base, key);
+  if (!id && provider === "zcode") throw new MagpieError("ZCode GLM-5.3-Flash is unavailable");
   if (!id) throw new MagpieError("Enable glm-5.3-flash in Magpie's Zhipu models. No other model was requested.");
 
   const model: Model<"openai-completions"> = {

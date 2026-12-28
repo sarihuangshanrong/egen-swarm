@@ -44,8 +44,16 @@ tool calls, incomplete results and mismatched model names. It has no
 fallback route. Check Magpie usage for actual provider routing.
 
 The [observed desk run](evidence/README.md#did-the-desk-reach-zcode)
-is separate from the historical Pi/Zhipu measurement commands. The
-optional Jev filter stays off unless separately enabled and approved.
+uses a different request format and token limit from the Pi experiments.
+The optional Jev filter stays off unless separately enabled and approved.
+
+To preview the matched experiment without starting inference, run
+`npm run measure -- --paired --zcode --plan`. This reads the local model
+list and checks configuration. It prints the maximum requests for each
+backend. A missing route, key or positive rate for the requested comparison
+produces a nonzero exit. A successful preview leaves upstream access,
+authorization to spend and the actual tariff unverified. See the
+[experiment commands](evidence/README.md) before running any paid trial.
 
 Select **Check usage** after a ZCode decision to compare this process's
 attempts with the local Magpie export for the last hour. The CLI defaults

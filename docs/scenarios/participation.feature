@@ -269,3 +269,11 @@ Feature: Joining a space and deciding when to participate
     Then the selected member shows only its own current status and public action
     And the earlier draft retains its author and sources
     And inspecting or pausing the map adds no claim, approval or model call
+
+  @ES-03 @ES-21
+  Scenario: An owner checks a ZCode experiment before allowing any inference
+    Given the local gateway lists only the exact ZCode model
+    When the owner previews the paired comparison with ZCode selected
+    Then the preview reports model availability and missing price settings without contacting Jev
+    And the historical Zhipu control cannot silently use ZCode
+    And an estimate for a different provider cannot price the selected route
