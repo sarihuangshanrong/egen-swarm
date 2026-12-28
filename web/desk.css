@@ -506,3 +506,9 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #revisionPath small{margin-left:auto;font-size:13px}
 #revisionPath .avatar{width:34px;height:34px}
 #revisionPath p{margin-top:7px;font-size:14px}
+.owners #deviceLabel{display:block;margin:16px 0 10px;color:var(--aqua);font-weight:550;overflow-wrap:anywhere}
+.owners #deviceActivity:empty{display:none}
+.owners #deviceActivity:not(:empty),.owners #deviceStopped{border-left:2px solid var(--aqua);padding:10px 14px;background:#173042;color:var(--text)}
+.owners #deviceStopped{border-color:#ffb887}
+.owners #pair label:has(:disabled){opacity:.55;cursor:default}
+.owners #pair input:disabled{cursor:default}

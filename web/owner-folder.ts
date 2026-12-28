@@ -1,12 +1,13 @@
 // Each directory is private to one signer and the trusted requester.
 // No paths, directory handles or filesystem access go to the server.
-type Topic = "invitation" | "join" | "clean" | "workaround" | "clean-answer" | "workaround-answer" | "stop" | "receipt" | "denial" | "outcome" | "review";
+type Opening = "draft" | "clean" | "workaround";
+type Topic = `ask-${Opening}` | `vote-${Opening}` | "invitation" | "join" | "clean" | "workaround" | "clean-answer" | "workaround-answer" | "stop" | "halt" | "receipt" | "denial" | "outcome" | "review";
 type Picker = (options: { mode: "readwrite" }) => Promise<FileSystemDirectoryHandle>;
 export function folderPicker() {
   return (window as Window & { showDirectoryPicker?: Picker }).showDirectoryPicker;
 }
 
-export async function chooseFolder(member: string, ownerPin?: string) {
+export async function chooseFolder(member: string, ownerPin?: string, device?: "rehearsal" | "zcode") {
   const pick = folderPicker();
   if (!pick) throw new Error("No picker");
   const dir = await pick.call(window, { mode: "readwrite" });
@@ -44,12 +45,16 @@ export async function chooseFolder(member: string, ownerPin?: string) {
       throw e;
     }
   }
-  const manifest = (pin: string) => JSON.stringify(["egen.owner.v1", member, pin]);
-  if (ownerPin) await create(keyFile, manifest(ownerPin), () => true);
+  const manifest = (pin: string, mode?: string) => mode ? JSON.stringify(["egen.owner.device.v1", member, pin, mode])
+    : JSON.stringify(["egen.owner.v1", member, pin]);
+  if (ownerPin) await create(keyFile, manifest(ownerPin, device), () => true);
   const data = await read(keyFile);
-  const pin = data && JSON.parse(data)?.[2];
+  const parsed = data && JSON.parse(data);
+  const pin = parsed?.[2];
+  const mode: "rehearsal" | "zcode" | undefined = parsed?.[3];
+  if ((mode !== undefined && mode !== "rehearsal" && mode !== "zcode") || (ownerPin && mode !== device)) throw new Error();
   if (typeof pin !== "string" || !/^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(pin)
-    || data !== manifest(pin) || (ownerPin && pin !== ownerPin)) throw new Error("Wrong owner");
+    || data !== manifest(pin, mode) || (ownerPin && pin !== ownerPin)) throw new Error("Wrong owner");
   const used = new Set<Topic>();
   const path = (topic: Topic) => "egen-" + topic + ".json";
   const wrap = (topic: Topic, text: string) => JSON.stringify(["egen.relay.v1", member, pin, topic, text]);
@@ -57,7 +62,7 @@ export async function chooseFolder(member: string, ownerPin?: string) {
   let lastCheck = performance.now();
   const linkedAt = lastCheck;
   return {
-    member, pin,
+    member, pin, mode,
     async check() {
       // Bound polling even if an owner never receives an invitation.
       if (performance.now() - linkedAt >= 1_200_000) throw new Error("Disconnected");

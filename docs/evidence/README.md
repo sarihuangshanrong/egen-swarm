@@ -3733,3 +3733,69 @@ produce zero verified releases. Inference spend was zero by fixture
 construction and cost per delivery is undefined. The separate browser
 receipt case still ran both cache checks. These are local functional
 observations. They do not establish independent owners or user preference.
+
+## Can owners run agent choices on separate installations?
+
+At `e9ceae5` two source copies ran scripted clients over a trusted
+pipe. A separate same-process exchange pilot completed two normal
+rooms and stopped two revoked rooms in 38.693 s. Four checks were
+missing in those stops. The pilot had 14 turns, 136 rejected controls
+and zero inference USD. It did not exercise browser transport.
+
+The [new browser exercise](../../test/e2e/owner-device.test.ts) uses a
+requester and two owner applications on different loopback origins.
+Each Chrome profile uses its own storage. The test mirrors the two
+private file exchanges. The installed variant copies public application
+sources twice, shares dependencies, starts separate Node processes and
+runs OpenClaw and Hermes with a scripted local provider. A disposable
+Chrome profile checks each approved launch. The two membership workers
+and demo checks remain on the requester. All operators are automated
+on one Mac.
+
+Five installed batches ran four rooms each. In order the results were
+0/4, 4/4, 2/4, 2/4 and 4/4 against the expected behavior, including
+the two negative controls. The first four failed during startup in
+23.95 s. The command awaited a service that imported the same entry
+point. Splitting the local runtime from the command corrected the cycle.
+The second batch took 106.95 s including cleanup. Its two deliveries
+took 19.220 and 20.903 s, with zero missing checks. Denial and withdrawal
+took 14.904 and 6.104 s with two missing checks each.
+
+The original stop test only observed the withdrawing device. After
+adding a separate signed stop for its peer, batches three and four
+took 98.22 and 145.12 s including cleanup respectively. Two normal
+rooms in batch three timed out awaiting the second approval and
+acceptance. Both stops passed. In batch four the forward and denial
+runs lost test synchronization before a choice and before receipt
+verification respectively. Reverse delivery took 20.131 s and the
+withdrawal control passed. Incomplete runs have no credited delivery.
+Final check counts on the four timeouts are unknown. A separate empty
+file read returned zero bytes without reproducing the error. The exact
+cause of the polling copy failure remains unconfirmed. Mirror each
+committed write once in the test instead of continually reading all
+files. Keep application polling, consent and deadlines unchanged.
+
+| Final installed trial | Seconds through report | Submitted turns | Verified | Missing checks | Browser launches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mira first | 19.659 | 4 | 1 | 0 | 2 |
+| Jules first | 20.077 | 4 | 1 | 0 | 2 |
+| Deny first check | 13.565 | 3 | 0 | 2 | 0 |
+| Withdraw during choice | 6.018 | 2 | 0 | 2 | 0 |
+
+The final suite took 86.71 s with cleanup. The reverse case took
+46.17 s including cleanup. The automated first browser smoke case with
+a fake client took 14.650 s. The next four fake-client rooms passed in
+11.202, 11.219, 7.278 and 4.957 s through report. The two deliveries
+had both checks. The two stops each had zero launches. A further
+denial and delayed withdrawal pair passed in 8.084 and 5.935 s,
+including cancellation at both local services. The [negative
+controls](../../test/device-choices.test.ts) twice passed four cases
+covering consent, wrong signer, changed opening, expiry, replay,
+withdrawal, private extra fields and an invalid response. They launch
+no checks. The second run checked the stop signature's invitation.
+
+All these trials used zero paid inference by construction, so the
+scripted cost per verified delivery is USD 0 and the live cost is
+unknown. Decisions made on an owner account report unknown billing
+to the requester. No live model, physical separation, real folder
+provider or independent operator is established by these results.

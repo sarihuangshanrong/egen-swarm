@@ -632,3 +632,21 @@ Feature: Finding work and keeping commitments without a lead
     When two members join and only one claims a check
     Then following the other member shows no claim by the first
     And departure restores the shared activity without selecting a replacement
+
+  @ES-01 @ES-02 @ES-07 @ES-19 @ES-20 @ES-21
+  Scenario: Each owner runs a choice locally
+    Given two owners approved distinct device routes in the same room
+    When the requester sends an opening to each connected installation
+    Then each device can answer only its own current signed question
+    And the requester receives no provider credentials or private context
+    And a signed volunteer choice does not authorize a browser check
+    When an owner withdraws before a choice returns
+    Then the late response cannot claim work or launch a check
+
+  @ES-07 @ES-19
+  Scenario: A second device learns that its room stopped
+    Given both devices are waiting for the result of a local choice
+    When the requester verifies one owner's withdrawal
+    Then a stop notice for the other device binds only its own invitation
+    And the second device requests cancellation without receiving the withdrawal
+    And earlier charges remain unresolved

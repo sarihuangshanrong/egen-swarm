@@ -64,7 +64,9 @@ from separate browsers. Each can use an offline signing page. To skip
 copying codes, connect a [private folder per owner](docs/acceptance.md#optional-private-folder-exchange).
 The requester receives signed replies automatically. This
 exercise defaults to fixed rules. Each owner can authorize a separate
-client to make ZCode decisions. Chrome checks need their own approval.
+client to make ZCode decisions. To keep each account on its owner's
+Mac, [run the clients on separate devices](docs/acceptance.md#running-a-client-on-the-owners-mac).
+Start with a scripted rehearsal. Chrome checks need their own approval.
 If a check goes unclaimed, the requester can share the missing evidence
 with both agents. Even the writer can volunteer. Either agent can wait.
 If an owner withdraws, the host stops the room and returns a signed

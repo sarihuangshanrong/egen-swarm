@@ -1,9 +1,12 @@
 import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";
 import { chooseFolder, folderPicker } from "./owner-folder.ts";
+import { answerStatement, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";
 import type { ownerRoom } from "../scripts/owner-room.ts";
 
 type State = ReturnType<Awaited<ReturnType<typeof ownerRoom>>["state"]>;
-const signer = location.protocol === "file:" || location.pathname === "/sign";
+const deviceMode = document.body.dataset.mode as DeviceMode | undefined;
+const localOwner = document.body.dataset.owner;
+const signer = !!deviceMode || location.protocol === "file:" || location.pathname === "/sign";
 let zh = location.hash ? location.hash === "#zh" : navigator.language.startsWith("zh");
 const say = (en: string, cn: string) => zh ? cn : en;
 const byId = (id: string) => document.getElementById(id)!;
@@ -34,7 +37,7 @@ function button(parent: HTMLElement, id: string, label: string, task: () => unkn
     const old = el.textContent;
     if (id === "clarify") el.textContent = say("Waiting for volunteers…", "正在等待成员自愿认领…");
     if (id === "submit") el.textContent = say("Verifying and waiting for members…", "正在验证并等待成员响应…");
-    if (id === "start" && document.querySelector("input:checked")) el.textContent = say("Confirm on your Mac…", "请在本机确认…");
+    if ((id === "join" && deviceMode === "zcode") || (id === "start" && document.querySelector("input:checked"))) el.textContent = say("Confirm on your Mac…", "请在本机确认…");
     run(async () => {
       try { await task(); }
       finally {
@@ -201,11 +204,30 @@ function unlink(member: string) {
   links.delete(member);
 }
 function manual(member: string) {
+  disableDevice();
   unlink(member);
   render();
   error.hidden = false;
   error.textContent = member + say(" · Folder unavailable or unexpected file. Check the room before exchanging codes manually.",
     " · 文件夹不可用或文件不匹配。请先核对房间状态，再手动传码。");
+}
+function deviceLabel(mode: DeviceMode) {
+  return mode === "zcode" ? say("Owner device · up to 3 paid ZCode calls", "所有者设备 · ZCode 最多 3 次付费调用")
+    : say("Owner device · scripted rehearsal", "所有者设备 · 脚本演练");
+}
+function syncRoutes() {
+  const local = [...links.values()].some(link => link.mode);
+  for (const member of ["Mira", "Jules"]) {
+    const mode = links.get(member)?.mode;
+    const choice = byId("use" + member) as HTMLInputElement | null;
+    if (choice) {
+      if (local) choice.checked = false;
+      choice.disabled = local;
+    }
+    const label = byId("mode" + member);
+    if (label) label.textContent = mode ? deviceLabel(mode) : choice?.checked
+      ? say("Up to 3 paid calls", "最多 3 次付费调用") : say("Rules · 0 model calls", "固定规则 · 0 次模型调用");
+  }
 }
 function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextAreaElement) {
   if (!folderPicker()) return;
@@ -218,9 +240,11 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
       input.readOnly = !!link;
       if (link) input.value = link.pin;
       updateKeys();
+      syncRoutes();
     }
     if (link) {
       add(wrap, "strong", member + say(" · Private folder connected", " · 已连接私密文件夹"));
+      if (link.mode && !input) return;
       button(wrap, "unlink" + member, say("Switch to manual", "改用手动传码"), () => {
         unlink(member);
         if (input) { input.value = ""; show(); }
@@ -231,7 +255,7 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
     button(wrap, "folder" + member, signer ? say("Choose empty folder", "选择空文件夹")
       : say("Read key from folder", "从文件夹接入"), async () => {
       try {
-        const linked = await chooseFolder(member, signer ? pin : undefined);
+        const linked = await chooseFolder(member, signer ? pin : undefined, deviceMode);
         if ([...links.values()].some(other => other.pin === linked.pin)) throw new Error();
         links.set(member, linked);
         if (signer) render(); else show();
@@ -253,9 +277,123 @@ function folderStatus() {
     "已签署的回复会自动传递。请保持双方页面打开，文件需自行清理。"));
 }
 
+// Only an owner-operated loopback page can invoke a local client. The
+// downloadable page and /sign retain their no-network policy.
+let capability = "", deviceActivity = "";
+function localStatus(text: string) {
+  deviceActivity = text;
+  if (byId("deviceActivity")) byId("deviceActivity").textContent = text;
+}
+async function localCall(action: "enable" | "choose" | "stop", value: unknown) {
+  if (!deviceMode) throw new Error();
+  const response = await fetch("/agent", { method: "POST", keepalive: action === "stop",
+    headers: { "content-type": "application/json", ...(capability && { authorization: "Bearer " + capability }) },
+    body: JSON.stringify([action, value]) });
+  if (!response.ok) throw new Error();
+  return response.json();
+}
+function disableDevice() {
+  if (!capability) return;
+  void localCall("stop", null).catch(() => {});
+  capability = "";
+  localStatus("");
+}
+window.addEventListener("pagehide", disableDevice);
+
+// Keep the host stop path independent of a pending local model request.
+// This notice carries no other owner's signature or reason for stopping.
+let halted = false, checkingStop = false;
+async function checkDeviceStop(link: Link) {
+  const consent = admission;
+  const current = () => !busy && !ended && !accepted && !halted && links.get(name) === link;
+  if (!consent || !current() || checkingStop) return;
+  checkingStop = true;
+  try {
+    const proof = await link.take("halt", current);
+    if (!proof) return;
+    if (!/^[a-f0-9]{128}$/.test(proof)) throw new Error();
+    const bytes = Uint8Array.from(proof.match(/../g)!, item => Number.parseInt(item, 16));
+    const text = new TextEncoder().encode(stoppedStatement(consent.invite));
+    if (!await crypto.subtle.verify("Ed25519", consent.host, bytes, text)) throw new Error();
+    if (ended || accepted) return;
+    halted = true;
+    proposal = replyWindow = undefined;
+    output = "";
+    disableDevice();
+    render();
+  } catch {
+    if (current()) manual(name);
+  } finally { checkingStop = false; }
+}
+async function localTurn(link: Link) {
+  const consent = admission;
+  const active = () => !!capability && !ended && !accepted && !busy && links.get(name) === link;
+  if (!consent || !active()) return;
+  for (const scope of ["draft", "clean", "workaround"] as const) {
+    const raw = await link.take(`ask-${scope}`, active);
+    if (!raw) continue;
+    const [, target, deadline] = JSON.parse(raw);
+    if (scope !== target) throw new Error();
+    fresh(deadline, 50_000);
+    const label = scope === "draft" ? say("Draft", "起草") : describe(scope);
+    localStatus(label + say(" · Deciding on this device…", " · 本机决策中…"));
+    // The service verifies the host signature against the approved
+    // invitation before starting its one disposable client turn.
+    const result = await localCall("choose", raw);
+    if (!active()) return;
+    const choice = result.choice;
+    if (!["offer", "wait", "failed"].includes(choice)) throw new Error();
+    const proof = await sign(answerStatement(consent.invite, raw, choice));
+    const current = () => active() && Date.now() < deadline;
+    if (!current()) return;
+    await link.send(`vote-${scope}`, JSON.stringify([name, scope, choice, proof]), current);
+    if (!current()) return;
+    localStatus(label + " · " + (choice === "offer" ? say("Offered", "愿意认领")
+      : choice === "wait" ? say("Waiting", "选择等待") : say("Failed", "失败")));
+    return;
+  }
+}
+
+// Enrollment or review can be waiting for a worker. Poll its public
+// openings separately so withdrawal can still interrupt either exchange.
+let relaying = false;
+async function relayChoices() {
+  if (relaying || !token || !state?.devices || state.until <= Date.now()
+    || !(busy || delivering || uncertain) || stopping) return;
+  const session = token;
+  const active = () => token === session && !!state && !["stopped", "failed", "accepted"].includes(state.phase) && !stopping;
+  if (!active()) return;
+  const call = (action: string, value: unknown) => fetch("/room", { method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + session },
+    signal: AbortSignal.timeout(3000), body: JSON.stringify([action, value]) });
+  relaying = true;
+  try {
+    const response = await call("questions", null);
+    if (!response.ok) return;
+    const { questions } = await response.json() as NonNullable<ReturnType<Awaited<ReturnType<typeof ownerRoom>>["questions"]>>;
+    await Promise.all(questions.map(async ({ name, request, scope, deadline }) => {
+      const link = links.get(name);
+      if (!link?.mode) return;
+      const current = () => active() && links.get(name) === link && Date.now() < deadline;
+      if (!current()) return;
+      await link.send(`ask-${scope}`, request, current);
+      const raw = await link.take(`vote-${scope}`, current);
+      if (!raw || !current()) return;
+      const reply = JSON.parse(raw);
+      if (reply[0] !== name || reply[1] !== scope || !(await call("choice", raw)).ok) throw new Error();
+    }));
+  } catch {
+    if (active()) {
+      error.hidden = false;
+      error.textContent = say("Check the owner devices. A missing decision will time out without retry.",
+        "请检查所有者设备。未收到的决策会超时，不会自动重试。");
+    }
+  } finally { relaying = false; }
+}
+
 async function receiveOwner(link: Link) {
-  if (busy || verified || accepted) return;
-  const ready = () => !busy && !proposal && !ended && !verified;
+  if (busy || verified || accepted || halted) return;
+  const ready = () => !busy && !proposal && !ended && !verified && !halted;
   if (ended) {
     const receipt = await link.take(ended === "deny" ? "denial" : "receipt", () => !busy && !verified);
     if (receipt) await verifyReceipt(receipt);
@@ -265,6 +403,7 @@ async function receiveOwner(link: Link) {
   if (admission) {
     const code = await link.take("outcome", ready);
     if (code) return verifyOutcome(code);
+    if (deviceMode) await localTurn(link);
   }
   for (const topic of (admission ? ["clean", "workaround"] as const : ["invitation"] as const)) {
     const raw = await link.take(topic, ready);
@@ -298,7 +437,7 @@ function deliver(link: Link, raw: string, expected: "join" | "check" | "stop" | 
 
 async function exchange(link: Link) {
   if (signer) {
-    if (verified || accepted) return;
+    if (verified || accepted || halted) return;
     await link.check();
     return receiveOwner(link);
   }
@@ -315,6 +454,8 @@ async function exchange(link: Link) {
   if (receipt) return link.send("receipt", receipt.code, () =>
     state?.until === before.until && before.until > Date.now()
     && state.receipts.some(r => r.name === link.member && r.code === receipt.code));
+  const halt = before.halts.find(r => r.name === link.member);
+  if (halt) return link.send("halt", halt.code, () => state?.until === before.until && state.phase === "stopped");
   if (before.phase === "failed") return;
   if (before.phase === "accepted") {
     const result = before.outcomes.find(o => o.name === link.member);
@@ -352,7 +493,9 @@ async function exchange(link: Link) {
   if (raw) deliver(link, raw, scope ? "check" : "join");
 }
 function pollFolders() {
+  void relayChoices();
   for (const link of links.values()) {
+    if (deviceMode) void checkDeviceStop(link);
     if (reading.has(link)) continue;
     reading.add(link);
     void exchange(link).catch(() => {
@@ -458,12 +601,21 @@ function requester() {
         const link = links.get(member);
         if (link && link.pin !== pins[i]) throw new Error();
       }
+      const routes = Object.fromEntries([...links.values()].filter(link => link.mode).map(link => [link.member, link.mode]));
+      if (Object.keys(routes).length) return post("devices", { pins, routes });
       const members = choices.filter(box => box.checked).map(box => box.value);
       return members.length ? post("zcode", { pins, members, zh }) : post("start", pins);
     });
     add(details, "h2", say("Owner instructions", "所有者如何加入"));
     add(details, "p", say("Each owner opens a trusted copy of the offline page in Chrome on their own device. No installation required.",
       "两位所有者分别用自己设备上的 Chrome 打开可信的离线签署页，无需安装项目。"));
+    const devices = add(details, "details", "");
+    add(devices, "summary", say("Run an agent on the owner’s Mac", "让所有者在自己的 Mac 上运行智能体"));
+    add(devices, "p", say("Use a matching checkout on each device. In Chrome, connect one private synced folder per owner. Start with a scripted rehearsal.",
+      "各设备使用相同版本，在 Chrome 中为每位所有者连接独立的私密同步文件夹。先用脚本演练。"));
+    add(devices, "pre", "npm run owner-agent -- Mira --rehearsal\nnpm run owner-agent -- Jules --rehearsal");
+    add(devices, "p", say("For paid choices use --zcode on that device. The account and confirmation stay with its owner.",
+      "付费决策可在对应设备使用 --zcode，账户和授权均留在所有者本机。"));
     const download = add(details, "a", say("Download offline page", "下载离线签署页"), "download");
     download.href = "/owner.html";
     download.download = "egen-owner.html";
@@ -511,7 +663,7 @@ function requester() {
       : say("run/42 · Only first launch was tested", "run/42 · 只验证了首次启动"));
     add(note, "p", say("Share this gap with both agents. They can still wait. Each check needs separate approval.",
       "向两位智能体说明还缺什么证据。成员可以继续等待，每次检查仍需单独批准。"));
-    if (state.models?.members.some(member => member === view.work.draft.holder)) {
+    if (state.models?.members.some(member => member === view.work.draft.holder) || Object.values(state.devices?.routes ?? {}).includes("zcode")) {
       add(note, "p", say("May use one more paid choice within the signed limit.", "可能使用已授权额度中的 1 次付费决策。"));
     }
     button(note, "clarify", say("Invite volunteers", "公开邀请补位"), () => post("evidence", clarification.after));
@@ -588,6 +740,13 @@ function requester() {
     item => item.phase === "unknown" || item.phase === "in-flight")) {
     add(main, "p", say("A check had already started. Its outcome is unknown. No retry.",
       "检查已启动，结果尚未确认，不会重试。"), "unresolved");
+  }
+  if (state.devices) {
+    const { routes, turns, failed, cancelled } = state.devices;
+    for (const [member, mode] of Object.entries(routes)) add(main, "p", member + " · " + deviceLabel(mode));
+    add(main, "p", turns + say(" openings · ", " 次提问 · ") + failed + say(" failed · ", " 次失败 · ")
+      + cancelled + say(" cancelled", " 次取消"), "deviceTurns");
+    if (Object.values(routes).includes("zcode")) add(main, "p", say("Device cost unknown", "设备费用未知"));
   }
   if (state.models) {
     const { members, turns, failed, cancelled, usage } = state.models;
@@ -686,7 +845,6 @@ let admission: { id: string; invite: string; host: CryptoKey; deadline: number }
 let denied: { scope: string; statement: string } | undefined;
 let ended: "stop" | "deny" | undefined, verified = false;
 let proposal: { raw: string; deadline: number; scope?: string; runtime?: string; ticket?: string; statement?: string; host?: CryptoKey; id: string } | undefined;
-const challenge = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
 function fresh(deadline: number, ms: number) {
   const now = Date.now();
   if (!Number.isSafeInteger(deadline)) throw new Error();
@@ -697,25 +855,12 @@ async function inspect(raw: string) {
   const input = JSON.parse(raw);
   if (!Array.isArray(input)) throw new Error();
   if (admission && input.length === 3) return verifyOutcome(raw);
-  if (!admission && input.length === 6 && input[0] === "join" && input[1] === pin && challenge(input[3])) {
-    const runtime = input[4] !== null ? (name === "Mira" ? "openclaw" : "hermes") : undefined;
-    if (runtime && JSON.stringify(input[4]) !== JSON.stringify([runtime, "zcode/GLM-5.3-Flash", "public-scope-generation", 3])) throw new Error();
-    const statement = input[2];
-    const data = JSON.parse(statement);
-    const member = data[6], deadline = data[7], id = data[8];
-    const expected = JSON.stringify(["Egen Swarm local enrollment v2", "release", "offline",
-      name === "Mira" ? "Owner-A" : "Owner-B", name, 1, member, deadline, id,
-      { actions: ["claim", "dispatch", "challenge", "draft"], execution: "ask", runs: 2, modelCalls: runtime ? 3 : 0,
-        backends: runtime ? ["remote"] : [], cleanEnvironments: null, reminder: null }]);
-    if (statement !== expected || !challenge(id) || typeof member !== "string"
-      || !/^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(member) || member === pin) throw new Error();
-    fresh(deadline, 600_000);
-    const hostPin = input[5];
-    if (typeof hostPin !== "string" || hostPin === pin || hostPin === member
-      || !/^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(hostPin)) throw new Error();
-    const bytes = Uint8Array.from(atob(hostPin), c => c.charCodeAt(0));
+  if (!admission && input.length === 6 && input[0] === "join") {
+    const invitation = parseInvitation(raw, name, pin, deviceMode);
+    fresh(invitation.deadline, 600_000);
+    const bytes = Uint8Array.from(atob(invitation.hostPin), c => c.charCodeAt(0));
     const host = await crypto.subtle.importKey("spki", bytes, "Ed25519", false, ["verify"]);
-    proposal = { raw: JSON.stringify(input), deadline, runtime, statement, ticket: input[3], id, host };
+    proposal = { ...invitation, host };
   } else if (admission && input.length === 6 && input[0] === "check" && input[1] === admission.id
     && typeof input[2] === "string" && /^[a-f0-9-]{36}$/.test(input[2])
     && ["clean", "workaround"].includes(input[3]) && input[4] === 1) {
@@ -731,6 +876,7 @@ async function sign(value: string) {
   return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 async function answer(action: "join" | "stop" | "deny" | "allow-once") {
+  if (halted) return;
   const request = proposal;
   if (action !== "stop") {
     if (!validWindow()) return;
@@ -742,6 +888,14 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
     await sign("Egen Swarm local approval v1/" + request!.ticket),
     await sign(JSON.stringify(["Egen Swarm invitation consent v1", request!.raw])),
   ] : await sign(JSON.stringify(["Egen Swarm owner reply v1", subject, action]));
+  if (halted) return;
+  if (deviceMode && action === "join") {
+    if (!links.has(name)) throw new Error();
+    const result = await localCall("enable", [subject, pin, proof[2], zh]);
+    if (!result.token) throw new Error();
+    capability = result.token;
+  }
+  if (action === "stop" || action === "deny") disableDevice();
   if (action === "stop") replyWindow = undefined;
   else {
     if (!validWindow()) return;
@@ -861,6 +1015,11 @@ function showOutcome(result: NonNullable<typeof accepted>, linked: boolean) {
 function owner() {
   add(main, "h2", name || say("Choose your member", "选择你的成员"));
   const linked = links.has(name);
+  if (deviceMode) {
+    add(main, "strong", localOwner + " / " + (localOwner === "Mira" ? "OpenClaw" : "Hermes")
+      + " · " + deviceLabel(deviceMode), "deviceLabel");
+    add(main, "p", deviceActivity, "deviceActivity").setAttribute("role", "status");
+  }
   if (linked && !verified) {
     folderStatus();
     if (!admission && !ended) {
@@ -869,9 +1028,14 @@ function owner() {
       field(compare, "folderKey", name, pin);
     }
   }
+  if (halted) {
+    add(main, "p", say("Verified · The requester stopped this room. Earlier calls may still be billed.",
+      "已核验主机的停止通知。此前的请求仍可能收费。"), "deviceStopped");
+    return;
+  }
   if (accepted) return showOutcome(accepted, linked);
   if (!name) {
-    for (const member of ["Mira", "Jules"]) button(main, member, member, async () => {
+    for (const member of (localOwner ? [localOwner] : ["Mira", "Jules"])) button(main, member, member, async () => {
       const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]) as CryptoKeyPair;
       key = pair.privateKey;
       pin = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("spki", pair.publicKey))));
@@ -906,9 +1070,14 @@ function owner() {
   } else if (!ended && !proposal) {
     if (!admission) field(main, "pin", say("Give this public key to the requester", "把此公钥交给请求人"), pin);
     if (!admission && folderPicker()) {
-      add(main, "p", say("Optional · Use a new empty folder shared only with the requester. Your public key and signed replies will be sent automatically. Your private key stays here.",
+      if (deviceMode) add(main, "p", say("Choose a new private folder synced only with your requester. Verify the key together.", "选择仅与请求人同步的新空文件夹，双方核对公钥。"));
+      else add(main, "p", say("Optional · Use a new empty folder shared only with the requester. Your public key and signed replies will be sent automatically. Your private key stays here.",
         "可选 · 使用仅与请求人共享的新空文件夹。公钥与签名回复会自动传递，私钥留在本页。"));
       connectFolder(main, name);
+    }
+    if (deviceMode && !admission) {
+      add(details, "p", say("Use Chrome with folder access. Keep this page open during the exercise.", "请使用允许访问文件夹的 Chrome，演练期间请保持页面打开。"));
+      return;
     }
     const input = field(main, "code", admission ? say("Check request or final receipt", "检查请求码或最终回执") : say("Private invitation", "私密邀请"));
     button(main, "inspect", say("Review request", "查看请求"), async () => {
@@ -936,7 +1105,11 @@ function owner() {
     } else {
       add(main, "p", say("Claim work, challenge a claim, submit drafts and request up to two separately approved checks.",
         "允许认领、质疑、提交草稿及申请最多两次单独审批的检查。"));
-      add(main, "p", proposal.runtime ? proposal.runtime + " · Magpie zcode/GLM-5.3-Flash · "
+      if (deviceMode) add(main, "p", deviceMode === "zcode"
+        ? say("This Mac will send public scope and generation to Magpie zcode/GLM-5.3-Flash. Up to 3 paid calls on your account.",
+          "本机将公开任务类型和轮次发给 Magpie zcode/GLM-5.3-Flash，使用你的账户，最多 3 次付费调用。")
+        : say("Installed client with scripted offers. No paid calls.", "本机客户端使用脚本模拟认领，无付费调用。"), "grant");
+      else add(main, "p", proposal.runtime ? proposal.runtime + " · Magpie zcode/GLM-5.3-Flash · "
         + say("Send public scope and generation for up to 3 paid decisions on the host account.",
           "发送公开任务类型和轮次，使用主机账户，最多 3 次付费决策。") : say("Zero model calls.", "模型调用次数为零。"), "grant");
       button(main, "join", say("Sign enrollment", "签署接入授权"), () => answer("join"));
@@ -979,7 +1152,7 @@ function memberStatus(member: string) {
     if (accepted) return accepted.writer === member ? say("Wrote v2", "已修订 v2") : say("Challenged v1", "已质疑 v1");
     if (member !== name) return "";
     if (verified && denied) return say("Check denied", "检查被拒绝");
-    if (verified) return say("Stopped", "已停止");
+    if (verified || halted) return say("Stopped", "已停止");
     if (ended) return say("Awaiting receipt", "等待回执");
     return say("Selected", "已选择");
   }
@@ -1009,7 +1182,7 @@ function render() {
   for (const [side, member] of [["leftFace", "Mira"], ["rightFace", "Jules"]] as const) {
     const status = memberStatus(member);
     const jump = byId("jump" + member);
-    jump.hidden = signer ? !!name : !!state || !!failure;
+    jump.hidden = signer ? !!name || (!!localOwner && localOwner !== member) : !!state || !!failure;
     jump.onclick = null;
     jump.removeAttribute("aria-pressed");
     jump.removeAttribute("aria-controls");
@@ -1041,6 +1214,7 @@ byId("language").onclick = () => {
   for (const field of fields) {
     const dest = byId(field.id) as HTMLInputElement;
     if (field instanceof HTMLInputElement) {
+      if (!dest || dest.disabled) continue;
       dest.checked = field.checked;
       dest.dispatchEvent(new Event("change"));
     }

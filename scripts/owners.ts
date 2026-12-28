@@ -1,3 +1,4 @@
+import { ownerAgent, type Device } from "./device-runtime.ts";
 import { portraits } from "../web/portraits.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
@@ -17,7 +18,8 @@ import { checkBrowser, type BrowserCheck } from "./desk-browser.ts";
 type Host = { confirm: InstallOptions["confirm"]; engine: () => ReturnType<typeof zcodeEngine> };
 
 export async function startOwners(port = 4318, check: BrowserCheck = checkBrowser, native?: Host,
-  origin: Origin = "scripted") {
+  origin: Origin = "scripted", device?: Device) {
+  const agent = device && ownerAgent(device);
   const read = (path: string) => readFileSync(resolve(import.meta.dirname, "../" + path));
   const html = portraits(read("web/owners.html").toString());
   const logo = read("docs/assets/egen-swarm.png");
@@ -27,7 +29,9 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     'import { chooseFolder, folderPicker } from "./owner-folder.ts";',
     () => read("web/owner-folder.ts").toString()).replace(
     'import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";',
-    () => read("src/owner-outcome.ts").toString());
+    () => read("src/owner-outcome.ts").toString()).replace(
+    'import { answerStatement, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";',
+    () => read("src/owner-device.ts").toString());
   const script = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
@@ -40,7 +44,8 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     .replace('<link rel="stylesheet" href="/desk.css">', () => "<style>" + style + "</style>")
     .replace('<script type="module" src="/owners.js"></script>', () => '<script type="module">' + script + "</script>");
   const assets = new Map<string, [string, Buffer | string]>([
-    ["/", ["text/html", native ? html.toString().replace("<body ", "<body data-zcode ") : html]], ["/sign", ["text/html", html]],
+    ["/", ["text/html", device ? html.replace("<body ", '<body data-owner="' + device.name + '" data-mode="' + device.mode + '" ')
+      : native ? html.toString().replace("<body ", "<body data-zcode ") : html]], ["/sign", ["text/html", html]],
     ["/owner.html", ["text/html", portable]], ["/brand.png", ["image/png", logo]],
     ["/desk.css", ["text/css", style]], ["/owners.js", ["text/javascript", script]],
   ]);
@@ -60,7 +65,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
       res.writeHead(200, { "content-type": asset[0] + "; charset=utf-8" }).end(asset[1]);
       return;
     }
-    if (req.method !== "POST" || req.url !== "/room" || req.headers.origin !== "http://" + host
+    if (req.method !== "POST" || req.url !== (agent ? "/agent" : "/room") || req.headers.origin !== "http://" + host
       || req.headers["sec-fetch-site"] !== "same-origin" || req.headers["content-type"] !== "application/json") return fail();
     const send = (data: object) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(data));
     try {
@@ -72,9 +77,16 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
       const command = JSON.parse(body);
       if (!Array.isArray(command) || command.length !== 2) return fail(400);
       const [action, value] = command;
-      if (action === "start" || action === "zcode") {
+      if (agent) {
+        const result = await agent.handle(action, value, req.headers.authorization);
+        return result ? send(result) : fail(409);
+      }
+      if (action === "start" || action === "zcode" || action === "devices") {
         const paid = action === "zcode";
-        const pins = paid ? value.pins : value;
+        const pins = action === "start" ? value : value.pins;
+        const routes = action === "devices" ? value.routes : undefined;
+        if (action === "devices" && (!routes || Object.keys(value).length !== 2
+          || Object.getPrototypeOf(routes) !== Object.prototype)) return fail(400);
         if (!Array.isArray(pins) || pins.length !== 2 || pins.some(pin => typeof pin !== "string" || pin.length !== 60)
           || pins[0] === pins[1]) return fail(400);
         const members: Member[] = paid ? value.members : [];
@@ -90,7 +102,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
           if (live || active !== previous) return fail(409);
         }
         async function prepare() {
-          if (!paid) return ownerRoom(pins, check, Date.now, undefined, origin);
+          if (!paid) return ownerRoom(pins, check, Date.now, undefined, origin, undefined, routes);
           const labels = members.map(name => name + " / " + runtimes[name]).join(", ");
           const prompt = value.zh
             ? "允许 " + labels + " 在双方签署后将公开任务类型和轮次发给 Magpie 的 zcode/GLM-5.3-Flash？每位最多 3 次，可能收费。"
@@ -111,6 +123,10 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         if (active === session) active = undefined;
         return send({});
       }
+      if (action === "questions" || action === "choice") {
+        const data = action === "choice" ? room.answer(value) : value === null && room.questions();
+        return data ? send(data) : fail(409);
+      }
       const interrupted = () => room.failure();
       const result = action === "reply" ? await room.respond(value).catch(interrupted)
         : action === "withdraw" ? await room.respond(value, true)
@@ -128,6 +144,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   if (!address || typeof address === "string") throw new Error("No loopback address");
   host = "127.0.0.1:" + address.port;
   return { url: "http://" + host, async close() {
+    agent?.stop();
     app.close();
     app.closeAllConnections();
     await active?.ready.then(room => room.close(), () => {});

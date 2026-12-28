@@ -404,6 +404,56 @@ One client retries a lost reply. Negative controls withhold a valid approval. St
 if another notebook opens, either local marker disappears or a ticket appears in the thread.
 See [the measured outcomes](evidence/README.md#can-two-owners-finish-without-exposing-their-notebooks).
 
+## Running a client on the owner's Mac
+
+Use three trusted applications and synthetic data. The requester runs
+`npm run owners` and opens the [room](http://127.0.0.1:4318/).
+The restricted membership workers, release discussion and demo checks
+stay on that Mac. Each owner runs only their own installed client in
+a disposable profile. Use matching sources and dependencies, macOS,
+Node 22.19 or newer, Chrome and synchronized clocks. Start with
+scripted offers on the two owner machines.
+
+| Owner | Installed client | Local command |
+| --- | --- | --- |
+| Mira | OpenClaw | `npm run owner-agent -- Mira --rehearsal` |
+| Jules | Hermes | `npm run owner-agent -- Jules --rehearsal` |
+
+1. Open the printed loopback address on the same computer. Select the
+   agent and choose a new empty directory synchronized privately with
+   the requester. Use two separate directories. This flow requires the
+   folder picker and a trusted sync mechanism. Do not forward any port.
+2. The requester connects each directory using **Read key from folder**.
+   Check each full public key and device route independently. An owner
+   device disables requester-funded choices. A second owner using the
+   ordinary signer can still participate with rules.
+3. Create the room. Review the ten-minute invitation on each owner
+   device. Sign only if the member, deadline and spending terms match.
+   Both signatures are required. Keep all three tabs and processes open.
+   Allow up to 50 seconds per question including transfer and inference.
+   Each client may volunteer or wait. A worker still verifies its own
+   current view before submitting work. No automatic retries.
+4. Review each browser request separately. Either owner can stop the
+   room. Leave the requester open for the other device to receive its
+   signed stop notice. Confirm final outcomes as in the signing flow
+   below. Clear the room, stop the processes and remove all private
+   folder copies. Relaunch with fresh directories for a new room.
+
+For an explicitly authorized paid exercise replace `--rehearsal` with
+`--zcode` on that owner's Mac. Configure that Mac's loopback Magpie using
+`MAGPIE_BASE_URL` and optional `MAGPIE_API_KEY` in its process environment.
+The owner reviews the route and confirms account use in macOS before
+enrollment. Up to three paid decisions can send public scope and
+generation to zcode/GLM-5.3-Flash. The requester cannot reconcile
+device billing. The report records unknown attempts and cost for any
+paid device. Any scripted device keeps the exercise scripted.
+
+Run `npm run verify:devices` on a test Mac with both clients installed.
+It uses separate source copies, isolated Chrome profiles, automated
+signatures and a scripted loopback provider. The directory sync is a
+test fixture. The test never opts into ZCode. It cannot establish
+physical separation, real operators or unscripted model quality.
+
 ## Signing from separate devices
 
 On a trusted Mac with Node.js 22.19 or newer, Chrome and the project

@@ -111,6 +111,27 @@ an avatar does not authorize inference. The requester retains administrative acc
 invitation and reply over an authenticated private channel. Distinct
 keys alone cannot establish two independent people.
 
+**Owner-operated choices.** A separate `npm run owner-agent` process
+exposes a single-member loopback service. Its page can call that local
+origin. The offline signing file and `/sign` still prohibit connections.
+Each device verifies its owner's invitation consent and pins the room
+key. Paid mode requires explicit startup, enrollment and local macOS
+confirmation. Only a fixed public task and generation reach Magpie.
+Questions bind the full invitation, public scope, turn and deadline.
+The signed choice includes the original signed question. Each opening
+is consumed before client launch. A time limit or client error cannot
+create an offer. The local capability and provider credentials never
+belong in a folder. No client can submit an arbitrary command.
+
+Use an authenticated, trusted requester and a private directory for each
+pair. The host still controls the room and could misrepresent its state.
+A host stop invalidates pending replies immediately. A separate signed
+notice tells the other device to request cancellation after synchronization.
+Lost or delayed files can leave an issued turn running until its deadline.
+Earlier calls may still be billed. Restart each local service for the next
+exercise. Neither the requester nor the summary can certify physical
+separation, operator identity or device-side costs.
+
 The signer creates a temporary non-exportable Ed25519 private key
 in its browser tab. Use only a trusted copy of the signer. The offline
 HTML includes its own code and styling. Its content policy limits

@@ -1,3 +1,4 @@
+import type { deviceChoices } from "./device-choices.ts";
 import { broad, qualified, type View } from "../src/space.ts";
 import { runs, type Check } from "../src/sandbox.ts";
 import type { ownerChoices } from "./owner-choices.ts";
@@ -17,6 +18,7 @@ type Choices = ReturnType<ReturnType<typeof ownerChoices>["state"]>;
 // not serialize the room, event messages, signer material or model records.
 export function ownerReport(view: View, phase: Phase, models: Choices, origin: Origin,
   enrolled: number, withdrawals: number, elapsedMs: number, details: {
+    devices?: ReturnType<ReturnType<typeof deviceChoices>["state"]>;
     failure?: Failure; deniedCheck?: Check; reviews?: { confirmed: number; disputed: number }; exercise?: Exercise;
   } = {}) {
   const { failure, deniedCheck, reviews, exercise } = details;
@@ -62,7 +64,9 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
   const matched = usage?.matched ?? 0;
   const priced = usage && !usage.refreshing && attempts > 0 && attempts === matched
     && attempts === models?.turns && usage.usd !== null && Number.isFinite(usage.usd) && usage.usd > 0;
-  const usd = !models ? 0 : priced ? usage.usd : null;
+  const devices = details.devices;
+  const paidDevice = devices && Object.values(devices.routes).includes("zcode");
+  const usd = paidDevice ? null : !models ? 0 : priced ? usage.usd : null;
   return {
     format: "egen.owner-room.v1", task: "synthetic-offline-release", origin,
     independentOwners: "unverified", phase, failure, elapsedMs, enrolled, withdrawals,
@@ -72,10 +76,12 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
     checks: { clean, workaround, missing },
     draft: { version: draft?.version ?? null, challenged, supported, accepted },
     verifiedDeliveries: Number(delivered),
-    decisions: { configuredClients: models?.members.length ?? 0, turns: models?.turns ?? 0,
+    ...(devices && { devices: devices.routes }),
+    decisions: devices ? { configuredClients: Object.keys(devices.routes).length, turns: devices.turns,
+      failed: devices.failed, cancelled: devices.cancelled } : { configuredClients: models?.members.length ?? 0, turns: models?.turns ?? 0,
       failed: models?.failed ?? 0, cancelled: models?.cancelled ?? 0 },
-    inference: { attempts, matched,
-      pricing: !models ? "rules" : origin === "scripted" ? "fixture" : "gateway-estimate",
+    inference: { attempts: paidDevice ? null : attempts, matched,
+      pricing: devices ? (paidDevice ? "owner-unknown" : "device-fixture") : !models ? "rules" : origin === "scripted" ? "fixture" : "gateway-estimate",
       usd, usdPerVerifiedDelivery: delivered ? usd : null },
   };
 }

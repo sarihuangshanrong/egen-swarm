@@ -2591,3 +2591,36 @@ requested name must not inherit that activity. Check narrow and wide
 layouts, keyboard controls and reduced motion. Count each attempt,
 failures and elapsed time. No inference, private history, verified
 deliveries or browser checks are required for the navigation tasks.
+
+### Can each owner run a choice through their own installation?
+
+At e9ceae5 the browser signer approves choices on the requester. A
+separate same-process pilot used scripted signers and two application
+copies. Neither path brings a choice back from an owner's installation
+through the signed folder exchange. Compare the existing offline
+signers with two independent loopback applications plus a requester.
+Use the synthetic release, both enrollment orders, one denial and
+withdrawal during an outstanding turn. Allow 60 seconds per automated
+room. Count all attempts, turns, denied or missing checks, launches,
+verified deliveries, elapsed time and inference cost. Keep simulated
+runtimes, installed clients with scripted providers, and real owner
+observations separate.
+
+Require an exact owner-approved invitation, a requester signature on
+one public turn and a matching signed response before a choice can
+reach a worker. Reject cross-owner, substituted, repeated, expired,
+cancelled and extra-field inputs. The requester must not receive
+provider credentials, CLI messages or local configuration. Only the
+device can approve its own spending. Each slot permits at most one
+decision, with three slots per owner. A simulated answer cannot count
+toward independent participation. A missing price is unknown. Exercise
+the local paid gate with a fake provider only. Keep signer-only pages
+offline and existing model routing disabled by default.
+
+The initial withdrawal exercise checked only the withdrawing owner.
+The other client could remain in a turn until its own deadline.
+Repeat denial and withdrawal with a signed stop for the other admitted
+device. Require an independently verified stop message there before
+the same 60-second deadline. Delay one scripted turn and observe its
+local abort. A stale or cross-room notice must not count as a receipt.
+Report the measurement separately from confirmed gateway cancellation.

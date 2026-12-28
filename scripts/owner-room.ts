@@ -1,3 +1,5 @@
+import { deviceChoices, type Devices } from "./device-choices.ts";
+import { deviceRoute, stoppedStatement } from "../src/owner-device.ts";
 import { createPublicKey, generateKeyPairSync, randomUUID, sign, verify } from "node:crypto";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,7 +30,10 @@ function pin(value: string) {
 // One disposable release discussion. The host only receives the two public
 // keys and signed answers. Each member key stays inside its restricted worker.
 export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.now, models?: OwnerModels,
-  origin: Origin = "scripted", createClient = ownerClient) {
+  origin: Origin = "scripted", createClient = ownerClient, devices?: Devices) {
+  if (devices && (models || !Object.keys(devices).length || Object.entries(devices).some(([name, mode]) =>
+    !names.some(n => n === name) || !["rehearsal", "zcode"].includes(mode)))) throw new Error("Invalid device route");
+  if (devices && Object.values(devices).includes("rehearsal")) origin = "scripted";
   if (pins.length !== 2 || pins[0] === pins[1]) throw new Error("Two distinct owner keys required");
   const keys = new Map(names.map((name, i) => [principal(name), pin(pins[i]!)]));
   const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada", ownerKeys: keys });
@@ -61,8 +66,10 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
   }
   try {
     const decisions = ownerChoices(room, models, current);
+    const host = generateKeyPairSync("ed25519");
+    const queue = devices && deviceChoices(room, devices, host.privateKey, until, now);
     for (const name of names) {
-      const remote = !!decisions.route(name);
+      const remote = !!decisions.route(name) || devices?.[name] === "zcode";
       room.join(name, principal(name), { actions: ["claim", "dispatch", "challenge", "draft"],
         execution: "ask", runs: 2, modelCalls: remote ? 3 : 0, backends: remote ? ["remote"] : [] });
       mkdirSync(join(root, name), { mode: 0o700 });
@@ -71,18 +78,19 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       finally { db.close(); }
     }
     for (const name of names) clients.push(createClient(room, root, name, name === "Mira" ? "Jules" : "Mira",
-      work, false, true, decisions.choice(name), 60_000));
+      work, false, true, devices?.[name] ? queue!.choice(name) : decisions.choice(name), 60_000));
     // This key attests to stops and accepted results. Both owners
     // sign their own complete invitation before any turn can start.
-    const host = generateKeyPairSync("ed25519");
     const hostPin = host.publicKey.export({ format: "der", type: "spki" }).toString("base64");
     const peers = await Promise.all(names.map(async (name, i) => {
       const client = clients[i]!, owner = principal(name), key = keys.get(owner)!;
       const member = await client.enrollment();
       const entry = memberAdmission(room, name, owner, key, pin(member.pin), until, now);
       const port = signedApprovalAdapter(room, name, owner, key);
-      const route = decisions.route(name);
+      const mode = devices?.[name];
+      const route = mode ? deviceRoute(name, mode) : decisions.route(name);
       const invite = JSON.stringify(["join", pins[i], entry.statement, port.ticket, route ?? null, hostPin]);
+      if (mode) queue!.bind(name, key, invite);
       const identity = JSON.parse(entry.statement)[8] as string;
       return { name, client, key, entry, port, invite, identity, session: undefined as Approval | undefined };
     }));
@@ -111,8 +119,10 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       const view = room.view();
       const gap = phase === "idle" ? evidenceGap(view) : undefined;
-      return { phase, until, view, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
-        clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(),
+      const halts = queue && phase === "stopped" ? peers.filter(p => devices?.[p.name] && p.session)
+        .map(p => ({ name: p.name, code: sign(null, Buffer.from(stoppedStatement(p.invite)), host.privateKey).toString("hex") })) : [];
+      return { phase, until, view, halts, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
+        clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(), devices: queue?.state(),
         invitations: peers.filter(p => phase === "enroll" && !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
     }
@@ -131,7 +141,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
           return turn.value;
         });
         if (proposals.every(p => p.type === "wait")) {
-          phase = decisions.state()?.failed ? "failed" : "idle";
+          phase = decisions.state()?.failed || queue?.state().failed ? "failed" : "idle";
           return;
         }
         for (const [i, proposal] of proposals.entries()) {
@@ -141,8 +151,8 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
           const result = peer.client.send(proposal);
           if (command.type !== "dispatch") continue;
           if (result.type === "refused") {
-            const queue = peer.session!.request({ type: "pending" });
-            const item = queue.type === "pending" && queue.requests.length === 1 && queue.requests[0];
+            const waiting = peer.session!.request({ type: "pending" });
+            const item = waiting.type === "pending" && waiting.requests.length === 1 && waiting.requests[0];
             if (!item || pending || item.check !== command.scope || item.generation !== command.generation) {
               throw new Error("Unexpected approval");
             }
@@ -260,7 +270,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       try {
         if (!closed && now() < until) {
           outcome = ownerReport(room.view(), "failed", decisions.state(), origin,
-            order.length, receipts.length, Math.max(0, now() - started), { failure: reason, exercise: exercise() });
+            order.length, receipts.length, Math.max(0, now() - started), { failure: reason, exercise: exercise(), devices: queue?.state() });
         }
       } finally { await dispose(); }
       throw error;
@@ -275,7 +285,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       if (updating()) return;
       return ownerReport(room.view(), phase, decisions.state(), origin, order.length,
         receipts.length, Math.max(0, (finished ?? now()) - started), {
-          deniedCheck: denial?.scope, exercise: exercise(),
+          deniedCheck: denial?.scope, exercise: exercise(), devices: queue?.state(),
           reviews: outcomes.length ? { confirmed: outcomes.filter(o => o.verdict === "confirmed").length,
             disputed: outcomes.filter(o => o.verdict === "disputed").length } : undefined,
         });
@@ -299,7 +309,10 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       result.verdict = verdict;
       return state();
     }
-    return { state, respond, review, requestEvidence, close, report, failure, snapshot() {
+    return { state, respond, review, requestEvidence, close, report, failure,
+      questions: () => queue && { questions: queue.questions() },
+      answer: (raw: string) => queue?.answer(raw) ? { ok: true } : undefined,
+    snapshot() {
       if (updating()) return;
       current();
       // A status read is observable. The reason for it is not.

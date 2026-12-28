@@ -723,7 +723,15 @@ Retest [Agent discovery and activity](evidence/README.md#can-visitors-follow-an-
 
 Gap Live model costs and independent owner decisions remain unverified. The original requester decision and Jev access are still pending.
 
-Next Recheck the clean archives. Exercise owner-operated choices on separate installations with a bound request, explicit consent and a stale-reply control. Keep the requester outside the owner's provider credentials.
+Observed The e9ceae5 archives matched. A local pilot bound questions but kept both consent decisions inside its own process. The first separate owner process never started because its entry point imported itself through the server.
+
+Decision Split the owner service from its command. Bind the route and each opening to the signed invitation, keep credentials and paid confirmation on the owner's Mac, and send a separate signed stop to the other device. Report unavailable billing explicitly.
+
+Retest [Owner installation exercise](evidence/README.md#can-owners-run-agent-choices-on-separate-installations) completed both enrollment orders and stopped denial and withdrawal without launches. Four later polling-copy timeouts remain in the record. Mirroring committed writes passed all four controls on one machine.
+
+Gap Independent operators, real synchronized devices, the original requester decision, Jev access and matched model pricing are still missing. Scripted decisions cannot establish live quality.
+
+Next Recheck the clean archives. Let owners verify local gateway usage for only their signed turns. Test incomplete and repeated matches and an explicit choice to share an aggregate. Never send gateway identifiers or credentials to the requester.
 
 ## Stage 7 · Continuity
 

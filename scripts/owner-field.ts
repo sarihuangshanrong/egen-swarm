@@ -33,9 +33,10 @@ const exported = fields({
   draft: fields({ version: one(null, 1, 2), challenged: flag, supported: flag, accepted: flag }),
   verifiedDeliveries: count(1),
   decisions: fields({ configuredClients: count(2), turns: count(6), failed: count(6), cancelled: count(6) }),
-  inference: fields({ attempts: count(6), matched: count(6), pricing: one("rules", "fixture", "gateway-estimate"),
+  inference: fields({ attempts: v => v === null || count(6)(v), matched: count(6), pricing: one("rules", "fixture", "gateway-estimate", "owner-unknown", "device-fixture"),
     usd: dollars, usdPerVerifiedDelivery: dollars }),
 }, {
+  devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
   failure: one("check-expired", "unexpected-observation", "check-interrupted", "member-interrupted", "room-error"),
 });
@@ -55,8 +56,16 @@ function valid(value: unknown): value is Outcome {
   const delivered = r.phase === "accepted" && r.enrolled === 2 && !r.withdrawals && !r.deniedCheck && !r.failure
     && !missing && r.draft.version === 2 && r.draft.accepted && r.draft.challenged && r.draft.supported;
   if (r.verifiedDeliveries !== Number(delivered) || i.usdPerVerifiedDelivery !== (delivered ? i.usd : null)
-    || i.matched > i.attempts || i.attempts > d.turns || d.turns > d.configuredClients * 3
+    || d.turns > d.configuredClients * 3
     || d.cancelled + d.failed > d.turns) return false;
+  if (r.devices) {
+    const routes = Object.values(r.devices);
+    if (!routes.length || routes.length !== d.configuredClients || i.matched !== 0
+      || (routes.includes("rehearsal") && r.origin !== "scripted")) return false;
+    return routes.includes("zcode") ? i.pricing === "owner-unknown" && i.attempts === null && i.usd === null
+      : i.pricing === "device-fixture" && i.attempts === 0 && i.usd === 0;
+  }
+  if (i.attempts === null || i.matched > i.attempts || i.attempts > d.turns) return false;
   if (!d.configuredClients) return i.pricing === "rules" && i.usd === 0;
   return i.pricing === (r.origin === "scripted" ? "fixture" : "gateway-estimate")
     && (i.usd === null || (i.usd > 0 && i.matched === d.turns && d.turns > 0));

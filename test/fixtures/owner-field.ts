@@ -1,3 +1,4 @@
+import { answerStatement } from "../../src/owner-device.ts";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { ownerRoom } from "../../scripts/owner-room.ts";
@@ -8,6 +9,9 @@ export function owner(name: string) {
   const signature = (text: string) => sign(null, Buffer.from(text), pair.privateKey).toString("hex");
   return {
     name, pin: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+    vote(invite: string, request: string, choice = "offer") {
+      return JSON.stringify([name, JSON.parse(request)[1], choice, signature(answerStatement(invite, request, choice))]);
+    },
     enroll(invite: string, bad = false) {
       const [, , statement, ticket] = JSON.parse(invite);
       const proof = [signature(statement), signature("Egen Swarm local approval v1/" + (bad ? "0" : ticket))];
