@@ -47,7 +47,16 @@ type ApprovalReply =
   | { type: "refused" };
 
 export function approvalAdapter(room: DurableRoom, member: string, principal: string) {
-  const port = room.approvals(member, principal);
+  return approvalConnection(room.approvals(member, principal));
+}
+
+// In a roster-bound room a ticket-only adapter cannot be constructed.
+// Require proof on every connection, including replacement and reconnect.
+export function signedApprovalAdapter(room: DurableRoom, member: string, principal: string, key: KeyObject) {
+  return requireProof(approvalConnection(room.approvals(member, principal, key)), key, "approval");
+}
+
+function approvalConnection(port: ApprovalPort) {
   return connection(port.connect, (message): ApprovalReply => {
     const refused = { type: "refused" } as const;
     if (!message || typeof message !== "object" || Object.getPrototypeOf(message) !== Object.prototype) return refused;
@@ -154,7 +163,7 @@ export function memberAdmission(room: DurableRoom, name: string, principal: stri
       throw new Error("Member admission expired");
     }
   };
-  const client = room.member(name, scope.version).client(check);
+  const client = room.member(name, scope.version).client(check, approvalKey);
   const adapter = connection(client.connect, memberChannel(client));
   const statement = JSON.stringify(["Egen Swarm local enrollment v1", scope.space, scope.thread,
     principal, name, scope.version, pin, expiresAt, adapter.ticket]);

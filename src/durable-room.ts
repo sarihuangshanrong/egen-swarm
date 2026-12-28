@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createPublicKey, randomUUID, type KeyObject } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { openStore } from "./database.ts";
 import { Sandbox, type ReceiverState } from "./sandbox.ts";
@@ -10,12 +10,15 @@ interface Identity {
   thread: string;
   requester: string;
   policy?: SpacePolicy;
+  /** Trusted provisioning at room creation. Existing rooms retain their original mode. */
+  ownerKeys?: ReadonlyMap<string, KeyObject>;
 }
 
 export class ObserverReplaced extends Error {}
 
 interface Checkpoint {
-  format: 1;
+  format: 1 | 2;
+  ownerKeys?: [string, string][];
   goalRevision: 1;
   requester: string;
   policy: SpacePolicy;
@@ -36,6 +39,28 @@ function identifier(value: string) {
   return value;
 }
 
+function encodeOwner(key: KeyObject) {
+  if (key.type !== "public" || key.asymmetricKeyType !== "ed25519") throw new Error("Invalid owner key");
+  return key.export({ type: "spki", format: "der" }).toString("base64");
+}
+
+function roster(keys: ReadonlyMap<string, KeyObject>) {
+  const pins = [...keys].map(([name, key]) => [identifier(name), encodeOwner(key)] as [string, string]);
+  if (!pins.length || new Set(pins.map(([, pin]) => pin)).size !== pins.length) throw new Error("Invalid owner roster");
+  return pins.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+}
+
+function readRoster(saved: Checkpoint) {
+  if (saved.format === 1 && saved.ownerKeys === undefined) return;
+  if (saved.format !== 2 || !Array.isArray(saved.ownerKeys)) throw new Error("Invalid owner roster");
+  const keys = new Map(saved.ownerKeys.map(([name, pin]) =>
+    [name, createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" })]));
+  const pins = roster(keys);
+  if (JSON.stringify(pins) !== JSON.stringify(saved.ownerKeys)
+    || saved.owners.some(([, principal]) => !keys.has(principal))) throw new Error("Invalid owner roster");
+  return pins;
+}
+
 /**
  * The trusted host owns this object and distributes only scoped handles.
  * Each transaction restores a fresh session so a failed commit cannot leave live handles
@@ -45,6 +70,7 @@ export class DurableRoom {
   readonly #db: DatabaseSync;
   readonly #key: string;
   readonly #requester: string;
+  #pins?: [string, string][];
   readonly #bindings = new Map<string, { version: number; controller: AbortController; client?: AbortController }>();
 
   constructor(file: string, identity: Identity) {
@@ -90,9 +116,15 @@ export class DurableRoom {
       const row = db.prepare("SELECT checkpoint FROM rooms WHERE room=?").get(this.#key);
       const saved: Checkpoint | undefined = row ? JSON.parse(String(row.checkpoint)) : undefined;
       if (!saved && !initial) throw new Error("Missing room");
-      if (saved && (saved.format !== 1 || saved.goalRevision !== 1 || saved.requester !== this.#requester)) {
+      if (saved && ((saved.format !== 1 && saved.format !== 2) || saved.goalRevision !== 1 || saved.requester !== this.#requester)) {
         throw new Error("Incompatible room");
       }
+      if (initial) {
+        const requested = initial.ownerKeys && roster(initial.ownerKeys);
+        this.#pins = saved ? readRoster(saved) : requested;
+        if (requested && JSON.stringify(requested) !== JSON.stringify(this.#pins)) throw new Error("Owner roster differs");
+      } else if (saved?.format !== (this.#pins ? 2 : 1)
+        || JSON.stringify(saved.ownerKeys) !== JSON.stringify(this.#pins)) throw new Error("Owner roster changed");
       const policy = validatePolicy(saved?.policy ?? initial?.policy ?? {});
       if (initial?.policy && JSON.stringify(policy) !== JSON.stringify(initial.policy)) {
         throw new Error("Existing policy differs");
@@ -119,7 +151,7 @@ export class DurableRoom {
         const append = db.prepare("INSERT INTO events(room, seq, event) VALUES (?, ?, ?)");
         for (let i = events.length; i < all.length; i++) append.run(this.#key, i + 1, JSON.stringify(all[i]));
         const checkpoint: Checkpoint = {
-          format: 1, goalRevision: 1, requester: this.#requester, policy, eventCount: all.length,
+          format: this.#pins ? 2 : 1, ownerKeys: this.#pins, goalRevision: 1, requester: this.#requester, policy, eventCount: all.length,
           state: room.checkpoint(), receiver: receiver.checkpoint(), owners: [...owners],
         };
         db.prepare(`INSERT INTO rooms(room, checkpoint) VALUES (?, ?)
@@ -134,7 +166,16 @@ export class DurableRoom {
     return result;
   }
 
+  // The host retains its administrative handles. Transport adapters must
+  // match an independently provisioned public key before issuing a challenge.
+  #checkOwner(principal: string | undefined, key?: KeyObject) {
+    if (!this.#pins) return;
+    const pin = this.#pins.find(([name]) => name === principal)?.[1];
+    if (!pin || !key || pin !== encodeOwner(key)) throw new Error("Owner key required");
+  }
+
   join(name: string, owner: string, grant: Grant) {
+    if (this.#pins && !this.#pins.some(([name]) => name === owner)) throw new Error("Unknown room owner");
     this.#transaction(({ room, owners }) => {
       room.join(name, grant);
       owners.set(name, identifier(owner));
@@ -239,8 +280,9 @@ export class DurableRoom {
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
       send: (id: string, command: Command) => send(id, command),
       receipt: (id: string, command: Dispatch) => receipt(id, command),
-      client: (checkAdmission?: () => void) => {
-        const session = this.#client(name, "member", ({ room }) => {
+      client: (checkAdmission?: () => void, ownerKey?: KeyObject) => {
+        const session = this.#client(name, "member", ({ room, owners }) => {
+          this.#checkOwner(owners.get(name), ownerKey);
           checkAdmission?.();
           bound(room).read();
         });
@@ -296,7 +338,8 @@ export class DurableRoom {
 
   // A private approval client only sees one live membership and grant generation.
   // The trusted host retains grant changes, usage and audit access.
-  approvals(name: string, principal: string) {
+  approvals(name: string, principal: string, ownerKey?: KeyObject) {
+    this.#checkOwner(principal, ownerKey);
     const current = ({ room, owners }: Session) => {
       if (owners.get(name) !== principal) throw new Error("Wrong owner");
       const handles = room.handles(name);

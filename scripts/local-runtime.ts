@@ -244,3 +244,26 @@ export async function scriptedTurn(runtime: Runtime, input: ClaimQuestion, choic
   try { return await session.turn(input, choice, signal, count); }
   finally { session.close(); }
 }
+
+// A connection signal has a unique identity even if two clients share
+// a display name, runtime, member version and release.
+export function scriptedProfiles() {
+  const sessions = new Map<AbortSignal, { runtime: Runtime; session: ReturnType<typeof scriptedSession> }>();
+  return {
+    forConnection(connection: AbortSignal, runtime: Runtime) {
+      connection.throwIfAborted();
+      const existing = sessions.get(connection);
+      if (existing) {
+        assert.equal(existing.runtime, runtime);
+        return { session: existing.session, resumed: true };
+      }
+      const session = scriptedSession(runtime);
+      sessions.set(connection, { runtime, session });
+      return { session, resumed: false };
+    },
+    close() {
+      for (const { session } of sessions.values()) session.close();
+      sessions.clear();
+    },
+  };
+}

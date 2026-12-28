@@ -2265,3 +2265,34 @@ requests reached the two CLI providers in total. The runner exited without
 a remaining test child or temporary profile. The failed-replacement control
 also passed. The task ended at a commitment with zero sandbox executions
 or paid inference. No cost per verified release follows from this probe.
+
+## Who can replace a signed member?
+
+With the original host-managed identity, a second SQLite connection
+accepted a different signer under the first owner's name. The substitute
+read the room and the first member lost access. This required a host
+willing to trust the new key. The [second-connection test](../acceptance.md#replacing-a-signed-client-from-a-second-connection)
+now opens a room with both owner keys fixed before admission. An unknown
+key or invalid consent left the original choice active in 4/4 cases.
+Replacement, revision and revocation cancelled 6/6 choices and discarded
+all six late replies. The peer could volunteer in 10/10 cases. These tests
+used two host connections in one process, synthetic signers and separate
+member workers. All ten finished in under 0.3 seconds each without CLIs.
+
+A second pass included the installed OpenClaw and Hermes clients in the
+four handoffs with successors. All ten cases passed within ten seconds
+each. The four handoffs took 3.86 to 5.55 seconds each. Across 12 scripted
+requests the old session remembered its wait four times and every successor
+started empty. These choices stopped before execution. Polling every 50 ms
+while a choice is pending is best effort. A transaction checks the stored
+connection and grant even if the callback has yet to run.
+
+The [release retest](2026-12-28-roster-sessions.json) started two isolated
+owner signers before creating each room. Fresh and resumed profiles each
+verified 4/6 releases, stopped twice on revocation, missed no required
+checks on deliveries and used 22 scripted requests. Total time per verified
+release including stops was 7,309 and 5,883 ms respectively. Each used two
+simulated execution units per verified result. Ten resumed exchanges
+matched their expected history. This measures local integration on one
+machine. No independent human owners, paid inference or price comparison
+were involved.

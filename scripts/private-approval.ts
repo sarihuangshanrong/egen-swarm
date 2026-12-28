@@ -1,32 +1,48 @@
 import { createPublicKey, generateKeyPairSync, sign } from "node:crypto";
 import assert from "node:assert/strict";
 import type { DurableRoom } from "../src/durable-room.ts";
-import { approvalAdapter, memberAdmission, pinApproval } from "../src/local-adapter.ts";
+import { approvalAdapter, memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
 type Pending = ReturnType<ReturnType<DurableRoom["approvals"]>["pending"]>[number];
 
+// For a new room, collect public keys before the host creates any membership.
+// Only the isolated owner process ever holds the corresponding private key.
+export function provisionOwner(member: string, principal: string, root: string, deny: boolean, signal: AbortSignal) {
+  const child = restrictedClient(import.meta.dirname, root,
+    [deny ? "deny" : "allow-once", "initial", "proof", member, principal, "1", "bootstrap"], "approval");
+  return privatePipe(child, signal);
+}
+
+export async function ownerPublicKey(pipe: ReturnType<typeof privatePipe>) {
+  const { type, pin } = await pipe.ready as { type: string; pin: string };
+  assert.equal(type, "ready");
+  assert.equal(typeof pin, "string");
+  return createPublicKey(pin);
+}
+
 // A trusted harness binds the private pipe once. No owner identity travels in commands.
 export function privateApproval(room: DurableRoom, member: string, principal: string,
   root: string, deny: boolean, signal: AbortSignal, replacement = false, proof = false,
-  setup?: { pin: string; version: number } | "bootstrap") {
+  setup?: { pin: string; version: number } | "bootstrap", prepared?: ReturnType<typeof provisionOwner>) {
   let enrollment = setup === "bootstrap" ? undefined : setup;
-  const adapter = approvalAdapter(room, member, principal);
-  let pinned: ReturnType<typeof pinApproval> | undefined;
+  const adapter = proof ? undefined : approvalAdapter(room, member, principal);
+  let pinned: ReturnType<typeof signedApprovalAdapter> | undefined;
   let approvalKey: ReturnType<typeof createPublicKey> | undefined;
   const unrelated = proof ? generateKeyPairSync("ed25519").privateKey : undefined;
   let checked = 0;
-  const child = restrictedClient(import.meta.dirname, root,
+  const pipe = prepared ?? privatePipe(restrictedClient(import.meta.dirname, root,
     [deny ? "deny" : "allow-once", replacement ? "replacement" : "initial", proof ? "proof" : "plain",
       ...(setup ? [member, principal, String(enrollment?.version ?? room.memberScope(member, principal).version),
-        enrollment?.pin ?? "bootstrap"] : [])], "approval");
-  const pipe = privatePipe(child, signal);
-  let session: NonNullable<ReturnType<typeof adapter.connect>>;
+        enrollment?.pin ?? "bootstrap"] : [])], "approval"), signal);
+  let session: NonNullable<ReturnType<ReturnType<typeof approvalAdapter>["connect"]>>;
   let expected: Pending | undefined;
   const pending = { type: "pending" };
 
   async function bind(initial: boolean) {
-    const reply = await pipe.ask(initial ? { type: "connect", ticket: adapter.ticket } : { type: "connect" });
+    const port = pinned ?? adapter;
+    assert.ok(port);
+    const reply = await pipe.ask(initial ? { type: "connect", ticket: port.ticket } : { type: "connect" });
     let next;
     if (pinned) {
       const { challenge, proof } = reply as { challenge: string; proof: string };
@@ -36,7 +52,7 @@ export function privateApproval(room: DurableRoom, member: string, principal: st
       assert.ok(!pinned.connect(challenge, proof));
       checked++;
     } else {
-      assert.ok(!proof);
+      assert.ok(!proof && adapter);
       next = adapter.connect(reply);
     }
     assert.ok(next);
@@ -49,20 +65,15 @@ export function privateApproval(room: DurableRoom, member: string, principal: st
 
   return {
     async start(resume?: Pending, initial?: { pin: string; version: number }) {
-      const ready = await pipe.ready;
       if (proof) {
-        // The initial private pipe is the trusted local enrollment channel.
-        const { type, pin } = ready as { type: string; pin: string };
-        assert.equal(type, "ready");
-        assert.equal(typeof pin, "string");
-        approvalKey = createPublicKey(pin);
-        pinned = pinApproval(adapter, approvalKey);
+        approvalKey = await ownerPublicKey(pipe);
+        pinned = signedApprovalAdapter(room, member, principal, approvalKey);
         if (setup === "bootstrap") {
           assert.ok(initial);
           enrollment = initial;
           assert.deepEqual(await pipe.ask({ type: "bootstrap", pin: initial.pin }), { type: "configured" });
         }
-      } else assert.deepEqual(ready, { type: "ready" });
+      } else assert.deepEqual(await pipe.ready, { type: "ready" });
       const queue = await bind(true);
       assert.deepEqual(queue.requests, resume ? [resume] : []);
       expected = resume;

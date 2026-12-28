@@ -713,3 +713,22 @@ completion reaches the server. The peer still volunteers through the local
 policy. Check that the runner exits, both old connections refuse another
 turn and no pending CLI survives the test. Each case gets ten seconds.
 The last control checks a failed replacement without a CLI.
+
+## Replacing a signed client from a second connection
+
+Run `node --test test/room-owners.test.ts`. The portable test checks the
+stored roster, a damaged checkpoint and legacy behavior. On macOS ten more
+cases share one database between two host connections with separate member
+processes. Repeat with `EGEN_TEST_CANDIDATE_CLI=1 node --test test/room-owners.test.ts`
+to check history through the [installed CLIs](#two-local-agent-runtimes).
+In four handoffs the old profile must see its own wait and the new profile
+must see no prior turns. Run `npm run measure:runtimes -- --sessions` for
+the release matrix with separate synthetic owner signing processes.
+
+Only the trusted supervisor sets `ownerKeys` when creating a room. Supply
+distinct Ed25519 public keys keyed by principal. Format 2 stores these
+in the private checkpoint. Reopening without options retains the roster.
+Use `signedApprovalAdapter` and `memberAdmission` on this path. Keep the
+database and direct administrative handles away from clients. Format 1
+still uses host-provided identity and cannot acquire a roster on reopen.
+Older code refuses format 2. No automatic migration or key rotation is offered.

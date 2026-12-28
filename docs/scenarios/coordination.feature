@@ -428,3 +428,12 @@ Feature: Finding work and keeping commitments without a lead
     When that member loses its grant or another client replaces its connection
     Then the original local turn is cancelled and its late answer cannot become a proposal
     And the peer may still volunteer without a new grant
+
+  @ES-01 @ES-07 @ES-19 @ES-20
+  Scenario: A second host receives another key under an existing owner's name
+    Given the release room has the original owners' keys before either client enrolls
+    When a second host receives a substitute key and a valid signature by that substitute
+    Then the substitute cannot join or open the original owner's approval queue
+    And an unsuccessful connection leaves the first member's offer pending
+    And the real owner can admit a new member key without granting tool execution
+    And the earlier connection cannot read a later public event or reuse a pending choice

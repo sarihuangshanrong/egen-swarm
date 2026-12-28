@@ -403,7 +403,15 @@ Retest Six cases with local callbacks, six with installed CLIs and the failed-re
 
 Gap Signal delivery is local to one host. A change on another SQLite connection is checked on the next read, and the CLI may already have received its authorized input. The fixture still relies on synthetic provisioning, scripted replies and a trusted supervisor. Jev access, rates and authorized spend remain outstanding.
 
-Next Replace a member from a second SQLite connection while a signed choice is pending. Test a same-name substitution, a failed enrollment and a new owner-approved session. Require fresh authority and a fresh profile when the original grant ends. Keep cross-host cancellation separate from durable rejection.
+Observed A second host trusting a substitute key under an existing name displaced the signed member and exposed its room view.
+
+Decision Provision both owner public keys when creating the room. Check them at both transport boundaries. Scope runtime history to the signed connection. Recheck pending choices and keep transactional rejection independent of cancellation timing.
+
+Retest The [two-connection matrix](evidence/README.md#who-can-replace-a-signed-member) preserved four legitimate choices and discarded six late answers. Four successors started empty in the installed CLIs. Both routes in the [release retest](evidence/2026-12-28-roster-sessions.json) delivered four results and stopped twice on revocation.
+
+Gap The host still provisions synthetic signers and scripted responses. Independent owner enrollment, unscripted decisions, Jev access, a verified rate and authorized spend remain outstanding. Cancellation cannot recall input already received.
+
+Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Continue the founder departure case independently while access is unavailable.
 
 ## Stage 7 · Continuity
 

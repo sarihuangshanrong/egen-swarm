@@ -1701,3 +1701,24 @@ cancellation signal, no late proposal and no later question from the old
 connection. A refused final write alone can hide wasted runtime work.
 Limit each case to ten seconds. Count proposals, calls and effects. These
 are scripted fault controls without inference, billable services or reads.
+
+## Who can replace a volunteer on a second host?
+
+Compare the existing trusted-host enrollment with a release room configured
+with both owner public keys before admission. Keep the same SQLite file across
+two host connections. Swap the member names and owners. While the first
+member is considering an offer, try a same-name substitute signer, invalid
+consent, an authorized replacement and a grant revision. The unchanged
+member must still be able to volunteer. A refused replacement must leave
+the earlier client active. A committed replacement must fence the earlier
+client's reads, proposals and retries. Neither ticket-only adapter may
+downgrade a room that has an owner roster. Keep the owner roster private.
+Use ten seconds per control with no model, tool or cash cost. Count late
+answers separately from cancellation. Stop on any unintended disclosure.
+
+For both authorized replacements and both grant revisions, seed a real
+local CLI profile with a scripted wait before interruption. Use the same
+runtime after the new enrollment. Require exactly two first requests with
+no earlier turn marker and one continuation in the old profile in each
+case. Reject inherited text even if the final choice matches. Keep the
+ten-second deadline and the same no-spend boundary.

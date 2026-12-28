@@ -10,7 +10,7 @@ import { AgentMemory } from "../src/memory.ts";
 import { actions } from "../src/security.ts";
 import type { Check } from "../src/sandbox.ts";
 import type { Command } from "../src/space.ts";
-import { privateApproval } from "./private-approval.ts";
+import { privateApproval, provisionOwner, ownerPublicKey } from "./private-approval.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
 export const conditions = ["control", "reconnect", "expired", "revoked"] as const;
@@ -39,7 +39,7 @@ export function notebook(name: string, file: string) {
   return new AgentMemory(file, { owner: principal(name), agent: name, space: "release", membership: "m1" });
 }
 
-export type RuntimeChoice = (name: string, input: ClaimQuestion, signal: AbortSignal) => Promise<unknown>;
+export type RuntimeChoice = (name: string, input: ClaimQuestion, signal: AbortSignal, connection: AbortSignal) => Promise<unknown>;
 
 export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal, journal = false, membership = false, choose?: RuntimeChoice) {
   if (choose) assert.ok(membership);
@@ -85,7 +85,7 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
       assert.ok(membership && typeof pin === "string" && /^[a-zA-Z0-9+/]{59}=$/.test(pin));
       return { pin, version: member.version };
     },
-    async start(decision?: Approval) {
+    async start(decision?: Pick<Approval, "admit">) {
       const status = await ready;
       if (decision) admitted = await decision.admit();
       const expected = membership ? { pin: (await this.enrollment()).pin } : {};
@@ -102,18 +102,25 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
       assert.ok(choose);
       const invalidated = admitted?.invalidated;
       assert.ok(invalidated);
-      const turn = AbortSignal.any([signal, invalidated]);
+      const changed = new AbortController();
+      const turn = AbortSignal.any([signal, invalidated, changed.signal]);
       const current = () => {
         if (session !== channel || turn.aborted) return false;
         const latest = session.request({ type: "read" });
         return latest.type === "view" && latest.view.events.length === facts.view.events.length;
       };
+      // Other hosts cannot signal this process directly. Poll only while a
+      // choice is in flight. Each durable read and send still checks authority.
+      const watch = setInterval(() => {
+        if (!current()) changed.abort();
+      }, 50);
+      watch.unref();
       let answer: unknown;
       try {
-        if (current()) answer = await choose(name, reply, turn);
+        if (current()) answer = await choose(name, reply, turn, invalidated);
       } catch (error) {
-        if (!invalidated.aborted) throw error;
-      }
+        if (!turn.aborted) throw error;
+      } finally { clearInterval(watch); }
       signal.throwIfAborted();
       if (!current()) {
         // Consume the outstanding candidate without exposing a late reply
@@ -156,13 +163,22 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
   const start = performance.now();
   const signal = AbortSignal.timeout(limitMs);
   const root = mkdtempSync(join(realpathSync(tmpdir()), "egen-owners-"));
-  const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada" });
+  const signers: ReturnType<typeof provisionOwner>[] = [];
+  let opened: DurableRoom | undefined;
   const clients: ReturnType<typeof ownerClient>[] = [];
   const decisions: ReturnType<typeof privateApproval>[] = [];
   const privateIds: string[] = [];
   const markers = [randomUUID(), randomUUID()];
   const names = reverse ? ["Jules", "Mira"] : ["Mira", "Jules"];
   try {
+    const bootstrap = !!choose || route === "parallel";
+    if (choose) for (const name of names) {
+      signers.push(provisionOwner(name, principal(name), root, condition === "denied", signal));
+    }
+    const ownerKeys = choose ? new Map(await Promise.all(signers.map(async (pipe, i) =>
+      [principal(names[i]!), await ownerPublicKey(pipe)] as const))) : undefined;
+    const room = new DurableRoom(":memory:", { space: "release", thread: "offline", requester: "Ada", ownerKeys });
+    opened = room;
     for (const [index, name] of names.entries()) {
       room.join(name, principal(name), { actions, runs: 2, modelCalls: 0, backends: [] });
       mkdirSync(join(root, name));
@@ -175,13 +191,13 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
     for (const [i, name] of names.entries()) {
       clients.push(ownerClient(room, root, name, names[1 - i]!, signal, false, membership, choose));
     }
-    const enrollments = route === "membership" ? await Promise.all(clients.map(c => c.enrollment())) : [];
+    const enrollments = route === "membership" && !bootstrap ? await Promise.all(clients.map(c => c.enrollment())) : [];
     if (route !== "host") for (const [i, name] of names.entries()) {
       decisions.push(privateApproval(room, name, principal(name), root, condition === "denied",
-        signal, false, protectedApprovals, route === "parallel" ? "bootstrap" : enrollments[i]));
+        signal, false, protectedApprovals, bootstrap ? "bootstrap" : enrollments[i], signers[i]));
     }
     const prepared = Promise.all(decisions.map(async (d, i) =>
-      d.start(undefined, route === "parallel" ? await clients[i]!.enrollment() : undefined)));
+      d.start(undefined, bootstrap ? await clients[i]!.enrollment() : undefined)));
     if (membership) await prepared;
     const [reads] = await Promise.all([
       Promise.all(clients.map((c, i) => c.start(membership ? decisions[i] : undefined))), prepared,
@@ -291,7 +307,8 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
       ...(membership ? { connections: clients.map(c => c.connections) } : {}) };
   } finally {
     await Promise.allSettled([...clients, ...decisions].map(c => c.stop()));
-    room.close();
+    await Promise.allSettled(signers.map(c => c.stop()));
+    opened?.close();
     rmSync(root, { recursive: true, force: true });
   }
 }
