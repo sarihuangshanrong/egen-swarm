@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { chromium, type Page } from "playwright-core";
+import type { Page } from "playwright-core";
+import { launchChrome } from "../../scripts/chrome.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { zcodeModel } from "../../src/magpie.ts";
 import { startOwners } from "../../scripts/owners.ts";
@@ -38,7 +39,8 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       return ++confirmations >= 2;
     },
     engine() {
-      const usage = deskUsage(async () => "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
+      let reads = 0;
+      const usage = deskUsage(async () => ++reads === 2 ? "" : "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
         + choices.map(id => id + ",zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.001").join("\n"));
       return { remoteModel: zcodeModel, usage, async choose(runtime, input, _signal, count) {
         count();
@@ -55,8 +57,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   const remote = await startOwners(0);
   t.after(async () => { await app.close(); await remote.close(); });
   const began = performance.now();
-  const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-    ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+  const browser = await launchChrome();
   t.after(async () => {
     t.diagnostic("Closing signing browser at " + Math.ceil(performance.now() - began) + " ms");
     await browser.close();
@@ -305,7 +306,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       assert.equal(report.inference.usd, null);
       assert.equal(report.decisions.cancelled, 2);
       assert.match(await host.innerText("#turns"), /2 cancelled/);
-      assert.match(await host.innerText("#cost"), /0\/2.*Cost unknown/);
+      assert.match(await host.innerText("#cost"), /Not checked.*Cost unknown/);
       assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const late = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
       finish();
@@ -529,6 +530,13 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await host.click("#usage");
         await host.locator("#cost").filter({ hasText: "4/4" }).waitFor();
         assert.match(await host.innerText("#cost"), /0[.]004/);
+        await host.click("#usage");
+        await host.locator("#cost").filter({ hasText: "Usage unavailable" }).waitFor();
+        assert.doesNotMatch(await host.innerText("#cost"), /Matched|USD/);
+        await host.click("#usage");
+        await host.locator("#cost").filter({ hasText: "4/4" }).waitFor();
+        assert.equal(choices.length, 4);
+        assert.deepEqual(calls, ["clean", "workaround"]);
         assert.doesNotMatch(await host.innerText("#details"), /zcode|hermes|openclaw/i);
       }
       if (outcome === "clarify") {

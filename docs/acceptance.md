@@ -459,7 +459,10 @@ You can check again after withdrawal or denial for up to one hour
 after enrollment. Keep the device process running. Attempts can
 include unsuccessful route discovery. Only complete, unique matches
 produce a USD estimate. Check late or repeated records with the
-provider. No price or response ID travels to the requester.
+provider. No price or response ID travels to the requester. An unavailable
+export clears the previous estimate. A valid header with no matching
+charges shows zero matches. Retry the read without repeating a choice.
+The same distinction applies to the desk and requester-funded choices.
 
 Run `npm run verify:devices` on a test Mac with both clients installed.
 It uses separate source copies, isolated Chrome profiles, automated
@@ -621,6 +624,26 @@ Run `node --test --test-concurrency=1 test/owner-room.test.ts test/e2e/owners-we
 for the [automated controls](evidence/README.md#can-an-owner-sign-with-their-browser-offline).
 Read the [trust limits](../SECURITY.md#separate-owner-exercise) before
 using this workflow. No independent live model comparison follows from it.
+
+### Rehearsing the ten owner cases
+
+On a test Mac with both clients installed, run
+`npm run verify:device-field`. Use a trusted checkout with dependencies
+installed and Chrome available. Keep the machine awake. Allow several
+minutes for the two real approval deadlines. The runner opens up to
+two rooms at once with separate Chrome profiles, fresh source copies,
+installed clients and scripted offers. It starts no paid route.
+
+For each enrollment order it runs acceptance, lost-response recovery,
+expiry, withdrawal at the first approval and denial. A recovery consumes
+the first successful response without showing it to the requester,
+then reads room status once. The per-room limit including teardown is
+180 seconds for expiry and 60 seconds otherwise. Inspect the reported
+choice and launch counts and the elapsed times. A passing run writes
+one redacted `.local/device-field-*.json` with the ten reports. The
+reviewer must still reject a claim of independent operation. Keep this
+packet separate from every live exercise. See the [installed
+rehearsal](evidence/README.md#can-separate-client-installations-reproduce-the-field-review).
 
 ### Reviewing the owner exercise
 

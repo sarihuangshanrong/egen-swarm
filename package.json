@@ -39,6 +39,7 @@
     "measure:review-deadline": "node scripts/measure-review-deadline.ts",
     "measure:receiver": "node scripts/measure-receiver.ts",
     "verify:installations": "node scripts/verify-installations.ts",
+    "verify:device-field": "node --test test/e2e/device-field.ts",
     "verify:devices": "EGEN_TEST_INSTALLED_DEVICES=1 node --test test/e2e/owner-device.test.ts",
     "measure:runtimes": "node scripts/measure-runtimes.ts",
     "measure:survival": "node scripts/measure-survival.ts",

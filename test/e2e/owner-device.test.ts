@@ -1,80 +1,89 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { outcome, select } from "./fixtures/device-pages.ts";
 import { setTimeout as sleep } from "node:timers/promises";
-import { chromium, type Page } from "playwright-core";
+import type { Page } from "playwright-core";
+import { launchChrome } from "../../scripts/chrome.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 import { ownerField } from "../../scripts/owner-field.ts";
 import type { Member } from "../../scripts/owner-choices.ts";
 
-// Three origins, three separate Chrome profiles. Only copy committed
-// envelopes between the two private directories for a given owner.
-async function select(page: Page, member: Member, target: Page) {
-  const binding = "mirror" + member;
-  await page.exposeFunction(binding, async (key: string, text: string) => {
-    assert.equal(JSON.parse(text)[1], member);
-    await target.evaluate(async ({ id, key, text }) => {
-      const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle(id, { create: true });
-      const dest = await folder.getFileHandle(key, { create: true });
-      if ((await dest.getFile()).size) throw new Error("Duplicate delivery");
-      const writable = await dest.createWritable();
-      await writable.write(text);
-      await writable.close();
-    }, { id: member, key, text });
-  });
-  await page.evaluate(({ id, binding }) => {
-    const picker = async () => {
-      const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(id, { create: true });
-      // Mirror only files that the application commits through its
-      // picker handle. Incoming writes use an independent native handle.
-      const get = dir.getFileHandle.bind(dir);
-      dir.getFileHandle = async (key, options) => {
-        const file = await get(key, options);
-        if (options?.create) {
-          const create = file.createWritable.bind(file);
-          file.createWritable = async () => {
-            const stream = await create();
-            const close = stream.close.bind(stream);
-            stream.close = async () => {
-              await close();
-              const mirror = Reflect.get(window, binding);
-              await mirror(key, await (await file.getFile()).text());
-            };
-            return stream;
-          };
-        }
-        return file;
-      };
-      return dir;
-    };
-    Object.defineProperty(window, "showDirectoryPicker", { configurable: true, value: picker });
-  }, { id: member, binding });
-  await page.click("#folder" + member);
+async function checkUsage(page: Page, price: string) {
+  const done = page.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "usage");
+  await page.click("#checkUsage");
+  const response = await done;
+  assert.doesNotMatch(await response.text(), /private-|Bearer/);
+  await page.locator("#checkUsage:enabled").waitFor();
+  assert.equal(await page.innerText("#localPrice"), price);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  return response.json();
+}
+
+const header = "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n";
+const row = (id: string, price = "0.00123") =>
+  "private-" + id + ",zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200," + price + "\n";
+
+function pairedReaders(reverse: boolean) {
+  const reads = { Mira: 0, Jules: 0 };
+  const first = reverse ? "Jules" : "Mira", second = reverse ? "Mira" : "Jules";
+  // The same export deliberately contains both agents' charges.
+  const csv = header + row(first + "-draft", "0.00031") + row(second + "-draft") + row(second + "-clean");
+  function reader(name: Member) {
+    return deskUsage(async () => {
+      if (++reads[name] === 2) {
+        if (name === second) return "";
+        throw new Error("private-account");
+      }
+      return csv;
+    });
+  }
+  async function inspect(owners: Map<Member, Page>) {
+    const price = (name: Member) => name === first ? "Estimated USD 0.00031" : "Estimated USD 0.00246";
+    assert.deepEqual(reads, { Mira: 0, Jules: 0 });
+    for (const name of [first, second] as const) {
+      const n = name === first ? 1 : 2;
+      assert.deepEqual(await checkUsage(owners.get(name)!, price(name)),
+        { turns: n, attempts: n, matched: n, checked: true, usd: n === 1 ? 0.00031 : 0.00246 });
+    }
+    for (const name of [first, second] as const) {
+      const page = owners.get(name)!, peer = owners.get(name === first ? second : first)!;
+      const unchanged = await peer.innerText("#deviceMeter");
+      const failure = await checkUsage(page, "Price unknown");
+      assert.match(await page.innerText("#meterNote"), /Usage unavailable/);
+      assert.equal(failure.checked, false);
+      assert.equal(failure.matched, null);
+      assert.doesNotMatch(await page.innerText("#matchedUsage"), /matched|null/);
+      assert.equal(await peer.innerText("#deviceMeter"), unchanged);
+      await checkUsage(page, price(name));
+      assert.doesNotMatch(await page.innerText("#meterNote"), /Usage unavailable/);
+      assert.equal(await peer.innerText("#deviceMeter"), unchanged);
+    }
+    assert.deepEqual(reads, { Mira: 3, Jules: 3 });
+  }
+  return { reader, inspect };
 }
 
 const installed = process.env.EGEN_TEST_INSTALLED_DEVICES === "1";
-for (const trial of ["forward", "reverse", "deny", "withdraw", "meter"] as const) {
-  if (installed && trial === "meter") continue;
+for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse"] as const) {
+  const reverse = trial === "reverse" || trial === "pair-reverse";
+  const paired = trial === "pair" || trial === "pair-reverse";
+  const hasUsage = paired || trial === "meter";
+  if (installed && hasUsage) continue;
   test("Owner devices / " + trial, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
     let reads = 0, delayed: ((id: string) => void) | undefined;
-    const row = (scope: string) => "private-" + scope + ",zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.00123\n";
-    const usage = deskUsage(async () => {
-      reads++;
-      return "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
-        + row("draft") + row("clean").repeat(reads - 1);
-    });
+    const pair = paired ? pairedReaders(reverse) : undefined;
+    const delayedUsage = deskUsage(async () => header + row("draft") + row("clean").repeat(reads++));
     const launches: string[] = [], errors: string[] = [], calls: string[] = [];
     const aborted = new Set<Member>();
     const host = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
       return checkBrowser(scope, signal);
-    }, undefined, "local");
+    }, undefined, paired ? "scripted" : "local");
     t.after(host.close);
-    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    const browser = await launchChrome();
     t.after(() => browser.close());
     const open = async (url: string) => {
       const page = await browser.newPage({ locale: "en-US", viewport: { width: 390, height: 844 } });
@@ -90,20 +99,22 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter"] as const
     const requester = await open(host.url);
     const owners = new Map<Member, Page>();
     for (const name of ["Mira", "Jules"] as const) {
-      const metered = trial === "meter" && name === "Jules";
+      const usage = pair?.reader(name) ?? (trial === "meter" && name === "Jules" ? delayedUsage : undefined);
+      const metered = !!usage;
       const app = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name)
         : await startOwners(0, undefined, undefined, "local", {
-          name, mode: metered ? "zcode" : "rehearsal", usage: metered ? usage : undefined,
+          name, mode: metered ? "zcode" : "rehearsal", usage,
           confirm: async () => { if (!metered) errors.push("confirmation"); return metered; },
           async choose(runtime, input, signal, count) {
             assert.equal(runtime, name === "Mira" ? "openclaw" : "hermes");
             count();
-            if (metered) {
+            if (usage && pair) usage.begin()("private-" + name + "-" + input.scope);
+            else if (usage) {
               const receive = usage.begin();
               if (input.scope === "draft") receive("private-draft");
               else delayed = receive;
             }
-            if (trial === "withdraw" || (metered && input.scope === "clean")) {
+            if (trial === "withdraw" || (trial === "meter" && metered && input.scope === "clean")) {
               signal.addEventListener("abort", () => aborted.add(name), { once: true });
               await sleep(10_000, undefined, { signal });
             }
@@ -118,7 +129,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter"] as const
       assert.equal(await page.locator(".link-art .avatar:visible").count(), 1);
       assert.match(await page.innerText("#deviceLabel"), metered ? /paid ZCode/ : /scripted rehearsal/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await page.click(trial === "reverse" ? "#jump" + name : "#" + name);
+      await page.click(reverse ? "#jump" + name : "#" + name);
       assert.equal(reads, 0);
       await select(page, name, requester);
       await page.locator("#folderKey").waitFor({ state: "attached" });
@@ -127,9 +138,10 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter"] as const
       assert.match(await requester.innerText("#mode" + name), metered ? /paid ZCode/ : /scripted rehearsal/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
+    let stopped: unknown;
     try {
-      const first = owners.get(trial === "reverse" ? "Jules" : "Mira")!;
-      const second = owners.get(trial === "reverse" ? "Mira" : "Jules")!;
+      const first = owners.get(reverse ? "Jules" : "Mira")!;
+      const second = owners.get(reverse ? "Mira" : "Jules")!;
       await requester.click("#start");
       await first.click("#join");
       await requester.getByText(/joined. Waiting/).waitFor();
@@ -139,8 +151,18 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter"] as const
       await second.click("#join");
       await Promise.all([choosing, peerChoosing]);
       assert.ok(await requester.isHidden("#deviceTrack"));
-      assert.ok(await first.isHidden("#deviceMeter"));
-      if (trial === "meter") {
+      assert.equal(await first.isHidden("#deviceMeter"), !paired);
+      if (pair) {
+        await second.click("#deny");
+        await second.locator("#verified").waitFor();
+        await first.locator("#deviceStopped").waitFor();
+        const before = await outcome(requester);
+        assert.equal(before.phase, "stopped");
+        assert.equal(before.deniedCheck, "clean");
+        assert.equal(before.exercise.order, reverse ? "reverse" : "forward");
+        stopped = before;
+        await pair.inspect(owners);
+      } else if (trial === "meter") {
         await second.locator('#step-clean[data-status="deciding"]').waitFor();
         assert.ok(await second.isVisible('#step-draft[data-status="offer"]'));
         assert.ok(await second.isDisabled("#checkUsage"));
@@ -152,20 +174,12 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter"] as const
         assert.ok(await second.isVisible('#step-clean[data-status="interrupted"]'));
         assert.ok(await second.isVisible('#step-draft[data-status="offer"]'));
         assert.equal(reads, 0);
-        const check = async (price: string) => {
-          const done = second.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "usage");
-          await second.click("#checkUsage");
-          assert.doesNotMatch(await (await done).text(), /private-|Bearer/);
-          await second.locator("#checkUsage:enabled").waitFor();
-          assert.equal(await second.innerText("#localPrice"), price);
-          assert.ok(await second.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        };
-        await check("Price unknown");
+        await checkUsage(second, "Price unknown");
         assert.match(await second.innerText("#matchedUsage"), /2 requests · 1 matched/);
         delayed!("private-clean");
-        await check("Estimated USD 0.00246");
+        await checkUsage(second, "Estimated USD 0.00246");
         await second.click("#language");
-        await check("费用未知");
+        await checkUsage(second, "费用未知");
         assert.match(await second.innerText("#matchedUsage"), /2 次请求 · 1 条匹配/);
         assert.equal(reads, 3);
       } else if (trial === "withdraw") {
@@ -196,17 +210,16 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter"] as const
           await second.locator("#acceptedOutcome").waitFor();
         }
       }
-      const download = requester.waitForEvent("download");
-      await requester.click("#report");
-      const report = JSON.parse(readFileSync(await (await download).path(), "utf8"));
+      const report = await outcome(requester);
+      if (pair) assert.deepEqual(report, stopped);
       const summary = ownerField([report]).summary;
       const success = trial === "forward" || trial === "reverse";
       assert.equal(report.origin, "scripted");
-      assert.equal(report.inference.pricing, trial === "meter" ? "owner-unknown" : "device-fixture");
-      assert.doesNotMatch(JSON.stringify(report), /private-|0\.00246|readToken/);
+      assert.equal(report.inference.pricing, hasUsage ? "owner-unknown" : "device-fixture");
+      assert.doesNotMatch(JSON.stringify(report), /private-|0\.00(?:246|031|123)|readToken/);
       assert.equal(summary.verified, Number(success));
       assert.equal(summary.missingChecks, success ? 0 : 2);
-      assert.equal(summary.usd, trial === "meter" ? null : 0);
+      assert.equal(summary.usd, hasUsage ? null : 0);
       assert.equal(summary.twoClientDeliveries, 0);
       assert.equal(summary.automated, 1);
       assert.deepEqual(launches, success ? ["clean", "workaround"] : []);

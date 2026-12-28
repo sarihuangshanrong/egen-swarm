@@ -283,7 +283,7 @@ const openings = ["draft", "clean", "workaround"] as const;
 type Opening = typeof openings[number];
 type Decision = "deciding" | "offer" | "wait" | "failed" | "interrupted";
 const decisions = new Map<Opening, Decision>();
-type Estimate = { turns: number; attempts: number; matched: number; usd: number | null; checked: boolean };
+type Estimate = { turns: number; attempts: number; matched: number | null; usd: number | null; checked: boolean };
 let capability = "", readToken = "", readingUsage = false, usageRevision = 0;
 let estimate: Estimate | undefined, readError = false;
 function renderDevice() {
@@ -308,13 +308,18 @@ function renderDevice() {
   if (!readToken) return;
   const check = byId("checkUsage") as HTMLButtonElement;
   check.disabled = readingUsage || !decisions.size || [...decisions.values()].includes("deciding");
-  check.textContent = readingUsage ? say("Checking…", "核对中…") : say("Check local usage", "核对本机用量");
+  check.textContent = readingUsage ? say("Checking…", "核对中…") : readError
+    ? say("Retry local check", "重新核对本机用量") : say("Check local usage", "核对本机用量");
   byId("localPrice").textContent = estimate?.usd != null ? say("Estimated USD ", "预估 USD ") + estimate.usd
     : say("Price unknown", "费用未知");
-  byId("matchedUsage").textContent = estimate
-    ? say(`${estimate.turns} decisions · ${estimate.attempts} requests · ${estimate.matched} matched`,
-      `${estimate.turns} 次决策 · ${estimate.attempts} 次请求 · ${estimate.matched} 条匹配`)
-    : say("Only on this device", "仅本机可见");
+  let counts = say("Only on this device", "仅本机可见");
+  if (estimate) {
+    const { turns, attempts, matched } = estimate;
+    counts = say(turns + (turns === 1 ? " decision" : " decisions") + " · " + attempts
+      + (attempts === 1 ? " request" : " requests"), `${turns} 次决策 · ${attempts} 次请求`);
+    if (matched !== null) counts += say(` · ${matched} matched`, ` · ${matched} 条匹配`);
+  }
+  byId("matchedUsage").textContent = counts;
   byId("meterNote").textContent = readError ? say("Usage unavailable. Keep this tab and the local service open. Access lasts one hour after joining.",
     "无法核对，请保持此页面和本机服务运行。接入后一小时内可查。")
     : say("Read the last hour of Magpie usage on this Mac. Late or duplicate rows can affect estimates. No model call or sharing.",
@@ -812,7 +817,10 @@ function requester() {
       + " · " + failed + say(" failed", " 次失败")
       + (cancelled ? " · " + cancelled + say(" cancelled", " 次已取消") : ""), "turns");
     if (usage.attempts) {
-      add(main, "p", say("Matched ", "已匹配 ") + usage.matched + "/" + usage.attempts + " · "
+      const status = usage.refreshing ? say("Checking…", "核对中…")
+        : usage.unavailable ? say("Usage unavailable", "无法核对用量")
+        : usage.matched === null ? say("Not checked", "尚未核对") : say("Matched ", "已匹配 ") + usage.matched + "/" + usage.attempts;
+      add(main, "p", status + " · "
         + (usage.usd === null ? say("Cost unknown", "费用未知") : say("Gateway estimate USD ", "网关估算 USD ") + usage.usd), "cost");
       button(main, "usage", say("Check usage", "核对用量"), () => post("usage", null), "secondary");
     }

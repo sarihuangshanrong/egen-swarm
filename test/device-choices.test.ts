@@ -144,13 +144,13 @@ for (const condition of ["cancelled", "malformed", "before-provider"] as const) 
     assert.equal(await device.handle("usage", null, write), undefined);
     assert.equal(await device.handle("usage", { id: "synthetic-id" }, read), undefined);
     if (condition === "cancelled") {
-      assert.deepEqual(await refresh(), { turns: 1, attempts: 1, matched: 0, usd: null, checked: false });
+      assert.deepEqual(await refresh(), { turns: 1, attempts: 1, matched: null, usd: null, checked: false });
     }
     assert.ok(await device.handle("stop", null, write));
     assert.deepEqual(await pending, { choice: "failed" });
     assert.equal(reads, 0);
     const attempted = condition !== "before-provider";
-    const unknown = { turns: 1, attempts: Number(attempted), matched: 0, usd: null, checked: attempted };
+    const unknown = { turns: 1, attempts: Number(attempted), matched: attempted ? 0 : null, usd: null, checked: attempted };
     assert.deepEqual(await refresh(), unknown);
     rows = row;
     if (condition === "cancelled") {
@@ -158,7 +158,7 @@ for (const condition of ["cancelled", "malformed", "before-provider"] as const) 
       receive!("synthetic-id");
     }
     const one = refresh();
-    assert.deepEqual(await refresh(), { ...unknown, checked: false });
+    assert.deepEqual(await refresh(), { ...unknown, matched: null, checked: false });
     assert.deepEqual(await one, attempted ? { ...unknown, matched: 1, usd: 0.00023 } : unknown);
     rows += row;
     assert.deepEqual(await refresh(), unknown);

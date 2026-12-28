@@ -63,7 +63,7 @@ export function ownerAgent(device: Device, now = Date.now) {
       const current = checked && !busy && !refreshing && before === turns;
       const complete = current && attempts > 0 && attempts === turns && matched === attempts
         && usd !== null && Number.isFinite(usd) && usd > 0;
-      return { turns, attempts, matched: current ? matched : 0, usd: complete ? usd : null, checked: current };
+      return { turns, attempts, matched: current ? matched : null, usd: complete ? usd : null, checked: current };
     }
     if (authorization !== "Bearer " + token) return;
     if (action === "stop" && input === null) { stop(); return { stopped: true }; }

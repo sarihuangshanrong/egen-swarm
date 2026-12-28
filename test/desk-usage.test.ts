@@ -30,7 +30,7 @@ test("A truncated decision remains billable and only aggregate estimates reach t
   assert.equal((await post({ action: "usage", csv: row })).status, 400);
   const body = await (await post({ action: "usage" })).text();
   assert.doesNotMatch(body, /synthetic-id|private-account|unrelated/);
-  assert.deepEqual(JSON.parse(body).usage, { attempts: 1, matched: 1, usd: 0.00023, refreshing: false });
+  assert.deepEqual(JSON.parse(body).usage, { attempts: 1, matched: 1, usd: 0.00023, refreshing: false, unavailable: false });
 });
 
 test("Usage rejects missing, repeated, rerouted, unpriced and failed rows", async () => {
@@ -68,6 +68,8 @@ test("Usage refresh fails closed when another request arrives or the export fail
   usage.begin()("second");
   assert.ok(!await overlapping);
   assert.ok(!await pending);
+  assert.equal(usage.state().unavailable, false);
+  assert.equal(usage.state().matched, null);
   assert.equal(usage.state().usd, null);
   assert.ok(await usage.refresh());
   assert.equal(usage.state().usd, 0.00046);
@@ -93,4 +95,24 @@ test("Desk and comparison agree on positive decimal gateway prices", async () =>
     actual.push([meter.state().usd, charges(csv, [receipt], "zcode").get(receipt) ?? null]);
   }
   assert.deepEqual(actual, fixtures.map(({ expected }) => [expected, expected]));
+});
+
+test("An empty export fails, while a valid header alone records a successful check", async () => {
+  let csv = header + row;
+  const usage = deskUsage(async () => csv);
+  usage.begin()("synthetic-id");
+  for (const empty of ["", "\n", "\uFEFF", "  "]) {
+    csv = header + row;
+    assert.ok(await usage.refresh());
+    assert.equal(usage.state().usd, 0.00023);
+    csv = empty;
+    assert.equal(await usage.refresh(), false);
+    assert.equal(usage.state().usd, null);
+    assert.equal(usage.state().matched, null);
+    assert.equal(usage.state().unavailable, true);
+    csv = header;
+    assert.ok(await usage.refresh());
+    assert.equal(usage.state().matched, 0);
+    assert.equal(usage.state().usd, null);
+  }
 });

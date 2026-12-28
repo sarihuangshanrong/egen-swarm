@@ -755,7 +755,23 @@ Retest [Delayed estimate](evidence/README.md#can-a-delayed-estimate-overwrite-a-
 
 Gap The browser observation is a controlled local probe. Distinct charges, real operators, live decisions and matched Jev outcomes remain unverified.
 
-Next Verify that two already enrolled owners can each inspect their own usage after a signed host stop, including a failing export on one machine. Check that a retry cannot reopen the room or change the other owner's estimate.
+Observed Both deployment orders displayed a measured zero after a failed local usage read. A blank file was indistinguishable from a valid export with a header and no charges. The desk also reported zero matches before reading.
+
+Decision Keep unavailable and unread results separate from measured counts across the desk and both owner routes. Retain the previous signed stop and allow the account holder to retry locally.
+
+Retest [Paired usage checks](evidence/README.md#can-both-devices-check-charges-after-a-signed-stop) preserved both stopped reports and the other account's estimate. [Desk and hosted usage](evidence/README.md#do-all-zcode-views-distinguish-unread-and-unavailable-exports) recover without asking a model to repeat work.
+
+Gap The approved device routes still supply no proof of distinct provider billing. Personal accounts were not queried.
+
+Observed The four installed controls omitted pending-check withdrawal, expiry and recovery in both orders. The first ten-case rehearsal excluded teardown from its deadline and incorrectly passed two overruns.
+
+Decision Use both installed clients, real approval timers and a lost application response in each order. Isolate Chrome helper output and finish cleanup before accepting any trial.
+
+Retest [Installed owner field](evidence/README.md#can-separate-client-installations-reproduce-the-field-review) passed all ten deadlines after the correction. The redacted packet has four scripted deliveries, eight launches and twelve missing checks. It cannot qualify as an independent operator review.
+
+Gap Separate installations used a single machine, automated approvals, mirrored files and scripted choices. Independent owners, matched private billing, Jev access and the original requester decision remain outstanding.
+
+Next Test the offline cost review against synthetic itemized provider records. Vary a repeated charge across devices and across rooms, a missing attempt, an unrelated line and a conflicting amount. Keep identifiers off all room and public records and do not accept aggregate estimates as distinct bills.
 
 ## Stage 7 · Continuity
 

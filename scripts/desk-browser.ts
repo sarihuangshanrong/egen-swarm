@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { chromium } from "playwright-core";
+import { launchChrome } from "./chrome.ts";
 import type { Check } from "../src/sandbox.ts";
 
 export type BrowserResult = "empty-offline" | "cached-offline";
@@ -21,11 +21,7 @@ export const checkBrowser: BrowserCheck = async (check, signal) => {
     await once(server, "listening", { signal });
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("No fixture origin");
-    const browser = await chromium.launch({
-      ...(process.env.EGEN_CHROME_PATH ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" }),
-      timeout: 12_000,
-      env: { PATH: process.env.PATH, TMPDIR: process.env.TMPDIR, LANG: "en_US.UTF-8" },
-    });
+    const browser = await launchChrome(12_000);
     const stop = () => { void browser.close().catch(() => {}); };
     signal.addEventListener("abort", stop, { once: true });
     try {

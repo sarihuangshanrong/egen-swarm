@@ -3907,3 +3907,92 @@ The run took 7,051 ms for three choices, no launches, two missing
 checks and no delivery. The requester price remained unknown. Across
 the three probes there were no paid calls or verified deliveries,
 so cost per verified result is undefined.
+
+## Can both devices check charges after a signed stop?
+
+An initial four-input probe took 3.02 ms. Empty and newline-only
+exports incorrectly looked like successful reads with zero matches.
+A valid header alone gave the same result. A thrown error failed
+the read. In the first two three-origin browser trials, the forward
+case still displayed zero matches on failure (8,641 ms). In reverse
+the blank export did not produce an unavailable indication (8,329 ms).
+Both had three decisions, no launches and no deliveries.
+
+The [gateway reader](../../scripts/gateway-usage.ts) now requires an
+actual header. An unavailable snapshot clears the price and the
+displayed match count. In the [paired retest](../../test/e2e/owner-device.test.ts)
+both owners first checked their own rows from one synthetic export.
+The drafter matched one charge at USD 0.00031. The other agent matched
+two at USD 0.00246. Each reader then failed separately, one with an
+exception and one with no bytes. Each owner retried successfully.
+Their peer's display stayed unchanged and the requester downloaded
+the identical stopped report before and after all six reads.
+
+The first retest took 8,120 ms forward and 7,534 ms reverse. The next
+batch took 6,967 and 6,997 ms. The Node 22.19 retest took 9,304 and
+9,903 ms. The full Node 26.15 rerun took 7,523 and 6,466 ms. Every trial made three scripted choices.
+Denial left both checks missing with zero launches. There were no
+paid requests or verified deliveries. Actual cost per delivery is
+undefined and the requester has no combined estimate. This is a
+one-machine, in-memory export test.
+
+## Do all ZCode views distinguish unread and unavailable exports?
+
+A synthetic receipt appeared as zero of one matches before the desk
+read anything. The browser assertion failed in 1,547 ms. The shared
+reader now clears match counts before reading and remembers a failed
+export until a new attempt or a successful check. The desk retest
+passed in 1,321 ms. The header alone gave zero matches, the fixture
+charge produced USD 0.00123, failure persisted across reload and retry
+restored that estimate. No model request, launch or delivery occurred.
+The requester-funded control removes the estimate on a blank export
+between two successful four-charge checks. Its synthetic value is
+USD 0.004. These amounts cannot establish live prices.
+
+## Can separate client installations reproduce the field review?
+
+The [installed field runner](../../test/e2e/device-field.ts) used
+two temporary application copies per room, real OpenClaw and Hermes
+executables with disposable profiles, three loopback pages, scripted
+provider replies and a test mirror for committed files. Both owners
+and the requester were automated on a single Mac. Each recovery
+suppressed a successful approval response, read the host status once
+and obtained the first result without replaying the signature.
+Expiry used the actual two-minute window, with no simulated clock.
+
+The first packet reported four supported deliveries and eight signed
+confirmations from ten rooms, with 34 choices, eight launches and
+twelve missing checks. Two of ten exceeded their measured deadlines
+despite passing the original assertions. Those checks had excluded
+browser teardown. The packet fails the timing requirement. All times
+below include the closing phase, in milliseconds.
+
+| Case | First forward | First reverse | Retest forward | Retest reverse |
+| --- | ---: | ---: | ---: | ---: |
+| Expired | 303,844 | 133,283 | 135,841 | 132,104 |
+| Accepted | 284,352 | 38,856 | 24,497 | 22,604 |
+| Recovered | 29,043 | 35,954 | 21,158 | 26,781 |
+| Withdrawn | 18,877 | 16,848 | 12,955 | 18,560 |
+| Denied | 16,776 | 16,865 | 11,651 | 14,791 |
+
+The [retest packet](2026-12-28-installed-device-field.json) passed
+10/10 with cleanup included. Its host durations sum to 381,228 ms.
+The run took 217,218 ms with up to two rooms in parallel. Four
+simulated deliveries used eight launches and received eight automated
+confirmations. All six non-deliveries missed both checks by design.
+The 34 choices used no paid calls. Scripted cost was USD 0 per
+verified delivery in each batch. Live cost remains unknown. The
+reviewer classified all ten as automated, with zero independently
+verified two-client deliveries.
+
+### Does browser cleanup finish within the exercise deadline?
+
+During the first batch, Chrome exited but its updater still held
+two stdout pipes. Redirecting stderr alone had not fixed this case.
+A separate eight-second helper test reached a page in 924 ms but
+finished in 8,519 ms. The [shared launcher](../../scripts/chrome.ts)
+redirects both output streams before exec on macOS. The same probe
+finished in 982 ms on Node 26.15 and 1,445 ms on Node 22.19. A missing
+browser executable failed both probes. No model requests or task
+deliveries were involved. The field runner now awaits resource cleanup
+before checking the deadline or including the outcome in its packet.

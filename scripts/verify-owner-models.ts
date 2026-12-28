@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { once } from "node:events";
-import { chromium } from "playwright-core";
+import { launchChrome } from "./chrome.ts";
 import { zcodeModel } from "../src/magpie.ts";
 import { checkBrowser } from "./desk-browser.ts";
 import { clientsAvailable } from "./desk-mlx.ts";
@@ -59,14 +59,13 @@ const usage = live ? deskUsage() : deskUsage(async () => "response_id,requested_
   + prompts.map((_, i) => "fixture-" + (i + 1) + "," + zcodeModel + ",zcode,GLM-5.3-Flash,false,200,0.001").join("\n"));
 const engine = zcodeEngine("opening", usage);
 const app = await startOwners(0);
-let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+let browser: Awaited<ReturnType<typeof launchChrome>> | undefined;
 let room: Awaited<ReturnType<typeof ownerRoom>> | undefined;
 const start = performance.now();
 const members = ["Mira", "Jules"] as const;
 let reachedReview = false;
 try {
-  browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-    ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+  browser = await launchChrome();
   const owners = new Map<string, Awaited<ReturnType<typeof browser.newPage>>>();
   const pins = [];
   for (const member of members) {

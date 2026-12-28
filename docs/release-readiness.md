@@ -25,7 +25,10 @@ and continuity evidence before a release decision.
   test storage cannot establish cross-device delivery. Owners can run
   [local client decisions](acceptance.md#running-a-client-on-the-owners-mac)
   on separate installations. The browser trials use scripted offers.
-  Device-side provider usage remains unpriced. The [owner
+  Each owner can check a local estimate, including after a signed stop.
+  The requester has no evidence of distinct charges. The [installed
+  rehearsal](acceptance.md#rehearsing-the-ten-owner-cases) uses automated
+  approvals and includes real expiry deadlines. The [owner
   exercise review](acceptance.md#reviewing-the-owner-exercise) checks
   the reported outcomes in both orders. Operator independence requires
   separate review even when every recorded opinion is positive.
@@ -59,7 +62,10 @@ Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git
 history. The offline test suite uses a synthetic migration fixture by
 default. Browser checks need installed Chrome or `EGEN_CHROME_PATH`.
-The restricted subprocesses require macOS. Linux, Windows, other hardware,
+On macOS, the launcher uses the installed Google Chrome application
+or the configured executable. It redirects browser output before launch
+to keep helper processes from delaying cleanup. The restricted
+subprocesses require macOS. Linux, Windows, other hardware,
 other browser builds and other Node.js versions are outside this matrix.
 A skipped platform test leaves that configuration unverified.
 

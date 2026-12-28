@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chromium } from "playwright-core";
+import { launchChrome } from "../../scripts/chrome.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { startDesk } from "../../scripts/desk.ts";
@@ -9,8 +9,7 @@ for (const width of [1280, 390]) {
   test("Local desk / " + width + "px / " + (width === 390 ? "Chinese sample" : "two MCP processes"),
     { timeout: 30_000 }, async t => {
       const desk = await startDesk(0, true);
-      const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-        ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+      const browser = await launchChrome();
       const clients: Client[] = [];
       t.after(async () => {
         await Promise.allSettled(clients.map(c => c.close()));
@@ -171,8 +170,7 @@ test("Local desk installs one confirmed MCP entry, pairs once, and removes it wi
     const prompts: string[] = [];
     const desk = await startDesk(0, false, { home, confirm: async message => { prompts.push(message); return true; } });
     const clients: Client[] = [];
-    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    const browser = await launchChrome();
     t.after(async () => {
       await Promise.allSettled(clients.map(c => c.close()));
       desk.close();
@@ -232,8 +230,7 @@ test("Desk keeps listening after a browser closes and shows the next request on 
       },
     } });
     t.after(() => { resume(); desk.close(); });
-    const browser = await chromium.launch({ timeout: 10_000, ...(process.env.EGEN_CHROME_PATH
-      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" }) });
+    const browser = await launchChrome(10_000);
     t.after(() => browser.close());
     const context = await browser.newContext({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
     context.setDefaultTimeout(5000);
@@ -311,8 +308,7 @@ test("Desk checks a real empty and configured browser cache before requester rev
       native: { async choose(_, input, _signal, count) { count(); return { turn: input.turn, choice: "offer" }; } },
       check: checkBrowser,
     });
-    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    const browser = await launchChrome();
     t.after(async () => { desk.close(); await browser.close(); });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-CN" });
     page.setDefaultTimeout(15_000);
@@ -343,8 +339,7 @@ test("Agent connections show the route, pending owner confirmation and each rema
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
     const { zcodeModel } = await import("../../src/magpie.ts");
-    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    const browser = await launchChrome();
     t.after(() => browser.close());
     for (const width of [1280, 390]) {
       const start = performance.now();
@@ -469,3 +464,46 @@ test("Agent connections show the route, pending owner confirmation and each rema
       await context.close();
     }
   });
+
+test("Desk distinguishes an unread ledger, no matches and an unavailable export", { timeout: 30_000 }, async t => {
+  const { deskUsage } = await import("../../scripts/desk-usage.ts");
+  const { zcodeModel } = await import("../../src/magpie.ts");
+  const header = "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n";
+  const charge = "local-only," + zcodeModel + ",zcode,GLM-5.3-Flash,false,200,0.00123\n";
+  let reads = 0, calls = 0;
+  const usage = deskUsage(async () => {
+    reads++;
+    if (reads === 3) throw new Error("private-account");
+    return reads === 1 ? header : header + charge;
+  });
+  usage.begin()("local-only");
+  const desk = await startDesk(0, false, undefined, {
+    native: { usage, remoteModel: zcodeModel, async choose() { calls++; } },
+  });
+  t.after(() => desk.close());
+  const browser = await launchChrome();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ locale: "en-US" });
+  page.setDefaultTimeout(5000);
+  await page.goto(desk.url);
+  await page.click("#engine");
+  await page.locator("#meter").waitFor();
+  assert.match(await page.innerText("#estimate"), /Not checked/);
+  assert.equal(reads, 0);
+  const check = async (expected: string) => {
+    await page.click("#usage");
+    await page.locator("#estimate").filter({ hasText: expected }).waitFor();
+  };
+  await check("0/1 matched");
+  await check("USD 0.00123");
+  await check("Usage unavailable");
+  await page.reload();
+  await page.click("#engine");
+  await page.locator("#meter").waitFor();
+  const message = await page.innerText("#estimate");
+  assert.match(message, /Usage unavailable/);
+  assert.doesNotMatch(message, /matched|USD|private-account|local-only/);
+  await check("USD 0.00123");
+  assert.equal(reads, 4);
+  assert.equal(calls, 0);
+});

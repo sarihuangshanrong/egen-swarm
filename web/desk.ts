@@ -7,7 +7,7 @@ type State = {
   checks?: ReturnType<ReturnType<typeof import("../scripts/desk-checks.ts").deskChecks>["state"]>;
   nativeReady: boolean;
   remoteModel?: string;
-  usage?: { attempts: number; matched: number; usd: number | null; refreshing: boolean };
+  usage?: ReturnType<ReturnType<typeof import("../scripts/desk-usage.ts").deskUsage>["state"]>;
   jevEnabled: boolean;
   observations: import("../scripts/native-listener.ts").Observation[];
   result?: string;
@@ -410,9 +410,12 @@ function render(data: State, setup: boolean) {
     : tr("Jev key not set", "未设置 Jev 密钥");
   el("meter").hidden = !data.usage;
   if (data.usage) {
-    const { attempts, matched, usd, refreshing } = data.usage;
+    const { attempts, matched, usd, refreshing, unavailable } = data.usage;
     button("usage").disabled = !attempts || refreshing;
-    el("estimate").textContent = matched + "/" + attempts + tr(" matched · ", " 已匹配 · ")
+    const status = refreshing ? tr("Checking…", "核对中…")
+      : unavailable ? tr("Usage unavailable", "无法核对用量")
+      : matched === null ? tr("Not checked", "尚未核对") : matched + "/" + attempts + tr(" matched", " 已匹配");
+    el("estimate").textContent = status + " · "
       + (usd === null ? tr("Estimate unknown", "估算费用未知") : tr("Gateway estimate USD ", "网关估算 USD ") + usd)
       + tr(" · Last 60 minutes only", " · 仅核对最近 60 分钟");
   }

@@ -2683,3 +2683,66 @@ stop and both devices' confirmations before releasing the delayed
 response. Within 60 s, retain no stale price or count, allow a fresh
 read, launch no browser check and keep combined spend unknown. Expect
 three local choices, no paid calls and no delivery.
+
+### Can both devices check charges after a signed stop?
+
+On da2a920 only the withdrawing owner exercised a paid-mode reader.
+Repeat the first-check denial with both devices in metered mode and
+both enrollment orders. Use independent local ledgers reading the
+same three synthetic rows. One agent offers to draft. The other
+offers twice and denies the check. Require both stop receipts within
+60 seconds per room, three decisions, zero launches and no delivery.
+Neither reader may run automatically. Each device must see only its
+own estimate. Fail one export after a successful read, then retry.
+Vary the failing device, a thrown error and an empty export. A failed
+export must clear the price, identify the read failure and avoid
+reporting a measured zero. A valid header without rows is a successful
+read with no matches. Fail on a changed peer estimate, an extra turn,
+a shared price or identifier, or any change to the stopped report.
+All accounts, confirmations, provider rows and choices are fixtures.
+
+### Can separate client installations reproduce the field review?
+
+The four installed cases at da2a920 did not establish the ten-case
+field packet. The denial ran in just one order, withdrawal came
+before the first check request, and there was no expiry or lost reply.
+Use the installed clients with fresh profiles, independent loopback
+origins, scripted offers and mirrored private folders. In each order
+repeat acceptance, lost first approval response, first check expiry,
+withdrawal at that check and denial. Keep actual timers. Finish expiry
+within 180 s per room and all others within 60 s each. Drop only a
+successful response after the first launch in each recovery. Require a
+single status read before the second approval and never resend the first.
+
+Expect 34 choices, eight launches, four verified simulated deliveries
+with eight owner confirmations, twelve missing checks in the six
+non-deliveries, and zero paid calls. Fail on an extra decision, launch
+or retry, an external page request, a late approval, a repeated or
+missing case, or classification as independent operation. Collect
+only redacted reports and record incomplete attempts. Run up to two
+separate rooms concurrently. A passing automated packet remains
+ineligible for operator review.
+
+### Do all ZCode views distinguish unread and unavailable exports?
+
+The main desk and requester-funded view also render a match count
+before any manual read and after a failed one. Check one synthetic
+desk receipt before a read, with a valid header alone, after complete
+matching, after an export error and on retry. Repeat the failed read
+between two successful four-row checks on a hosted review. Require
+the failure to survive a status refresh, the price to disappear and
+the retry to reuse the original attempts. Allow 30 s for the standalone
+desk control and 90 s for the existing owner browser suite. Fail on a
+stale estimate, invented match count, extra launch or paid request.
+
+### Does browser cleanup finish within the exercise deadline?
+
+Two installed subtests reported success even though Chrome helpers
+held the launcher's output pipes after the windows closed. On macOS
+reproduce this using a disposable executable that leaves a helper
+holding stdout and stderr for eight seconds. Measure time from launch
+through browser close. The baseline may wait for the helper. Require
+the corrected launch to close before the helper, retaining normal
+browser control and failing on a missing executable. Repeat the ten
+cases with teardown inside the same 60 and 180 second limits. Do not
+accept a packet if any cleanup fails. No live accounts or paid calls.

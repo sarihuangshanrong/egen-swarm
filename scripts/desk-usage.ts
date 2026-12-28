@@ -17,9 +17,10 @@ export function deskUsage(read = readUsage) {
   const key = randomBytes(32);
   const digest = (id: string) => createHmac("sha256", key).update(id).digest("hex");
   const ids = new Map<string, number>();
-  let attempts = 0, matched = 0, usd: number | null = null;
+  let attempts = 0, matched: number | null = null, usd: number | null = null;
+  let unavailable = false;
   let refreshing = false;
-  const invalidate = () => { matched = 0; usd = null; };
+  const invalidate = () => { matched = null; usd = null; unavailable = false; };
   let revision = 0;
   return {
     begin() {
@@ -62,8 +63,11 @@ export function deskUsage(read = readUsage) {
         if (matched === attempts && Number.isFinite(total)) usd = Number(total.toPrecision(12));
         return true;
       } catch { return false; }
-      finally { refreshing = false; }
+      finally {
+        refreshing = false;
+        unavailable = version === revision && matched === null;
+      }
     },
-    state: () => ({ attempts, matched, usd, refreshing }),
+    state: () => ({ attempts, matched, usd, refreshing, unavailable }),
   };
 }

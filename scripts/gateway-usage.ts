@@ -6,15 +6,17 @@ const required = ["response_id", "provider", "requested_model", "served_model", 
 // Both ledgers must interpret the same export identically. A duplicate
 // column can otherwise replace the original amount or provider silently.
 export function gatewayRows(csv: string): Record<string, string>[] | undefined {
-  let ambiguous = false;
+  // An empty export never invokes the header callback. A header alone
+  // is a valid snapshot with no charges.
+  let validHeader = false;
   const rows: Record<string, string>[] = parse(csv, {
     bom: true, skip_empty_lines: true,
     columns(header: string[]) {
-      ambiguous = required.some(key => header.filter(name => name === key).length !== 1);
+      validHeader = required.every(key => header.filter(name => name === key).length === 1);
       return header;
     },
   });
-  return ambiguous ? undefined : rows;
+  return validHeader ? rows : undefined;
 }
 
 export function gatewayPrice(row: Record<string, string>, provider: MagpieProvider) {

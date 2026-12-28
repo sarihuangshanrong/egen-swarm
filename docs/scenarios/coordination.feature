@@ -681,3 +681,29 @@ Feature: Finding work and keeping commitments without a lead
     When the owner opens the device page
     Then the page offers to create a key for Jules and explains the route
     And creating the key alone does not authorize a model call
+
+  @ES-03 @ES-07 @ES-19 @ES-21
+  Scenario: Two owners inspect their own usage after a signed stop
+    Given both devices verified that the room stopped before the first check
+    And both owners checked their local estimates
+    When one device cannot read its gateway export
+    Then that owner sees an unavailable result without a stale price or match count
+    And the other owner's estimate stays unchanged
+    When the failed reader retries successfully
+    Then the room stays stopped and the requester receives no billing details
+
+  @ES-07 @ES-19 @ES-21
+  Scenario: Two installed agents finish a check after a lost requester response
+    Given both owners signed separate local device invitations
+    And one owner approved the first check once
+    When the requester loses the successful response after that launch
+    Then a status read recovers the receipt without repeating the signed action
+    And the other check still needs its own approval
+    And the automated exercise cannot count as independent operation
+
+  @ES-03 @ES-21
+  Scenario: The account holder has not read a usable gateway export
+    Given the local account has a pending usage check
+    When the gateway returns an empty file
+    Then a new status read shows that usage is unavailable
+    And an export with a valid header and no charges shows zero matches

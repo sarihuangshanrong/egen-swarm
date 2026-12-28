@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chromium, type Page } from "playwright-core";
+import type { Page } from "playwright-core";
+import { launchChrome } from "../../scripts/chrome.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
@@ -12,8 +13,7 @@ test("Private folder transport keeps decisions with the two signers",
       return checkBrowser(scope, signal);
     });
     t.after(app.close);
-    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
-      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    const browser = await launchChrome();
     t.after(() => browser.close());
     // Exercise Chrome's file implementation in an isolated test profile.
     // Substitute only the picker. No real user directory is ever opened.

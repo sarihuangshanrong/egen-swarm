@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
-import { chromium } from "playwright-core";
+import { launchChrome } from "../../scripts/chrome.ts";
 
 const url = pathToFileURL(resolve(import.meta.dirname, "../../.local/replay.html")).href;
 const results = {
@@ -12,8 +12,7 @@ const results = {
 
 for (const [width, height] of [[1280, 900], [390, 844]] as const) {
   test(`Public replay / ${width}px / navigation, evidence and privacy`, async t => {
-    const chrome = await chromium.launch(process.env.EGEN_CHROME_PATH
-      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    const chrome = await launchChrome();
     t.after(() => chrome.close());
     const page = await chrome.newPage({ viewport: { width, height }, offline: true });
     page.setDefaultTimeout(5_000);
