@@ -5726,3 +5726,28 @@ its summary. Validation rejected the stale summary. Reversing a
 copy let the test exercise both input orders. Tests also retained
 the priced subtotal in every copy and refused to transfer a review
 to a different order.
+
+## Can the discovery revision be reproduced offline?
+
+**2026-12-28 · macOS arm64.** Sequential exports of `c80f1df`
+matched Git across all 427 paths and file contents. Both matched
+a fresh archive byte for byte, SHA-256
+`1bd66dfa0c4e6dbbe9264e29a218526d271009bf4f916531de31f7d3c2097473`.
+
+| Node | Offline install (ms) | Acceptance (ms) | Prior host checks (ms) |
+| --- | ---: | ---: | ---: |
+| 26.15.0 | 1,626 | 192,315 | 419 |
+| 22.19.0 | 1,618 | 196,159 | 375 |
+
+Each runtime passed 484 unit and integration cases, 41 CLI cases
+and 41 browser cases within 300 seconds. Both passed all four
+upgrade and rollback controls without skips. From both extracted
+trees the [owner comparison](../acceptance.md#comparing-owner-cases)
+matched the working directory, SHA-256
+`64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
+The original two automated packets shared all ten cases, with
+no repeated set and no recorded operator review. A separate
+2,490 ms local check opened the correct two device pages and
+requester from the Chinese map at 1,360 and 320 pixels.
+The archives remain local. No new inference or live operator
+review resulted from these checks.

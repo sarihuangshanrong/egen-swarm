@@ -1053,7 +1053,9 @@ Retest All four equivalent inputs were flagged. Changing one duration or adding 
 
 Gap Local tests cannot establish independent participation, operator judgments or matched live prices. The no-inference plan still lists GLM-5.3-Flash and lacks one Jev request for the smallest comparison. The previous HTTP 451 remains unresolved.
 
-Next Verify the discovery and comparison changes on both offline runtimes. Replay the two original ten-case packets from each extracted tree.
+Retest [The discovery archives](evidence/README.md#can-the-discovery-revision-be-reproduced-offline) matched on both Node versions. The two extracted comparisons agreed on ten shared cases and no recorded operator review.
+
+Next Test whether the requester can tell which evidence is still missing before asking two operators to repeat anything. Compare an unreviewed complete set, a partial set with a dispute, and two equivalent exports. Keep private room data on the original devices and distinguish measured charges from missing prices and fixture zeros.
 
 ## Stage 7 · Continuity
 
@@ -1210,5 +1212,7 @@ Decision Repeat the offline install, acceptance and prior-host tests in sequence
 Retest The [approval archives](evidence/README.md#do-the-interrupted-approval-archives-match) at `653984b` matched byte for byte. Both runtimes passed 561 acceptance and four rollback checks. The smaller margin was 10,061 ms.
 
 Gap A development checkpoint cannot establish independent operator results or replace final release review. Both live reviews and a verified private contact route remain open.
+
+Retest The discovery revision passed the offline matrix on both versions. The read-only repository check still returned disabled for private vulnerability reporting.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.
