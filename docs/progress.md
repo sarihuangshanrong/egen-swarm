@@ -411,7 +411,7 @@ Retest The [two-connection matrix](evidence/README.md#who-can-replace-a-signed-m
 
 Gap The host still provisions synthetic signers and scripted responses. Independent owner enrollment, unscripted decisions, Jev access, a verified rate and authorized spend remain outstanding. Cancellation cannot recall input already received.
 
-Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Continue the founder departure case independently while access is unavailable.
+Next With independently provisioned owners and authorized metering, repeat the paired hard cases under rules, Pi and Jev with Pi escalation. Require priced failures and missed checks. Continue independent continuity work while access is unavailable.
 
 ## Stage 7 · Continuity
 
@@ -435,7 +435,15 @@ Retest Both [founder departure orders](evidence/README.md#what-survives-the-foun
 
 Gap The owners are synthetic. A shared account has a fixed audience of participating rooms and a fixed owner roster. Voluntary Gatherings and practice retirement remain untested. The earlier live transfer judgment remains incomplete.
 
-Next Test a voluntary Gathering across restart with two identical concerns, a listener and an absentee. Make transcript access separate from work, preserve silence and require deliberate sharing before one outcome reaches the account. Revoke consent during publication.
+Observed The direct account path exposed a reservation immediately. A separate discussion was unavailable.
+
+Decision Keep Gathering statements out of the work view and account. Let any two willing members publish one exact joint reservation, with explicit grants and a final transactional check of the original author's authority.
+
+Retest The [12 cases](evidence/README.md#can-a-gathering-end-without-an-outcome) retained both speakers' identical concerns. Ten withheld publication. Both confirmed outcomes survived another restart and a retry without duplication.
+
+Gap Gathering history remains in trusted local storage. Proposals have no automatic deadline. Practice retirement, a personal Space Profile and the earlier incomplete transfer judgment remain open. Stage 6 still requires independent owners and authorized pricing.
+
+Next Exercise a newcomer reopening an unused practice after the installer changes. Preserve the original evidence and competing opinions. Separate an author's withdrawal from a group retirement decision and test a stale proposal after new evidence arrives.
 
 ## Stage 8 · Release
 

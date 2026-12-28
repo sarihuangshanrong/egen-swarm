@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { gathering } from "./gathering.ts";
 import { canExport } from "./security.ts";
 import type { PublicEvent } from "./space.ts";
 
@@ -10,6 +11,7 @@ interface Entry {
   id: number;
   thread: string;
   actor: string;
+  coauthor?: { actor: string; thread: string };
   contribution: Contribution;
   evidence: PublicEvent;
 }
@@ -70,10 +72,11 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
     const goals = db.prepare("SELECT thread FROM organization_goals WHERE space=? ORDER BY seq")
       .all(space).map(row => String(row.thread));
     const history: Entry[] = db.prepare(`SELECT seq, thread, actor, body, evidence FROM contributions
-      WHERE space=? ORDER BY seq`).all(space).map(row => ({
-        id: Number(row.seq), thread: String(row.thread), actor: String(row.actor),
-        contribution: JSON.parse(String(row.body)), evidence: JSON.parse(String(row.evidence)),
-      }));
+      WHERE space=? ORDER BY seq`).all(space).map(row => {
+        const { coauthor, ...contribution } = JSON.parse(String(row.body));
+        return { id: Number(row.seq), thread: String(row.thread), actor: String(row.actor),
+          ...(coauthor && { coauthor }), contribution, evidence: JSON.parse(String(row.evidence)) };
+      });
     const ages = new Map(goals.map((goal, i) => [goal, goals.length - i - 1]));
     const practices = new Map<number, Account["practices"][number]>();
     for (const { id, thread, contribution: item } of history) {
@@ -89,16 +92,16 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
   }
 
   function share(actor: string, version: number, request: string, input: unknown,
-    events: PublicEvent[], authorize: () => void) {
-    const item = contribution(input, thread);
-    const body = JSON.stringify(item);
+    events: PublicEvent[], authorize: () => void, original?: Entry, coauthor?: Entry["coauthor"]) {
+    const item = contribution(input, original?.thread ?? thread);
+    const body = JSON.stringify({ ...item, coauthor });
     const previous = db.prepare(`SELECT seq, body FROM contributions
       WHERE space=? AND thread=? AND actor=? AND version=? AND request=?`).get(space, thread, actor, version, request);
     if (previous) {
       if (previous.body !== body) throw new Error("Different contribution");
       return Number(previous.seq);
     }
-    const evidence = events.find(event => event.id === item.source);
+    const evidence = original?.evidence ?? events.find(event => event.id === item.source);
     if (!evidence || !canExport(evidence.message)) throw new Error("Missing public evidence");
     const { history } = read();
     if (item.kind !== "practice" && history[item.practice - 1]?.contribution.kind !== "practice") {
@@ -110,5 +113,15 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
       .run(space, id, thread, actor, version, request, body, JSON.stringify(evidence));
     return id;
   }
-  return { read, share };
+  const discuss = gathering(db, space, thread, read);
+  // A joint reservation refers to the practice's original public citation.
+  // The discussion and the authorizing thread are separate from that source.
+  function publish(actor: string, version: number, proposal: { id: number; actor: string; thread: string; text: string },
+    practice: number, authorize: () => void) {
+    const original = read().history[practice - 1]!;
+    return share(actor, version, "@" + proposal.id, {
+      kind: "reservation", thread: original.thread, practice, text: proposal.text, source: original.evidence.id,
+    }, [], authorize, original, { actor: proposal.actor, thread: proposal.thread });
+  }
+  return { read, share, discuss, publish };
 }

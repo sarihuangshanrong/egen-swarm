@@ -1744,3 +1744,16 @@ if permitted, then inspect whether its purpose survives reopening with the
 current reader. The old reader must reject unsupported formats before a
 write. Unchanged formats must keep working in both directions. Use only
 disposable stores and no external services.
+
+## Can a Gathering end without a decision?
+
+Compare an ordinary posted reservation with a separate discussion of
+the same practice. Let two speakers repeat a concern, one member listen
+and another skip the conversation. Reverse the speakers. Restart between
+an exact proposed summary and a second member confirming through a
+signed connection. Try silence, changed text, withdrawal, revocation,
+grant revision and exact agreement. Check the history after every step.
+Only the last condition may add one jointly attributed reservation, even
+after retries. Every member may listen, including from another thread.
+Stop on any transcript in the shared account or work view. Use ten seconds
+per order and case with no external calls or sandbox work.

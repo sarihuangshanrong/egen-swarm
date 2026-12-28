@@ -265,10 +265,10 @@ export class Space {
       audit: () => security.audit(),
       usage: () => ({ spent: binding.spent, reserved: binding.reserved, calls: binding.calls }),
     };
-    const authorizeShare = () => {
+    const authorizeShare = (action: "share" | "gather" = "share") => {
       requireLive(binding.version);
-      security.authorize("share", binding.grant, this.#minute);
-      security.posted("share");
+      security.authorize(action, binding.grant, this.#minute);
+      security.posted(action);
     };
     return { member, owner, version: binding.version, authorizeShare };
   }

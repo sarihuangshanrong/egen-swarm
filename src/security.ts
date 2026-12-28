@@ -9,8 +9,8 @@ export const actions = [
 ] as const satisfies readonly (Command["type"] | "remind")[];
 Object.freeze(actions);
 // An existing work-thread grant must never opt a member into sharing across goals.
-export type Action = typeof actions[number] | "share";
-const isAction = (value: Action) => value === "share" || actions.includes(value);
+export type Action = typeof actions[number] | "share" | "gather";
+const isAction = (value: Action) => value === "share" || value === "gather" || actions.includes(value);
 
 export interface SpacePolicy {
   deny?: readonly Action[];

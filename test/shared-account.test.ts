@@ -135,7 +135,7 @@ test("ES-11, ES-19: a different audience, malformed citation or silent peer cann
   const member = room.member("Mira");
   assert.equal(member.share("one", practice), 1);
   assert.throws(() => member.share("one", { ...practice, text: "Another practice" }), /Different contribution/);
-  for (const change of [{ source: "e9" }, { kind: "reservation", practice: 9 }, { actor: "Jules" },
+  for (const change of [{ source: "e9" }, { kind: "reservation", practice: 9 }, { actor: "Jules" }, { coauthor: { actor: "Jules", thread: "first" } },
     { belief: 0.5 }, { text: "token=private" }, { kind: "consensus" }]) {
     assert.throws(() => member.share("bad", { ...practice, ...change }));
   }
@@ -174,3 +174,90 @@ test("ES-18, ES-19: a shared room requires a compatible reader and explicit post
   db.close();
   assert.throws(() => open(first), /Incompatible room/);
 });
+
+for (const result of ["silent", "changed", "withdraw", "revoke", "revise", "confirm"]) {
+  for (const reverse of [false, true]) {
+    test("ES-07, ES-11, ES-12: Gathering / " + result + " / reverse " + reverse, { timeout: 10_000 }, t => {
+      const { first, open, close, connect, ownerKeys } = setup(t);
+      const second = { ...first, thread: "second", requester: "Reader" };
+      let a = open({ ...first, ownerKeys, purpose });
+      let b = open({ ...second, ownerKeys, purpose });
+      const speak = { ...readOnly, actions: ["gather", "share"] } as const;
+      a.join("Mira", "Ada", speak);
+      b.join("Ren", "Bo", speak);
+      b.join("Jules", "Bo", readOnly);
+      a.join("Kai", "Ada", readOnly);
+      a.member("Mira").share("one", practice);
+      const before = a.member("Kai").account();
+      const original = [a.view(), b.view()];
+      const [author, confirmer] = reverse ? ["Ren", "Mira"] as const : ["Mira", "Ren"] as const;
+      const participants = () => ({ Mira: connect(a, "Mira", "Ada"), Ren: connect(b, "Ren", "Bo"),
+        Jules: connect(b, "Jules", "Bo") });
+      let peers = participants();
+      const discuss = (name: keyof typeof peers, action: object) =>
+        peers[name].request({ type: "gathering", action: { practice: 1, ...action } });
+      const say = { kind: "say", id: "one", text: "I saw the same issue with the installer." };
+      const listen = { kind: "listen" };
+      assert.deepEqual(discuss(author, say), { type: "posted", id: 1 });
+      assert.deepEqual(discuss(author, say), { type: "posted", id: 1 });
+      assert.deepEqual(discuss(confirmer, say), { type: "posted", id: 2 });
+      const heard = discuss("Jules", listen);
+      assert.equal(heard.type, "discussion");
+      assert.deepEqual(heard.statements.map(s => [s.actor, s.text]), [[author, say.text], [confirmer, say.text]]);
+      assert.deepEqual(discuss("Jules", say), refused);
+      assert.deepEqual(discuss(author, { ...say, belief: "private" }), refused);
+      const text = "First-use setup is still disputed.";
+      const proposal = { kind: "propose", id: "outcome", text };
+      assert.deepEqual(discuss(author, proposal), { type: "posted", id: 3 });
+      const confirm = { kind: "confirm", proposal: 3, text };
+      assert.deepEqual(discuss(author, confirm), refused);
+      assert.deepEqual(discuss(confirmer, { ...confirm, proposal: 1, text: say.text }), refused);
+      assert.deepEqual(discuss("Jules", confirm), refused);
+      assert.deepEqual(a.member("Kai").account(), before);
+      close(a);
+      close(b);
+      a = open(first);
+      b = open(second);
+      peers = participants();
+      const after = discuss("Jules", listen);
+      assert.equal(after.type, "discussion");
+      assert.deepEqual(after.statements.slice(0, 2), heard.statements);
+      const owner = reverse ? b.owner("Ren", "Bo") : a.owner("Mira", "Ada");
+      const withdraw = { kind: "withdraw", proposal: 3 };
+      assert.deepEqual(discuss(confirmer, withdraw), refused);
+      if (result === "withdraw") {
+        assert.deepEqual(discuss(author, withdraw), { type: "withdrawn" });
+        assert.deepEqual(discuss(author, proposal), refused);
+      }
+      if (result === "revoke") owner.revoke();
+      if (result === "revise") owner.revise(speak);
+      if (result === "confirm") {
+        assert.deepEqual(discuss(confirmer, confirm), { type: "shared", id: 2 });
+        close(a);
+        close(b);
+        a = open(first);
+        b = open(second);
+        peers = participants();
+        assert.deepEqual(discuss(confirmer, confirm), { type: "shared", id: 2 });
+        assert.deepEqual(discuss(author, withdraw), refused);
+      } else if (result !== "silent") {
+        assert.deepEqual(discuss(confirmer, result === "changed" ? { ...confirm, text: "We all agree." } : confirm), refused);
+      }
+      const shared = a.member("Kai").account();
+      if (result === "confirm") {
+        assert.equal(shared.history.length, 2);
+        const summary = shared.history[1]!;
+        assert.equal(summary.actor, confirmer);
+        assert.deepEqual(summary.coauthor, { actor: author, thread: reverse ? "second" : "first" });
+        assert.equal(summary.contribution.text, text);
+        assert.deepEqual(summary.evidence, before.history[0]!.evidence);
+        assert.deepEqual(shared.practices[0]!.reservations, [2]);
+      } else assert.deepEqual(shared, before);
+      assert.deepEqual([a.view(), b.view()], original);
+      assert.equal(a.executions + b.executions, 0);
+      const visible = JSON.stringify(shared);
+      assert.ok(!visible.includes(say.text));
+      assert.doesNotMatch(visible, /Jules|Kai|belief|version|withdrawn|ticket/i);
+    });
+  }
+}

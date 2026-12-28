@@ -2323,3 +2323,24 @@ since their proposal or most recent cited use. Reservations remain beside
 each practice. This provisional display order measures neither belief nor
 consensus. The founder's grant ended in the original thread. The fixed
 roster still lists the founder's key and cannot confer a new membership.
+
+## Can a Gathering end without an outcome?
+
+The earlier member channel refused a discussion request. Posting the
+reservation directly increased the account history from one to two rows.
+There was no separate place for concerns. In the [Gathering matrix](../acceptance.md#a-voluntary-gathering)
+two signed members in different threads voiced the same concern.
+A third listened, a fourth skipped the discussion. In all 12 attempts
+both voices remained distinct across a restart. Neither speaker could
+confirm a comment as a proposal. Silence, altered text, withdrawal,
+revocation and grant revision produced zero outcomes in ten attempts.
+Exact confirmation produced two jointly attributed reservations in two
+attempts. Reopening both rooms and retrying added no duplicate.
+
+All 12 focused retests took less than 20 ms each against a ten-second
+deadline. No discussion entered work events and no attendance list
+appeared. There were zero sandbox launches and no inference or external
+cost. These are synthetic grant and consent controls. The host retains
+plaintext discussion history separately. Pending proposals are durable
+until withdrawal, invalidation or confirmation. This exercise establishes
+no collective decision rule, time limit or transcript deletion policy.

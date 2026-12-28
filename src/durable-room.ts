@@ -270,6 +270,30 @@ export class DurableRoom {
       if (!this.#account) throw new Error("No shared account");
       return this.#account.share(name, version, identifier(id), input, view.events, room.handles(name).authorizeShare);
     });
+    const discuss = (input: unknown, check?: () => void) => this.#transaction(({ room }) => {
+      check?.();
+      bound(room).read();
+      const account = this.#account;
+      if (!account) throw new Error("No shared account");
+      const [space] = JSON.parse(this.#key) as [string, string];
+      const authorize = room.handles(name).authorizeShare;
+      return account.discuss({
+        actor: name, version, authorize,
+        active: (origin, actor, generation) => {
+          // Read the author's grant in the same transaction as publication.
+          const row = this.#db.prepare("SELECT checkpoint FROM rooms WHERE room=?")
+            .get(JSON.stringify([space, origin]));
+          if (!row) return false;
+          const saved: Checkpoint = JSON.parse(String(row.checkpoint));
+          const author = saved.state.members.find(m => m.name === actor);
+          return saved.format === 3 && saved.purpose === this.#purpose
+            && JSON.stringify(saved.ownerKeys) === JSON.stringify(this.#pins)
+            && author?.active === "joined" && author.version === generation
+            && author.grant.actions.includes("share") && !saved.policy.deny?.includes("share");
+        },
+        publish: (proposal, practice) => account.publish(name, version, proposal, practice, authorize),
+      }, input);
+    });
     const reply = (id: string) => this.#db.prepare(`SELECT command, seq FROM replies
       WHERE room=? AND member=? AND version=? AND id=?`).get(this.#key, name, version, identifier(id));
     // A missing reply must never fall through to dispatch, even with an unused approval.
@@ -304,6 +328,7 @@ export class DurableRoom {
     return {
       version, invalidated: binding.controller.signal,
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
+      discuss: (input: unknown) => discuss(input),
       account: () => account(),
       share: (id: string, input: unknown) => share(id, input),
       send: (id: string, command: Command) => send(id, command),
@@ -334,6 +359,7 @@ export class DurableRoom {
             return bound(room).read();
           }, false),
           receipt: (id: string, command: Dispatch) => receipt(id, command, check),
+          discuss: (input: unknown) => discuss(input, check),
           account: () => account(check),
           share: (id: string, input: unknown) => share(id, input, check),
           send: (id: string, command: Command) => send(id, command, check),

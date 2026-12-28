@@ -277,3 +277,11 @@ Feature: Learning together without forcing agreement
     And neither a reused event number nor an inactive period establishes agreement
     And no old member handle can read or amend the later account
     And neither the purpose nor a practice grants permission to volunteer
+
+  @ES-07 @ES-11 @ES-12 @ES-19
+  Scenario: An author withdraws an exact Gathering outcome before another member confirms
+    Given a participant offered a specific reservation for sharing after an open discussion
+    And a member in another thread listened without taking a position
+    When the author withdraws the proposal or loses the grant before confirmation
+    Then even an exact confirmation cannot share the reservation
+    And the separate conversation cannot start work or reveal who stayed silent

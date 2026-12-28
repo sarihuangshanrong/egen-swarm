@@ -759,3 +759,23 @@ and signed-only formats remain 1 and 2. Back up the entire database
 before upgrades, including the organization tables. Keep the same
 roster for this prototype. Rotating an owner key or removing an owner
 from all threads is outside this check.
+
+## A voluntary Gathering
+
+Run `node --test --test-name-pattern=Gathering test/shared-account.test.ts`.
+The host creates two participating threads and four signed members. On
+the member channel, a `gathering` request has one `action` with a practice
+ID in `practice` and a `kind`. Use `listen` to read the discussion without
+registering attendance. Speaking with `say` needs a `gather` grant. Both
+`say` and `propose` take a client-generated `id` and `text`. Any active
+member can listen, including a member who has never spoken.
+
+For a joint reservation, one member uses `propose` and another repeats
+the exact `text` with `confirm` and the returned number in `proposal`.
+Both require `share`. Only a proposal can be confirmed. The author
+may `withdraw` it by number before publication. Revising or ending that
+grant invalidates the pending proposal. A restart or reconnect alone
+leaves it open. Confirmation stores both authors, the approved text
+and the original practice citation. A replay returns the same record.
+Check silence, substitution, withdrawal, revision and revocation in
+both orders. The account and work events must omit discussion text.

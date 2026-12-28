@@ -1,13 +1,14 @@
+import type { GatheringReply } from "./gathering.ts";
 import type { Account } from "./shared-account.ts";
 import type { DurableRoom } from "./durable-room.ts";
 import { validCommand } from "./security.ts";
 import type { Command, PublicEvent, View } from "./space.ts";
 
-type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt" | "account" | "share">;
+type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt" | "account" | "share" | "discuss">;
 
 export type Reply =
   | { type: "account"; account: Account }
-  | { type: "shared"; id: number }
+  | GatheringReply
   | { type: "view"; view: View }
   | { type: "recorded"; event: PublicEvent }
   | { type: "refused" };
@@ -20,6 +21,9 @@ export function memberChannel(port: Port) {
     const request = message as Record<string, unknown>;
     const fields = Object.keys(request);
     try {
+      if (fields.length === 2 && fields.includes("type") && fields.includes("action") && request.type === "gathering") {
+        return port.discuss(request.action);
+      }
       if (fields.length === 1 && fields.includes("type") && request.type === "account") {
         return { type: "account", account: port.account() };
       }

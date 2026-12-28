@@ -789,10 +789,18 @@ A member can read the account through a separate request. It is never automatica
 included in the work view, CLI prompt or personal notebook. The current prototype
 assumes a fixed audience across goals and a trusted host.
 
+A [Gathering](../acceptance.md#a-voluntary-gathering) has a separate
+SQLite table for statements and proposals. Anyone admitted in a participating
+room can listen. Speakers can repeat concerns. The only automatic link to
+the account is an exact, explicitly confirmed proposal by two members.
+The resulting reservation speaks for those authors alone. Its publication
+checks the original grant and the confirming member inside one transaction.
+A member who skips the discussion can still post a separate reservation.
+
 ## Beyond the local receiver
 
 A live adapter will need an independent receiver with durable operation IDs, external
 receipt verification, a privacy boundary around each owner, a real grant and budget service, and
 an authorized transport. The relational Space Profile, long-term consensus, collective mood,
-and Gatherings still need further work. The [roadmap](../../ROADMAP.md)
+and Gathering retention still need further work. The [roadmap](../../ROADMAP.md)
 separates those experiments from the offline prototype.
