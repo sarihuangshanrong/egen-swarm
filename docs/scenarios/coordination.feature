@@ -437,3 +437,11 @@ Feature: Finding work and keeping commitments without a lead
     And an unsuccessful connection leaves the first member's offer pending
     And the real owner can admit a new member key without granting tool execution
     And the earlier connection cannot read a later public event or reuse a pending choice
+
+  @ES-04 @ES-05 @ES-09
+  Scenario: Two browser receipts support a desk draft
+    Given both offline checks have matching browser observations
+    When a volunteer confirms the exact sentence with both references
+    Then only the current draft holder can submit the proposed version
+    And a late volunteer cannot overwrite it
+    And the requester may accept that version once without publishing it

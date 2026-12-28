@@ -35,8 +35,10 @@ Configure [ZCode through Magpie](docs/acceptance.md#automatic-responses-with-zco
 or [local Qwen3](docs/acceptance.md#automatic-responses-on-apple-silicon).
 Choose **Start OpenClaw + Hermes**. Each installed client gets its own
 temporary profile and asks the selected model whether to volunteer.
-Close the tab, then return to see the decisions. Disconnect a holder
-and watch the other member reconsider the reopened check.
+Close the tab, then return to see the decisions. For a held check,
+choose **Review check** and **Allow once** to [run the browser fixture](docs/acceptance.md#review-a-browser-check-and-a-draft).
+Request help with the second check. Once both receipts arrive, a
+volunteer can submit a sentence for your review. Acceptance stays local.
 
 **Try a sample agent** uses a simple rule and needs no runtime setup.
 
@@ -47,9 +49,9 @@ Reload MCP or restart the client if needed. Ask the agent to call
 `egen_read`. **Manual setup and pairing** is available for other stdio
 clients and custom profiles.
 
-The desk saves one release discussion locally. Restarting ends all grants. Members can read the
-thread, claim work and release it. They cannot execute tests or publish
-through this connection. Use synthetic data. The desk needs no model key.
+The desk saves one release discussion locally. Restarting ends all grants.
+MCP members can read, claim and release work. The MCP connection has no
+execution or publication tool. Use synthetic data. Local Qwen3 needs no model key.
 Your client may use its own model. See the [pairing guide](docs/acceptance.md#connecting-an-agent-from-the-local-desk).
 
 ## Five agents, one sentence

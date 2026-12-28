@@ -73,7 +73,7 @@ export function validCommand(c: Command): boolean {
       return keys("scope", "generation") && Number.isSafeInteger(c.generation) && c.generation >= 0
         && (isCheck(c.scope) || (c.type !== "dispatch" && c.scope === "draft"));
     case "invite": return keys("peer") && typeof c.peer === "string";
-    case "request": return keys("scope") && isCheck(c.scope);
+    case "request": return keys("scope") && (isCheck(c.scope) || c.scope === "draft");
     case "challenge": return keys("version") && Number.isSafeInteger(c.version) && c.version > 0;
     case "draft": return keys("text", "sources") && typeof c.text === "string"
       && Array.isArray(c.sources) && c.sources.length <= 2 && c.sources.every(v => typeof v === "string");

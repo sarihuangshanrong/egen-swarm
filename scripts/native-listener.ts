@@ -4,6 +4,7 @@ import type { Scope, View } from "../src/space.ts";
 import type { Runtime } from "./local-runtime.ts";
 
 export type NativeOptions = {
+  drafts?: boolean;
   remoteModel?: typeof import("../src/magpie.ts").zcodeModel;
   choose: (runtime: Runtime, input: ClaimQuestion, signal: AbortSignal, onRequest: () => void) => Promise<unknown>;
   jev?: Classifier;
@@ -31,10 +32,13 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
   let turns = 0, jev = 0, last = 0, heard = 0;
   let phase = "listening";
   let latest: Observation | undefined;
+  const available = (view: View, scope: Scope) => view.work[scope].phase === "open"
+    && (scope !== "draft" || (options.drafts && !view.draft
+      && view.work.clean.phase === "verified" && view.work.workaround.phase === "verified"));
   const valid = (scope: Scope, generation: number) => {
     if (lifetime.signal.aborted) return false;
-    const item = port.read()?.work[scope];
-    return item?.phase === "open" && item.generation === generation;
+    const view = port.read();
+    return !!view && available(view, scope) && view.work[scope].generation === generation;
   };
   async function drain() {
     while (queue.size && !lifetime.signal.aborted) {
@@ -47,7 +51,7 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
       try {
         if (!valid(scope, generation)) { row.outcome = "stale"; continue; }
         if (turns >= turnLimit) { row.outcome = "limit"; continue; }
-        if (options.jev && !direct && jev < turnLimit && port.reserve("jev")) {
+        if (options.jev && scope !== "draft" && !direct && jev < turnLimit && port.reserve("jev")) {
           phase = "attention";
           jev++;
           try {
@@ -89,18 +93,20 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
       if (!last) {
         // A recent claim on another scope must not become the cause of a
         // new choice. Prefer the latest still-open request or reopening.
-        const opening = view.events.findLast(e => e.scope && view.work[e.scope].phase === "open"
+        const opening = view.events.findLast(e => e.scope && available(view, e.scope)
           && (e.type === "work.requested" || e.type === "work.open"));
-        const scope = opening?.scope ?? (["clean", "workaround", "draft"] as const).find(s => view.work[s].phase === "open");
-        if (scope) queue.set(scope, { event: (opening ?? view.events[0]!).id,
+        const scope = opening?.scope ?? (["clean", "workaround", "draft"] as const).find(s => available(view, s));
+        const evidence = scope === "draft" ? view.events.findLast(e => e.type === "sandbox.observed") : undefined;
+        if (scope) queue.set(scope, { event: (opening ?? evidence ?? view.events[0]!).id,
           generation: view.work[scope].generation, direct: opening?.type === "work.requested" });
         heard++;
       } else {
         for (const event of view.events.slice(last)) {
           heard++;
           const direct = event.type === "work.requested";
-          const scope = direct || event.type === "work.open" ? event.scope : undefined;
-          if (!scope || view.work[scope].phase !== "open") continue;
+          const scope = event.type === "sandbox.observed" ? "draft"
+            : direct || event.type === "work.open" ? event.scope : undefined;
+          if (!scope || !available(view, scope)) continue;
           queue.set(scope, { event: event.id, generation: view.work[scope].generation, direct });
         }
       }

@@ -228,3 +228,35 @@ test("MCP started before the desk pairs once, receives event IDs, and stops on r
     await sleep(750);
     assert.deepEqual((await post("state")).peers.map((p: { name: string }) => p.name), ["Pip"]);
   });
+
+test("Desk checks a real empty and configured browser cache before requester review",
+  { timeout: 60_000 }, async t => {
+    const { checkBrowser } = await import("../../scripts/desk-browser.ts");
+    const desk = await startDesk(0, false, undefined, {
+      native: { async choose(_, input, _signal, count) { count(); return { turn: input.turn, choice: "offer" }; } },
+      check: checkBrowser,
+    });
+    const browser = await chromium.launch(process.env.EGEN_CHROME_PATH
+      ? { executablePath: process.env.EGEN_CHROME_PATH } : { channel: "chrome" });
+    t.after(async () => { desk.close(); await browser.close(); });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-CN" });
+    page.setDefaultTimeout(15_000);
+    await page.goto(desk.url);
+    await page.click("#native");
+    for (const ref of ["run/42", "run/43"]) {
+      if (ref === "run/43") await page.click(".slot button");
+      await page.click(".review");
+      await page.locator(".allow").waitFor();
+      assert.equal(await page.locator("#draft .accept").count(), 0);
+      await page.click(".allow");
+      await page.locator(".verified code").filter({ hasText: ref }).waitFor();
+    }
+    await page.locator(".accept").waitFor();
+    assert.match(await page.innerText("#draft"), /After the initial online setup/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.click(".accept");
+    await page.locator("#draft").filter({ hasText: "已在本机验收" }).waitFor();
+    await page.reload();
+    await page.locator("#draft").filter({ hasText: "未发布" }).waitFor();
+    assert.equal(await page.locator("#draft .accept").count(), 0);
+  });

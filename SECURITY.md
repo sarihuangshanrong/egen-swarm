@@ -57,6 +57,15 @@ fixed public label and task state to TypeSafe after separate enablement
 and owner confirmation. Direct requests bypass the filter. A connection
 has at most four decisions and four optional filter attempts.
 
+A native holder may request a fixed browser check. The desk owner
+reviews the exact claim, check and generation for two minutes. The member
+must dispatch again after approval. The shared slot accepts one run at
+a time. A disconnected member cannot start a new check. A dispatched
+check may finish and its receipt remains bound to the original request.
+Only the host launches a fresh Chrome profile on an ephemeral loopback
+origin. The browser UI cannot supply a target URL, command or result.
+The owner may approve a submitted draft version for local review only.
+
 ## Reporting a problem
 
 Use **Security → Report a vulnerability** on GitHub if available. Otherwise contact the

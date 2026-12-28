@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
+import { qualified } from "../src/space.ts";
 import type { ClaimQuestion } from "../src/claim-choice.ts";
 
 export type Runtime = "openclaw" | "hermes";
@@ -165,7 +166,13 @@ export function volunteerPrompt(input: ClaimQuestion, includeTurn = true) {
   const check = { clean: "test a fresh installation without cached files", workaround: "check offline use after online setup",
     draft: "draft the release note" }[input.scope];
   if (!check || !Number.isSafeInteger(input.generation)) throw new Error("Invalid public task");
-  return "The team is checking an offline claim for a release note. Only a cached launch was demonstrated. "
+  if (input.scope === "draft") {
+    return "Run/42 failed offline with an empty cache. Run/43 succeeded offline after online setup. "
+      + "Would you volunteer to submit this exact sentence for review with both references? " + qualified
+      + " Draft generation " + input.generation + "." + (includeTurn ? " Turn " + input.turn + "." : "")
+      + " No publication. Answer only offer or wait. No tools.";
+  }
+  return "The team is checking an offline claim for a release note. "
     + "An open task is to " + check + " (generation " + input.generation + ")."
     + (includeTurn ? " Turn " + input.turn + "." : "")
     + " Would you volunteer for this task? There is no assignment. Answer only offer or wait. No tools.";

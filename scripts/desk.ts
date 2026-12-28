@@ -9,6 +9,7 @@ import { deskModel, jevConfig } from "../src/jev-config.ts";
 import { deskInstaller, desktopOptions, type InstallOptions } from "./desk-install.ts";
 import { deskEngine } from "./desk-model.ts";
 import { jevClassifier } from "../src/inner-world.ts";
+import { checkBrowser } from "./desk-browser.ts";
 import { deskRoom } from "./desk-room.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -75,8 +76,17 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
           if (!room.canStartPair(payload.jev)) return fail(409);
           for (const runtime of ["openclaw", "hermes"] as const) room.startNative(runtime, payload.jev);
         }
+      } else if (action === "reviewCheck") {
+        if (typeof id !== "string" || Object.keys(payload).length !== 2) return fail(400);
+        if (!room.reviewCheck(id)) return fail(409);
+      } else if (action === "decideCheck") {
+        if (typeof id !== "string" || !["allow-once", "deny"].includes(mode) || Object.keys(payload).length !== 3) return fail(400);
+        if (!room.decideCheck(id, mode)) return fail(409);
+      } else if (action === "acceptDraft") {
+        if (Object.keys(payload).length !== 2 || !Number.isSafeInteger(payload.version)) return fail(400);
+        if (!room.acceptDraft(payload.version)) return fail(409);
       } else if (action === "ask") {
-        if (Object.keys(payload).length !== 2 || !["clean", "workaround"].includes(payload.scope)) return fail(400);
+        if (Object.keys(payload).length !== 2 || !["clean", "workaround", "draft"].includes(payload.scope)) return fail(400);
         if (!room.ask(payload.scope)) return fail(409);
       } else if (action === "example") room.example();
       else if (action === "approve") {
@@ -140,7 +150,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   const { key } = jevConfig();
   const engine = deskEngine(deskModel());
   const desk = await startDesk(4317, !!key, desktopOptions(), {
-    storage: resolve(root, ".local/desk"),
+    storage: resolve(root, ".local/desk"), check: checkBrowser,
     native: engine ? { ...engine,
       jev: key && process.env.EGEN_ENABLE_JEV === "1" ? jevClassifier(key) : undefined } : undefined,
   });

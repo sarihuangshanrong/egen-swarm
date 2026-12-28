@@ -292,3 +292,12 @@ Feature: A member's authority stays with its owner
     And a copied name cannot acquire the grant
     And a second connection needs new approval
     And undo cannot overwrite intervening changes to the client settings
+
+  @ES-04 @ES-07 @ES-19 @ES-20
+  Scenario: A desk holder requests a single browser check
+    Given an installed client has volunteered for an open check
+    When the local owner reviews the holder and the exact check generation
+    Then only an unexpired approval and a fresh member dispatch can start the browser
+    And a denial or a lost member connection before dispatch cannot start it
+    And the browser can verify only the matching fixture result
+    And losing the delivery after completion cannot cause a second run

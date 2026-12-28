@@ -6,6 +6,59 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Did the two browser checks reach review?
+
+**2026-12-28 · One owner, two installed clients.** The
+[check plan](../product/evaluation.md#can-a-desk-volunteer-return-a-check-receipt)
+started with the existing release discussion. Both model decisions used
+the public check description and generation. Both adapters volunteered
+for each check. Their faster offer won in each case. The late offers
+could not launch a second check. Browser automation operated the local
+test owner's review buttons separately for each holder.
+
+| Check | Hermes decision | OpenClaw decision | Approval to observed receipt | Receipt |
+| --- | --- | --- | ---: | --- |
+| First use | Held 20,570 ms | Stale 26,051 ms | 3,470 ms | e11 · run/42 |
+| After setup | Stale 38,005 ms | Held 30,369 ms | 547 ms | e15 · run/43 |
+
+The two-check sequence took 68,324 ms from listener admission, including
+the wait for both decisions before each approval. Chrome loaded a fixed
+bundle from a loopback origin in two disposable profiles. With networking
+disabled, the empty profile could not start and the configured profile
+could. The online controls passed. Both observations matched. There
+were two dispatches, two receipts and no missing checks. This tested
+the [demo fixture](../../scripts/desk-browser.ts) only. Two isolated
+runner probes and a separate two-check rehearsal with scripted offers
+also matched. No personal user session was opened.
+
+The [draft plan](../product/evaluation.md#can-the-two-receipts-reach-requester-review)
+restarted the host with both receipts. The first browser navigation
+arrived before the server was ready. A later observation script did
+not see both clients at its first check and exited. The host continued.
+Reading the desk again showed Hermes waiting after 25,013 ms and OpenClaw
+claiming after 35,126 ms. The adapter submitted the fixed candidate with
+both references as v1 at e17. Neither browser check ran again. The
+requester has not accepted this live draft. The model confirmed whether
+to volunteer for the supplied sentence. This was not a free-writing test.
+
+Magpie usage in the two test windows showed six ZCode GLM-5.3-Flash
+completions with no provider swap. Four check decisions used 274 input
+and 2,574 output tokens at an estimated USD 0.001109. Two draft decisions
+used 150 input and 1,110 output tokens at an estimated USD 0.000482.
+The combined estimate is USD 0.001591, matched by time and route only.
+There is no verified bill, independent second owner, Jev call, contested
+second version or accepted live delivery. Cost per verified delivery
+remains unknown.
+
+[Offline checks](../../test/desk-checks.test.ts) blocked expired,
+denied, revoked, duplicate and concurrent approvals. A missing result or
+contrary observation could not supply evidence. Stopping the process
+before saving a terminal result reopened the check. Stopping after
+saving it restored one receipt across two restarts. Neither case
+dispatched again. The [mobile exercise](../../test/e2e/desk.test.ts)
+used scripted offers, real Chrome checks and a separate synthetic
+requester to verify version-specific acceptance without publication.
+
 ## Did the desk reach ZCode?
 
 **2026-12-28 · Single-owner routing check.** The [planned check](../product/evaluation.md#does-each-installed-client-reach-the-selected-zcode-route)

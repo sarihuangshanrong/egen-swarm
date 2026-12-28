@@ -8,8 +8,8 @@ The first measured structured task needed no inference. Jev savings remain unkno
 Each stage has a reproducible exit check. [Local acceptance](docs/acceptance.md) covers
 the synthetic fixture and a separate Pi model check. The [local desk](docs/acceptance.md#connecting-an-agent-from-the-local-desk) supports MCP pairing
 and [automatic responses](docs/evidence/README.md#can-installed-clients-respond-with-the-browser-closed)
-from installed OpenClaw and Hermes clients. Both used the same local
-model under one owner. M1 still needs independently authenticated owners. The live comparison is blocked on
+from installed OpenClaw and Hermes clients. A separate [ZCode run](docs/evidence/README.md#did-the-two-browser-checks-reach-review)
+reached a draft with two browser receipts under one local owner. M1 still needs independently authenticated owners. The live comparison is blocked on
 owner provisioning, authorized inference and verified Jev pricing. The
 [continuity review](docs/continuity-review.md) still has one incomplete
 live judgment. Offline source rehearsals passed on two runtimes.

@@ -44,7 +44,7 @@ export type Command =
   | { type: "dispatch"; scope: Check; generation: number }
   | { type: "invite"; peer: string }
   | { type: "counter" | "decline" | "clarify" }
-  | { type: "request"; scope: Check }
+  | { type: "request"; scope: Scope }
   | { type: "challenge"; version: number }
   | { type: "draft"; text: typeof broad | typeof qualified; sources: string[] };
 
@@ -366,6 +366,8 @@ export class Space {
         return this.#record(actor, "sandbox.dispatched", `Requested ${id}.`, { scope, sources: [item.claim!] });
       }
       case "request":
+        if (cmd.scope === "draft" && (draft || work.draft.phase !== "open"
+          || work.clean.phase !== "verified" || work.workaround.phase !== "verified")) throw new Error("Draft unavailable");
         return this.#record(actor, "work.requested", `Can someone ${expected[cmd.scope]}?`, { scope: cmd.scope });
       case "invite":
         if (this.#members.get(cmd.peer)?.active !== "joined") throw new Error("Unknown peer");

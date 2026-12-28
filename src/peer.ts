@@ -81,7 +81,7 @@ export class Peer {
   considerReminder(): (() => void) | undefined {
     const view = this.observe();
     const request = view.events.at(-1);
-    if (request?.type !== "work.requested") return;
+    if (request?.type !== "work.requested" || request.scope === "draft") return;
     return this.#port.prepareReminder(request.id);
   }
 }

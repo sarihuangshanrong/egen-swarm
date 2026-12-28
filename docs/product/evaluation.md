@@ -1948,3 +1948,36 @@ and stale offer. A different provider, a truncated answer or a disclosure
 of a client transcript fails the check. Test those cases offline. Report
 gateway estimates separately from bills. This trial checks routing and
 leaves both actual release checks unexecuted.
+
+## Can a desk volunteer return a check receipt?
+
+The ZCode desk recorded a claim but could not execute either check.
+Use the same synthetic offline question, two disposable clients and the
+selected ZCode route. Observe at most four decisions per member, one
+completion per decision. Stop each decision at 60 seconds. A wait leaves
+the task open. Count all attempts. Do not prescribe who should volunteer.
+Test one new generation after an initial wait by asking for help.
+
+After a voluntary claim, have the local test owner approve exactly one
+check at a time. Use a fresh Chrome profile per check. Verify the fixture
+origin works online, then test offline startup with empty storage and
+after online setup. Expect a failed first use and a successful configured
+use. Allow 30 seconds per browser check. A different outcome, missing
+offline control, timeout or infrastructure failure cannot verify a check.
+Require one dispatch per observed check and one receipt bound to its
+original holder. Exercise denial, expiry, competing requests, removal
+and lost replies offline. Report gateway estimates separately. The
+fixture is synthetic and does not establish independent ownership,
+quality of collaboration or a verified release note.
+
+## Can the two receipts reach requester review?
+
+Start with both browser receipts and no draft. Offer both installed
+clients the exact qualified sentence, source references and a choice
+to volunteer or wait. Require an explicit offer and a fresh draft claim.
+Use one turn per client with a 60-second deadline. Keep a late offer,
+a wait or a missing draft in the result. A second direct request is
+permitted only if both wait. No model may accept or publish a version.
+Test stale approval, a missing receipt and duplicate submissions offline.
+Leave live acceptance to the requester. This is a fixed sentence and
+does not measure free-form writing or a contested version 2.

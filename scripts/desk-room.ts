@@ -1,8 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 import { nativeListener, turnLimit, type NativeOptions, type Observation } from "./native-listener.ts";
+import { deskChecks, recoverChecks } from "./desk-checks.ts";
+import type { BrowserCheck } from "./desk-browser.ts";
 import type { Runtime } from "./local-runtime.ts";
 import { createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, randomUUID, sign, type KeyObject } from "node:crypto";
+import { qualified, type Scope } from "../src/space.ts";
 import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission } from "../src/local-adapter.ts";
 import type { Grant } from "../src/security.ts";
@@ -36,12 +39,18 @@ function deskIdentity(dir?: string) {
   return { privateKey, publicKey: createPublicKey(privateKey) };
 }
 
-export function deskRoom(options: { storage?: string; native?: NativeOptions } = {}) {
+export function deskRoom(options: { storage?: string; native?: NativeOptions; check?: BrowserCheck } = {}) {
   const owner = deskIdentity(options.storage);
   const room = new DurableRoom(options.storage ? join(options.storage, "room.sqlite") : ":memory:", { space: "local", thread: "release", requester: "Ada",
     ownerKeys: new Map([[principal, owner.publicKey]]) });
   const peers = new Map<string, Peer>();
   const used = new Set(room.recoverDesk(principal).map(normalized));
+  recoverChecks(room);
+  const checks = options.check && deskChecks(room, principal, options.check, name => {
+    const p = [...peers.values()].find(peer => peer.native && peer.name === name);
+    if (!p?.session) return;
+    return { dispatch: (id, command) => p.session!.request({ type: "send", id, command }).type === "recorded" };
+  }, notify);
   if (!used.has("desk")) {
     room.join("Desk", principal, { actions: ["request"], runs: 0, modelCalls: 0, backends: [] });
     used.add("desk");
@@ -97,7 +106,9 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions } =
     const p = peers.get(id);
     if (!p || p.mode || !["read", "volunteer"].includes(mode)) return false;
     const backend = engine?.remoteModel ? "remote" : "local";
-    const grant: Grant = { actions: mode === "read" ? [] : ["claim", "release"], runs: 0,
+    const canRequest = !!engine && !!checks;
+    const grant: Grant = { actions: mode === "read" ? [] : canRequest ? ["claim", "release", "dispatch", "draft"] : ["claim", "release"],
+      runs: canRequest ? 2 : 0, execution: "ask",
       modelCalls: engine ? turnLimit * (engine.jev ? 2 : 1) : 0,
       backends: engine ? engine.jev ? [backend, "jev"] : [backend] : [] };
     room.join(p.name, principal, grant);
@@ -138,7 +149,7 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions } =
     startNative(runtime: Runtime, withJev = false) {
       if (!options.native || (withJev && !options.native.jev) || !["openclaw", "hermes"].includes(runtime)
         || [...peers.values()].some(p => p.native?.state().runtime === runtime)) return false;
-      const engine = { ...options.native, jev: withJev ? options.native.jev : undefined };
+      const engine = { ...options.native, drafts: !!checks, jev: withJev ? options.native.jev : undefined };
       const key = generateKeyPairSync("ed25519");
       const p = register(runtime === "openclaw" ? "OpenClaw" : "Hermes", key.publicKey, () => {}, () => {});
       approve(p.id, "volunteer", engine);
@@ -153,7 +164,16 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions } =
           return result.type === "view" ? result.view : undefined;
         },
         reserve: backend => peers.has(p.id) && binding.reserveAttention(backend),
-        claim: (scope, generation) => tool(p, "claim", { scope, generation }).type === "recorded",
+        claim(scope, generation) {
+          if (tool(p, "claim", { scope, generation }).type !== "recorded") return false;
+          if (scope === "draft") {
+            const posted = p.session!.request({ type: "send", id: randomUUID(),
+              command: { type: "draft", text: qualified, sources: ["run/42", "run/43"] } });
+            if (posted.type !== "recorded") throw new Error("Draft could not be submitted");
+            notify();
+          }
+          return true;
+        },
         record(row) {
           if (observations.length === 48) observations.shift();
           observations.push(row);
@@ -162,19 +182,36 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions } =
       notify();
       return true;
     },
-    ask(scope: "clean" | "workaround") {
-      if (!["clean", "workaround"].includes(scope) || room.view().work[scope].phase !== "open") return false;
+    acceptDraft(version: number) {
+      const view = room.view();
+      if (!view.draft || view.accepted || view.draft.version !== version || view.draft.disputed
+        || view.draft.text !== qualified) return false;
+      room.accept("Ada", version);
+      notify();
+      return true;
+    },
+    ask(scope: Scope) {
+      const view = room.view();
+      if (!["clean", "workaround", "draft"].includes(scope) || view.work[scope].phase !== "open") return false;
+      if (scope === "draft" && (!checks || view.draft
+        || view.work.clean.phase !== "verified" || view.work.workaround.phase !== "verified")) return false;
       room.member("Desk").send(randomUUID(), { type: "request", scope });
       notify();
       return true;
     },
-    async idle() { await Promise.all([...peers.values()].map(p => p.native?.idle())); },
+    reviewCheck: (claim: string) => checks?.review(claim) ?? false,
+    decideCheck: (id: string, answer: "allow-once" | "deny") => checks?.decide(id, answer) ?? false,
+    async idle() {
+      await checks?.idle();
+      await Promise.all([...peers.values()].map(p => p.native?.idle()));
+    },
     state() {
-      return { persistent: !!options.storage, nativeReady: !!options.native, remoteModel: options.native?.remoteModel,
+      const view = room.view();
+      return { checks: checks?.state(view), persistent: !!options.storage, nativeReady: !!options.native, remoteModel: options.native?.remoteModel,
         jevEnabled: !!options.native?.jev,
         observations: observations.slice(), peers: [...peers.values()].map(p => ({ id: p.id, name: p.name, demo: p.demo, native: p.native?.state(),
         code: p.mode ? undefined : p.code, status: p.session ? p.mode : p.mode ? "connecting" : "pending" })),
-        view: room.view() };
+        view };
     },
     attach(name: string, pin: string, emit: Peer["emit"], end: Peer["end"], watch = false) {
       const key = createPublicKey({ key: Buffer.from(pin, "base64"), type: "spki", format: "der" });
@@ -206,6 +243,7 @@ export function deskRoom(options: { storage?: string; native?: NativeOptions } =
     approve, remove,
     close() {
       closing = true;
+      checks?.close();
       for (const id of peers.keys()) remove(id);
       room.close();
     },

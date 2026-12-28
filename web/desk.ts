@@ -3,6 +3,7 @@ import type { View } from "../src/space.ts";
 type State = {
   configured: boolean;
   persistent: boolean;
+  checks?: ReturnType<ReturnType<typeof import("../scripts/desk-checks.ts").deskChecks>["state"]>;
   nativeReady: boolean;
   remoteModel?: string;
   jevEnabled: boolean;
@@ -166,7 +167,7 @@ function render(data: State) {
     output.textContent = messages[data.result] ?? tr("Cannot safely update this file. Use manual setup.", "无法安全更新配置，请使用手动方式。");
     output.hidden = false;
   }
-  const key = JSON.stringify([data.setup, peers, view, data.observations, data.nativeReady, data.remoteModel, data.jevEnabled, data.persistent]);
+  const key = JSON.stringify([data.setup, peers, view, data.checks, data.observations, data.nativeReady, data.remoteModel, data.jevEnabled, data.persistent]);
   if (key === prior) return;
   prior = key;
   const active = peers.filter(p => p.native);
@@ -214,16 +215,81 @@ function render(data: State) {
     [o.event, clientLabels[o.runtime], labels[o.scope], outcomes[o.outcome], (o.elapsedMs / 1000).toFixed(1) + " s",
       ...(o.attention === "rule" ? [] : ["Jev " + o.attention])].join(" · "))));
   el("work").replaceChildren(...(["draft", "clean", "workaround"] as const).map(scope => {
-    const { holder } = view.work[scope];
+    const { holder, phase } = view.work[scope];
     const row = node("div", "", "slot" + (holder ? " held" : ""));
     row.append(node("span", labels[scope]), node("span", holder ?? tr("Open", "待认领"), holder ? "holder" : "open"));
-    if (scope !== "draft" && view.work[scope].phase === "open" && active.some(p => p.native?.phase !== "limit")) {
+    if (scope === "draft" && view.draft) {
+      row.replaceChildren(row.firstChild!, node("strong", "v" + view.draft.version + " · "
+        + (view.accepted ? tr("Accepted", "已验收") : tr("For review", "待审阅"))));
+    } else if (phase === "verified") {
+      const event = view.events.find(e => e.type === "sandbox.observed" && e.scope === scope);
+      const result = scope === "clean" ? tr("Offline start failed with an empty cache", "空缓存首次离线启动失败")
+        : tr("Offline start succeeded after setup", "联网设置后离线启动成功");
+      row.className = "slot verified";
+      row.replaceChildren(node("span", result), node("code", event?.sources?.[0] ?? "", "tag"));
+    } else if (phase === "in-flight" || phase === "unknown") {
+      row.replaceChildren(row.firstChild!, node("strong", phase === "in-flight" ? tr("Checking…", "检查中…")
+        : tr("Awaiting receipt", "等待回执")));
+    } else if ((scope !== "draft" || (data.checks && view.work.clean.phase === "verified"
+      && view.work.workaround.phase === "verified")) && phase === "open" && active.some(p => p.native?.phase !== "limit")) {
       const ask = node("button", tr("Request help", "发出请求"), "secondary");
       ask.onclick = () => send("ask", scope);
       row.replaceChildren(row.firstChild!, ask);
     }
     return row;
   }));
+  const draft = el("draft");
+  draft.replaceChildren();
+  if (view.draft) {
+    const proposal = view.draft;
+    const writer = view.events.findLast(e => e.type === "draft.submitted")?.actor;
+    const block = node("div", "", "check");
+    block.append(node("small", [writer, "v" + proposal.version, ...proposal.sources].join(" · ")),
+      node("h3", proposal.text));
+    if (zh) block.append(node("p", "完成首次联网设置后，即可离线使用这款应用。"));
+    if (!view.accepted && !proposal.disputed) {
+      const accept = node("button", tr("Accept this version", "验收本版"), "primary accept");
+      accept.onclick = () => send("acceptDraft", String(proposal.version));
+      block.append(accept);
+    }
+    block.append(node("p", view.accepted ? tr("Accepted locally. Unpublished.", "已在本机验收，未发布。")
+      : tr("Review only. Nothing will be published.", "验收仅记录本机决定，不会发布。")));
+    draft.append(block);
+  }
+  const checks = el("checks");
+  checks.replaceChildren();
+  if (data.checks?.failure) checks.append(node("p", labels[data.checks.failure]
+    + tr(" · No matching browser result. No evidence added.", " · 浏览器检查未得到匹配结果，未添加证据。"), "note"));
+  for (const req of data.checks?.requests ?? []) {
+    const block = node("div", "", "check");
+    const line = node("div", "", "row");
+    line.append(node("strong", labels[req.scope] + " · " + req.member));
+    block.append(line);
+    if (req.status === "ready") {
+      const review = node("button", tr("Review check", "查看检查"), "secondary review");
+      review.disabled = !!data.checks?.busy;
+      review.onclick = () => send("reviewCheck", req.claim);
+      line.append(review);
+    } else if (req.status === "pending" && req.id) {
+      block.append(node("p", req.claim + " · " + tr("Generation ", "任务版本 ") + req.generation
+        + tr(" · One isolated Chrome check of the demo app. Valid for two minutes. Once both receipts arrive, listeners may use a model turn to consider the draft.",
+          " · 只在独立 Chrome 中检查演示应用一次。两分钟内有效。两份回执齐备后，监听中的成员可使用一轮模型决策来考虑提交草稿。")));
+      const actions = node("div", "", "actions");
+      const allow = node("button", tr("Allow once", "允许一次"), "primary allow");
+      allow.disabled = !!data.checks?.busy;
+      allow.onclick = () => send("decideCheck", req.id, "allow-once");
+      const deny = node("button", tr("Deny", "拒绝"), "remove deny");
+      deny.onclick = () => send("decideCheck", req.id, "deny");
+      actions.append(allow, deny);
+      block.append(actions);
+    } else {
+      const message = req.status === "approved" ? tr("Waiting for the member", "等待成员提交检查")
+        : req.status === "denied" ? tr("Denied", "已拒绝") : req.status === "expired" ? tr("Expired", "已过期")
+        : tr("Could not start", "未能启动");
+      line.append(node("small", message));
+    }
+    checks.append(block);
+  }
   el("events").replaceChildren(...view.events.slice(-20).reverse().map(e => node("li", e.actor + " · " + e.message)));
 }
 let version = 0;
@@ -236,6 +302,7 @@ async function send(action = "state", id?: string, mode?: string) {
   const setup = action === "install" || action === "undo";
   const paid = action === "native" && !el("paid").hidden && el<HTMLInputElement>("gate").checked;
   const payload = action === "native" ? { action, jev: paid, zh, remoteModel } : action === "ask" ? { action, scope: id }
+    : action === "acceptDraft" ? { action, version: Number(id) }
     : action === "install" ? { action, client: client.value, name: name.value, mode, zh }
     : action === "undo" ? { action, id, zh } : { action, id, mode };
   if (setup) {

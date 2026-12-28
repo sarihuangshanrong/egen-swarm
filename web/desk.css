@@ -86,3 +86,10 @@ footer{text-align:center;padding:26px 0}
 #gate{width:16px;height:16px;vertical-align:middle;margin:0 6px 0 0;accent-color:var(--teal)}
 .slot button{flex:none;font-size:13px;padding:4px 10px}
 @media(max-width:850px){.native button{width:100%}.setup{order:2}}
+.check{margin:10px 0;padding:12px 14px;border-radius:12px;background:#f0f7f4;overflow-wrap:anywhere;font-size:14px}
+.check p{font-size:13px;margin-top:6px}
+.check button{flex:none}
+.slot.verified span:first-child:before{background:var(--teal);border-color:var(--teal)}
+.slot.verified code{flex:none}
+#draft h3{margin:8px 0}
+#draft .accept{margin-top:12px}

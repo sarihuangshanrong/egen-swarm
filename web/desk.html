@@ -35,7 +35,7 @@
       <div>
         <h2 data-zh="自动响应任务">Respond to work automatically</h2>
         <p id="model"></p>
-        <p class="note" data-zh="独立临时配置 · 每个成员最多 4 轮，授权 1 小时 · 不读取个人会话，不执行任务">Fresh profiles · 4 decisions per member for 1 hour · No personal sessions or task execution</p>
+        <p class="note" data-zh="独立临时配置 · 每个成员最多 4 轮，授权 1 小时 · 不读取个人会话，浏览器检查需单独批准">Fresh profiles · 4 decisions per member for 1 hour · No personal sessions · Browser checks require separate approval</p>
         <label id="paid" hidden><input type="checkbox" id="gate"><span data-zh="允许 Jev 筛选新事件（可能收费，需系统确认）">Let Jev filter new events (may incur charges, requires confirmation)</span></label>
       </div>
       <button class="primary" id="native" disabled data-zh="检查本机环境…">Checking local setup…</button>
@@ -97,6 +97,8 @@
           <div class="row"><h2 data-zh="共享任务">Shared work</h2><span class="tag" data-zh="演示空间">Sandbox</span></div>
           <h3 class="goal" data-zh="我们可以说这款应用支持离线使用吗？">Can we say the app works offline?</h3>
           <div id="work"></div>
+          <div id="checks" aria-live="polite"></div>
+          <div id="draft" aria-live="polite"></div>
           <details id="history" hidden open><summary data-zh="自动响应记录">Automatic responses</summary><ol id="responses"></ol></details>
           <details><summary data-zh="公开动态">Public activity</summary><ol id="events"></ol></details>
         </section>

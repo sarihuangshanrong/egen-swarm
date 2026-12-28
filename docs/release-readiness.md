@@ -15,8 +15,10 @@ and continuity evidence before a release decision.
   The v2 [enrollment statement](acceptance.md#checking-the-grant-before-signing)
   requires the owner to sign the permissions along with the grant version.
   Upgrade both ends together. Existing v1 signatures cannot be reused.
-  OpenClaw and Hermes used isolated synthetic profiles with scripted
-  completions. Independent production owners remain unverified.
+  Enrollment rehearsals used scripted completions. A separate
+  [single-owner desk trial](evidence/README.md#did-the-two-browser-checks-reach-review)
+  used installed OpenClaw and Hermes, ZCode decisions and two Chrome
+  checks of a synthetic app. Independent production owners remain unverified.
 - Participating goals can share a founding purpose, cited practices
   and reservations. A Gathering keeps discussion separate from jointly
   confirmed outcomes. The prototype supports [retirement and restoration](acceptance.md#reviewing-a-disputed-practice)

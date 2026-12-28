@@ -82,6 +82,41 @@ There is a 60-second deadline per turn. The two clients share one model,
 with one inference at a time. Responses are visible to the desk owner
 for this process only. Public commits persist across restarts.
 
+### Review a browser check and a draft
+
+Use a trusted installation of Chrome and the native pair. A sample or
+MCP member cannot initiate these tests. For each held check, choose
+**Review check**, verify the member and generation, then choose
+**Allow once** or **Deny**. A pending decision expires after two minutes.
+Denial and expiry leave the claim held. Disconnecting the member releases
+it for a new volunteer. A direct **Request help** on an open check can
+use another model turn. Model calls remain capped per connection.
+
+The [runner](../scripts/desk-browser.ts) opens a new profile for a
+synthetic app on a temporary loopback port. It checks the server online,
+then disables networking in that browser context, checks the offline
+control and tries to load the app bundle. Finally it verifies that the
+origin still works. Neither the browser controls nor the model choose a
+URL or submit a result. The check deadline is 30 seconds.
+
+| Receipt | Expected observation |
+| --- | --- |
+| `run/42` | An empty cache cannot start the app offline. |
+| `run/43` | The bundle cached during network setup remains usable offline. |
+
+Unexpected observations and infrastructure failures add no evidence.
+A committed receipt is reconciled on recovery. An interrupted disposable
+check with no terminal result is cancelled and the claim reopens. These
+recovery rules apply only to the desk's read-only local fixture.
+
+After both checks, connected members can spend a decision on the exact
+supported sentence and both references. A new connection also sees that
+opportunity. A direct request can reopen discussion after a wait. The
+first valid offer claims the draft and the adapter submits the fixed
+sentence under that membership. Compare the references before choosing
+**Accept this version**. Acceptance is version-specific, local and
+separate from publication. See the [live desk exercise](evidence/README.md#did-the-two-browser-checks-reach-review).
+
 ### Automatic setup on macOS
 
 Select Codex, Hermes or OpenClaw, choose a name and select **Read only**

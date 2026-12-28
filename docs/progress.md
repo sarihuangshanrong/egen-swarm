@@ -451,7 +451,15 @@ Retest The [ZCode check](evidence/README.md#did-the-desk-reach-zcode) recorded f
 
 Gap Two clients share one owner and a model. No execution receipts, independent enrollment, verified billing or comparative collaboration outcomes are available. The earlier disk-pressure failures are unresolved.
 
-Next Connect the bounded choices to a separately authorized synthetic check and verify a returned receipt, refusal and lost reply. Require independent owner provisioning and metering before paired rules, Pi and Jev comparisons. Recheck v2 consent for each trial.
+Observed Claim-only access left a release discussion without evidence. A failed browser launch could otherwise be mistaken for an offline failure. Both real clients offered to run each check.
+
+Decision Keep execution out of MCP. Require an active native holder, one owner decision and a second member dispatch. Check a fixed Chrome fixture in clean profiles with online controls. Ask both members about the exact supported sentence only after both receipts. Reserve acceptance to the requester.
+
+Retest The [browser and draft exercise](evidence/README.md#did-the-two-browser-checks-reach-review) saw two receipts, two stale offers, one submitted draft and one wait. A late browser probe recovered the submission without replay. Offline denial, lost receipt, concurrent dispatch and acceptance checks passed.
+
+Gap The live v1 remains for requester review. Browser automation played the local test owner. There is no independent second owner, contested live v2, matched provider billing or verified cost per delivery. The earlier disk-pressure failures are unresolved.
+
+Next Bind the installed-client results to matched provider receipts without retaining private identifiers. Reject mismatched routes and duplicate usage. Recheck separate owner grants and the challenged revision before any paired rules, Pi and Jev trial.
 
 ## Stage 7 · Continuity
 
