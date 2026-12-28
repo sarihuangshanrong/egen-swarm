@@ -5,11 +5,12 @@ import type { DurableRoom } from "./durable-room.ts";
 import { validCommand } from "./security.ts";
 import type { Command, PublicEvent, View } from "./space.ts";
 
-type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt" | "account" | "share" | "discuss" | "consider" | "coverage" | "disclose">;
+type Port = Pick<ReturnType<DurableRoom["member"]>, "read" | "send" | "receipt" | "account" | "share" | "discuss" | "consider" | "interpret" | "coverage" | "disclose">;
 
 export type Reply =
   | { type: "coverage"; coverage: ReturnType<Port["coverage"]> }
   | { type: "account"; account: Account }
+  | { type: "interpreted"; id: number }
   | GatheringReply
   | ReviewReply
   | { type: "view"; view: View }
@@ -37,6 +38,10 @@ export function memberChannel(port: Port) {
       }
       if (fields.length === 1 && fields.includes("type") && request.type === "account") {
         return { type: "account", account: port.account() };
+      }
+      if (fields.length === 3 && ["type", "id", "statement"].every(k => fields.includes(k))
+        && request.type === "interpret" && typeof request.id === "string") {
+        return { type: "interpreted", id: port.interpret(request.id, request.statement) };
       }
       if (fields.length === 3 && fields.includes("type") && fields.includes("id") && fields.includes("contribution")
         && request.type === "share" && typeof request.id === "string") {

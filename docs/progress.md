@@ -459,7 +459,15 @@ Retest Both [coverage orders](evidence/README.md#does-coverage-change-a-members-
 
 Gap These are rule-based options in one thread, with a trusted owner-side window. The product still needs a contested interpretation of collective mood. The live transfer gap and Stage 6 costs remain open.
 
-Next Record three installation failures, then let a peer challenge an interpretation of collective caution with evidence that all three used the same fixture. Preserve observations separately from the description and objection. Check that no emotion, private score or role is assigned.
+Observed The earlier shared account could preserve a disputed practice but could not represent a contested interpretation of the team's response.
+
+Decision Store a member's explicit interpretation separately from the observations and objections. Use the original operation's fixture identity and count each thread-local receipt once.
+
+Retest [Both orders](evidence/README.md#do-repeated-failures-establish-a-collective-mood) retained three distinct failures and a challenge after restart. Duplicate citations, altered subjects and a shared-fixture claim about different setups were refused.
+
+Gap The observation protocol supports a limited set of local sandbox receipts. No independent transfer advantage is proven. A live transfer matrix still has one incomplete judgment. Fresh live comparison needs authorized inference.
+
+Next Audit every continuity scenario against executable checks and the preserved trial data. Confirm that the incomplete model attempt still prevents Stage 7 verification. Continue independent release checks while authorization is outstanding.
 
 ## Stage 8 · Release
 

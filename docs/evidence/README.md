@@ -2433,3 +2433,26 @@ be forgotten after leaving without altering common history. All five
 focused retests took under 40 ms each. They used no model calls or
 sandbox executions. The fixture orders options by a local rule. No
 claim about independent choices, savings or release quality follows.
+
+## Do repeated failures establish a collective mood?
+
+The original shared account had no separate interpretation record.
+In [two reversed orders](../acceptance.md#contesting-an-interpretation)
+three checks failed on the empty-cache fixture and one configured check
+passed. Each clean observation had local ID `e4` in a different room.
+A second copy of one receipt could not count again in a description.
+Both descriptions of caution and both peer objections survived the
+test. A shared-fixture objection against a mixed setup was refused.
+A legacy receipt without fixture information supplied none.
+
+Both orders finished within 50 ms each on the first focused run. Each
+used four simulated executions, including the configured control. There
+were no model calls or external costs. The original work views did not
+change during the discussion. These were synthetic observations with
+member-chosen labels. No emotional state or consensus was inferred.
+
+An additional restart and missing-table check took 55 and 28 ms for the
+two orders. Both readers found the same observations, description and
+objection after restart. Removing the statements while retaining the
+expected entry count caused reopening to fail. This check assumes a
+trusted host. It cannot detect a coordinated rewrite of both tables.

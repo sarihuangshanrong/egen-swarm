@@ -1,19 +1,21 @@
 export type Check = "clean" | "workaround";
 export type Receipt = "pending" | "completed" | "cancelled";
 
+interface Operation { check: Check; status: Receipt; fixture?: string }
+
 export interface ReceiverState {
-  operations: [string, { check: Check; status: Receipt }][];
+  operations: [string, Operation][];
   slot?: string;
 }
 
 export const runs = {
-  clean: { ref: "run/42", observation: "First use with an empty cache failed offline." },
-  workaround: { ref: "run/43", observation: "Offline use succeeded after initial online setup." },
+  clean: { fixture: "empty-cache-v1", ref: "run/42", observation: "First use with an empty cache failed offline." },
+  workaround: { fixture: "configured-v1", ref: "run/43", observation: "Offline use succeeded after initial online setup." },
 } as const;
 
 /** The trusted fixture controls execution separately from delivery of the receipt. */
 export class Sandbox {
-  readonly #operations = new Map<string, { check: Check; status: Receipt }>();
+  readonly #operations = new Map<string, Operation>();
   #slot?: string;
 
   constructor(saved?: ReceiverState) {
@@ -29,7 +31,7 @@ export class Sandbox {
   dispatch(id: string, check: Check): void {
     if (this.#operations.has(id)) throw new Error("Operation ID already used");
     if (this.#slot) throw new Error("Sandbox occupied");
-    this.#operations.set(id, { check, status: "pending" });
+    this.#operations.set(id, { check, status: "pending", fixture: runs[check].fixture });
     this.#slot = id;
   }
 
@@ -48,6 +50,13 @@ export class Sandbox {
     if (!op || op.check !== check) return "pending";
     if (op.status !== "pending" && this.#slot === id) this.#slot = undefined;
     return op.status;
+  }
+
+  // The synthetic room settles at most one completed run per scope.
+  // Legacy receipts and ambiguous histories supply no fixture identity.
+  fixture(check: Check) {
+    const matching = [...this.#operations.values()].filter(op => op.check === check && op.status === "completed");
+    return matching.length === 1 ? matching[0]!.fixture : undefined;
   }
 
   get executions(): number {

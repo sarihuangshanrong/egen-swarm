@@ -801,8 +801,7 @@ A member who skips the discussion can still post a separate reservation.
 
 A live adapter will need an independent receiver with durable operation IDs, external
 receipt verification, a privacy boundary around each owner, a real grant and budget service, and
-an authorized transport. The relational Space Profile, long-term consensus, collective mood,
-and Gathering retention still need further work. The [roadmap](../../ROADMAP.md)
+an authorized transport. Long-term practice governance and Gathering retention still need further work. The [roadmap](../../ROADMAP.md)
 separates those experiments from the offline prototype.
 
 ## Practice reviews in the local prototype
@@ -837,3 +836,12 @@ effect on delivery order or the room's work queue. The private notebook
 stores exploration usage and practice-specific beliefs in separate tables
 outside automatic recall. A trusted owner adapter supplies the window
 and ceiling. Paid exploration remains outside this fixture.
+
+## Public interpretations
+
+A member can [contest a group description](../acceptance.md#contesting-an-interpretation)
+without attributing private emotions to anyone. Only individually shared
+public receipts can serve as evidence. Each citation resolves to a thread
+and event. Fixture identity comes from the local receiver's stored operation.
+A speaker may publish a bounded interpretation and another member may
+object. No record changes a grant, belief, schedule or commitment.

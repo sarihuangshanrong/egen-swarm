@@ -302,6 +302,12 @@ export class DurableRoom {
       if (!this.#account) throw new Error("No shared account");
       return this.#account.share(name, version, identifier(id), input, view.events, room.handles(name).authorizeShare);
     });
+    const interpret = (id: string, input: unknown, check?: () => void) => this.#transaction(({ room, receiver }) => {
+      check?.();
+      const view = bound(room).read();
+      if (!this.#account) throw new Error("No shared account");
+      return this.#account.interpret(name, version, identifier(id), input, view.events, receiver, room.handles(name).authorizeShare);
+    });
     const consider = (input: unknown, check?: () => void) => this.#transaction(({ room }) => {
       check?.();
       bound(room).read();
@@ -368,6 +374,7 @@ export class DurableRoom {
       read: () => this.#transaction(({ room }) => bound(room).read(), false),
       coverage: () => coverage(),
       disclose: (revision: number, clean: number) => disclose(revision, clean),
+      interpret: (id: string, input: unknown) => interpret(id, input),
       consider: (input: unknown) => consider(input),
       discuss: (input: unknown) => discuss(input),
       account: () => account(),
@@ -402,6 +409,7 @@ export class DurableRoom {
           receipt: (id: string, command: Dispatch) => receipt(id, command, check),
           coverage: () => coverage(check),
           disclose: (revision: number, clean: number) => disclose(revision, clean, check),
+          interpret: (id: string, input: unknown) => interpret(id, input, check),
           consider: (input: unknown) => consider(input, check),
           discuss: (input: unknown) => discuss(input, check),
           account: () => account(check),

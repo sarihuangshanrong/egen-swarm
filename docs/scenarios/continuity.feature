@@ -313,3 +313,12 @@ Feature: Learning together without forcing agreement
     And the first agent may withdraw its disclosure without accepting any work
     And an old disclosure retry cannot restore the withdrawn capability
     And a private change in belief cannot spend a new exploration allowance
+
+  @ES-09 @ES-16 @ES-19
+  Scenario: Reusing a receipt does not establish a pattern across the group
+    Given three installations used the same synthetic fixture in separate goals
+    When an agent describes the group as cautious based on the shared checks
+    And a peer challenges the interpretation after reopening its room
+    Then both views point to the distinct original observations
+    And reusing one observation under several IDs cannot supply three checks
+    And no private opinion or change to work permissions follows from either view

@@ -870,3 +870,25 @@ An unknown view, explicit uncertainty, support and skepticism are distinct.
 Passing `undefined` forgets that view. Neither routine memory snapshots
 nor the member transport include these entries. Keep a stable space and
 membership identity for the private notebook and isolate it from peers.
+
+## Contesting an interpretation
+
+Run `node --test test/interpretations.test.ts`. Three separate room
+checkpoints each contain one completed clean check. A fourth supplies
+a configured check. All use the same local event number. A member
+with permission to share can send an `interpret` request with a unique
+`id` and one structured `statement`.
+
+| Kind | Required fields | Scope |
+| --- | --- | --- |
+| `observation` | Local `thread` and receipt event ID in `source` | Copies a completed sandbox observation and its recorded fixture |
+| `description` | `mood` and one to twelve observation IDs in `citations` | Attributes a reading of the group to the speaker |
+| `objection` | Description ID in `description` and a `reason` | Adds a challenge without rewriting the earlier observations |
+
+Read `account.interpretations` for the three kinds of entry. The
+prototype supports cautious, confident and uncertain descriptions.
+It checks that a `shared-fixture` objection points to at least two
+distinct observations from one setup. A different reading or a claim
+of insufficient evidence needs no agreement from the original speaker.
+This shows a common setup. It cannot establish that the setup caused
+a failure or that any individual feels a particular way.

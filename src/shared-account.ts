@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { practiceReviews, practiceReviewsSchema, type PracticeReview } from "./practice-review.ts";
+import { interpretations, type Interpretation } from "./interpretations.ts";
 import { gathering, gatheringSchema } from "./gathering.ts";
 import { canExport } from "./security.ts";
 import type { PublicEvent } from "./space.ts";
@@ -21,6 +22,7 @@ export interface Account {
   purpose: string;
   history: Entry[];
   reviews: PracticeReview[];
+  interpretations: Interpretation[];
   practices: { id: number; retiredBy?: number; reservations: number[]; goalsSinceUse: number }[];
 }
 
@@ -87,6 +89,7 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
     JOIN organization_goals USING(space) WHERE space=? AND thread=?`).get(space, thread);
   if (registered?.purpose !== purpose || registered.roster !== roster) throw new Error("Different organization");
 
+  const statements = interpretations(db, space, thread);
   const review = practiceReviews(db, space, thread, members);
   function read(): Account {
     const goals = db.prepare("SELECT thread FROM organization_goals WHERE space=? ORDER BY seq")
@@ -112,7 +115,7 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
     for (const [id, decision] of last) {
       if (decision.kind === "retire") practices.get(id)!.retiredBy = decision.id;
     }
-    return { purpose, history, reviews, practices: [...practices.values()].sort((a, b) =>
+    return { purpose, history, reviews, interpretations: statements.read(), practices: [...practices.values()].sort((a, b) =>
       Number(!!a.retiredBy) - Number(!!b.retiredBy) || a.goalsSinceUse - b.goalsSinceUse) };
   }
 
@@ -153,5 +156,5 @@ export function sharedAccount(db: DatabaseSync, space: string, thread: string,
   }
   const consider = (actor: string, version: number, input: unknown, authorize: () => void) =>
     review.act(actor, version, input, read().history, authorize);
-  return { read, share, discuss, publish, consider };
+  return { read, share, discuss, publish, consider, interpret: statements.post };
 }

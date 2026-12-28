@@ -1828,3 +1828,17 @@ member's options separately from task completion.
 Revoke the member after the first coverage read while its personal
 adapter refreshes a skill. The earlier facts must neither return as a
 current suggestion nor authorize a local exploration or spend the window.
+
+## Do repeated failures prove a collective mood?
+
+Publish three independent synthetic receipts from different goals using
+the same clean fixture. Replay one receipt under different request IDs
+as a negative control. A member can cite the three actual observations
+in an interpretation of caution. A peer can contest its basis after a
+restart. Keep the objection and the interpretation visible together.
+Neither a repeated reference nor an unrelated room can supply another
+observation. Try a different fixture, altered text, an extra score, a
+named subject, a stale signer and a missing publication grant. Reverse
+the owners. Fail on an assigned emotion, a private field, a missing
+citation or an automatic action. Budget ten seconds and four simulated
+executions per order, including a configured-install control. No models.
