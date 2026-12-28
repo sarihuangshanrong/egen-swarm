@@ -124,7 +124,9 @@ async function growth() {
   const rows = await transfer(await engine());
   const prices = reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices) }));
-  return { deadlineMs: transferDeadline, ...reviewTransfer(trials), trials };
+  const interrupted = trials.some(row => row.incomplete || !row.piCalls);
+  return { deadlineMs: transferDeadline, interrupted,
+    ...reviewTransfer(trials, interrupted ? "interrupted" : "full"), trials };
 }
 
 async function attention() {

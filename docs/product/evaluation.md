@@ -2383,3 +2383,15 @@ release keep all already launched calls in the denominator. Vary the
 order so a rejection arrives before another member's uncertainty.
 Retain no credential, response identifier, raw body or question in the
 report. An incomplete matrix cannot establish savings.
+
+## What survives a failed transfer judgment?
+
+Use the same 24 rotating fresh, retained, forgotten and direct lookup
+judgments and 15-second deadline. With a temporary provider, truncate
+attempt 1, 5 or 24. Compare the original full runner with a stop at the
+failed request. Keep every attempted row in order including its latency,
+misses and any positive matched charge. Fail on another request after
+interruption, an invented row or any partial cohort admitted as Stage 7
+evidence. Reject a reordered prefix, an ordinary shortened report and
+an interruption with no terminal failure. No upstream inference or real
+pricing is expected.

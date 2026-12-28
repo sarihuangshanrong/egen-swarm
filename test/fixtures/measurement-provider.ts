@@ -24,7 +24,8 @@ globalThis.fetch = async input => {
   }
   if (url === "http://127.0.0.1:1/v1/chat/completions") {
     calls.push("pi");
-    const truncated = fault === "truncated" || (fault === "escalation" && calls.includes("jev"));
+    const truncated = fault === "truncated" || fault === "truncate-at-" + calls.length
+      || (fault === "escalation" && calls.includes("jev"));
     const choices = [{ index: 0, delta: { role: "assistant", content: "wake" }, finish_reason: truncated ? "length" : "stop" }];
     return new Response("data: " + JSON.stringify({ id: "sensitive-id-" + calls.length, model, choices })
       + "\n\ndata: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });

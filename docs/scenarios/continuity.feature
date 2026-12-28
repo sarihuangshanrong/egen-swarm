@@ -322,3 +322,11 @@ Feature: Learning together without forcing agreement
     Then both views point to the distinct original observations
     And reusing one observation under several IDs cannot supply three checks
     And no private opinion or change to work permissions follows from either view
+
+  @ES-03 @ES-13 @ES-17 @ES-21
+  Scenario: An interrupted judgment cannot prove transfer across tasks
+    Given the same new tasks rotate between fresh, retained, forgotten and direct lookup conditions
+    When an inference ends before returning a complete judgment
+    Then the comparison retains every attempted judgment including the failure
+    And no further request starts
+    And a partial set cannot establish a benefit from recall

@@ -569,7 +569,10 @@ export function evidence(root: string, roadmap: string) {
       continue;
     }
     if (data.experiment === "growth") {
-      const { summary, complete } = reviewTransfer(data.trials, file.endsWith("-pilot.json"));
+      const pilot = file.endsWith("-pilot.json");
+      const interrupted = data.interrupted === true;
+      if (interrupted) assert.ok(!pilot && data.complete === false);
+      const { summary, complete } = reviewTransfer(data.trials, pilot ? "pilot" : interrupted ? "interrupted" : "full");
       assert.deepEqual(data.summary, summary);
       if ("deadlineMs" in data) assert.equal(data.deadlineMs, transferDeadline);
       if ("complete" in data) assert.equal(data.complete, complete);

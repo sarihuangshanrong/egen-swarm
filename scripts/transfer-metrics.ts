@@ -15,11 +15,20 @@ export type Observation = Judgment & ReturnType<typeof usage> & {
 };
 
 // Check a redacted report against the original case list, never its own surviving rows.
-export function reviewTransfer(rows: Observation[], pilot = false) {
+export function reviewTransfer(rows: Observation[], format: "full" | "pilot" | "interrupted" = "full") {
   const groups = ["fresh", "retained", "forgotten"];
-  if (!pilot) groups.push("lookup");
-  assert.equal(rows.length, key.length * groups.length, "Incomplete transfer matrix");
-  let complete = !pilot;
+  if (format !== "pilot") groups.push("lookup");
+  const required = key.length * groups.length;
+  if (format === "interrupted") {
+    assert.ok(rows.length > 0 && rows.length <= required, "Invalid transfer prefix");
+    assert.ok(rows.slice(0, -1).every(row => row.piCalls === 1 && row.incomplete === 0));
+    const last = rows.at(-1)!;
+    assert.equal(last.actual, "uncertain");
+    assert.ok(last.incomplete === 1 || last.piCalls === 0, "Missing terminal failure");
+  } else {
+    assert.equal(rows.length, required, "Incomplete transfer matrix");
+  }
+  let complete = format === "full";
   for (const [i, row] of rows.entries()) {
     const index = Math.floor(i / groups.length);
     const condition = groups[(index + i) % groups.length]!;

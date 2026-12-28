@@ -58,6 +58,7 @@ export async function transfer(engine?: PiEngine) {
           const expected = full ? "wait" as const : "wake" as const;
           rows.push({ caseId: product, condition, sourceFound: !!source, expected, actual,
             wallMs: Math.ceil(performance.now() - start), receipts });
+          if (!receipts[0]?.completed) return rows;
         } finally { memory.close(); }
       }
     }

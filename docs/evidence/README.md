@@ -6,6 +6,21 @@ on unfamiliar labels. No result here establishes that adding Jev saves money or 
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
 
+## Can transfer stop at a failed call?
+
+**2026-12-28 · Simulated transfer responses.** Truncating response
+1, 5 or 24 previously produced 24 calls and 24 rows in each run.
+The three repeats stopped at exactly 1, 5 and 24 calls. Failed rows
+took 8, 1 and 1 ms respectively in both series. The first failure
+missed a required wake. The other two left an expected wait uncertain.
+Each retained one incomplete row. No cohort qualified as complete.
+
+The verifier rejects reordered prefixes and reports cut short without
+a terminal failure. With a fabricated $0.002 per attempted request the
+three totals were $0.002, $0.010 and $0.048, including the failed call.
+No live inference, verified delivery price or transfer benefit follows.
+The [earlier live result](2026-12-26-growth.json) remains incomplete.
+
 ## What happens after a failed classifier call?
 
 **2026-12-28 · Disposable measurement processes with in-memory responses.**

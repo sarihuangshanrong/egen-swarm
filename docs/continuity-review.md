@@ -42,6 +42,7 @@ for the [live evidence](evidence/README.md#does-a-member-get-better-on-a-new-tas
 | An upgrade is interrupted before the new host can settle a receipt | [upgrade-room](../test/upgrade-room.test.ts) | An interrupted copy cannot replace the original receiver state. |
 | An installer capability changes while a documentation gap stays open | [space-profile](../test/space-profile.test.ts) | A stale post cannot restore a withdrawn capability. |
 | Reusing a receipt does not establish a pattern across the group | [interpretations](../test/interpretations.test.ts) | Two copies of one event cannot supply two observations. |
+| An interrupted judgment cannot prove transfer across tasks | [measurement-stop](../test/measurement-stop.test.ts) | Keep the failed request, reject reordered or shortened evidence and stop further calls. |
 
 ## Additional evidence and gaps
 

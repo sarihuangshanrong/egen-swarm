@@ -643,7 +643,15 @@ Retest [Seven offline fault cases](evidence/README.md#what-happens-after-a-faile
 
 Gap The simulated faults do not establish Jev access, an account price, independent owner operation, requester approval or release readiness. The transfer runner still expects exactly 24 rows even after an incomplete request.
 
-Next Check an early gateway failure during transfer. Retain only attempted rows without weakening the full Stage 7 comparison. Check the authorized request ceiling before any new paid matrix.
+Observed The same comparison runner would continue through all 24 transfer judgments after a single incomplete request.
+
+Decision Save the ordered attempts up to and including the failed request, and explicitly distinguish an interrupted experiment from a completed one.
+
+Retest [Three truncation positions](evidence/README.md#can-transfer-stop-at-a-failed-call) stopped after 1, 5 and 24 requests. None could advance Stage 7.
+
+Gap Actual provider access, verified prices and independent operators are still missing. The local request allowance may be smaller than the maximum for a comparison.
+
+Next Check how the comparison preview and live entry point handle a caller's remaining request allowance. Keep the existing access refusal and the original pending review intact.
 
 ## Stage 7 · Continuity
 
@@ -706,6 +714,14 @@ Decision Add the cross-space test and check live provenance, token totals and on
 Retest Both [repeated volunteers](evidence/README.md#can-past-work-or-an-offline-control-count-as-agreement) kept the fourth check unassigned. All 34 scenario titles have a test reference. The offline control and the incomplete historical report cannot qualify.
 
 Gap The Atlas forgotten condition in the four-way live comparison was incomplete. Repeating that comparison requires authorized live inference and matched usage estimates. No claim of independent learning follows from the local exercises.
+
+Observed The original transfer runner continued after incomplete inference and its reviewer required a full matrix to preserve any result.
+
+Decision Allow explicitly interrupted prefixes for failure review only. Require a terminal failure, the original case order and no earlier incomplete attempt.
+
+Retest [Truncated transfer controls](evidence/README.md#can-transfer-stop-at-a-failed-call) preserved failed charges without establishing transfer. The historical comparison remains unchanged.
+
+Gap The complete live matrix and matched prices still require separate authorization.
 
 Next When authorized, repeat all 24 predeclared live transfer judgments in a separate report. Check every attempt, charge and stale reference against the original key. Keep the incomplete run visible.
 
