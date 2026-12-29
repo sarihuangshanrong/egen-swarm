@@ -2,7 +2,7 @@ import { owner } from "../fixtures/owner-field.ts";
 import type { Installation } from "../../scripts/client-installation.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { outcome, select } from "./fixtures/device-pages.ts";
+import { delayedOutcome, outcome, select } from "./fixtures/device-pages.ts";
 import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Page } from "playwright-core";
@@ -70,6 +70,7 @@ function pairedReaders(reverse: boolean) {
 
 const installed = process.env.EGEN_TEST_INSTALLED_DEVICES === "1";
 for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
+  "receipt-writer", "receipt-checker", "receipt-writer-reverse", "receipt-checker-reverse",
   "lost-Mira", "lost-Jules", "draft-Mira", "draft-Jules", "draft-Mira-reverse", "draft-Jules-reverse"] as const) {
   const loss = trial.startsWith("lost-");
   const reverse = trial === "reverse" || trial === "handoff-stop" || trial === "lost-Jules"
@@ -110,6 +111,11 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
     const requester = await open(host.url);
     if (responder) await requester.setViewportSize({ width: responder === "Mira" ? 1280 : 320, height: 860 });
     const owners = new Map<Member, Page>();
+    const receipt = trial.startsWith("receipt-") ? delayedOutcome(trial.startsWith("receipt-writer"), reverse) : undefined;
+    let reviews = 0;
+    requester.on("request", r => {
+      if (r.method() === "POST" && r.postDataJSON()[0] === "review") reviews++;
+    });
     for (const name of ["Mira", "Jules"] as const) {
       const usage = pair?.reader(name) ?? (trial === "meter" && name === "Jules" ? delayedUsage : undefined);
       const metered = !!usage;
@@ -157,7 +163,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       assert.equal(reads, 0);
       await select(page, name, requester);
       await page.locator("#folderKey").waitFor({ state: "attached" });
-      await select(requester, name, page);
+      await select(requester, name, page, receipt?.delivery(name));
       await requester.locator("#unlink" + name).waitFor();
       assert.match(await requester.innerText("#mode" + name), metered ? /paid ZCode/ : /scripted rehearsal/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -206,6 +212,13 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
           return { visible, due };
         };
         const both = await sample(["Mira", "Jules"]);
+        const waiting = owners.get(responder)!;
+        await waiting.click("#receiptHelp");
+        await waiting.fill("#finalCode", "[]");
+        await waiting.click("#verifyFinal");
+        await waiting.waitForSelector("#invalidFinal", { timeout: 3000 });
+        assert.ok(await waiting.isVisible('#step-draft[data-status="deciding"]'));
+        assert.ok(await waiting.isVisible("#folderStatus"));
         release();
         const one = await sample([remaining]);
         const start = performance.now();
@@ -305,6 +318,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
         }
       } else {
         await second.locator("#allow").waitFor();
+        assert.ok(await second.isHidden("#receiptHelp"));
         assert.ok(await second.isHidden("#deviceMeter"));
         assert.ok(await second.isVisible('#step-draft[data-status="offer"]'));
         assert.ok(await second.isVisible('#step-clean[data-status="offer"]'));
@@ -350,9 +364,29 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
             await second.locator("#allow").waitFor({ state: "detached" });
           }
           await second.click("#allow");
+          const typing = trial === "forward" || trial === "reverse";
+          if (typing) {
+            await requester.waitForSelector("#accept");
+            await first.click("#receiptHelp");
+            await first.fill("#finalCode", "unfinished");
+            await second.click("#receiptHelp");
+            await second.focus("#verifyFinal");
+          }
           await requester.click("#accept");
-          await first.locator("#acceptedOutcome").waitFor();
-          await second.locator("#acceptedOutcome").waitFor();
+          if (receipt) {
+            const result = await receipt.review(requester, owners, () => reviews);
+            t.diagnostic(JSON.stringify({ trial, ...result, reviews }));
+          } else {
+            await first.locator("#acceptedOutcome").waitFor();
+            await second.locator("#acceptedOutcome").waitFor();
+            if (typing) for (const owner of [first, second]) {
+              await owner.waitForSelector("#acceptedOutcome:focus", { timeout: 3000 });
+              await owner.keyboard.press("Enter");
+              assert.ok(await owner.isHidden("#signedReview") && await owner.isHidden("#finalCode"));
+              assert.ok(await owner.isVisible("#folderStatus"));
+              assert.equal(reviews, 0);
+            }
+          }
           if (trial === "handoff") {
             await first.click("#confirmOutcome");
             await requester.waitForSelector("#reviewMira.confirmed");
@@ -380,9 +414,9 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       const report = await outcome(requester);
       if (pair) assert.deepEqual(report, stopped);
       const summary = ownerField([report]).summary;
-      const success = trial === "forward" || trial === "reverse" || trial === "handoff";
+      const success = !!receipt || trial === "forward" || trial === "reverse" || trial === "handoff";
       if (trial === "handoff-stop") assert.equal(report.withdrawals, 1);
-      if (trial === "handoff") assert.deepEqual(report.reviews, { confirmed: 1, disputed: 1 });
+      if (receipt || trial === "handoff") assert.deepEqual(report.reviews, { confirmed: 1, disputed: 1 });
       assert.equal(report.origin, "scripted");
       assert.equal(report.inference.pricing, hasUsage ? "owner-unknown" : "device-fixture");
       assert.doesNotMatch(JSON.stringify(report), /private-|0\.00(?:246|031|123)|readToken/);

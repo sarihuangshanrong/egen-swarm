@@ -3886,3 +3886,30 @@ horizontal overflow, a changed membership or a request outside the
 read-only desk. Count attempts, failures, elapsed time and model
 calls. No verified deliveries, external checks or paid calls are
 expected in either simulation.
+
+### Can a connected signer recover a delayed final receipt?
+
+At `1a369a3`, keep both device folders healthy and hold only the
+delivery of one committed final receipt. Use the synthetic offline
+claim. Cross the drafter and checker with both enrollment orders.
+Keep the other review automatic. Allow 60 seconds per room and
+three seconds to reach manual verification or see the accepted
+version once submitted. First try the other member's genuine receipt,
+a truncated value and a check request. A wrong code must leave the
+folder, current approval and pending work intact. A verified receipt
+can switch this review to manual delivery only. Fail on any implicit
+verdict, changed peer review, repeated action after delayed delivery,
+missing check, off-origin request or leaked code. Count every attempt,
+latency, decisions, checks and cost per verified draft. Compare browser
+fixtures with installed rehearsal clients separately. Both use scripted
+choices and no paid inference. Neither establishes owner independence.
+
+For a competing event, pause both first decisions and paste a malformed
+receipt on the responder's tab before releasing it. Require the original
+decision and the other owner's unchanged deadline, then a verified
+withdrawal within five seconds. In the successful rooms also check that
+an unsigned browser request offers no final receipt control. During
+a separate delivery, let the real folder win while the manual input has
+focus. Repeated Enter must never confirm. Allow three seconds after
+delivery for the read-only result to have focus and retain the original
+60-second room limit.

@@ -1139,7 +1139,15 @@ Retest Both [public reply archives](evidence/README.md#can-the-public-reply-view
 
 Gap These results cover one Mac and scripted public examples. Independent owners, pricing, live quality and the prior intermittent failures remain open.
 
-Next Keep the signer's device folder connected while withholding the accepted receipt from that folder. Try the original host code manually on both devices. Check that a wrong recipient cannot displace the signed approval, the other review survives and no decision or check repeats.
+Observed A committed final receipt could be missing from a healthy signer folder. All four device and role combinations lacked a manual entry. Automatic arrival during manual input then lost keyboard focus in both orders.
+
+Decision Verify the final receipt against the original invitation before disconnecting that device. Keep manual input separate from approval requests. Restore focus to read-only content when delivery interrupts input.
+
+Retest The [connected signer](evidence/README.md#can-a-connected-signer-recover-a-delayed-final-receipt) passed all twelve final rooms across browser and installed fixtures. Four separate interrupted decisions retained the other owner's deadline. No duplicate checks or implicit reviews occurred.
+
+Gap The installed runs are scripted on one Mac. Disputes remain unresolved. Independent owners, live costs, Jev access and quality comparisons are open.
+
+Next Check whether the same trials inside a differently composed export can pass the owner comparison twice. Repeat the offline archives with the delayed receipt cases.
 
 ## Stage 7 · Continuity
 

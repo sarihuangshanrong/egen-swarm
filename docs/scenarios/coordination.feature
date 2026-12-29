@@ -1126,3 +1126,14 @@ Feature: Finding work and keeping commitments without a lead
     Then only the earlier events are visible and the time control has focus
     And the later objection is absent until the replay reaches it
     And inspecting a silent member or changing stories clears the connection
+
+  @ES-01 @ES-09 @ES-19 @ES-20
+  Scenario: A signer sees a connected folder but receives no accepted version
+    Given one owner confirmed the accepted version through a working folder
+    And the other owner's final receipt is delayed in transit
+    When the waiting signer checks a peer receipt, a truncated receipt or a check request
+    Then the original folder remains connected and no pending approval changes
+    When the waiting signer verifies the original host receipt in the same tab
+    Then only that review switches to manual delivery with no automatic vote
+    And the signer can return one discrepancy alongside the peer confirmation
+    And late folder delivery cannot replace the signed review or repeat any work

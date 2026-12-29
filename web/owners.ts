@@ -767,7 +767,7 @@ async function relayChoices() {
 
 async function receiveOwner(link: Link) {
   if (busy || verified || accepted || halted) return;
-  const ready = () => !busy && !proposal && !ended && !verified && !halted;
+  const ready = () => !busy && !proposal && !ended && !verified && !halted && !accepted;
   if (ended) {
     const receipt = await link.take(ended === "deny" ? "denial" : "receipt", () => !busy && !verified);
     if (receipt) await verifyReceipt(receipt);
@@ -1422,8 +1422,8 @@ function verdictLabel(verdict?: Verdict) {
   return verdict === "disputed" ? say("Discrepancy flagged", "有异议")
     : verdict === "confirmed" ? say("Confirmed", "已确认") : say("No review yet", "尚未复核");
 }
-async function verifyOutcome(raw: string) {
-  if (!admission || ended || accepted || proposal) throw new Error();
+async function verifyOutcome(raw: string, manualInput?: HTMLTextAreaElement) {
+  if (!admission || ended || halted || accepted || proposal) throw new Error();
   const entry = JSON.parse(raw);
   if (!Array.isArray(entry) || entry.length !== 3) throw new Error();
   const [writer, text, signature] = entry;
@@ -1432,11 +1432,45 @@ async function verifyOutcome(raw: string) {
   const bytes = Uint8Array.from(signature.match(/../g)!, byte => Number.parseInt(byte, 16));
   const statement = acceptedStatement(admission.invite, writer, text);
   if (!await crypto.subtle.verify("Ed25519", admission.host, bytes, new TextEncoder().encode(statement))
-    || ended || proposal || accepted) throw new Error();
+    || ended || halted || proposal) throw new Error();
+  // The folder may finish delivery while the same code is being verified.
+  if (accepted) return;
+  if (manualInput) {
+    if (busy || !manualInput.isConnected || !links.has(name)) throw new Error();
+    unlink(name);
+  }
+  const readingReceipt = manualInput || document.activeElement?.closest("#receiptRecovery");
   accepted = { writer, text, code: JSON.stringify(entry) };
   output = "";
   replyWindow = undefined;
   render();
+  if (readingReceipt) byId("acceptedOutcome").focus();
+}
+
+function delayedReceipt(parent: HTMLElement) {
+  const help = add(parent, "details", "", "receiptRecovery");
+  add(help, "summary", say("Final receipt missing?", "未收到最终回执？"), "receiptHelp");
+  add(help, "p", say("Ask the requester for your private receipt. A valid receipt switches this review to manual delivery. You decide whether to sign.",
+    "请向请求人索取你的私密回执。核验成功后，本次复核改为手动传码。是否签署由你决定。"));
+  const input = field(help, "finalCode", say("Final receipt for ", "最终回执 · ") + name);
+  const verify = add(help, "button", say("Verify receipt", "核验回执"), "verifyFinal");
+  verify.className = "secondary";
+  // A bad paste must never interrupt a local decision or act as a check
+  // request. Leave the global action lock and signed reply alone.
+  verify.onclick = async () => {
+    if (busy || verify.disabled) return;
+    verify.disabled = true;
+    byId("invalidFinal")?.remove();
+    const raw = input.value.trim();
+    input.value = "";
+    try { await verifyOutcome(raw, input); }
+    catch {
+      if (!input.isConnected) return;
+      add(help, "p", say("Receipt not verified. Check the member, original signing tab and complete receipt.",
+        "回执未通过核验。请核对成员、原签署标签页和完整回执。"), "invalidFinal").setAttribute("role", "alert");
+      input.focus();
+    } finally { verify.disabled = false; }
+  };
 }
 async function reviewOutcome(verdict: Verdict) {
   if (!admission || !accepted || accepted.verdict) return;
@@ -1539,6 +1573,7 @@ function owner() {
     return;
   }
   if (accepted) return showOutcome(accepted, linked);
+  if (deviceMode && admission && linked && !ended && !proposal) delayedReceipt(byId("folderStatus"));
   if (!name) {
     for (const member of (localOwner ? [localOwner] : ["Mira", "Jules"])) button(welcome ? start : main, member,
       welcome ? keyAction(member) : member, async () => {

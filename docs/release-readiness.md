@@ -52,9 +52,11 @@ and continuity evidence before a release decision.
   during a stalled write. A device can switch one reply to a manual
   code and keep the folder for later decisions. A changed owner file
   aborts a pending write if detected before commit. After a rejected
-  paste the signing tab hides a signed check. The owner can restore
-  it with the original check code until the existing deadline. A local
-  write cannot confirm delivery. The [owner
+  paste in the general request field the signing tab hides a signed
+  check. The owner can restore it with the original check code until
+  the existing deadline. The separate final receipt field on a connected
+  device preserves the current reply on a bad paste. A local write
+  cannot confirm delivery. The [owner
   exercise review](acceptance.md#reviewing-the-owner-exercise) checks
   the reported outcomes in both orders. Mixed sets show separate
   configuration costs alongside the overall total. The

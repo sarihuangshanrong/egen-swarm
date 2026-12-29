@@ -8,6 +8,7 @@ import type { Member } from "../../../scripts/owner-choices.ts";
 type Delivery = {
   directory?: string;
   beforeClean?: (request: string) => Promise<void>;
+  outcome?: (receipt: string, deliver: () => Promise<void>) => Promise<void>;
   holdAnswer?: (resume: () => Promise<void>) => void;
 };
 export async function select(page: Page, member: Member, target: Page, options: Delivery = {}) {
@@ -26,6 +27,7 @@ export async function select(page: Page, member: Member, target: Page, options: 
       await writable.close();
     }, { id: directory, key, text });
     // A committed local file may still be absent at the other end.
+    if (options.outcome && envelope[3] === "outcome") return options.outcome(envelope[4], copy);
     if (holdAnswer && envelope[3] === "workaround-answer") return holdAnswer(copy);
     await copy();
   });
@@ -63,4 +65,80 @@ export async function outcome(page: Page) {
   const download = page.waitForEvent("download");
   await page.click("#report");
   return JSON.parse(readFileSync(await (await download).path(), "utf8"));
+}
+
+// The requester commits both receipts to healthy folders. Only the
+// peer's copy arrives before the waiting member returns a manual review.
+export function delayedOutcome(delayWriter: boolean, reverse: boolean) {
+  const writer = reverse ? "Jules" : "Mira";
+  const checker = reverse ? "Mira" : "Jules";
+  const delayedMember = delayWriter ? writer : checker;
+  const other = delayWriter ? checker : writer;
+  const receipts = new Map<Member, string>();
+  let deliverLate: (() => Promise<void>) | undefined;
+  let check = "";
+  function delivery(name: Member): Delivery {
+    return {
+      async beforeClean(raw) { check = raw; },
+      async outcome(raw, deliver) {
+        receipts.set(name, raw);
+        if (name === delayedMember) deliverLate = deliver;
+        else await deliver();
+      },
+    };
+  }
+  async function review(requester: Page, owners: Map<Member, Page>, reviews: () => number) {
+    const signer = owners.get(delayedMember)!;
+    const peer = owners.get(other)!;
+    await peer.click("#confirmOutcome");
+    await requester.waitForSelector("#review" + other + ".confirmed");
+    assert.ok(deliverLate && check && receipts.size === 2);
+    assert.ok(await signer.isHidden("#acceptedOutcome"));
+    assert.ok(await signer.isVisible("#folderStatus"));
+    await requester.click("#unlink" + delayedMember);
+    const code = await requester.inputValue("#outcome" + delayedMember);
+    assert.ok(code === receipts.get(delayedMember));
+    assert.ok(await requester.isHidden("#outcome" + other));
+    if (reverse) await signer.click("#language");
+    if (delayedMember === checker) await signer.click("#showReply");
+    const signed = delayedMember === checker ? await signer.inputValue("#output") : undefined;
+    const start = performance.now();
+    await signer.click("#receiptHelp", { timeout: 3000 });
+    await signer.waitForSelector("#finalCode", { timeout: 3000 });
+    const openMs = Math.ceil(performance.now() - start);
+    assert.ok(openMs <= 3000);
+    assert.ok(await signer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const verify = async (value: string) => {
+      await signer.fill("#finalCode", value);
+      await signer.locator("#verifyFinal").press("Enter");
+    };
+    for (const invalid of [receipts.get(other)!, code.slice(0, -1), check]) {
+      await verify(invalid);
+      await signer.waitForSelector("#invalidFinal", { timeout: 3000 });
+      assert.ok(await signer.isVisible("#folderStatus"));
+      assert.ok(await signer.isHidden("#acceptedOutcome") && await signer.isHidden("#allow"));
+      assert.ok(!await signer.inputValue("#finalCode"));
+      if (signed) assert.ok(await signer.inputValue("#output") === signed);
+    }
+    const at = performance.now();
+    await verify(code);
+    await signer.waitForSelector("#acceptedOutcome:focus", { timeout: 3000 });
+    const verifyMs = Math.ceil(performance.now() - at);
+    assert.ok(verifyMs <= 3000);
+    await signer.keyboard.press("Enter");
+    assert.ok(await signer.isHidden("#signedReview") && await signer.isHidden("#folderStatus"));
+    assert.equal(reviews(), 1);
+    await signer.click("#disputeOutcome");
+    const verdict = await signer.inputValue("#output");
+    await deliverLate();
+    await signer.evaluate(() => window.dispatchEvent(new Event("focus")));
+    assert.ok(await signer.inputValue("#output") === verdict);
+    await requester.fill("#ownerReview", verdict);
+    await requester.click("#submitReview");
+    await requester.waitForSelector("#review" + delayedMember + ".disputed");
+    assert.ok(await requester.isVisible("#review" + other + ".confirmed"));
+    assert.equal(reviews(), 2);
+    return { delayedMember, openMs, verifyMs };
+  }
+  return { delivery, review };
 }

@@ -759,8 +759,16 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    the requester may still see a connection. After acceptance, select
    **Manual review for Mira** or **Manual review for Jules** for that
    owner alone. Privately send the original receipt to the same signing
-   tab. A device that already verified the receipt can also switch to
-   manual review to return its signed verdict. Switching alone records
+   tab. If that device still shows a connected folder, open **Final
+   receipt missing?** under the connection status. Paste only the
+   final receipt for that member and select **Verify receipt**.
+   Check the host signature status and read v2 before deciding whether
+   to sign. A verified manual receipt disconnects that member's folder.
+   Return the signed review privately to **Verify review**. A rejected
+   receipt leaves the folder connected. If the folder delivers first,
+   the signed review still travels automatically. A device that already
+   verified the receipt can also switch to manual review to return
+   its signed verdict. Switching alone records
    no verdict. Check the [interruption exercise](evidence/README.md#can-a-disconnected-signer-review-an-accepted-draft).
 7. For model routes use **Check usage** before **Save outcome · JSON**.
    Save before clearing or expiry. The [local snapshot](evidence/README.md#can-a-requester-follow-each-agent-and-keep-the-result)

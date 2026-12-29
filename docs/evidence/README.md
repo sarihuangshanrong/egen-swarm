@@ -6189,3 +6189,66 @@ no horizontal overflow and no overlapping avatars. The Chinese
 pass took 725 ms and the English pass 547 ms. These are simulated
 viewports on one Mac. The two previous archive failures and the
 overlapping acceptance timeout remain unexplained.
+
+## Can a connected signer recover a delayed final receipt?
+
+The [delayed receipt test](../../test/e2e/fixtures/device-pages.ts)
+kept both manifests valid. The requester committed both outcomes.
+The browser mirror withheld one copy and delivered the other normally.
+At `1a369a3` every room reached acceptance and the peer confirmed.
+The requester could display a private receipt but the original device
+tab had no way to enter it. All four three-second entry checks failed.
+The four decisions and two checks in each room had already run. The
+failed runs did not save a report.
+
+| Waiting signer | Baseline failure ms | Browser open / verify ms | Installed open / verify ms | Installed room ms |
+| --- | ---: | ---: | ---: | ---: |
+| Mira drafting | 15473 | 15 / 11 | 23 / 10 | 17342 |
+| Jules checking | 14416 | 32 / 9 | 31 / 9 | 17477 |
+| Jules drafting | 13126 | 41 / 7 | 25 / 31 | 20045 |
+| Mira checking | 14399 | 32 / 10 | 33 / 10 | 19024 |
+
+The baseline includes cleanup. Opening measures time to the input.
+Verification includes pasting the receipt, pressing Enter and reaching
+the read-only version. Browser room times before cleanup were 12,035,
+10,667, 10,199 and 10,740 ms respectively. All eight corrected rooms
+rejected the other member's genuine receipt, a truncated receipt and
+an earlier check request. The original check signature remained
+available on the checker. Releasing the delayed file after the dispute
+did not replace the review. Each report retained one peer confirmation
+and one unresolved dispute, four decisions, two checks, one verified
+delivery and zero missing checks. The device fixture reports USD 0 per
+verified draft. Installed OpenClaw and Hermes ran scripted choices on
+one Mac in temporary profiles. These are neither independent owner
+observations nor a measurement of actual file synchronization.
+
+Four more simulated rooms rejected a malformed receipt while both
+draft decisions were pending. The first decision then returned. The
+second deadline stayed unchanged. Withdrawal took 1,302 to 1,306 ms.
+Each room cancelled one choice and stopped with zero launches, two
+missing checks, USD 0 fixture inference and no verified delivery.
+Unit cost is undefined. Total times before cleanup were 6,701, 6,751,
+6,255 and 6,313 ms.
+
+When the folder delivered while the manual form had focus, both
+initial keyboard tests lost the focus target (13,956 and 13,003 ms
+including cleanup). The corrected view moves focus to the verified
+text if the owner was using that form. It keeps the automatic route
+when the folder wins. Repeated Enter signed nothing.
+
+| Final retest | Browser room ms | Installed room ms | Browser open / verify ms | Installed open / verify ms |
+| --- | ---: | ---: | ---: | ---: |
+| Folder first, Mira drafting | 11006 | 19686 | automatic | automatic |
+| Folder first, Jules drafting | 10897 | 20111 | automatic | automatic |
+| Mira drafting, delayed | 10673 | 19038 | 23 / 11 | 25 / 12 |
+| Jules checking, delayed | 10701 | 21173 | 36 / 8 | 33 / 8 |
+| Jules drafting, delayed | 10728 | 21712 | 16 / 34 | 37 / 28 |
+| Mira checking, delayed | 12073 | 21801 | 33 / 13 | 34 / 12 |
+
+All twelve final rooms passed with four scripted decisions, two
+launches, no missing check, one verified draft and USD 0 per delivery
+under device fixture pricing. Four folder-first rooms sent no review.
+The eight delayed rooms kept one confirmation and one dispute each.
+The no-inference mixed plan still listed ZCode GLM-5.3-Flash and
+reported no positive Jev rate. A hypothetical seven-request limit
+was one short. Neither provider's upstream access was tested.
