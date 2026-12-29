@@ -869,6 +869,16 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.equal(await page.locator("article").count(), 3);
     assert.match(await page.locator("article").last().innerText(), /Same trials|等同/);
 
+    const bundled = { started: rules.started, ...ownerField([...rules.trials, ...again.trials]) };
+    for (const packets of [[devices, bundled], [bundled, devices]]) {
+      await pick(...packets);
+      assert.match(await page.innerText("#headline"), /Repeated group|配置组重复/);
+      assert.equal(await page.locator("article").count(), 3);
+      assert.match(await page.locator("article").last().innerText(), /packet 1|第 1 份/);
+      assert.equal(await page.locator("article .notes").getByText(/packet 1|第 1 份/).count(), 1);
+      assert.ok(await fits());
+    }
+
     const disputed = { ...devices.trials[0]!, reviews: { confirmed: 1, disputed: 1 } };
     const unknown = { ...disputed, origin: "local", devices: { Mira: "zcode", Jules: "zcode" },
       inference: { attempts: null, matched: 0, pricing: "owner-unknown", usd: null, usdPerVerifiedDelivery: null } };

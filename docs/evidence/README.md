@@ -6252,3 +6252,30 @@ The eight delayed rooms kept one confirmation and one dispute each.
 The no-inference mixed plan still listed ZCode GLM-5.3-Flash and
 reported no positive Jev rate. A hypothetical seven-request limit
 was one short. Neither provider's upstream access was tested.
+
+## Can a repeated configuration hide inside a different packet?
+
+At `684f0b5` we placed the reversed ten rules observations beside
+the ten device observations and compared the mixed packet with
+the original rules packet. The CLI passed both file orders in
+77 and 67 ms. It showed three complete groups with no whole packet
+repeated. The browser showed 10/10 in English and Chinese. The
+[comparison test](../../test/owner-field.test.ts) and both offline
+browser tests failed the new expectation in 1,182, 1,727 and 995 ms.
+
+Comparing observations within each configuration identified packet
+one as the source of the third group in either order. The CLI
+returned a nonzero status in 67 and 63 ms on Node 26 and 82 and
+67 ms on Node 22. All thirty entries remained visible. Each group
+still recorded four verified drafts, twelve missing checks and
+USD 0 per verified draft under rules or device fixture pricing.
+No additional room ran. The ten covered cases remained visible but
+the combined evidence no longer passed coverage.
+
+The three focused tests passed in 3,665 ms on Node 26 and 3,757 ms
+on Node 22. They included a reordered priced fixture, nested field
+reordering, different occurrence counts and a one-millisecond change.
+Both languages identified the repeated device group in either order
+without a request after loading the viewer. The ordinary rules and
+device comparison remained byte-identical on both runtimes. No
+pricing, identity or partial-overlap conclusion follows from this test.

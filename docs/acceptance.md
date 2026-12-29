@@ -1046,8 +1046,12 @@ configurations, or missing, repeated or unclassified cases.
 `repeatedPackets` lists later packets with the same observations,
 including how many times each occurs. Renaming files or changing
 trial or object field order leaves the comparison unchanged.
-Identical exports cannot establish independent runs. Check the
-originals separately. No packet or cost is dropped. A different
+For a group with exactly the same trials as a configuration in a
+previous packet, `sameTrialsAsPacket` gives the first packet number.
+A mixed export can repeat a group without repeating the entire
+packet. Either kind of repetition prevents complete coverage. The
+browser flags the later copy. Check the original records before
+counting separate runs. No packet or cost is dropped. A different
 elapsed time makes a distinct record, which still needs review.
 `recordedReviews` lists one-based packet numbers with a consistent
 maintainer review. The review still requires the exact original

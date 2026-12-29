@@ -1147,7 +1147,15 @@ Retest The [connected signer](evidence/README.md#can-a-connected-signer-recover-
 
 Gap The installed runs are scripted on one Mac. Disputes remain unresolved. Independent owners, live costs, Jev access and quality comparisons are open.
 
-Next Check whether the same trials inside a differently composed export can pass the owner comparison twice. Repeat the offline archives with the delayed receipt cases.
+Observed A mixed export repeated the original ten rules cases yet passed the comparison in either file order. Both browser languages showed complete coverage.
+
+Decision Compare the full observations of each configuration independently of the enclosing packet. Identify the first occurrence, keep all rows and flag the later copy.
+
+Retest The [mixed export](evidence/README.md#can-a-repeated-configuration-hide-inside-a-different-packet) failed coverage in both orders on both runtimes. The separate controls kept their original output. Both language tests passed offline.
+
+Gap Identical observations do not establish who ran the trials. Changed or partially overlapping records require separate review. Distinct charges, independent operators and live quality remain unverified.
+
+Next Rehearse the delayed receipt and mixed export changes from source on both supported runtimes. Check the retained comparisons and test counts.
 
 ## Stage 7 · Continuity
 

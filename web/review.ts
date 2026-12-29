@@ -131,6 +131,9 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   const note = (message: string, warn = false) => append(notes, "p", message, warn ? "attention" : "");
   if (review.repeatedPackets.includes(group.packet)) note(tr("Same trials as an earlier set. Check the originals before counting a separate run.",
     "与前一组记录等同。请核对原始记录，不能据此认定为独立演练。"), true);
+  else if (group.sameTrialsAsPacket) note(tr(
+    "This group repeats the trials in packet " + group.sameTrialsAsPacket + ". Check the original records.",
+    "本组与第 " + group.sameTrialsAsPacket + " 份汇总中的同配置记录重复。请核对原始记录。"), true);
   if (skip.unclassified) note(skip.unclassified + tr(" unclassified attempts. Time and cost are retained.", " 次无法分类的尝试，耗时和费用仍计入。"), true);
   if (skip.unknownReads.length) note(tr("Check the status read counts in older exports.", "请核对旧版记录中的状态读取次数。"), true);
   if (group.disputed) note(group.disputed + tr(" disputed receipts. Check their resolution with both owners.", " 份回执有争议，请与双方核对处理结果。"), true);
@@ -188,13 +191,15 @@ function paint() {
   get("source").textContent = sample ? tr("EXAMPLE / SCRIPTED ON ONE MAC", "示例 · 单机脚本演练")
     : data.count + (data.kind === "rooms" ? tr(" ROOM FILES / ONE SET", " 份房间记录 · 合并为一组") : tr(" REVIEW PACKETS", " 份汇总记录"));
   const count = data.sharedOnce.length;
+  const repeatedGroup = data.groups.some(g => g.sameTrialsAsPacket);
   get("headline").textContent = data.repeatedPackets.length ? tr("Repeated sets found", "发现等同的记录组")
+    : repeatedGroup ? tr("Repeated group found", "发现配置组重复")
     : count + (data.groups.length === 1 ? tr("/10 cases recorded once", "/10 个场景有唯一记录")
       : tr("/10 cases recorded once in every group", "/10 个场景在每组各有一份记录"));
   const actions: string[] = [];
-  if (data.repeatedPackets.length) actions.push(tr("Check repeated exports before counting runs.", "先核对重复导出，避免重复计数。"));
+  if (repeatedGroup) actions.push(tr("Check repeated exports before counting runs.", "先核对重复导出，避免重复计数。"));
   if (data.groups.some(g => g.disputed)) actions.push(tr("Check disputed receipts with both owners.", "请双方核对有争议的回执。"));
-  if (!data.completeCoverage && !data.repeatedPackets.length) actions.push(tr("Check missing or ambiguous records by enrollment order before repeating a case.", "按加入顺序核对缺失或无法归类的记录，再考虑是否需要补测。"));
+  if (count < 10 || data.groups.some(g => g.coverage.unclassified)) actions.push(tr("Check missing or ambiguous records by enrollment order before repeating a case.", "按加入顺序核对缺失或无法归类的记录，再考虑是否需要补测。"));
   if (!data.pricesComplete) actions.push(tr("Ask each owner to check missing charges locally.", "请各所有者在本机核对缺失的费用。"));
   if (data.groups.some(g => g.origin !== "local")) actions.push(tr("Automated runs cannot verify independent operators.", "自动演练无法证明两位所有者独立操作。"));
   if (data.groups.some(g => g.missingChecks)) actions.push(tr("Expiry, withdrawal and denial leave checks unfinished by design.", "超时、撤回和拒绝会按预期留下未完成的检查。"));

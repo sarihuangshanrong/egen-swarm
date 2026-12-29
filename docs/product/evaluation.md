@@ -3913,3 +3913,18 @@ a separate delivery, let the real folder win while the manual input has
 focus. Repeated Enter must never confirm. Allow three seconds after
 delivery for the read-only result to have focus and retain the original
 60-second room limit.
+
+### Can a repeated configuration hide inside a different packet?
+
+At `684f0b5`, compare a complete ten-case rules packet with a second
+packet containing the same observations in reversed order alongside
+ten device cases. Reverse packet order and reorder nested keys.
+Allow 30 seconds per CLI or offline Chrome case. Require a nonzero
+comparison status and a localized warning on the repeated group.
+Keep all thirty records, their times, costs, missing checks, verdicts
+and original review status. Do not call either file a duplicate of
+the other. Exact copies of a whole packet still need their own
+warning. Changing one elapsed time or the number of occurrences
+must distinguish the sets. Preserve clean comparisons byte for byte.
+These are synthetic records. No inference, billing or new verified
+delivery is expected. Record attempts, failures and elapsed time.

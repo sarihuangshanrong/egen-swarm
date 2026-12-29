@@ -136,26 +136,28 @@ export function groupOutcomes(report: ReturnType<typeof summarizeOutcomes>) {
 }
 
 export function ownerCosts(report: ReturnType<typeof summarizeOutcomes>) {
-  return groupOutcomes(report).map(trials => {
-    const { origin, inference, decisions, devices } = trials[0]!;
-    const { attempts, verified, missingChecks, launches, elapsedMs, usd, usdPerVerifiedDelivery,
-      disputed, confirmed, missing, repeated, invalid } = summarizeOutcomes(trials).summary;
-    // Historical deliveries with no read count still contribute to costs.
-    // They cannot establish that a direct or recovered case was isolated.
-    const unknownReads = new Set(trials.filter(r => r.verifiedDeliveries && r.exercise?.otherStatusReads === undefined)
-      .map(caseId));
-    const priced = trials.filter(r => r.inference.usd !== null);
-    const knownUsd = priced.length ? priced.reduce((n, r) => n + r.inference.usd!, 0) : null;
-    if (knownUsd !== null && !Number.isFinite(knownUsd)) throw new Error("Invalid priced subtotal");
-    return {
-      origin, pricing: inference.pricing, clients: decisions.configuredClients, devices,
-      rooms: attempts, verified, missingChecks, launches, elapsedMs, disputed, confirmed,
-      coverage: { missing, repeated, unclassified: invalid, unknownReads: expected.filter(id => unknownReads.has(id)) },
-      failedDecisions: trials.reduce((n, r) => n + r.decisions.failed, 0),
-      cancelledDecisions: trials.reduce((n, r) => n + r.decisions.cancelled, 0),
-      unpricedRooms: attempts - priced.length, knownUsd, usd, usdPerVerifiedDelivery,
-    };
-  });
+  return groupOutcomes(report).map(groupCost);
+}
+
+function groupCost(trials: Outcome[]) {
+  const { origin, inference, decisions, devices } = trials[0]!;
+  const { attempts, verified, missingChecks, launches, elapsedMs, usd, usdPerVerifiedDelivery,
+    disputed, confirmed, missing, repeated, invalid } = summarizeOutcomes(trials).summary;
+  // Historical deliveries with no read count still contribute to costs.
+  // They cannot establish that a direct or recovered case was isolated.
+  const unknownReads = new Set(trials.filter(r => r.verifiedDeliveries && r.exercise?.otherStatusReads === undefined)
+    .map(caseId));
+  const priced = trials.filter(r => r.inference.usd !== null);
+  const knownUsd = priced.length ? priced.reduce((n, r) => n + r.inference.usd!, 0) : null;
+  if (knownUsd !== null && !Number.isFinite(knownUsd)) throw new Error("Invalid priced subtotal");
+  return {
+    origin, pricing: inference.pricing, clients: decisions.configuredClients, devices,
+    rooms: attempts, verified, missingChecks, launches, elapsedMs, disputed, confirmed,
+    coverage: { missing, repeated, unclassified: invalid, unknownReads: expected.filter(id => unknownReads.has(id)) },
+    failedDecisions: trials.reduce((n, r) => n + r.decisions.failed, 0),
+    cancelledDecisions: trials.reduce((n, r) => n + r.decisions.cancelled, 0),
+    unpricedRooms: attempts - priced.length, knownUsd, usd, usdPerVerifiedDelivery,
+  };
 }
 
 // The maintainer records the out-of-band review separately, tied to the
@@ -204,8 +206,16 @@ export function compareObservations(validated: { reviewed: boolean; result: Retu
   if (!validated.length) throw new Error("Expected owner observations");
   const recordedReviews = validated.flatMap(({ reviewed }, index) => reviewed ? [index + 1] : []);
   const records = validated.map(({ result }) => result);
-  const groups = records.flatMap((result, index) =>
-    ownerCosts(result).map(group => ({ packet: index + 1, ...group })));
+  // One export can include an earlier comparison alongside new runs.
+  // Compare each whole configuration independently, preserving every row.
+  const firstPacket = new Map<string, number>();
+  const groups = records.flatMap((result, index) => groupOutcomes(result).map(trials => {
+    const packet = index + 1;
+    const key = observationSet(trials);
+    const sameTrialsAsPacket = firstPacket.get(key);
+    if (!sameTrialsAsPacket) firstPacket.set(key, packet);
+    return { packet, ...groupCost(trials), ...(sameTrialsAsPacket && { sameTrialsAsPacket }) };
+  }));
   const sharedOnce = expected.filter(id => groups.every(({ coverage: c }) =>
     !c.missing.includes(id) && !c.repeated.includes(id) && !c.unknownReads.includes(id)));
   const distinctConfigurations = new Set(records.flatMap(r => r.trials.map(configuration))).size;
@@ -217,7 +227,7 @@ export function compareObservations(validated: { reviewed: boolean; result: Retu
     seen.add(observations);
   });
   const completeCoverage = !repeatedPackets.length && sharedOnce.length === expected.length
-    && groups.every(g => !g.coverage.unclassified);
+    && groups.every(g => !g.coverage.unclassified && !g.sameTrialsAsPacket);
   return { distinctConfigurations, repeatedPackets, recordedReviews, completeCoverage, sharedOnce,
     pricesComplete: groups.every(g => g.unpricedRooms === 0), groups };
 }

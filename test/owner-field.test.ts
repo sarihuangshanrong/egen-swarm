@@ -173,11 +173,27 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.ok(!copies.completeCoverage);
     assert.deepEqual(copies.groups.map(g => g.rooms), [10, 10, 10, 10, 10]);
     for (const group of copies.groups.slice(2)) assert.ok(Math.abs(group.knownUsd! - clients.summary.usd!) < 1e-10);
+    const bundled = packet([...rows, ...permuted.slice().reverse()]);
+    for (const pair of [[clients, bundled], [bundled, clients]]) {
+      const overlap = compareOwners(pair);
+      assert.ok(!overlap.completeCoverage);
+      assert.deepEqual(overlap.repeatedPackets, []);
+      assert.equal(overlap.sharedOnce.length, 10);
+      assert.deepEqual(overlap.groups.map(g => g.sameTrialsAsPacket), [undefined, undefined, 1]);
+      assert.deepEqual(overlap.groups.map(g => g.rooms), [10, 10, 10]);
+      for (const g of overlap.groups.filter(g => g.clients === 2)) {
+        assert.equal(g.elapsedMs, clients.summary.elapsedMs);
+        assert.equal(g.missingChecks, clients.summary.missingChecks);
+        assert.ok(Math.abs(g.knownUsd! - clients.summary.usd!) < 1e-10);
+      }
+    }
     const later = structuredClone(priced);
     later[0]!.elapsedMs++;
     const varied = compareOwners([clients, packet(later), packet([...priced, priced[0]]),
       packet([...priced, priced[1]]), packet([priced[0], ...reversed])]);
     assert.deepEqual(varied.repeatedPackets, [5]);
+    assert.deepEqual(varied.groups.map(g => g.sameTrialsAsPacket), [undefined, undefined, undefined, undefined, 3]);
+    assert.ok(compareOwners([packet([...rows, ...later]), clients]).completeCoverage);
     const halves = compareOwners([packet(rows.slice(0, 5)), packet(priced.slice(5))]);
     assert.deepEqual(halves.groups.map(g => g.verified), [2, 2]);
     assert.deepEqual(halves.sharedOnce, []);
@@ -237,6 +253,10 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.equal(ok.status, 0);
     assert.deepEqual(JSON.parse(ok.stdout), JSON.parse(JSON.stringify(both)));
     assert.equal(run(altered).status, 1);
+    const repeatedGroup = run(bundled);
+    assert.equal(repeatedGroup.status, 1);
+    assert.equal(JSON.parse(repeatedGroup.stdout).groups[1].sameTrialsAsPacket, 1);
+    assert.match(repeatedGroup.stderr, /configuration group/);
     for (const invalid of [{ ...clients, summary: { ...clients.summary, verified: 100 } }, { ...clients, code: "hidden-code" }]) {
       const bad = run(invalid);
       assert.equal(bad.status, 1);

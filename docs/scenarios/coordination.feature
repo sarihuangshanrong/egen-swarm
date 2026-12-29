@@ -1137,3 +1137,12 @@ Feature: Finding work and keeping commitments without a lead
     Then only that review switches to manual delivery with no automatic vote
     And the signer can return one discrepancy alongside the peer confirmation
     And late folder delivery cannot replace the signed review or repeat any work
+
+  @ES-09 @ES-21
+  Scenario: A mixed export contains an earlier group of observations
+    Given the requester includes all ten rules observations in two different packets
+    And one packet also contains a distinct device rehearsal
+    When the requester compares the packets in either order
+    Then the later rules group identifies the earlier packet and coverage stays incomplete
+    And neither whole packet is marked as a copy of the other
+    And both rules totals and the device observations remain inspectable
