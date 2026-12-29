@@ -1843,7 +1843,15 @@ Retest [Eight offline comparisons](evidence/README.md#do-two-files-mean-two-room
 
 Gap Anonymous files cannot establish which checks belong to distinct rooms. The reader must still reconcile saved copies against the original attempts.
 
-Next Check whether the repeated work is still apparent to a second reader who gets only the saved set. Preserve the original order, unsigned status and any recorded operator review. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed A recipient who received only the saved set saw a room count and could not compare two rows. The same run reference also appeared twice within one story.
+
+Decision Show the recorded positions and both reasons. Keep the shared citation on the check and the objection. Ship a [two-moment example](acceptance.md#compare-expiry-with-withdrawal) with the offline kit.
+
+Retest [The recipient comparison](evidence/README.md#can-a-recipient-check-both-moments-without-the-original-files) kept both disputed rows and the existing selections across languages. Both example pages showed one check and one challenge citing the same result. The imported set replaced the example.
+
+Gap The example explains the answer. It cannot measure what someone knew on first sight. Separate owners, authorized priced comparisons and independent readers are still needed.
+
+Next Check that an observer can score an unaided explanation of expiry, withdrawal and one shared citation without showing the guided answer first. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

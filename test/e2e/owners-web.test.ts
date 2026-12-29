@@ -2500,6 +2500,56 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.deepEqual(unexpected, []);
   });
 
+  test("Two saves of one scripted room / " + lang, { timeout: 15_000 }, async t => {
+    const dir = mkdtempSync(join(tmpdir(), "egen-expiry-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "example.html");
+    writeFileSync(file, readerKit()[lang === "zh" ? "expiry-zh.html" : "expiry-en.html"]);
+    const browser = await testBrowser(t);
+    const page = await browser.newPage({ viewport: { width, height: 860 } });
+    await page.context().setOffline(true);
+    page.setDefaultTimeout(4000);
+    const unexpected: string[] = [];
+    page.on("request", r => { if (r.url() !== pathToFileURL(file).href) unexpected.push(r.method()); });
+    page.on("pageerror", e => unexpected.push(e.name));
+    const start = performance.now();
+    await page.goto(pathToFileURL(file).href);
+    assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
+    const pair = page.locator("#expiryExample .filePair>div");
+    for (let i = 0; i < 2; i++) {
+      assert.match(await page.innerText("h1"), /Mira.*retest|Mira.*复测/);
+      assert.match(await page.innerText("#expiryExample"), /One scripted room|单机脚本演练/);
+      assert.match(await pair.first().locator(".blocked").innerText(), /still open|仍开放/);
+      assert.match(await pair.last().locator(".blocked").innerText(), /withdrew|撤回/);
+      for (const card of await pair.all()) {
+        assert.equal(await card.locator('[data-step="draft"]').getAttribute("data-member"), "Jules");
+        assert.equal(await card.locator('[data-step="challenge"]').getAttribute("data-member"), "Mira");
+        for (const step of ["clean", "challenge"]) {
+          const line = card.locator('[data-step="' + step + '"]');
+          assert.equal(await line.count(), 1);
+          assert.equal(await line.getByText("run/42", { exact: true }).count(), 1);
+        }
+        assert.doesNotMatch(await card.innerText(), /run\/43/);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.equal(await page.locator("#saveBatch, #saveReview").count(), 0);
+      await page.click("#language");
+    }
+    const trials = JSON.parse(readFileSync(join(import.meta.dirname, "../../web/expiry-boundary.json"), "utf8"));
+    const packet = { started: new Date().toISOString(), ...ownerField(trials) };
+    await page.setInputFiles("#files", { name: "set.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(packet)) });
+    const comparison = page.locator("#operatorReview .fileBasis");
+    await comparison.locator("summary").press("Enter");
+    assert.equal(await pair.count(), 0);
+    assert.match(await comparison.innerText(), /2 records|2 条记录/);
+    await comparison.locator(".blocked").first().waitFor();
+    assert.match(await comparison.locator(".blocked").first().innerText(), /still open|仍开放/);
+    assert.match(await comparison.locator(".blocked").last().innerText(), /withdrew|撤回/);
+    assert.equal(await page.locator("#saveReview").count(), 0);
+    assert.deepEqual(unexpected, []);
+    t.diagnostic(JSON.stringify({ lang, width, elapsedMs: Math.ceil(performance.now() - start) }));
+  });
+
   test("Maintainer checks one original set offline / " + lang, { timeout: 30_000 }, async t => {
     const dir = mkdtempSync(join(tmpdir(), "egen-assessment-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -2549,6 +2599,10 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       assert.equal(await checks.count(), 0);
       assert.equal(await save.count(), 0);
     }
+    const comparison = panel.locator(".fileBasis");
+    assert.equal(await comparison.count(), 1);
+    assert.match(await comparison.innerText(), /9 records|9 条记录/);
+    assert.equal(await comparison.locator("button").count(), 0);
     await open(priced, rules);
     assert.ok(await panel.isHidden());
     const disputed = structuredClone(rows);
@@ -2560,7 +2614,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     await panel.locator(".reviewBasis summary").press("Enter");
     assert.equal(await panel.locator("code").innerText(), source.basis);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.match(await panel.locator(".batchHead strong").innerText(), /10\/10/);
+    assert.match(await panel.locator(":scope > .batchHead strong").innerText(), /10\/10/);
     assert.match(await page.innerText("#headline"), /^0\/10/);
     assert.equal(await checks.count(), 9);
     assert.equal(await panel.locator("input:checked").count(), 0);
@@ -2571,6 +2625,13 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     await details.first().locator("summary").press("Enter");
     await details.first().locator(".decision .contested").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await comparison.locator("summary").press("Enter");
+    const positions = comparison.locator("select");
+    await positions.first().selectOption("3");
+    await positions.last().selectOption("9");
+    assert.equal(await comparison.locator(".contested").count(), 2);
+    assert.equal(await panel.locator("input:checked").count(), 0);
+    assert.ok(await save.isDisabled());
     const download = async (original: typeof priced, disputes: string) => {
       const pending = page.waitForEvent("download");
       await save.press("Enter");
@@ -2613,6 +2674,9 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     }
     await page.click("#language");
     assert.equal(await panel.locator("input:checked").count(), 8);
+    assert.equal(await positions.first().inputValue(), "3");
+    assert.equal(await positions.last().inputValue(), "9");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.ok(await save.isDisabled());
     await checks.last().press("Space");
     assert.ok(await save.isEnabled());
@@ -2631,6 +2695,10 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     for (const pair of [[source, copy], [copy, source]]) {
       await open(...pair);
       assert.equal(await copyStatus(), "matched");
+      assert.match(await comparison.innerText(), /10 records|10 条记录/);
+      await comparison.locator("summary").press("Enter");
+      assert.equal(await positions.first().inputValue(), "0");
+      assert.equal(await positions.last().inputValue(), "1");
       assert.match(await page.innerText("#next"), /independent operation|独立操作/);
       assert.equal(await details.count(), 2);
       assert.match(await details.first().innerText(), /4.*Jules/);

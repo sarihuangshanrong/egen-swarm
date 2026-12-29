@@ -2679,6 +2679,50 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Can a recipient check both moments without the original files?
+
+[Protocol](../product/evaluation.md#does-the-second-reader-still-see-the-original-work) ·
+[Replay](../acceptance.md#compare-expiry-with-withdrawal)
+
+At 7aa4ef5 the file picker offered the comparison. The recipient of
+one saved set saw a room count with no row comparison. Both new
+assertions failed, after 532 and 524 ms. A set can contain several
+saves from a single room. The recipient now sees a record count
+and can compare two rows in the original order. The [example](../../web/expiry-boundary.json)
+contains only the two scripted outcomes from Jules's room below.
+
+All six initial browser checks of the change failed. Four selectors
+also matched a second heading or the example container. The other
+two counted every appearance of run/42 as a launch. The original
+protocol called for one appearance. The check and the challenge both
+refer to that same result. We kept the citation visible for each
+action and required exactly one check and one challenge per story,
+each citing run/42. The sample loader separately checks the public
+outcomes. No run/43 was present.
+
+After narrowing those selectors all six checks passed. The new
+example, language switch and subsequent packet import took 247 ms
+in English at 1,280 pixels and 242 ms in Chinese at 320. The two
+maintainer exercises took 2,190 and 2,179 ms. Each kept the two
+disputed rows in positions four and ten. Switching languages did
+not change the eight selected confirmations. Viewing the pair
+never enabled a review. Two reviewed downloads per language
+preserved their sources. These are synthetic review controls.
+
+The first page still led with instructions for choosing files.
+We opened the revised kit with a question about Mira's retest.
+Opening and switching languages twice took 164 ms in Chinese at
+1,280 pixels and 114 ms in English at 320. Opening the single
+two-row packet and inspecting both reasons took 39 ms in each.
+No external requests or page errors. Replaying these records
+added no launches, deliveries, provider requests or model spend.
+Cost per verified delivery is undefined.
+
+The development check passed 562 offline and 41 CLI tests in
+55,945 ms. After the title and card order changed, type checking
+and all 40 owner web cases passed. The browser suite for that file
+took 95,813 ms with no skips or cancellations.
+
 ## Do two files mean two rooms?
 
 [Protocol](../product/evaluation.md#can-the-same-room-be-counted-twice-after-a-stop) ·

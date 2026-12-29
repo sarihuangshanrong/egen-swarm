@@ -1312,6 +1312,15 @@ Feature: Finding work and keeping commitments without a lead
     Then the review keeps both outcomes even if the work looks alike
 
   @ES-07 @ES-09 @ES-20 @ES-21
+  Scenario: A second reader sees the same recorded work
+    Given a requester sends a saved set with multiple outcomes
+    When a maintainer checks two original rows in another language
+    Then the comparison labels records and preserves the original positions
+    And no comparison can confirm an operator or dismiss a dispute
+    And the offline example shows one scripted room at expiry and after withdrawal
+    And opening a separate file removes the example
+
+  @ES-07 @ES-09 @ES-20 @ES-21
   Scenario: Equal delivery totals come from different owner exercises
     Given two configurations each delivered two verified drafts
     And only one group recovered after a missing reply

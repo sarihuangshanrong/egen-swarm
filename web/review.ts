@@ -75,9 +75,10 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
-const field = !snapshot && /^#(zh|en)-field$/.test(initialView);
+const field = !snapshot && /^#(zh|en)-(field|expiry)$/.test(initialView);
+let exampleOpen = field && initialView.endsWith("-expiry");
 document.body.classList.toggle("field", field);
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|disputes|reader|field|sample-[1-8]))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|disputes|reader|field|expiry|sample-[1-8]))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -118,27 +119,34 @@ function caseLabels() {
   return chinese ? ["正常验收", "回执恢复", "超时", "撤回", "拒绝"] : ["Accepted", "Recovery", "Expiry", "Withdrawal", "Denial"];
 }
 
-function compareFiles(panel: HTMLElement, review: Review, trials: Trial[]) {
+function compareRecords(panel: HTMLElement, review: Review, trials: Trial[]) {
+  const packet = !!review.assessment;
   const basis = append(panel, "div", "", "fileBasis");
   const heading = append(basis, "div", "", "batchHead");
-  append(heading, "strong", tr("Totals across " + trials.length + " files", "按 " + trials.length + " 份文件合计"));
-  append(heading, "button", tr("Choose files again", "重新选择文件")).onclick = () => input.click();
-  append(basis, "p", tr("Multiple saves of one room repeat checks and costs. Keep one final file per room, including stopped attempts.",
-    "同一房间的多次保存会重复计算检查和费用。每个房间只选一份最终记录，也要保留中止的尝试。"));
+  if (packet) {
+    append(heading, "strong", tr(trials.length + " records in this set", "这份汇总含 " + trials.length + " 条记录"));
+    append(basis, "p", tr("Several rows may show the same room. Check the original saves with both owners before adding costs.",
+      "多条记录可能来自同一房间。合计费用前，请与双方核对原始记录。"));
+  } else {
+    append(heading, "strong", tr("Totals across " + trials.length + " files", "按 " + trials.length + " 份文件合计"));
+    append(heading, "button", tr("Choose files again", "重新选择文件")).onclick = () => input.click();
+    append(basis, "p", tr("Multiple saves of one room repeat checks and costs. Keep one final file per room, including stopped attempts.",
+      "同一房间的多次保存会重复计算检查和费用。每个房间只选一份最终记录，也要保留中止的尝试。"));
+  }
 
   // Positions are local to this selection. They never identify a room or change the saved set.
   const comparison = review.comparison ??= { open: false, positions: [0, 1] };
   const details = append(basis, "details");
-  append(details, "summary", tr("Compare two files", "对照两份记录"));
+  append(details, "summary", packet ? tr("Compare two rows", "对照两条记录") : tr("Compare two files", "对照两份记录"));
   const pair = append(details, "div", "", "filePair");
-  const label = (i: number) => tr("File " + (i + 1), "第 " + (i + 1) + " 份");
+  const label = (i: number) => packet ? tr("Row " + (i + 1), "第 " + (i + 1) + " 行") : tr("File " + (i + 1), "第 " + (i + 1) + " 份");
   const selectors: HTMLSelectElement[] = [];
   const sides = comparison.positions.map((position, side) => {
     const card = append(pair, "div");
     if (trials.length === 2) append(card, "b", label(position));
     else {
       const select = append(card, "select");
-      select.setAttribute("aria-label", tr("Comparison file ", "对照记录 ") + (side + 1));
+      select.setAttribute("aria-label", tr("Comparison record ", "对照记录 ") + (side + 1));
       trials.forEach((_, i) => append(select, "option", label(i)).value = String(i));
       select.selectedIndex = position;
       selectors.push(select);
@@ -156,12 +164,8 @@ function compareFiles(panel: HTMLElement, review: Review, trials: Trial[]) {
     const other = selectors[1 - side];
     if (other) Array.from(other.options).forEach((option, i) => option.disabled = i === index);
     const content = sides[side]!;
-    const trial = trials[index]!;
     content.replaceChildren();
-    append(content, "p", usageLine(usageEvidence(trial)) + " · " + amount(trial.inference.usd));
-    explain(content, trial);
-    const stop = content.querySelector(".blocked");
-    if (stop) content.prepend(stop);
+    showRecord(content, trials[index]!);
   }
   details.open = comparison.open;
   details.ontoggle = () => {
@@ -172,6 +176,36 @@ function compareFiles(panel: HTMLElement, review: Review, trials: Trial[]) {
       render(1);
     }
   };
+}
+
+function showRecord(content: HTMLElement, trial: Trial) {
+  append(content, "p", usageLine(usageEvidence(trial)) + " · " + amount(trial.inference.usd));
+  explain(content, trial);
+  const stop = content.querySelector(".blocked");
+  if (stop) content.prepend(stop);
+}
+
+function showExpiryExample() {
+  const example = get("expiryExample") as HTMLDetailsElement;
+  example.replaceChildren();
+  example.hidden = !field || state !== "empty";
+  if (example.hidden) {
+    exampleOpen = false;
+    example.open = false;
+    return;
+  }
+  append(example, "summary", tr("Why keep just one file per room?", "为什么每个房间只保留一份记录？"));
+  append(example, "p", tr("One scripted room on one Mac. Jules wrote the draft. Mira challenged it after one check. The two saves share the same four decisions. No retest ran.",
+    "单机脚本演练，同一房间保存了两次。Jules 提交初稿，Mira 做了一次检查并提出质疑。两份记录里的四次决策相同，复测始终没有启动。"));
+  const pair = append(example, "div", "", "filePair");
+  const rows: Trial[] = JSON.parse(get("fixtures").textContent!).expiry;
+  rows.forEach((trial, i) => {
+    const card = append(pair, "div");
+    append(card, "b", i ? tr("Later · Withdrawal", "后来 · 撤回授权") : tr("Earlier · Reply expired", "先前 · 回复过期"));
+    showRecord(append(card, "div"), trial);
+  });
+  example.open = exampleOpen;
+  example.ontoggle = () => { exampleOpen = example.open; };
 }
 
 function showBatch(batch: ExportSet, review: Review, single: boolean) {
@@ -190,7 +224,7 @@ function showBatch(batch: ExportSet, review: Review, single: boolean) {
   const save = append(heading, "button", tr("Save set · JSON", "保存汇总 · JSON"));
   save.id = "saveBatch";
   if (!single) {
-    compareFiles(panel, review, batch.trials);
+    compareRecords(panel, review, batch.trials);
     const named = batch.trials.flatMap(row => row.contributors ? [row.contributors] : []);
     const work = append(panel, "div", "", "batchWork");
     append(work, "p", tr("Verified deliveries " + s.verified + " · Checks started " + s.launches + " · "
@@ -281,7 +315,8 @@ function downloadPacket(prefix: string, packet: ExportSet & { started: string })
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function showAssessment(assessment: Assessment, multipleGroups: boolean) {
+function showAssessment(assessment: Assessment, review: Review) {
+  const multipleGroups = review.groups.length > 1;
   const { packet, confirmed } = assessment;
   const panel = get("operatorReview");
   panel.hidden = false;
@@ -308,12 +343,13 @@ function showAssessment(assessment: Assessment, multipleGroups: boolean) {
   const unique = orders.length * conditions.length - s.missing.length - s.repeated.length;
   append(head, "strong", tr(unique + "/10 cases occur once in this set", "整份汇总有 " + unique + "/10 个场景各出现一次"),
     checks.allCases ? "reviewRecorded" : "reviewWarning");
-  append(panel, "p", tr("Rooms " + s.attempts + " · Confirmations " + s.confirmed + " · Disputes " + s.disputed,
-    s.attempts + " 个房间 · " + s.confirmed + " 次确认 · " + s.disputed + " 条异议"));
+  append(panel, "p", tr("Records " + s.attempts + " · Confirmations " + s.confirmed + " · Disputes " + s.disputed,
+    s.attempts + " 条记录 · " + s.confirmed + " 次确认 · " + s.disputed + " 条异议"));
   if (checks.allCases && multipleGroups && !current?.copyStatus) append(panel, "p",
     tr("The table compares shared cases across configurations. This review covers the combined set.",
       "上方的对照数只计算各配置共有的场景。这里复核的是整份汇总。"));
   panel.append(basis);
+  if (packet.trials.length > 1) compareRecords(panel, review, packet.trials);
   const disputes = packet.trials.flatMap((row, index) => row.reviews?.disputed ? [{ row, index }] : []);
   for (const { row, index } of disputes) {
     const detail = append(panel, "details", "", "disputeRow");
@@ -906,8 +942,8 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     "与第 " + group.sameTrialsAsPacket + " 份汇总相比，用量或价格有变化。请核对两份导出，避免重复计费。"), true);
   if (skip.unknownReads.length) note(tr("Check the status read counts in older exports.", "请核对旧版记录中的状态读取次数。"), true);
   if (group.disputed) note(group.disputed + tr(" disputed receipts. Check their resolution with both owners.", " 份回执有争议，请与双方核对处理结果。"), true);
-  if (group.unpricedRooms) note(group.unpricedRooms + tr(" rooms have no price. Total and cost per delivery are unknown.",
-    " 个房间缺少价格。总费用与单次核验交付费用未知。") + (group.knownUsd !== null
+  if (group.unpricedRooms) note(group.unpricedRooms + tr(" records have no price. Total and cost per delivery are unknown.",
+    " 条记录缺少价格。总费用与单次核验交付费用未知。") + (group.knownUsd !== null
     ? tr(" Priced subtotal ", " 已知小计 ") + amount(group.knownUsd) : ""), true);
   const price = group.pricing === "gateway-estimate" ? tr("Gateway estimate", "网关估算")
     : group.pricing === "owner-unknown" ? tr("Device cost unknown", "设备费用未知")
@@ -1502,10 +1538,14 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = disputes ? tr("Can we trust the second report?", "第二条记录能直接采信吗？") : claims ? tr("Where did the retest stop?", "复测停在哪一步？") : field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const demo = field && initialView.endsWith("-expiry") && state === "empty";
+  const title = demo ? tr("Why didn’t Mira retest?", "Mira 为什么没能复测？") : disputes ? tr("Can we trust the second report?", "第二条记录能直接采信吗？") : claims ? tr("Where did the retest stop?", "复测停在哪一步？") : field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = field && !current
+  get("guide").textContent = demo
+    ? tr("Jules said the app worked offline. Mira checked, challenged the claim and offered to test again. See what happened to her request.",
+      "Jules 说应用可以离线使用。Mira 实测失败，质疑了初稿，还主动认领了复测。看看这次请求后来发生了什么。")
+    : field && !current
     ? tr("Choose one saved JSON outcome per room, including stops. To check a reviewed copy, select both the original set and the copy.",
       "每个房间选一份已保存的 JSON 记录，保留中止的尝试。核对评审副本时，同时选择原始汇总和副本。")
     : claims
@@ -1579,6 +1619,7 @@ function paint() {
     "Could not verify these records. Check the file types, size, totals and original review. No results retained.",
     "记录未通过核对。请检查文件类型、大小、汇总和原始评审。旧结果已清空。")
     : state === "loading" ? tr("Checking files…", "正在核对文件…") : "";
+  showExpiryExample();
   get("results").hidden = !current && !walkthrough;
   get("source").parentElement!.hidden = !!walkthrough;
   get("groups").replaceChildren();
@@ -1672,8 +1713,8 @@ function paint() {
       : data.copyStatus.kind === "timestamp" ? tr("Same records, different timestamps", "记录相同，汇总时间不同")
       : tr("The records or their order differ", "记录内容或顺序不同");
     get("next").textContent = matched ? tr(
-      "Only the review was added. Rooms and costs appear once. Confirm independent operation and dispute resolution with both owners.",
-      "副本仅新增了评审。房间和费用只展示一次。请与双方核实是否独立操作、异议是否已解决。")
+      "Only the review was added. The set appears once. Confirm independent operation and dispute resolution with both owners.",
+      "副本仅新增了评审。汇总只展示一次。请与双方核实是否独立操作、异议是否已解决。")
       : tr("Keep the review separate. Check the original with both owners before relying on this copy or adding costs.",
         "这份评审不能用于所选原件。请与双方核对原始汇总，暂勿合计费用。");
     if (data.copyStatus.kind === "timestamp") {
@@ -1685,7 +1726,7 @@ function paint() {
     }
   }
   if (data.batch) showBatch(data.batch, data, single);
-  if (data.assessment) showAssessment(data.assessment, data.groups.length > 1);
+  if (data.assessment) showAssessment(data.assessment, data);
   const order = overlap ? [2, 3, 0, 1] : data.groups.map((_, i) => i);
   for (const i of order) showGroup(get("groups"), data.groups[i]!, data.rows[i]!, data);
 }

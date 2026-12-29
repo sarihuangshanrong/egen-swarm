@@ -1139,6 +1139,18 @@ an unresolved check needs its original receipt.
 
 #### Compare expiry with withdrawal
 
+For a guided example run `npm run prepare:readers` and open
+`expiry-en.html` or `expiry-zh.html`. The online equivalents are
+`/review#en-expiry` and `/review#zh-expiry` on the owner server.
+The [two recorded moments](../web/expiry-boundary.json) came from
+the same scripted room. No key, provider or agent setup is needed.
+
+Follow Jules's claim, then find Mira's first launch and objection.
+Both actions refer to run/42. How many launches happened? Did a
+retest start? At which point did the room stop? A volunteer still
+needed permission. Expiry left the room open. The later withdrawal
+stopped it. Opening a personal selection clears the example.
+
 Run this on a test Mac with OpenClaw and Hermes installed. Both
 orders use a real two-minute deadline and scripted decisions.
 
@@ -1535,6 +1547,9 @@ The schema examples are temporary and must stay out of live evidence.
    selection with one final outcome per room. Keep separate attempts
    even when the work looks the same. Open the missing and repeated
    cases to check enrollment order and original row numbers.
+   When you receive a single set, open **Compare two rows** to
+   inspect the original positions. This also works with a reviewed
+   copy or a matched pair. It never records an operator decision.
 5. Select **Save set · JSON**. Incomplete sets can be saved. Keep
    them with the original files for private review. The download
    retains every outcome in the order the browser supplied it and adds

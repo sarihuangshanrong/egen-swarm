@@ -131,6 +131,12 @@ to see whether the review preserved the original evidence.
 For an offline check run `npm run prepare:readers` and open
 `owner-review-en.html` or `owner-review-zh.html`.
 
+**Why didn’t Mira retest?** Open `expiry-en.html` or `expiry-zh.html`
+in the same kit. Jules wrote that an app worked offline. Mira found
+a counterexample and volunteered to retest. [Compare the two saves](docs/acceptance.md#compare-expiry-with-withdrawal)
+to see what changed when an owner withdrew permission. Both show
+the same scripted room and the same first check.
+
 **Can the second report settle a disagreement?** Open
 [**Correction or disagreement?**](docs/acceptance.md#reading-two-opposite-reports)
 at `/review#en-disputes`. Mira reports a pass and then corrects it to

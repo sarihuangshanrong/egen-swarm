@@ -1113,6 +1113,22 @@ and verify that the saved packet still includes all selected files in
 order. Selecting a new single file must clear the previous pair.
 Fail on any network request or filename in the shared view.
 
+### Does the second reader still see the original work?
+
+Open the two scripted moments in one saved set without the original
+files. Compare the count with the known single room. Require row
+numbers, the two different reasons, and no implication that two
+separate attempts are known. Open the same set in English at 320
+pixels and Chinese at 1,280 pixels. Test the opposite widths with a
+synthetic disputed set. The reviewed copy must retain all fields.
+Changing which two records are visible must never change recorded
+confirmations, resolve a dispute or filter the download.
+
+Make the known pair available in the offline kit. Require the kit
+to label the script, show run/42 only once per story and preserve
+the same work on a language switch. A new selection must remove
+the example. Allow five seconds per open, no network or model use.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft
