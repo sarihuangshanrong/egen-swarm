@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Compare [Ren's lookup decisions](evidence/README.md#when-did-ren-need-another-check)
+  in four pairs of examples. The repeat recovered three answers and
+  lost one. The reader separates failed product checks from missing
+  replies. Both runs used ZCode for decisions and synthetic records for
+  answers. Whole-record rules answered all eight questions.
+
 - Read [the original proposals and peer reviews](evidence/README.md#what-did-the-two-agents-actually-write) in English or Chinese. A requester can compare a challenge, an endorsement and three missing replies offline. Both clients used the same model on one Mac. A separate [invitation change](evidence/README.md#did-the-specific-invitation-restore-the-missing-check) preserved both earlier stalls and the two automated recoveries.
 
 - The release-note demo lets volunteers compete for the same check,
@@ -120,18 +126,23 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [offline room review](evidence/README.md#can-each-clean-archive-reconstruct-an-unfinished-room)
-at `e31f3fc` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [lookup review](evidence/README.md#can-a-clean-archive-reproduce-rens-review)
+at `073aef5` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 450 files and matched byte for
+dependencies. The archives contained 455 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 497/497 | 41/41 | 52/52 | 4/4 |
-| 26.15.0 | 11.21.3 | 497/497 | 41/41 | 52/52 | 4/4 |
+| 22.19.0 | 10.9.3 | 499/499 | 41/41 | 52/52 | 4/4 |
+| 26.15.0 | 11.21.3 | 499/499 | 41/41 | 52/52 | 4/4 |
+
+At `073aef5` the first three Node 22 archive attempts failed in
+the device or folder browser tests. A fourth complete run passed
+unchanged. Isolated device and folder tests also passed. The cause
+is unresolved. Keep this reliability issue open for release review.
 
 At `3a24d59` the first Node 22 archive failed during acceptance without identifying
 the failing case. A separate clean acceptance run and a fresh archive

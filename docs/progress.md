@@ -1213,7 +1213,17 @@ Retest The [offline room checks](evidence/README.md#does-the-saved-room-show-unf
 
 Gap Human comprehension, two independent operators, working Jev access, verified rates and an authorized matched comparison remain outstanding. Signed automatic approvals and gateway estimates cannot establish these results.
 
-Next Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Record the first incorrect inference and repeat after correcting the display.
+Observed The direct release and mixed controls could not use the same settings as the completed ZCode transfer exercise. The first live controls then exposed three missed opportunities in six successful releases. Only five of eight mixed questions received an exact citation.
+
+Decision Give both evidence assessors the same definitions. Require one complete match. Keep historical results and prevent the reviewer from combining policies or output settings. Show Ren's real judgment and the synthetic lookup separately from the two writers.
+
+Retest The [new evidence](evidence/README.md#when-did-ren-need-another-check) covers 48 real ZCode calls, zero Jev requests and four complete matrices including controls. All release checks finished. Cited answers rose to seven of eight with four archive reads. The model cost per cited answer rose too. Exact rules kept all eight answers. The second run lost a previously correct French answer. Both offline browser checks passed.
+
+Retest Both [clean source archives](evidence/README.md#can-a-clean-archive-reproduce-rens-review) reproduced the reader and rejected direct-only evidence at the matched comparison gate. The Node 22 archive passed on its fourth attempt. Three browser failures remain unexplained.
+
+Gap A successful lookup can reveal a failed product test. An unanswered question can hide a passing result. Independent readers still need to demonstrate that they understand this difference. The separate owner and Jev dependencies remain open.
+
+Next Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

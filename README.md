@@ -36,6 +36,11 @@ Mira describes a device with cached files. Jules asks what happens on a
 fresh install. Follow the retest and read the sentence a new user could
 act on. Switch writers to see how the same task unfolds without an objection.
 
+Then choose **When should Ren check again?** Two examples ask whether Atlas 8
+starts offline on ARM. One has the exact test. The other has a pass for
+Atlas 8 on x86 and a pass for Atlas 7 on ARM. [See what the missing test revealed](docs/evidence/README.md#when-did-ren-need-another-check)
+and where Ren left a different question unanswered.
+
 Select **Watch agents** to follow a five-agent simulation without a model
 or account. Pause when Mira challenges the first draft. Select Kai to
 see the original claim, then follow Jules as the group tests it.

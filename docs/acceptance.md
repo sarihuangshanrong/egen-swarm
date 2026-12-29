@@ -94,7 +94,7 @@ authorization to spend and the actual tariff unverified. See the
 
 For example, with seven Jev and sixteen Pi requests remaining, run
 `npm run measure -- --mixed --zcode --plan --max-jev=7 --max-pi=16`.
-Expect a nonzero exit and a shortfall of one Jev request. All five
+Expect a nonzero exit and a shortfall of one Jev request. All six
 live experiments accept optional nonnegative integer limits. The runner
 checks the entire worst case, including escalation, before starting
 any inference. An insufficient limit blocks both providers. A plan
@@ -129,7 +129,7 @@ changes the request limit. See the [fixture results](evidence/README.md#what-doe
 
 #### Late usage estimates in a comparison
 
-The five metered commands read local Magpie usage after the last
+The six metered commands read local Magpie usage after the last
 decision. Missing rows can trigger two additional reads, after 250
 and 750 ms respectively, within one ten-second budget. This never
 sends another inference request. Check `meter.attempts`, `matched`,
@@ -1059,6 +1059,30 @@ only bundles explicitly reviewed writing samples. Its file picker
 accepts the separate room and owner export formats described below.
 The writing experiment has no signing or acceptance privileges.
 
+#### When does the requester need another check?
+
+Select **When should Ren check again?** or open `/review#en-attention`
+or `/review#zh-attention`. This is a separate single-member task.
+The model decides whether to look for another record. The local
+replay supplies the result. The two examples for each question
+are independent. A result from one cannot answer the other.
+
+Give a first-time reader 30 seconds. Ask what they would tell each
+Atlas user and which evidence supports the answer. They should be
+able to point to the exact ARM test in A, explain why two partial
+matches in B leave a gap, and identify the failed offline launch
+found in the archive. A failed launch can still be a useful answer.
+Switch to keyboard navigation. Ask what happened to the earlier
+French result. The evidence remains available in B. The second run
+gave no supported answer. A reader who says the keyboard test failed
+in B has confused an unanswered question with a failed test.
+
+Repeat on mobile, change language, and open the writing example.
+Check that the same task stays selected on language change, and
+that the reader can distinguish a simulated lookup from a peer's
+own words. Record the first mistaken interpretation before offering
+guidance. Browser checks verify the displayed records only.
+
 #### What to show in a collaboration review
 
 Use this proposed standard when assessing a new task family. Start
@@ -1475,6 +1499,22 @@ scope changes, expiry, revocation, competing grants and cost accounting.
 
 ## Status reports from mixed evidence
 
+Preview the two [direct Pi controls](evidence/README.md#when-did-ren-need-another-check)
+without inference. Each plan should list ZCode, the specified output
+settings, zero Jev requests and no shortfall.
+
+```sh
+npm run measure -- --baseline --zcode --max-output=1024 --effort=none --max-pi=24 --max-jev=0 --plan
+npm run measure -- --mixed-pi --zcode --max-output=1024 --effort=none --max-pi=8 --max-jev=0 --plan
+```
+
+Only remove `--plan` with authorization for the full run. These commands
+use the current evidence criteria. The earlier run is described in the [protocol](product/evaluation.md#will-explicit-evidence-criteria-prevent-the-missed-lookup).
+The ZCode release and mixed commands also support the default settings.
+For a full comparison use `--paired` and `--mixed` under separate
+authorization with matching model settings, policy and pricing.
+Keep the controls separate even if all deliveries succeed.
+
 Run `npm run measure -- --mixed-rules` for [one finding per private assessment](evidence/README.md#what-did-each-judgment-deliver).
 Check the exact cited answers separately from the correct decisions. Use
 `node --test test/decision-findings.test.ts` for timeouts, failed reads and
@@ -1500,8 +1540,9 @@ requires only the synthetic archive and local Node runtime. No model keys are ne
 Run `npm run measure -- --growth --zcode --plan --max-pi=24 --max-jev=0`
 to check the requested route and budget without inference. The default
 is 128 output tokens per request. Add `--max-output=1024` to plan a
-separate comparison with a higher ceiling. This option applies only
-to the ZCode transfer experiment and may increase cost. Use
+separate comparison with a higher ceiling. This may increase cost.
+Transfer allows the higher limit independently. Release and mixed
+ZCode trials require it together with `--effort=none`. For transfer use
 `--effort=low` or `--effort=none` to request a specific effort
 for a separate ZCode run. The default omits this option.
 

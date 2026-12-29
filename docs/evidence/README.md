@@ -7,6 +7,7 @@ agent has developed a new skill. The agents, tasks and tools are synthetic. The 
 elapsed times and Magpie usage records are real.
 
 Start with the [requester view](#can-a-requester-explain-the-revision),
+[Ren's decisions](#when-did-ren-need-another-check),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
@@ -3227,16 +3228,19 @@ Live commands may incur charges. Only the controls and progress report below run
 | `npm run measure:history` | Offline correction, withdrawal and disagreement over two checks. |
 | `npm run measure -- --history` | Optional live history comparison. Requires a positive Jev tariff. Up to 24 Jev and 48 GLM requests. |
 | `npm run measure -- --mixed-rules` | Eight decisions and associated findings per offline policy. No credentials or gateway needed. |
+| `npm run measure -- --mixed-pi` | Three controls plus direct Pi. Up to 8 GLM requests and zero Jev requests. |
 | `npm run measure -- --mixed` | The same controls plus matched live routes. Up to 8 Jev and 16 GLM requests. |
 | `npm run measure -- --growth` | Six labeled judgments under four conditions. 24 GLM requests. |
 | `npm run progress` | Recalculate published outcomes and inspect gaps offline. |
 
-For the five live `measure` commands, append `--plan` to read the local
+For the six live `measure` commands, append `--plan` to read the local
 model list and check configuration without starting inference or reading
 usage. The default Pi route remains Zhipu. Append `--zcode` to select
 the exact ZCode model for both direct calls and escalations. ZCode
 comparisons with Jev require a positive tariff. Keep the same Magpie
-route and Jev pricing basis for paired and mixed evidence. The desk setting does not change these
+route, output settings, evidence policy and Jev pricing basis for
+paired and mixed evidence. See the [ZCode controls](../acceptance.md#status-reports-from-mixed-evidence)
+for the explicit settings. The desk setting does not change these
 experiments. Removing `--plan` can incur the full request counts above.
 Use [per-run allowances](../acceptance.md#checking-the-request-allowance)
 to reject a comparison that may exceed the remaining approved requests.
@@ -6938,3 +6942,126 @@ configurations, older CLI comparison bytes and all 35 indexed
 continuity scenarios. These checks used local fixtures. The results
 cannot verify independent ownership, comprehension or live pricing.
 The source revision predates this documentation update.
+
+## When did Ren need another check?
+
+**2026-12-29 · Real ZCode judgments, synthetic records and local replay.**
+In [the reader](../acceptance.md#when-does-the-requester-need-another-check)
+select offline launch. Someone asks about Atlas 8 on ARM. In one
+example a single record already confirms it. Ren initially asked for
+another read and later reused that record. In the other example Atlas
+8 passed on x86 and Atlas 7 passed on ARM. Neither answers the question.
+Both times a lookup found a failed launch on Atlas 8 for ARM. Reporting
+that failure with its source counts as a useful answer.
+
+The earlier release command rejected the ZCode settings used for
+transfer. The mixed command required Jev even to study direct Pi.
+Both limitations were reproduced before inference. The new direct
+controls keep the same order, tasks and deadlines as their respective
+comparisons. The first live run exposed another problem. Pi received
+three permitted choices without their definitions. The retest used
+the same criteria for both evidence assessors, requiring a whole
+record. Neither the frozen key nor the archive entered the prompt.
+See the [first protocol](../product/evaluation.md#does-waiting-leave-the-requester-with-an-unsupported-answer)
+and the [retest protocol](../product/evaluation.md#will-explicit-evidence-criteria-prevent-the-missed-lookup).
+
+| Mixed assessment | Correct choices | Missed lookups | Unnecessary lookups | Uncertain | Reads | Exact answers | ms per answer | Estimated model USD per answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Always look up, first / repeat | 4/8 | 0 | 4 | 0 | 8 | 8/8 | 56.84 / 56.01 | 0 |
+| Combine fields, first / repeat | 4/8 | 4 | 0 | 0 | 0 | 4/8 | 2.05 / 2.04 | 0 |
+| Match one record, first / repeat | 8/8 | 0 | 0 | 0 | 4 | 8/8 | 27.62 / 27.59 | 0 |
+| [Direct Pi](2026-12-29-mixed-pi-zcode.json) | 4/8 | 1 | 1 | 3 | 4 | 5/8 | 2,048.73 | 0.00003660 |
+| [Direct Pi with criteria](2026-12-29-mixed-pi-zcode-retest.json) | 7/8 | 0 | 0 | 1 | 4 | 7/8 | 1,774.77 | 0.00004614 |
+
+Each report contains 32 decisions across four arms. Uncertain decisions
+can also miss a lookup. All decisions finished within 15 seconds and
+each local replay within five seconds. No provider ran during replay.
+The eight model decisions took 1,253 ms on average initially and
+1,525 ms on repeat. Model cost per correct decision was USD 0.00004575
+and 0.00004614 respectively. Time per answer counts every decision
+and replay, divided by the number of exact answers. Results include
+a regression. The second run recovered both Cedar answers and the
+already covered Harbor answer. It no longer delivered the existing
+French keyboard result on Flora 3. This was an unanswered question.
+The separate lookup case still found a failed keyboard test.
+The simple whole-record rule performed best on these structured inputs.
+
+### Did successful releases conceal missed participation?
+
+| Six releases per arm | Verified | Missing checks | Missed opportunities | Model requests | ms per delivery | Estimated model USD per delivery |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rules, first / repeat | 6/6 | 0 | 0/16 | 0 | 4.17 / 4.50 | 0 |
+| [Direct Pi](2026-12-29-baseline-zcode.json) | 6/6 | 0 | 3/16 | 16 | 1,468.33 | 0.00004933 |
+| [Direct Pi with criteria](2026-12-29-baseline-zcode-retest.json) | 6/6 | 0 | 0/16 | 16 | 1,677.83 | 0.00008083 |
+
+Each matrix used five simulated peers and one owner. Six cases per
+arm covered single, open and reminders in both orders. Each release
+had exactly two executions and a reviewed result with both citations
+within 30 seconds. The initial missed opportunities occurred in both
+single orders and forward reminders. One was uncertain. Other peers
+still covered the checks. Zero missed opportunities on repeat changed
+neither total deliveries nor the number of executions.
+
+All four runs used Magpie ZCode GLM-5.3-Flash, 1024 output tokens
+and effort none. Each run matched every Pi request in one usage
+export. Initial release and mixed estimates were USD 0.000296
+and 0.000183 for 1,657 and 1,062 tokens. Retests were USD 0.000485
+and 0.000323 for 3,014 and 1,835 tokens. All 48 calls completed.
+The combined USD 0.001287 is an estimate from Magpie, excluding
+infrastructure and labor. There were zero Jev requests. No matched
+savings or independent operator result follows from these controls.
+One repeat on known inputs cannot isolate the effect of the criteria.
+
+### Can a reviewer distinguish the two results?
+
+The reader derives the displayed answers from the redacted trials
+and checks them against the same public synthetic packets. Chrome
+opened all four pairs offline at 1280 pixels in English and 320 in
+Chinese. Language changes retained the keyboard example. Neither
+review made an unexpected request. Both standalone local copies
+also opened offline in Chinese at 1280 and 390 pixels. The first
+local export changed the default language script after computing
+the content security policy. Chrome correctly refused it. Generating
+the digest from the final script fixed that copy. The served and
+self-contained reviews then showed identical stories for writing and
+lookup in both languages at both sizes. These observations
+verify the display. Independent readers have yet to explain the
+examples without prompting.
+
+### Can a clean archive reproduce Ren's review?
+
+The Node 26.15.0 archive passed on the first run. Three fresh
+Node 22.19.0 attempts on the same revision failed in the browser
+suite. The first reported the device loop without a case identifier.
+The second reached folder cutover after completing disconnect.
+The third identified the delayed writer receipt case. Playwright
+timed out after 16 seconds trying to click the second approval at
+`owner-device.test.ts` line 366. This precedes the delayed receipt
+itself. A timeout does not identify a failed signing operation.
+
+A separate clean source export with a disposable home passed all
+23 device tests in 175,933 ms and all nine folder tests in 87,107 ms
+under Node 22. The isolated cutover preserved the original check
+and executed each launch once in 7,090 ms. The delayed writer case
+recorded both checks and a verified delivery in 13,153 ms. The
+intermittent failures remain unexplained. The archive tests use local
+fixtures and cannot establish real independent ownership.
+
+A fourth Node 22 archive run passed unchanged. Each passing archive
+of `073aef5` included all 455 tracked files and matched the independent
+export with SHA-256
+`5c58b0c778fe17f93299a612fb194602b027e5efd40091d3092bee11bfb0f7fa`.
+
+| Node | npm | Install ms | Acceptance ms | Rollback ms |
+| --- | --- | ---: | ---: | ---: |
+| 22.19.0 | 10.9.3 | 1,629 | 233,125 | 422 |
+| 26.15.0 | 11.21.3 | 1,656 | 240,234 | 400 |
+
+Both completed 499 unit and integration tests, 41 CLI tests,
+52 browser tests and four previous-host checks within five minutes
+per stage. Both unpacked archives reproduced Ren's evidence,
+including the missing French result, and rejected an attempted
+Stage 6 promotion. Each retained all 35 indexed continuity cases,
+the previous CLI comparison bytes, five original writing attempts
+and three incomplete room snapshots. These results cover the code
+revision preceding this documentation update.
