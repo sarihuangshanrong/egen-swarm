@@ -96,8 +96,8 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [device review](evidence/README.md#can-the-device-review-be-reproduced-offline)
-at `874926e` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [public reply viewer](evidence/README.md#can-the-public-reply-viewer-be-reproduced-offline)
+at `c4a7ec8` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
 dependencies. The archives contained 433 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
@@ -138,7 +138,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 84,731 ms to spare.
+The successful minimum runtime check finished with 81,970 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

@@ -1135,7 +1135,11 @@ Retest The [public reply checks](evidence/README.md#can-a-visitor-trace-a-public
 
 Gap The viewer covers two public simulations. Live agreement, Jev access and measured pricing remain outstanding.
 
-Next Verify the public reply viewer on both runtimes. Test a missing receipt while the signer's own folder still looks connected.
+Retest Both [public reply archives](evidence/README.md#can-the-public-reply-viewer-be-reproduced-offline) matched Git and reproduced the same ten-case comparisons. All 32 layout checks passed across eight widths and two languages.
+
+Gap These results cover one Mac and scripted public examples. Independent owners, pricing, live quality and the prior intermittent failures remain open.
+
+Next Keep the signer's device folder connected while withholding the accepted receipt from that folder. Try the original host code manually on both devices. Check that a wrong recipient cannot displace the signed approval, the other review survives and no decision or check repeats.
 
 ## Stage 7 · Continuity
 
@@ -1296,5 +1300,7 @@ Gap A development checkpoint cannot establish independent operator results or re
 Retest The discovery revision passed the offline matrix on both versions. The read-only repository check still returned disabled for private vulnerability reporting.
 
 Retest The [agent viewer revision](evidence/README.md#can-the-agent-viewer-be-reproduced-offline) passed 572 acceptance and four rollback checks on each runtime after an unexplained Node 26 folder failure. This is a development checkpoint on one Mac.
+
+Retest The [public reply viewer](evidence/README.md#can-the-public-reply-viewer-be-reproduced-offline) at `c4a7ec8` passed 575 acceptance and four previous-host checks per runtime. The smaller acceptance margin was 81,970 ms. This revision remains a local development checkpoint.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

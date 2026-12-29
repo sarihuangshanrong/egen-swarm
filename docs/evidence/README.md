@@ -6159,3 +6159,33 @@ ran and no verified delivery or external check was expected. A
 separate incoming pairing interrupted the viewer without granting
 access in 4696 ms. These two scripted stories establish no live
 relationship or private intent.
+
+## Can the public reply viewer be reproduced offline?
+
+The two offline exports of `c4a7ec8` passed on the first attempt on
+macOS 15.2 arm64. The 433 paths matched Git and the archives matched
+a fresh export at SHA-256
+`16aa9400d8ef95c2c2fb81e2e888cfca808455ac17168c5520dbbe44eaa589cf`.
+
+| Node | Install ms | Acceptance ms | Rollback ms | Unit + CLI + browser | Prior host |
+| --- | ---: | ---: | ---: | --- | --- |
+| 26.15.0 | 1654 | 209320 | 394 | 487 + 41 + 47 | 4 |
+| 22.19.0 | 1624 | 218030 | 407 | 487 + 41 + 47 | 4 |
+
+Both extracted ten-case comparisons matched
+`64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
+Each retained four verified drafts, twelve missing checks and
+eight launches per group under the original rules or device fixture
+pricing of USD 0 per verified draft. The export and comparison made
+no live inference or new delivery.
+
+In the running scripted preview the Chinese desktop and mobile views
+both opened the objection at event seven, rewound to event four,
+opened the rehearsal and exposed setup without a write. A separate
+Chrome layout probe inspected the objection and revision at widths
+320, 390, 580, 600, 768, 960, 1280 and 1440 px in each language.
+All 32 checks found a visible arc, a quote within the dialog width,
+no horizontal overflow and no overlapping avatars. The Chinese
+pass took 725 ms and the English pass 547 ms. These are simulated
+viewports on one Mac. The two previous archive failures and the
+overlapping acceptance timeout remain unexplained.
