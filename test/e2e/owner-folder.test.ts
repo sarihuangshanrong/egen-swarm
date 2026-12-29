@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { recordRoomCommand } from "./fixtures/check-progress.ts";
 import type { Page } from "playwright-core";
-import { testBrowser } from "./fixtures/test-browser.ts";
+import { scriptedBrowser } from "./fixtures/test-browser.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
@@ -17,7 +17,7 @@ test("Private folder transport keeps decisions with the two signers",
       return checkBrowser(scope, signal);
     });
     t.after(app.close);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     // Exercise Chrome's file implementation in an isolated test profile.
     // Substitute only the picker. No real user directory is ever opened.
     async function select(page: Page, folder: string, member: string) {
@@ -344,7 +344,7 @@ for (const name of ["Mira", "Jules"] as const) {
         });
         // A timeout can leave newPage pending and skip the body's finally block.
         t.after(app.close);
-        const browser = await testBrowser(t);
+        const browser = await scriptedBrowser(t);
         let actionMs = 0;
         t.after(() => {
           const wallMs = Math.ceil(performance.now() - start);
@@ -465,7 +465,7 @@ test("Stopping a folder operation preserves manual keys and ignores late reads a
     const { owner } = await import("../fixtures/owner-field.ts");
     const app = await startOwners(0);
     t.after(app.close);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const posts: string[] = [];
     for (const member of ["Mira", "Jules"] as const) {
       const zh = member === "Jules";

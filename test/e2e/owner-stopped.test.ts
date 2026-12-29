@@ -5,7 +5,7 @@ import { compareClaim, compareStoppedCheck, compareExpiredCheck, stoppedReview }
 import { outcome, select } from "./fixtures/device-pages.ts";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Page } from "playwright-core";
-import { testBrowser } from "./fixtures/test-browser.ts";
+import { scriptedBrowser } from "./fixtures/test-browser.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { checkBrowser, type BrowserMilestones } from "../../scripts/desk-browser.ts";
 import { ownerField } from "../../scripts/owner-field.ts";
@@ -84,7 +84,7 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
     }, undefined, "scripted");
     t.after(app.close);
     step = "launch Chrome";
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const open = async (url: string, role: "requester" | Member) => {
       step = `${role} tab`;
       const page = await browser.newPage({ locale: "en-US", viewport: { width: reverse ? 320 : 1280, height: 840 } });

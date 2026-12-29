@@ -10,7 +10,7 @@ import type { Page } from "playwright-core";
 import { launchChrome } from "../../scripts/chrome.ts";
 import { checkProgress } from "./fixtures/check-progress.ts";
 import { outcome as savedOutcome } from "./fixtures/device-pages.ts";
-import { testBrowser } from "./fixtures/test-browser.ts";
+import { scriptedBrowser } from "./fixtures/test-browser.ts";
 import { DecisionFailure } from "../../scripts/desk-model.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { zcodeModel } from "../../src/magpie.ts";
@@ -19,6 +19,34 @@ import { readerKit } from "../../scripts/prepare-readers.ts";
 import { compareOwners, ownerField, reviewedField } from "../../scripts/owner-field.ts";
 import { caseId } from "../../scripts/owner-observations.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
+
+test("Scripted owner pages discard state between tests on the same origin",
+  { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const url = "http://127.0.0.1/fixture";
+    let prior: Page | undefined;
+    for (const pass of ["seed", "revisit"]) {
+      await t.test(pass, async child => {
+        const browser = await scriptedBrowser(child);
+        const page = await browser.newPage();
+        await page.route(url, route => route.fulfill({ contentType: "text/html", body: "<title>Room</title>" }));
+        await page.goto(url);
+        if (pass === "seed") {
+          prior = page;
+          await page.evaluate(() => {
+            localStorage.setItem("room", "first");
+            document.cookie = "role=first";
+          });
+          assert.deepEqual(await page.evaluate(() => [localStorage.getItem("room"), document.cookie]), ["first", "role=first"]);
+        } else {
+          assert.ok(prior && prior.isClosed());
+          const chrome = page.context().browser()!;
+          assert.ok(chrome === prior.context().browser());
+          assert.equal(chrome.contexts().length, 1);
+          assert.deepEqual(await page.evaluate(() => [localStorage.getItem("room"), document.cookie]), [null, ""]);
+        }
+      });
+    }
+  });
 
 for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specific", "both", "no-check", "solo", "solo-reverse", "incomplete", "unusable", "earlier", "earlier-reverse", "double"] as const) {
   test("Requester invites a volunteer after a lost reply / " + outcome,
@@ -61,7 +89,7 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
         },
       });
       t.after(app.close);
-      const browser = await testBrowser(t);
+      const browser = await scriptedBrowser(t);
       const host = await browser.newPage({ locale: "en-US", viewport: { width, height: 844 } });
       host.setDefaultTimeout(5000);
       const actions: string[] = [];
@@ -1217,7 +1245,7 @@ test("Requester partial pricing agrees with the room report in both orders",
   { timeout: 48_000, skip: process.platform !== "darwin" }, async t => {
     const { owner } = await import("../fixtures/owner-field.ts");
     const { outcome } = await import("./fixtures/device-pages.ts");
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     for (const failed of ["openclaw", "hermes", "both", "withdraw"] as const) await t.test(failed, async t => {
       const started = performance.now();
       let launches = 0, reads = 0, turns = 0;
@@ -1326,7 +1354,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const begin = performance.now();
     const app = await startOwners(0);
     t.after(app.close);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const context = await browser.newContext({ viewport: { width, height: 810 }, reducedMotion: "reduce" });
     const unexpected: string[] = [];
     let loaded = false;
@@ -2053,7 +2081,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const start = performance.now();
     const app = await startOwners(0);
     t.after(app.close);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const page = await browser.newPage({ viewport: { width, height: 810 } });
     page.setDefaultTimeout(3500);
     const unexpected: string[] = [];
@@ -2217,7 +2245,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 1280], ["zh", 320], ["en", 320
     const dir = mkdtempSync(join(tmpdir(), "egen-single-reader-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     for (const [file, text] of Object.entries(readerKit())) writeFileSync(join(dir, file), text);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const observer = await browser.newPage({ viewport: { width, height: 840 } });
     const context = observer.context();
     context.setDefaultTimeout(4000);
@@ -2372,7 +2400,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const file = join(dir, "reader.html");
     writeFileSync(file, readerKit()[lang === "zh" ? "reader-zh.html" : "reader-en.html"]);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const page = await browser.newPage({ viewport: { width, height: 840 } });
     await page.context().setOffline(true);
     page.setDefaultTimeout(4000);
@@ -2518,7 +2546,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     const filename = lang === "zh" ? "disputes-zh.html" : "disputes-en.html";
     const file = join(dir, filename);
     writeFileSync(file, readerKit()[filename]);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     await page.context().setOffline(true);
     const unexpected: string[] = [];
@@ -2571,7 +2599,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const file = join(dir, "example.html");
     writeFileSync(file, readerKit()[lang === "zh" ? "expiry-zh.html" : "expiry-en.html"]);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     await page.context().setOffline(true);
     page.setDefaultTimeout(4000);
@@ -2622,7 +2650,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     const filename = lang === "zh" ? "owner-review-zh.html" : "owner-review-en.html";
     const file = join(dir, filename);
     writeFileSync(file, readerKit()[filename]);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     await page.context().setOffline(true);
     page.setDefaultTimeout(4000);
@@ -2876,7 +2904,7 @@ for (const reverse of [false, true]) {
       });
       t.after(app.close);
       t.after(progress.release);
-      const browser = await testBrowser(t);
+      const browser = await scriptedBrowser(t);
       const page = await browser.newPage({ locale: "en-US", viewport: { width: reverse ? 320 : 1280, height: 844 } });
       page.setDefaultTimeout(6000);
       page.on("request", r => {
@@ -2940,7 +2968,7 @@ for (const lang of ["zh", "en"]) {
     const dir = mkdtempSync(join(tmpdir(), "egen-reader-limit-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     for (const [file, text] of Object.entries(readerKit())) writeFileSync(join(dir, file), text);
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const page = await browser.newPage({ viewport: { width: 320, height: 680 } });
     page.setDefaultTimeout(4000);
     const unexpected: string[] = [];

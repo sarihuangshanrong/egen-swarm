@@ -2117,4 +2117,12 @@ Retest [Both source archives](evidence/README.md#can-both-archives-reproduce-the
 
 Gap This is a single-machine development rehearsal. Independent collaboration, matched live prices and maintainer review of a selected release revision remain open.
 
+Observed The first Node 22 archive at 7038acd timed out during browser acceptance. Node 26 finished with 6,425 ms left.
+
+Decision Reuse the Chrome process only for scripted owner pages within a test file. Preserve fresh contexts, real browser launches for offline checks, installed client isolation and the original deadlines.
+
+Retest [Seven focused checks](evidence/README.md#can-both-archives-reproduce-the-saved-set-checks) passed on Node 22. The interrupted receipt case also passed alone before changing the fixture.
+
+Gap The interruption remains unexplained. Rehearse both complete archives before updating the matrix.
+
 Next After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

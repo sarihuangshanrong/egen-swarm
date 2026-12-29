@@ -16,7 +16,7 @@ export function stoppedReview() {
       assert.ok(!copies.has(member));
       copies.set(member, { raw, deliver });
     },
-    async compare(browser: Browser, host: Page, pages: Map<Member, Page>, writer: Member, checker: Member,
+    async compare(browser: Pick<Browser, "newPage">, host: Page, pages: Map<Member, Page>, writer: Member, checker: Member,
       reverse: boolean, invalid: boolean) {
       const start = performance.now();
       const elapsed = () => Math.ceil(performance.now() - start);
@@ -96,7 +96,7 @@ export function stoppedReview() {
 
 // Let the challenger wait. Only a separate public invitation can bring
 // the writer back for this retest. Compare every surface in the same room.
-export async function compareClaim(browser: Browser, host: Page, pages: Map<Member, Page>,
+export async function compareClaim(browser: Pick<Browser, "newPage">, host: Page, pages: Map<Member, Page>,
   writer: Member, checker: Member, scenario: "unclaimed" | "claimed" | "claimed-reverse" | "interrupted",
   dispatched: Promise<void>) {
   const owner = pages.get(writer)!;
@@ -125,7 +125,7 @@ export async function compareClaim(browser: Browser, host: Page, pages: Map<Memb
     open ? "open" : launched ? "writer" : "claimed", reverse ? writer : checker);
 }
 
-export async function compareExpiredCheck(browser: Browser, host: Page, owner: Page, checker: Member,
+export async function compareExpiredCheck(browser: Pick<Browser, "newPage">, host: Page, owner: Page, checker: Member,
   reverse: boolean, realTime: boolean, cleared: () => Promise<void>) {
   assert.ok(await owner.isVisible("#stop"));
   if (realTime) assert.equal(await owner.locator("#output,#showReply").count(), 0);
@@ -171,7 +171,7 @@ export async function compareExpiredCheck(browser: Browser, host: Page, owner: P
   }
 }
 
-export async function compareStoppedCheck(browser: Browser, host: Page, pages: Map<Member, Page>,
+export async function compareStoppedCheck(browser: Pick<Browser, "newPage">, host: Page, pages: Map<Member, Page>,
   writer: Member, checker: Member, reverse: boolean, state: "open" | "claimed" | "writer" | "checker" | "first" | "approval", withdrawing: Member,
   afterSave?: () => Promise<void>, expiredReview?: Buffer) {
   const owner = pages.get(writer)!, peer = pages.get(checker)!;

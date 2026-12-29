@@ -10335,6 +10335,36 @@ Jev key, with no configured per-request rate. The seven remaining
 integration requests do not authorize a matched experiment. The last
 observed live Jev response remains HTTP 451.
 
+### Can both archives reproduce the saved-set checks?
+
+[Archive protocol](../product/evaluation.md#can-both-archives-reproduce-the-saved-set-checks) ·
+[Isolation protocol](../product/evaluation.md#can-scripted-owner-pages-share-chrome-without-sharing-state)
+
+At `7038acd1a149a1b8a61fd04b867ef8a273e54ad1` the first Node 22.19.0
+archive timed out in the browser phase of acceptance. The verifier
+also reported an interruption opening the requester tab in the
+reversed checker receipt case. That precedes enrollment. No rollback
+ran. Node 26.15.0 passed 570 offline, 41 CLI, 121 browser and four
+rollback checks on its first attempt. Installation took 1,602 ms,
+acceptance 293,575 ms and rollback 401 ms. Only 6,425 ms remained.
+The 505-file source export had SHA-256
+`53e628561154513e27029208a01cdd7f5ed56174792224dd03b9c24450c080db`.
+
+After correcting a nullable page reference in the test, the original
+receipt case passed alone on Node 22 in 10,186 ms. The new isolation
+probe failed its process reuse assertion, as expected. The test and
+its parent accounted for the two failures out of seven.
+
+The scripted owner suites now reuse Chrome within a file. Each test
+owns its pages and contexts. A stopped review needed only the ability
+to open a new page. Narrowing its parameter fixed a type error. All
+seven focused checks passed. The receipt case took 8,506 ms. A second
+visit to the same intercepted loopback address had no previous page,
+cookie or local storage entry. The browser checks that test the app
+offline still launch separately, as do installed client rehearsals.
+The isolated results cannot explain the interrupted tab or establish
+a speedup.
+
 ### Can both archives reproduce the linked room review?
 
 On 2026-12-29 UTC we ran `npm run verify:archive` sequentially on

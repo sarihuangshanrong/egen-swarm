@@ -5835,6 +5835,21 @@ A development checkout finishing acceptance after 300 seconds is a
 counterexample to assuming that the larger suite fits the same limit.
 Keep rehearsal archives local.
 
+### Can scripted owner pages share Chrome without sharing state?
+
+The Node 22 export at 7038acd timed out in browser acceptance
+with a requester tab interruption in the reversed checker receipt
+exercise. Retain that run and the Node 26 control. Compare fresh
+Chrome processes per scripted test with one process per owner test
+file. Keep new contexts per role and test. Require a second visit to
+the same loopback origin to have no prior cookies or local storage.
+Reject surviving pages or contexts, including after cancelled setup.
+Limit the isolation probe to 15 seconds and the receipt case to its
+original 65 seconds. Do not reuse a browser for the actual offline
+start checks, installed clients or private sessions. Preserve all
+cases, concurrency and archive deadlines. Rehearse both clean
+exports again and retain any further failures.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the
