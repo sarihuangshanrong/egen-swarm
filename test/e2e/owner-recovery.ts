@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { recordRoomCommand } from "./fixtures/check-progress.ts";
 import test, { type TestContext } from "node:test";
 import { testBrowser } from "./fixtures/test-browser.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
@@ -20,7 +21,7 @@ async function prepare(t: TestContext, app: Awaited<ReturnType<typeof startOwner
   const browser = await testBrowser(t);
   const page = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 800 } });
   page.setDefaultTimeout(4000);
-  page.on("request", r => { if (r.method() === "POST") actions.push(r.postDataJSON()[0]); });
+  page.on("request", r => { if (r.method() === "POST") recordRoomCommand(actions, r.postDataJSON()); });
   await page.goto(app.url + (reverse ? "/#zh" : "/#en"));
   const a = owner("Mira"), b = owner("Jules");
   const first = reverse ? b : a, second = reverse ? a : b;

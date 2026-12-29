@@ -10,6 +10,7 @@ do not encode authority, role or reputation.
 | [Square mark](egen-swarm.png) | Project avatar and the replay header. Keep the ivory background and the space between birds. |
 | [README banner](banner.png) | A wide introduction with the project name and tagline. Use the square mark for narrow crops. |
 | [Platform diagram](architecture.svg) | Editable SVG showing the public and private sides of coordination. Keep it aligned with the [implementation](../architecture/platform.md). |
+| [Requester activity](check-activity.png) | Browser capture of the requester panel during the scripted after-setup check. Capture `#main` during the forward manual activity test at a 1280 × 844 viewport. |
 | [Replay preview](replay.png) | Browser capture of the latest baseline event, using the offline build at a 1250 × 876 viewport. |
 
 The visual palette uses midnight blue `#10203C`, turquoise `#008984`, vermilion

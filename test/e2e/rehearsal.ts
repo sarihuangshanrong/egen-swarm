@@ -630,6 +630,7 @@ for (const reverse of [false, true]) {
     send();
     for (let i = 0; i < 100 && !launches.length; i++) await new Promise(resolve => setTimeout(resolve, 20));
     assert.deepEqual(launches, ["clean"]);
+    await page.locator('#awaitingRoom[data-running="clean"]').waitFor({ timeout: 3000 });
     const active = await snapshot();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.click("#withdrawLabel");
@@ -642,13 +643,14 @@ for (const reverse of [false, true]) {
     const ms = Math.ceil(performance.now() - start);
     t.diagnostic(JSON.stringify({ first: first.name, ms, shownMs, queued, active, actions, launches,
       missing: report.checks.missing, verified: report.verifiedDeliveries }));
-    assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "withdraw", "report"]);
+    assert.ok(actions.includes("activity"));
+    assert.deepEqual(actions.filter(action => action !== "activity"), ["start", "reply", "reply", "reply", "reply", "withdraw", "report"]);
     assert.equal(report.checks.clean.unresolved, true);
     assert.equal(report.checks.missing, 2);
     assert.equal(report.verifiedDeliveries, 0);
     assert.equal(report.inference.usd, 0);
     assert.equal(await page.locator("#awaitingRoom").count(), 0);
-    assert.deepEqual(queued, active);
+    assert.deepEqual(active, { ...queued, label: reverse ? "检查中" : "Checking" });
     assert.deepEqual(queued, { label: reverse ? "等待房间回应" : "Awaiting response", clock: false, waiting: true, withdraw: true });
     assert.ok(shownMs < 2000 && ms < 20_000);
   });

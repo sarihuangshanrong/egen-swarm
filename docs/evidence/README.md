@@ -8211,6 +8211,69 @@ the previous CLI comparison bytes, five original writing attempts
 and three incomplete room snapshots. These results cover the code
 revision preceding this documentation update.
 
+## Can the requester follow a manually signed check?
+
+The [earlier portable signer timeout](#what-happened-on-repeat)
+left no record of the second browser result. At `2be1034` the
+requester without an owner device saw a submitted answer throughout
+a controlled first dispatch. In both orders the active label missed
+its three-second deadline. The following [browser exercise](../../test/e2e/owners-web.test.ts)
+used generated approvals on one Mac, two local members and a real
+Chrome fixture. The test held the answer before sending, held the
+browser after dispatch and dropped one read. The desktop requester
+followed Jules. The 320 px Chinese requester followed Mira.
+
+| Trial | Forward ms | Reverse ms | First and second labels after dispatch, forward / reverse ms |
+| --- | ---: | ---: | --- |
+| Original page | 4,589 | 3,943 | Neither first label appeared |
+| Test channel missing in the browser | 4,413 | 3,784 | Both first reads failed |
+| Corrected test on Node 26 | 6,195 | 5,591 | 816 and 800 / 181 and 800 |
+| Node 22 preview with external response capture | 5,538 | 5,519 | 808 and 964 / 807 and 924 |
+| Node 22 with in-page capture | 5,907 | 4,867 | 797 and 85 / 36 and 808 |
+| Node 22 repeat with screenshots | 6,384 | 6,574 | 34 and 894 / 829 and 380 |
+| Node 26 acceptance suite | 4,868 | 5,142 | 83 and 804 / 805 and 34 |
+| Node 22 offline install from a staged ZIP | 5,171 | 5,407 | 81 and 802 / 798 and 819 |
+
+The first two rows stopped with one dispatch per room, two checks
+unconfirmed and zero deliveries. The test initially failed to pass
+the selected read channel into the browser. A later preview tried
+to read a deliberately dropped response after Chrome discarded the
+body. It reached both dispatches in each order but failed to verify
+the outcome. No delivery is credited to those attempts. Capturing a
+clone before dropping the read let the test compare the entire payload
+against an allowlist. An unauthenticated read returned an empty 403.
+
+Each passing room launched each scope once, had zero missing checks
+and one verified delivery. It made no manual status reads. A failed
+activity read cleared the running claim. An old response could not
+supersede review. The [captured retest](../assets/check-activity.png)
+still shows the draft and objection without a second receipt. Model
+cost in the scripted report was USD 0 per verified delivery. There
+was no live inference or human comprehension measurement.
+
+Two withdrawal controls on Node 26 took 2,761 and 1,794 ms, then
+2,665 and 1,942 ms on Node 22. Each showed the checking agent before
+withdrawal, with one launch, two missing checks and no delivery.
+Cost per verified delivery is undefined. In 14 separate recovery
+and folder cases, 28 checks launched, two missing results survived
+withdrawal and ten deliveries were verified. Room times ranged from
+1,281 to 5,314 ms. The scripted model cost was USD 0.
+
+The separate [portable signer test](../../test/e2e/owners-web.test.ts)
+loaded the signing file with the browser context offline. During
+Node 26 acceptance the clean and after-setup checks returned in 541
+and 457 ms. The requester reached the acceptance control and the
+portable case completed in 3,864 ms. The host now records the scope,
+whether the check returned, its duration on return and the visible
+controls during the original acceptance wait. No timeout was
+extended. The cause of the earlier failure remains unknown.
+
+An offline installation of the staged ZIP on Node 22.19 passed five
+browser tests. The portable case completed in 3,617 ms with both
+results (492 and 424 ms) and the acceptance control. The two further
+withdrawals took 2,529 and 1,884 ms. Each stopped after one launch
+with two checks missing and no verified delivery.
+
 ## What happened between approvals?
 
 **2026-12-29 · One Mac, automated owners.** A [previous timeout](#can-a-clean-archive-reproduce-rens-review)

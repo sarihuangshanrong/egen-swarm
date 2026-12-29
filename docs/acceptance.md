@@ -891,13 +891,18 @@ of execution yet. The same owner can still withdraw and so can the
 other owner. Rejection restores the original request and deadline.
 Do not submit a second answer while waiting.
 
-With a connected owner device the existing relay checks for new
-decisions. If a browser check is still active when the room responds,
-the requester sees the member, the specific test and **No result yet**.
-A quick test can finish between reads. Losing a read clears the
-indicator until another response confirms the activity. No model
-runs to supply this status. A stored signature, submitted reply
-and running test have different meanings.
+While that reply is in flight, look at the highlighted member on
+the **requester** page. Once the room confirms dispatch, you can
+see who started the check, which launch they are testing and
+**No result yet**. This also works when the owner signed offline
+and returned the code by hand. Keep the signer offline.
+
+With connected devices the page uses its existing relay. Otherwise
+the requester reads activity from the local room only while the reply
+is outstanding. These automatic reads never ask an agent to act or
+count as a manual status check. A quick test can finish between reads.
+Losing a read clears the indicator until another response confirms
+the activity. Wait for the result before deciding whether to accept.
 
 Keep the original author's sentence in view during the first
 launch. During the retest look below the activity for the draft,
@@ -905,13 +910,28 @@ the empty-cache result and the objection. Only the previous
 confirmed observations belong here. The second citation and the
 revision should appear after the second result is verified.
 
+![Jules tests offline use after setup while Mira's draft, the empty-cache failure and Jules's objection remain visible](assets/check-activity.png)
+
+In this scripted example, Mira's first draft relied on a cached
+launch. Jules challenged it after a first launch failed. The second
+check is still running. At this point the requester can explain why
+the wording needs work, but cannot claim the setup solved the issue.
+
 When the first result is available and another offer is pending,
 look for the first observation and the member considering a check
 after online setup. The first failure is evidence about an empty
 cache. It cannot answer whether a configured device works offline.
 Only the second approval permits the new check. These indicators
-require the owner-device relay. A standalone offline signer cannot
-query room activity.
+for pending device decisions require the owner-device relay.
+A standalone offline signer cannot query room activity.
+
+To test the manual path, run
+`node --test --test-name-pattern='Manual check activity' test/e2e/owners-web.test.ts`.
+Both signing orders should show the correct agent before each result.
+The test delays a signed answer, drops a read, and holds another
+until the second draft is ready. A failed read cannot justify a retry
+of the approval. Check the separate portable signer test for actual
+offline file use.
 
 On the test Mac run the [two-order delay checks](evidence/README.md#what-happened-between-approvals)
 with `node --test --test-name-pattern='Owner devices / receipt-writer' test/e2e/owner-device.test.ts`.

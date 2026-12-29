@@ -7,9 +7,20 @@ function gate() {
   return { wait, release };
 }
 
+// Separate read-only samples from the existing exact command sequence.
+// They have no payload and can occur only after submitting a reply.
+export function recordRoomCommand(actions: string[], command: unknown[]) {
+  if (command[0] !== "activity") {
+    actions.push(String(command[0]));
+    return;
+  }
+  assert.deepEqual(command, ["activity", null]);
+  assert.equal(actions.at(-1), "reply");
+}
+
 // Hold the transport, actual dispatch and next decision independently.
 // No test hook in the room and no polling of the status endpoint.
-export function checkProgress(reverse: boolean) {
+export function checkProgress(reverse: boolean, channel: "questions" | "activity" = "questions") {
   const member = reverse ? "Mira" : "Jules";
   const face = member === "Mira" ? "#leftFace" : "#rightFace";
   const clean = gate(), workaround = gate(), decision = gate();
@@ -51,7 +62,7 @@ export function checkProgress(reverse: boolean) {
     },
     async prepare(page: Page) {
       if (reverse) await page.click("#language");
-      await page.evaluate(() => {
+      await page.evaluate(channel => {
         const send = window.fetch;
         let hold = true;
         window.fetch = async (...args) => {
@@ -62,7 +73,10 @@ export function checkProgress(reverse: boolean) {
             await new Promise<void>(done => document.addEventListener("forwardReply", () => done(), { once: true }));
           }
           const response = await send(...args);
-          if (action !== "questions") return response;
+          if (action !== channel) return response;
+          // Read the clone before dropping a response. Chrome may evict
+          // the discarded body before an outside observer can read it.
+          if (channel === "activity") await Reflect.get(window, "sampleActivity")(await response.clone().json());
           const control = document.body.dataset;
           if (control.drop) {
             delete control.drop;
@@ -82,7 +96,7 @@ export function checkProgress(reverse: boolean) {
           }
           return response;
         };
-      });
+      }, channel);
     },
     async first(page: Page) {
       await page.waitForSelector('body[data-held="submitted"]');
@@ -101,6 +115,7 @@ export function checkProgress(reverse: boolean) {
       await running(page, "clean");
       assert.ok(await page.isHidden("#choiceIssue"));
       clean.release();
+      if (channel === "activity") return;
       await page.waitForSelector("#deviceWait", { timeout: 16_000 });
       assert.equal(await pending(page).count(), 0);
       assert.match(await page.innerText("#firstObservation"), /run\/42/);

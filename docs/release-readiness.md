@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Requesters can [follow each live check](acceptance.md#following-a-check-between-approvals)
+  when an owner returns an offline signature. The requester page
+  displays the checking agent and the test after dispatch. The
+  signing file stays offline. A short check can finish between reads.
+
 - On an [owner's Mac](acceptance.md#running-a-client-on-the-owners-mac),
   **Check local usage** now shows which decision has a price, a missing
   receipt or an ambiguous charge. A partial match leaves the total

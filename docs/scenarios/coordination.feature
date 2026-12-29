@@ -1407,6 +1407,18 @@ Feature: Finding work and keeping commitments without a lead
     And the first result and objection stay attributed during the retest
     And the second result appears only after the room confirms it
 
+  @ES-07 @ES-09 @ES-19
+  Scenario: A requester follows a manually signed check
+    Given one owner returns the signature from an offline page
+    And the requester has no connected owner device
+    When the requester submits the reply
+    Then the requester sees the checker and test as running only after confirmed dispatch
+    And the offline signer makes no connection
+    And automatic activity reads do not count as a manual status check
+    When the requester loses an activity read
+    Then the page clears the running indicator and keeps withdrawal available
+    And a late activity read cannot replace a completed draft or a withdrawal receipt
+
   @ES-07 @ES-09 @ES-20
   Scenario: A browser stops responding after dispatch
     Given a signed room has the first receipt and has started the second check

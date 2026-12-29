@@ -8,6 +8,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Page } from "playwright-core";
 import { launchChrome } from "../../scripts/chrome.ts";
+import { checkProgress } from "./fixtures/check-progress.ts";
+import { outcome as savedOutcome } from "./fixtures/device-pages.ts";
 import { testBrowser } from "./fixtures/test-browser.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { zcodeModel } from "../../src/magpie.ts";
@@ -233,13 +235,19 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   const released = new Promise<void>(resolve => { finish = resolve; });
   t.after(() => finish());
   let delayReceipt = false, mismatch = false;
+  const observations: { scope: string; returned: boolean; ms?: number }[] = [];
   let observed!: () => void, deliver!: () => void;
   const completed = new Promise<void>(resolve => { observed = resolve; });
   const delayedReceipt = new Promise<void>(resolve => { deliver = resolve; });
   t.after(() => deliver());
   const app = await startOwners(0, async (scope, signal) => {
     calls.push(scope);
+    const start = performance.now();
+    const observation: typeof observations[number] = { scope, returned: false };
+    observations.push(observation);
     const result = await checkBrowser(scope, signal);
+    observation.returned = true;
+    observation.ms = Math.ceil(performance.now() - start);
     if (delayReceipt) {
       observed();
       await delayedReceipt;
@@ -292,6 +300,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   const loseResponse = () => host.evaluate(() => {
     const fetch = window.fetch;
     window.fetch = async (...args) => {
+      if (JSON.parse(String(args[1]?.body))[0] === "activity") return fetch(...args);
       window.fetch = fetch;
       const response = await fetch(...args);
       if (!response.ok) return response;
@@ -451,7 +460,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await b.context().setOffline(true);
       offline = true;
     }
-    calls.length = 0;
+    calls.length = observations.length = 0;
     choices.length = 0;
     blocking = outcome === "interrupt";
     delayReceipt = outcome === "unresolved";
@@ -880,7 +889,13 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await review(second, await host.inputValue("#request"));
       await second.click("#allow");
       await submit(await second.inputValue("#output"));
-      await host.locator("#accept").waitFor();
+      try {
+        await host.locator("#accept").waitFor();
+      } finally {
+        const visible = await host.locator("#awaitingRoom:visible,#interrupted:visible,#error:visible,#recover:visible,#accept:visible")
+          .evaluateAll(nodes => nodes.map(node => node.id)).catch(() => []);
+        t.diagnostic(JSON.stringify({ outcome, observations, visible }));
+      }
       const reasoning = await host.innerText("#main .decision");
       assert.match(reasoning, /The app works offline.*run\/42.*empty cache.*run\/43.*After the initial online setup/s);
       assert.match(reasoning, /unpublished|won.t publish/i);
@@ -2295,4 +2310,75 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.deepEqual(unexpected, []);
     t.diagnostic(JSON.stringify({ lang, width, downloads, ms: Math.ceil(performance.now() - start), unexpected }));
   });
+}
+
+for (const reverse of [false, true]) {
+  test("Manual check activity / " + (reverse ? "reverse" : "forward"),
+    { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
+      const start = performance.now(), launches: string[] = [], actions: string[] = [];
+      const progress = checkProgress(reverse, "activity");
+      const app = await startOwners(0, async (scope, signal) => {
+        launches.push(scope);
+        await progress.dispatched(scope);
+        return checkBrowser(scope, signal);
+      });
+      t.after(app.close);
+      t.after(progress.release);
+      const browser = await testBrowser(t);
+      const page = await browser.newPage({ locale: "en-US", viewport: { width: reverse ? 320 : 1280, height: 844 } });
+      page.setDefaultTimeout(6000);
+      page.on("request", r => {
+        if (r.method() === "POST") actions.push(r.postDataJSON()[0]);
+      });
+      t.after(() => t.diagnostic(JSON.stringify({ reverse, elapsedMs: Math.ceil(performance.now() - start),
+        launches, shown: progress.shown, activity: actions.filter(action => action === "activity").length })));
+      await page.goto(app.url);
+      const a = owner("Mira"), b = owner("Jules");
+      const [writer, checker] = reverse ? [b, a] : [a, b];
+      await page.fill("#a", a.pin);
+      await page.fill("#b", b.pin);
+      await page.click("#start");
+      const reply = async (raw: string) => {
+        await page.fill("#reply", raw);
+        await page.click("#submit");
+      };
+      for (const person of [writer, checker]) {
+        const field = page.locator("#invite" + person.name);
+        await reply(person.enroll(await field.inputValue()));
+        await field.waitFor({ state: "detached" });
+      }
+      const first = await page.inputValue("#request");
+      const unauthenticated = await page.evaluate(async () => {
+        const r = await fetch("/room", { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify(["activity", null]) });
+        return [r.status, await r.text()];
+      });
+      assert.deepEqual(unauthenticated, [403, ""]);
+      const samples: unknown[] = [];
+      await page.exposeFunction("sampleActivity", (sample: unknown) => { samples.push(sample); });
+      await progress.prepare(page);
+      await reply(checker.allow(first));
+      await progress.first(page);
+      await page.locator("#request").waitFor();
+      const second = await page.inputValue("#request");
+      assert.notEqual(second, first);
+      await reply(checker.allow(second));
+      await progress.second(page);
+      await page.click("#accept");
+      await page.locator("#returnOutcome").waitFor();
+      const report = await savedOutcome(page);
+      assert.deepEqual(launches, ["clean", "workaround"]);
+      assert.deepEqual(actions.filter(action => action !== "activity"), ["start", "reply", "reply", "reply", "reply", "accept", "report"]);
+      assert.equal(report.exercise.otherStatusReads, 0);
+      assert.equal(report.exercise.statusAfterClean, false);
+      const allowed = [{}, { progress: { phase: "working" } }, ...launches.map(scope =>
+        ({ progress: { phase: "running", member: checker.name, scope } }))];
+      assert.ok(samples.length >= 4);
+      for (const sample of samples) {
+        assert.ok(allowed.some(item => JSON.stringify(item) === JSON.stringify(sample)));
+      }
+      assert.equal(report.verifiedDeliveries, 1);
+      assert.equal(report.checks.missing, 0);
+      assert.equal(report.inference.usd, 0);
+    });
 }

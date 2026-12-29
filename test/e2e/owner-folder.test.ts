@@ -3,6 +3,7 @@ import { folderExchanges, folderInterruptions } from "./fixtures/folder-exchange
 import { outcome, select } from "./fixtures/device-pages.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { recordRoomCommand } from "./fixtures/check-progress.ts";
 import type { Page } from "playwright-core";
 import { launchChrome } from "../../scripts/chrome.ts";
 import { testBrowser } from "./fixtures/test-browser.ts";
@@ -43,7 +44,7 @@ test("Private folder transport keeps decisions with the two signers",
           if (new URL(req.url()).origin !== app.url) errors.push("Egress");
           if (req.method() === "POST") {
             if (page !== host) errors.push("Signer posted");
-            actions.push(req.postDataJSON()[0]);
+            recordRoomCommand(actions, req.postDataJSON());
           }
         });
         await page.goto(app.url + (page === host ? "/" : "/sign"));
@@ -351,7 +352,7 @@ for (const name of ["Mira", "Jules"] as const) {
               if (new URL(r.url()).origin !== app.url) problems.push("Outside origin");
               if (r.method() === "POST") {
                 if (path === "/sign") problems.push("Signer POST");
-                actions.push(r.postDataJSON()[0]);
+                recordRoomCommand(actions, r.postDataJSON());
               }
             });
             await page.goto(app.url + path);

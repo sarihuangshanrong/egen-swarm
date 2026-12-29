@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { recordRoomCommand } from "./fixtures/check-progress.ts";
 import test from "node:test";
 import { testBrowser } from "./fixtures/test-browser.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
@@ -19,7 +20,7 @@ for (const writer of ["Mira", "Jules"] as const) for (const change of ["removed"
     const browser = await testBrowser(t);
     const host = await browser.newPage({ locale: "en-US" });
     host.setDefaultTimeout(9000);
-    host.on("request", r => { if (r.method() === "POST") actions.push(r.postDataJSON()[0]); });
+    host.on("request", r => { if (r.method() === "POST") recordRoomCommand(actions, r.postDataJSON()); });
     await host.goto(app.url);
     async function connect(member: "Mira" | "Jules") {
       const page = await browser.newPage({ locale: "en-US" });

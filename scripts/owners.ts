@@ -280,6 +280,10 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         if (active === session) active = undefined;
         return send({});
       }
+      // A requester without a device relay can observe dispatch while
+      // its signed reply is outstanding. Never count this as a status
+      // request or return a room snapshot, signature or pending question.
+      if (action === "activity" && value === null) return send({ progress: room.progress() });
       if (action === "questions" || action === "choice") {
         const data = action === "choice" ? room.answer(value) : value === null && room.questions();
         return data ? send(data) : fail(409);

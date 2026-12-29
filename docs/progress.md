@@ -1519,6 +1519,16 @@ Gap Independent readers and operators remain unavailable. Local price estimates 
 
 Retest The fresh Node 26.15 suite passed 543 offline, 41 command and 78 browser checks in 296,854 ms with no skips or cancellations. The portable signing case completed both checks in 3,750 ms with unchanged deadlines. Its earlier timeout remains unexplained. A local source ZIP passed the 18 focused tests on Node 22.19 after offline installation.
 
+Observed At `2be1034` the portable signer timeout left the second dispatch and receipt indistinguishable. In two controlled rooms the requester kept showing a submitted reply after the checker had started. Both missed the three-second display target.
+
+Decision Give the requester [read-only check activity](acceptance.md#following-a-check-between-approvals) during a manual or folder reply. Keep the signer offline. Keep automatic samples separate from deliberate status reads. Record the scope, browser return and visible controls when the portable test waits for acceptance.
+
+Retest [Both manual signing orders](evidence/README.md#can-the-requester-follow-a-manually-signed-check) displayed the task and checker, cleared the label after a lost read and rejected a stale update after review. Fixed two test observation errors and retained the failed attempts. Node 22.19 reproduced both orders and withdrawals. Fourteen recovery and folder cases passed on Node 26.15.
+
+Retest The Node 26.15 acceptance suite passed 543 offline, 41 command and 80 browser checks in 289,931 ms with no skips or cancellations. The portable signer used an offline file. Both Chrome checks returned and the requester reached acceptance. Neither deadline changed. Node 22.19 passed five browser tests on an offline installation of the staged source ZIP.
+
+Gap No delayed fixture demonstrates the cause of the historical timeout or what a first-time reader understands. Independent readers, separate operators, a spontaneous retest gap and matched Jev prices remain open.
+
 Next Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

@@ -5189,3 +5189,22 @@ existing read window. Use in-memory ledgers and loopback fixtures
 with disposable installed clients. No account, paid request, or
 independent operator participates.
 Keep the existing 60-second deadline per installed failure case.
+
+### Can the requester follow a check with offline signers? (ES-07, ES-09, ES-19)
+
+At `2be1034` a portable signer exercise once timed out waiting for
+acceptance. The result of the second browser check was unknown.
+Hold a signed answer before it reaches the room, then hold each real
+browser check after dispatch. Compare what a requester sees with and
+without the connected device relay. Require the checker, scope and
+absence of a result within three seconds of dispatch. Keep earlier
+evidence visible, with no next citation, acceptance or retry.
+Drop one authenticated read and deliver another after review.
+A failed read must remove the active label. A late read must not
+restore it. Reverse the signers and check English and Chinese.
+Require exactly two launches, one acceptance, no extra model or
+status reads and no new signer traffic. Keep a 30-second limit per
+controlled room and the original nine-second portable review wait.
+Use generated signatures and local demo checks, with no paid model.
+Treat a controlled delay as a display test only. Retain the earlier
+unexplained timeout even if the portable path passes again.

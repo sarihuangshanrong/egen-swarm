@@ -850,20 +850,30 @@ function showDeviceWait(questions: Questions, progress?: Progress) {
 // openings separately so withdrawal can still interrupt either exchange.
 let relaying = false;
 async function relayChoices() {
-  if (relaying || !token || !state?.devices || state.until <= Date.now()
+  if (relaying || !token || !state || state.until <= Date.now()
     || !(busy || delivering || uncertain) || stopping) return;
+  // Without a device queue, read only while this particular signed
+  // answer is in flight. A rejection may reuse the same pending object.
+  const notice = !state.devices && submitted && byId("awaitingRoom");
+  if (!state.devices && (!notice || uncertain || withdraw.disabled || submitted !== state.pending)) return;
   const session = token, before = state;
-  const active = () => token === session && !!state && !["stopped", "failed", "accepted"].includes(state.phase) && !stopping;
+  const active = () => token === session && !!state && !["stopped", "failed", "accepted"].includes(state.phase)
+    && !stopping && (!notice || (!withdraw.disabled && notice === byId("awaitingRoom")));
   if (!active()) return;
   const call = (action: string, value: unknown) => fetch("/room", { method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + session },
     signal: AbortSignal.timeout(3000), body: JSON.stringify([action, value]) });
   relaying = true;
   try {
-    const response = await call("questions", null);
+    const response = await call(notice ? "activity" : "questions", null);
     if (!response.ok) throw new Error();
     const { questions, progress } = await response.json() as { questions: Questions; progress?: unknown };
     if (!active() || state !== before) return;
+    if (notice) {
+      showSubmission(notice, readProgress(progress));
+      byId("choiceIssue")?.remove();
+      return;
+    }
     showDeviceWait(questions, readProgress(progress));
     await Promise.all(questions.map(async ({ name, request, scope, deadline }) => {
       const link = links.get(name);
@@ -881,7 +891,10 @@ async function relayChoices() {
     if (active() && state === before) {
       showDeviceWait([]);
       if (!byId("choiceIssue")) {
-        const message = say("Could not sync the decision. Keep this tab open. The original deadline still applies.",
+        const message = notice
+          ? say("Check activity unavailable. Keep this tab open. Do not resend the reply.",
+            "暂时无法确认检查进度。请保持此页面打开，无需重发回复。")
+          : say("Could not sync the decision. Keep this tab open. The original deadline still applies.",
           "暂时无法同步决策，请保留当前页面。原截止时间不变。");
         add(main, "p", message, "choiceIssue").setAttribute("role", "status");
       }
