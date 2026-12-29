@@ -138,3 +138,38 @@ test("Folder failures identify the interrupted exchange without forwarding diagn
     assert.throws(() => run(child.stdout.replaceAll(path, other)), { message: clean.replace(path, other) });
   }
 });
+
+test("Device failures share only one recognized exercise and checkpoint", t => {
+  const tree = realpathSync(mkdtempSync(join(tmpdir(), "egen-device-diagnostic-")));
+  t.after(() => rmSync(tree, { recursive: true, force: true }));
+  mkdirSync(join(tree, "test/e2e"), { recursive: true });
+  const path = "test/e2e/owner-device.test.ts";
+  const other = "test/e2e/desk.test.ts";
+  const known = "device exercise receipt-writer · interrupted at second approval";
+  const files = new Set([path, other]);
+  writeFileSync(join(tree, path), [
+    'import test from "node:test";',
+    'test("private-title", t => {',
+    '  t.after(() => t.diagnostic("' + known + '"));',
+    '  t.diagnostic("device exercise unrelated · interrupted at private-data");',
+    '  throw new Error("private-error");',
+    '});',
+  ].join("\n"));
+  const run = (text: string) => checkReleaseStep("Acceptance", {
+    status: 1, stdout: header("test:browser") + header("replay") + text,
+  }, tree, files);
+  for (const reporter of ["tap", "spec"]) {
+    const child = spawnSync(process.execPath, ["--test", "--test-reporter=" + reporter, path], {
+      cwd: tree, encoding: "utf8", timeout: 5000, env: { HOME: tree, PATH: process.env.PATH, LC_ALL: "C" },
+    });
+    assert.equal(child.status, 1);
+    const clean = "Acceptance failed · nonzero exit · browser · " + path + ":2:1";
+    assert.throws(() => run(child.stdout), { message: clean + " · " + known });
+    for (const altered of [known + " private-data", known + "\x1b[2J", known.replace("receipt-writer", "private"),
+      known.replace("second approval", "arbitrary")]) {
+      assert.throws(() => run(child.stdout.replace(known, altered)), { message: clean });
+    }
+    assert.throws(() => run(child.stdout + "\n# " + known.replace("receipt-writer", "forward")), { message: clean });
+    assert.throws(() => run(child.stdout.replaceAll(path, other)), { message: clean.replace(path, other) });
+  }
+});

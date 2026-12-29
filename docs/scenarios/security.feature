@@ -352,3 +352,10 @@ Feature: A member's authority stays with its owner
     When a single recognized interruption accompanies that test's failure
     Then the diagnostic names the current and last completed exchanges
     And it omits unrecognized messages and ambiguous progress
+
+  @ES-09 @ES-21
+  Scenario: A failed device test identifies the blocked step
+    Given the device exercises share a browser test location
+    When exactly one known exercise identifies a failed checkpoint
+    Then only the known case and checkpoint accompany the location
+    And no test title, browser content, signed data or arbitrary failure text is included

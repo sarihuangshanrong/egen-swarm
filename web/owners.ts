@@ -678,9 +678,33 @@ function showInitialDecisions(questions: Questions) {
   }
 }
 
+// The original reply remains pending while a device room checks it.
+// A successful submission alone cannot say that a check has started.
+function showSubmission(notice: HTMLElement, progress?: Progress) {
+  if (!submitted || state?.pending !== submitted) return;
+  const scope = JSON.parse(submitted.request)[3];
+  const member = submitted.name;
+  const running = progress?.phase === "running" && progress.member === member && progress.scope === scope;
+  if (notice.childElementCount && Boolean(notice.dataset.running) === running) return;
+  if (running) notice.dataset.running = scope;
+  else delete notice.dataset.running;
+  const face = member === "Mira" ? "leftFace" : "rightFace";
+  byId(face).classList.toggle("checking", running);
+  byId(face + "State").textContent = running ? say("Checking", "检查中") : memberStatus(member);
+  notice.replaceChildren();
+  add(notice, "h2", running ? member + say(" started a browser check", " 已启动浏览器检查")
+    : say("Waiting for the room", "等待房间回应"));
+  add(notice, "strong", (running ? "" : member + " · ") + describe(scope));
+  add(notice, "p", running
+    ? say("No result yet. You can still withdraw. No further approval is needed for this check.",
+      "结果未返回。此项检查无需再次授权，仍可撤回。")
+    : say("Reply submitted. Wait for the result before sending anything else. You can still withdraw.",
+      "回复已提交。请等待处理结果，避免重复发送。仍可提交撤回码。"));
+}
+
 // Reuse the authenticated relay read. A pending question proves neither
 // delivery to the client nor that a model or browser is running.
-function showDeviceWait(questions: Questions) {
+function showDeviceWait(questions: Questions, progress?: Progress) {
   if (state?.phase === "enroll" && !uncertain) return showInitialDecisions(questions);
   const notice = byId("awaitingRoom");
   if (!notice) return;
@@ -697,6 +721,7 @@ function showDeviceWait(questions: Questions) {
       byId(id + "State").textContent = memberStatus(member);
     }
   }
+  showSubmission(notice, questions.length ? undefined : progress);
   if (!visible) return;
   let box = byId("deviceWait");
   if (!box) {
@@ -741,9 +766,9 @@ async function relayChoices() {
   try {
     const response = await call("questions", null);
     if (!response.ok) throw new Error();
-    const { questions } = await response.json() as { questions: Questions };
+    const { questions, progress } = await response.json() as { questions: Questions; progress?: unknown };
     if (!active() || state !== before) return;
-    showDeviceWait(questions);
+    showDeviceWait(questions, readProgress(progress));
     await Promise.all(questions.map(async ({ name, request, scope, deadline }) => {
       const link = links.get(name);
       if (!link?.mode) return;
@@ -1060,10 +1085,7 @@ function requester() {
   if (pending && submitted === pending) {
     const notice = add(main, "section", "", "awaitingRoom");
     notice.setAttribute("role", "status");
-    add(notice, "h2", say("Waiting for the room", "等待房间回应"));
-    add(notice, "strong", pending.name + " · " + describe(JSON.parse(pending.request)[3]));
-    add(notice, "p", say("Reply submitted. Wait for the result before sending anything else. You can still withdraw.",
-      "回复已提交。请等待处理结果，避免重复发送。仍可提交撤回码。"));
+    showSubmission(notice);
     add(details, "p", say("Room expires at ", "房间到期时间 ") + time(until));
     return;
   }
@@ -1858,7 +1880,7 @@ function render() {
       jump.setAttribute("aria-label", deviceMode ? keyAction(member) : say("Choose ", "选择 ") + member);
       jump.onclick = () => byId(member).click();
     }
-    byId(side).classList.remove("keyIssue", "keyEntered", "waiting", "sending", "deciding");
+    byId(side).classList.remove("keyIssue", "keyEntered", "waiting", "sending", "deciding", "checking");
     byId(side).classList.toggle("disputed", signer ? member === name && accepted?.verdict === "disputed"
       : !uncertain && !!state?.outcomes.some(o => o.name === member && o.verdict === "disputed"));
     byId(side).classList.toggle("lastSeen", uncertain && lastSeen?.phase === "running" && lastSeen.member === member);

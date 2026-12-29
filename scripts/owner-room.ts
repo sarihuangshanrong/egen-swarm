@@ -374,7 +374,9 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     }
     return { state, respond, review, requestEvidence, close, report, failure, progress, rehearsalStatus, bindRehearsal,
       expired: expired.signal,
-      questions: () => queue && { questions: queue.questions() },
+      // This is the existing authenticated device relay. Do not use
+      // snapshot() here, which records a separate requester status read.
+      questions: () => queue && { questions: queue.questions(), progress: progress() },
       answer: (raw: string) => queue?.answer(raw) ? { ok: true } : undefined,
     snapshot() {
       current();

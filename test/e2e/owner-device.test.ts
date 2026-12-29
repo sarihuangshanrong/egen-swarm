@@ -2,6 +2,8 @@ import { owner } from "../fixtures/owner-field.ts";
 import type { Installation } from "../../scripts/client-installation.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { deviceCases, deviceInterruption, type DeviceStep } from "./fixtures/device-exchanges.ts";
+import { checkProgress } from "./fixtures/check-progress.ts";
 import { delayedOutcome, outcome, select } from "./fixtures/device-pages.ts";
 import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -69,9 +71,7 @@ function pairedReaders(reverse: boolean) {
 }
 
 const installed = process.env.EGEN_TEST_INSTALLED_DEVICES === "1";
-for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
-  "receipt-writer", "receipt-checker", "receipt-writer-reverse", "receipt-checker-reverse",
-  "lost-Mira", "lost-Jules", "draft-Mira", "draft-Jules", "draft-Mira-reverse", "draft-Jules-reverse"] as const) {
+for (const trial of deviceCases) {
   const loss = trial.startsWith("lost-");
   const reverse = trial === "reverse" || trial === "handoff-stop" || trial === "lost-Jules"
     || trial.endsWith("-reverse");
@@ -81,6 +81,11 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
   if (installed && (hasUsage || loss || responder)) continue;
   test("Owner devices / " + trial, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
+    let step: DeviceStep | undefined = "connect";
+    t.after(() => { if (step) t.diagnostic(deviceInterruption(trial, step)); });
+    const progress = trial.startsWith("receipt-writer") ? checkProgress(reverse) : undefined;
+    if (progress) t.after(progress.release);
+    let readsOfState = 0;
     let release!: () => void;
     const gate = new Promise<void>(done => { release = done; });
     let reads = 0, delayed: ((id: string) => void) | undefined;
@@ -92,6 +97,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
     const invoked: Member[] = [];
     const host = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
+      await progress?.dispatched(scope);
       return checkBrowser(scope, signal);
     }, undefined, paired ? "scripted" : "local");
     t.after(host.close);
@@ -115,6 +121,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
     let reviews = 0;
     requester.on("request", r => {
       if (r.method() === "POST" && r.postDataJSON()[0] === "review") reviews++;
+      if (r.method() === "POST" && r.postDataJSON()[0] === "state") readsOfState++;
     });
     for (const name of ["Mira", "Jules"] as const) {
       const usage = pair?.reader(name) ?? (trial === "meter" && name === "Jules" ? delayedUsage : undefined);
@@ -127,6 +134,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
           async choose(runtime, input, signal, count) {
             assert.equal(runtime, name === "Mira" ? "openclaw" : "hermes");
             invoked.push(name);
+            if (progress && input.scope === "workaround") await progress.decision.wait;
             if (name === unavailable) throw new Error("private-installation-error");
             count();
             if (loss) return { choice: "wait", turn: input.turn };
@@ -172,6 +180,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
     try {
       const first = owners.get(reverse ? "Jules" : "Mira")!;
       const second = owners.get(reverse ? "Mira" : "Jules")!;
+      step = "enroll";
       await requester.click("#start");
       await first.click("#join");
       await requester.getByText(/joined. Waiting/).waitFor();
@@ -180,6 +189,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       const peerChoosing = second.waitForRequest(r => r.method() === "POST" && r.postDataJSON()[0] === "choose");
       if (loss) unavailable = reverse ? "Jules" : "Mira";
       if (responder === "Jules") await requester.click("#language");
+      step = "initial decisions";
       await second.click("#join");
       await Promise.all([choosing, peerChoosing]);
       assert.ok(await requester.isHidden("#deviceTrack"));
@@ -245,6 +255,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
         assert.equal(one.due, both.due);
         assert.ok(stopMs < 5000 && elapsedMs < 30_000);
         assert.ok(both.visible && one.visible);
+        step = undefined;
         return;
       }
       if (loss) {
@@ -276,8 +287,10 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
         }
         assert.deepEqual(errors, []);
         assert.ok(performance.now() - started < 30_000);
+        step = undefined;
         return;
       }
+      step = "first approval";
       if (pair) {
         await second.click("#deny");
         await second.locator("#verified").waitFor();
@@ -360,10 +373,16 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
             assert.deepEqual(launches, ["clean"]);
             t.diagnostic(JSON.stringify({ trial, handoffMs }));
           } else {
+            await progress?.prepare(requester);
             await second.click("#allow");
             await second.locator("#allow").waitFor({ state: "detached" });
+            step = "first check";
+            await progress?.first(requester);
           }
+          step = "second approval";
           await second.click("#allow");
+          step = "second check";
+          await progress?.second(requester);
           const typing = trial === "forward" || trial === "reverse";
           if (typing) {
             await requester.waitForSelector("#accept");
@@ -372,7 +391,9 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
             await second.click("#receiptHelp");
             await second.focus("#verifyFinal");
           }
+          step = "acceptance";
           await requester.click("#accept");
+          step = "receipt review";
           if (receipt) {
             const result = await receipt.review(requester, owners, () => reviews);
             t.diagnostic(JSON.stringify({ trial, ...result, reviews }));
@@ -411,7 +432,14 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
           }
         }
       }
+      step = "outcome";
       const report = await outcome(requester);
+      if (progress) {
+        assert.equal(readsOfState, 0);
+        assert.equal(report.exercise.otherStatusReads, 0);
+        assert.equal(report.exercise.statusAfterClean, false);
+        t.diagnostic(JSON.stringify({ trial, dispatchShownMs: progress.shown, readsOfState }));
+      }
       if (pair) assert.deepEqual(report, stopped);
       const summary = ownerField([report]).summary;
       const success = !!receipt || trial === "forward" || trial === "reverse" || trial === "handoff";
@@ -432,7 +460,9 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       assert.ok(performance.now() - started < 60_000);
       t.diagnostic(JSON.stringify({ trial, installed, calls: calls.length, elapsedMs: Math.ceil(performance.now() - started),
         verified: summary.verified, missing: summary.missingChecks, launches, usd: summary.usd }));
+      step = undefined;
     } catch (error) {
+      progress?.release();
       const visible = await Promise.all([requester, ...owners.values()].map(p => p.evaluate(() =>
         ["error", "allow", "accept", "gap", "deviceStopped", "verified", "deviceTurns"].filter(id =>
           document.getElementById(id)?.getClientRects().length)).catch(() => [])));

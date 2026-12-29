@@ -4327,3 +4327,46 @@ answer and what they would tell the requester. Distinguish model
 judgments, public synthetic records and local archive replay. Verify
 the display offline on desktop and phone, with no signed-room state
 and no network or inference after load.
+
+### What is happening between two owner approvals?
+
+The previous Node 22 archive timed out waiting to click the second
+approval. That alone does not tell us whether the browser was running,
+the checker was considering another offer, or delivery stopped. Repeat
+the delayed writer receipt exercise with both enrollment orders on
+three loopback origins. Use disposable keys, private Chrome profiles
+and scripted owner choices. No installed client, model or Jev calls.
+Keep the existing 16-second UI action and 60-second room test bounds.
+
+Hold the first signed reply before the host receives it. The requester
+must not claim a launch. Hold the actual check after dispatch and ask
+what the requester can see within three seconds. Identify the holder,
+the specific test, and the absence of a result. Drop one authenticated
+relay read. Clear the stale claim and recover on the next successful
+read without a second signature or another dispatch. Hold the decision
+about the retest. Show the confirmed first result and distinguish it
+from the still unanswered offer. Test both languages and both checks.
+A delayed reply from an older phase cannot restore the old status.
+Keep withdrawal available and do not add status reads for comparison.
+Count all attempts, verified deliveries, missing checks, duration,
+decisions, dispatches and model cost. The passing case needs one local
+delivery, two launches and both peer opinions.
+
+Capture a counterexample on the original code first. Add a fixed
+device diagnostic for the failed scenario and last reached step.
+Exercise both test reporters and reject labels containing sensitive,
+ambiguous or unrelated details. Rehearse both clean source archives
+with the existing five-minute limits, prior-host rollback and the
+previous comparison gates. Preserve earlier unexplained failures.
+
+### Do the same indications survive two installed clients?
+
+After both scripted device orders pass, repeat the delayed writer
+trials with installed OpenClaw and Hermes. Keep the real client
+response time, the same two browser gates, the lost read and the
+original test deadlines. The client provider remains a loopback
+fixture. Require one verified local delivery per order with four
+client decisions, exactly two launches, no missing checks, no
+additional status read and no model spending. Preserve setup
+failures and interrupted trials separately. This tests two local
+clients with automated signatures, without independent operators.

@@ -1234,3 +1234,15 @@ Feature: Finding work and keeping commitments without a lead
     When the offline page opens after the original room changes
     Then only the saved version and its recorded status appear
     And changing language cannot fetch, submit, accept or publish anything
+
+  @ES-09 @ES-20 @ES-21
+  Scenario: A requester waits for the second approval
+    Given the first signed answer left the requester tab
+    When the room has not yet dispatched the check
+    Then the requester sees only that the answer was submitted
+    When the checker starts a browser test
+    Then the requester can see the check and member without a fabricated result
+    And a failed relay read clears the running claim without repeating the approval
+    When a member considers testing after setup
+    Then the requester sees the first result separately from the pending decision
+    And the second check still needs its own owner approval
