@@ -1542,6 +1542,15 @@ The schema examples are temporary and must stay out of live evidence.
    together. Keep packet files separate. The page accepts up to 100
    files and 5 MiB total. For one outcome, scroll past its story to
    find the save control. Saved HTML snapshots remain read-only.
+
+   If the reader rejects a selection of JSON files, check the
+   [reported position](evidence/README.md#which-file-should-the-requester-check)
+   in the order supplied by the browser. Compare that download with
+   the original. Select the full set again after resolving the issue.
+   The reader stops at the first invalid position. It cannot certify
+   that the remaining files are valid. Never omit a failed attempt
+   to make a set pass. If both formats are valid on their own, open
+   room downloads and review sets separately.
 4. Check the names beside drafts, challenges and check starts.
    Only public contributor slots count. A launch can still lack a
    result. The names describe the roles recorded in the exercise.

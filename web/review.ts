@@ -1535,6 +1535,24 @@ let showWithdrawn = false;
 let current: Review | undefined;
 let revision = 0;
 let state: "empty" | "loading" | "invalid" | "ready" = "empty";
+type FileIssue = { position: number; total: number } | "mixed";
+let fileIssue: FileIssue | undefined;
+
+// Only diagnose a rejected selection. The first failure in browser order
+// may differ from the first read to finish. Never keep a filename or parser error.
+async function locateIssue(values: unknown[], request: number): Promise<FileIssue | undefined> {
+  let rooms = 0;
+  for (const [index, value] of values.entries()) {
+    if (request !== revision) return;
+    try {
+      const single = await inspectRecords([value]);
+      if (single.batch) rooms++;
+    } catch {
+      return { position: index + 1, total: values.length };
+    }
+  }
+  if (rooms && rooms < values.length) return "mixed";
+}
 function paint() {
   document.documentElement.lang = chinese ? "zh-CN" : "en";
   get("language").textContent = chinese ? "EN" : "中文";
@@ -1638,7 +1656,15 @@ function paint() {
     "将「保存协作记录」下载的脱敏文件作为一组选择，或选择本页或 review:owners 生成的汇总文件。核对副本时请同时选取原始汇总。房间记录与汇总分开核对。仅支持 JSON，最多 100 份，合计不超过 5 MiB。");
   help[1]!.textContent = tr("Never select private messages, keys, codes or billing exports. Counts cannot establish separate operators, actual charges or equal quality. Expiry, withdrawal and denial can leave expected gaps in browser checks.",
     "请勿选择私人消息、密钥、签署码或账单。记录数量无法证明独立操作、实际扣费或质量一致。超时、撤回和拒绝可能按预期留下未完成的检查。");
-  get("message").textContent = state === "invalid" ? tr(
+  const message = get("message");
+  if (state === "invalid" && fileIssue === "mixed") {
+    message.textContent = tr("Could not verify this selection. Open room files and review sets separately. No results retained.",
+      "所选文件未通过核对。请将房间记录和汇总文件分开导入。已清空旧结果。");
+  } else if (state === "invalid" && typeof fileIssue === "object") {
+    const { position, total } = fileIssue;
+    message.textContent = tr("Could not verify file " + position + " of " + total + " in selection order. Check that download, then select the full set again. No results retained.",
+      "按选择顺序，第 " + position + " 份文件未通过核对（共 " + total + " 份）。请核对这份原始下载，再重新选择整组文件。已清空旧结果。");
+  } else message.textContent = state === "invalid" ? tr(
     "Could not verify these records. Check the file types, size, totals and original review. No results retained.",
     "记录未通过核对。请检查文件类型、大小、汇总和原始评审。旧结果已清空。")
     : state === "loading" ? tr("Checking files…", "正在核对文件…") : "";
@@ -1759,13 +1785,23 @@ async function openRecords(source: File[] | Example | "snapshot", startRecovery 
   walkthrough = undefined;
   current = undefined;
   state = "loading";
+  fileIssue = undefined;
   paint();
+  let records: unknown[] | undefined;
   try {
     if (Array.isArray(source) && (source.length > 100 || source.some(f => !/\.json$/i.test(f.name))
       || source.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024)) throw new Error();
-    const fixtures = Array.isArray(source) ? undefined : JSON.parse(get("fixtures").textContent!);
-    const records = Array.isArray(source) ? await Promise.all(source.map(async f => JSON.parse(await f.text())))
-      : source === "overlap" ? [fixtures.direct, ...fixtures.routes] : fixtures[source];
+    if (Array.isArray(source)) {
+      records = await Promise.all(source.map(async file => {
+        try { return JSON.parse(await file.text()); }
+        catch { return null; }
+      }));
+      if (revision !== request) return;
+    } else {
+      const fixtures = JSON.parse(get("fixtures").textContent!);
+      records = source === "overlap" ? [fixtures.direct, ...fixtures.routes] : fixtures[source];
+    }
+    if (!records) throw new Error();
     const result = await inspectRecords(records, typeof source === "string" && source !== "snapshot" ? source : undefined);
     if (revision !== request) return;
     if (source === "overlap") {
@@ -1789,6 +1825,9 @@ async function openRecords(source: File[] | Example | "snapshot", startRecovery 
     state = "ready";
   } catch {
     if (revision !== request) return;
+    const issue = Array.isArray(source) && records ? await locateIssue(records, request) : undefined;
+    if (revision !== request) return;
+    fileIssue = issue;
     state = "invalid";
   }
   paint();

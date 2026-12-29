@@ -2679,6 +2679,50 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Which file should the requester check?
+
+[Protocol](../product/evaluation.md#can-a-requester-find-a-bad-file-without-exposing-it) ·
+[Browser steps](../acceptance.md#preparing-an-owner-packet-in-the-browser)
+
+At 9668757 the reader cleared a rejected selection but gave the
+same message for any position. After fixing a test variable name
+collision, tests in both languages failed to locate a bad second
+record. The four preparation and maintainer controls passed.
+
+The browser now checks rejected selections in their original order.
+Only the position and total reach the warning. If the individual
+files pass but mix room downloads and review sets, the warning
+explains how to open them separately. A type error in the first
+rendering of the two messages was corrected before browser testing.
+
+The six browser cases passed. The requester suites took 4,152 ms
+in English at 1,280 pixels and 3,358 ms in Chinese at 320 pixels.
+They moved the bad file, switched languages, opened mixed formats
+and cleared a delayed read of both valid and invalid input.
+
+We then imported 100 synthetic JSON files at a time. File 100
+was malformed. In the second condition file 18 also contradicted
+the schema and finished reading 50 ms later than the others.
+
+| Selection | English ms | Chinese ms |
+| --- | ---: | ---: |
+| Room files, first error at 100 | 183 | 118 |
+| Room files, first error at 18 | 83 | 85 |
+| Review sets, first error at 100 | 91 | 89 |
+| Review sets, first error at 18 | 88 | 86 |
+
+All eight imports named the correct position. No private strings,
+partial counts or download controls appeared. A 101-file selection
+and one file a byte over 5 MiB triggered zero reads in each language.
+Opening a valid file removed the warning. No external requests or
+page errors were observed. No new decisions, checks, verified
+deliveries or model spend. Cost per verified delivery is undefined.
+
+The development check passed all 570 offline and 41 CLI cases in
+57,077 ms. All 41 owner web cases passed in 99,851 ms with no
+skips or cancellations. The nine local kit pages matched a fresh
+build byte for byte.
+
 ## Can an accepted outcome also claim a pre-launch stop?
 
 [Protocol](../product/evaluation.md#can-a-pre-launch-stop-coexist-with-an-accepted-result) ·

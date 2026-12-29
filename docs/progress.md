@@ -1867,7 +1867,15 @@ Retest [All 28 conflicting inputs](evidence/README.md#can-an-accepted-outcome-al
 
 Gap A rejected selection does not yet tell a requester which original record to check. The validation cannot establish who operated a device.
 
-Next Test whether the requester can locate the first invalid file without disclosing filenames, contents or any partial totals. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Both reader languages rejected a bad second outcome without telling the requester which file to check.
+
+Decision Locate the first invalid position in the browser's selection order. Keep names and parser errors out of the warning. Explain mixed formats separately.
+
+Retest [Eight 100-file selections](evidence/README.md#which-file-should-the-requester-check) identified the correct position, including a delayed earlier failure. Oversized selections read no contents. All six focused browser cases passed.
+
+Gap A file number cannot establish that the original source is authentic. An operator must resolve the discrepancy without dropping attempts.
+
+Next Check whether a requester who receives a single combined packet can distinguish an invalid row from an altered packet total or a mismatched review without seeing any unverified details. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

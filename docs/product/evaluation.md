@@ -5804,6 +5804,12 @@ Clear the warning on a new selection, clearance or a walkthrough.
 Test a stale read and a language switch offline in English and
 Chinese. No external traffic, room actions or inference.
 
+At the 100-file limit, replace the last record with malformed JSON
+and then include an earlier inconsistent record. Test the first
+invalid position for both room and packet files. Confirm the
+oversized selection stops before reading file contents. Follow with
+a valid selection and verify the old warning disappears.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

@@ -1312,6 +1312,15 @@ Feature: Finding work and keeping commitments without a lead
     Then the review keeps both outcomes even if the work looks alike
 
   @ES-07 @ES-09 @ES-20 @ES-21
+  Scenario: The requester locates a rejected file without publishing its contents
+    Given a selection of owner outcomes has two invalid files
+    When the later one is the first file to fail parsing
+    Then the warning identifies the first invalid position in selection order
+    And no file name, record contents, totals or download are visible
+    When a valid room is selected with a valid review packet
+    Then the reader asks for separate selections without blaming either file
+
+  @ES-07 @ES-09 @ES-20 @ES-21
   Scenario: A saved withdrawal cannot cancel a check that already returned
     Given an outcome claims a pending approval was withdrawn
     When the same check has a result or a separate denial in the file

@@ -1737,6 +1737,28 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
         assert.equal(await page.locator("#saveBatch,article,.savedWork").count(), 0);
       }
     }
+    const fileWarning = page.locator("#message");
+    const bad = { ...disputed, secret: "private-value" };
+    const invalidSet = { ...rules, review: {} };
+    for (const [position, files] of [[2, [disputed, bad]], [1, [bad, disputed]], [2, [rules, invalidSet]]] as const) {
+      await pick(...files);
+      assert.ok((await fileWarning.innerText()).match(new RegExp("file " + position + " of 2|第 " + position + " 份文件")));
+      assert.equal(await page.locator("#saveBatch,#saveReview,article").count(), 0);
+    }
+    await pick(rules, disputed);
+    assert.match(await fileWarning.innerText(), /separately|分开导入/);
+    assert.doesNotMatch(await fileWarning.innerText(), /[0-9]/);
+    await page.setInputFiles("#files", [JSON.stringify(disputed), JSON.stringify(bad), "{private-value"].map((text, i) =>
+      ({ name: "private-name-" + i + ".json", buffer: Buffer.from(text), mimeType: "application/json" })));
+    await fileWarning.filter({ hasText: /file 2 of 3|第 2 份文件/ }).waitFor();
+    for (let i = 0; i < 2; i++) {
+      await page.click("#language");
+      assert.match(await fileWarning.innerText(), /file 2 of 3|第 2 份文件/);
+      assert.doesNotMatch(await page.innerText("body"), /private-name|private-value|SyntaxError/);
+      assert.ok(await fits());
+    }
+    await page.click("#clear");
+    assert.equal(await fileWarning.innerText(), "");
     const pendingFeedback = { ...disputed, reviews: { confirmed: 1, disputed: 0 } };
     const withFeedback = (trial: typeof disputed) => ({
       started: devices.started, ...ownerField(devices.trials.with(0, trial).reverse()),
@@ -2001,7 +2023,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     await page.click("#example");
     await page.waitForSelector("article");
     // A late read cannot bring a cleared result back.
-    await page.evaluate(async record => {
+    for (const late of [disputed, bad]) await page.evaluate(async record => {
       const file = new File([JSON.stringify(record)], "late.json");
       let release!: () => void;
       const wait = new Promise<void>(resolve => { release = resolve; });
@@ -2015,7 +2037,8 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       document.getElementById("clear")!.click();
       release();
       await new Promise(resolve => setTimeout(resolve, 100));
-    }, disputed);
+    }, late);
+    assert.equal(await fileWarning.innerText(), "");
     assert.ok(await page.isHidden("#results"));
     assert.equal(await page.locator("article").count(), 0);
     assert.equal(await page.locator("#saveBatch").count(), 0);
