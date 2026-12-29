@@ -828,13 +828,14 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
   }
 }
 
-for (const scenario of ["writer", "checker", "deny", "late"] as const) {
+for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", "outgoing-checker"] as const) {
   test("Private stop receipt / " + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
-    const reverse = scenario === "checker", deny = scenario === "deny";
+    const outgoing = scenario.startsWith("outgoing-");
+    const reverse = scenario.endsWith("checker"), deny = scenario === "deny";
     const arrivesWhileTyping = scenario === "late";
     const writer = reverse ? "Jules" : "Mira", checker = reverse ? "Mira" : "Jules";
-    const member = scenario === "writer" ? writer : checker;
+    const member = scenario.endsWith("writer") ? writer : checker;
     const launches: string[] = [], actions: string[] = [], errors: string[] = [];
     const localActions: string[] = [];
     let calls = 0;
@@ -875,9 +876,10 @@ for (const scenario of ["writer", "checker", "deny", "late"] as const) {
       pages.set(name, page);
       if (installed) await page.locator('#clientStatus[data-state="found"]').waitFor();
       await page.click("#" + name);
-      await select(page, name, host);
+      const hold = (proof: string, deliver: () => Promise<void>) => { saved = proof; late = deliver; };
+      await select(page, name, host, name === member && outgoing ? { holdWithdrawal: hold } : {});
       await page.locator("#folderKey").waitFor({ state: "attached" });
-      await select(host, name, page, name === member ? { stopReceipt(proof, deliver) { saved = proof; late = deliver; } } : {});
+      await select(host, name, page, name === member && !outgoing ? { stopReceipt: hold } : {});
       await host.locator("#unlink" + name).waitFor();
     }
     const signer = pages.get(member)!, other = pages.get(member === writer ? checker : writer)!;
@@ -890,47 +892,78 @@ for (const scenario of ["writer", "checker", "deny", "late"] as const) {
     await tester.locator("#allow").waitFor({ state: "detached" });
     await tester.locator("#allow").waitFor();
     await signer.click(deny ? "#deny" : "#stop");
+    let handoff = 0;
+    if (outgoing) {
+      await signer.locator('#relayNotice[data-transfer="saved"]').waitFor({ timeout: 5000 });
+      assert.equal(actions.includes("withdraw"), false);
+      assert.equal(await host.locator("#showReceipt" + member).count(), 0);
+      assert.equal(await signer.locator("#output,#stop,#verified,#withdrawalCopy").count(), 0);
+      assert.ok(late && saved);
+      handoff = performance.now();
+      await signer.click("#missingStopReceipt summary");
+      await signer.click("#showWithdrawal");
+      assert.ok(await signer.inputValue("#withdrawalCopy") === saved);
+      await signer.click("#showWithdrawal");
+      assert.equal(await signer.locator("#withdrawalCopy").count(), 0);
+      if (reverse) await signer.click("#language");
+      await signer.click("#showWithdrawal");
+      assert.ok(await signer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const code = await signer.inputValue("#withdrawalCopy");
+      assert.ok(code === saved);
+      await host.click("#withdrawLabel");
+      await host.fill("#withdrawCode", code);
+      await host.click("#withdrawNow");
+      await signer.locator("#verified").waitFor({ timeout: 5000 });
+    }
     await other.locator("#deviceStopped").waitFor({ timeout: 5000 });
-    await signer.locator("#awaitReceipt").waitFor();
     assert.ok(late && saved);
     const counts = [...actions], localCounts = [...localActions];
-    const begin = performance.now();
-    const receipt = "#" + (deny ? "denial" : "receipt") + member;
-    assert.match(await other.innerText("#deviceStopped"), /does not confirm a withdrawal by you/);
-    assert.match(await other.innerText("#stopCost"), /No paid calls/);
-    assert.match(await signer.innerText("#title"), deny ? /Awaiting denial receipt/ : /Awaiting withdrawal receipt/);
-    assert.equal(await other.locator("#verified,#verifyReceipt,#stop").count(), 0);
-    assert.equal(await host.locator(receipt).count(), 0);
-    assert.equal(await signer.locator("#output").count(), 0);
-    await host.click("#showReceipt" + member);
-    const proof = await host.inputValue(receipt);
-    assert.ok(proof === saved);
-    await host.click("#showReceipt" + member);
-    assert.equal(await host.locator(receipt).count(), 0);
-    assert.equal(await host.locator("[id^=showReceipt]").count(), 1);
-    await signer.click("#missingStopReceipt summary");
-    const verify = async (text: string) => {
-      await signer.fill("#receiptCode", text);
-      await signer.click("#verifyReceipt");
-    };
-    await verify((proof[0] === "0" ? "1" : "0") + proof.slice(1));
-    await signer.locator("#error").waitFor();
-    assert.equal(await signer.inputValue("#receiptCode"), "");
-    assert.ok(await signer.isHidden("#verified"));
-    await signer.fill("#receiptCode", arrivesWhileTyping ? proof.slice(0, 10) : proof);
-    if (reverse) {
-      await signer.click("#language");
-      await other.click("#language");
-      assert.match(await other.innerText("#deviceStopped"), /不能证明你已撤回授权/);
-      assert.ok(await signer.isVisible("#verifyReceipt"));
-      assert.ok(await signer.inputValue("#receiptCode") === proof);
+    const begin = handoff || performance.now();
+    if (!outgoing) {
+      await signer.locator("#awaitReceipt").waitFor();
+      if (deny) assert.equal(await signer.locator("#showWithdrawal").count(), 0);
+      const receipt = "#" + (deny ? "denial" : "receipt") + member;
+      assert.match(await other.innerText("#deviceStopped"), /does not confirm a withdrawal by you/);
+      assert.match(await other.innerText("#stopCost"), /No paid calls/);
+      assert.match(await signer.innerText("#title"), deny ? /Awaiting denial receipt/ : /Awaiting withdrawal receipt/);
+      assert.equal(await other.locator("#verified,#verifyReceipt,#stop").count(), 0);
+      assert.equal(await host.locator(receipt).count(), 0);
+      assert.equal(await signer.locator("#output").count(), 0);
+      await host.click("#showReceipt" + member);
+      const proof = await host.inputValue(receipt);
+      assert.ok(proof === saved);
+      await host.click("#showReceipt" + member);
+      assert.equal(await host.locator(receipt).count(), 0);
+      assert.equal(await host.locator("[id^=showReceipt]").count(), 1);
+      await signer.click("#missingStopReceipt summary");
+      const verify = async (text: string) => {
+        await signer.fill("#receiptCode", text);
+        await signer.click("#verifyReceipt");
+      };
+      await verify((proof[0] === "0" ? "1" : "0") + proof.slice(1));
+      await signer.locator("#error").waitFor();
+      assert.equal(await signer.inputValue("#receiptCode"), "");
+      assert.ok(await signer.isHidden("#verified"));
+      await signer.fill("#receiptCode", arrivesWhileTyping ? proof.slice(0, 10) : proof);
+      if (reverse) {
+        await signer.click("#language");
+        await other.click("#language");
+        assert.match(await other.innerText("#deviceStopped"), /不能证明你已撤回授权/);
+        assert.ok(await signer.isVisible("#verifyReceipt"));
+        assert.ok(await signer.inputValue("#receiptCode") === proof);
+      }
+      assert.ok(await signer.isVisible("#folderStatus"));
+      assert.ok(await host.isVisible("#unlink" + member));
+      assert.ok(await signer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (arrivesWhileTyping) await late();
+      else await signer.click("#verifyReceipt");
     }
-    assert.ok(await signer.isVisible("#folderStatus"));
-    assert.ok(await host.isVisible("#unlink" + member));
-    assert.ok(await signer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    if (arrivesWhileTyping) await late();
-    else await signer.click("#verifyReceipt");
     await signer.locator("#verified").waitFor({ timeout: 5000 });
+    if (outgoing) {
+      assert.equal(actions.filter(action => action === "withdraw").length, 1);
+      assert.equal(await signer.locator("#withdrawalCopy,#showWithdrawal").count(), 0);
+      assert.equal(await host.inputValue("#withdrawCode"), "");
+    }
     const verifyMs = Math.ceil(performance.now() - begin);
     if (!arrivesWhileTyping) await late();
     await sleep(600);

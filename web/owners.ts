@@ -1933,9 +1933,34 @@ function owner() {
     if (help) {
       add(help, "summary", denied ? say("Denial receipt missing?", "未收到拒绝回执？")
         : say("Withdrawal receipt missing?", "未收到撤回回执？"));
-      add(help, "p", say("Ask the requester to show the receipt for ", "请让请求人选择“显示回执 · ") + name
-        + say(" and send it privately. The folder stays connected. No need to sign again.",
-          "”，私下发给你。文件夹保持连接，无需再次签名。"));
+      add(help, "p", say("First ask the requester whether they received your signature for ", "先请请求人核对是否收到了你为 ") + name
+        + say(". Keep the folder connected. No need to sign again.", " 发出的签名。保持文件夹连接，无需再次签名。"));
+      if (ended === "stop" && output) {
+        add(help, "p", say("If they have no record, send the original withdrawal privately. They can select Submit an owner’s withdrawal. Check for a receipt before submitting.",
+          "若对方没有收到，请私下发送原撤回码。请对方选择“提交所有者撤回码”，提交前再次确认是否已有回执。"));
+        const show = say("Show original withdrawal", "显示原撤回码");
+        const toggle = add(help, "button", show, "showWithdrawal");
+        toggle.className = "secondary";
+        const panel = add(help, "div", "", "withdrawalPanel");
+        toggle.setAttribute("aria-controls", panel.id);
+        const hide = () => {
+          panel.replaceChildren();
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.textContent = show;
+        };
+        hide();
+        help.ontoggle = () => { if (!help.open) hide(); };
+        toggle.onclick = () => {
+          if (panel.childElementCount || verified || !output || !help.isConnected) return hide();
+          toggle.setAttribute("aria-expanded", "true");
+          toggle.textContent = say("Hide original withdrawal", "隐藏原撤回码");
+          const code = field(panel, "withdrawalCopy", say("Send only to the requester", "仅私下发给请求人"), output);
+          code.focus();
+          code.select();
+        };
+      }
+      add(help, "p", say("If they have it, ask them to choose Show receipt for ", "若对方已收到，请让请求人选择“显示回执 · ") + name
+        + say(" and send it privately.", "”，私下发给你。"));
     }
     const input = field(help ?? main, "receiptCode", say("Receipt from the requester", "请求人发回的回执"));
     input.maxLength = 600;

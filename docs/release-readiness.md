@@ -12,6 +12,8 @@ measurement and local continuity scenarios. It establishes no learning advantage
   in the original signing tab with the folder connected. The requester
   reveals a receipt for one member at a time on demand. A peer's
   device distinguishes the host's stop notice from personal proof.
+  If the withdrawal itself is delayed, the signer can share the
+  original signature privately and still receive the reply by folder.
 
 - Owners can [withdraw after a failed decision](acceptance.md#withdrawing-after-a-decision-failure)
   while the room remains open. Two owners who sign at the same time

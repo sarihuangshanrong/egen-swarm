@@ -1589,7 +1589,15 @@ Retest The guide led back to the existing tab. In both orders, withdrawal left t
 
 Gap Scripted decisions on one Mac cannot demonstrate comprehension, independent operation or real cloud sync. The Stage 6 comparison still needs working Jev access and verified rates.
 
-Next Hold the outgoing withdrawal before the requester receives it. Check whether the signer can distinguish pending delivery from a missing host receipt and use the original signature once even if the file arrives late. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed A local write could leave the requester with no record of a withdrawal. The signing tab suggested asking for a receipt that did not exist. The first two probes delayed the wrong direction.
+
+Decision Check for a matching record first. When absent, let the owner share the original withdrawal privately and leave the folder connected for the return receipt.
+
+Retest [The writer and checker](evidence/README.md#what-if-the-withdrawal-itself-is-late) each used one withdrawal. The late file caused no further submission or launch. Connected recovery took longer than the manual control and kept automatic receipt verification.
+
+Gap The exercise held a local file. Independent operators, network delays and human comprehension remain unmeasured.
+
+Next Compare the requester's saved review and the owner's view of the same interrupted collaboration. Check whether each can identify who raised the objection, which finding survived the stop and what remains unverified without reading a technical log. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

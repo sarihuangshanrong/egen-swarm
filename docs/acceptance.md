@@ -1020,9 +1020,26 @@ the room.
    receipt while you are typing. No new decision or signature is
    required. A device stop notice alone cannot be used as a receipt.
 
-If the requester has no matching record, check room status before
-using the [manual handoff](#optional-private-folder-exchange) for a
-stalled outgoing signature. Keep all codes out of saved reports.
+If the requester has **no record of your withdrawal**, the signature
+itself may still be on your device. A saved file only proves a local
+write. Keep both folders connected.
+
+1. Check the member and room with the requester. In the original
+   signing tab choose **Withdrawal receipt missing?** and **Show
+   original withdrawal**. Privately send that code to the requester
+   and hide it again.
+2. The requester should check for an existing receipt again before
+   using **Submit an owner’s withdrawal**. If the receipt has arrived,
+   skip submission. Otherwise paste the code and use **Verify and stop**.
+   If the room already stopped for a peer, use **Confirm the other
+   owner’s withdrawal** and **Verify withdrawal**.
+3. Wait for **Withdrawal verified** in the original tab. If the
+   receipt is delayed, use the private return steps above. Do not
+   sign again or send the code to the other agent.
+
+An owner who denied a check should use the
+[manual handoff](#optional-private-folder-exchange) if the requester
+has no record of that denial. Keep all codes out of saved reports.
 
 Run the [delayed receipt exercise](evidence/README.md#can-a-signer-recover-one-missing-receipt)
 on a test Mac with both clients installed.

@@ -5328,3 +5328,18 @@ that the map verified the receipt or creates another signing tab.
 Use the existing 20 second read-only scenario and four-second state
 deadline, then the installed rehearsal with 65 seconds per room.
 Record every attempt and keep the one-Mac simulation separate.
+
+### Can an owner distinguish a delayed withdrawal from a delayed receipt?
+
+Use the source ZIP with connected receipt recovery. At the
+retest prompt, hold the signed withdrawal after a local write
+but before arrival at the requester. Compare the writer and the
+checker in opposite orders on the same Mac with scripted offers.
+The requester should have no receipt. Never claim delivery based
+on a local write. Check whether the owner can send the same
+signature privately without losing the return path. Release the
+late file after verification. Within five seconds of a handoff
+expect one host withdrawal and one verified owner receipt.
+Fail on repeat signing, another launch or a second submission.
+Allow 65 seconds per room and record every attempt, choice, missed
+check, delivery and elapsed time. No provider calls.

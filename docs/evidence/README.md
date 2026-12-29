@@ -1877,6 +1877,54 @@ trials yielded no unit price. All figures here concern the synthetic
 offline exercise. Downloaded JSON can be edited. Neither independent
 human operation nor a gateway charge follows from this evidence.
 
+## What if the withdrawal itself is late?
+
+**Ask the requester which signature they received first.** If
+there is no matching record, the signer can now reveal the
+original withdrawal, send it privately and still receive the
+receipt automatically. The requester verifies the signed code
+once. The owner can hide it or wait for the matching receipt to
+clear it. The [other direction](#can-a-signer-recover-one-missing-receipt)
+only needs a receipt.
+
+The first two probes put the delay on the wrong side of the
+folder exchange. Both failed to capture the outgoing file
+(9,828 and 8,152 ms including teardown). They did not measure
+recovery. With the delay corrected in the source ZIP for
+`7c3a6de`, the local write succeeded but the requester had no
+receipt. Help still suggested requesting one. Recovering the
+original signature meant switching to manual delivery, including
+a manual return of the host receipt.
+
+We [held the file](../product/evaluation.md#can-an-owner-distinguish-a-delayed-withdrawal-from-a-delayed-receipt)
+after the local write in two signing orders. The signer was
+Mira in both roles. Each run below had four scripted choices on
+one Mac, one withdrawal submitted, one completed Chrome check,
+one missed retest and zero verified deliveries. The late file
+arrived after verification. No extra submission or launch was
+observed. No paid calls. Cost per delivery is undefined.
+
+| Return path | Role | Total ms | Recovery ms |
+| --- | --- | ---: | ---: |
+| Manual | Writer | 10,367 | 168 |
+| Manual | Checker | 10,690 | 182 |
+| Connected | Writer | 12,088 | 1,020 |
+| Connected | Checker | 10,605 | 1,079 |
+| Connected, full suite | Writer | 10,921 | 966 |
+| Connected, full suite | Checker | 11,010 | 1,004 |
+
+Recovery starts after observing the held file. Connected runs
+include hiding and redisplaying the code and waiting for the
+peer stop notice. The checker also switched to Chinese at 320 px.
+The original signature matched in both paths. Keeping the return
+path connected took longer in these exercises. These results say
+nothing about human effort or real cloud latency.
+
+The same full run repeated the four delayed receipt controls
+below in 9,607–11,167 ms with 128–201 ms for recovery. Each
+had four choices, one missed check and zero verified deliveries.
+All 93 browser cases passed.
+
 ## Can a signer recover one missing receipt?
 
 **The folder can stay connected.** At `b9a6b8c` a host had a

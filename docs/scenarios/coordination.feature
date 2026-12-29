@@ -1607,3 +1607,12 @@ Feature: Finding work and keeping commitments without a lead
     And a late file can finish verification even while a code is being typed
     And no new signature, decision or browser check is required
     And the map points to the original signing tab without showing a receipt or opening another tab
+
+  @ES-03 @ES-19 @ES-20 @ES-21
+  Scenario: A withdrawal reaches the requester by code before its file arrives
+    Given an owner signed a withdrawal and the requester has no record of it
+    When the owner privately shares the original signature from the signing tab
+    Then the requester can verify the withdrawal and stop the room once
+    And the connected folder can return the matching receipt
+    And a late file cannot trigger another withdrawal, decision or check
+    And the signature disappears after verification
