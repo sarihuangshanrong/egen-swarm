@@ -1883,7 +1883,11 @@ Retest [Both exported pages](evidence/README.md#which-row-in-the-set-failed-veri
 
 Gap These are automated consistency checks. They cannot establish the source of a discrepancy or a first-time reader's interpretation.
 
-Next Rehearse this reader from clean archives on the minimum and development runtimes. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Retest [Both clean exports](evidence/README.md#did-both-runtimes-finish-the-signing-rehearsal) exercised the updated reader. Node 22 required a second attempt.
+
+Gap First-time readers and independent operators are still unavailable. A successful scripted run cannot show whether an operator finds the original room from a row number.
+
+Next Check whether a recipient with a rejected set can find its source room using the original download order without guessing from grouped results. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -2133,4 +2137,12 @@ Retest [Both reporters](evidence/README.md#can-both-archives-reproduce-the-saved
 
 Gap Isolated success cannot recover the lost failure details. Verify the instrumented revision on both runtimes.
 
-Next After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed Node 22 stopped during the second check of the forward device exercise on 073b05f. Node 26 passed in one attempt.
+
+Decision Preserve the interruption, run both orders separately and repeat the same export without changing the limits.
+
+Retest [Both archives](evidence/README.md#did-both-runtimes-finish-the-signing-rehearsal) matched the Git export and passed 735 acceptance and four rollback checks each. Node 22 passed on attempt two with 5,270 ms remaining. Private reporting was still enabled.
+
+Gap The three Node 22 interruptions occurred at different steps. Neither success on the second attempt nor the isolated runs establish reliability. Independent operator and priced live evidence remain outstanding.
+
+Next Distinguish the wait for the second result from opening receipt controls on each device during a failure. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

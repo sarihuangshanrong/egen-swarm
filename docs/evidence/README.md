@@ -10384,6 +10384,44 @@ on each runtime. On Node 22 the sixteen signing outcomes passed
 together in an isolated run lasting 36,554 ms. The earlier failure
 still has no known cause.
 
+### Did both runtimes finish the signing rehearsal?
+
+On 2026-12-29 UTC we ran `npm run verify:archive` sequentially on
+`073b05fb9dd51ae23f5ab69d39d2b2c7864a8c54`. Each run used a
+temporary home and a clean source export on one macOS 15.2 arm64
+machine with Chrome 159.0.8154.113. The [two earlier failures](#can-both-archives-reproduce-the-saved-set-checks)
+are on separate revisions. All durations are milliseconds.
+
+| Runtime | Attempt | Install | Acceptance | Remaining of 300,000 | Previous host rollback |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Node 22.19.0 and npm 10.9.3 | 1 | Passed | Failed during second check | Unknown | Did not run |
+| Node 26.15.0 and npm 11.21.3 | 1 | 1,647 | 286,017 | 13,983 | 371 |
+| Node 22.19.0 and npm 10.9.3 | 2 | 1,383 | 294,730 | 5,270 | 409 |
+
+The first interruption was in the forward device case. The step
+covers the wait for a result and both signers' receipt controls.
+The verifier cannot tell which operation failed. Before repeating
+the same export we ran both device orders alone on Node 22.
+
+| Scripted order | First check returned | Second check returned | Accept visible | Room elapsed |
+| --- | ---: | ---: | ---: | ---: |
+| Forward | 5,440 | 7,143 | 7,265 | 7,759 |
+| Reverse | 4,337 | 5,826 | 5,939 | 6,420 |
+
+Times are relative to room setup. Each room made four scripted
+choices and two real browser launches, with one verified synthetic
+delivery and zero missing checks. Fixture cost was zero dollars per
+verified delivery. No paid model or independent operator took part.
+
+Both successful exports passed 570 offline, 41 CLI, 124 browser and
+four prior-host rollback checks without skips or cancellations. Each
+505-file archive matched the other and a fresh Git export byte for
+byte. SHA-256 was
+`d2286b4f1080e48daf1607d3f04df0fbf32bf7ef80507a56410c12fa662ab89f`.
+The GitHub settings API again returned enabled for private reporting.
+We sent no report. The narrow time margin and intermittent failures
+remain open for release review.
+
 ### Can both archives reproduce the linked room review?
 
 On 2026-12-29 UTC we ran `npm run verify:archive` sequentially on

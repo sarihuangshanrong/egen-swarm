@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- When a [saved set fails verification](evidence/README.md#which-row-in-the-set-failed-verification),
+  the offline reader can point to the original row or flag the totals,
+  record order or owner review. Check the original downloads before
+  rebuilding the set. Rejected sets show no partial results.
+
 - The [offline reader kit](acceptance.md#reviewing-one-invitation-outcome)
   adds two 30-second examples. Each follows one scripted room
   from an expired retest reply to withdrawal. Use the new reader
@@ -269,20 +274,26 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [linked room review](evidence/README.md#can-both-archives-reproduce-the-linked-room-review)
-at `8266a5e` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [saved-set review](evidence/README.md#did-both-runtimes-finish-the-signing-rehearsal)
+at `073b05f` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 503 files and matched byte for
+dependencies. The archives contained 505 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 562/562 | 41/41 | 106/106 | 4/4 |
-| 26.15.0 | 11.21.3 | 562/562 | 41/41 | 106/106 | 4/4 |
+| 22.19.0 | 10.9.3 | 570/570 | 41/41 | 124/124 | 4/4 |
+| 26.15.0 | 11.21.3 | 570/570 | 41/41 | 124/124 | 4/4 |
 
-Both passed on the first attempt at `8266a5e`. The preceding
+Node 22 passed on attempt two. Its first run stopped in the second
+check of the forward device case. Node 26 passed on attempt one.
+Two [earlier Node 22 failures](evidence/README.md#can-both-archives-reproduce-the-saved-set-checks)
+on different revisions involved the requester tab and the two-signer
+test. Keep these reliability issues open. All three Node 26 runs
+passed. Both runtimes passed the smaller [linked room review](evidence/README.md#can-both-archives-reproduce-the-linked-room-review)
+on the first attempt at `8266a5e`. The preceding
 [three minimum-runtime failures](evidence/README.md#what-failed-on-the-minimum-runtime)
 occurred on `231531a`. The smaller [invitation review](evidence/README.md#did-both-archives-reproduce-the-invitation-review)
 at `1f9a6ac` passed on the first attempt on both runtimes. In the earlier
@@ -332,7 +343,7 @@ A skipped platform test leaves that configuration unverified.
 On failure, use the [diagnostic](evidence/README.md#which-check-failed-during-release-rehearsal)
 to identify the stage and up to five tracked test locations. Inspect the
 tested revision privately. A single recognized device failure can name
-the scripted exercise and interrupted step. A stopped room can
+the scripted exercise and interrupted step. A stopped room or signing exercise can
 identify one interrupted scenario and step from a fixed list.
 A failed folder transport case can also
 name the interrupted and last completed exchanges. A timeout or an
@@ -342,8 +353,10 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to three isolated test files at once.
+Scripted owner pages share a Chrome process within a file, with fresh
+contexts per test. Offline launch checks use their own browsers.
 Installed-client tests still run sequentially. The minimum runtime
-finished with 28,125 ms to spare on `8266a5e`.
+finished with only 5,270 ms to spare on `073b05f`.
 Check the five-minute acceptance limit on each new revision.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed
