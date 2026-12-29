@@ -31,6 +31,25 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   const examples = snapshot ? { snapshot: summarizeOutcomes([snapshot.report]).trials } : {
     rooms: summarizeOutcomes(JSON.parse(read("web/reader-rooms.json").toString())).trials,
     attention: attentionReview(read),
+    paused: (() => {
+      const packet = JSON.parse(read("docs/evidence/2026-12-29-retest-live.json").toString());
+      reviewedField(packet);
+      const trials = packet.trials as ReturnType<typeof ownerField>["trials"];
+      const [open, revision] = trials;
+      if (trials.length !== 2 || !open || !revision || trials.some(t => !t.retestOnRequest
+        || t.origin !== "automated-gateway" || t.decisions.failed || t.decisions.cancelled
+        || t.inference.matched !== t.decisions.turns || t.inference.usd === null)
+        || open.exercise?.order !== "forward" || open.phase !== "idle" || open.draft.version !== null
+        || open.evidenceRequests !== "clean" || open.checks.missing !== 2 || open.checks.clean.started
+        || open.decisions.turns !== 4 || revision.exercise?.order !== "reverse"
+        || revision.evidenceRequests !== "workaround" || revision.decisions.turns !== 5
+        || revision.exercise.statusAfterClean || revision.exercise.otherStatusReads !== 1 || !revision.verifiedDeliveries
+        || revision.contributors?.draft !== 1 || revision.contributors.clean !== 0
+        || revision.contributors.challenge !== 0 || revision.contributors.workaround !== 1) {
+        throw new Error("Unexpected retest recording");
+      }
+      return trials;
+    })(),
     invites: ["pair", "before", "after"].map((name, i) => {
       const packet = JSON.parse(read("docs/evidence/2026-12-29-invites-" + name + ".json").toString());
       reviewedField(packet);
@@ -194,7 +213,9 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         if (!Array.isArray(pins) || pins.length !== 2 || pins.some(pin => typeof pin !== "string" || pin.length !== 60)
           || pins[0] === pins[1]) return fail(400);
         const members: Member[] = paid ? value.members : [];
-        if (paid && (!native || Object.keys(value).length !== 3 || typeof value.zh !== "boolean"
+        const pause = paid && value.retestOnRequest === true;
+        if (paid && (!native || Object.keys(value).length !== (pause ? 4 : 3) || typeof value.zh !== "boolean"
+          || (pause && members?.length !== 2)
           || !Array.isArray(members) || !members.length || members.length > 2 || new Set(members).size !== members.length
           || members.some(name => typeof name !== "string" || !Object.hasOwn(runtimes, name)))) return fail(400);
         const previous = active;
@@ -211,8 +232,12 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
           const prompt = value.zh
             ? "允许 " + labels + " 在双方签署后将公开任务类型和轮次发给 Magpie 的 zcode/GLM-5.3-Flash？每位最多 3 次，可能收费。"
             : "Allow " + labels + " to send public task scope and generation to Magpie zcode/GLM-5.3-Flash after both sign? Up to 3 paid calls each.";
-          if (!native || !await native.confirm(prompt)) throw new Error("Cancelled");
-          return ownerRoom(pins, check, Date.now, { members, engine: native.engine() }, origin);
+          const timing = !pause ? "" : value.zh
+            ? " 复测将等到你公开邀请双方后再询问模型，最多使用其中 2 次。"
+            : " Both retest decisions wait for your public invitation and may use two of these calls.";
+          if (!native || !await native.confirm(prompt + timing)) throw new Error("Cancelled");
+          return ownerRoom(pins, check, Date.now, { members, engine: native.engine(),
+            ...(pause && { retestOnRequest: true as const }) }, origin);
         }
         const session: Session = { token: randomBytes(32).toString("hex"), ready: prepare() };
         active = session;

@@ -1,4 +1,5 @@
 import { zcodeModel } from "../src/magpie.ts";
+import { evidenceGap } from "../src/space.ts";
 import type { DurableRoom } from "../src/durable-room.ts";
 import type { RuntimeChoice } from "./two-owners.ts";
 import { untilAbort } from "./until-abort.ts";
@@ -6,11 +7,14 @@ import type { zcodeEngine } from "./desk-model.ts";
 
 export const runtimes = { Mira: "openclaw", Jules: "hermes" } as const;
 export type Member = keyof typeof runtimes;
-export type OwnerModels = { members: Member[]; engine: ReturnType<typeof zcodeEngine> };
+export type OwnerModels = { members: Member[]; engine: ReturnType<typeof zcodeEngine>; retestOnRequest?: true };
 
 // Restrict the host to one exchange per opening. A waiting peer watches
 // for new work without paying to reconsider the same question each round.
 export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined, current: () => void) {
+  if (models?.retestOnRequest && (!models.members.includes("Mira") || !models.members.includes("Jules"))) {
+    throw new Error("A retest pause requires both hosted clients");
+  }
   const asked = new Set<string>();
   const failed = new Set<string>();
   let cancelled = 0, elapsedMs = 0;
@@ -30,6 +34,12 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
       const id = name + "/" + question.scope;
       const wait = { turn: question.turn, choice: "wait" };
       if (asked.has(id)) return wait;
+      // A host pause consumes neither a member's one opportunity nor a
+      // grant. Only a current public request opens the retest to inference.
+      if (models.retestOnRequest && question.scope === "workaround") {
+        const gap = evidenceGap(room.view());
+        if (gap?.scope !== "workaround" || !gap.requested) return wait;
+      }
       if (!binding.reserveAttention("remote")) throw new Error("No model grant");
       asked.add(id);
       let requests = 0;
@@ -63,7 +73,7 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
       if (!models) return;
       const usage = models.engine.usage.state();
       // A complete request ledger can still cover only part of the room.
-      return { members: models.members, turns: asked.size, failed: failed.size, cancelled, elapsedMs,
+      return { members: models.members, ...(models.retestOnRequest && { retestOnRequest: true as const }), turns: asked.size, failed: failed.size, cancelled, elapsedMs,
         usage: { ...usage, usd: usage.attempts === asked.size ? usage.usd : null } };
     },
     refresh: () => models?.engine.usage.refresh(),

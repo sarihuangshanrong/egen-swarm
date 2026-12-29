@@ -93,13 +93,26 @@ for (const trial of deviceCases) {
     const pair = paired ? pairedReaders(reverse) : undefined;
     const delayedUsage = deskUsage(async () => header + row("draft") + row("clean").repeat(reads++));
     const launches: string[] = [], errors: string[] = [], calls: string[] = [];
+    type CheckTiming = { scope: string; startMs: number; returnedMs?: number; failedMs?: number };
+    const timings: CheckTiming[] = [];
+    const elapsed = () => Math.ceil(performance.now() - started);
+    let awaitingAcceptanceMs: number | undefined, readyMs: number | undefined;
     const aborted = new Set<Member>();
     let unavailable: Member | undefined;
     const invoked: Member[] = [];
     const host = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
       await progress?.dispatched(scope);
-      return checkBrowser(scope, signal);
+      const item: CheckTiming = { scope, startMs: elapsed() };
+      timings.push(item);
+      try {
+        const result = await checkBrowser(scope, signal);
+        item.returnedMs = elapsed();
+        return result;
+      } catch (error) {
+        item.failedMs = elapsed();
+        throw error;
+      }
     }, undefined, paired ? "scripted" : "local");
     t.after(host.close);
     step = "launch Chrome";
@@ -392,7 +405,9 @@ for (const trial of deviceCases) {
           await progress?.second(requester);
           const typing = trial === "forward" || trial === "reverse";
           if (typing) {
+            awaitingAcceptanceMs = elapsed();
             await requester.waitForSelector("#accept");
+            readyMs = elapsed();
             await first.click("#receiptHelp");
             await first.fill("#finalCode", "unfinished");
             await second.click("#receiptHelp");
@@ -465,7 +480,8 @@ for (const trial of deviceCases) {
       else assert.equal(calls.length, success ? 4 : 3);
       assert.deepEqual(errors, []);
       assert.ok(performance.now() - started < 60_000);
-      t.diagnostic(JSON.stringify({ trial, installed, calls: calls.length, elapsedMs: Math.ceil(performance.now() - started),
+      t.diagnostic(JSON.stringify({ trial, installed, calls: calls.length, elapsedMs: elapsed(),
+        timings, awaitingAcceptanceMs, readyMs,
         verified: summary.verified, missing: summary.missingChecks, launches, usd: summary.usd }));
       step = undefined;
     } catch (error) {
@@ -474,7 +490,7 @@ for (const trial of deviceCases) {
         ["error", "allow", "accept", "gap", "deviceStopped", "verified", "deviceTurns"].filter(id =>
           document.getElementById(id)?.getClientRects().length)).catch(() => [])));
       t.diagnostic(JSON.stringify({ trial, installed, calls: calls.length, launches, errors, visible,
-        elapsedMs: Math.ceil(performance.now() - started) }));
+        timings, awaitingAcceptanceMs, readyMs, elapsedMs: elapsed() }));
       throw error;
     }
   });

@@ -38,7 +38,7 @@ const exported = fields({
     { usageStatus: one("unchecked", "refreshing", "unavailable", "checked") }),
 }, {
   invitation: one("specific"), hostedMember: one(0, 1),
-  evidenceRequests: one("clean", "workaround", "both"),
+  evidenceRequests: one("clean", "workaround", "both"), retestOnRequest: one(true),
   contributors: fields({ draft: one(0, 1), clean: slot, challenge: slot, workaround: slot }),
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
@@ -52,6 +52,14 @@ function valid(value: unknown): value is Outcome {
   const r = value as Outcome;
   const { clean, workaround, missing } = r.checks;
   const d = r.decisions, i = r.inference;
+  if (r.retestOnRequest) {
+    if (r.devices || r.invitation || d.configuredClients !== 2) return false;
+    const invited = r.evidenceRequests === "workaround" || r.evidenceRequests === "both";
+    const initial = r.evidenceRequests === "clean" || r.evidenceRequests === "both" ? 4 : 3;
+    if (d.turns > initial + (invited ? 2 : 0)) return false;
+    if (!invited && (workaround.started || r.deniedCheck === "workaround" || r.exercise?.expiredCheck === "workaround"
+      || r.exercise?.withdrawnCheck === "workaround" || (clean.observed && r.phase === "check"))) return false;
+  }
   if (r.evidenceRequests && (r.enrolled !== 2 || !d.configuredClients
     || (r.evidenceRequests !== "clean" && (!clean.observed || !r.draft.challenged || !r.draft.version)))) return false;
   if (r.hostedMember !== undefined && (r.devices || d.configuredClients !== 1)) return false;
@@ -98,7 +106,7 @@ function valid(value: unknown): value is Outcome {
 
 function classify(r: Outcome) {
   const trial = r.exercise!;
-  if (!trial.order || r.decisions.cancelled || r.decisions.failed || !r.elapsedMs) return;
+  if (r.retestOnRequest || !trial.order || r.decisions.cancelled || r.decisions.failed || !r.elapsedMs) return;
   if (r.verifiedDeliveries && !trial.expiredCheck && !trial.withdrawnCheck) {
     if (trial.otherStatusReads) return;
     return trial.statusAfterClean ? "recovered" : "accepted";
@@ -157,7 +165,7 @@ export function summarizeOutcomes(inputs: unknown[]) {
 
 function configuration(trial: Outcome) {
   return JSON.stringify([trial.origin, trial.inference.pricing, trial.decisions.configuredClients,
-    trial.devices?.Mira, trial.devices?.Jules, trial.invitation, trial.hostedMember]);
+    trial.devices?.Mira, trial.devices?.Jules, trial.invitation, trial.hostedMember, trial.retestOnRequest]);
 }
 
 // A mixed packet can be useful for operator review. Its pooled denominator
@@ -213,6 +221,7 @@ function groupCost(trials: Outcome[]) {
   const knownUsd = priced.length ? priced.reduce((n, r) => n + r.inference.usd!, 0) : null;
   if (knownUsd !== null && !Number.isFinite(knownUsd)) throw new Error("Invalid priced subtotal");
   return {
+    ...(trials[0]!.retestOnRequest && { retestOnRequest: true as const }),
     ...(trials[0]!.invitation && { invitation: trials[0]!.invitation }),
     origin, pricing: inference.pricing, clients: decisions.configuredClients, devices,
     ...(!devices && decisions.configuredClients === 1 && { hostedMember: trials[0]!.hostedMember ?? null }),

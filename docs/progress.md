@@ -1429,6 +1429,20 @@ Retest After moving the controls below the example, both first-use matches fit t
 
 Gap Redacted observations cannot establish that two runs or charges are identical. The earlier open retest, independent operators, unaided readers and the priced Jev comparison remain outstanding.
 
+Observed In the scripted control, one retest decision had already consumed a model request before the requester could ask both agents. Readers could mistake a deliberate delay for an unanswered invitation.
+
+Decision Offer an optional pause for two hosted clients. Preserve the first check and objection. Wait for a public invitation before asking either model about a retest. Require separate approval for the volunteer's check. Show the [two moments and the open room](evidence/README.md#who-decides-whether-to-retest) separately.
+
+Retest With installed clients, the default and paused scripted pairs each delivered two revisions at USD 0.006 simulated per delivery. The pause moved both retest decisions after the invitation. In the two new live ZCode rooms, Jules took the retest in one. The other stalled with no first check or draft. One automated acceptance, two launches, two missing checks and nine priced decisions gave an estimated USD 0.000987 per verified result including the stall.
+
+Retest Explicit types corrected two build errors. The first pause browser control timed out opening an extensionless download. Opening it as saved HTML passed in 1,893 ms within the same 30 seconds. Node 22.19.0 passed 14 focused controls. Offline keyboard checks covered both languages and both widths with no network requests.
+
+Observed The first full run passed 537 offline and 41 command tests. One of 69 browser tests timed out in reverse device order waiting for acceptance. We recorded check return times and button readiness. [Three isolated controls](evidence/README.md#a-separate-timeout-on-the-owner-device-path) passed at unchanged limits. The original cause remains unknown.
+
+Retest The full Node 26.15.0 repeat passed 537 offline, 41 command and 69 browser tests in 259,162 ms with no skips or cancellations. The reverse-order button wait took 790 ms, including 99 ms after the second check returned.
+
+Gap A requested pause does not reproduce the earlier spontaneous wait. These rooms use one Mac and automated signers. Independent operators, unaided readers and the priced Jev comparison remain outstanding.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

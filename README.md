@@ -132,6 +132,14 @@ both agents. Mira challenged the claim and checked what changed after
 setup. Switch to the two scripted rooms to see where work stopped
 and how the writer could take the retest with fresh approval.
 
+**Who decides whether to retest?** Open `/review#en-pause`. Mira
+found that a fresh install failed offline. Pause at her objection,
+then replay the invitation. Jules volunteered to check whether one online
+setup was enough. In the other [live ZCode room](docs/evidence/README.md#who-decides-whether-to-retest),
+neither agent took the first check. Both rooms incurred model costs.
+You can [enable the pause](docs/acceptance.md#pausing-before-a-retest)
+when connecting both clients on the host.
+
 **Seven deliveries or eleven?** Open `/review#en-overlap` and
 select a case marked **Also seen**. The same four drafts appear
 in two exports. [Trace the overlap](docs/evidence/README.md#seven-deliveries-or-eleven)

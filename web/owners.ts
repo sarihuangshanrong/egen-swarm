@@ -312,6 +312,13 @@ function versionIssue(parent: HTMLElement, member: string) {
   message.setAttribute("role", "alert");
   message.className = "versionIssue";
 }
+function syncRetest() {
+  const box = byId("retestOnRequest") as HTMLInputElement | null;
+  if (!box) return;
+  box.disabled = ["Mira", "Jules"].some(member => !(byId("use" + member) as HTMLInputElement)?.checked);
+  if (box.disabled) box.checked = false;
+  box.parentElement!.hidden = box.disabled;
+}
 function syncRoutes() {
   const local = [...links.values()].some(link => link.mode);
   for (const member of ["Mira", "Jules"]) {
@@ -325,6 +332,7 @@ function syncRoutes() {
     if (label) label.textContent = mode ? deviceLabel(mode) : choice?.checked
       ? say("Up to 3 paid calls", "最多 3 次付费调用") : say("Rules · 0 model calls", "固定规则 · 0 次模型调用");
   }
+  syncRetest();
 }
 // File System Access promises can outlive the page action. Release the UI
 // immediately on cancellation and never let a late result attach a folder.
@@ -1053,6 +1061,7 @@ function requester() {
         input.value = member;
         input.onchange = () => {
           mode.textContent = input.checked ? say("Up to 3 paid calls", "最多 3 次付费调用") : rules;
+          syncRetest();
         };
         choices.push(input);
       }
@@ -1071,6 +1080,15 @@ function requester() {
     updateKeys();
     if (available) add(main, "p", say("Optional clients use Magpie zcode/GLM-5.3-Flash to decide whether to volunteer. Paid calls require Mac and owner approval.",
       "开启客户端后，由 Magpie 的 zcode/GLM-5.3-Flash 决定是否认领。付费调用需本机和所有者确认。"));
+    if (available) {
+      const label = add(main, "label", "", "retestOption");
+      const box = add(label, "input", "", "retestOnRequest");
+      box.type = "checkbox";
+      add(label, "strong", say("Pause before asking about a retest", "复测前先暂停"));
+      add(label, "p", say("Review the first result before inviting both agents. Retest model calls wait for your invitation. Either agent may decline.",
+        "先查看首次检查结果，再决定是否邀请双方复测。发出邀请前不会为复测调用模型，双方都可拒绝。"));
+      syncRetest();
+    }
     button(main, "start", say("Create a 10-minute room", "创建 10 分钟房间"), async () => {
       for (const member of incompatible) {
         byId("folder" + member).focus();
@@ -1084,6 +1102,8 @@ function requester() {
       }
       const pins = keys.map(pin => pin.value.trim());
       const selected = choices.filter(box => box.checked).map(box => box.value);
+      const pause = () => selected.length === 2 && (byId("retestOnRequest") as HTMLInputElement).checked;
+      const retestOnRequest = pause();
       for (const [i, member] of ["Mira", "Jules"].entries()) {
         const link = links.get(member);
         if (!link) continue;
@@ -1097,11 +1117,11 @@ function requester() {
           if (!checked || links.get(member) !== link) return;
         } catch (cause) { return resetFolder(member, keys[i]!, cause); }
       }
-      if (keys.some((key, i) => key.value.trim() !== pins[i])
+      if (retestOnRequest !== pause() || keys.some((key, i) => key.value.trim() !== pins[i])
         || choices.some(box => box.checked !== selected.includes(box.value))) throw new Error();
       const routes = Object.fromEntries([...links.values()].filter(link => link.mode).map(link => [link.member, link.mode]));
       if (Object.keys(routes).length) return post("devices", { pins, routes, protocol: deviceProtocol });
-      return selected.length ? post("zcode", { pins, members: selected, zh }) : post("start", pins);
+      return selected.length ? post("zcode", { pins, members: selected, zh, ...(retestOnRequest && { retestOnRequest }) }) : post("start", pins);
     });
     add(details, "h2", say("Owner instructions", "所有者如何加入"));
     add(details, "p", say("Each owner opens a trusted copy of the offline page in Chrome on their own device. No installation required.",
@@ -1158,17 +1178,19 @@ function requester() {
     add(details, "p", say("Room expires at ", "房间到期时间 ") + time(until));
     return;
   }
+  const paused = state.models?.retestOnRequest && clarification?.scope === "workaround";
   add(main, "h2", {
     enroll: invitations.map(i => i.name).join(" · ") + say(" · Awaiting owner consent", " · 等待所有者签署"),
     check: pending?.name + say(" is asking to run a check", " 正在申请检查"),
     review: view.work.draft.holder + say(" revised the draft", " 已修订草稿"), accepted: say("Draft accepted locally", "已在本地验收草稿"),
     stopped: say("Room stopped", "房间已停止"),
-    idle: say("No further offers", "暂无人继续认领"),
+    idle: paused ? say("Review the first result", "先核对首次检查结果") : say("No further offers", "暂无人继续认领"),
     failed: say("Decision unavailable", "未获得有效决策"),
   }[phase]);
   add(main, "p", say("Room expires at ", "房间到期时间 ") + time(until));
   folderStatus();
-  if (phase === "idle" || phase === "failed") {
+  if (paused) add(main, "p", say("You paused here. Neither agent has been asked to retest.", "已按你的设置暂停。尚未询问两位智能体是否愿意复测。"), "gap");
+  else if (phase === "idle" || phase === "failed") {
     const gap = view.work.draft.phase === "open" ? say("Draft the release note", "起草发布说明")
       : describe(view.work.clean.phase === "open" ? "clean" : "workaround");
     add(main, "p", say("Still open · ", "尚未认领 · ") + gap + say(". No automatic retry.", "。不会自动重试。"), "gap");
@@ -1180,7 +1202,9 @@ function requester() {
       : say("run/42 · Only first launch was tested", "run/42 · 只验证了首次启动"));
     add(note, "p", say("Share this gap with both agents. They can still wait. Each check needs separate approval.",
       "向两位智能体说明还缺什么证据。成员可以继续等待，每次检查仍需单独批准。"));
-    if (state.models?.members.some(member => member === view.work.draft.holder) || Object.values(state.devices?.routes ?? {}).includes("zcode")) {
+    if (paused) add(note, "p", say("Inviting both agents may use up to two paid decisions within the signed limits.",
+      "公开邀请双方可能使用已授权额度中的最多 2 次付费决策。"));
+    else if (state.models?.members.some(member => member === view.work.draft.holder) || Object.values(state.devices?.routes ?? {}).includes("zcode")) {
       add(note, "p", say("May use one more paid choice within the signed limit.", "可能使用已授权额度中的 1 次付费决策。"));
     }
     button(note, "clarify", say("Invite volunteers", "公开邀请补位"), () => post("evidence", clarification.after));

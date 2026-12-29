@@ -1258,6 +1258,19 @@ Feature: Finding work and keeping commitments without a lead
     And a historical export without a client slot cannot identify either route
     And replay sends no private choices or new requests
 
+  @ES-05 @ES-06 @ES-07 @ES-09 @ES-19 @ES-20 @ES-21
+  Scenario: A requester waits for the first observation before asking about a retest
+    Given the requester selected two hosted clients and chose to pause before the retest
+    When a peer challenges the draft and the first check reply is lost
+    Then a status read shows the first result without spending either retest decision
+    And the reviewer can tell that neither agent has been asked
+    When the requester invites both members to check offline use after setup
+    Then each member may offer or wait at most once for this opening
+    And competing offers lead to at most one pending approval
+    And stale or repeated invitations cannot consume another decision
+    And a refusal, withdrawal or interruption retains the first observation
+    And the offline review keeps this timing separate from ordinary recovery
+
   @ES-06 @ES-07 @ES-09 @ES-19 @ES-21
   Scenario: The requester can see why a new volunteer stepped in
     Given an open check has no volunteer

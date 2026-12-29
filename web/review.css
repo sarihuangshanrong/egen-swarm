@@ -277,6 +277,14 @@ body[data-snapshot] .actions{display:none}
 .inviteTabs button{text-align:left;padding:13px 18px;background:linear-gradient(115deg,#222442,#111d32)}
 .inviteTabs button:first-child{background:linear-gradient(115deg,#14343e,#13253f)}
 .inviteTabs [aria-pressed=true]{border-color:var(--mint);box-shadow:0 0 18px #39ffcf19;color:var(--mint)}
+.pauseTabs button:nth-child(2){background:linear-gradient(115deg,#153c3c,#13253f)}
+.pauseTabs button:last-child{background:linear-gradient(115deg,#332837,#181f32)}
+.pauseTabs button:last-child small{color:var(--amber)}
+#story .openPause,#story .revealRetest{padding:10px 16px;color:var(--mint);background:#102937;border-color:#31616b;margin:8px 0 12px;max-width:100%}
+#story .revealRetest{color:#042025;background:var(--mint);margin-top:18px}
+#story .pausePoint small{color:var(--amber)}
+#story .pausePoint h2{line-height:1.35;margin:10px 0}
+#story .pausePoint p{margin:0}
 .inviteTabs small{color:#cfbcff;letter-spacing:.05em;margin-bottom:4px}
 .inviteTabs button:first-child small{color:var(--mint)}
 @media(max-width:620px){

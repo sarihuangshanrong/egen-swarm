@@ -716,8 +716,9 @@ room. The current private invitation includes a temporary host
 verification key even with rules alone. Earlier pages cannot sign it.
 A wait leaves the task open. Once a writer has claimed the draft,
 **Invite volunteers** can share the missing first-launch or configured
-check with both agents once. This may use one more paid choice from the
-writer's existing allowance. The provider still sees only the scope and
+check with both agents once. By default this may use one more paid
+choice from the writer's existing allowance. With a [retest pause](#pausing-before-a-retest)
+the retest invitation can use two choices, one from each grant. The provider still sees only the scope and
 generation. A second wait leaves the check open. A signed withdrawal can
 stop the idle room. Use **Check usage** before clearing the room. Only
 the requester sees the aggregate estimate. A complete match for fewer
@@ -1460,6 +1461,60 @@ scripted submissions and zero verified deliveries. The deliberate
 wait is a negative control available only with the second member
 connected. The same stopping point in a regular recovery still
 returns a nonzero exit.
+
+#### Pausing before a retest
+
+Use `npm run owners` on a trusted Mac with both clients installed.
+Select both hosted switches, **OpenClaw** for Mira and **Hermes**
+for Jules. **Pause before asking about a retest** is optional and
+starts off. Changing to one client or a device route clears it.
+Confirm the timing and existing paid allowance in macOS. Each owner
+must sign the room invitation. The setting controls when the host
+asks the models. It adds no authority to either grant.
+
+1. If someone volunteers for first use, obtain that owner's approval.
+   A failure with an empty cache should lead to an objection. If
+   nobody volunteers even after a public request, stop with both
+   checks missing. This room never reached the retest pause.
+2. At **Review the first result**, inspect run/42. If the reply
+   was lost, check status once. Both retest decisions should still
+   be unused. Save a playback. It should explain why the room is
+   waiting. An owner can still withdraw.
+3. **Invite volunteers** shares the question with both agents.
+   Each can use one paid choice from its existing allowance. Both
+   may wait. If two offer, only one holder can request approval.
+   Check that a repeated invitation and the old approval cannot
+   launch a check.
+4. Approve only the intended holder's new request. Look for
+   run/43, the revised wording and the requester's decision.
+   An unanswered request, denial or interrupted browser check must
+   retain run/42. Use **Check usage** before closing the room.
+
+Open `/review#en-pause` or `/review#zh-pause` to replay the
+[two live rooms](evidence/README.md#who-decides-whether-to-retest)
+without sending anything. In the [offline kit](#running-the-30-second-review)
+use `reader-en.html#en-pause` or `reader-zh.html#zh-pause` in a
+fresh tab. The first two views show the same room. The last view
+shows a different attempt. Ask the reader who objected, whether
+either agent had been asked at the pause, who took the retest,
+and why the other room incurred costs without a browser launch.
+
+To compare the timing with installed clients and a scripted provider,
+run the following commands. Repeat with `--reverse` after `--review`.
+
+```sh
+npm run verify:owner-models -- --review --case=followup
+npm run verify:owner-models -- --review --case=requested
+```
+
+With separate authorization, `--live-review --case=requested` uses
+up to six paid decisions across both clients. Save unsuccessful
+attempts. Do not substitute an existing operator room. New reports
+include `retestOnRequest: true` only when the pause was selected.
+The separate `evidenceRequests` field records whether a request
+actually happened. Older reviewers can reject the new field.
+Compare this timing separately. Even a verified delivery remains
+outside the standard ten cases.
 
 #### Who picked up the check?
 

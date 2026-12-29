@@ -4,7 +4,7 @@ import type { releaseHistory } from "../scripts/owner-report.ts";
 // enrollment order, a current holder, a pending request or a signed grant.
 type HistoryStep = "draft" | "clean" | "challenge" | "workaround";
 export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string) => string,
-  record: ReturnType<typeof releaseHistory>, mode: "live" | "pending" | "saved", disputes = 0) {
+  record: ReturnType<typeof releaseHistory>, mode: "live" | "pending" | "saved" | "paused", disputes = 0) {
   const { phase, checks, draft: proposal, contributors } = record;
   const revised = proposal.version === 2 && proposal.supported && proposal.challenged
     && !!checks.clean.observed && !!checks.workaround.observed;
@@ -75,6 +75,14 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
   if (proposal.challenged && checks.clean.observed) step(path, "challenge", tr("Challenged v1", "质疑初稿"), "run/42").textContent =
     tr("The first draft could lead new users to expect it to work before setup.",
       "初稿会让新用户以为，第一次打开应用也能断网使用。");
+  if (record.retestOnRequest && proposal.challenged) {
+    const pause = document.createElement("p");
+    pause.className = "retestPause";
+    pause.textContent = tr("The requester paused before asking either agent to consider the retest.",
+      "请求人设置了暂停。复测需先公开邀请双方，才会调用模型判断是否认领。");
+    path.append(pause);
+  }
+  if (mode === "paused") return;
   request("workaround");
   if (checks.workaround.observed) step(path, "workaround", tr("Tested after setup", "换条件复测"), "run/43").textContent =
     tr("After one online setup, the app started offline.", "先联网完成一次设置，再断网启动，成功了。");

@@ -4910,3 +4910,67 @@ A match is a reason to inspect the originals. Redaction prevents
 proving identity. Do not join costs, erase attempts, or award a missing
 case. Report the number and value of the matching observations and
 the time taken. No model calls, new deliveries or private owner data.
+
+### Can a requester pause before paying for retest decisions?
+
+In the two [earlier live rooms](../evidence/README.md#who-picked-up-the-check)
+the peer volunteered for a retest before anyone could request it.
+The two scripted rooms with two invitations also considered a retest
+before the public request. Test the same fixed offline claim with
+both hosted clients deferring the retest decision until a public
+request. This deliberate pause cannot reproduce or explain the
+earlier spontaneous Hermes wait. Neither the model prompt nor the
+three-decision allowance per member changes. Keep the usual trigger
+as the default. Both members can still decline.
+
+First reproduce the default in both orders with the installed clients
+and a loopback provider. Repeat in both orders with deferred retest
+decisions. Script the same submission sequence in the two conditions.
+Log the number of decisions before and after the invitation. Verify
+the first result survives the discarded reply, one idle read does
+not count as recovery, a stale or duplicate invitation cannot spend
+again and a fresh approval is still required. Simulate both offering,
+only one offering, neither offering, a denial and a withdrawal. Check
+English and Chinese, including offline playback. Allow 30 seconds
+per focused browser control. A stop must retain the first result.
+Fail on an early model call for the retest, premature acceptance,
+loss of the pause setting in a saved report or a second launch for
+the same check. Keep the setting separate in comparisons.
+
+If the controls pass, use the authorized Magpie ZCode GLM-5.3-Flash
+route once per enrollment order with the new trigger. The synthetic
+requester will invite both clients at each gap and approve only the
+current holder's exact operation. Count all offers only through
+public commitments. Keep unanswered invitations. Do not retry a
+refusal or continue after an incomplete model response. Allow 180 s
+per installed-client room. Report all attempts, launches, missing
+checks, elapsed time, gateway matches and estimated USD per verified
+delivery. Price scripted submissions separately at USD 0.001 each.
+Use fresh local profiles, no Jev or personal conversations. This
+test cannot establish independent operators, real charges or savings.
+
+### Follow up the reverse device timeout
+
+The first full run reached the second check but timed out waiting
+16 s for the acceptance button. Two launches alone do not establish
+two results. Record check start, return or failure and the wait for
+the button relative to room start. Keep the original browser,
+operation and room limits. Run reverse, forward, reverse in isolation
+with local scripted decisions, then one full acceptance run. Require
+two different checks once each, a verified receipt and no missing
+checks in each of the three controls. Count any further timeouts
+separately. A clean repeat cannot explain the original failure.
+
+### Does the retest replay survive a clean export?
+
+Use the [previous reader installation](../evidence/README.md#can-a-clean-reader-kit-show-the-same-invitation)
+as the baseline. Export the new commit twice with fresh homes.
+Use cached dependencies only, once on Node 22.19.0 and once on
+26.15.0. Require all five scripted invitation outcomes and both
+saved layouts to pass at their existing 30 s limits. Compare the
+three generated files byte for byte. In Chrome offline, open the
+ordinary reader with the pause fragment in English at 1280 px
+and Chinese at 320 px. Allow 30 s per language. Fail on network
+access, page errors, overflow, a revealed revision before the
+invitation, a missing objection or a missing timed assessment
+when reopened without the fragment. No model use or human trial.

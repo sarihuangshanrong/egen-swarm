@@ -18,8 +18,10 @@ const args = process.argv.slice(2);
 const reverse = args[1] === "--reverse";
 const extra = args.slice(reverse ? 2 : 1);
 const only = extra[0] === "--only=Mira" ? "Mira" : extra[0] === "--only=Jules" ? "Jules" : undefined;
-const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed|followup)$/)?.[1];
-const followup = scenario === "followup";
+const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed|followup|requested)$/)?.[1];
+const requested = scenario === "requested";
+if (requested) assert.ok(!only, "The retest pause requires both hosted clients");
+const followup = scenario === "followup" || requested;
 if (followup && only) assert.equal(only, reverse ? "Mira" : "Jules",
   "For a single-client follow-up connect the second member");
 const unclaimed = scenario === "unclaimed";
@@ -33,7 +35,7 @@ const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
 const withdraw = args.length === 1 && args[0] === "--withdraw";
 assert.ok(!args.length || live || review || control || clarify || withdraw,
-  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup. The unclaimed control requires --review. Only two-client recovery accepts --specific");
+  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup|requested. The unclaimed control requires --review. Only two-client recovery accepts --specific");
 let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
@@ -104,7 +106,7 @@ try {
   room = await ownerRoom(pins, async (scope, signal) => {
     checks.push(scope);
     return checkBrowser(scope, signal);
-  }, Date.now, { members: only ? [only] : [...members], engine }, live ? "automated-gateway" : "scripted");
+  }, Date.now, { members: only ? [only] : [...members], engine, ...(requested && { retestOnRequest: true as const }) }, live ? "automated-gateway" : "scripted");
   const invitations = room.state().invitations;
   for (const { name, request } of reverse ? invitations.toReversed() : invitations) {
     const page = owners.get(name)!;
@@ -163,6 +165,7 @@ try {
       const { phase, clarification } = room.state();
       if (phase === "idle" && clarification?.scope === check && !clarification.requested) {
         gaps.push(check);
+        const before: number = room.state().models!.turns;
         const invited = await room.requestEvidence(clarification.after);
         if (followup && check === "workaround") {
           assert.ok(invited);
@@ -170,6 +173,15 @@ try {
           assert.deepEqual(checks, ["clean"]);
           assert.equal(invited.view.events.filter(e => e.type === "goal.evidence" && e.scope === "workaround").length, 1);
           assert.equal(invited.clarification, undefined);
+          const after: number = invited.models!.turns;
+          console.log({ decisionsBeforeInvite: before, decisionsAfterInvite: after });
+          if (requested) {
+            assert.equal(before, gaps.includes("clean") ? 4 : 3);
+            assert.equal(after - before, 2);
+            assert.equal(invited.history.retestOnRequest, true);
+            assert.equal(await room.requestEvidence(clarification.after), undefined);
+            assert.equal(room.state().models!.turns, after);
+          }
         }
       }
     }
@@ -218,6 +230,7 @@ try {
         if (followup) continue;
         break;
       }
+      assert.ok(!requested, "A retest was offered before the public request");
       assert.ok(status?.statusAfterClean);
     } else assert.ok(await room.respond(await page.inputValue("#output")));
   }
@@ -322,6 +335,7 @@ try {
     try {
       const report = record();
       console.log(JSON.stringify(report));
+      assert.equal(report.retestOnRequest, requested || undefined);
       assert.equal(report.hostedMember, only ? members.indexOf(only) : undefined);
       assert.equal(report.verifiedDeliveries, Number(review && reachedReview));
       assert.equal(report.inference.usdPerVerifiedDelivery, report.verifiedDeliveries ? totals.usd : null);

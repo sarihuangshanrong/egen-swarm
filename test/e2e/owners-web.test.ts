@@ -15,10 +15,13 @@ import { readerKit } from "../../scripts/prepare-readers.ts";
 import { compareOwners, ownerField } from "../../scripts/owner-field.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
-for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
+for (const outcome of ["accept", "deny", "wait", "interrupted", "pause"] as const) {
   test("Requester invites a volunteer after a lost reply / " + outcome,
     { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
-      const reverse = outcome === "deny", width = reverse ? 320 : 1280;
+      const pause = outcome === "pause", accepts = outcome === "accept" || pause;
+      const two = outcome === "wait" || pause;
+      const reverse = outcome === "deny" || pause, width = reverse ? 320 : 1280;
+      let confirmation = "";
       const a = owner("Mira"), b = owner("Jules");
       const [writer, peer] = reverse ? [b, a] as const : [a, b] as const;
       const checks: string[] = [], decisions: string[] = [];
@@ -27,12 +30,12 @@ for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
         if (scope === "workaround" && outcome === "interrupted") throw new Error("Private failure");
         return scope === "clean" ? "empty-offline" : "cached-offline";
       }, {
-        async confirm() { return true; },
+        async confirm(prompt) { confirmation = prompt; return true; },
         engine() {
           return { remoteModel: zcodeModel, usage: deskUsage(async () => ""), async choose(runtime, input, _signal, count) {
             count();
             decisions.push(runtime + "/" + input.scope);
-            return { turn: input.turn, choice: input.scope === "workaround" ? "wait" : "offer" };
+            return { turn: input.turn, choice: !pause && input.scope === "workaround" ? "wait" : "offer" };
           } };
         },
       });
@@ -46,7 +49,24 @@ for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
       await host.fill("#a", a.pin);
       await host.fill("#b", b.pin);
       await host.check("#use" + peer.name);
-      if (outcome === "wait") await host.check("#use" + writer.name);
+      assert.ok(await host.isHidden("#retestOption"));
+      if (two) {
+        await host.check("#use" + writer.name);
+        assert.ok(await host.isVisible("#retestOption"));
+        assert.equal(await host.isChecked("#retestOnRequest"), false);
+      }
+      if (pause) {
+        await host.check("#retestOnRequest");
+        await host.uncheck("#useMira");
+        assert.equal(await host.isChecked("#retestOnRequest"), false);
+        await host.check("#useMira");
+        await host.check("#retestOnRequest");
+        await host.click("#language");
+        assert.equal(await host.isChecked("#retestOnRequest"), true);
+        assert.match(await host.innerText("#retestOption"), /复测前先暂停/);
+        await host.click("#language");
+        assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
       await host.click("#start");
       const submit = async (text: string) => {
         await host.fill("#reply", text);
@@ -57,6 +77,7 @@ for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
         await submit(person.enroll(await host.inputValue(selector)));
         await host.locator(selector).waitFor({ state: "detached" });
       }
+      assert.equal(confirmation.includes("Both retest decisions"), pause);
       const signed = peer.allow(await host.inputValue("#request"));
       await host.evaluate(() => {
         const original = window.fetch;
@@ -74,7 +95,29 @@ for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
       assert.deepEqual(checks, ["clean"]);
       assert.equal(await host.locator("[data-invitation]").count(), 0);
       assert.match(await host.innerText("#main .decision"), /run\/42.*Challenged v1/s);
+      if (pause) {
+        assert.equal(decisions.length, 3);
+        assert.match(await host.innerText("#gap"), /Neither agent has been asked/);
+        assert.match(await host.innerText("#evidence"), /two paid decisions/);
+        const download = host.waitForEvent("download");
+        await host.click("#playback");
+        const file = await download;
+        const dir = mkdtempSync(join(tmpdir(), "egen-paused-"));
+        t.after(() => rmSync(dir, { recursive: true, force: true }));
+        const path = join(dir, "paused.html");
+        await file.saveAs(path);
+        const prior = await browser.newPage({ viewport: { width, height: 844 } });
+        prior.setDefaultTimeout(4000);
+        await prior.context().setOffline(true);
+        await prior.goto(pathToFileURL(path).href);
+        const text = await prior.innerText(".savedWork");
+        assert.match(text, /Paused by the requester/);
+        assert.doesNotMatch(text, /No one volunteered|invited both agents/);
+        await prior.close();
+        assert.equal(decisions.length, 3);
+      }
       await host.click("#language");
+      if (pause) assert.match(await host.innerText("#evidence"), /最多 2 次/);
       await host.click("#clarify");
       const invite = host.locator('#main [data-invitation="workaround"]');
       await invite.waitFor();
@@ -83,13 +126,13 @@ for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
       assert.deepEqual(checks, ["clean"]);
       assert.equal(actions.filter(action => action === "evidence").length, 1);
       assert.equal(actions.filter(action => action === "state").length, 1);
-      assert.equal(decisions.length, outcome === "wait" ? 5 : 3);
+      assert.equal(decisions.length, two ? 5 : 3);
       assert.equal(new Set(decisions).size, decisions.length);
       if (outcome !== "wait") {
         const request = await host.inputValue("#request");
         assert.equal(JSON.parse(request)[3], "workaround");
         await submit(writer.allow(request, outcome === "deny" ? "deny" : "allow-once"));
-        if (outcome === "accept") {
+        if (accepts) {
           await host.click("#accept");
           await host.locator("#outcomeMira").waitFor();
         } else if (outcome === "interrupted") {
@@ -98,7 +141,7 @@ for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
           assert.match(await host.innerText("#main"), /尚未确认结果/);
         } else await host.locator("#request").waitFor({ state: "detached" });
       } else assert.equal(await host.locator("#request").count(), 0);
-      assert.deepEqual(checks, outcome === "accept" || outcome === "interrupted" ? ["clean", "workaround"] : ["clean"]);
+      assert.deepEqual(checks, accepts || outcome === "interrupted" ? ["clean", "workaround"] : ["clean"]);
       const download = host.waitForEvent("download");
       await host.click("#playback");
       const file = await download;
@@ -118,7 +161,8 @@ for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
       await saved.click("#language");
       const text = await work.innerText();
       assert.match(text, /Challenged v1.*Requester invited both agents.*run\/42/s);
-      if (outcome === "accept") assert.match(text, /invited both agents.*Tested after setup.*Accepted locally/s);
+      assert.equal(await work.locator(".retestPause").count(), Number(pause));
+      if (accepts) assert.match(text, /invited both agents.*Tested after setup.*Accepted locally/s);
       else assert.doesNotMatch(text, /run\/43|v2/);
       if (outcome === "wait") {
         assert.match(text, /already invited/);
@@ -133,7 +177,7 @@ for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
       assert.equal(await saved.locator("button:visible").count(), 1);
       assert.ok(await saved.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(requests, [url]);
-      assert.equal(decisions.length, outcome === "wait" ? 5 : 3);
+      assert.equal(decisions.length, two ? 5 : 3);
     });
 }
 
@@ -1151,6 +1195,29 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     await page.locator("#language").press("Enter");
     assert.equal(await invites.last().getAttribute("aria-pressed"), "true");
     assert.match(await invitationStory.locator("[data-invitation]").innerText(), /run\/42/);
+    await page.locator("#language").press("Enter");
+    await page.locator(".openPause").press("Enter");
+    const pauseTabs = page.locator(".pauseTabs button");
+    assert.equal(await pauseTabs.count(), 3);
+    assert.match(await invitationStory.innerText(), /1\/2.*run\/42/s);
+    assert.doesNotMatch(await invitationStory.innerText(), /run\/43|v2|0\.000599/);
+    assert.equal(await invitationStory.locator("[data-invitation]").count(), 0);
+    assert.equal(await invitationStory.locator(".retestPause").count(), 1);
+    assert.ok(await fits());
+    await page.locator(".revealRetest").press("Enter");
+    assert.equal(await pauseTabs.nth(1).getAttribute("aria-pressed"), "true");
+    assert.equal(await invitationStory.locator('[data-step="clean"]').getAttribute("data-member"), "Mira");
+    assert.equal(await invitationStory.locator('[data-step="workaround"]').getAttribute("data-member"), "Jules");
+    assert.match(await invitationStory.innerText(), /2\/2.*run\/43.*5\/5.*0\.000599/s);
+    assert.equal(await invitationStory.locator('[data-invitation="workaround"]').count(), 1);
+    assert.ok(await fits());
+    await page.locator("#language").press("Enter");
+    assert.equal(await pauseTabs.nth(1).getAttribute("aria-pressed"), "true");
+    await pauseTabs.last().press("Enter");
+    assert.match(await invitationStory.innerText(), /0\/2.*run\/41.*4\/4.*0\.000388/s);
+    assert.doesNotMatch(await invitationStory.innerText(), /run\/42|run\/43|v2/);
+    assert.equal(await invitationStory.locator(".retestPause,[data-step]").count(), 0);
+    assert.ok(await fits());
     await page.locator("#language").press("Enter");
     await page.locator("#routes").press("Enter");
     const writers = page.locator(".routeWriter button"), clients = page.locator(".routeCards button");

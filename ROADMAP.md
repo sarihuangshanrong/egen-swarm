@@ -22,8 +22,11 @@ reached local acceptance in both recovery attempts. In the
 three of four lost replies led to a verified revision. One room kept the
 objection and still needed a volunteer to retest after setup. In a
 [new two-client room](docs/evidence/README.md#who-picked-up-the-check),
-Jules picked up the first test after a public request. Only scripted
-rooms demonstrated a volunteer joining an open retest. A separate
+Jules picked up the first test after a public request. In the
+[optional retest pause](docs/evidence/README.md#who-decides-whether-to-retest),
+Jules volunteered to retest after a public request. The other live
+room stalled before first use. A deliberate pause leaves the earlier
+unclaimed Hermes retest unresolved. A separate
 [writing exercise](docs/evidence/README.md#what-did-the-two-agents-actually-write) recorded two peer-supported
 revisions and three interruptions. No requester accepted these proposals.
 [Private vulnerability reporting](SECURITY.md#reporting-a-problem) is enabled.

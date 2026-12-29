@@ -11,6 +11,23 @@ import { zcodeModel } from "../src/magpie.ts";
 import { startOwners } from "../scripts/owners.ts";
 import { owner } from "./fixtures/owner-field.ts";
 
+test("Retest by invitation needs two hosted clients before account confirmation", async t => {
+  let prompts = 0;
+  const app = await startOwners(0, undefined, {
+    async confirm() { prompts++; return false; },
+    engine() { throw Error("Unexpected model client"); },
+  });
+  t.after(app.close);
+  const request = { pins: [owner("Mira").pin, owner("Jules").pin], members: ["Mira", "Jules"], zh: false, retestOnRequest: true };
+  for (const value of [{ ...request, members: ["Mira"] }, { ...request, members: ["Jules", "Jules"] },
+    { ...request, retestOnRequest: "true" }, { ...request, retestOnRequest: false }, { ...request, extra: true }]) {
+    const response = await fetch(app.url + "/room", { method: "POST", headers: { origin: app.url,
+      "sec-fetch-site": "same-origin", "content-type": "application/json" }, body: JSON.stringify(["zcode", value]) });
+    assert.equal(response.status, 400);
+  }
+  assert.equal(prompts, 0);
+});
+
 test("The private owner room requires a local requester session", async t => {
   const app = await startOwners(0);
   t.after(app.close);
@@ -1092,4 +1109,98 @@ for (const reverse of [false, true]) {
       assert.equal(new Set(calls).size, 4);
       assert.deepEqual(checks, ["clean", "workaround"]);
     });
+}
+
+for (const result of ["both", "peer", "wait", "deny", "withdraw", "interrupted"] as const) {
+  test("Retest by invitation / " + result, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    const a = owner("Mira"), b = owner("Jules");
+    const [writer, peer] = result === "peer" || result === "deny" ? [b, a] as const : [a, b] as const;
+    const checks: string[] = [], calls: string[] = [];
+    const room = await ownerRoom([a.pin, b.pin], async scope => {
+      checks.push(scope);
+      if (scope === "workaround" && result === "interrupted") throw Error("interrupted");
+      return scope === "clean" ? "empty-offline" : "cached-offline";
+    }, Date.now, {
+      members: ["Mira", "Jules"], retestOnRequest: true,
+      engine: { remoteModel: zcodeModel, usage: deskUsage(async () => ""), async choose(runtime, input, _, count) {
+        count();
+        calls.push(runtime + "/" + input.scope);
+        const wait = input.scope === "workaround" && (result === "wait" || (result === "peer" && runtime === "hermes"));
+        return { turn: input.turn, choice: wait ? "wait" : "offer" };
+      } },
+    });
+    t.after(room.close);
+    const { invitations } = room.state();
+    const invite = (signer: typeof a) => invitations.find(i => i.name === signer.name)!.request;
+    for (const person of [writer, peer]) assert.ok(await room.respond(person.enroll(invite(person))));
+    const first = peer.allow(room.state().pending!.request);
+    await room.respond(first);
+    const status = room.state();
+    const after = status.clarification!.after;
+    assert.equal(status.phase, "idle");
+    assert.equal(status.clarification!.scope, "workaround");
+    assert.equal(status.pending, undefined);
+    assert.equal(status.history.retestOnRequest, true);
+    assert.equal(await room.requestEvidence("stale"), undefined);
+    assert.equal(room.accept(2), undefined);
+    const paused = room.report()!;
+    assert.equal(paused.evidenceRequests, undefined);
+    assert.equal(paused.decisions.turns, 3);
+    assert.throws(() => ownerField([{ ...paused, decisions: { ...paused.decisions, turns: 4 } }]));
+    assert.equal(ownerField([paused]).summary.missingChecks, 1);
+    assert.equal(calls.filter(x => x.endsWith("/workaround")).length, 0);
+    assert.deepEqual(checks, ["clean"]);
+    if (result === "withdraw") {
+      assert.equal((await room.respond(peer.stop(invite(peer))))?.phase, "stopped");
+      assert.equal(await room.requestEvidence(after), undefined);
+      assert.equal(calls.length, 3);
+      assert.equal(ownerField([room.report()!]).summary.missingChecks, 1);
+      return;
+    }
+    const reply = await room.requestEvidence(after);
+    assert.equal(reply!.history.evidenceRequests, "workaround");
+    assert.equal(await room.requestEvidence(after), undefined);
+    assert.equal(await room.respond(first), undefined);
+    assert.equal(calls.length, 5);
+    assert.deepEqual(calls.filter(x => x.endsWith("/workaround")).sort(), ["hermes/workaround", "openclaw/workaround"]);
+    assert.deepEqual(checks, ["clean"]);
+    if (result === "wait") {
+      assert.equal(reply!.phase, "idle");
+      assert.equal(reply!.pending, undefined);
+      assert.equal(reply!.clarification, undefined);
+      assert.equal(room.accept(2), undefined);
+    } else {
+      const holder = result === "peer" ? peer : writer;
+      assert.equal(reply!.pending!.name, holder.name);
+      const request = reply!.pending!.request;
+      const other = holder === peer ? writer : peer;
+      assert.equal(await room.respond(other.allow(request)), undefined);
+      const answer = holder.allow(request, result === "deny" ? "deny" : "allow-once");
+      if (result === "interrupted") {
+        await assert.rejects(room.respond(answer));
+        assert.equal(room.failure()!.history.retestOnRequest, true);
+        assert.equal(room.failure()!.history.evidenceRequests, "workaround");
+      } else {
+        const outcome = (await room.respond(answer))!;
+        if (result === "deny") assert.equal(outcome.phase, "stopped");
+        else assert.equal(room.accept(2)!.phase, "accepted");
+      }
+    }
+    const saved = room.report()!;
+    const accepted = result === "both" || result === "peer";
+    assert.equal(saved.checks.clean.observed, "run/42");
+    assert.equal(saved.retestOnRequest, true);
+    assert.equal(saved.evidenceRequests, "workaround");
+    assert.deepEqual(checks, accepted || result === "interrupted" ? ["clean", "workaround"] : ["clean"]);
+    const { summary } = ownerField([saved]);
+    assert.equal(summary.verified, Number(accepted));
+    assert.equal(summary.invalid, 1);
+    assert.equal(calls.length, 5);
+    if (accepted) {
+      const { evidenceRequests: _request, ...noInvite } = saved;
+      assert.throws(() => ownerField([noInvite]));
+      assert.throws(() => ownerField([{ ...saved, invitation: "specific" }]));
+      assert.throws(() => ownerField([{ ...saved, retestOnRequest: "Mira" }]));
+    }
+  });
 }

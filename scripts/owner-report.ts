@@ -25,7 +25,7 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
     failure?: Failure; deniedCheck?: Check; reviews?: { confirmed: number; disputed: number }; exercise?: Exercise;
   } = {}) {
   const { failure, deniedCheck, reviews, exercise } = details;
-  const history = releaseHistory(view, phase);
+  const history = releaseHistory(view, phase, models?.retestOnRequest);
   const { accepted, supported } = history.draft;
   const delivered = accepted && supported && view.events.find(e => e.type === "draft.submitted")?.actor === view.work.draft.holder
     && enrolled === 2 && !withdrawals && !deniedCheck && !failure;
@@ -63,7 +63,7 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
 }
 
 // A released claim no longer identifies the writer. Only a public submission does.
-export function releaseHistory(view: View, phase: Phase) {
+export function releaseHistory(view: View, phase: Phase, retestOnRequest = false) {
   const { events, draft } = view;
   function check(scope: Check) {
     const run = runs[scope];
@@ -127,6 +127,7 @@ export function releaseHistory(view: View, phase: Phase) {
     ? askedAgain ? "both" : "clean" : askedAgain ? "workaround" : undefined;
   return {
     phase, checks: { clean, workaround, missing },
+    ...(retestOnRequest && { retestOnRequest: true as const }),
     ...(evidenceRequests && { evidenceRequests }),
     draft: { version: draft?.version ?? null, challenged, supported, accepted },
     ...(attributed && { contributors }),

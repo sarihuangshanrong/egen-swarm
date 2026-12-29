@@ -232,6 +232,121 @@ reached acceptance. Both remained outside the standard recovery
 comparison because the status read preceded a volunteer's offer.
 This follow-up does not complete the live Hermes attempt.
 
+## Who decides whether to retest?
+
+**Jules took the retest after the requester asked both agents.**
+Open [the replay](../acceptance.md#pausing-before-a-retest) at
+`/review#en-pause`. Room A shows one live attempt at two moments.
+Room B shows a separate live attempt that stopped earlier. The
+[plan](../product/evaluation.md#can-a-requester-pause-before-paying-for-retest-decisions)
+kept the task, model prompt and three-decision grant per client
+fixed. Both clients ran on one Mac. The host delayed both retest
+decisions until the requester issued a public invitation.
+
+### Live choices with the pause enabled
+
+The [two saved rooms](2026-12-29-retest-live.json) used fresh
+OpenClaw and Hermes profiles and Magpie ZCode GLM-5.3-Flash. The
+release text and objection were preset. Disposable signers
+approved individual checks. The requester and confirmations were
+automated. No publication took place.
+
+| Room | First to join | Verified | Launches / missing | Room / harness ms | Matched requests | Estimated USD |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| B | Mira | 0 | 0 / 2 | 20,825 / 20,534 | 4/4 | 0.000388 |
+| A | Jules | 1 | 2 / 0 | 28,272 / 29,551 | 5/5 | 0.000599 |
+
+The first attempt, B, returned a nonzero exit. After a public
+request about run/41 neither agent took the empty-cache test.
+No draft was submitted. Four decisions still incurred an estimated
+cost. There was no retest to pause.
+
+In A, Mira tested first use and challenged Jules's claim. The
+harness discarded the first response. One status read found
+run/42, an objection and no pending approval. There had been
+three model requests, zero for the retest. Sharing run/42 with
+both members brought the count to five. Jules claimed the retest
+and obtained fresh approval. Chrome launched offline after setup.
+The revision cited both results. The first test never ran again.
+Two automated confirmations followed local acceptance. The public
+record does not say what the other agent privately decided.
+
+Across both attempts Magpie matched nine submissions, with no
+failed or cancelled decisions. The estimate including the open
+room was USD 0.000987 per verified delivery, excluding infrastructure.
+Harness timing excludes final usage lookup. An open room keeps
+counting through export, so B's room time exceeded its harness time.
+Both finished within 180 seconds. This sample establishes neither
+savings nor independent ownership.
+
+### Scripted decisions with the same installed clients
+
+The loopback provider returned the same sequence in each condition.
+It waited on submissions three and five. In the default control
+one retest decision preceded the invitation. With the pause both
+members considered the retest after the invitation. Concurrent
+requests can arrive in either order. The change does not select a
+successor. Each row below delivered one revision with two launches,
+no missing checks and two automated confirmations.
+
+| Trigger | First to join | Retest by | Decisions before / after invitation | Room / harness ms |
+| --- | --- | --- | --- | ---: |
+| [Default](2026-12-29-retest-baseline.json) | Mira | Mira | 5 / 6 | 11,289 / 12,555 |
+| [Default](2026-12-29-retest-baseline.json) | Jules | Jules | 5 / 6 | 10,712 / 11,694 |
+| [Pause](2026-12-29-retest-scripted.json) | Mira | Mira | 4 / 6 | 9,484 / 10,687 |
+| [Pause](2026-12-29-retest-scripted.json) | Jules | Mira | 4 / 6 | 9,284 / 10,326 |
+
+The default counts follow the scripted sequence. The new verifier
+also checks and prints the counts around the public request. At
+USD 0.001 per simulated submission, each condition cost USD 0.012
+in total or USD 0.006 per verified result. No provider was charged.
+The pause changed when the decision budget was used. All six
+attempts stayed outside the standard recovery comparison. The
+[earlier open retest](#what-survived-the-lost-reply) followed a
+spontaneous wait. A deliberate pause cannot fill that gap.
+
+### Browser and local controls for the pause
+
+Six scripted rooms covered competing volunteers, a peer taking
+the check, waiting, denial, withdrawal and interruption. The API
+control rejected invalid client selections before confirmation.
+All seven passed. The first verifier build needed explicit types
+for the two decision counts. The first saved-page control timed
+out at 30 seconds when opening an extensionless download. Opening
+the saved HTML with its normal extension passed in 1,893 ms at
+the same limit. All five lost-reply paths and both language
+layouts then passed together with the six rooms. Node 22.19.0
+passed the same thirteen checks and the API control.
+
+A standalone offline copy showed all three views in both languages.
+Keyboard navigation and the reveal took 915 ms at 1280 px and
+516 ms at 320 px including screenshots. No network request or
+overflow was observed. These timings measure automation. Whether
+an unfamiliar reader can explain the difference between a pause
+and an unanswered invitation remains unmeasured.
+
+### A separate timeout on the owner-device path
+
+The first full run on Node 26.15.0 passed 537 offline, 41 command
+and 68 of 69 browser tests. In reverse order, both checks started
+but the requester did not see the acceptance button within 16 s.
+The test recorded no return time for either launch. We added timing
+to the test without changing the browser, the polling or the limits.
+These local scripted rooms used no paid requests.
+
+| Isolated control | First check ms | Retest ms | Wait for acceptance button ms | Through verification ms |
+| --- | ---: | ---: | ---: | ---: |
+| Reverse | 612 | 550 | 791 | 10,708 |
+| Forward | 516 | 540 | 795 | 10,764 |
+| Reverse | 499 | 439 | 786 | 11,322 |
+
+Each control produced one verified receipt and two distinct launches
+with zero missing checks. These repeats leave the cause of the first
+timeout unknown. A full repeat at the original limits passed 537
+offline, 41 command and 69 browser tests in 259,162 ms with no
+skips or cancellations. In reverse order the second check took
+485 ms. The acceptance button appeared 99 ms after it returned.
+
 ## Who picked up the check?
 
 Open the [invitation review](../acceptance.md#who-picked-up-the-check)

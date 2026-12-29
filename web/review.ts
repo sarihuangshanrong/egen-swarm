@@ -37,7 +37,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|overlap|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|pause|overlap|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -115,6 +115,9 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
       panel.open = true;
       facts.push(matchingRecord(match));
     }
+    if (rows[r.position - 1]!.retestOnRequest) facts.push(tr(
+      "Retest by invitation uses a different timing rule. This room stays outside the standard cases.",
+      "此房间设置为邀请后才考虑复测，触发时机不同，单独统计。"));
     if (r.phase === "idle" && r.missingChecks === 2) facts.push(tr("First use remains unverified", "首次启动仍未验证"));
     if (r.failure) facts.push(failures[r.failure]);
     if (r.turnMismatch) {
@@ -192,6 +195,9 @@ function explain(parent: HTMLElement, trial: Trial) {
     : trial.exercise?.expiredCheck ? tr("The approval window closed.", "授权已过期。")
     : trial.phase === "check" ? tr("Awaiting separate approval at export.", "保存时仍在等待单次授权。")
     : trial.phase === "failed" ? failure ?? tr("The collaboration was interrupted.", "本次协作中断。")
+    : trial.phase === "idle" && trial.retestOnRequest && trial.draft.challenged
+      && trial.evidenceRequests !== "both" && trial.evidenceRequests !== "workaround"
+      ? tr("Paused by the requester. Neither agent has been asked to retest.", "请求人选择了暂停。尚未询问双方是否愿意复测。")
     : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
@@ -426,7 +432,8 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     "owner-unknown": tr("Owner devices", "所有者设备"),
   };
   const coverage = new Set([...skip.missing, ...skip.repeated, ...skip.unknownReads]);
-  const routes = group.invitation ? [tr("Explicit invitation", "说明检查方式后邀请")] : [];
+  const routes = group.retestOnRequest ? [tr("Retest by invitation", "邀请后才考虑复测")]
+    : group.invitation ? [tr("Explicit invitation", "说明检查方式后邀请")] : [];
   const origin = group.origin === "scripted" ? tr("Automated", "自动演练")
     : group.origin === "automated-gateway" ? tr("Automated gateway", "自动网关测试") : tr("Local report", "本机记录");
   if (single) {
@@ -790,9 +797,69 @@ function showInvitations(trials: Trial[]) {
         "独立的演练房间。OpenClaw 使用脚本回答，Jules 按规则行动，未发起付费请求。"));
   }
   update();
+  append(parent, "button", tr("See the live retest after a pause", "看暂停后谁接手了复测 · 双端实测"), "openPause")
+    .onclick = () => { openWalkthrough("pause"); window.scrollTo(0, 0); };
 }
 
-type Walkthrough = "writing" | "attention" | "invites";
+function showPause([open, revision]: [Trial, Trial]) {
+  const parent = get("story");
+  parent.hidden = false;
+  const tabs = append(parent, "div", "", "inviteTabs pauseTabs");
+  const details = append(parent, "div");
+  details.setAttribute("aria-live", "polite");
+  const buttons = [
+    [tr("Room A · Before", "房间 A · 邀请前"), tr("First use failed", "首次启动失败")],
+    [tr("Room A · After", "房间 A · 邀请后"), tr("Who took the retest?", "谁接手了复测？")],
+    [tr("Room B · Open", "房间 B · 未完成"), tr("No first test", "首次检查无人认领")],
+  ].map(([label, title], index) => {
+    const button = append(tabs, "button");
+    append(button, "small", label!);
+    append(button, "b", title!);
+    button.onclick = () => { selected = index; update(); };
+    return button;
+  });
+  function update() {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(selected === i)));
+    details.replaceChildren();
+    const before = selected === 0, other = selected === 2;
+    const trial = other ? open : revision;
+    const summary = append(details, "div", "", "routeResult");
+    summary.classList.toggle("open", before || other);
+    append(summary, "strong", tr("Checks ", "检查 ") + (other ? 0 : before ? 1 : 2) + "/2");
+    append(summary, "p", before
+      ? tr("Mira challenged Jules’s draft. The first result survived a lost reply. Neither model had been asked about a retest.",
+        "Mira 质疑了 Jules 的初稿。回执丢失后，首次检查结果仍在。按发起人的设置，双方尚未收到复测询问。")
+      : other ? tr("Both agents were invited to test first use. Neither took it. No browser ran and the retest pause was never reached.",
+        "发起人邀请双方检查首次启动，无人认领。浏览器没有启动，流程也没有走到复测暂停点。")
+      : tr("Both agents considered the retest. Jules volunteered and received separate approval. Only the new check ran.",
+        "双方都考虑了复测。Jules 认领并获得单次批准，只执行了新的检查。"));
+    releaseDecision(details, tr, trial, before ? "paused" : "saved");
+    if (before) {
+      const box = append(details.querySelector(".decision")!, "div", "", "resolution pausePoint");
+      append(box, "small", tr("OPEN QUESTION · RUN/42", "仍缺的证据 · RUN/42"));
+      append(box, "h2", tr("Will it start offline after setup?", "联网设置一次后，能断网启动吗？"));
+      append(box, "p", tr("The first check covered a fresh install. The requester can now ask both agents. Each may decline.",
+        "首次检查只测了全新安装。现在可以向双方发出邀请。每位智能体都可以拒绝。"));
+      const action = append(box, "button", tr("Replay the invitation and result →", "回放邀请和复测结果 →"), "revealRetest");
+      action.onclick = () => { buttons[1]!.click(); buttons[1]!.focus(); tabs.scrollIntoView({ block: "nearest" }); };
+    }
+    const metrics = append(details, "div", "", "insight");
+    if (before) append(metrics, "p", tr("3 model requests so far · 0 for the retest. Replay only. No calls or approvals here.",
+      "到这里共 3 次模型请求，复测 0 次。页面仅回放，不发起调用或授权。"));
+    else {
+      append(metrics, "p", [usageLine(usageEvidence(trial)), duration(trial.elapsedMs),
+        tr("Magpie estimate ", "Magpie 估算 ") + amount(trial.inference.usd)].join(" · "));
+      append(metrics, "p", other
+        ? tr("Four decisions incurred an estimated cost even though no check started.", "检查没有启动，4 次模型决策仍产生预估费用。")
+        : tr("Three decisions before the invitation and two after. The requester accepted v2 locally.", "邀请前 3 次判断，邀请后 2 次。请求人已在本机验收修订稿。"));
+    }
+    append(metrics, "p", tr("OpenClaw and Hermes used GLM-5.3-Flash to decide whether to volunteer. Fixed wording and automated signers on one Mac.",
+      "同一台 Mac 上，OpenClaw 和 Hermes 使用 GLM-5.3-Flash 判断是否认领。文稿预设，签名和验收由程序完成。"));
+  }
+  update();
+}
+
+type Walkthrough = "writing" | "attention" | "invites" | "pause";
 let walkthrough: Walkthrough | undefined;
 let selected = 0;
 let current: Review | undefined;
@@ -806,6 +873,7 @@ function paint() {
   const writing = walkthrough === "writing";
   const attention = walkthrough === "attention";
   const invites = walkthrough === "invites";
+  const pause = walkthrough === "pause";
   const routes = current?.kind === "routes";
   const overlap = current?.kind === "overlap";
   const recorded = !!walkthrough || current?.kind === "zcode" || routes || overlap || single;
@@ -820,10 +888,13 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = overlap
+  get("guide").textContent = pause
+    ? tr("The requester chooses when to ask. Each agent decides whether to volunteer. Its owner approves the browser check separately.",
+      "发起人决定何时询问，智能体自愿认领。启动浏览器前，负责复测的智能体还要获得所有者的单次授权。")
+    : overlap
     ? tr("Mira and Jules delivered seven revisions. The first four also appear in packet 1. Select a marked case to see who checked it.",
       "Mira 和 Jules 完成了 7 次交付。最早 4 次也收录在第 1 份汇总中。点开重合记录，查看谁做了检查。")
     : invites
@@ -882,6 +953,7 @@ function paint() {
   get("source").parentElement!.hidden = !!walkthrough;
   get("groups").replaceChildren();
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
+  if (pause) return showPause(JSON.parse(get("fixtures").textContent!).paused);
   if (invites) return showInvitations(JSON.parse(get("fixtures").textContent!).invites);
   if (attention) return showAttention(JSON.parse(get("fixtures").textContent!).attention);
   if (writing) return showWriting(JSON.parse(get("fixtures").textContent!).writing);
@@ -1070,6 +1142,7 @@ if (snapshot) {
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
 else if (/^#(zh|en)-overlap$/.test(initialView)) void openRecords("overlap");
+else if (/^#(zh|en)-pause$/.test(initialView)) openWalkthrough("pause");
 else if (/^#(zh|en)-invites$/.test(initialView)) openWalkthrough("invites");
 else if (/^#(zh|en)-zcode$/.test(initialView)) void openRecords("zcode");
 else openWalkthrough(/^#(zh|en)-attention$/.test(initialView) ? "attention" : "writing");

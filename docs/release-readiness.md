@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- With two clients on the host, requesters can [pause before asking
+  about a retest](acceptance.md#pausing-before-a-retest). Both agents
+  remain free to wait. The new optional `retestOnRequest` field can
+  require an updated reader. The public replay includes a completed
+  retest and a room that stopped before the first check.
+
 - The [offline comparison](acceptance.md#seven-deliveries-or-eleven)
   flags observations that recur in a larger packet. Use the earlier
   packet number and row to check costs and owner feedback. No rows
