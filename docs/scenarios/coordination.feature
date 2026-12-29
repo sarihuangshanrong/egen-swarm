@@ -1157,6 +1157,15 @@ Feature: Finding work and keeping commitments without a lead
     And both rules totals and the device observations remain inspectable
 
   @ES-07 @ES-09 @ES-21
+  Scenario: All recorded requests match but a decision is missing
+    Given two configured clients considered the draft and delivered both checks
+    And only three decisions appear with three matched requests
+    When the requester reads the saved outcome in either enrollment order
+    Then the reader explains why the draft and both checks need at least four decisions
+    And the delivery, time and recorded price stay visible outside the comparison
+    And the record cannot support a complete operator review
+
+  @ES-07 @ES-09 @ES-21
   Scenario: A requester inspects attempts outside a full comparison
     Given both enrollment orders cover all five comparison cases
     And other rooms include an interrupted check, cancellation and additional status read

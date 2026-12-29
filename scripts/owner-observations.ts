@@ -106,9 +106,21 @@ function classify(r: Outcome) {
   if (!trial.withdrawnCheck && r.deniedCheck === "clean" && !r.withdrawals) return "denied";
 }
 
+// Each configured client considers the draft once. Each subsequent
+// opening needs an offer, which can also come from a rules-only peer.
+// Never infer a decision count from a partial or interrupted round.
+function turnMismatch(r: Outcome) {
+  const { configuredClients: clients, turns } = r.decisions;
+  if (!clients) return;
+  const checks = r.verifiedDeliveries ? 2 : 1;
+  const min = clients + (clients === 2 ? checks : 0);
+  const max = clients * (1 + checks);
+  if (turns < min || turns > max) return { min, max };
+}
+
 export function caseId(r: Outcome) {
   const kind = classify(r);
-  return kind && r.exercise!.order + "/" + kind;
+  if (kind && !turnMismatch(r)) return r.exercise!.order + "/" + kind;
 }
 
 export function summarizeOutcomes(inputs: unknown[]) {
@@ -171,7 +183,7 @@ export function usageEvidence({ decisions, inference }: Outcome) {
 function unmatchedAttempt(r: Outcome, index: number) {
   const exercise = r.exercise!;
   return {
-    position: index + 1, order: exercise.order, phase: r.phase, failure: r.failure,
+    position: index + 1, order: exercise.order, phase: r.phase, failure: r.failure, turnMismatch: classify(r) ? turnMismatch(r) : undefined,
     failedDecisions: r.decisions.failed, cancelledDecisions: r.decisions.cancelled,
     otherStatusReads: exercise.otherStatusReads ?? null, statusAfterClean: exercise.statusAfterClean,
     expiredCheck: exercise.expiredCheck, withdrawnCheck: exercise.withdrawnCheck, deniedCheck: r.deniedCheck,

@@ -76,6 +76,35 @@ test("Owner field review keeps automated observations separate from the human as
     local[0]!.decisions = { configuredClients: 2, turns: 4, failed: 0, cancelled: 0 };
     local[0]!.inference = { attempts: 4, matched: 4, pricing: "gateway-estimate", usd: 0.004, usdPerVerifiedDelivery: 0.004 };
     assert.ok(assess(local).reviewed);
+    function pricedRow(row: typeof local[number], turns: number, configuredClients = 2) {
+      return { ...row, decisions: { ...row.decisions, configuredClients, turns },
+        inference: { ...row.inference, attempts: turns, matched: turns, pricing: "gateway-estimate",
+          usd: turns / 1000, usdPerVerifiedDelivery: row.verifiedDeliveries ? turns / 1000 : null } };
+    }
+    const full = local.map(row => pricedRow(row, row.verifiedDeliveries ? 4 : 3));
+    assert.ok(assess(full).reviewed);
+    assert.ok(assess(full.map(row => pricedRow(row, row.verifiedDeliveries ? 6 : 4))).reviewed);
+    for (const edge of ["min", "max"]) {
+      assert.ok(ownerField(full.map(row => pricedRow(row, edge === "min" ? 1 : row.verifiedDeliveries ? 3 : 2, 1))).complete);
+    }
+    for (const [index, row] of full.entries()) {
+      for (const turns of row.verifiedDeliveries ? [3] : [2, 5]) {
+        const changed = full.with(index, pricedRow(row, turns));
+        const result = ownerField(changed);
+        assert.equal(result.complete, false);
+        assert.equal(result.summary.invalid, 1);
+        assert.equal(result.summary.missing.length, 1);
+        assert.equal(result.summary.elapsedMs, report.summary.elapsedMs);
+        assert.equal(result.summary.missingChecks, 12);
+        assert.equal(result.summary.verified, 4);
+        assert.equal(result.summary.usd, changed.reduce((n, r) => n + r.inference.usd, 0));
+        const cost = ownerCosts(result)[0]!;
+        assert.deepEqual(cost.unclassifiedAttempts![0]!.turnMismatch,
+          row.verifiedDeliveries ? { min: 4, max: 6 } : { min: 3, max: 4 });
+        assert.throws(() => assess(changed), /Unsubstantiated/);
+        assert.equal(compareOwners([{ started, ...report }, { started, ...result }]).sharedOnce.length, 9);
+      }
+    }
     const packet = ownerField(local);
     const attested = { started, ...packet, review: { ...review, basis: packet.basis } };
     const reordered = { started, ...ownerField([...local].reverse()) };

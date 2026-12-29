@@ -4484,3 +4484,18 @@ fresh per-run Node compilation directory. Count all 505 tests.
 Allow no dependency on earlier caches, changed test results or
 retained cache files. Verify both versions from clean archives.
 No model or owner account activity is part of this comparison.
+
+## Can a fully priced room omit a decision?
+
+Before changing the reader, use the ten scripted rules outcomes from
+2026-12-28 as an in-memory schema control. Assign four decisions to each
+delivery and three to each stop with two configured clients. Use a
+fictional USD 0.001 per decision and mark every recorded request matched.
+Change only one row at a time in both orders. Shorten a delivery to
+three decisions or a first-check stop to two. Also try five decisions
+before the second check can open. Fail if any variant can still cover
+the ten cases or support an operator review, or if the reader hides
+the attempt, verification, missing checks, time or recorded amount.
+Keep valid extra offers, one-client and rules controls. Use 30 seconds
+for the field test and the existing browser deadline per language.
+No provider, participant, new dispatch or saved operator assessment.

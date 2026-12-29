@@ -1199,7 +1199,15 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     priced.decisions = { configuredClients: 2, turns: 4, failed: 0, cancelled: 0 };
     priced.inference = { attempts: 4, matched: 4, pricing: "gateway-estimate", usd: 0.004, usdPerVerifiedDelivery: 0.004 };
     const missing = { ...priced, inference: { ...priced.inference, usd: null, usdPerVerifiedDelivery: null, matched: 3 } };
+    const short = { ...priced, decisions: { ...priced.decisions, turns: 3 },
+      inference: { ...priced.inference, attempts: 3, matched: 3, usd: 0.003, usdPerVerifiedDelivery: 0.003 } };
+    await pick(short);
+    const issue = first.locator(".unclassified[open]");
+    assert.match(await issue.innerText(), /Recorded 3 client decisions.*4–6.*both checks|记录了 3 次客户端判断.*两项检查.*4–6/);
+    assert.match(await issue.innerText(), /USD 0\.003/);
+    assert.ok(await fits());
     await pick(priced, missing);
+    assert.equal(await issue.count(), 0);
     assert.match(await content(), /Gateway estimate|网关估算/);
     assert.match(await content(), /(Priced subtotal|已知小计) USD 0\.004/);
     assert.match(await content(), /cost per delivery are unknown|交付费用未知/);

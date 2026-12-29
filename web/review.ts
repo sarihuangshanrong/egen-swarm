@@ -101,6 +101,13 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
     const facts: string[] = [];
     if (r.phase === "idle" && r.missingChecks === 2) facts.push(tr("First use remains unverified", "首次启动仍未验证"));
     if (r.failure) facts.push(failures[r.failure]);
+    if (r.turnMismatch) {
+      panel.open = true;
+      const range = r.turnMismatch.min + "–" + r.turnMismatch.max;
+      const steps = r.verified ? tr("the draft and both checks", "起草和两项检查") : tr("the draft and first check", "起草和首次检查");
+      facts.push(tr("Recorded " + r.usage.turns + " client decisions. Expected " + range + " for " + steps + ". Check the original record before comparing costs.",
+        "记录了 " + r.usage.turns + " 次客户端判断。" + steps + "应有 " + range + " 次。比较费用前请核对原始记录。"));
+    }
     if (r.failedDecisions) facts.push(tr("Failed decisions ", "决策失败 ") + r.failedDecisions);
     if (r.cancelledDecisions) facts.push(tr("Cancelled decisions ", "决策取消 ") + r.cancelledDecisions);
     if (r.otherStatusReads) facts.push(tr("Extra status reads ", "额外读取状态 ") + r.otherStatusReads);

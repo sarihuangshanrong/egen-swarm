@@ -7432,3 +7432,46 @@ manual Jev request with a local wait response, owner comparison
 records and 322 diagnostic probes. Neither allowed promotion of
 Stage 6. These checks used no live account and measured no independent
 reader. The intermittent failures remain open.
+
+## Can a matched estimate hide a missing decision?
+
+**2026-12-29 · Offline consistency test.** The [plan](../product/evaluation.md#can-a-fully-priced-room-omit-a-decision)
+uses the [ten scripted rooms](2026-12-28-coverage-rules.json) and
+fictional decision costs in memory. Both configured clients consider
+the draft. At least one must offer for each subsequent check. With
+only three decisions, even three matching requests cannot account
+for a delivered draft. A first-approval stop cannot include offers
+for the later check.
+
+At ae2e2a9 all 16 inconsistent sets passed the review consistency
+check. Four shortened a delivery. Six shortened a stop and six added
+an impossible fifth decision before the first check. The revised
+reader admits none of them as complete. Each retains nine comparable
+cases, ten attempts, four verified deliveries, eight launches, twelve
+missing checks and 276,815 ms of recorded room time. At a fictional
+USD 0.001 per decision, removing one decision lowered the displayed
+total from 0.034 to 0.033 and the amount per delivery from 0.0085
+to 0.00825. The totals remain visible for reconciliation. Neither
+amount establishes actual spending.
+
+[Field tests](../../test/owner-field.test.ts) also allow extra offers
+within bounds and a single client alongside rules. The [browser
+test](../../test/e2e/owners-web.test.ts) opens the explanation for the
+three-decision delivery in English and Chinese and clears it when
+selecting another set. No new model requests or owner observations.
+Counts within range cannot prove what a client chose or who ran it.
+
+Node 22.19.0 and 26.15.0 on macOS arm64 both recomputed the saved
+summaries for all ten owner-field packets. The 88 entries include
+34 deliveries, 106 missing checks, 72 launches and 2,963,872 ms of
+room time. No decision count warning appeared and no independent
+review was inferred. These are historical entries which may overlap.
+They are not additional trials or a pooled cost estimate.
+
+Node 26 passed 505 unit, 41 CLI and 62 browser checks in the working
+tree. The saved evidence tests reported 1,687 ms at 1,280 px in English
+and 1,670 ms at 320 px in Chinese. Node 22 repeated the two field
+and two browser tests with 2,437 ms and 1,619 ms for the same browser
+paths. Both recorded zero unexpected requests or page errors. Both
+runtimes also reproduced the three local reader kit files. This check
+does not replace an archive run on the eventual release revision.

@@ -1309,6 +1309,12 @@ example. Both comparison examples use scripted runs.
    fraction counts matches among submitted requests. Even a complete
    fraction can leave decisions uncovered. A cancelled request may
    still incur a charge. An undisclosed device count stays unknown.
+   A [decision count warning](evidence/README.md#can-a-matched-estimate-hide-a-missing-decision)
+   opens automatically. With two configured clients, both consider
+   the draft. Each check needs at least one offer. A delivery needs
+   four to six decisions. A stop at first approval needs three to
+   four. A single configured client can leave both checks to its
+   rules-only peer. Check the original export before comparing costs.
 3. Check prices, disagreements and operator review separately. A
    disputed receipt remains visible even when the draft passed the
    checks. A gateway estimate is provisional. An unknown device
