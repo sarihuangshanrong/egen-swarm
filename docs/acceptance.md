@@ -2192,13 +2192,14 @@ or `/review#zh-invites`. The [three recordings](evidence/README.md#who-picked-up
 come from separate rooms. Ask the reader to identify the missing
 evidence, the requester, the volunteer and the result.
 
-For [offline use](evidence/README.md#can-a-clean-reader-kit-show-the-same-invitation)
-run `npm run prepare:readers`. Copy the file URL of `reader-en.html`
-into a **new tab** and append `#en-invites` before opening it. For
-Chinese use `reader-zh.html#zh-invites`. If the page was already open,
-reload after adding the fragment. Without a fragment each file opens
-the 30-second assessment. Keep this walkthrough separate from a
-first-time reader's unaided assessment.
+For [offline use](evidence/README.md#can-a-requester-open-the-collaboration-directly)
+run `npm run prepare:readers` and open `collaboration-en.html` or
+`collaboration-zh.html`. Each file opens the two-client recording
+directly. Use **What they wrote** for a separate writing experiment
+and **Who volunteered?** to return. For an unaided first reading,
+open `reader-en.html` or `reader-zh.html` before showing either
+guided recording. The [earlier fragment links](evidence/README.md#can-a-clean-reader-kit-show-the-same-invitation)
+also work.
 
 1. In the two-client recording, find the question about run/41.
    Jules checked a fresh installation. Mira challenged the claim

@@ -954,6 +954,27 @@ includes automated signing and excludes final usage lookup.
 The disposable signers and requester do not establish independent
 ownership or a first-time reader's understanding.
 
+### Can a requester open the collaboration directly?
+
+[Protocol](../product/evaluation.md#can-a-requester-open-the-collaboration-without-a-url-fragment) ·
+[Offline instructions](../acceptance.md#who-picked-up-the-check)
+
+At 7774572 both direct-open tests failed because the kit lacked
+a standalone entry to the guided collaboration. Six reader and
+saved-room controls passed. The existing invitation required a
+URL fragment. The two new files start with the recorded ZCode
+volunteering decisions. A switch leads to the separate writing
+experiment with original replies. The blind reader is unchanged.
+
+All eight tests passed after adding the pages and again after
+clarifying the title and automated approvals. The final direct
+open took 52 ms in English at 1,280 pixels and 39 ms in Chinese
+at 320 pixels. Both tests checked authorship, two check references,
+local acceptance, the open scripted retest, a language switch and
+the separate revision. There were no external requests or downloads.
+These are browser timings. No new inference, delivery, billing or
+first-time reader observation occurred.
+
 ### Can a clean reader kit show the same invitation?
 
 Two independent exports of `aca8954` contained 486 tracked files each.

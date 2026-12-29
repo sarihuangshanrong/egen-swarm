@@ -2406,6 +2406,64 @@ for (const [lang, width] of [["en", 1280], ["zh", 1280], ["zh", 320], ["en", 320
 }
 
 for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
+  test("Direct collaboration replay / " + lang, { timeout: 20_000 }, async t => {
+    const files = readerKit();
+    const dir = mkdtempSync(join(tmpdir(), "egen-collaboration-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const browser = await scriptedBrowser(t);
+    const page = await browser.newPage({ viewport: { width, height: 840 } });
+    await page.context().setOffline(true);
+    page.setDefaultTimeout(5000);
+    const unexpected: string[] = [];
+    page.on("pageerror", e => unexpected.push(e.name));
+    page.on("request", r => { if (!r.url().startsWith("file:")) unexpected.push(r.method()); });
+    page.on("download", () => unexpected.push("download"));
+    const open = async (name: keyof typeof files) => {
+      const file = join(dir, name);
+      const body = files[name];
+      assert.equal(typeof body, "string", name);
+      writeFileSync(file, body);
+      await page.goto(pathToFileURL(file).href);
+    };
+    const start = performance.now();
+    await open(`collaboration-${lang}.html`);
+    const story = page.locator("#story");
+    const cases = story.locator(".inviteTabs button");
+    await cases.first().waitFor();
+    const ms = Math.ceil(performance.now() - start);
+    assert.ok(ms < 5000);
+    assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
+    assert.equal(await cases.count(), 3);
+    assert.match(await cases.first().innerText(), /ZCode/);
+    assert.match(await page.innerText("#guide"), /One Mac automated signing and acceptance|一台 Mac 自动完成/);
+    assert.equal(await cases.filter({ hasText: /Scripted control|脚本演练/ }).count(), 2);
+    for (const [step, actor] of [["draft", "Jules"], ["clean", "Jules"], ["challenge", "Mira"], ["workaround", "Mira"]]) {
+      assert.equal(await story.locator('[data-step="' + step + '"]').getAttribute("data-member"), actor);
+    }
+    assert.match(await story.innerText(), /run\/42[\s\S]*run\/43/);
+    assert.match(await story.innerText(), /Accepted locally|已在本机验收/);
+    assert.match(await story.innerText(), /Magpie.*0\.001249/);
+    const nav = page.locator("#collaboration");
+    assert.ok(await nav.isVisible());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await cases.nth(1).press("Enter");
+    await page.click("#language");
+    assert.equal(await cases.nth(1).getAttribute("aria-pressed"), "true");
+    assert.doesNotMatch(await story.innerText(), /run\/43/);
+    await nav.locator("#writing").press("Enter");
+    assert.equal(await story.locator(".inviteTabs").count(), 0);
+    assert.equal(await story.locator('[data-step="draft"]').getAttribute("data-member"), "Mira");
+    assert.equal(await story.locator('[data-step="revise"]').getAttribute("data-member"), "Mira");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await nav.locator("#invites").press("Enter");
+    assert.equal(await cases.first().getAttribute("aria-pressed"), "true");
+    await open(`reader-${lang}.html`);
+    await page.locator(".reader>.primary").waitFor();
+    assert.equal(await page.locator("#collaboration:visible,.inviteTabs:visible").count(), 0);
+    assert.deepEqual(unexpected, []);
+    t.diagnostic(JSON.stringify({ lang, width, ms, unexpected }));
+  });
+
   test("Requester prepares an owner packet offline / " + lang, { timeout: 30_000 }, async t => {
     const dir = mkdtempSync(join(tmpdir(), "egen-field-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));

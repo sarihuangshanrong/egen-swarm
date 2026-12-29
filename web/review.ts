@@ -75,6 +75,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
+const guided = document.body.dataset.start?.endsWith("-invites");
 const field = !snapshot && /^#(zh|en)-(field|expiry)$/.test(initialView);
 let exampleOpen = field && initialView.endsWith("-expiry");
 document.body.classList.toggle("field", field);
@@ -83,6 +84,10 @@ let chinese = snapshot ? snapshot === "zh" : timedSample ? timedSample[1] === "z
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
+if (guided) {
+  get("collaboration").hidden = false;
+  get("collaboration").append(get("invites"), get("writing"));
+}
 function append<K extends keyof HTMLElementTagNameMap>(parent: Element, tag: K, text = "", css = "") {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -1695,7 +1700,7 @@ function paint() {
   get("story").hidden = true;
   get("story").replaceChildren();
   const demo = field && initialView.endsWith("-expiry") && state === "empty";
-  const title = demo ? tr("Why didn’t Mira retest?", "Mira 为什么没能复测？") : disputes ? tr("Can we trust the second report?", "第二条记录能直接采信吗？") : claims ? tr("Where did the retest stop?", "复测停在哪一步？") : field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = demo ? tr("Why didn’t Mira retest?", "Mira 为什么没能复测？") : disputes ? tr("Can we trust the second report?", "第二条记录能直接采信吗？") : claims ? tr("Where did the retest stop?", "复测停在哪一步？") : field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : guided && invites ? tr("Can you start offline the first time?", "首次启动就能离线用吗？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
   get("guide").textContent = demo
@@ -1713,6 +1718,9 @@ function paint() {
     : overlap
     ? tr("Mira and Jules delivered seven revisions. The first four also appear in packet 1. Select a marked case to see who checked it.",
       "Mira 和 Jules 完成了 7 次交付。最早 4 次也收录在第 1 份汇总中。点开重合记录，查看谁做了检查。")
+    : guided && invites
+    ? tr("Jules wrote the claim. Mira questioned it. Two model clients chose whether to volunteer in the first room. The other two rooms were scripted. Each check needed approval. One Mac automated signing and acceptance.",
+      "Jules 起草，Mira 质疑。第一间房由两端模型判断是否认领，另两间按脚本演练。每次检查单独授权，签署和验收由一台 Mac 自动完成。")
     : invites
     ? tr("Jules wrote and Mira challenged in three separate rooms. Each check required its own approval. Signing and review were automated.",
       "三个房间都由 Jules 主笔、Mira 质疑。看谁接下了检查。邀请后仍需单独批准，签名与验收由程序完成。")
@@ -1756,6 +1764,16 @@ function paint() {
   get("routes").hidden = routes;
   get("invites").textContent = tr("Who picked up the check?", "看谁接手了检查");
   get("invites").hidden = invites;
+  if (guided) {
+    const label = tr("Separate recordings", "两组独立回放");
+    get("collaboration").querySelector("small")!.textContent = label;
+    get("collaboration").setAttribute("aria-label", label);
+    get("invites").hidden = get("writing").hidden = false;
+    get("invites").textContent = tr("Who volunteered?", "谁认领了检查");
+    get("writing").textContent = tr("What they wrote", "看智能体原文");
+    get("invites").setAttribute("aria-pressed", String(invites));
+    get("writing").setAttribute("aria-pressed", String(writing));
+  }
   get("claims").textContent = tr("Where did the retest stop?", "复测停在哪一步？");
   get("claims").hidden = claims;
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
@@ -2009,9 +2027,15 @@ function openWalkthrough(kind: Walkthrough) {
   state = "ready";
   paint();
 }
-get("writing").onclick = () => openWalkthrough("writing");
+get("writing").onclick = () => {
+  if (walkthrough !== "writing") openWalkthrough("writing");
+  if (guided) window.scrollTo(0, 0);
+};
 get("claims").onclick = () => { openWalkthrough("claims"); window.scrollTo(0, 0); };
-get("invites").onclick = () => openWalkthrough("invites");
+get("invites").onclick = () => {
+  if (walkthrough !== "invites") openWalkthrough("invites");
+  if (guided) window.scrollTo(0, 0);
+};
 get("disputes").onclick = () => { openWalkthrough("disputes"); window.scrollTo(0, 0); };
 get("attention").onclick = () => openWalkthrough("attention");
 get("zcode").onclick = () => void openRecords("zcode");

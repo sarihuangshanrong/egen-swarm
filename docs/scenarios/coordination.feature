@@ -1787,6 +1787,14 @@ Feature: Finding work and keeping commitments without a lead
     And neither record counts as a completed delivery
 
   @ES-05 @ES-09 @ES-14
+  Scenario: A requester opens the two-client recording without an assessment
+    Given a requester has only the exported collaboration page
+    When the requester opens it offline without a URL fragment
+    Then the replay names the writer and challenger and distinguishes two scripted controls
+    And a separate recording shows the actual draft and revision
+    And the timed reader still opens without a guided answer
+
+  @ES-05 @ES-09 @ES-14
   Scenario: A first-time reader sees one invitation outcome before explaining it
     Given a requester paused before asking both members about a retest
     And a separate public invitation for first use had no volunteer

@@ -5896,6 +5896,27 @@ spec reporters with a single known label, an unknown member, a forged
 suffix and two conflicting labels. Fail if a checkpoint is missing or
 reveals arbitrary text. Preserve the original failure as unexplained.
 
+### Can a requester open the collaboration without a URL fragment?
+
+At 7774572 opening the reader directly starts a timed assessment.
+Use the exported kit with no server and no network. Require a
+separate direct page in English at 1,280 pixels and Chinese at 320.
+Within five seconds of opening, show the two-client volunteering
+recording, original writer, challenger, two checks and local outcome.
+Switch to the open scripted example and the separate writing
+exchange. Keep their evidence distinct across a language change.
+Fail on hidden role changes, invented checks, unexpected downloads,
+external requests, room actions or entry into timed assessment.
+Opening the original reader must still start the unaided exercise.
+
+### Do both exports include the direct collaboration pages?
+
+Repeat the sequential 073b05f archive checks on the revision
+containing the two new files. Keep the five-minute limits, clean
+homes, offline dependencies and previous host rollback. Require all
+acceptance tests, including the two new direct opens. Compare each
+successful export with Git. Record failures and all retries.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

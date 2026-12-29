@@ -109,6 +109,15 @@ details p{font-size:14px;margin:10px 0}
 .recordings svg{grid-row:span 2;width:100%;color:#ff897b}
 .recordings button+button svg{color:#b79bff}
 .recordings span{font-weight:450;color:#c4daf8;font-size:13px;font-variant-numeric:tabular-nums}
+#collaboration:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:18px}
+#collaboration small{margin-right:10px;color:var(--muted)}
+#collaboration button{background:transparent;border-color:transparent;color:#c1d3eb;padding:7px 14px;border-radius:20px}
+#collaboration button:hover{border-color:#497699}
+#collaboration button[aria-pressed=true]{color:var(--mint);border-color:#27615d;background:#10302f}
+@media(max-width:620px){
+ #collaboration small{flex:0 0 100%}
+ #collaboration button{flex:1;padding:7px 3px;font-size:13px}
+}
 .recorded .hero{padding:20px 0 0;grid-template-columns:1fr minmax(240px,28%)}
 .recorded h1{font-size:clamp(26px,3vw,38px)}
 .recorded .hero>div:first-child{display:contents}

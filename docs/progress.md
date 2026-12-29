@@ -1895,7 +1895,15 @@ Retest [Eight offline browser cases](evidence/README.md#can-a-recipient-find-a-r
 
 Gap A digest cannot authenticate the sender. The recorded simulations measure neither human comprehension nor independent operator behavior.
 
-Next Make the two-client invitation recording directly accessible from the offline kit. Keep the guided replay separate from a first-time reader's test. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Opening a reader file directly began the timed exercise. A requester needed a URL fragment to see the two-client invitation recording.
+
+Decision Give the guided collaboration its own English and Chinese files. Separate model decisions on fixed wording from the agents' actual writing in another experiment.
+
+Retest [Both offline pages](evidence/README.md#can-a-requester-open-the-collaboration-directly) opened in at most 52 ms in the final focused run. All eight browser cases passed.
+
+Gap A direct entry removes setup steps. No independent reader has yet explained which words were fixed or why first use required a connection.
+
+Next Check whether the guided view shows who offered, who approved and what ran when the second check never happened. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
