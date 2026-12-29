@@ -39,6 +39,9 @@ p{color:var(--muted);overflow-wrap:anywhere}
 .overview[data-example=true] small,#message,.attention{color:var(--amber)}
 h2{font-size:21px;margin:3px 0}
 .overview p{font-size:14px}
+#headline[data-copy]{color:var(--amber)}
+#headline[data-copy=matched]{color:var(--mint)}
+.copyDetail{display:block;overflow-wrap:anywhere;font-size:13px;font-variant-numeric:tabular-nums;margin-top:5px;color:var(--amber)}
 #groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px;margin-top:18px;align-items:start}
 article{min-width:0;background:#0f1829;border:1px solid var(--line);border-radius:19px;padding:22px}
 .groupTitle{justify-content:space-between;flex-wrap:wrap;gap:5px}

@@ -11,9 +11,9 @@ const meta = (policy: string) => '<meta charset="utf-8"><meta http-equiv="Conten
 
 export function readerKit() {
   const { body, policy } = reviewPage();
-  const session = (language: "en" | "zh") => body
+  const session = (language: "en" | "zh", view: "field" | "reader" = "reader") => body
     .replace('<meta charset="utf-8">', meta(policy.split("; frame-ancestors")[0]!))
-    .replace("<body>", '<body data-start="' + language + '-reader">');
+    .replace("<body>", '<body data-start="' + language + "-" + view + '">');
   const source = read("web/observer.ts")
     .replace('import { summarizeReaders } from "../scripts/reader-observations.ts";', () =>
       read("scripts/reader-observations.ts").replace('import { readerCases, readerCriteria } from "../web/reader-criteria.ts";', ""))
@@ -26,7 +26,8 @@ export function readerKit() {
     + digest(style) + "; script-src " + digest(script);
   const observer = read("web/observer.html").replace('<meta charset="utf-8">', meta(csp))
     .replace("/* style */", () => style).replace("/* script */", () => script);
-  return { "reader-zh.html": session("zh"), "reader-en.html": session("en"), "observer.html": observer };
+  return { "reader-zh.html": session("zh"), "reader-en.html": session("en"), "observer.html": observer,
+    "owner-review-zh.html": session("zh", "field"), "owner-review-en.html": session("en", "field") };
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

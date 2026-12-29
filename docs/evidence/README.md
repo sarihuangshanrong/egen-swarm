@@ -103,6 +103,42 @@ two simulated submissions cost USD 0.002 in the fixture. With zero
 verified deliveries, the unit cost is undefined. This separate repeat
 does not replace the miss or enter the ten-case groups.
 
+## Does the reviewed file belong to this original?
+
+At `abedade` the offline reader showed **Repeated sets found** for
+an exact pair, an original dated one millisecond later and an original
+with its rows reversed. Four configuration tables appeared every time.
+Changing only the timestamp gave identical aggregate data. The CLI
+already required an exact original.
+
+We [repeated the comparison](../product/evaluation.md#can-an-owner-verify-a-reviewed-copy-offline)
+with the temporary ten-room schema control below. Both languages
+now identify a matching copy, a time difference and a change in
+content or order. With a match, two tables cover the set once. The
+original disputes at rows 4 and 10 remain inspectable. With a
+mismatch, the reader keeps the two sets separate and shows either
+the timestamps or the first differing position.
+
+| Three offline opens | Before | After comparison | With difference details |
+| --- | ---: | ---: | ---: |
+| English, 1280 px | 265 ms | 291 ms | 269 ms |
+| Chinese, 320 px | 201 ms | 182 ms | 178 ms |
+
+The [standalone review pages](../acceptance.md#recording-a-maintainer-review-offline)
+accepted both selection orders. A changed objection, a missing final
+row and an extra row led to positions 4, 10 and 11. Two originals,
+two reviewed copies and three inputs stayed in ordinary comparison.
+An invalid disputed review cleared the prior match. The maintainer
+test took 2,236 / 2,167 ms in English / Chinese, 2,175 / 2,122 ms
+after adding direct entry and 2,394 / 2,081 ms with row checks.
+It observed no off-page requests or script errors. Two temporary
+downloads per run exercised disputed and undisputed reviews.
+
+The fixture represents four simulated deliveries and twelve missing
+checks. Its USD 0.004 is synthetic. No new rooms, paid requests,
+actual cost per verified result or independent operator attestations
+were produced. A copy match establishes record consistency only.
+
 ## Can both owners check the same reviewed copy?
 
 **2026-12-29 · Offline review controls.** At `4465bf9`, opening

@@ -2329,8 +2329,9 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
   test("Maintainer checks one original set offline / " + lang, { timeout: 30_000 }, async t => {
     const dir = mkdtempSync(join(tmpdir(), "egen-assessment-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
-    const file = join(dir, "reader.html");
-    writeFileSync(file, readerKit()[lang === "zh" ? "reader-zh.html" : "reader-en.html"]);
+    const filename = lang === "zh" ? "owner-review-zh.html" : "owner-review-en.html";
+    const file = join(dir, filename);
+    writeFileSync(file, readerKit()[filename]);
     const browser = await testBrowser(t);
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     await page.context().setOffline(true);
@@ -2341,7 +2342,10 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     page.on("pageerror", e => unexpected.push(e.name));
     page.on("download", () => downloads++);
     const start = performance.now();
-    await page.goto(pathToFileURL(file).href + "#" + lang + "-field");
+    await page.goto(pathToFileURL(file).href);
+    assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
+    assert.ok(await page.isVisible("#choose"));
+    assert.match(await page.innerText("#guide"), /reviewed copy|评审副本/);
     const panel = page.locator("#operatorReview");
     const save = panel.locator("#saveReview");
     const checks = panel.getByRole("checkbox");
@@ -2447,7 +2451,52 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.equal(copy.summary.disputed, 2);
     const stale = await save.elementHandle();
     assert.ok(stale);
+    const result = page.locator("#headline");
+    const copyStatus = () => result.getAttribute("data-copy");
+    // Check either selection order against the same original used by --check.
+    for (const pair of [[source, copy], [copy, source]]) {
+      await open(...pair);
+      assert.equal(await copyStatus(), "matched");
+      assert.match(await page.innerText("#next"), /independent operation|独立操作/);
+      assert.equal(await details.count(), 2);
+      assert.match(await details.first().innerText(), /4.*Jules/);
+      assert.equal(await checks.count(), 0);
+      assert.equal(await save.count(), 0);
+      assert.equal(await page.locator("article").count(), 2);
+      await page.click("#language");
+      assert.equal(await copyStatus(), "matched");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await open({ ...source, started: new Date(Date.parse(source.started) + 1).toISOString() }, copy);
+    assert.equal(await copyStatus(), "timestamp");
+    const differences = page.locator(".copyDetail");
+    assert.ok((await differences.first().innerText()).endsWith(new Date(Date.parse(source.started) + 1).toISOString()));
+    assert.ok((await differences.last().innerText()).endsWith(source.started));
+    assert.equal(await page.locator("article").count(), 4);
+    assert.ok(await panel.isHidden());
+    await open(copy, packet(disputed));
+    assert.equal(await copyStatus(), "records");
+    assert.match(await differences.innerText(), /Row 1|第 1 行/);
+    const changed = structuredClone(swapped);
+    changed[3].reviews = { confirmed: 2, disputed: 0 };
+    await open(packet(changed), copy);
+    assert.equal(await copyStatus(), "records");
+    assert.match(await differences.innerText(), /Row 4|第 4 行/);
+    await open(packet(swapped.slice(0, -1)), copy);
+    assert.match(await differences.innerText(), /Row 10|第 10 行/);
+    await open(copy, packet([...swapped, swapped[0]]));
+    assert.match(await differences.innerText(), /Row 11|第 11 行/);
+    for (const pair of [[source, source], [copy, copy], [source, copy, copy]]) {
+      await open(...pair);
+      assert.equal(await copyStatus(), null);
+      assert.ok(await panel.isHidden());
+    }
+    await open(source, copy);
+    await open(source, { ...copy, review: { ...copy.review, disputes: "none" } });
+    assert.ok(await page.isHidden("#results"));
+    assert.equal(await copyStatus(), null);
     await open(copy);
+    assert.equal(await copyStatus(), null);
     assert.match(await panel.innerText(), /recorded all disputes as resolved|所有异议均已解决/);
     assert.equal(await details.count(), 2);
     assert.equal(await save.count(), 0);
@@ -2456,8 +2505,12 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.equal(await checks.count(), 8);
     assert.equal(await panel.locator("input:checked").count(), 0);
     for (const box of await checks.all()) await box.check();
-    await download(priced, "none");
+    const uncontested = await download(priced, "none");
+    await open(priced, uncontested);
+    assert.equal(await copyStatus(), "matched");
+    assert.equal(await details.count(), 0);
     await page.click("#clear");
+    assert.equal(await copyStatus(), null);
     assert.ok(await panel.isHidden());
     assert.equal(await save.count(), 0);
     for (const malformed of [{ ...packet(disputed), review: copy.review }, { ...priced, review: copy.review },

@@ -5446,3 +5446,17 @@ details. Repeated downloads must count once and overlapping reasons
 must not inflate counts. Preserve all marks. The scoring screen must
 stay hidden until the reader has spoken. No human scores, room actions
 or billable calls are part of this exercise.
+
+### Can an owner verify a reviewed copy offline?
+
+Use temporary schema controls for ten synthetic outcomes with two
+disputed receipts. Prepare one original and one reviewed copy. Test
+the pair together with both selection orders in offline Chrome at
+1280 and 320 px. Compare the existing CLI's original-first result
+with the browser. Require a decision within four seconds of opening.
+Vary the original timestamp by one millisecond and reverse the trial
+order. Recompute valid summaries. Similar observations cannot establish
+that the review belongs to this original. Preserve disputed rows and
+avoid crediting a second delivery, reviewer or identity verification.
+Reject invalid reviews. Clear stale comparisons and keep filenames,
+operator identities and record contents off the network.

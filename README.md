@@ -125,7 +125,11 @@ rooms together** or open `/review#en-field`. Choose the redacted
 downloads. See who wrote, challenged and started each check. If two
 rooms cover the same case, inspect the numbered entries before
 counting them. [Save the set for review](docs/acceptance.md#preparing-an-owner-packet-in-the-browser)
-without uploading the files or rerunning a task.
+without uploading the files or rerunning a task. Once the maintainer
+returns a copy, [open both files together](docs/acceptance.md#recording-a-maintainer-review-offline)
+to see whether the review preserved the original evidence.
+For an offline check run `npm run prepare:readers` and open
+`owner-review-en.html` or `owner-review-zh.html`.
 
 **Which agent used the model?** Select **Compare one model client**
 or open `/review#en-routes`. Keep Mira as the writer and switch the

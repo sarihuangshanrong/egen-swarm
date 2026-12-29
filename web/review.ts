@@ -10,7 +10,9 @@ type Example = "example" | "interruptions" | "zcode" | "routes" | "overlap";
 type Input = Example | "packets" | "rooms";
 type ExportSet = Report & { experiment: "owner-field"; basis: string };
 type Assessment = { packet: ExportSet & { started: string }; reviewed: boolean; confirmed: Set<string>; saved?: boolean };
-type Review = ReturnType<typeof compareObservations> & { batch?: ExportSet; assessment?: Assessment; rows: Report["trials"][]; kind: Input; count: number };
+type CopyStatus = { kind: "matched" } | { kind: "timestamp"; original: string; copy: string }
+  | { kind: "records"; row: number };
+type Review = ReturnType<typeof compareObservations> & { copyStatus?: CopyStatus; batch?: ExportSet; assessment?: Assessment; rows: Report["trials"][]; kind: Input; count: number };
 
 // Parsed JSON only. Compare every own field, including unexpected ones,
 // without trusting object key order or coercing a string to a number.
@@ -32,11 +34,31 @@ async function packetBasis(trials: Report["trials"]) {
 async function inspectRecords(values: unknown[], example?: Example): Promise<Review> {
   const rooms = values.every(v => (v as { format?: string })?.format === "egen.owner-room.v1");
   const result = rooms ? summarizeOutcomes(values) : undefined;
-  const entries = result ? [{ result, reviewed: false }]
+  let entries = result ? [{ result, reviewed: false }]
     : await Promise.all(values.map(async value => {
       const packet = preparePacket(value);
       return packet.verify(await packetBasis(packet.trials), sameJSON);
     }));
+  // Both files have passed their own full checks. Only an exact pair may
+  // share a single read-only view. Repeated observations alone do not suffice.
+  let copyStatus: CopyStatus | undefined;
+  if (!snapshot && !example && entries.length === 2 && entries[0]!.reviewed !== entries[1]!.reviewed) {
+    const index = entries[0]!.reviewed ? 0 : 1;
+    const original = values[1 - index] as Assessment["packet"];
+    const copy = values[index] as Assessment["packet"] & { review: unknown };
+    const { review, ...source } = copy;
+    if (sameJSON(original, source)) {
+      copyStatus = { kind: "matched" };
+      entries = [entries[index]!];
+      values = [copy];
+    } else {
+      let row = 0;
+      while (row < original.trials.length && sameJSON(original.trials[row], source.trials[row])) row++;
+      copyStatus = row === original.trials.length && row === source.trials.length
+        ? { kind: "timestamp", original: original.started, copy: source.started }
+        : { kind: "records", row: row + 1 };
+    }
+  }
   // Preserve selection order. Flattening the displayed groups here would
   // silently rearrange interleaved clients and change the review basis.
   const batch: ExportSet | undefined = result && !snapshot && !example
@@ -44,7 +66,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
   // Preserve the verified original order, including cases split across client configurations.
   const assessment = !snapshot && !example && !result && values.length === 1
     ? { packet: values[0] as Assessment["packet"], reviewed: entries[0]!.reviewed, confirmed: new Set<string>() } : undefined;
-  return { ...compareObservations(entries), batch, assessment, rows: entries.flatMap(entry => groupOutcomes(entry.result)),
+  return { ...compareObservations(entries), copyStatus, batch, assessment, rows: entries.flatMap(entry => groupOutcomes(entry.result)),
     kind: example ?? (rooms ? "rooms" : "packets"), count: values.length };
 }
 
@@ -213,6 +235,9 @@ function showAssessment(assessment: Assessment, multipleGroups: boolean) {
   const issues = (Object.keys(checks) as (keyof typeof checks)[]).filter(key => !checks[key]);
   const head = append(panel, "div", "", "batchHead");
   append(head, "h2", tr("Review with both owners", "与两位所有者复核"));
+  if (!current?.copyStatus) append(panel, "p", tr(
+    "To check a reviewed copy, select it and the original together. File order does not matter.",
+    "核对评审副本时，请同时选择原始汇总和副本，选择顺序不限。"));
   const basis = append(panel, "details", "", "reviewBasis");
   append(basis, "summary", tr("Compare record digest", "核对记录摘要"));
   append(basis, "code", packet.basis);
@@ -224,7 +249,7 @@ function showAssessment(assessment: Assessment, multipleGroups: boolean) {
     checks.allCases ? "reviewRecorded" : "reviewWarning");
   append(panel, "p", tr("Rooms " + s.attempts + " · Confirmations " + s.confirmed + " · Disputes " + s.disputed,
     s.attempts + " 个房间 · " + s.confirmed + " 次确认 · " + s.disputed + " 条异议"));
-  if (checks.allCases && multipleGroups) append(panel, "p",
+  if (checks.allCases && multipleGroups && !current?.copyStatus) append(panel, "p",
     tr("The table compares shared cases across configurations. This review covers the combined set.",
       "上方的对照数只计算各配置共有的场景。这里复核的是整份汇总。"));
   panel.append(basis);
@@ -1299,8 +1324,8 @@ function paint() {
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
   get("guide").textContent = field && !current
-    ? tr("Choose one saved JSON outcome per room, including stops. Check who ran each test and save the set for both owners to review.",
-      "每个房间选一份已保存的 JSON 记录，保留中止的尝试。核对谁做了哪项检查，再保存汇总供双方复核。")
+    ? tr("Choose one saved JSON outcome per room, including stops. To check a reviewed copy, select both the original set and the copy.",
+      "每个房间选一份已保存的 JSON 记录，保留中止的尝试。核对评审副本时，同时选择原始汇总和副本。")
     : claims
     ? tr("The app failed on its first offline launch. Compare four attempts to find out if setting it up online first would help.",
       "第一次断网启动失败了。先联网设置一次，再断网能用吗？看看四次协作中，谁接手了复测，结果有没有回来。")
@@ -1328,6 +1353,9 @@ function paint() {
     : recorded
     ? tr("Write one sentence for new users. See how Mira and Jules tested the claim before local review.",
       "给新用户写一句发布说明。看看 Mira 和 Jules 如何验证这句话。")
+    : current?.copyStatus
+    ? tr("Check that the review belongs to these rooms before using it with both owners.",
+      "先确认评审对应的是这批房间，再与两位所有者核对原始记录。")
     : current?.kind === "interruptions"
     ? tr("See what happened when Mira and Jules lost a result, withdrew a decision or challenged an accepted draft.",
       "跟随 Mira 和 Jules，看看检查结果丢失、决策取消或验收后仍有异议时，协作记录会留下什么。")
@@ -1356,8 +1384,8 @@ function paint() {
   get("privacy").textContent = tr("Read in this tab only. No upload, model call or room action.", "记录只在本标签页读取，不上传、不调用模型、不操作房间。");
   document.querySelector("#help summary")!.textContent = tr("Which files can I open?", "可以选择哪些文件？");
   const help = document.querySelectorAll("#help p");
-  help[0]!.textContent = tr("Select redacted Save outcome downloads together as one set, or select saved sets from this page or review:owners. Keep these two formats separate. Use JSON files only, up to 100 files and 5 MiB total.",
-    "将「保存协作记录」下载的脱敏文件作为一组选择，或选择本页或 review:owners 生成的汇总文件。两种格式请分开核对。仅支持 JSON，最多 100 份，合计不超过 5 MiB。");
+  help[0]!.textContent = tr("Select redacted Save outcome downloads together as one set, or select saved sets from this page or review:owners. Select an original set with its reviewed copy to check both. Keep room files separate. Use JSON files only, up to 100 files and 5 MiB total.",
+    "将「保存协作记录」下载的脱敏文件作为一组选择，或选择本页或 review:owners 生成的汇总文件。核对副本时请同时选取原始汇总。房间记录与汇总分开核对。仅支持 JSON，最多 100 份，合计不超过 5 MiB。");
   help[1]!.textContent = tr("Never select private messages, keys, codes or billing exports. Counts cannot establish separate operators, actual charges or equal quality. Expiry, withdrawal and denial can leave expected gaps in browser checks.",
     "请勿选择私人消息、密钥、签署码或账单。记录数量无法证明独立操作、实际扣费或质量一致。超时、撤回和拒绝可能按预期留下未完成的检查。");
   get("message").textContent = state === "invalid" ? tr(
@@ -1371,6 +1399,7 @@ function paint() {
   get("operatorReview").hidden = true;
   get("batch").replaceChildren();
   get("batch").hidden = true;
+  delete get("headline").dataset.copy;
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
   if (claims) return showClaims(JSON.parse(get("fixtures").textContent!).claims);
   if (pause) {
@@ -1446,6 +1475,26 @@ function paint() {
     get("next").textContent = tr(
       "In each order, one decision was cancelled, one check lost its result and one draft passed after an extra status read. Both accepted drafts have an open dispute.",
       "两种加入顺序下，都出现过决策取消、检查结果丢失，以及额外读取状态后通过验收。两份已验收文稿仍有异议。");
+  }
+  if (data.copyStatus) {
+    const matched = data.copyStatus.kind === "matched";
+    get("source").textContent = tr("ORIGINAL + REVIEWED COPY", "原始汇总与评审副本");
+    get("headline").dataset.copy = data.copyStatus.kind;
+    get("headline").textContent = matched ? tr("The reviewed copy matches the original", "评审副本与原始汇总一致")
+      : data.copyStatus.kind === "timestamp" ? tr("Same records, different timestamps", "记录相同，汇总时间不同")
+      : tr("The records or their order differ", "记录内容或顺序不同");
+    get("next").textContent = matched ? tr(
+      "Only the review was added. Rooms and costs appear once. Confirm independent operation and dispute resolution with both owners.",
+      "副本仅新增了评审。房间和费用只展示一次。请与双方核实是否独立操作、异议是否已解决。")
+      : tr("Keep the review separate. Check the original with both owners before relying on this copy or adding costs.",
+        "这份评审不能用于所选原件。请与双方核对原始汇总，暂勿合计费用。");
+    if (data.copyStatus.kind === "timestamp") {
+      append(get("next"), "span", tr("Original · ", "原始汇总 · ") + data.copyStatus.original, "copyDetail");
+      append(get("next"), "span", tr("Reviewed copy · ", "评审副本 · ") + data.copyStatus.copy, "copyDetail");
+    } else if (data.copyStatus.kind === "records") {
+      append(get("next"), "span", tr("First difference in the saved order · Row ", "按原文件顺序，首处差异在第 ")
+        + data.copyStatus.row + tr("", " 行"), "copyDetail");
+    }
   }
   if (data.batch) showBatch(data.batch, data.groups, single);
   if (data.assessment) showAssessment(data.assessment, data.groups.length > 1);

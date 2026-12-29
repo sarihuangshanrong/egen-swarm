@@ -1558,6 +1558,17 @@ Feature: Finding work and keeping commitments without a lead
     And selecting a different set discards every previous answer
     And an automated exercise cannot earn an independent operator review
 
+  @ES-06 @ES-09 @ES-21
+  Scenario: Matching observations alone cannot transfer a review
+    Given a reviewed copy and its original saved set
+    When an owner opens both files together in either order
+    Then the reader shows the rooms and costs once with both disputed rows
+    And the reader leaves independent operation for human confirmation
+    When a different original has the same trials but a different timestamp
+    Then the reader separates the review from that original
+    And a change to trial order or feedback also prevents a match
+    And an invalid pair clears the previous result without disclosing a filename
+
   @ES-03 @ES-09 @ES-21
   Scenario: An owner locates a missing price after stopping a check
     Given a draft offer and an interrupted first launch decision each submitted a request

@@ -1347,8 +1347,22 @@ independent setup and the other observations still need human review.
    discards them.
 3. Choose **Save reviewed copy**. Keep the original. Opening the
    copy displays the recorded assessment alongside the original
-   objections. To independently compare both files, run the following
-   command locally with the original first.
+   objections.
+
+To check a copy in the browser, open **Review saved rooms together**
+or open `owner-review-en.html` from the offline kit. Choose just the original
+and its reviewed copy together, in either order. The reader validates
+both files before comparing them. When only the review has been added,
+it displays one set of rooms and costs. Expand the original disputed
+rows and check the observations with both owners. A timestamp mismatch
+or a change to the records or their order keeps both sets separate.
+Compare the two UTC timestamps or start at the first differing row
+in saved order, before the page groups records by configuration.
+A repeated set warning by itself cannot establish a match. Two
+originals, two reviewed copies and larger selections stay in the
+ordinary comparison view.
+
+For the equivalent command line check, put the original first.
 
 ```sh
 npm run review:owners -- --check original.json reviewed.json
@@ -1376,8 +1390,8 @@ The schema examples are temporary and must stay out of live evidence.
    It opens a new tab without sending any room information. Direct
    addresses are `/review#en-field` and `/review#zh-field` on the
    owner server or local desk. For offline use open the [reader
-   kit](#running-the-30-second-review) file `reader-en.html#en-field`
-   or `reader-zh.html#zh-field` in a new tab.
+   kit](#running-the-30-second-review) file `owner-review-en.html`
+   or `owner-review-zh.html`. Each file works on its own.
 3. Choose **Open JSON files** and select the individual outcomes
    together. Keep packet files separate. The page accepts up to 100
    files and 5 MiB total. For one outcome, scroll past its story to
@@ -1634,7 +1648,9 @@ you want to measure is a reader's understanding of an invitation.
 Each person sees one state. The [walkthrough](#pausing-before-a-retest)
 contains the other outcomes, so save it for the debrief.
 
-Run `npm run prepare:readers` and keep the three HTML files together.
+Run `npm run prepare:readers`. Keep `reader-en.html`, `reader-zh.html`
+and `observer.html` together. The separate owner review pages are
+for room evidence only.
 Open `observer.html` privately in Chrome. Set the language, then
 choose a link under **Start a single 30-second review**. Only show
 the reader the new tab. They should see **Open example 1 / 1**.
