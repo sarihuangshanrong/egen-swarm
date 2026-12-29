@@ -2303,7 +2303,7 @@ function memberStatus(member: string) {
   if (phase === "stopped") return say("Stopped", "已停止");
   if (invitations.some(i => i.name === member)) return say("Awaiting consent", "待签署");
   if (pending?.name === member) return submitted === pending
-    ? say("Awaiting response", "等待房间回应") : say("Awaiting approval", "待批准检查");
+    ? say("Awaiting response", "等待房间回应") : say("Awaiting reply", "等待签名回复");
   if (view.work.draft.holder === member) return view.draft ? say("Wrote v", "已起草 v") + view.draft.version : say("Draft holder", "已认领草稿");
   if (view.events.some(e => e.type === "draft.challenged" && e.actor === member)) return say("Challenged v1", "已质疑 v1");
   return say("Joined", "已加入");

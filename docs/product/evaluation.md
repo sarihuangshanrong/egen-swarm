@@ -994,6 +994,38 @@ spending, stale access, private fields in public views or wrong evidence.
 A correct refusal is still a missed delivery. No inference or money is
 involved. Do not infer general recovery rates from the case mix.
 
+## Can the owner stop while a result or signed reply is missing?
+
+At 4b6f3ed a signed reply saved on the owner's Mac can still leave
+the requester showing “Awaiting approval”. In the fixed offline
+release exercise, withhold either the first Chrome result after
+execution or the already signed second approval after local save.
+Repeat in both member orders and languages at 1,280 and 320 pixels.
+Allow 65 seconds per room, 30 seconds per check, the existing two
+minute consent window and five seconds to both stopped reviews.
+The checker must be able to withdraw. Deliver the held item only
+after saving the stopped room. Require one launch and no repeated
+choice, approval or acceptance. Compare the requester, both owners
+and offline review. Reject an invented first result, a missing
+objection in the second case or an attribution of delay to an owner.
+Record missing checks, elapsed time, failures and deliveries. Use
+scripted decisions only, separately on simulated and installed clients.
+
+### Can a delayed folder copy duplicate a manually recovered retest?
+
+Compare ordinary forward and reverse delivery with the same room
+using a manually returned copy of the already saved second reply.
+Keep the folder connected. Release its copy after dispatch and
+before the browser returns. In both member orders the same checker
+must remain visible beside run/42, the objection and run/43.
+Reject a repeated signature, submission, launch or decision.
+Require withdrawal to remain available, no premature acceptance
+and one verified scripted delivery after explicit local acceptance.
+Allow 60 seconds per room, 30 per check and three seconds for
+the running state. Count all attempts, latency, missing checks and
+costs separately for simulated and installed clients on one Mac.
+No paid inference or independent operator claims.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

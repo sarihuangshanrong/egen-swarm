@@ -1779,7 +1779,15 @@ Retest [Both installed role orders](evidence/README.md#can-both-archives-reprodu
 
 Gap The installed pair used scripted choices on one Mac. Independent operators, first-time readers and the matched, priced Jev comparison remain outstanding. The cause of the earlier intermittent stalls is unknown.
 
-Next Compare a dropped first observation with a lost second approval under the normal rehearsal schedule. Keep the owner's ability to stop visible and check for new work after cancellation. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed In both languages a locally saved approval left the requester showing that the owner still needed to approve.
+
+Decision Describe only what reached the room. If the owner has signed, check delivery. Keep withdrawal available.
+
+Retest [Both missing items](evidence/README.md#what-was-missing-when-the-checker-stopped) allowed withdrawal in both member orders with simulated and installed clients. All eight stopped rooms kept their original reports after late delivery. Only a confirmed first failure led to an objection.
+
+Gap Scripted decisions on one Mac do not establish what independent readers understand. The late returns came after withdrawal.
+
+Next Recover a locally saved retest reply manually while the room is open. Check whether late folder delivery can repeat a launch or obscure the original objection. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

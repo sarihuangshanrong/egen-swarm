@@ -107,13 +107,13 @@ export async function compareClaim(browser: Browser, host: Page, pages: Map<Memb
     await owner.locator("#allow").waitFor();
     const claim = host.locator('[data-step="claim"]');
     assert.equal(await claim.getAttribute("data-member"), writer);
-    assert.match(await claim.innerText(), /Awaiting owner approval/);
+    assert.match(await claim.innerText(), /Waiting for a signed reply.*has not started/);
     if (reverse) {
       // Only the requester clock advances. The claim remains public.
       await host.clock.setFixedTime(new Date(Date.now() + 121_000));
       await host.locator("#deadline").getByText("Check expired").waitFor({ timeout: 3000 });
       assert.match(await claim.innerText(), /approval window closed/);
-      assert.doesNotMatch(await claim.innerText(), /Awaiting owner approval/);
+      assert.doesNotMatch(await claim.innerText(), /Waiting for a signed reply|Awaiting owner approval/);
     }
     if (launched) {
       await owner.click("#allow");
@@ -125,7 +125,7 @@ export async function compareClaim(browser: Browser, host: Page, pages: Map<Memb
 }
 
 export async function compareStoppedCheck(browser: Browser, host: Page, pages: Map<Member, Page>,
-  writer: Member, checker: Member, reverse: boolean, state: "open" | "claimed" | "writer" | "checker", withdrawing: Member,
+  writer: Member, checker: Member, reverse: boolean, state: "open" | "claimed" | "writer" | "checker" | "first" | "approval", withdrawing: Member,
   afterSave?: () => Promise<void>) {
   const owner = pages.get(writer)!, peer = pages.get(checker)!;
   const open = state === "open", launched = state === "writer" || state === "checker";
@@ -137,7 +137,9 @@ export async function compareStoppedCheck(browser: Browser, host: Page, pages: M
   for (const page of pages.values()) await page.locator("#stoppedReview .resolution").waitFor({ timeout: 5000 });
   const reviewMs = Math.ceil(performance.now() - start);
   assert.ok(reviewMs < 5000);
-  if (reverse) for (const page of [host, owner, peer]) await page.click("#language");
+  if (reverse) for (const page of [host, owner, peer]) {
+    if (await page.getAttribute("html", "lang") !== "zh") await page.click("#language");
+  }
   const folder = mkdtempSync(join(tmpdir(), "egen-claim-"));
   const saved = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 840 } });
   try {
@@ -149,16 +151,24 @@ export async function compareStoppedCheck(browser: Browser, host: Page, pages: M
     await saved.goto(pathToFileURL(path).href);
     await afterSave?.();
     const expected = await saved.locator(".savedWork .decision").textContent({ timeout: 5000 });
-    assert.match(expected!, /run\/42/);
-    assert.doesNotMatch(expected!, /run\/43|v2|Awaiting owner approval|等待所有者批准/);
+    const first = state === "first";
+    if (first) assert.doesNotMatch(expected!, /run\/42/);
+    else assert.match(expected!, /run\/42/);
+    assert.doesNotMatch(expected!, /run\/43|v2|Awaiting owner approval|等待所有者批准|Waiting for a signed reply|等待签名回复/);
     for (const page of [host, owner, peer, saved]) {
       const view = page.locator((page === host ? "#main" : page === saved ? ".savedWork" : "#stoppedReview") + " .decision");
       assert.equal(await view.textContent(), expected);
-      assert.equal(await view.locator('[data-step="challenge"]').getAttribute("data-member"), checker);
-      assert.equal(await view.locator('[data-step="claim"]').count(), Number(!open && !launched));
+      assert.equal(await view.locator('[data-step="draft"]').getAttribute("data-member"), writer);
+      assert.equal(await view.locator('[data-step="clean"]').getAttribute("data-member"), checker);
+      if (first) assert.equal(await view.locator('[data-step="challenge"]').count(), 0);
+      else assert.equal(await view.locator('[data-step="challenge"]').getAttribute("data-member"), checker);
+      assert.equal(await view.locator('[data-step="claim"]').count(), Number(!first && !open && !launched));
       assert.equal(await view.locator("[data-unclaimed]").count(), Number(open));
       assert.equal(await view.locator('[data-step="workaround"]').count(), Number(launched));
-      if (open) assert.match(expected!, /No one claimed the retest/);
+      if (first) {
+        assert.equal(await view.locator(".resolution > b").innerText(),
+          reverse ? "首次启动结果未确认" : "First launch result unknown");
+      } else if (open) assert.match(expected!, /No one claimed the retest/);
       else if (launched) {
         assert.equal(await view.locator(".resolution > b").innerText(),
           reverse ? "设置后复测结果未确认" : "Retest result unknown");
@@ -166,15 +176,16 @@ export async function compareStoppedCheck(browser: Browser, host: Page, pages: M
         assert.equal(await step.getAttribute("data-member"), state === "writer" ? writer : checker);
         assert.match(await step.innerText(), reverse ? /发起设置后复测.*尚未确认结果/s : /Started the retest.*No confirmed result/s);
       } else {
-        assert.equal(await view.locator('[data-step="claim"]').getAttribute("data-member"), writer);
+        assert.equal(await view.locator('[data-step="claim"]').getAttribute("data-member"), state === "approval" ? checker : writer);
         assert.match(expected!, reverse ? /认领复测.*没有启动/s : /Claimed the retest.*before this check started/s);
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
-    if (state === "checker" && process.env.EGEN_TEST_INSTALLED_DEVICES === "1"
+    if ((state === "checker" || first || state === "approval") && process.env.EGEN_TEST_INSTALLED_DEVICES === "1"
       && process.env.EGEN_SAVE_STOPPED_REVIEW === "1") {
       mkdirSync(".local", { recursive: true });
-      const file = join(mkdtempSync(".local/stopped-review-"), writer + "-draft.html");
+      const suffix = first ? "first-result" : state === "approval" ? "second-reply" : "draft";
+      const file = join(mkdtempSync(".local/stopped-review-"), writer + "-" + suffix + ".html");
       writeFileSync(file, readFileSync(path), { mode: 0o600, flag: "wx" });
       console.log("Saved local rehearsal", file);
     }

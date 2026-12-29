@@ -16,12 +16,15 @@ const installed = process.env.EGEN_TEST_INSTALLED_DEVICES === "1";
 for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
   const claim = claimCases.find(item => item === scenario);
   const active = scenario === "active" || scenario === "active-reverse";
-  test((active ? "Active retest withdrawal / " : claim ? "Public check claim / " : "Private stop receipt / ") + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
+  const first = scenario.startsWith("first-result");
+  const reply = scenario.startsWith("second-reply");
+  const gap = first || reply;
+  test((gap ? "Approval or observation gap / " : active ? "Active retest withdrawal / " : claim ? "Public check claim / " : "Private stop receipt / ") + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
     let step: StopStep | undefined = "setup";
     t.after(() => { if (step) t.diagnostic(stopInterruption(scenario, step)); });
     const outgoing = scenario.startsWith("outgoing-");
-    const reverse = scenario.endsWith("checker") || scenario === "active-reverse" || claim === "claimed-reverse", deny = scenario === "deny";
+    const reverse = scenario.endsWith("checker") || scenario.endsWith("-reverse"), deny = scenario === "deny";
     const arrivesWhileTyping = scenario === "late";
     const writer = reverse ? "Jules" : "Mira", checker = reverse ? "Mira" : "Jules";
     const member = scenario.endsWith("writer") ? writer : checker;
@@ -39,11 +42,11 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
     });
     let release!: () => void, ready = false, cancelled = false, returned = false;
     const held = new Promise<void>(resolve => { release = resolve; });
-    if (active) t.after(release);
+    if (active || first) t.after(release);
     const app = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
-      if (scope === "clean") {
-        approval.dispatchMs = elapsed();
+      if (scope === "clean") approval.dispatchMs = elapsed();
+      if (!first && scope === "clean") {
         try {
           const result = await checkBrowser(scope, signal, browserMs);
           approval.returnedMs = elapsed();
@@ -53,14 +56,14 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
           throw error;
         }
       }
-      if (active && scope === "workaround") {
+      if ((first && scope === "clean") || (active && scope === "workaround")) {
         // Delay only delivery. A browser that has finished can no longer be stopped.
         // A check deadline can precede browser teardown. Wake the test on
         // cancellation too, without treating it as a completed observation.
         signal.addEventListener("abort", () => { cancelled = true; onDispatch(); }, { once: true });
         try {
-          const observed = await checkBrowser(scope, signal, retestMs);
-          assert.equal(observed, "cached-offline");
+          const observed = await checkBrowser(scope, signal, first ? browserMs : retestMs);
+          assert.equal(observed, first ? "empty-offline" : "cached-offline");
           ready = true;
           onDispatch();
           await held;
@@ -115,9 +118,11 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
       if (installed) await page.locator('#clientStatus[data-state="found"]').waitFor();
       await page.click("#" + name);
       const hold = (proof: string, deliver: () => Promise<void>) => { saved = proof; late = deliver; };
-      await select(page, name, host, name === member && outgoing ? { holdWithdrawal: hold } : {});
+      await select(page, name, host, reply && name === checker ? {
+        holdAnswer(send) { assert.equal(late, undefined); late = send; },
+      } : name === member && outgoing ? { holdWithdrawal: hold } : {});
       await page.locator("#folderKey").waitFor({ state: "attached" });
-      await select(host, name, page, claim || active ? {} : { stoppedReview: review.hold(name),
+      await select(host, name, page, claim || active || gap ? {} : { stoppedReview: review.hold(name),
         ...(name === member && !outgoing && { stopReceipt: hold }) });
       await host.locator("#unlink" + name).waitFor();
     }
@@ -132,6 +137,71 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
     await tester.click("#allow");
     await tester.locator("#allow").waitFor({ state: "detached" });
     step = "second approval";
+    if (gap) {
+      if (first) {
+        await dispatched;
+        assert.ok(ready && !cancelled && !returned);
+      } else {
+        await tester.click("#allow");
+        await tester.locator('#relayNotice[data-transfer="saved"]').waitFor();
+        assert.ok(late);
+      }
+      if (reverse) for (const page of [host, tester]) await page.click("#language");
+      for (const page of [host, tester]) assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.ok(await tester.isVisible("#stop"));
+      assert.equal(await tester.locator("#allow,#deny").count(), 0);
+      const face = checker === "Mira" ? "#leftFaceState" : "#rightFaceState";
+      if (first) {
+        const running = host.locator('#awaitingRoom[data-running="clean"]');
+        assert.match(await running.innerText(), reverse ? /结果未返回.*仍可撤回/ : /No result yet.*withdraw/);
+        assert.equal(await host.innerText(face), reverse ? "检查中" : "Checking");
+        assert.doesNotMatch(await host.innerText("#main .decision"), /run\/42/);
+      } else {
+        assert.match(await tester.innerText("#relayNotice"), reverse ? /确认是否送达/ : /Check delivery/);
+        assert.equal(await host.innerText(face), reverse ? "等待签名回复" : "Awaiting reply");
+        const invite = host.locator('#main [data-step="claim"]');
+        assert.equal(await invite.getAttribute("data-member"), checker);
+        assert.match(await invite.innerText(), reverse ? /等待签名回复.*未启动.*送达/s : /Waiting for a signed reply.*not started.*delivery/s);
+        assert.equal(await host.locator("#awaitingRoom").count(), 0);
+      }
+      step = "review";
+      let lateMs = 0;
+      const reviewMs = await compareStoppedCheck(browser, host, pages, writer, checker, reverse,
+        first ? "first" : "approval", checker, async () => {
+          const original = await outcome(host);
+          const before = actions.length, start = performance.now();
+          if (first) {
+            assert.ok(cancelled && !returned);
+            release();
+            await new Promise<void>(resolve => setImmediate(resolve));
+            assert.ok(returned);
+          } else await late!();
+          await host.evaluate(() => window.dispatchEvent(new Event("focus")));
+          await sleep(600);
+          assert.deepEqual(actions.slice(before), []);
+          assert.deepEqual(await outcome(host), original);
+          lateMs = Math.ceil(performance.now() - start);
+        });
+      step = "report";
+      const report = await outcome(host);
+      assert.equal(report.phase, "stopped");
+      assert.equal(report.withdrawals, 1);
+      assert.equal(report.checks.clean.observed, first ? null : "run/42");
+      assert.equal(report.checks.clean.unresolved, first);
+      assert.equal(report.checks.workaround.started, 0);
+      assert.equal(report.checks.missing, first ? 2 : 1);
+      assert.equal(report.draft.challenged, reply);
+      assert.equal(report.verifiedDeliveries, 0);
+      assert.equal(ownerField([report]).summary.verified, 0);
+      assert.deepEqual(launches, ["clean"]);
+      assert.equal(actions.filter(action => action === "withdraw").length, 1);
+      assert.equal(calls, first ? 3 : 4);
+      assert.deepEqual(errors, []);
+      step = undefined;
+      t.diagnostic(JSON.stringify({ gap: scenario, installed, calls, launches, missing: report.checks.missing,
+        reviewMs, lateMs, elapsedMs: elapsed() }));
+      return;
+    }
     if (active) {
       approval.waitMs = elapsed();
       const allow = tester.locator("#allow");

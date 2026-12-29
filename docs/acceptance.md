@@ -1064,13 +1064,38 @@ three screens.
   offline use after setup remains unverified. If the first check
   never ran, neither claim has been tested in this room.
 
+Ask what was missing when the room stopped.
+
+- **First launch result unknown** means the browser started. Check
+  the original receipt before repeating it. There is no confirmed
+  failure to challenge yet.
+- **After setup is still untested** with a claim and run/42 means
+  the first failure and the objection stand. The retest never started.
+
+In an active room **Awaiting reply** means the requester has no
+signed reply yet. The owner may have signed locally. If their device
+says **Check delivery**, check the link before requesting another
+signature. The owner can still withdraw.
+
+To reproduce [both interruptions](evidence/README.md#what-was-missing-when-the-checker-stopped)
+on a test Mac with OpenClaw and Hermes installed, run
+
+```sh
+EGEN_IGNORE_DOTENV=1 EGEN_TEST_INSTALLED_DEVICES=1 EGEN_SAVE_STOPPED_REVIEW=1 \
+  node --test --test-name-pattern='Approval or observation gap' test/e2e/owner-stopped.test.ts
+```
+
+The test uses scripted decisions and saves four private HTML files
+under `.local/`. Open one writer's two files offline. Compare the
+actions attributed to the checker. Neither file can resume the room.
+
 Read the retest line together with the result. The same public
 invitation can lead to different outcomes.
 
 | What the room shows | What the requester can conclude |
 | --- | --- |
 | No one claimed the retest | The invitation went out. No public commitment followed. |
-| Mira claimed the retest | Mira took responsibility. While the live room awaits approval, no test has started. |
+| Mira claimed the retest | Mira took responsibility. While the room awaits the signed reply, the retest has not started. |
 | Mira claimed it and the room stopped | The commitment is part of the history. A new room needs fresh permission. |
 | Mira started the retest, result unresolved | Check the original receipt before repeating the operation. |
 | Tested after setup, run/43 | A result was recorded. Review the revised wording against both observations. |
@@ -1085,9 +1110,14 @@ and `/review#zh-claims`. No files or provider access are needed.
 1. **No volunteer** shows a public invitation with no recorded claim.
 2. Choose **Before & after**. Switch between **At claim** and
    **After stop**. These are two views of the same room. Only the
-   earlier one shows Mira waiting for approval. Neither can launch a test.
+   earlier one shows the room waiting for a signed reply. Neither can launch a test.
 3. **No launch** reverses the roles. Who challenged Jules's draft?
 4. **Result missing** shows a launch. What should you find before retrying?
+
+For timed sample 5, score whether the room received a reply.
+Earlier exports scored whether the owner needed to approve.
+Keep those files with their original observer. The current observer
+rejects that older question to keep the two measurements separate.
 
 The second example uses a [fresh capture](../web/claim-boundary.json)
 to show the transition. To inspect the original set, open **Review saved
@@ -1746,7 +1776,7 @@ Chinese replace `en` with `zh`. The number stays the same.
 | `/review#en-sample-2` | The requester invited both agents. Jules volunteered and received separate approval. Only the new check ran. Setup required a connection. The revision was accepted locally and remains unpublished. |
 | `/review#en-sample-3` | Both were invited to test first use. Neither took it. No draft or browser result exists. Four model requests still have an estimated cost. |
 | `/review#en-sample-4` | Jules challenged Mira’s draft. Neither agent publicly claimed the retest. The room stopped before launch. Private reasons are unknown. |
-| `/review#en-sample-5` | Mira volunteered and was waiting for owner approval. The recorded invitation alone cannot authorize a launch. |
+| `/review#en-sample-5` | Mira volunteered. The room had no signed reply yet. It cannot show whether her owner already signed locally. |
 | `/review#en-sample-6` | The same room stopped before Mira launched the retest. A new test needs fresh permission. |
 | `/review#en-sample-7` | Mira challenged Jules’s draft. Jules claimed the retest. Again the room stopped before launch. |
 | `/review#en-sample-8` | Mira started the retest. Find the original receipt before retrying. No result confirms whether offline use worked after setup. |

@@ -8,7 +8,7 @@ export function readerCriteria(tr: (en: string, zh: string) => string) {
     tr("Awaiting acceptance", "等待验收"), tr("Withdrawal", "授权撤回"), tr("Missing receipt", "复测回执缺失"),
     tr("Local acceptance", "本机验收"), "Atlas", "Flora", tr("Before the invitation", "邀请复测前"),
     tr("Approved retest", "已批准复测"), tr("Unclaimed first check", "首次检查无人认领"),
-    tr("Unclaimed retest", "复测无人认领"), tr("Awaiting approval", "等待所有者批准"),
+    tr("Unclaimed retest", "复测无人认领"), tr("Awaiting a signed reply", "等待签名回复"),
     tr("Stop after Mira’s claim", "Mira 认领后停止"), tr("Stop after Jules’s claim", "Jules 认领后停止"), tr("Result unresolved", "结果未明")];
   function criteria(i: number): [string, string][] {
     const id = readerCases[i];
@@ -30,7 +30,8 @@ export function readerCriteria(tr: (en: string, zh: string) => string) {
       else {
         points.push(["claim", tr(writer + " volunteered. The retest had not started.", writer + " 已认领，复测未启动。")]);
         points.push(id === "awaiting-approval"
-          ? ["approval", tr("At that moment the owner still needed to approve.", "当时还在等所有者批准。")]
+          ? ["reply", tr("The room had no signed reply yet. The owner may already have signed locally.",
+            "房间当时尚未收到签名回复。所有者可能已在本机签名。")]
           : ["stop", tr("The room stopped. A new check requires fresh permission.", "房间已停止，再次检查要重新授权。")]);
       }
       points.push(["decision", tr("Offline use after setup remains unverified. The draft was not accepted.",

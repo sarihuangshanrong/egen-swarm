@@ -753,10 +753,10 @@ for (const width of [1280, 320]) {
     assert.equal(await claim.getAttribute("data-member"), "Mira");
     assert.match(await status.innerText(), zh ? /无需继续等/ : /no approval to wait/);
     await moments.first().press("Space");
-    assert.match(await status.innerText(), zh ? /当时在等/ : /was awaiting/);
+    assert.match(await status.innerText(), zh ? /当时在等.*签名回复/ : /was awaiting a signed reply/);
     assert.ok(await fits());
     await replay.click("#language");
-    assert.match(await status.innerText(), zh ? /was awaiting/ : /当时在等/);
+    assert.match(await status.innerText(), zh ? /was awaiting a signed reply/ : /当时在等.*签名回复/);
     assert.equal(await moments.first().getAttribute("aria-pressed"), "true");
     await moments.last().click();
     assert.match(await status.innerText(), zh ? /no approval to wait/ : /无需继续等/);

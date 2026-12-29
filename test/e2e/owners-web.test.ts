@@ -744,7 +744,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await host.click("#clarify");
       await recover();
       await host.locator("#request").waitFor();
-      assert.equal(await host.innerText("#leftFaceState"), "待批准检查");
+      assert.equal(await host.innerText("#leftFaceState"), "等待签名回复");
       assert.match(await host.innerText('#main [data-invitation="clean"]'), /run\/41.*缓存/s);
       assert.equal(await host.locator("#clarify").count(), 0);
       assert.equal(choices.length, 4);
@@ -2220,7 +2220,8 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
         assert.equal(await story.locator("[data-unclaimed]").count(), Number(i === 3));
         assert.equal(await story.locator("[data-step=workaround]").count(), Number(i === 7));
         assert.equal(await story.locator("[data-step=claim]").count(), Number(i >= 4 && i <= 6));
-        assert.equal(/was awaiting|当时在等/.test(text), i === 4);
+        assert.equal(/was awaiting a signed reply|当时在等.*签名回复/.test(text), i === 4);
+        if (i === 4) assert.match(text, /already signed locally|是否已在本机签名/);
         if (i === 7) assert.match(text, /original receipt|原回执/);
         if (i === 5 || i === 6) assert.match(text, /fresh permission|另行授权/);
       }
@@ -2256,7 +2257,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
     assert.match(await observer.innerText("#summary"), /0 unrecorded|0 题无记录/);
     const first = observer.locator(".firstReading");
     assert.equal(await first.count(), 8);
-    assert.match(await first.nth(4).innerText(), /owner still needed|还在等所有者/);
+    assert.match(await first.nth(4).innerText(), /may already have signed locally|可能已在本机签名/);
     assert.match(await first.nth(5).innerText(), /fresh permission|重新授权/);
     assert.match(await first.nth(7).innerText(), /original receipt|原回执/);
     assert.match(await first.nth(0).innerText(), /The requester paused|请求人选择暂停/);

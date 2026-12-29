@@ -119,7 +119,9 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
       const label = first ? tr("Claimed the first check", "认领首次检查") : tr("Claimed the retest", "认领复测");
       const body = step(path, "claim", label);
       body.textContent = phase === "stopped" ? tr("The room stopped before this check started.", "房间已停止，这次检查没有启动。")
-        : phase === "check" && mode === "live" ? tr("Awaiting owner approval. The check has not started.", "等待所有者批准。检查尚未启动。")
+        : phase === "check" && mode === "live" ? tr(
+          "Waiting for a signed reply. The check has not started. If the owner already signed, check delivery before asking again.",
+          "等待签名回复，检查尚未启动。如果所有者已经签名，请先核对回复是否送达，避免重复请求。")
         : tr("No launch was recorded for this check.", "没有记录到这次检查启动。");
     }
   }

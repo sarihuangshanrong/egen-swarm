@@ -1347,15 +1347,15 @@ function claimRecord(details: HTMLElement, trial: Trial, guided: boolean) {
   panel.prepend(heading);
   append(heading, "small", (beforeStop ? tr("AT CLAIM · REPLAY", "刚认领时 · 回放") : tr("STOPPED · REPLAY", "已停止 · 回放"))
     + "  /  " + (trial.elapsedMs / 1000).toFixed(2) + tr(" s", " 秒"));
-  append(heading, "h2", beforeStop ? tr(who + " was awaiting owner approval", who + " 当时在等所有者批准")
+  append(heading, "h2", beforeStop ? tr("The room was awaiting a signed reply for " + who, "房间当时在等 " + who + " 所有者的签名回复")
     : unresolved ? tr("Mira started the retest", "Mira 已发起复测")
     : member == null ? tr("Nobody claimed the retest", "无人认领复测")
     : tr(who + " volunteered but never started", who + " 已认领，复测未启动"));
   append(heading, "p", beforeStop
-    ? !guided ? tr("Only the owner could approve a launch. This saved record grants no permission.",
-        "启动复测需要所有者批准，回放不能授予权限。")
-      : tr("Only the owner could approve a launch. Select “After stop” to see what happened.",
-        "只有所有者能批准启动。选择「停止后」查看这次认领的后续。")
+    ? !guided ? tr("This record cannot show whether the owner already signed locally. It grants no permission.",
+        "这份记录无法判断所有者是否已在本机签名。回放不能授予权限。")
+      : tr("The owner may already have signed locally. Select “After stop” to see what happened.",
+        "所有者可能已在本机签名。选择「停止后」查看这次认领的后续。")
     : unresolved ? tr("Look for the original receipt before retrying. A missing result does not mean the app failed.",
       "先找原回执，再决定是否重试。缺少结果不能说明应用启动失败。")
     : member == null ? tr("Keep offline support unconfirmed. The invitation tells us nothing about private choices.",

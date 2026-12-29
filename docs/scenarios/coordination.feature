@@ -281,6 +281,22 @@ Feature: Finding work and keeping commitments without a lead
     And they show the first failure and a retest with no confirmed result
     And no revised draft, acceptance or additional dispatch appears
 
+  @ES-07 @ES-09 @ES-19
+  Scenario: A locally signed retest reply has not reached the requester
+    Given the checker confirmed the first offline failure and challenged the draft
+    And the owner signed the retest reply but only the local folder has it
+    When the requester looks at the room
+    Then the room shows that it has no confirmed signed reply or retest launch
+    And the checker can withdraw without signing the approval again
+    And a late delivery cannot start a retest after the stop
+
+  @ES-07 @ES-09
+  Scenario: A checker withdraws while the first result is missing
+    Given a first launch started and no browser result reached the room
+    When the checker withdraws and the first result arrives after the offline save
+    Then both owners and the requester still see one launch with no confirmed result
+    And the offline copy records neither an objection nor a retest
+
   @ES-07 @ES-19
   Scenario: A linked room looks for replies more frequently after a change
     Given two owners have linked separate folders
@@ -1806,10 +1822,12 @@ Feature: Finding work and keeping commitments without a lead
 
   @ES-05 @ES-06 @ES-07 @ES-09 @ES-20
   Scenario: A reader compares two moments without requesting another launch
-    Given a recorded invitation and a claim awaiting approval in Mira's room
+    Given a recorded invitation and Mira's claim with no signed reply in the room
     When the reader opens the retest comparison from the desk and disconnects
-    Then the earlier view shows Mira waiting for her owner's approval
+    Then the earlier view shows the room waiting for a signed reply
+    And it leaves open whether Mira's owner signed locally
     And the stopped view shows no launch and no pending approval
+    And the observer cannot score an earlier approval answer as evidence of delivery
     And the two moments count as one room
     And a separate launched check with no result calls for the original receipt
     And changing language preserves the selected room and moment
@@ -1832,7 +1850,7 @@ Feature: Finding work and keeping commitments without a lead
 
   @ES-06 @ES-07 @ES-09 @ES-20
   Scenario: The requester sees the approval window close
-    Given an agent claimed a check and the requester is waiting for approval
+    Given an agent claimed a check and the requester is waiting for a signed reply
     When the requester timer expires before a launch is recorded
     Then the claim remains visible without a pending approval message
     And no browser check starts because the timer expired

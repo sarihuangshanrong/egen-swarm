@@ -166,6 +166,10 @@ test("Single timed examples stay independent from each other and the original ni
   assert.equal(groups[0]!.points.find(p => p.id === "pause")!.firstInSession, 1);
   assert.equal(summarizeReaders([packet(2), ...singles]).unrecorded, 7);
   const waiting = singles[4]!;
+  const { reply, ...unchanged } = waiting.observations[0]!.observations;
+  assert.equal(reply, "correct");
+  const legacy = { ...waiting.observations[0], observations: { ...unchanged, approval: reply } };
+  assert.throws(() => summarizeReaders([{ ...waiting, observations: [legacy] }]), /Invalid/);
   const stale = { ...waiting.observations[0], case: "claim-stopped" };
   assert.throws(() => summarizeReaders([{ ...waiting, observations: [stale] }]), /Invalid/);
   const one = singles[0]!;

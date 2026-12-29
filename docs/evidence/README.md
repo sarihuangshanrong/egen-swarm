@@ -2679,6 +2679,59 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## What was missing when the checker stopped?
+
+[Protocol](../product/evaluation.md#can-the-owner-stop-while-a-result-or-signed-reply-is-missing) ·
+[Replay instructions](../acceptance.md#reading-a-stopped-collaboration)
+
+At 4b6f3ed the two simulated first-result cases passed in 7,076
+and 6,826 ms. The two signed-reply cases failed at the requester
+label in 6,897 and 5,976 ms of test time. The checker had already
+signed and saved a reply. The requester still showed “Awaiting
+approval” in both languages. Neither attempt reached withdrawal.
+The requester now describes receipt of the reply and directs
+the reader to check delivery. The owner's own decision controls
+remain separate. The recorded example and reader scoring use
+the same distinction.
+
+In each pair below Mira wrote first in English at 1,280 pixels,
+then Jules wrote in Chinese at 320 pixels. Times are milliseconds
+from setup to the last report check and from withdrawal to both
+owners seeing the stopped review. The installed clients were
+OpenClaw and Hermes on one Mac. Both groups used scripted decisions
+and a real Chrome check.
+
+| Clients | Held until after offline save | Room time | Both reviews | Missing checks per room |
+| --- | --- | --- | --- | --- |
+| Simulated | First result | 7,976 / 6,981 | 1,079 / 883 | 2 |
+| Simulated | Signed retest reply | 8,411 / 7,938 | 1,607 / 1,605 | 1 |
+| Installed | First result | 15,156 / 13,928 | 1,593 / 1,114 | 2 |
+| Installed | Signed retest reply | 15,963 / 22,073 | 1,609 / 1,106 | 1 |
+
+Each room launched once. Withholding the result left three scripted
+decisions, no confirmed first failure and no objection. Withholding
+the second reply left four decisions, run/42, the objection and the
+checker's claim. Across all eight rooms the checker could stop
+without another approval. After late delivery, focus and a 600 ms
+wait, there was no new action or report change. The requester,
+both owners and the saved copy agreed. Reopening all four installed
+copies offline at the opposite width and switching languages made
+zero additional requests.
+
+Zero verified deliveries and zero model requests. Model spend was
+USD 0 by construction. Cost per verified delivery is undefined.
+These are bounded local observations. Reader understanding and
+independent operation remain unmeasured.
+
+The development acceptance repeated four simulated rooms in 7,070,
+7,364, 9,353 and 8,954 ms. Both stopped reviews appeared within
+1,659 ms. All 562 offline, 41 CLI and 110 browser tests passed
+in 259,201 ms on Node 26.15.0. The observer field was subsequently
+renamed from `approval` to `reply` for this sample only to prevent
+reinterpreting a previous answer. Type checking, eight observer
+tests including rejection of the old field and three offline browser
+readings then passed.
+
 ## Can a requester leave a comparison?
 
 At 4867534 a read occupied the shared action lock. Holding the
