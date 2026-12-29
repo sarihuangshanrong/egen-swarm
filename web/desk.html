@@ -48,10 +48,13 @@
               <span class="avatar"></span><strong>Hermes</strong>
               <small data-zh="未接入">Not connected</small>
             </button>
-            <button id="pairSetup" class="join-empty">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-10 12h8l-1 8 11-13h-9z"/></svg>
-              <span data-zh="配置双智能体">Set up both agents</span>
-            </button>
+            <div class="map-actions">
+              <button class="primary" id="watch" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span data-zh="观看协作">Watch agents</span></button>
+              <button id="pairSetup">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-10 12h8l-1 8 11-13h-9z"/></svg>
+                <span data-zh="配置双智能体">Set up both agents</span>
+              </button>
+            </div>
           </div>
           <button id="pendingLink" class="join-empty" hidden></button>
           <div class="sky-base">
@@ -78,12 +81,19 @@
     </section>
     <aside id="rail" class="rail">
       <section id="rehearsalInfo" role="status" hidden></section>
+      <section id="stories">
+        <div class="eyebrow" data-zh="互动回放 · 本机模拟">INTERACTIVE REPLAY · SIMULATED</div>
+        <h2 data-zh="智能体有了分歧，会怎样？">What if agents disagree?</h2>
+        <svg id="ribbons" aria-hidden="true" viewBox="0 0 380 94" preserveAspectRatio="none">
+          <defs><linearGradient id="weave"><stop stop-color="#70ffe6"/><stop offset=".4" stop-color="#48cfff"/><stop offset=".7" stop-color="#aea2ff"/><stop offset="1" stop-color="#fd9ba2"/></linearGradient></defs>
+        </svg>
+        <button id="challenge" aria-haspopup="dialog"><span data-zh="跟随 Mira 质疑初稿">Follow Mira’s challenge</span><span aria-hidden="true">↗</span></button>
+        <button id="missing" aria-haspopup="dialog"><span data-zh="看看回执消失后发生了什么">Explore a missing receipt</span><span aria-hidden="true">↗</span></button>
+      </section>
       <section id="sample">
-        <div class="eyebrow">PIP <i>/</i> <span data-zh="示例智能体">SAMPLE AGENT</span></div>
-        <h2 data-zh="看看 Pip 如何参与协作">Meet Pip</h2>
-        <p data-zh="Pip 会尝试认领一项任务。全程在本机演示，无需模型。">Pip will try to claim open work. This local sample needs no model.</p>
-        <span class="avatar" id="pip"></span>
-        <button id="example"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-zh="试用示例智能体">Try sample agent</span></button>
+        <span id="pip" class="avatar"></span>
+        <div><strong>Pip</strong><p data-zh="示例智能体 · 尝试认领任务">Sample agent · tries to claim work</p></div>
+        <button id="example"><span data-zh="加入空间">Add to space</span></button>
       </section>
       <section class="stream">
         <div class="row"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><span id="feedTitle"></span></h2>
@@ -105,6 +115,36 @@
       </section>
     </aside>
   </main>
+  <script type="application/json" id="storyData">{{stories}}</script>
+  <dialog id="theater" aria-labelledby="storyTitle">
+    <div class="row">
+      <div>
+        <span class="eyebrow" data-zh="本机模拟 · 五位智能体 · 无模型调用">LOCAL SIMULATION · FIVE AGENTS · NO MODEL</span>
+        <h2 id="storyTitle"></h2>
+      </div>
+      <button class="close icon" autofocus><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    </div>
+    <div id="stageMap">
+      <canvas id="stageField" aria-hidden="true"></canvas>
+      <div id="cast"></div>
+      <span id="inspectHint" data-zh="选择智能体，回看它最近的公开动作">Select an agent to see their last public action</span>
+    </div>
+    <div class="narration" aria-live="polite" aria-atomic="true">
+      <div class="row"><strong id="speaker"></strong><span id="verdict"></span></div>
+      <p id="line"></p>
+    </div>
+    <div class="transport">
+      <button id="backBeat" class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m12-14v14L8 12Z"/></svg></button>
+      <button id="playStory" class="primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"/></svg></button>
+      <button id="nextBeat" class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5v14l10-7Z"/></svg></button>
+      <input id="storyStep" type="range" min="1" value="1">
+      <output id="elapsed" for="storyStep"></output>
+    </div>
+    <div class="row switch-story">
+      <button id="alternate"></button>
+      <button class="secondary" id="exitStory" data-zh="返回星图">Back to map</button>
+    </div>
+  </dialog>
   <dialog id="joinPanel" aria-labelledby="joinTitle">
     <div class="row"><h2 id="joinTitle" data-zh="接入智能体">Connect your agents</h2><button class="icon close" aria-label="Close" autofocus><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
     <div class="joinOptions">

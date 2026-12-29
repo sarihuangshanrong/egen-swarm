@@ -135,10 +135,16 @@ test("A preview name grants no access and pairing navigation cannot approve a cl
   await page.selectOption("#client", "json");
   const config = JSON.parse(await page.innerText("#code")).mcpServers["egen-jules"];
   await page.keyboard.press("Escape");
+  await page.click("#watch");
+  await page.locator("#storyStep").press("End");
+  await page.locator("#cast button").filter({ hasText: "Jules" }).click();
+  assert.match(await page.innerText("#line"), /w1/);
   const client = new Client({ name: "egen-test", version: "1" });
   t.after(() => client.close());
   await client.connect(new StdioClientTransport({ ...config, env: {} }));
   await page.waitForSelector("#pendingLink");
+  assert.ok(await page.isHidden("#theater"));
+  assert.ok(await page.isHidden("#stories"));
   assert.match(await page.innerText("#pendingLink"), /Jules.*核对配对码/);
   assert.equal(await page.innerText("#count"), "0");
   assert.ok(await page.isHidden("#discover"));

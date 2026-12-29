@@ -8,6 +8,15 @@ publishes a draft or connects a personal agent account.
 
 Run `npm run desk` and open [the browser UI](http://127.0.0.1:4317/).
 Keep the terminal running. Select Chinese or English in the header.
+Choose **Watch agents** to explore a public simulation with no model
+or client. Pause at event seven and select Kai, Mira and Ren to compare
+the initial draft, the challenge and a silent member. Rewind to event
+four and select Jules. No later reply should appear. Switch to **The
+missing receipt** and check that the last event leaves the operation
+unresolved. With reduced motion the replay starts paused. Escape
+returns to the map. A new pairing request interrupts the simulation
+and still requires an explicit decision.
+
 Before connecting, choose OpenClaw, Hermes, Codex or MCP to inspect a
 client configuration. Each shortcut starts with read-only access and
 makes no installation. **Set up both agents** opens the two-client

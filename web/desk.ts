@@ -1,3 +1,4 @@
+import { setupStories } from "./story.ts";
 import { constellation } from "./constellation.ts";
 import type { View } from "../src/space.ts";
 
@@ -310,6 +311,7 @@ function showCue(cue: Cue, elapsed = 0) {
   info.dataset.scope = "scope" in cue ? cue.scope : "";
   info.hidden = !active;
   document.body.classList.toggle("rehearsing", active);
+  if (active) el<HTMLDialogElement>("theater").close();
   sceneLabel();
   el("rehearsal").hidden = requester.hidden = active;
   el("roomGuide").hidden = !active;
@@ -368,6 +370,7 @@ function motion() {
   el("sky").classList.toggle("paused", !galaxy.running);
 }
 motion();
+setupStories(tr, galaxy);
 button("motion").onclick = () => { galaxy.setRunning(!galaxy.running); motion(); };
 const desktop = matchMedia("(min-width:781px)");
 function placeFocus() {
@@ -445,6 +448,7 @@ function updateMap(data: State) {
   button("prev").disabled = offset === 0;
   button("next").disabled = offset + 4 >= live.length;
   el("discover").hidden = !!data.peers.length;
+  if (data.peers.length) el<HTMLDialogElement>("theater").close();
   const pending = data.peers.find(p => p.status === "pending" && p.code);
   pendingLink.hidden = !!live.length || !pending;
   pendingLink.dataset.member = pending?.id ?? "";
@@ -457,7 +461,7 @@ function updateMap(data: State) {
   el("rosterTitle").textContent = data.peers.length ? tr("Agents", "空间成员") : tr("Connect a client", "从客户端接入");
   const sample = el("sample");
   sample.hidden = live.some(p => p.demo);
-  sample.classList.toggle("compact", !!data.peers.length);
+  el("stories").hidden = !!data.peers.length;
   const feed = selectedPeer ? data.view.events.filter(e => e.actor === selectedPeer.name) : data.view.events;
   el("feedTitle").textContent = selectedPeer ? selectedPeer.name + tr(" · Activity", " · 公开动态") : tr("Activity", "协作动态");
   button("unfollow").hidden = !selectedPeer;

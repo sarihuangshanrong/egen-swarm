@@ -523,3 +523,80 @@ test("Desk distinguishes an unread ledger, no matches and an unavailable export"
   assert.equal(reads, 4);
   assert.equal(calls, 0);
 });
+
+for (const width of [1280, 320]) {
+  test("Follow an agent in the isolated public replay / " + width, { timeout: 30_000 }, async t => {
+    const begin = performance.now();
+    let calls = 0;
+    const desk = await startDesk(0, true, undefined, { native: { async choose() { calls++; } } });
+    t.after(() => desk.close());
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const phone = width === 320;
+    const page = await browser.newPage({ viewport: { width, height: phone ? 680 : 844 },
+      reducedMotion: phone ? "reduce" : "no-preference", locale: phone ? "zh-CN" : "en-US" });
+    page.setDefaultTimeout(5000);
+    const errors: string[] = [];
+    page.on("pageerror", e => errors.push(e.message));
+    page.on("request", r => {
+      if (new URL(r.url()).origin !== desk.url) errors.push("offsite");
+      if (r.method() === "POST" && r.postDataJSON().action !== "state") errors.push("mutation");
+    });
+    await page.goto(desk.url);
+    await page.locator("#watch").press("Enter");
+    const stage = page.locator("#theater");
+    const step = page.locator("#storyStep");
+    const fits = async () => assert.ok(await stage.evaluate(d => d.scrollWidth <= d.clientWidth
+      && d.getBoundingClientRect().right <= innerWidth && document.documentElement.scrollWidth <= innerWidth));
+    await fits();
+    assert.match(await stage.innerText(), /LOCAL SIMULATION|本机模拟/);
+    assert.equal(await page.locator("#cast button").count(), 5);
+    assert.equal(await page.innerText("#speaker"), "Ada");
+    if (!phone) {
+      await page.waitForFunction(() => document.getElementById("speaker")?.textContent === "Kai");
+      await page.click("#playStory");
+    } else assert.equal(await page.getAttribute("#playStory", "aria-label"), "播放回放");
+    await step.press("Home");
+    for (let i = 0; i < 6; i++) await step.press("ArrowRight");
+    assert.equal(await page.innerText("#cast .speaking"), "Mira");
+    assert.match(await page.innerText("#verdict"), /Challenged|初稿被质疑/);
+    const inspect = (name: string) => page.locator("#cast button").filter({ hasText: name }).press("Enter");
+    await inspect("Kai");
+    assert.match(await page.innerText("#line"), /^v1/);
+    await inspect("Ren");
+    assert.match(await page.innerText("#line"), /No public action|暂无公开动作/);
+    assert.equal(await page.locator("#cast .speaking").count(), 0);
+    await step.press("End");
+    assert.match(await page.innerText("#verdict"), /Accepted|已接受/);
+    await page.click("#backBeat");
+    assert.match(await page.innerText("#line"), /^v2/);
+    await step.press("Home");
+    for (let i = 0; i < 3; i++) await page.click("#nextBeat");
+    assert.doesNotMatch(await stage.innerText(), /v2|Challenged|初稿被质疑/);
+    await inspect("Jules");
+    assert.match(await page.innerText("#line"), /No public action|暂无公开动作/);
+    await step.press("End");
+    await page.click("#alternate");
+    assert.equal(await page.innerText("#elapsed"), "1 / 9");
+    await step.press("End");
+    assert.equal(await page.innerText("#speaker"), "Sol");
+    assert.match(await page.innerText("#verdict"), /Unresolved|回执待核实/);
+    assert.doesNotMatch(await stage.innerText(), /Accepted|已接受|v2/);
+    await fits();
+    await page.keyboard.press("Escape");
+    assert.ok(await page.isVisible("#watch:focus"));
+    await page.click("#missing");
+    assert.equal(await page.innerText("#elapsed"), "1 / 9");
+    await page.click("#exitStory");
+    await page.click("#challenge");
+    assert.equal(await page.innerText("#elapsed"), "1 / 12");
+    await page.click("#theater .close");
+    assert.equal(await page.innerText("#count"), "0");
+    assert.deepEqual(await page.locator("#recent strong").allTextContents(), ["Ada"]);
+    await page.click("#connect");
+    assert.ok(await page.isVisible("#joinPanel"));
+    assert.equal(calls, 0);
+    assert.deepEqual(errors, []);
+    t.diagnostic(JSON.stringify({ width, ms: Math.ceil(performance.now() - begin), calls }));
+  });
+}

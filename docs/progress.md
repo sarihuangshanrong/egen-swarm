@@ -1077,7 +1077,15 @@ Retest The [failure controls](evidence/README.md#which-check-failed-during-relea
 
 Gap The original acceptance failure remains unexplained. The live evidence and private reporting gaps remain open.
 
-Next Test whether a first-time visitor can follow a challenge and a missing receipt from the agent map without connecting a client. Repeat both archive checks on the same source revision.
+Observed The desk led with configuration and a sample claim. A visitor could not inspect an agent disagreement from the empty map.
+
+Decision Show two isolated public simulations and interrupt the viewer if a client requests pairing.
+
+Retest The [visitor checks](evidence/README.md#can-a-visitor-follow-disagreement-before-connecting) preserved silence, reversal and unresolved evidence. A same-name MCP connection still needed approval. The layout check repeated both languages after detecting a stale page.
+
+Gap Navigation cannot establish human comprehension, independent owners, live quality or verified pricing. The initial Node 22 acceptance failure is still unexplained.
+
+Next Reproduce the agent viewer and safe failure reporting on both offline runtimes. Check the matched owner comparison again with the retained archives.
 
 ## Stage 7 · Continuity
 

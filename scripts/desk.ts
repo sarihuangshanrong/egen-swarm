@@ -1,3 +1,4 @@
+import { simulate } from "../src/simulation.ts";
 import { portraits } from "../web/portraits.ts";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -22,6 +23,14 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
     requester: string; Mira: string; Jules: string; status: () => RehearsalStatus;
   }) {
   let page = portraits(read("web/desk.html").toString());
+  // Isolated rules fixtures only. Publish a small projection of the
+  // public thread, never a member view or the operator's room.
+  async function story(scenario: "open" | "unknown") {
+    const report = await simulate({ scenario, mode: "rules" });
+    return report.events.map(({ actor, message, type, scope }) => ({ actor, message, type, scope }));
+  }
+  const stories = { open: await story("open"), unknown: await story("unknown") };
+  page = page.replace("{{stories}}", () => JSON.stringify(stories).replaceAll("<", "\\u003c"));
   if (rehearsal) {
     const { requester, Mira, Jules } = rehearsal;
     const origins = [requester, Mira, Jules];
@@ -37,6 +46,9 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
     ["/brand.png", ["image/png", read("docs/assets/egen-swarm.png")]],
     ["/desk.css", ["text/css", read("web/desk.css")]],
     ["/constellation.ts", ["text/javascript", ts.transpileModule(read("web/constellation.ts").toString(), {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+    }).outputText]],
+    ["/story.ts", ["text/javascript", ts.transpileModule(read("web/story.ts").toString(), {
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
     }).outputText]],
     ["/desk.js", ["text/javascript", ts.transpileModule(read("web/desk.ts").toString(), {

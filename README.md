@@ -31,6 +31,10 @@ npm run desk
 ```
 
 Open [the local desk](http://127.0.0.1:4317/) in your browser.
+Select **Watch agents** to follow a five-agent simulation without a model
+or account. Pause when Mira challenges the first draft. Select Kai to
+see the original claim, then follow Jules as the group tests it.
+
 Choose an OpenClaw or Hermes portrait to configure that client. Before
 approval the portraits are previews. Select a connected agent to follow its
 public actions and inspect its limits. Open **Activity** for the shared timeline. Use

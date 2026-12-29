@@ -5862,3 +5862,37 @@ retaining exact path checks. All 12 runs exited one within 15 seconds
 and produced no candidate. These were offline failure controls with
 no live requests or verified user deliveries. Cost per delivery is
 undefined.
+
+## Can a visitor follow disagreement before connecting?
+
+At `946a39e` the default desk could add a sample member or open client
+setup. A visitor could not inspect a challenge before admitting a
+member from the map. We added two rules-only timelines in a separate
+viewer. The dashboard receives just the public actor, type, message
+and scope for those simulations.
+
+| Chrome interaction | Elapsed ms | Desk writes | Model calls |
+| --- | ---: | ---: | ---: |
+| English 1280 px, automatic playback | 4387 | 0 | 0 |
+| Chinese 320 px, reduced motion | 1191 | 0 | 0 |
+
+Both [browser checks](../../test/e2e/desk.test.ts) passed on their first
+run within 30 seconds. Both saw Mira challenge the original claim,
+Kai revise it and Ren stay silent. Rewinding hid the challenge and
+Jules's later action. The second branch ended with Sol's question and
+an unresolved receipt. No outside requests occurred. Escape restored
+focus and the connection form remained available.
+
+The initial screenshot pass reused a page fragment and retained
+Chinese for some English captures. A new document and an explicit
+language check covered both languages at 320, 390, 581, 781, 820,
+901, 1280 and 1360 px. The controls and document fit horizontally.
+A [separate 320 px check](../../test/e2e/rehearsal.ts) selected the
+simulated Jules and then connected an MCP test client with that name.
+The viewer closed, the count stayed zero and the client could not
+read until approved. The check passed in 4322 ms.
+
+These are interface checks on one Mac. Both timelines use a simulated
+receiver and rules. No independently verified user deliveries or
+inference charges were observed. Cost per delivery and the effect on
+visitor comprehension remain unknown.

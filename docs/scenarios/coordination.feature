@@ -1083,3 +1083,12 @@ Feature: Finding work and keeping commitments without a lead
     Then the prior results disappear without exposing the input
     When the requester clears a new selection while it is still loading
     Then no late read restores a result or saves a copy
+
+  @ES-01 @ES-04 @ES-09 @ES-14
+  Scenario: A visitor follows a simulated disagreement before pairing
+    Given a desk with no clients connected
+    When the visitor opens the five-member public replay
+    Then selecting a member shows only that member's last visible action or silence
+    And the challenge disappears on rewinding to the first draft
+    And switching to the missing receipt story cannot carry over the accepted draft
+    And leaving the replay preserves membership and opens no approval

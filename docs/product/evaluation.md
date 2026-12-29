@@ -3744,3 +3744,20 @@ failure and a rollback failure after three passing test summaries.
 Allow 15 seconds per fixture. Require exit status one, the tracked
 file and line, zero private markers and no release directory. Use
 the original verifier as a counterexample and repeat after correction.
+
+### Following an agent before connecting
+
+At `946a39e` a visitor could add Pip or configure clients. The desk
+could not show a dissenting agent and its effect on a claim before
+admission. Run the rules fixture for the open call and missing receipt
+with no credentials. In Chrome at desktop and phone widths (English
+and Chinese), allow 30 seconds per case. Check the visible speaker,
+a silent member, the challenged claim, reversal before the challenge,
+and the unresolved branch. Fail on future evidence, changed membership,
+a desk mutation, external traffic or horizontal clipping. This is a
+navigation test. It cannot establish human comprehension or agent quality.
+
+Run both offline archives sequentially from one committed tree with
+the existing 300-second acceptance limit. Compare Git bytes, counts,
+digests, the offline owner comparison and prior-host checks. Reject
+any skip, timeout or missing step. Keep the earlier failure visible.
