@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { outcome } from "./device-pages.ts";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -124,9 +125,55 @@ export async function compareClaim(browser: Browser, host: Page, pages: Map<Memb
     open ? "open" : launched ? "writer" : "claimed", reverse ? writer : checker);
 }
 
+export async function compareExpiredCheck(browser: Browser, host: Page, owner: Page, checker: Member,
+  reverse: boolean, realTime: boolean, cleared: () => Promise<void>) {
+  assert.ok(await owner.isVisible("#stop"));
+  if (realTime) assert.equal(await owner.locator("#output,#showReply").count(), 0);
+  for (const zh of [reverse, !reverse, reverse]) {
+    if ((await host.getAttribute("html", "lang") === "zh") !== zh) await host.click("#language");
+    await cleared();
+    assert.ok(await host.isVisible("#withdrawLabel"));
+    assert.ok(await host.isHidden("#withdrawalSummary"));
+    assert.match(await host.innerText("#main"), zh ? /丢弃旧码/ : /Discard the old code/);
+    assert.doesNotMatch(await host.innerText("#main"), /Waiting for a signed reply|等待签名回复|正在申请检查|is asking to run/);
+    for (const step of ["clean", "challenge", "claim"]) {
+      assert.equal(await host.locator('#main [data-step="' + step + '"]').getAttribute("data-member"), checker);
+    }
+    assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  const report = await outcome(host);
+  assert.equal(report.exercise.expiredCheck, realTime ? "workaround" : null);
+  assert.equal(report.withdrawals, 0);
+  assert.equal(report.checks.clean.observed, "run/42");
+  assert.equal(report.checks.workaround.started, 0);
+  assert.equal(report.checks.missing, 1);
+  assert.equal(report.verifiedDeliveries, 0);
+  const folder = mkdtempSync(join(tmpdir(), "egen-expired-"));
+  const reader = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 840 } });
+  try {
+    const download = host.waitForEvent("download");
+    await host.click("#playback");
+    const path = join(folder, "review.html");
+    await (await download).saveAs(path);
+    await reader.context().setOffline(true);
+    await reader.goto(pathToFileURL(path).href);
+    const work = reader.locator(".savedWork");
+    const text = await work.innerText({ timeout: 5000 });
+    assert.match(text, /run\/42/);
+    assert.doesNotMatch(text, /run\/43|v2|An owner withdrew|所有者撤回了授权/);
+    assert.match(text, realTime ? /Discard the old code|丢弃旧码/ : /waiting for a signed reply|等待签名回复/);
+    if (realTime) assert.match(text, /Retest approval expired.*still open|复测授权已过期.*仍开放/);
+    assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (realTime && process.env.EGEN_SAVE_STOPPED_REVIEW === "1") return readFileSync(path);
+  } finally {
+    await reader.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
 export async function compareStoppedCheck(browser: Browser, host: Page, pages: Map<Member, Page>,
   writer: Member, checker: Member, reverse: boolean, state: "open" | "claimed" | "writer" | "checker" | "first" | "approval", withdrawing: Member,
-  afterSave?: () => Promise<void>) {
+  afterSave?: () => Promise<void>, expiredReview?: Buffer) {
   const owner = pages.get(writer)!, peer = pages.get(checker)!;
   const open = state === "open", launched = state === "writer" || state === "checker";
   const start = performance.now();
@@ -184,8 +231,14 @@ export async function compareStoppedCheck(browser: Browser, host: Page, pages: M
     if ((state === "checker" || first || state === "approval") && process.env.EGEN_TEST_INSTALLED_DEVICES === "1"
       && process.env.EGEN_SAVE_STOPPED_REVIEW === "1") {
       mkdirSync(".local", { recursive: true });
-      const suffix = first ? "first-result" : state === "approval" ? "second-reply" : "draft";
-      const file = join(mkdtempSync(".local/stopped-review-"), writer + "-" + suffix + ".html");
+      const directory = mkdtempSync(".local/stopped-review-");
+      if (expiredReview) {
+        const prior = join(directory, writer + "-expired.html");
+        writeFileSync(prior, expiredReview, { mode: 0o600, flag: "wx" });
+        console.log("Saved local rehearsal", prior);
+      }
+      const suffix = expiredReview ? "withdrawn" : first ? "first-result" : state === "approval" ? "second-reply" : "draft";
+      const file = join(directory, writer + "-" + suffix + ".html");
       writeFileSync(file, readFileSync(path), { mode: 0o600, flag: "wx" });
       console.log("Saved local rehearsal", file);
     }

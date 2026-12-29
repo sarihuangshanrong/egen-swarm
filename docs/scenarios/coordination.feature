@@ -308,6 +308,30 @@ Feature: Finding work and keeping commitments without a lead
     And exactly one retest follows the original objection
     And local acceptance still requires the requester to act
 
+  @ES-06 @ES-07 @ES-09 @ES-19
+  Scenario: A requester is still checking a retest reply at expiry
+    Given the first launch failed and the checker challenged the draft
+    And the requester has pasted the signed retest reply
+    When the approval window closes before submission
+    Then the requester can no longer submit or copy the old check codes
+    And the claim and objection remain visible with instructions to discard the old code
+    And switching languages or receiving a late folder copy cannot start a check
+    And only a signed withdrawal gives the owner a withdrawal receipt
+
+  @ES-07 @ES-19
+  Scenario: A deadline passes between timer ticks
+    Given a requester has a first check code and a manual reply field
+    When the requester tries to copy or submit just after expiry
+    Then no old code is copied and no reply is sent
+    And moving the device clock back does not restore those actions
+
+  @ES-07 @ES-19
+  Scenario: An approval in transit reaches the room after expiry
+    Given the requester submitted a valid first check reply before the deadline
+    When the room receives it after the approval window closes
+    Then it records an expired check without a browser launch
+    And the requester sees no approval retry or acceptance
+
   @ES-07 @ES-09 @ES-19
   Scenario: Withdrawal clears a selected reply before submission
     Given the requester has pasted the locally saved retest reply
@@ -1257,6 +1281,13 @@ Feature: Finding work and keeping commitments without a lead
     When a separate read-only client joins the desk with the same name
     Then the rehearsal status stays in its own panel
     And the connected client receives no rehearsal information
+
+  @ES-09 @ES-21
+  Scenario: A saved expiry conflicts with an observed launch or a withdrawal
+    Given a saved room reports the original check or the retest expired
+    When a reader imports the report with a result for that check or with a withdrawal
+    Then the review rejects the inconsistent export before counting a delivery
+    And an older consistent report without a named volunteer remains readable
 
   @ES-09 @ES-21
   Scenario: A field review includes both rule and model outcomes

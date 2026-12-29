@@ -74,6 +74,16 @@ function valid(value: unknown): value is Outcome {
     || (workaround.started && !clean.observed) || (r.exercise!.order !== null) !== (r.enrolled === 2)
     || (r.exercise!.statusAfterClean && !clean.observed)
     || (r.reviews && (r.reviews.confirmed + r.reviews.disputed > 2 || !r.verifiedDeliveries))) return false;
+  // Expiry describes the one unlaunched request still pending at export.
+  // A stop clears it. A late reply can instead end the room with that failure.
+  const expired = r.exercise!.expiredCheck;
+  if (expired || r.failure === "check-expired") {
+    if (!expired || r.enrolled !== 2 || r.withdrawals || r.deniedCheck || r.exercise!.withdrawnCheck
+      || !((r.phase === "check" && !r.failure) || (r.phase === "failed" && r.failure === "check-expired"))
+      || workaround.started || r.draft.supported || r.draft.version === 2) return false;
+    if (expired === "clean" ? clean.started || r.draft.challenged
+      : !clean.observed || !r.draft.challenged || r.draft.version !== 1) return false;
+  }
   if (r.failure === "check-timeout" && (r.phase !== "failed" || r.enrolled !== 2
     || r.deniedCheck || r.withdrawals || r.exercise?.expiredCheck || r.exercise?.withdrawnCheck
     || clean.started > 1 || workaround.started > 1 || !(clean.unresolved || workaround.unresolved))) return false;

@@ -14,6 +14,23 @@ test("Owner field review keeps automated observations separate from the human as
     for await (const { data } of fieldTrials(async scope => scope === "clean" ? "empty-offline" : "cached-offline")) {
       trials.push(data);
     }
+    for (const offset of [0, 5]) {
+      const expired = trials[offset + 2]!;
+      const older = structuredClone(expired);
+      delete older.checkClaim;
+      assert.equal(ownerField([older]).summary.invalid, 0);
+      for (const original of [trials[offset]!, trials[offset + 3]!, trials[offset + 4]!]) {
+        for (const scope of ["clean", "workaround"]) {
+          const changed = { ...original, exercise: { ...original.exercise, expiredCheck: scope } };
+          assert.throws(() => ownerField([changed]), /Invalid owner/);
+          delete changed.checkClaim;
+          assert.throws(() => ownerField([older, changed]), /Invalid owner/);
+        }
+      }
+      assert.throws(() => ownerField([{ ...older, failure: "check-timeout" }]), /Invalid owner/);
+      assert.throws(() => ownerField([{ ...older, exercise: { ...older.exercise, expiredCheck: null } }]), /Invalid owner/);
+      assert.throws(() => ownerField([{ ...older, exercise: { ...older.exercise, expiredCheck: "workaround" } }]), /Invalid owner/);
+    }
     const started = new Date().toISOString();
     const report = ownerField(trials);
     assert.ok(report.complete);

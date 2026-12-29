@@ -5,7 +5,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { recordRoomCommand } from "./fixtures/check-progress.ts";
 import type { Page } from "playwright-core";
-import { launchChrome } from "../../scripts/chrome.ts";
 import { testBrowser } from "./fixtures/test-browser.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
@@ -343,120 +342,120 @@ for (const name of ["Mira", "Jules"] as const) {
           checks.push(scope);
           return checkBrowser(scope, signal);
         });
-        const browser = await launchChrome();
+        // A timeout can leave newPage pending and skip the body's finally block.
+        t.after(app.close);
+        const browser = await testBrowser(t);
         let actionMs = 0;
-        try {
-          const open = async (path: string) => {
-            const context = await browser.newContext({ locale: "en-US", viewport: { width: 390, height: 844 } });
-            const page = await context.newPage();
-            page.setDefaultTimeout(6000);
-            page.on("pageerror", e => problems.push(e.name));
-            page.on("request", r => {
-              if (new URL(r.url()).origin !== app.url) problems.push("Outside origin");
-              if (r.method() === "POST") {
-                if (path === "/sign") problems.push("Signer POST");
-                recordRoomCommand(actions, r.postDataJSON());
-              }
-            });
-            await page.goto(app.url + path);
-            return page;
-          };
-          const host = await open("/");
-          const connect = async (member: "Mira" | "Jules") => {
-            const page = await open("/sign");
-            await page.click("#" + member);
-            await select(page, member, host);
-            await page.locator("#unlink" + member).waitFor();
-            await select(host, member, page);
-            await host.locator("#unlink" + member).waitFor();
-            return page;
-          };
-          const first = await connect(name === "Mira" ? "Jules" : "Mira");
-          const second = await connect(name);
-          await host.click("#start");
-          await first.click("#join");
-          await host.getByText(/joined. Waiting/).waitFor();
-          await second.click("#join");
-          await second.locator("#allow").waitFor();
-          const deadline = await holdApproval(second, name, action === "failure");
-          assert.deepEqual(actions, ["start", "reply", "reply"]);
-          assert.deepEqual(checks, []);
-          if (action === "withdraw") {
-            actionMs = await withdrawManually(second, host, name);
-            assert.deepEqual(actions, ["start", "reply", "reply", "withdraw"]);
-            assert.deepEqual(checks, []);
-          } else {
-            const at = performance.now();
-            if (action === "switch") await second.click("#unlink" + name);
-            else if (action === "occupied") {
-              // A second handle writes to the same destination after the
-              // approval was staged. It does not use the signer's mirror.
-              const writer = await second.context().newPage();
-              await writer.goto(app.url + "/sign");
-              await writer.evaluate(async member => {
-                const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
-                const handle = await dir.getFileHandle("egen-clean-answer.json");
-                const stream = await handle.createWritable();
-                await stream.write("Existing file");
-                await stream.close();
-              }, name);
-              await writer.close();
-              await second.evaluate(() => document.dispatchEvent(new Event("resumeWrite")));
-              await second.locator("#error, #relayNotice[data-transfer=saved]").filter({ visible: true }).first().waitFor();
-              const preserved = await second.evaluate(async member => {
-                const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
-                const file = await (await dir.getFileHandle("egen-clean-answer.json")).getFile();
-                return await file.text() === "Existing file";
-              }, name);
-              assert.ok(preserved, "The competing write must survive");
-              assert.equal(await second.getAttribute("body", "data-aborted"), "yes");
-              assert.ok(await host.isVisible("#unlink" + (name === "Mira" ? "Jules" : "Mira")));
-            } else await second.locator("#error").waitFor();
-            await second.locator("#output").waitFor({ timeout: 3000 });
-            actionMs = Math.ceil(performance.now() - at);
-            assert.ok(actionMs < 3000);
-            await host.click("#unlink" + name);
-            const original = await host.inputValue("#request");
-            assert.equal(JSON.parse(original)[5], deadline);
-            await second.fill("#code", original);
-            await second.click("#inspect");
-            assert.equal(await second.locator("#allow,#deny").count(), 0);
-            if (action === "occupied") {
-              await second.evaluate(() => document.dispatchEvent(new Event("compareReply")));
-              assert.equal(await second.getAttribute("body", "data-same"), "true");
-            } else await resumeWrite(second, name, false);
-            assert.ok(await second.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-            assert.deepEqual(checks, []);
-            await host.fill("#reply", await second.inputValue("#output"));
-            assert.ok(Date.now() < deadline);
-            await host.click("#submit");
-            await host.waitForFunction(() => document.querySelector<HTMLTextAreaElement>("#request")?.value.includes("workaround"));
-            assert.deepEqual(checks, ["clean"]);
-            await second.fill("#code", await host.inputValue("#request"));
-            await second.click("#inspect");
-            await second.click("#allow");
-            await host.fill("#reply", await second.inputValue("#output"));
-            await host.click("#submit");
-            await host.click("#accept");
-            await host.getByText("Draft accepted locally").waitFor();
-            assert.equal(await second.getAttribute("body", "data-signatures"), "2");
-            assert.deepEqual(checks, ["clean", "workaround"]);
-            assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "accept"]);
-          }
-          const report = await outcome(host);
-          assert.equal(report.origin, "scripted");
-          assert.equal(report.verifiedDeliveries, Number(action !== "withdraw"));
-          assert.equal(report.checks.missing, action === "withdraw" ? 2 : 0);
-          assert.equal(report.withdrawals, Number(action === "withdraw"));
-          assert.equal(report.inference.pricing, "rules");
-          assert.equal(report.inference.attempts, 0);
-          assert.deepEqual(problems, []);
-        } finally {
-          await Promise.all([app.close(), browser.close()]);
+        t.after(() => {
           const wallMs = Math.ceil(performance.now() - start);
           t.diagnostic(JSON.stringify({ name, action, wallMs, actionMs, checks, actions, problems }));
           assert.ok(wallMs < 30_000);
+        });
+        const open = async (path: string) => {
+          const context = await browser.newContext({ locale: "en-US", viewport: { width: 390, height: 844 } });
+          const page = await context.newPage();
+          page.setDefaultTimeout(6000);
+          page.on("pageerror", e => problems.push(e.name));
+          page.on("request", r => {
+            if (new URL(r.url()).origin !== app.url) problems.push("Outside origin");
+            if (r.method() === "POST") {
+              if (path === "/sign") problems.push("Signer POST");
+              recordRoomCommand(actions, r.postDataJSON());
+            }
+          });
+          await page.goto(app.url + path);
+          return page;
+        };
+        const host = await open("/");
+        const connect = async (member: "Mira" | "Jules") => {
+          const page = await open("/sign");
+          await page.click("#" + member);
+          await select(page, member, host);
+          await page.locator("#unlink" + member).waitFor();
+          await select(host, member, page);
+          await host.locator("#unlink" + member).waitFor();
+          return page;
+        };
+        const first = await connect(name === "Mira" ? "Jules" : "Mira");
+        const second = await connect(name);
+        await host.click("#start");
+        await first.click("#join");
+        await host.getByText(/joined. Waiting/).waitFor();
+        await second.click("#join");
+        await second.locator("#allow").waitFor();
+        const deadline = await holdApproval(second, name, action === "failure");
+        assert.deepEqual(actions, ["start", "reply", "reply"]);
+        assert.deepEqual(checks, []);
+        if (action === "withdraw") {
+          actionMs = await withdrawManually(second, host, name);
+          assert.deepEqual(actions, ["start", "reply", "reply", "withdraw"]);
+          assert.deepEqual(checks, []);
+        } else {
+          const at = performance.now();
+          if (action === "switch") await second.click("#unlink" + name);
+          else if (action === "occupied") {
+            // A second handle writes to the same destination after the
+            // approval was staged. It does not use the signer's mirror.
+            const writer = await second.context().newPage();
+            await writer.goto(app.url + "/sign");
+            await writer.evaluate(async member => {
+              const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
+              const handle = await dir.getFileHandle("egen-clean-answer.json");
+              const stream = await handle.createWritable();
+              await stream.write("Existing file");
+              await stream.close();
+            }, name);
+            await writer.close();
+            await second.evaluate(() => document.dispatchEvent(new Event("resumeWrite")));
+            await second.locator("#error, #relayNotice[data-transfer=saved]").filter({ visible: true }).first().waitFor();
+            const preserved = await second.evaluate(async member => {
+              const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
+              const file = await (await dir.getFileHandle("egen-clean-answer.json")).getFile();
+              return await file.text() === "Existing file";
+            }, name);
+            assert.ok(preserved, "The competing write must survive");
+            assert.equal(await second.getAttribute("body", "data-aborted"), "yes");
+            assert.ok(await host.isVisible("#unlink" + (name === "Mira" ? "Jules" : "Mira")));
+          } else await second.locator("#error").waitFor();
+          await second.locator("#output").waitFor({ timeout: 3000 });
+          actionMs = Math.ceil(performance.now() - at);
+          assert.ok(actionMs < 3000);
+          await host.click("#unlink" + name);
+          const original = await host.inputValue("#request");
+          assert.equal(JSON.parse(original)[5], deadline);
+          await second.fill("#code", original);
+          await second.click("#inspect");
+          assert.equal(await second.locator("#allow,#deny").count(), 0);
+          if (action === "occupied") {
+            await second.evaluate(() => document.dispatchEvent(new Event("compareReply")));
+            assert.equal(await second.getAttribute("body", "data-same"), "true");
+          } else await resumeWrite(second, name, false);
+          assert.ok(await second.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          assert.deepEqual(checks, []);
+          await host.fill("#reply", await second.inputValue("#output"));
+          assert.ok(Date.now() < deadline);
+          await host.click("#submit");
+          await host.waitForFunction(() => document.querySelector<HTMLTextAreaElement>("#request")?.value.includes("workaround"));
+          assert.deepEqual(checks, ["clean"]);
+          await second.fill("#code", await host.inputValue("#request"));
+          await second.click("#inspect");
+          await second.click("#allow");
+          await host.fill("#reply", await second.inputValue("#output"));
+          await host.click("#submit");
+          await host.click("#accept");
+          await host.getByText("Draft accepted locally").waitFor();
+          assert.equal(await second.getAttribute("body", "data-signatures"), "2");
+          assert.deepEqual(checks, ["clean", "workaround"]);
+          assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "accept"]);
         }
+        const report = await outcome(host);
+        assert.equal(report.origin, "scripted");
+        assert.equal(report.verifiedDeliveries, Number(action !== "withdraw"));
+        assert.equal(report.checks.missing, action === "withdraw" ? 2 : 0);
+        assert.equal(report.withdrawals, Number(action === "withdraw"));
+        assert.equal(report.inference.pricing, "rules");
+        assert.equal(report.inference.attempts, 0);
+        assert.deepEqual(problems, []);
       });
   }
 }

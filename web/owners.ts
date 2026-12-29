@@ -70,6 +70,10 @@ function field(parent: HTMLElement, id: string, label: string, output?: string) 
     copy.className = "secondary";
     copy.onclick = () => run(async () => {
       if (id === "output" && (area !== byId("output") || (replyWindow && !validWindow()))) return;
+      if (id === "request") {
+        refreshClock?.();
+        if (area !== byId("request") || !state?.pending || windowClosed(state.pending)) return;
+      }
       area.select();
       await navigator.clipboard.writeText(output);
       copy.textContent = say("Copied", "已复制");
@@ -97,6 +101,12 @@ function validWindow() {
 for (const event of ["pageshow", "focus"]) window.addEventListener(event, () => refreshClock?.());
 for (const event of ["visibilitychange", "resume"]) document.addEventListener(event, () => refreshClock?.());
 
+// A clock change must not make this tab offer an expired code again.
+// The room verifies its own deadline and still accepts a separate withdrawal.
+let closedRequest: string | undefined;
+function windowClosed(check: NonNullable<State["pending"]>) {
+  return check.request === closedRequest || Date.now() >= check.deadline;
+}
 function countdown(member: string, deadline: number) {
   const clock = add(main, "div", "", "deadline");
   clock.setAttribute("role", "timer");
@@ -108,7 +118,9 @@ function countdown(member: string, deadline: number) {
     const left = deadline - Date.now();
     const windowLeft = replyWindow ? Math.min(left, replyWindow.end - performance.now()) : left;
     const skew = signer && left > 120_000;
-    const seconds = skew || replyWindow?.expired ? 0 : Math.max(0, Math.ceil(windowLeft / 1000));
+    const pending = !signer && state?.pending;
+    const closed = skew || replyWindow?.expired || (pending && windowClosed(pending));
+    const seconds = closed ? 0 : Math.max(0, Math.ceil(windowLeft / 1000));
     clock.classList.toggle("urgent", seconds <= 30);
     const dial = byId("approvalDial")?.querySelector("circle");
     if (dial) {
@@ -120,8 +132,13 @@ function countdown(member: string, deadline: number) {
       ? say("Check device time", "请核对设备时间") : say("Check expired", "检查授权已过期");
     if (!seconds) {
       clearInterval(ticking);
+      if (pending && pending.request !== closedRequest) {
+        closedRequest = pending.request;
+        render();
+        return;
+      }
       const claim = !signer && state?.phase === "check" && main.querySelector('[data-step="claim"] p');
-      if (claim) claim.textContent = say("The approval window closed. No launch was recorded.", "授权窗口已关闭，尚无启动记录。");
+      if (claim) claim.textContent = say("The approval window closed on this device. No launch was recorded.", "本机授权窗口已关闭，尚无启动记录。");
       if (!signer || dial || (replyWindow && !ended)) {
         const face = byId(member === "Mira" ? "leftFace" : "rightFace");
         face.classList.remove("pending", "waiting");
@@ -172,6 +189,7 @@ let submitted: State["pending"];
 async function post(action: string, value: unknown) {
   if (action !== "reply" || !state?.pending) return exchangeRoom(action, value);
   const pending = state.pending;
+  if (windowClosed(pending)) return render();
   const draft = (byId("reply") as HTMLTextAreaElement | null)?.value;
   submitted = pending;
   render();
@@ -289,6 +307,7 @@ async function exchangeRoom(action: string, value: unknown) {
   else if (action === "close") { token = ""; state = undefined; actorFilter = "All"; }
   else { token = data.token ?? token; state = data; }
   if (state?.pending?.request !== manualCheck) manualCheck = undefined;
+  if (state?.pending?.request !== closedRequest) closedRequest = undefined;
   render();
 }
 // A separate control stays usable during a request or a lost response.
@@ -467,7 +486,7 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
         : state?.outcomes.some(o => o.name === member && !o.verdict));
       if (link.mode && !input) {
         const pending = state?.pending;
-        if (pending?.name === member && manualCheck !== pending.request) {
+        if (pending?.name === member && !windowClosed(pending) && manualCheck !== pending.request) {
           button(wrap, "manualCheck", say("Enter signed reply", "手动输入签名回复"), () => {
             manualCheck = pending.request;
             render();
@@ -536,6 +555,7 @@ function folderStatus() {
   if (!links.size) return;
   const box = add(main, "section", "", "folderStatus");
   for (const member of links.keys()) connectFolder(box, member);
+  if (!signer && state?.pending && windowClosed(state.pending)) return;
   const manualReply = signer ? transfer === "manual" && !!output && !!replyWindow : !!manualCheck;
   add(box, "p", manualReply ? say("Using a code for this reply. Keep the folder connected for other messages.",
     "本次回复改用手动传码。请保留文件夹连接以收发其他消息。") : say("Signed replies travel automatically. Keep both tabs open. Files remain until you remove them.",
@@ -1110,13 +1130,13 @@ async function exchange(link: Link) {
   const check = before.pending?.name === link.member ? before.pending : undefined;
   if (!invite && !check) return;
   const scope = check ? JSON.parse(check.request)[3] as "clean" | "workaround" : undefined;
-  if (!check || Date.now() < check.deadline) {
+  if (!check || !windowClosed(check)) {
     await link.send(scope ?? "invitation", (invite ?? check)!.request,
       () => state?.until === before.until && !uncertain && state.until > Date.now()
-        && (check ? state.pending?.request === check.request && Date.now() < check.deadline
+        && (check ? state.pending?.request === check.request && !windowClosed(check)
           : state.invitations.some(i => i.request === invite?.request)));
   }
-  const automatic = () => ready() && (!check || check.request !== manualCheck);
+  const automatic = () => ready() && (!check || (!windowClosed(check) && check.request !== manualCheck));
   if (!automatic()) return;
   const raw = await link.take(scope ? `${scope}-answer` : "join", automatic);
   if (raw && automatic()) deliver(link, raw, scope ? "check" : "join");
@@ -1389,13 +1409,15 @@ function requester() {
     add(details, "p", say("Room expires at ", "房间到期时间 ") + time(until));
     return;
   }
+  const expired = pending && windowClosed(pending);
   const issues = state.models?.issues;
   const opening = view.work.draft.phase === "open" ? "draft" : view.work.clean.phase === "open" ? "clean" : "workaround";
   const earlierOnly = phase === "failed" && !!issues?.length && !issues.some(row => row.scope === opening);
   const paused = state.models?.retestOnRequest && clarification?.scope === "workaround";
   add(main, "h2", {
     enroll: invitations.map(i => i.name).join(" · ") + say(" · Awaiting owner consent", " · 等待所有者签署"),
-    check: pending?.name + say(" is asking to run a check", " 正在申请检查"),
+    check: expired ? say("Reply window closed on this device", "本机回复时间已到")
+      : pending?.name + say(" is asking to run a check", " 正在申请检查"),
     review: view.work.draft.holder + say(" revised the draft", " 已修订草稿"), accepted: say("Draft accepted locally", "已在本地验收草稿"),
     stopped: say("Room stopped", "房间已停止"),
     idle: paused ? say("Review the first result", "先核对首次检查结果") : say("No further offers", "暂无人继续认领"),
@@ -1492,8 +1514,12 @@ function requester() {
         if (next && reply && state?.pending?.request === pending.request) next.value = reply.value;
       }, "secondary");
     }
-    if (!links.has(pending.name) || manualCheck === pending.request) field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
-    if (manualCheck === pending.request) add(main, "p", say("Automatic pickup paused for this check. If a reply is hidden, privately return the original request above to the same owner.",
+    if (expired) {
+      add(main, "p", say(
+        "Discard the old code. Save the room record to check its status. A new check needs fresh approval. You can still withdraw.",
+        "请丢弃旧码。保存房间记录，核对实际状态。重新检查需要另行授权，仍可单独撤回。"), "expiredReply").setAttribute("role", "status");
+    } else if (!links.has(pending.name) || manualCheck === pending.request) field(main, "request", say("Send privately to ", "私下发给 ") + pending.name + say("’s owner", " 的所有者"), pending.request);
+    if (!expired && manualCheck === pending.request) add(main, "p", say("Automatic pickup paused for this check. If a reply is hidden, privately return the original request above to the same owner.",
       "仅暂停本次检查的自动收取。若签名回复被隐藏，请将上方原请求码私下发回给同一位所有者。"), "manualNotice");
   }
   if (state.history.draft.version || state.history.checks.clean.started || state.history.evidenceRequests || state.history.checkClaim) {
@@ -1502,7 +1528,7 @@ function requester() {
   if (phase === "review") {
     button(main, "accept", say("Accept v2 locally", "本地验收 v2"), () => post("accept", view.draft!.version));
   }
-  if ((links.size < 2 || (pending && manualCheck === pending.request)) && ["enroll", "check", "review", "idle"].includes(phase)) {
+  if (!expired && (links.size < 2 || (pending && manualCheck === pending.request)) && ["enroll", "check", "review", "idle"].includes(phase)) {
     const reply = field(main, "reply", phase === "idle" ? say("Signed withdrawal", "签名撤回码") : say("Signed reply or withdrawal", "签名回复或撤回码"));
     button(main, "submit", say("Verify reply", "验证回复"), () => post("reply", reply.value.trim()));
   }

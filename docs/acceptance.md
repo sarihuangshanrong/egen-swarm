@@ -390,6 +390,7 @@ The browser suite runs up to three files at once. Each simulated
 device room uses a fresh browser and separate clients. Run
 `npm run verify:devices` to check installed clients sequentially,
 including [stops and withdrawals](../test/e2e/owner-stopped.test.ts).
+Allow two additional two-minute waits for the retest replies to expire.
 Avoid overlapping an unrelated offline test run with this rehearsal.
 
 For a local source rehearsal, use `npm run verify:archive` from a Git
@@ -817,6 +818,14 @@ decisions per room. Retain every result, including refusals and stops.
    signature is hidden, ask the requester for the exact original
    check code. Inspect it again in the same signing tab. The original
    deadline stays in force. An expired check loses its decision buttons.
+   The requester also loses the old request, reply field and submission
+   button. Discard the old code. **Save offline review · HTML** shows
+   the room's view at export. If only your screen has reached the
+   deadline, the room can still be waiting for a signed reply.
+   Expiry alone proves neither a refusal nor a withdrawal. A new
+   check needs fresh approval. To stop the room, use the separate
+   withdrawal control and verify the receipt. See the
+   [two-clock exercise](evidence/README.md#what-if-the-reply-expires-during-review).
    The host must receive the reply within two minutes even if the devices disagree. Signing does not confirm
    delivery. Reopening the identical request after signing keeps the
    existing reply until expiry. Check delivery with the requester
@@ -1128,6 +1137,30 @@ the same invitation and missing test. Only the second names a
 volunteer. The third reverses the roles. The fourth shows why
 an unresolved check needs its original receipt.
 
+#### Compare expiry with withdrawal
+
+Run this on a test Mac with OpenClaw and Hermes installed. Both
+orders use a real two-minute deadline and scripted decisions.
+
+```sh
+EGEN_IGNORE_DOTENV=1 EGEN_TEST_INSTALLED_DEVICES=1 EGEN_SAVE_STOPPED_REVIEW=1 \
+  node --test --test-name-pattern='expired-reply' test/e2e/owner-stopped.test.ts
+```
+
+Open one pair of HTML files in the same private directory under
+`.local/`. The name identifies the writer. The two files are moments
+from one room. Read the objection before checking the reason below it.
+
+| Question | `-expired.html` | `-withdrawn.html` |
+| --- | --- | --- |
+| What did the checker establish? | First use without a connection failed, run/42. | The same failure and objection stand. |
+| Did the retest start? | No. The approval window closed. Discard the old code. | No. The claim remains visible after the stop. |
+| Was the room open when saved? | Yes. A withdrawal could still be sent. | No. An owner withdrew. To continue, start a fresh room with both owners' consent. |
+
+The [record comparison](evidence/README.md#can-an-expired-check-count-as-a-delivery)
+rejects inconsistent expiry and launch claims. Consistency alone
+cannot authenticate the sender.
+
 An interruption leaves the draft unaccepted. Each device checks
 the host signature on a separate public record bound to its own
 invitation. This authenticates the host's account of the work.
@@ -1318,7 +1351,9 @@ rehearsal](evidence/README.md#can-separate-client-installations-reproduce-the-fi
 
 Run `npm run verify:device-approval` on a Mac with both clients
 installed to test an interrupted approval. Six scripted cases
-include two real two-minute deadlines. The [results](evidence/README.md#can-an-owner-recover-a-hidden-approval)
+include two real two-minute deadlines. The requester submits a
+first-check reply in time and the test delays delivery until expiry.
+The room must reject it without launching Chrome. The [results](evidence/README.md#can-an-owner-recover-a-hidden-approval)
 describe what happens if another code is inspected before delivery.
 Six more cases compare keeping a working device link with losing it
 before the follow-up choice. Allow time for two 50-second waits.

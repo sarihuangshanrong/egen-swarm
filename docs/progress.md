@@ -1813,7 +1813,29 @@ Gap The original setup timeout is unexplained. The next run reached the outgoing
 
 Retest The [unchanged development run](evidence/README.md#where-did-the-stopped-room-time-out) passed all 719 tests including both previous interruptions. Keep both timeouts open for investigation if they recur.
 
-Next Compare a reply expiring during manual review with withdrawal. Check which evidence survives expiry, which controls remain active and what a reader should do with the old code. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Both requester pages still offered old codes after showing expiry. Between clock updates the copy button could also write the old request to a test clipboard.
+
+Decision Close the form for that request and check the deadline at the moment of copying or submitting. Explain the device clock separately from the room report. Preserve withdrawal.
+
+Retest [Two real retest deadlines and two late first replies](evidence/README.md#what-if-the-reply-expires-during-review) led to no extra launches. The retest rooms retained the first objection and could still withdraw.
+
+Gap The two installed clients used scripted decisions. The test read the two moments separately. We have no independent evidence that a reader can distinguish expiry from withdrawal.
+
+Observed Four altered copies of accepted outcomes still counted as verified after adding a contradictory expiry. Four withdrawal copies with the added marker also loaded. A separate ordinary device trial stalled after the retest dispatch.
+
+Decision Require expiry to describe an unlaunched check in an open room or a corresponding failed reply. Show which permission expired. Record browser milestones separately in ordinary device trials.
+
+Retest [All eight conflicts](evidence/README.md#can-an-expired-check-count-as-a-delivery) were rejected. All 160 original reports loaded. Both saved pairs retained run/42 and identified withdrawal only in the later copy. The isolated ordinary run passed.
+
+Observed The first page did not become ready in two further runs within a full suite. Both cases passed in the next suite, but a separate cancelled folder case kept its worker alive.
+
+Decision Register the folder server and browser for cleanup before opening pages. Keep approval and test deadlines unchanged.
+
+Retest The [deliberate cancellation](evidence/README.md#what-if-the-reply-expires-during-review) disconnected Chrome. The isolated folder retry completed both checks.
+
+Gap These records cannot authenticate the source or establish which person operated each device. The intermittent delay has no confirmed cause. Independent operators and a priced, authorized Jev comparison remain outstanding.
+
+Next Check whether an offline comparison can count successive saves of one unfinished room as separate attempts. Preserve distinct rooms with similar work and avoid assigning identity from names or timings. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

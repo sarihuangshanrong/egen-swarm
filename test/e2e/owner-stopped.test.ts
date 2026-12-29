@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { stopCases, claimCases, stopInterruption, type StopStep } from "./fixtures/device-exchanges.ts";
-import { compareClaim, compareStoppedCheck, stoppedReview } from "./fixtures/stopped-review.ts";
+import { compareClaim, compareStoppedCheck, compareExpiredCheck, stoppedReview } from "./fixtures/stopped-review.ts";
 import { outcome, select } from "./fixtures/device-pages.ts";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Page } from "playwright-core";
@@ -17,10 +17,12 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
   const claim = claimCases.find(item => item === scenario);
   const active = scenario === "active" || scenario === "active-reverse";
   const first = scenario.startsWith("first-result");
-  const selected = scenario.startsWith("selected-reply");
+  const expiry = scenario.startsWith("expired-reply");
+  const limit = installed && expiry ? 180_000 : 65_000;
+  const selected = expiry || scenario.startsWith("selected-reply");
   const reply = selected || scenario.startsWith("second-reply");
   const gap = first || reply;
-  test((gap ? "Approval or observation gap / " : active ? "Active retest withdrawal / " : claim ? "Public check claim / " : "Private stop receipt / ") + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
+  test((gap ? "Approval or observation gap / " : active ? "Active retest withdrawal / " : claim ? "Public check claim / " : "Private stop receipt / ") + scenario, { skip: process.platform !== "darwin", timeout: limit }, async t => {
     const started = performance.now();
     let step: StopStep | undefined = "setup";
     t.after(() => { if (step) t.diagnostic(stopInterruption(scenario, step)); });
@@ -108,7 +110,7 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
     let saved = "", late: (() => Promise<void>) | undefined;
     for (const name of [writer, checker] as const) {
       step = `${name} service`;
-      const service = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name)
+      const service = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name, limit + 5000)
         : await startOwners(0, undefined, undefined, "scripted", {
           name, mode: "rehearsal", confirm: async () => false,
           async choose(_, input, _signal, count) {
@@ -191,6 +193,30 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
           [...document.querySelectorAll<HTMLTextAreaElement | HTMLInputElement>("textarea,input")]
             .every(el => !el.value.includes(code)), pasted));
       };
+      let expiredReview: Buffer | undefined;
+      if (expiry) {
+        step = "expiry";
+        const deadline = JSON.parse(await host.inputValue("#request"))[5];
+        if (!installed) await host.clock.setFixedTime(new Date(deadline + 1));
+        const start = performance.now();
+        await host.locator("#deadline").getByText(reverse ? "检查授权已过期" : "Check expired").waitFor({
+          timeout: installed ? 123_000 : 3000,
+        });
+        const lag = installed ? Date.now() - deadline : Math.ceil(performance.now() - start);
+        t.diagnostic(JSON.stringify({ expiry: scenario, installed, lag, canSubmit: await host.isVisible("#submit"),
+          retained: await host.isVisible("#reply"), elapsedMs: elapsed() }));
+        assert.ok(lag >= 0 && lag <= 3000);
+        await cleared();
+        assert.equal(await host.locator("#manualNotice").count(), 0);
+        // Moving a fast device clock back must not resurrect the old input.
+        if (!installed) await host.clock.setFixedTime(new Date());
+        await late!();
+        await host.evaluate(() => window.dispatchEvent(new Event("focus")));
+        await sleep(600);
+        expiredReview = await compareExpiredCheck(browser, host, tester, checker, reverse, installed, cleared);
+        assert.equal(actions.filter(action => action === "reply").length, 3);
+        assert.deepEqual(launches, ["clean"]);
+      }
       step = "review";
       let lateMs = 0;
       const reviewMs = await compareStoppedCheck(browser, host, pages, writer, checker, reverse,
@@ -202,7 +228,7 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
             release();
             await new Promise<void>(resolve => setImmediate(resolve));
             assert.ok(returned);
-          } else {
+          } else if (!expiry) {
             if (selected) await cleared();
             await late!();
           }
@@ -218,7 +244,7 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
           assert.deepEqual(actions.slice(before), []);
           assert.deepEqual(await outcome(host), original);
           lateMs = Math.ceil(performance.now() - start);
-        });
+        }, expiredReview);
       step = "report";
       const report = await outcome(host);
       assert.equal(report.phase, "stopped");

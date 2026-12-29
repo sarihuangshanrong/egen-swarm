@@ -826,6 +826,31 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.equal(await holder.locator("#allow,#deny,#output").count(), 0);
         assert.ok(await holder.isVisible("#stop"));
       }
+      // Exercise the gap between expiry and the next countdown tick.
+      await host.fill("#reply", "unsubmitted");
+      const copied = await host.evaluate(async copy => {
+        const clock = Date.now;
+        let writes = 0;
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+          writeText: async () => { writes++; },
+        } });
+        try {
+          const control = document.querySelector<HTMLButtonElement>(copy ? "#request + button" : "#submit")!;
+          Date.now = () => clock() + 121_000;
+          control.click();
+          await Promise.resolve();
+        } finally {
+          Date.now = clock;
+          Reflect.deleteProperty(navigator, "clipboard");
+        }
+        return writes;
+      }, outcome === "resume");
+      assert.equal(copied, 0);
+      await host.waitForSelector("#expiredReply");
+      await host.click("#language");
+      assert.equal(await host.locator("#reply,#request,#submit").count(), 0);
+      assert.ok(await host.isVisible("#withdrawLabel"));
+      await host.click("#language");
       assert.equal(before, posts);
       assert.deepEqual(choices, []);
       assert.deepEqual(calls, []);
@@ -1694,6 +1719,11 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     }
 
     const disputed = { ...devices.trials[0]!, reviews: { confirmed: 1, disputed: 1 } };
+    for (const row of [disputed, devices.trials[3]!]) {
+      await pick({ ...row, exercise: { ...row.exercise, expiredCheck: "clean" } });
+      assert.equal(await page.locator("article").count(), 0);
+      assert.equal(await page.locator(".savedWork").count(), 0);
+    }
     const pendingFeedback = { ...disputed, reviews: { confirmed: 1, disputed: 0 } };
     const withFeedback = (trial: typeof disputed) => ({
       started: devices.started, ...ownerField(devices.trials.with(0, trial).reverse()),

@@ -15,9 +15,9 @@ export const deviceInterruptions = new Set(deviceCases.flatMap(trial => steps.ma
 
 export const stopCases = ["writer", "checker", "deny", "late", "outgoing-writer", "outgoing-checker",
   "active", "active-reverse", "first-result", "first-result-reverse", "second-reply", "second-reply-reverse",
-  "selected-reply", "selected-reply-reverse"] as const;
+  "selected-reply", "selected-reply-reverse", "expired-reply", "expired-reply-reverse"] as const;
 export const claimCases = ["unclaimed", "claimed", "claimed-reverse", "interrupted"] as const;
-const stopSteps = ["setup", ...setupSteps, "enrollment", "first approval", "second approval", "retest", "claim",
+const stopSteps = ["setup", ...setupSteps, "enrollment", "first approval", "second approval", "retest", "claim", "expiry",
   "receipt", "review", "report"] as const;
 export type StopStep = typeof stopSteps[number];
 export const stopInterruption = (trial: typeof stopCases[number] | typeof claimCases[number], step: StopStep) =>

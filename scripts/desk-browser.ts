@@ -8,7 +8,7 @@ export type BrowserCheck = (check: Check, signal: AbortSignal) => Promise<Browse
 
 // Optional local timings record completed milestones since invocation.
 // Never record the origin, browser profile or page contents.
-export type BrowserMilestones = Partial<Record<"bound" | "launched" | "page" | "online" | "offline" | "recovered" | "closed", number>>;
+export type BrowserMilestones = Partial<Record<"bound" | "launched" | "context" | "page" | "online" | "offline" | "recovered" | "closed", number>>;
 
 // Only this fixed demo app is tested. Each launch uses an ephemeral origin
 // and a fresh browser. A network failure alone is never proof of an empty cache.
@@ -51,6 +51,7 @@ export async function checkBrowser(check: Check, signal: AbortSignal, timings?: 
       mark("launched");
       const context = await browser.newContext({ serviceWorkers: "block" });
       signal.throwIfAborted();
+      mark("context");
       const page = await context.newPage();
       signal.throwIfAborted();
       mark("page");

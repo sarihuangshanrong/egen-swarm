@@ -12,7 +12,7 @@ import type { Page } from "playwright-core";
 import { testBrowser } from "./fixtures/test-browser.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { startOwners } from "../../scripts/owners.ts";
-import { checkBrowser } from "../../scripts/desk-browser.ts";
+import { checkBrowser, type BrowserMilestones } from "../../scripts/desk-browser.ts";
 import { ownerField } from "../../scripts/owner-field.ts";
 import type { Member } from "../../scripts/owner-choices.ts";
 
@@ -105,7 +105,7 @@ for (const trial of deviceCases) {
     const pair = paired ? pairedReaders(reverse) : undefined;
     const delayedUsage = deskUsage(async () => header + row("draft") + row("clean").repeat(reads++));
     const launches: string[] = [], errors: string[] = [], calls: string[] = [];
-    type CheckTiming = { scope: string; startMs: number; returnedMs?: number; failedMs?: number };
+    type CheckTiming = { scope: string; browserMs: BrowserMilestones; startMs: number; returnedMs?: number; failedMs?: number };
     const timings: CheckTiming[] = [];
     const elapsed = () => Math.ceil(performance.now() - started);
     let awaitingAcceptanceMs: number | undefined, readyMs: number | undefined;
@@ -116,10 +116,10 @@ for (const trial of deviceCases) {
       launches.push(scope);
       await progress?.dispatched(scope);
       if (saved && scope === "workaround") await saved.running;
-      const item: CheckTiming = { scope, startMs: elapsed() };
+      const item: CheckTiming = { scope, browserMs: {}, startMs: elapsed() };
       timings.push(item);
       try {
-        const result = await checkBrowser(scope, signal);
+        const result = await checkBrowser(scope, signal, item.browserMs);
         item.returnedMs = elapsed();
         return result;
       } catch (error) {

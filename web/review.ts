@@ -456,8 +456,10 @@ function explain(parent: HTMLElement, trial: Trial) {
   }[trial.failure];
   const reason = trial.deniedCheck ? tr("The owner declined the check.", "所有者拒绝了检查。")
     : trial.withdrawals ? tr("An owner withdrew permission.", "所有者撤回了授权。")
-    : trial.exercise?.expiredCheck ? tr("The approval window closed.", "授权已过期。")
-    : trial.phase === "check" ? tr("Awaiting separate approval at export.", "保存时仍在等待单次授权。")
+    : trial.exercise?.expiredCheck && trial.phase === "check" ? trial.exercise.expiredCheck === "workaround"
+      ? tr("Retest approval expired. The room was still open at export.", "复测授权已过期。保存时房间仍开放。")
+      : tr("First check approval expired. The room was still open at export.", "首次检查授权已过期。保存时房间仍开放。")
+    : trial.phase === "check" ? tr("The room was waiting for a signed reply at export.", "保存时房间仍在等待签名回复。")
     : trial.phase === "failed" && !failure && trial.decisions.failed && trial.checks.clean.observed && !trial.checks.workaround.started
       ? tr("A decision was incomplete. The retest never started. There is no record of a refusal.",
         "有决策未完成，复测没有启动。记录中没有拒绝复测的证据。")
@@ -472,6 +474,10 @@ function explain(parent: HTMLElement, trial: Trial) {
     : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
+  if (trial.exercise?.expiredCheck || trial.failure === "check-expired") {
+    append(blocked, "p", tr("Discard the old code. A new check needs fresh approval.",
+      "请丢弃旧码。重新检查需要另行授权。"));
+  }
   if (trial.phase === "stopped" && trial.withdrawals) append(blocked, "p", withdrawalSummary(trial, tr));
   if (trial.phase === "idle" && trial.draft.challenged && trial.checks.clean.observed
     && !trial.checks.workaround.started && !trial.decisions.failed && !trial.decisions.cancelled) {

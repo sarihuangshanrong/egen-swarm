@@ -1049,6 +1049,63 @@ Keep both member orders, the 65 second room deadline, five seconds
 for both stopped views and the same scripted clients. Record delays,
 missing checks and deliveries separately from completed retests.
 
+### Can an expired reply be mistaken for a withdrawal?
+
+At 57ee763 compare a selected retest reply with the same reply at
+the two-minute deadline. The first launch has failed and the checker
+has already challenged the draft. At expiry require both the old
+code and the submit action to disappear within three seconds. Keep
+the claim, run/42 and the separate withdrawal control. A language
+change or delayed file must not reopen submission. Require explicit
+withdrawal to produce the receipt and both stopped views within
+five seconds. Reject a new launch, acceptance or lost objection.
+
+Use both member orders and scripted choices. Advance only the
+requester clock in simulated rooms (65 seconds per attempt).
+In installed rooms wait for the real deadline (180 seconds per
+attempt). Compare the server report and offline review before and
+after withdrawal. In a separate first-check control, delay an
+already submitted reply until the real deadline and require server
+rejection. Record every attempt, elapsed time, launches, missing
+checks, deliveries and charges. No paid inference.
+
+Before the next timer tick, move the requester's clock past
+the deadline, then click either Copy or Verify on the first
+check in a manual room. Restore the clock. Fail if the page
+writes to a test clipboard, sends a reply or restores the
+inputs. Retain the 90 second signer suite limit.
+
+### Can two exports explain why a retest did not start?
+
+Keep two real-time HTML downloads from each installed scripted
+expiry trial. One is saved at expiry, the second after withdrawal.
+In a separate offline browser check both copies in English and
+Chinese. Keep the author, objector, run/42 and the unlaunched
+claim unchanged. Require the first copy to identify the expired
+retest and the second to show withdrawal. Reject network requests
+or a claim that expiry proves a refusal. Keep the preceding real
+deadline and allow five seconds per offline file.
+
+Before scoring any new example, compare unchanged public reports
+with copies that add an expired check to a verified delivery or
+withdrawal, or assign expiry to a launch that already returned.
+Reject a contradiction before calculating totals or showing advice.
+Test both member orders and older exports without a claim. Record
+all accepted contradictions. Keep valid older reports readable.
+No provider requests or independent operation claims.
+
+### Can the same room be counted twice after a stop?
+
+Compare the saved expiry and withdrawal from each of the two
+scripted rooms with one withdrawal from each distinct room.
+Use only the public outcome embedded in each HTML export. Before
+claiming a total, count input files, known original rooms, reported
+attempts, repeated cases, launches and model decisions. Require a
+warning when distinct moments may inflate totals. Never infer an
+identity from timing, member names or shared results. Reject
+silently collapsing separate attempts. Allow five seconds per
+comparison and no model calls.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

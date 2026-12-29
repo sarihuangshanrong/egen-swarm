@@ -170,14 +170,33 @@ for (const condition of ["deliver", "withdraw", "expire"] as const) for (const r
       await first.waitForSelector("#verified");
       await host.getByText("Room stopped", { exact: true }).waitFor();
     } else {
+      // Keep the room-side deadline test independent of the form, which
+      // no longer offers expired codes. Hold a valid request in transit.
+      let send!: () => void;
+      const held = new Promise<void>(resolve => { send = resolve; });
+      t.after(send);
+      let sentAt = 0;
+      await host.route("**/room", async route => {
+        if (route.request().postDataJSON()?.[0] === "reply") {
+          sentAt = Date.now();
+          await held;
+        }
+        await route.continue();
+      });
+      await host.fill("#reply", signed);
+      await host.click("#submit");
+      await host.waitForSelector("#awaitingRoom");
       await second.getByText("Check expired", { exact: true }).waitFor({ timeout: 130_000 });
+      assert.ok(sentAt > 0 && sentAt < deadline);
       assert.ok(Date.now() >= deadline);
       await second.fill("#code", original);
       await second.click("#inspect");
       assert.equal(await second.locator("#output,#allow,#deny,#restoreReply").count(), 0);
-      await host.fill("#reply", signed);
-      await host.click("#submit");
-      await host.waitForFunction(() => !document.querySelector("#submit"));
+      assert.ok(await host.isVisible("#withdrawLabel"));
+      send();
+      await host.waitForSelector("#interrupted");
+      assert.match(await host.innerText("#main"), /check approval expired/);
+      assert.equal(await host.locator("#reply,#submit,#accept").count(), 0);
     }
     const report = await outcome(host);
     t.diagnostic(JSON.stringify({ order, condition, handoffMs, restoreMs, launches, wallMs: Math.ceil(performance.now() - start),

@@ -2679,6 +2679,147 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Can an expired check count as a delivery?
+
+[Protocol](../product/evaluation.md#can-two-exports-explain-why-a-retest-did-not-start) ·
+[Paired replay](../acceptance.md#compare-expiry-with-withdrawal)
+
+The initial consistency check read all 160 public owner-field rows.
+In each member order we copied one accepted and one withdrawn row
+and set either check's expiry marker in the copy. All eight changed
+rows loaded. The four accepted copies still counted as verified. The
+other four contributed inconsistent withdrawal and expiry evidence.
+The automated field test also failed on the first changed delivery.
+
+Expiry now requires an unlaunched check. The room must still be
+open at that check or have failed because its deadline passed. A retest expiry requires
+the original failed launch, draft and objection. A withdrawal,
+denial or recorded result for that check conflicts with the marker.
+The reader rejects the whole input before scoring it.
+
+All eight changed rows were rejected. All 160 unchanged rows still
+loaded, including 20 open and four failed first-check expiry reports
+without a claim field. Both offline browser languages rejected the
+changed examples. This is a consistency check on recorded outcomes.
+It adds no deliveries, provider requests or model charges.
+
+Two more scripted rooms on the installed clients saved a pair of HTML
+files each. Mira's room took 137,037 ms and Jules's took 139,361 ms.
+The requester's window closed within 263 and 254 ms respectively.
+Both stopped views were visible in 1,797 and 1,606 ms. Each room had
+one launch, four scripted decisions, one missing check and zero
+verified deliveries. No model spend. Cost per delivery is undefined.
+
+We reopened the pairs offline at the opposite screen width and
+switched languages. The two saved moments from Mira's room took
+557 and 344 ms to check. Jules's took 389 and 312 ms. All four
+kept the same contributor sequence and run/42. The expired copies
+named the retest and reported an open room. The other copies
+reported a withdrawal and no retest. No network requests or page
+errors were observed. Each pair represents one attempt.
+
+## What if the reply expires during review?
+
+[Protocol](../product/evaluation.md#can-an-expired-reply-be-mistaken-for-a-withdrawal) ·
+[Requester steps](../acceptance.md#signing-from-separate-devices)
+
+At 57ee763 both simulated requester clocks reached expiry while
+the old codes and submit button remained available. The attempts
+stopped at 6,832 and 7,295 ms with one launch, four decisions and
+no delivery. Neither reached withdrawal. The page now removes the
+old fields and stops collecting replies for that check. Withdrawal
+still has its own control. The room uses its own deadline.
+
+In the first corrected pair only the requester clock moved. The
+live page closed the window while the room export still reported
+a pending reply. In the installed pair both sides waited for the
+real two minutes. The room export identified an expired retest and
+advised discarding the code. Neither export showed a withdrawal.
+Only the subsequent signed stop produced a receipt. After late
+delivery and a language switch the original objection and run/42
+remained. Both stopped views appeared within 1,679 ms.
+
+| Scripted clients | Room ms | Expiry shown after deadline or clock change, ms | Both stopped views, ms |
+| --- | --- | --- | --- |
+| Simulated | 10,357 / 10,898 | 789 / 788 | 1,679 / 1,599 |
+| Installed | 136,819 / 139,941 | 324 / 615 | 1,147 / 1,624 |
+
+The order was Mira writing first at 1,280 pixels in English, then
+Jules at 320 pixels in Chinese. Each corrected room had four
+scripted decisions, one launch and one missing check. OpenClaw
+and Hermes ran on one Mac. Reproduce the two real deadlines with
+
+```sh
+EGEN_IGNORE_DOTENV=1 EGEN_TEST_INSTALLED_DEVICES=1 \
+  node --test --test-name-pattern='expired-reply' test/e2e/owner-stopped.test.ts
+```
+
+In the [first-check controls](../../test/e2e/device-approval.ts)
+the fully signed reply was already in transit when the window
+closed. The room recorded `check-expired` in both orders after
+130,607 and 131,318 ms of test time. Each recorded three decisions,
+zero launches and two missing checks.
+
+The manual signer suite exposed one write to a test clipboard
+between expiry and the next timer update. It stopped after
+35,607 ms before the submit case. The copy handler now checks
+the deadline on click. The suite passed in 37,172 ms with the
+copy and submit cases taking 1,164 and 1,884 ms. Neither copied
+an old code, posted a reply or launched a check. The tests did
+not access the system clipboard.
+
+Zero verified deliveries in the expiry cases. No model requests,
+USD 0 model spend by construction and undefined cost per verified
+delivery. This tests the form and room, not independent ownership
+or reader comprehension.
+
+One development acceptance took 291,076 ms. All 562 offline,
+41 CLI and 117 of 118 browser tests passed. The two requester clock
+cases passed after rolling their clocks back in 11,555 and 12,270 ms.
+The ordinary forward room timed out waiting 16 seconds for acceptance.
+The first launch returned. The second had started but had no recorded
+return after 23,433 ms of room time. Four scripted choices, no delivery
+and no final report. The failure could not distinguish browser setup,
+execution and teardown.
+
+The isolated retry recorded those milestones. The first Chrome
+launch took 216 ms, the second 204 ms. The room completed both
+checks in 7,571 ms including acceptance and receipt checks. One
+verified scripted delivery, zero missing checks and USD 0 model
+cost. The original stall remains unexplained.
+
+The next acceptance took 303,294 ms. All 562 offline and 41 CLI
+tests passed. The ordinary forward room completed in 9,483 ms.
+Of 118 browser tests, 116 passed. The reversed checker receipt and
+outgoing writer stop waited 16 and eight seconds for the second
+approval. Each recorded three scripted decisions and one launch.
+Chrome started in 302 and 400 ms respectively but neither recorded
+a ready page. No delivery, no final check totals and no paid
+requests. The largest interval on the separate one-second process
+timer was 1,023 ms. We added a context creation milestone before
+page creation to narrow any recurrence. Keep the same deadlines
+and require both cases to finish in the full run.
+
+The third full run took 426,146 ms. Both previous interruptions
+completed. The checker receipt took 8,112 ms with one verified
+scripted delivery and zero missing checks. The writer stop took
+8,239 ms with no delivery and one missing check. All 562 offline,
+41 CLI and 117 browser cases passed. One browser case was cancelled.
+The Jules folder write failure test hit 35 seconds and left a
+test Chrome child and a listening loopback server behind. Stopping
+that isolated browser let the runner exit. No final decision or
+check totals survived for this case.
+
+The test registered cleanup only on return from the pending work.
+It now registers the server and browser with the test runner before
+opening any page. In a local cancellation control a page loaded
+and its test then awaited an unresolved promise. The 2,500 ms
+timeout cancelled the test as expected. Chrome disconnected and
+the process exited after 3,083 ms. The isolated Jules retry passed
+in 5,647 ms with two launches, one scripted delivery, no missing
+checks and no model charges. This addresses cleanup. The original
+Chrome stalls remain unexplained.
+
 ## Where did the stopped room time out?
 
 The development run after the selection fix took 327,987 ms.
