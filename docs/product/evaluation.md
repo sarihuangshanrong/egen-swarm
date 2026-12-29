@@ -1037,6 +1037,18 @@ fails the trial. Keep the preceding timing and cost controls.
 Repeat both orders on simulated and installed clients. Report
 failed attempts before any correction separately.
 
+### Can withdrawal clear an unsubmitted reply?
+
+Use the stopped rooms with an undelivered second reply as controls.
+On the requester page select part of the manually pasted reply and
+leave it unsubmitted. Withdraw from the checker's device. After the
+offline save, release the folder copy and change languages twice.
+Require the same run/42, objection and stopped claim, no submission
+control or retained code in the requester form and no new action.
+Keep both member orders, the 65 second room deadline, five seconds
+for both stopped views and the same scripted clients. Record delays,
+missing checks and deliveries separately from completed retests.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

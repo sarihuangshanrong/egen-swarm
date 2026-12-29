@@ -291,6 +291,14 @@ Feature: Finding work and keeping commitments without a lead
     And a late delivery cannot start a retest after the stop
 
   @ES-07 @ES-09 @ES-19
+  Scenario: The requester changes language while checking a pasted reply
+    Given the requester paused automatic pickup for the retest and selected part of the pasted reply
+    When the folder delivers the same reply and the requester changes language
+    Then the original request, deadline, text and selection direction remain intact
+    And the checker can still withdraw
+    And no retest starts before explicit submission
+
+  @ES-07 @ES-09 @ES-19
   Scenario: A saved retest reply arrives through two channels
     Given the checker challenged the draft after the first offline failure
     And the checker saved a signed reply for the retest
@@ -299,6 +307,15 @@ Feature: Finding work and keeping commitments without a lead
     Then the owner can still withdraw without signing the retest twice
     And exactly one retest follows the original objection
     And local acceptance still requires the requester to act
+
+  @ES-07 @ES-09 @ES-19
+  Scenario: Withdrawal clears a selected reply before submission
+    Given the requester has pasted the locally saved retest reply
+    And part of the reply is selected but unsubmitted
+    When the checker withdraws before the folder copy arrives
+    And the requester switches languages after that copy arrives
+    Then the form has neither the reply nor a way to submit it
+    And the stopped record keeps the first failure and objection without launching the retest
 
   @ES-07 @ES-09
   Scenario: A checker withdraws while the first result is missing

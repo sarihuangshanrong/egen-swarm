@@ -1,10 +1,11 @@
 // The verifier may release only labels constructed from these fixed lists.
-export const deviceCases = ["forward", "reverse", "saved", "saved-reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
+export const deviceCases = ["forward", "reverse", "saved", "saved-reverse", "saved-edit", "saved-edit-reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
   "receipt-writer", "receipt-checker", "receipt-writer-reverse", "receipt-checker-reverse",
   "lost-Mira", "lost-Jules", "draft-Mira", "draft-Jules", "draft-Mira-reverse", "draft-Jules-reverse"] as const;
-const steps = ["connect", "launch Chrome", "requester tab", "requester load",
+const setupSteps = ["launch Chrome", "requester tab", "requester load",
   "Mira service", "Jules service", "Mira tab", "Jules tab", "Mira load", "Jules load",
-  "Mira key", "Jules key", "Mira folder write", "Jules folder write", "Mira folder read", "Jules folder read",
+  "Mira key", "Jules key", "Mira folder write", "Jules folder write", "Mira folder read", "Jules folder read"] as const;
+const steps = ["connect", ...setupSteps,
   "enroll", "initial decisions", "first approval", "first check",
   "second approval", "second check", "acceptance", "receipt review", "outcome"] as const;
 export type DeviceStep = typeof steps[number];
@@ -13,9 +14,10 @@ export const deviceInterruption = (trial: typeof deviceCases[number], step: Devi
 export const deviceInterruptions = new Set(deviceCases.flatMap(trial => steps.map(step => deviceInterruption(trial, step))));
 
 export const stopCases = ["writer", "checker", "deny", "late", "outgoing-writer", "outgoing-checker",
-  "active", "active-reverse", "first-result", "first-result-reverse", "second-reply", "second-reply-reverse"] as const;
+  "active", "active-reverse", "first-result", "first-result-reverse", "second-reply", "second-reply-reverse",
+  "selected-reply", "selected-reply-reverse"] as const;
 export const claimCases = ["unclaimed", "claimed", "claimed-reverse", "interrupted"] as const;
-const stopSteps = ["setup", "enrollment", "first approval", "second approval", "retest", "claim",
+const stopSteps = ["setup", ...setupSteps, "enrollment", "first approval", "second approval", "retest", "claim",
   "receipt", "review", "report"] as const;
 export type StopStep = typeof stopSteps[number];
 export const stopInterruption = (trial: typeof stopCases[number] | typeof claimCases[number], step: StopStep) =>

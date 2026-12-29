@@ -2679,6 +2679,118 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Where did the stopped room time out?
+
+The development run after the selection fix took 327,987 ms.
+All 562 offline and 41 CLI tests passed. Of 114 browser cases,
+113 passed and the outgoing checker case timed out during setup
+before enrollment, with zero decisions and no launches. The
+65 second limit was unchanged. The runner reported 95,027 ms
+including teardown. No delivery or model spend followed. Check
+counts were unavailable because there was no room report.
+
+In the same run, the two manual recoveries after dispatch took
+9,086 and 8,748 ms, those before submission 8,184 and 8,917 ms.
+All four simulated rooms delivered with no missing checks. Four
+simulated interruptions took 6,577, 6,960, 8,421 and 8,483 ms.
+Each kept the original missing count and zero deliveries.
+
+The isolated outgoing checker retry took 8,306 ms and a second
+run with finer diagnostics took 8,499 ms. Both stopped after
+four scripted decisions and verified the withdrawal within
+1,018 ms. The two passes leave the original cause unknown.
+Future interruptions can distinguish Chrome startup, page creation
+and load, member service, key and folder operations. Archive
+diagnostics allow only predefined labels and reject appended text.
+
+The next full run took 273,753 ms. All 562 offline and 41 CLI
+checks passed. The outgoing checker finished in 9,289 ms. Of 116
+browser cases, 115 passed. The reverse active retest stopped waiting
+for the second approval at eight seconds. The first fixture had
+bound its loopback port in 1 ms. Chrome had not reported startup.
+Only three decisions and the first dispatch occurred. There was
+no delivery and no final report to count missing checks. The
+isolated retry took 8,874 ms. Chrome started in 240 ms and both
+owners saw the stop within 807 ms. That retry had one missing
+retest result and no delivery. The cause of the stall is unknown.
+
+All four simulated recoveries in that full run delivered with no
+missing checks in 9,002, 10,036, 8,593 and 8,031 ms. Six interruptions
+took 7,735, 7,665, 9,547, 10,089, 9,823 and 10,216 ms. Each kept
+its expected missing count with no delivery. All used scripted
+decisions, no model requests and USD 0 in model charges.
+
+A repeat without changing code, concurrency or deadlines passed
+all 562 offline, 41 CLI and 116 browser tests on Node 26.15.0 in
+274,514 ms, including 218,190 ms for the browser suite. No tests
+were skipped. The outgoing checker finished in 8,575 ms and the
+reverse active retest in 10,324 ms. Both stopped as intended.
+The four simulated manual recoveries took 10,127, 10,107, 9,635
+and 8,421 ms. All four delivered with no missing checks. The six
+interrupted rooms took 7,663, 8,088, 9,108, 9,657, 10,152 and
+9,657 ms. Each kept the expected missing count and zero deliveries.
+No model charges. This is a working tree run. Release archive
+measurements still refer to the earlier revision.
+
+## Can a stop clear a selected code?
+
+[Protocol](../product/evaluation.md#can-withdrawal-clear-an-unsubmitted-reply) ·
+[Device steps](../acceptance.md#optional-private-folder-exchange)
+
+Run the [stopped room exercise](../acceptance.md#reading-a-stopped-collaboration)
+with `--test-name-pattern='selected-reply'`. Leave the requester's
+pasted retest reply selected and unsubmitted. Withdraw on the
+checking device. The original reply and submit control disappeared
+before the delayed folder copy arrived. Neither returned after
+delivery, a 600 ms wait and two language switches.
+
+| Scripted clients | Room ms | Both stopped reviews ms | Missing per room |
+| --- | --- | --- | --- |
+| Simulated | 8,623 / 8,418 | 1,614 / 1,611 | 1 |
+| Installed | 15,159 / 15,943 | 1,099 / 1,102 | 1 |
+
+In both orders the room kept run/42 and the objection. All four
+attempts took four scripted decisions, one launch and no retest.
+Both owners, requester and offline copy agreed. Zero verified
+deliveries and zero model calls. Spend was USD 0 by construction.
+Cost per verified delivery is undefined. This checks visible form
+state and room actions on one Mac. It cannot establish erasure from
+memory or the clipboard.
+
+## Can a requester keep their place in a signed reply?
+
+[Protocol](../product/evaluation.md#does-a-language-switch-disturb-a-reply-in-progress) ·
+[Transfer steps](../acceptance.md#optional-private-folder-exchange)
+
+At 6439005 the pasted reply survived a delayed folder delivery in
+both simulated rooms. Switching languages moved the selection to
+the end in both cases. The attempts stopped in 7,834 and 6,409 ms
+with four scripted decisions, a single first launch and no acceptance.
+The language control copied only the value. It now restores the
+same selection range and direction as a folder redraw.
+
+In the [same exercise](#can-the-same-approval-launch-two-retests),
+select `Owner devices / saved-edit` to deliver the folder copy while
+editing. Use both orders. The first requester switched from English
+to Chinese and the second switched from Chinese to English. Compare
+the request including its deadline, the reply and the backward
+selection after a 600 ms wait and again after the switch. Keep
+the original codes in the browser.
+
+| Scripted clients | Room ms | Submit to running ms | Verified | Missing |
+| --- | --- | --- | --- | --- |
+| Simulated | 9,045 / 8,477 | 215 / 60 | 2/2 | 0 |
+| Installed | 15,093 / 16,492 | 324 / 324 | 2/2 | 0 |
+
+All four preserved the selection and the original request. The
+checker could still withdraw. No launch followed folder delivery
+alone. Each retest used one signature and one submission. The
+requester could accept only after run/43. Across six attempts
+there were four scripted deliveries, zero independent deliveries,
+four decisions per room and no model calls. Model spend and cost
+per scripted delivery were USD 0 by construction. Independent cost
+per delivery remains undefined.
+
 ## Can the same approval launch two retests?
 
 [Protocol](../product/evaluation.md#can-a-delayed-folder-copy-duplicate-a-manually-recovered-retest) ·

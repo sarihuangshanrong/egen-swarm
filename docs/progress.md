@@ -1795,7 +1795,25 @@ Retest [Four recovered replies](evidence/README.md#can-the-same-approval-launch-
 
 Gap The late copy arrived after dispatch. These one-Mac exercises used scripted decisions and controlled folder timing.
 
-Next Deliver the saved copy while the requester is editing the manual reply. Check whether the selection, deadline and ability to withdraw survive a language change before submission. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed A folder copy arriving during manual review left the reply intact. Changing languages then moved the selection to the end of the code in both member orders.
+
+Decision Preserve the selection range and direction on a language change. Keep the same request and original deadline.
+
+Retest [Four early copies](evidence/README.md#can-a-requester-keep-their-place-in-a-signed-reply) preserved the edit, allowed withdrawal and started one retest only on explicit submission. Each retained the objection and required local acceptance.
+
+Gap The check used a valid reply before expiry. It does not cover withdrawal while the requester is editing.
+
+Observed The requester can keep a signed reply selected while the checker withdraws. One unrelated outgoing withdrawal rehearsal timed out before enrollment. The setup label covered several steps.
+
+Decision Check the stopped form before and after delivery and language changes. Record the specific setup operation on interruption. Keep only fixed labels in archive errors.
+
+Retest [Four selected replies](evidence/README.md#can-a-stop-clear-a-selected-code) disappeared from the requester form on withdrawal. No retest started. [Two outgoing checker retries](evidence/README.md#where-did-the-stopped-room-time-out) passed.
+
+Gap The original setup timeout is unexplained. The next run reached the outgoing checker's receipt but timed out on a different room after binding the first browser fixture. An isolated retry passed. Form checks cover visible controls and recorded actions only. Independent operators and reader trials remain outstanding.
+
+Retest The [unchanged development run](evidence/README.md#where-did-the-stopped-room-time-out) passed all 719 tests including both previous interruptions. Keep both timeouts open for investigation if they recur.
+
+Next Compare a reply expiring during manual review with withdrawal. Check which evidence survives expiry, which controls remain active and what a reader should do with the old code. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

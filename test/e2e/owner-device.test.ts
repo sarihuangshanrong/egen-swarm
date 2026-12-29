@@ -96,7 +96,7 @@ for (const trial of deviceCases) {
     t.after(() => { if (step) t.diagnostic(deviceInterruption(trial, step)); });
     const progress = trial.startsWith("receipt-writer") ? checkProgress(reverse) : undefined;
     if (progress) t.after(progress.release);
-    const saved = trial.startsWith("saved") ? savedRetest(reverse) : undefined;
+    const saved = trial.startsWith("saved") ? savedRetest(reverse, trial.startsWith("saved-edit")) : undefined;
     if (saved) t.after(saved.resume);
     let readsOfState = 0;
     let release!: () => void;

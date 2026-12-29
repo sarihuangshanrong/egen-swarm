@@ -1082,7 +1082,7 @@ on a test Mac with OpenClaw and Hermes installed, run
 
 ```sh
 EGEN_IGNORE_DOTENV=1 EGEN_TEST_INSTALLED_DEVICES=1 EGEN_SAVE_STOPPED_REVIEW=1 \
-  node --test --test-name-pattern='Approval or observation gap' test/e2e/owner-stopped.test.ts
+  node --test --test-name-pattern='Approval or observation gap / (first-result|second-reply)' test/e2e/owner-stopped.test.ts
 ```
 
 The test uses scripted decisions and saves four private HTML files
@@ -1261,7 +1261,12 @@ separate operations. A later write or sync conflict can still occur.
 - On an owner device with an otherwise working folder, select **Use a
   code for this reply**. The requester selects **Enter signed reply**
   for that member and verifies the code. This pauses automatic pickup
-  for one check. If the owner sees **Reply hidden**, send the original
+  for one check. You can [switch languages while checking the
+  code](evidence/README.md#can-a-requester-keep-their-place-in-a-signed-reply).
+  The selection and original deadline should stay in place. If the
+  owner [withdraws while you are editing](evidence/README.md#can-a-stop-clear-a-selected-code),
+  the reply and submit button should disappear. Keep the stop receipt.
+  If the owner sees **Reply hidden**, send the original
   request shown above the input privately to that same owner. They
   can restore the existing reply without signing again. Future offers
   need the original folder. A disconnected device cannot make new

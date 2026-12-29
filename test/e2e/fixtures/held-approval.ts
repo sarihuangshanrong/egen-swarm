@@ -4,7 +4,7 @@ import type { Member } from "../../../scripts/owner-choices.ts";
 
 // A successful local write can reach the requester twice. Keep the link
 // active, submit the same reply manually, then let the folder catch up.
-export function savedRetest(reverse: boolean) {
+export function savedRetest(reverse: boolean, editing: boolean) {
   const member = reverse ? "Mira" : "Jules";
   let deliver: (() => Promise<void>) | undefined;
   let resume!: () => void;
@@ -46,14 +46,36 @@ export function savedRetest(reverse: boolean) {
         assert.match(await page.innerText("#link" + member), /Private folder connected|已连接私密文件夹/);
         assert.match(await page.innerText("#folderStatus"), /Using a code for this reply|本次回复改用手动传码/);
       }
+      const deliverCopy = async () => {
+        await deliver!();
+        await host.evaluate(() => window.dispatchEvent(new Event("focus")));
+        await host.waitForTimeout(600);
+      };
+      if (editing) {
+        const request = await host.inputValue("#request");
+        const reply = host.locator("#reply");
+        await reply.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(2, 6, "backward"));
+        const verifyEdit = async () => {
+          // Do not log the reply or original request even on failure.
+          assert.ok(await host.inputValue("#request") === request);
+          assert.ok(await reply.inputValue() === await owner.inputValue("#output"));
+          assert.equal(replies, 0);
+          assert.ok(await owner.isVisible("#stop"));
+          assert.ok(await host.isHidden("#awaitingRoom"));
+          assert.deepEqual(await reply.evaluate((el: HTMLTextAreaElement) =>
+            [el.selectionStart, el.selectionEnd, el.selectionDirection]), [2, 6, "backward"]);
+        };
+        await deliverCopy();
+        await verifyEdit();
+        await host.click("#language");
+        await verifyEdit();
+      }
       const sent = performance.now();
       await host.click("#submit");
       await host.waitForSelector('#awaitingRoom[data-running="workaround"]', { timeout: 3000 });
       const runningMs = Math.ceil(performance.now() - sent);
       assert.ok(runningMs <= 3000);
-      await deliver();
-      await host.evaluate(() => window.dispatchEvent(new Event("focus")));
-      await host.waitForTimeout(600);
+      if (!editing) await deliverCopy();
       assert.ok(await owner.isVisible("#stop"));
       assert.equal(await owner.locator("#allow,#deny").count(), 0);
       assert.ok(await host.isHidden("#accept"));

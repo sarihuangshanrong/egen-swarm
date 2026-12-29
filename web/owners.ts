@@ -332,6 +332,10 @@ function unlink(member: string) {
   links.get(member)?.close();
   links.delete(member);
 }
+function restoreEdit(field: HTMLTextAreaElement, next: HTMLTextAreaElement) {
+  next.value = field.value;
+  next.setSelectionRange(field.selectionStart, field.selectionEnd, field.selectionDirection);
+}
 // A folder change redraws the form even when the room is still waiting
 // for the same approval. Keep edits local to this synchronous redraw.
 function renderFolderChange() {
@@ -342,8 +346,7 @@ function renderFolderChange() {
   const next = byId("reply");
   if (pending !== state?.pending || !(reply instanceof HTMLTextAreaElement)
     || !(next instanceof HTMLTextAreaElement)) return;
-  next.value = reply.value;
-  next.setSelectionRange(reply.selectionStart, reply.selectionEnd, reply.selectionDirection);
+  restoreEdit(reply, next);
   if (focused) next.focus({ preventScroll: true });
 }
 function manual(member: string) {
@@ -2395,13 +2398,12 @@ byId("language").onclick = () => {
   const recovery = byId("missingStopReceipt") as HTMLDetailsElement | null;
   if (recovery && recovering) recovery.open = true;
   for (const field of fields) {
-    const dest = byId(field.id) as HTMLInputElement;
+    const dest = byId(field.id);
     if (field instanceof HTMLInputElement) {
-      if (!dest || dest.disabled) continue;
+      if (!(dest instanceof HTMLInputElement) || dest.disabled) continue;
       dest.checked = field.checked;
       dest.dispatchEvent(new Event("change"));
-    }
-    else if (dest) dest.value = field.value;
+    } else if (dest instanceof HTMLTextAreaElement) restoreEdit(field, dest);
   }
   if (document.body.classList.contains("pairing")) updateKeys();
 };

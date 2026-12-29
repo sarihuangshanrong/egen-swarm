@@ -17,7 +17,8 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
   const claim = claimCases.find(item => item === scenario);
   const active = scenario === "active" || scenario === "active-reverse";
   const first = scenario.startsWith("first-result");
-  const reply = scenario.startsWith("second-reply");
+  const selected = scenario.startsWith("selected-reply");
+  const reply = selected || scenario.startsWith("second-reply");
   const gap = first || reply;
   test((gap ? "Approval or observation gap / " : active ? "Active retest withdrawal / " : claim ? "Public check claim / " : "Private stop receipt / ") + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
@@ -80,8 +81,10 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
       return checkBrowser(scope, signal);
     }, undefined, "scripted");
     t.after(app.close);
+    step = "launch Chrome";
     const browser = await testBrowser(t);
-    const open = async (url: string) => {
+    const open = async (url: string, role: "requester" | Member) => {
+      step = `${role} tab`;
       const page = await browser.newPage({ locale: "en-US", viewport: { width: reverse ? 320 : 1280, height: 840 } });
       page.setDefaultTimeout(approvalLimit);
       page.on("pageerror", error => errors.push(error.name));
@@ -95,14 +98,16 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
           if (action === "choose") calls++;
         }
       });
+      step = `${role} load`;
       await page.goto(url);
       return page;
     };
-    const host = await open(app.url);
+    const host = await open(app.url, "requester");
     const pages = new Map<Member, Page>();
     const review = stoppedReview();
     let saved = "", late: (() => Promise<void>) | undefined;
     for (const name of [writer, checker] as const) {
+      step = `${name} service`;
       const service = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name)
         : await startOwners(0, undefined, undefined, "scripted", {
           name, mode: "rehearsal", confirm: async () => false,
@@ -113,15 +118,18 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
           },
         });
       t.after(service.close);
-      const page = await open(service.url);
+      const page = await open(service.url, name);
+      step = `${name} key`;
       pages.set(name, page);
       if (installed) await page.locator('#clientStatus[data-state="found"]').waitFor();
       await page.click("#" + name);
       const hold = (proof: string, deliver: () => Promise<void>) => { saved = proof; late = deliver; };
+      step = `${name} folder write`;
       await select(page, name, host, reply && name === checker ? {
         holdAnswer(send) { assert.equal(late, undefined); late = send; },
       } : name === member && outgoing ? { holdWithdrawal: hold } : {});
       await page.locator("#folderKey").waitFor({ state: "attached" });
+      step = `${name} folder read`;
       await select(host, name, page, claim || active || gap ? {} : { stoppedReview: review.hold(name),
         ...(name === member && !outgoing && { stopReceipt: hold }) });
       await host.locator("#unlink" + name).waitFor();
@@ -164,6 +172,25 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
         assert.match(await invite.innerText(), reverse ? /等待签名回复.*未启动.*送达/s : /Waiting for a signed reply.*not started.*delivery/s);
         assert.equal(await host.locator("#awaitingRoom").count(), 0);
       }
+      let pasted = "";
+      if (selected) {
+        await tester.click("#showReply");
+        await host.click("#manualCheck");
+        pasted = await tester.inputValue("#output");
+        assert.ok(pasted.length > 6);
+        const field = host.locator("#reply");
+        await field.fill(pasted);
+        await field.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(2, 6, "backward"));
+        assert.ok(await field.evaluate((el: HTMLTextAreaElement) =>
+          el === document.activeElement && el.selectionStart === 2 && el.selectionEnd === 6));
+        assert.ok(await host.isVisible("#submit"));
+      }
+      const cleared = async () => {
+        assert.equal(await host.locator("#reply,#submit,#manualCheck,#request,#accept").count(), 0);
+        assert.ok(await host.evaluate(code =>
+          [...document.querySelectorAll<HTMLTextAreaElement | HTMLInputElement>("textarea,input")]
+            .every(el => !el.value.includes(code)), pasted));
+      };
       step = "review";
       let lateMs = 0;
       const reviewMs = await compareStoppedCheck(browser, host, pages, writer, checker, reverse,
@@ -175,9 +202,19 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
             release();
             await new Promise<void>(resolve => setImmediate(resolve));
             assert.ok(returned);
-          } else await late!();
+          } else {
+            if (selected) await cleared();
+            await late!();
+          }
           await host.evaluate(() => window.dispatchEvent(new Event("focus")));
           await sleep(600);
+          if (selected) {
+            for (const language of reverse ? ["en", "zh"] : ["zh", "en"]) {
+              await host.click("#language");
+              assert.equal(await host.getAttribute("html", "lang"), language);
+              await cleared();
+            }
+          }
           assert.deepEqual(actions.slice(before), []);
           assert.deepEqual(await outcome(host), original);
           lateMs = Math.ceil(performance.now() - start);
@@ -195,6 +232,7 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
       assert.equal(ownerField([report]).summary.verified, 0);
       assert.deepEqual(launches, ["clean"]);
       assert.equal(actions.filter(action => action === "withdraw").length, 1);
+      if (selected) assert.equal(actions.filter(action => action === "reply").length, 3);
       assert.equal(calls, first ? 3 : 4);
       assert.deepEqual(errors, []);
       step = undefined;
