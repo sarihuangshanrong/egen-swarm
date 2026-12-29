@@ -2659,6 +2659,36 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## What remains when the writer stops an active retest?
+
+At 6d93807 the installed-device receipt tests stopped before the
+second approval. A separate exercise interrupted a writer's invited
+check with scripted devices. The [new test](../../test/e2e/owner-device.test.ts)
+lets the original challenger start the second check, then the writer
+withdraws while the callback is held. The installed OpenClaw and
+Hermes processes used temporary profiles, a scripted provider and
+a local browser on one Mac.
+
+| Writer | Challenger | Total room test time in ms | Time to both owner reviews in ms |
+| --- | --- | --- | --- |
+| Mira | Jules | 19,722 / 17,422 / 16,801 | 2,121 / 2,102 / 2,100 |
+| Jules | Mira | 19,420 / 19,870 / 17,841 | 2,098 / 2,103 / 2,103 |
+
+The three pairs cover the original comparison, a repeat without
+retained downloads and the repeat with local copies. Each of six
+rooms used four scripted choices and dispatched two checks. The first
+check failed with an empty cache. The second had no confirmed result.
+All six retained one missing check and zero verified deliveries.
+No check repeated. Model spend was zero and cost per verified delivery
+was undefined. The hold deliberately simulates a missing callback.
+
+In each room the requester, both device views and saved replay agreed
+on the draft, challenger, first receipt and unresolved retest. After
+the processes exited, a fresh offline browser opened the two retained
+downloads and checked both languages at the opposite widths. These
+checks took 334 and 307 ms including screen capture and sent no
+network requests. No independent operator or first-time reader took part.
+
 ## Can another client continue after a failed read?
 
 At 8745726, replacing a connection during a synchronous lookup

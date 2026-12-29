@@ -254,6 +254,22 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+At 6d93807 compare a stopped public claim with a normal second
+check interrupted after dispatch. Give both installed clients a
+scripted local provider and isolated temporary profiles. Repeat
+both writer orders at 1,280 and 320 pixels. After the first failure
+let the challenger start the retest. Hold the callback. Have the
+writer withdraw. Require both owner views within five seconds, matching
+the requester's view and standalone playback. Expect one run/42, no
+run/43, no second draft, one unresolved start and zero deliveries.
+Fail on a repeated dispatch, extra choice, missing author or invented
+result. Count every attempt and keep the 65-second room deadline.
+
+After both installed runs exit, reopen fresh copies of their standalone
+downloads from disk in an offline browser. Fail if a network request,
+lost attribution, mismatched first result, or spurious resolution
+appears after changing language. The optional files stay local.
+
 At 8745726, test a private history lookup that fails, closes or changes
 connection before the synchronous host reader returns. Spend the read
 once. Expect no private result, exception text or pending share on the

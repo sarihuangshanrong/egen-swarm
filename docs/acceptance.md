@@ -949,6 +949,24 @@ The test withholds one reply, pauses each browser check, drops a
 read and delivers another after the draft is ready. Neither read
 should cause another approval or change the delivery classification.
 
+To exercise [withdrawal during the retest](evidence/README.md#what-remains-when-the-writer-stops-an-active-retest)
+on macOS with both installed clients, run the following from the project root.
+
+```sh
+EGEN_TEST_INSTALLED_DEVICES=1 EGEN_SAVE_STOPPED_REVIEW=1 \
+  node --test --test-name-pattern='Active retest withdrawal' test/e2e/owner-device.test.ts
+```
+
+This uses isolated profiles and scripted replies. The challenger
+starts the second check. The writer withdraws while it is underway.
+Compare the requester, both owners and the offline copy. Keep
+`run/42`, the challenge and the member who started the retest. Expect
+no `run/43`, revision or delivery. The optional save flag keeps each
+standalone rehearsal in a new private directory under `.local/`.
+After both processes exit, open the printed files offline and switch
+languages. Neither the original room nor a model is needed.
+Omit the save flag to discard the files automatically.
+
 If a response disappears after the room opens, keep the requester
 tab open. Use **Check room status**. A highlighted portrait and
 **Last room update** identify whose check was outstanding when the

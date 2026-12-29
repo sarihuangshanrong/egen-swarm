@@ -273,6 +273,14 @@ Feature: Finding work and keeping commitments without a lead
     Then the first client receives a refusal without the error text
     And the second member can still check and share one supported finding
 
+  @ES-07 @ES-09
+  Scenario: A writer withdraws after the challenger starts the retest
+    Given the first check failed and the challenger obtained approval for a retest
+    When the writer withdraws before the retest has returned
+    Then both owners, the requester and the saved review identify the same challenger
+    And they show the first failure and a retest with no confirmed result
+    And no revised draft, acceptance or additional dispatch appears
+
   @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners

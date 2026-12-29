@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -98,7 +98,7 @@ export function stoppedReview() {
 export async function compareClaim(browser: Browser, host: Page, pages: Map<Member, Page>,
   writer: Member, checker: Member, scenario: "unclaimed" | "claimed" | "claimed-reverse" | "interrupted",
   dispatched: Promise<void>) {
-  const owner = pages.get(writer)!, peer = pages.get(checker)!;
+  const owner = pages.get(writer)!;
   const reverse = scenario === "claimed-reverse", launched = scenario === "interrupted";
   const open = scenario === "unclaimed";
   await host.click("#clarify");
@@ -120,8 +120,16 @@ export async function compareClaim(browser: Browser, host: Page, pages: Map<Memb
       await dispatched;
     }
   }
+  return compareStoppedCheck(browser, host, pages, writer, checker, reverse,
+    open ? "open" : launched ? "writer" : "claimed", reverse ? writer : checker);
+}
+
+export async function compareStoppedCheck(browser: Browser, host: Page, pages: Map<Member, Page>,
+  writer: Member, checker: Member, reverse: boolean, state: "open" | "claimed" | "writer" | "checker", withdrawing: Member) {
+  const owner = pages.get(writer)!, peer = pages.get(checker)!;
+  const open = state === "open", launched = state === "writer" || state === "checker";
   const start = performance.now();
-  const [signer, other] = reverse ? [owner, peer] : [peer, owner];
+  const [signer, other] = withdrawing === writer ? [owner, peer] : [peer, owner];
   await signer.click("#stop");
   await signer.locator("#verified").waitFor({ timeout: 5000 });
   await other.locator("#deviceStopped").waitFor({ timeout: 5000 });
@@ -149,12 +157,22 @@ export async function compareClaim(browser: Browser, host: Page, pages: Map<Memb
       assert.equal(await view.locator("[data-unclaimed]").count(), Number(open));
       assert.equal(await view.locator('[data-step="workaround"]').count(), Number(launched));
       if (open) assert.match(expected!, /No one claimed the retest/);
-      else if (launched) assert.match(expected!, /MiraStarted the retest.*No confirmed result/s);
-      else {
+      else if (launched) {
+        const step = view.locator('[data-step="workaround"]');
+        assert.equal(await step.getAttribute("data-member"), state === "writer" ? writer : checker);
+        assert.match(await step.innerText(), reverse ? /发起设置后复测.*尚未确认结果/s : /Started the retest.*No confirmed result/s);
+      } else {
         assert.equal(await view.locator('[data-step="claim"]').getAttribute("data-member"), writer);
         assert.match(expected!, reverse ? /认领复测.*没有启动/s : /Claimed the retest.*before this check started/s);
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    if (state === "checker" && process.env.EGEN_TEST_INSTALLED_DEVICES === "1"
+      && process.env.EGEN_SAVE_STOPPED_REVIEW === "1") {
+      mkdirSync(".local", { recursive: true });
+      const file = join(mkdtempSync(".local/stopped-review-"), writer + "-draft.html");
+      writeFileSync(file, readFileSync(path), { mode: 0o600, flag: "wx" });
+      console.log("Saved local rehearsal", file);
     }
   } finally {
     await saved.close();

@@ -1735,7 +1735,15 @@ Retest [Two restricted clients](evidence/README.md#can-another-client-continue-a
 
 Gap The history route uses restricted local test clients. Their authenticated bindings do not prove independent operators. The installed-agent path still needs separate checks for interruption during work.
 
-Next Check what an installed agent's owner and the requester see if a device leaves during an active check. Verify the saved outcome against the last observed contribution, start and receipt without restoring an earlier permission. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Installed receipt tests stopped before the second approval. The existing interrupted public invitation used scripted devices and a different retest author.
+
+Decision Check an active retest by the original challenger on both installed clients. Have the writer withdraw after dispatch. Compare both devices, the requester and the saved review.
+
+Retest [Six installed rehearsals](evidence/README.md#what-remains-when-the-writer-stops-an-active-retest) retained run/42 and one unresolved retest. Both owner pages showed the review within five seconds. The retained downloads reopened in both languages after the services exited.
+
+Gap Two installed processes with scripted decisions and an intentionally missing callback cannot establish human understanding, independent ownership or live model quality.
+
+Next Check whether a late result delivered after withdrawal changes the stopped record or the review an owner already received. Compare the saved copy with a fresh status read and check for a duplicate launch. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
