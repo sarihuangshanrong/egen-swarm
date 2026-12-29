@@ -5824,6 +5824,31 @@ downloads after rejection. Switch languages and reopen a clean
 pair. Allow five seconds per selection at 320 and 1,280 pixels.
 No network requests, actual human assessments or paid calls.
 
+### Can a recipient trace a rejected row to a separate original?
+
+At 0667eba a warning identifies an original position, but a new
+selection may have a different order. Give the offline reader a
+rejected set and then a separately saved original or the complete
+room downloads. Use the fourth and tenth records from two membership
+orders. Require the reader to check every new input and match the
+ordered digest and length before showing a single room. Fail on
+a match after omissions, reordering, mixed inputs, an invalid source
+or a stale read. Switch languages, clear and reopen. Keep rejected
+content, names of files, digests, downloads and review controls off
+screen. Use 320 and 1,280 pixels with five seconds per selection.
+No network calls, outside participants, model use or room actions.
+The digest can establish consistency only.
+
+### Can a recipient tell a simulated price from an estimate?
+
+Before changing the source card, inspect the sixth row of the
+scripted single Hermes control after rejecting a copy with a false
+withdrawal at that position. Compare it with an estimated row and
+a rules-only row. Require the original author, challenger, two check
+references and recorded outcome to remain intact. Fail if a fixture
+amount is unqualified or an estimate appears as a bill. Use both
+offline languages with five seconds per selection and no inference.
+
 ### Can both archives reproduce the saved-set checks?
 
 Compare the linked review at 8266a5e with the committed reader.

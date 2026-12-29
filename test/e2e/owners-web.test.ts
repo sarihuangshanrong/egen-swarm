@@ -2862,6 +2862,74 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       }
       assert.ok(performance.now() - began < 5000);
     }
+    const lookup = page.locator("#sourceCheck");
+    const find = async (inputs: unknown[], expected: "matched" | "different" | "invalid") => {
+      const began = performance.now();
+      const picker = page.waitForEvent("filechooser");
+      await lookup.getByRole("button").press("Enter");
+      await (await picker).setFiles(inputs.map((value, i) => ({ name: "private-source-" + i + ".json",
+        mimeType: "application/json", buffer: Buffer.from(JSON.stringify(value)) })));
+      await page.locator('#sourceCheck[data-state="' + expected + '"]').waitFor();
+      assert.ok(performance.now() - began < 5000);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.doesNotMatch(await page.innerText("main"), /private-source-|[a-f0-9]{64}/);
+      assert.ok(await page.isHidden("#results"));
+      assert.equal(await page.locator("#saveBatch,#saveReview,.operatorChecks").count(), 0);
+      assert.equal(await lookup.locator(".decision").count(), expected === "matched" ? 1 : 0);
+    };
+    await open(broken(3));
+    assert.ok(await lookup.isVisible());
+    await find(disputed, "different");
+    await find(swapped.slice(1), "different");
+    await find([source, swapped[0]], "invalid");
+    await find([broken(3)], "invalid");
+    await find(swapped, "matched");
+    assert.match(await lookup.innerText(), /File 4|第 4 份/);
+    assert.match(await lookup.innerText(), /Rules USD 0|规则 USD 0/);
+    assert.doesNotMatch(await lookup.innerText(), /USD 0\.004/);
+    assert.equal(await lookup.locator(".contested").count(), 1);
+    await page.click("#language");
+    assert.match(await lookup.innerText(), /File 4|第 4 份/);
+    await find([priced], "different");
+    await page.click("#language");
+    await open(broken(9));
+    await find([source], "matched");
+    assert.match(await lookup.innerText(), /Row 10|第 10 行/);
+    assert.match(await lookup.innerText(), /Estimate USD 0\.004|预估 USD 0\.004/);
+    assert.equal(await lookup.locator(".contested").count(), 1);
+    await page.evaluate(async original => {
+      const input = document.querySelector<HTMLInputElement>("#originals")!;
+      const file = new File([JSON.stringify(original)], "private-late.json");
+      const read = file.text.bind(file);
+      let release!: () => void;
+      const wait = new Promise<void>(resolve => { release = resolve; });
+      file.text = () => wait.then(read);
+      const selected = new DataTransfer();
+      selected.items.add(file);
+      input.files = selected.files;
+      input.dispatchEvent(new Event("change"));
+      document.getElementById("clear")!.click();
+      release();
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }, source);
+    assert.ok(await lookup.isHidden());
+    assert.equal(await lookup.innerText(), "");
+    await open(broken(3));
+    await find([source, copy], "invalid");
+    const scripted = JSON.parse(readFileSync("docs/evidence/2026-12-29-single-hermes-control.json", "utf8"));
+    const rejected = structuredClone(scripted);
+    rejected.trials[5].exercise.withdrawnCheck = "clean";
+    await open(rejected);
+    await find([scripted], "matched");
+    assert.match(await lookup.innerText(), /Simulated USD 0\.001|模拟 USD 0\.001/);
+    assert.match(await lookup.innerText(), /Scripted exercise|脚本演练/);
+    for (const step of ["draft", "clean", "challenge", "workaround"]) {
+      assert.equal(await lookup.locator('[data-step="' + step + '"]').getAttribute("data-member"),
+        step === "draft" ? "Jules" : "Mira");
+    }
+    assert.match(await lookup.innerText(), /run\/42[\s\S]*run\/43/);
+    await open({ ...broken(3), basis: "private-data" });
+    assert.ok(await lookup.isHidden());
     await open(source, broken(9), broken(3));
     assert.match(await warning.innerText(), /file 2 of 3.*Row 10|第 2 份文件.*第 10 行/);
     await open({ ...source, unexpected: "private-value" });

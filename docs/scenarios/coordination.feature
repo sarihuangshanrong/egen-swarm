@@ -1322,6 +1322,15 @@ Feature: Finding work and keeping commitments without a lead
     Then the reader shows the matched pair once without the old warning
 
   @ES-07 @ES-09 @ES-20 @ES-21
+  Scenario: A recipient checks the source of a rejected row
+    Given a single rejected set still has its original ordered digest
+    When the recipient selects the original downloads in a different order
+    Then no room is identified and the rejected set stays closed
+    When the recipient opens the independently validated original in the saved order
+    Then only the requested source row is shown without authorizing a review
+    And changing languages keeps that row while clearing removes it
+
+  @ES-07 @ES-09 @ES-20 @ES-21
   Scenario: The requester locates a rejected file without publishing its contents
     Given a selection of owner outcomes has two invalid files
     When the later one is the first file to fail parsing

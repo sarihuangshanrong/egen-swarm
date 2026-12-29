@@ -1887,7 +1887,15 @@ Retest [Both clean exports](evidence/README.md#did-both-runtimes-finish-the-sign
 
 Gap First-time readers and independent operators are still unavailable. A successful scripted run cannot show whether an operator finds the original room from a row number.
 
-Next Check whether a recipient with a rejected set can find its source room using the original download order without guessing from grouped results. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed A row number could point to the wrong room when a new selection reordered the files. The first lookup also treated an exact pair as a single original.
+
+Decision Compare every separately validated room in selection order or use one intact set. Show just the corresponding new record, with the source of the amount. Keep the rejected set closed.
+
+Retest [Eight offline browser cases](evidence/README.md#can-a-recipient-find-a-room-after-a-rejected-import) passed. The fourth and tenth records survived language switches. A delayed read did not restore a cleared room.
+
+Gap A digest cannot authenticate the sender. The recorded simulations measure neither human comprehension nor independent operator behavior.
+
+Next Make the two-client invitation recording directly accessible from the offline kit. Keep the guided replay separate from a first-time reader's test. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

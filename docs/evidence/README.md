@@ -2679,6 +2679,40 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Can a recipient find a room after a rejected import?
+
+[Source check](../product/evaluation.md#can-a-recipient-trace-a-rejected-row-to-a-separate-original) ·
+[Prices](../product/evaluation.md#can-a-recipient-tell-a-simulated-price-from-an-estimate) ·
+[Steps](../acceptance.md#preparing-an-owner-packet-in-the-browser)
+
+At 0667eba both maintainer tests lacked a way to locate a separate
+original. The six other browser controls passed. After the first
+change all eight passed. A further test in both languages found
+that the reader could collapse an original and reviewed copy into
+one source. That shortcut now applies only to ordinary pair review.
+
+The lookup retains a row number, record count and expected digest
+in memory. It separately verifies the new selection. Only the
+corresponding newly supplied record appears after a match. A
+different order, missing file, invalid set or mixed selection
+showed no room. Clearing during a delayed read left no record.
+Neither a digest nor a successful match establishes authenticity.
+
+We measured the exported pages offline with the [ten scripted
+rooms](2026-12-28-coverage-devices.json) and a rejected copy at row
+four. In English at 1,280 pixels the reversed, ordered, mixed and
+single original inputs took 14, 7, 10 and 7 ms. In Chinese at
+320 pixels they took 10, 11, 7 and 6 ms. This version passed 735
+acceptance checks in 282,253 ms in the working tree.
+
+Row six of the [Hermes control](2026-12-29-single-hermes-control.json)
+then exposed a bare USD 0.001 figure. The updated comparison cards
+distinguish simulated charges, rules and gateway estimates. Both
+exported pages showed Jules writing and Mira checking, challenging
+and retesting, with run/42 and run/43 and a simulated price. All
+eight browser controls passed again. No external traffic, new
+inference, live deliveries or independent reader results.
+
 ## Which row in the set failed verification?
 
 [Protocol](../product/evaluation.md#can-a-recipient-locate-a-problem-inside-a-saved-set) ·

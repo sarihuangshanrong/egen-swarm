@@ -180,7 +180,11 @@ function compareRecords(panel: HTMLElement, review: Review, trials: Trial[]) {
 }
 
 function showRecord(content: HTMLElement, trial: Trial) {
-  append(content, "p", usageLine(usageEvidence(trial)) + " · " + amount(trial.inference.usd));
+  const { pricing, usd } = trial.inference;
+  const price = pricing === "fixture" || pricing === "device-fixture" ? tr("Simulated ", "模拟 ")
+    : pricing === "gateway-estimate" ? tr("Estimate ", "预估 ")
+    : pricing === "rules" ? tr("Rules ", "规则 ") : tr("Owner cost ", "所有者费用 ");
+  append(content, "p", usageLine(usageEvidence(trial)) + " · " + price + amount(usd));
   explain(content, trial);
   const stop = content.querySelector(".blocked");
   if (stop) content.prepend(stop);
@@ -1547,7 +1551,98 @@ function packetAdvice(issue?: PacketProblem["issue"]) {
     "原始顺序中第 " + issue.row + " 行未通过核对。请核对该房间的原始下载文件，再重新生成汇总。");
 }
 
-type FileIssue = { position: number; total: number; problem?: PacketProblem["issue"] } | "mixed";
+// Retain only a reference to the ordered set, never the rejected rows.
+// It can establish consistency with another selection, not authenticity.
+type SourceCheck = {
+  row: number; size: number; basis: string;
+  state: "idle" | "checking" | "invalid" | "different" | "matched";
+  source?: { file: boolean; trial: Trial };
+};
+
+async function readSelection(files: File[]) {
+  if (files.length > 100 || files.some(f => !/\.json$/i.test(f.name))
+    || files.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024) throw new Error();
+  return Promise.all(files.map(async file => {
+    try { return JSON.parse(await file.text()); }
+    catch { return null; }
+  }));
+}
+
+async function checkSource(check: SourceCheck, files: File[]) {
+  const request = ++revision;
+  check.state = "checking";
+  check.source = undefined;
+  paintSource();
+  try {
+    const records = await readSelection(files);
+    if (request !== revision) return;
+    const result = await inspectRecords(records);
+    if (request !== revision) return;
+    // The main review may combine an original and its reviewed copy.
+    // A source lookup accepts only one packet or an ordered batch of rooms.
+    const original = result.batch ?? (files.length === 1 ? result.assessment?.packet : undefined);
+    if (!original) check.state = "invalid";
+    else if (original.basis !== check.basis || original.trials.length !== check.size) check.state = "different";
+    else {
+      check.state = "matched";
+      check.source = { file: !!result.batch, trial: original.trials[check.row - 1]! };
+    }
+  } catch {
+    if (request !== revision) return;
+    check.state = "invalid";
+  }
+  paintSource();
+}
+
+function paintSource() {
+  const panel = get("sourceCheck");
+  const restoreFocus = panel.contains(document.activeElement);
+  panel.replaceChildren();
+  const check = state === "invalid" && typeof fileIssue === "object" ? fileIssue.lookup : undefined;
+  panel.hidden = !check;
+  if (!check) {
+    delete panel.dataset.state;
+    return;
+  }
+  panel.dataset.state = check.state;
+  const head = append(panel, "div", "", "batchHead");
+  append(head, "h2", tr("Find the original room", "查找对应的原始房间"));
+  const picker = input.cloneNode(false) as HTMLInputElement;
+  picker.id = "originals";
+  panel.append(picker);
+  const button = append(head, "button", tr("Check originals", "核对原始记录"));
+  button.setAttribute("aria-disabled", String(check.state === "checking"));
+  button.onclick = () => { if (check.state !== "checking") picker.click(); };
+  if (restoreFocus) button.focus({ preventScroll: true });
+  picker.onchange = () => {
+    const files = Array.from(picker.files ?? []);
+    picker.value = "";
+    if (picker.isConnected && files.length) void checkSource(check, files);
+  };
+  append(panel, "p", tr("Select one intact set or all original room files in the order used to build it.",
+    "请选择一份完整的原始汇总，或按生成汇总时的顺序选择全部房间记录。"));
+  const notice = append(panel, "p", "", "sourceStatus");
+  notice.setAttribute("role", "status");
+  if (check.state === "checking") notice.textContent = tr("Checking the original records…", "正在核对原始记录…");
+  if (check.state === "invalid") notice.textContent = tr("Could not verify these originals. Check the files and try again.",
+    "原始记录未通过核对。请检查所选文件后重试。");
+  if (check.state === "different") notice.textContent = tr("The records or their order differ. Try the original saved set.",
+    "记录内容或顺序不符，无法确定对应的房间。请尝试选择原始汇总。");
+  if (check.source) {
+    const position = check.source.file ? tr("File " + check.row, "第 " + check.row + " 份文件")
+      : tr("Row " + check.row, "第 " + check.row + " 行");
+    notice.textContent = position + tr(" · All records match the saved digest in this order.", " · 全部记录按此顺序核对一致。");
+    append(panel, "p", tr("This record comes from your new selection. Confirm its source with both owners. The rejected set stays closed.",
+      "下方记录来自本次选择。请与双方确认来源。未通过的汇总仍保持关闭。"));
+    const trial = check.source.trial;
+    const origin = trial.origin === "scripted" ? tr("Scripted exercise", "脚本演练")
+      : trial.origin === "automated-gateway" ? tr("Automated gateway", "自动网关测试") : tr("Local report", "本机记录");
+    append(panel, "small", origin + " · " + duration(trial.elapsedMs));
+    showRecord(append(panel, "div", "", "sourceRoom"), trial);
+  }
+}
+
+type FileIssue = { position: number; total: number; problem?: PacketProblem["issue"]; lookup?: SourceCheck } | "mixed";
 let fileIssue: FileIssue | undefined;
 
 // Only diagnose a rejected selection. The first failure in browser order
@@ -1560,8 +1655,15 @@ async function locateIssue(values: unknown[], request: number): Promise<FileIssu
       const single = await inspectRecords([value]);
       if (single.batch) rooms++;
     } catch (error) {
-      return { position: index + 1, total: values.length,
-        problem: error instanceof PacketProblem ? error.issue : undefined };
+      const problem = error instanceof PacketProblem ? error.issue : undefined;
+      const issue: FileIssue = { position: index + 1, total: values.length, problem };
+      if (values.length === 1 && typeof problem === "object") {
+        const { basis, trials } = value as { basis: unknown; trials: unknown[] };
+        if (typeof basis === "string" && /^[a-f0-9]{64}$/.test(basis)) {
+          issue.lookup = { basis, row: problem.row, size: trials.length, state: "idle" };
+        }
+      }
+      return issue;
     }
   }
   if (rooms && rooms < values.length) return "mixed";
@@ -1683,6 +1785,7 @@ function paint() {
     "Could not verify these records. Check the file types, size, totals and original review. No results retained.",
     "记录未通过核对。请检查文件类型、大小、汇总和原始评审。旧结果已清空。")
     : state === "loading" ? tr("Checking files…", "正在核对文件…") : "";
+  paintSource();
   showExpiryExample();
   get("results").hidden = !current && !walkthrough;
   get("source").parentElement!.hidden = !!walkthrough;
@@ -1804,13 +1907,8 @@ async function openRecords(source: File[] | Example | "snapshot", startRecovery 
   paint();
   let records: unknown[] | undefined;
   try {
-    if (Array.isArray(source) && (source.length > 100 || source.some(f => !/\.json$/i.test(f.name))
-      || source.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024)) throw new Error();
     if (Array.isArray(source)) {
-      records = await Promise.all(source.map(async file => {
-        try { return JSON.parse(await file.text()); }
-        catch { return null; }
-      }));
+      records = await readSelection(source);
       if (revision !== request) return;
     } else {
       const fixtures = JSON.parse(get("fixtures").textContent!);
@@ -1884,6 +1982,7 @@ function readerExample(index: number, sample: number) {
   return story;
 }
 function beginReader(sample = 0) {
+  fileIssue = undefined;
   window.removeEventListener("pagehide", clearReview);
   revision++;
   current = undefined;
@@ -1899,6 +1998,7 @@ get("reader").onclick = () => {
 get("language").onclick = () => { chinese = !chinese; paint(); };
 get("choose").onclick = () => input.click();
 function openWalkthrough(kind: Walkthrough) {
+  fileIssue = undefined;
   revision++;
   current = undefined;
   walkthrough = kind;
@@ -1919,6 +2019,7 @@ get("routes").onclick = () => void openRecords("routes");
 get("example").onclick = () => void openRecords("example");
 get("interruptions").onclick = () => void openRecords("interruptions");
 function clearReview() {
+  fileIssue = undefined;
   walkthrough = undefined;
   revision++;
   input.value = "";

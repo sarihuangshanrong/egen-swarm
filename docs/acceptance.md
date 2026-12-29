@@ -1554,7 +1554,16 @@ The schema examples are temporary and must stay out of live evidence.
 
    For a [rejected set](evidence/README.md#which-row-in-the-set-failed-verification),
    count rows from one in the original file, before grouping by
-   scenario. Check that room's original download. Rebuild inconsistent
+   scenario. Open the rejected set alone. If it still has an ordered
+   digest and the reader reports a bad row, select **Check originals**.
+   Choose one intact original set, or all room downloads in the same
+   order used to create it. Leave the reviewed copy out of this step.
+   A match opens [one newly supplied record](evidence/README.md#can-a-recipient-find-a-room-after-a-rejected-import).
+   File numbers count from one in the current selection. The digest
+   cannot prove who produced the file. Check the source with both
+   owners. Clear to forget the reference and the displayed room.
+
+   If the order differs, use the intact original set. Rebuild inconsistent
    totals from all downloads. For a digest mismatch, check the original
    records and their order. For a review mismatch, have the maintainer
    compare the review with the original set. Keep both versions.

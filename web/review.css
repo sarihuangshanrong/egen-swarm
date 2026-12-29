@@ -334,6 +334,15 @@ body[data-snapshot] .actions{display:none}
  .field:not(.recorded) .art{display:none}
  .field:not(.recorded) .hero{grid-template-columns:1fr}
 }
+#sourceCheck{margin-top:14px;padding:clamp(14px,2vw,22px);border-radius:16px;background:#101b2d;border:1px solid #335271}
+#sourceCheck .batchHead button{border-color:var(--mint);color:var(--mint)}
+#sourceCheck p{font-size:14px}
+#sourceCheck>p,#sourceCheck>small{margin-top:9px}
+#sourceCheck .sourceStatus:empty{display:none}
+#sourceCheck .sourceStatus{color:var(--amber);font-weight:600}
+#sourceCheck[data-state=matched] .sourceStatus{color:var(--mint)}
+.sourceRoom{margin-top:14px;padding:14px;border-radius:12px;background:#0a1423;overflow-wrap:anywhere}
+.sourceRoom .decision{margin-bottom:0}
 #expiryExample,.fileBasis{margin:12px 0;padding:12px 14px;border:1px solid #63523c;border-radius:12px;background:#211f2a}
 .fileBasis strong{color:var(--amber)}
 .fileBasis summary{margin-top:10px;color:var(--mint)}
