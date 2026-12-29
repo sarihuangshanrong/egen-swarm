@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { consentChanges, consentInterruption, deviceCases, deviceInterruption, type DeviceStep,
   versionInterruption, type VersionStep } from "./fixtures/device-exchanges.ts";
-import { stoppedReview } from "./fixtures/stopped-review.ts";
+import { compareClaim, stoppedReview } from "./fixtures/stopped-review.ts";
 import { checkProgress } from "./fixtures/check-progress.ts";
 import { delayedOutcome, outcome, select } from "./fixtures/device-pages.ts";
 import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
@@ -842,19 +842,28 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
   }
 }
 
-for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", "outgoing-checker"] as const) {
-  test("Private stop receipt / " + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
+const claimCases = ["unclaimed", "claimed", "claimed-reverse", "interrupted"] as const;
+for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", "outgoing-checker",
+  ...(installed ? [] : claimCases)] as const) {
+  const claim = claimCases.find(item => item === scenario);
+  test((claim ? "Public check claim / " : "Private stop receipt / ") + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
     const outgoing = scenario.startsWith("outgoing-");
-    const reverse = scenario.endsWith("checker"), deny = scenario === "deny";
+    const reverse = scenario.endsWith("checker") || claim === "claimed-reverse", deny = scenario === "deny";
     const arrivesWhileTyping = scenario === "late";
     const writer = reverse ? "Jules" : "Mira", checker = reverse ? "Mira" : "Jules";
     const member = scenario.endsWith("writer") ? writer : checker;
     const launches: string[] = [], actions: string[] = [], errors: string[] = [];
     const localActions: string[] = [];
     let calls = 0;
+    let onDispatch!: () => void;
+    const dispatched = new Promise<void>(resolve => { onDispatch = resolve; });
     const app = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
+      if (claim && scope === "workaround") {
+        onDispatch();
+        return new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
+      }
       return checkBrowser(scope, signal);
     }, undefined, "scripted");
     t.after(app.close);
@@ -884,7 +893,11 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
       const service = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name)
         : await startOwners(0, undefined, undefined, "scripted", {
           name, mode: "rehearsal", confirm: async () => false,
-          async choose(_, input, _signal, count) { count(); return { turn: input.turn, choice: "offer" }; },
+          async choose(_, input, _signal, count) {
+            count();
+            const wait = claim && input.scope === "workaround" && (name === checker || claim === "unclaimed");
+            return { turn: input.turn, choice: wait ? "wait" : "offer" };
+          },
         });
       t.after(service.close);
       const page = await open(service.url);
@@ -894,7 +907,7 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
       const hold = (proof: string, deliver: () => Promise<void>) => { saved = proof; late = deliver; };
       await select(page, name, host, name === member && outgoing ? { holdWithdrawal: hold } : {});
       await page.locator("#folderKey").waitFor({ state: "attached" });
-      await select(host, name, page, { stoppedReview: review.hold(name),
+      await select(host, name, page, claim ? {} : { stoppedReview: review.hold(name),
         ...(name === member && !outgoing && { stopReceipt: hold }) });
       await host.locator("#unlink" + name).waitFor();
     }
@@ -906,6 +919,23 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     await tester.click("#join");
     await tester.click("#allow");
     await tester.locator("#allow").waitFor({ state: "detached" });
+    if (claim) {
+      const reviewMs = await compareClaim(browser, host, pages, writer, checker, claim, dispatched);
+      const report = await outcome(host);
+      const launched = claim === "interrupted";
+      assert.deepEqual(report.checkClaim, launched ? undefined :
+        { scope: "workaround", member: claim === "unclaimed" ? null : Number(reverse) });
+      assert.equal(report.contributors.workaround, launched ? 0 : null);
+      assert.equal(report.checks.workaround.unresolved, launched);
+      assert.equal(report.checks.missing, 1);
+      assert.equal(ownerField([report]).summary.verified, 0);
+      assert.deepEqual(launches, launched ? ["clean", "workaround"] : ["clean"]);
+      assert.equal(actions.filter(action => action === "withdraw").length, 1);
+      assert.equal(calls, 5);
+      assert.deepEqual(errors, []);
+      t.diagnostic(JSON.stringify({ claim, calls, launches, reviewMs, elapsedMs: Math.ceil(performance.now() - started) }));
+      return;
+    }
     await tester.locator("#allow").waitFor();
     await signer.click(deny ? "#deny" : "#stop");
     let handoff = 0;

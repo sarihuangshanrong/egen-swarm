@@ -1877,6 +1877,81 @@ trials yielded no unit price. All figures here concern the synthetic
 offline exercise. Downloaded JSON can be edited. Neither independent
 human operation nor a gateway charge follows from this evidence.
 
+## Who took the retest before the room stopped?
+
+**A public invitation does not identify a volunteer.** A recorded
+claim now names the agent who took responsibility. After a launch,
+the timeline instead names the agent who started the check. It
+waits for an observation before showing a result.
+
+At `c01c492`, the requester's timeline, offline HTML and both
+device histories showed the same invitation and missing result
+whether Mira waited or claimed the retest. Their contributor
+slots were also identical. The third control credited Mira with
+starting an unresolved retest. These [three rooms](../product/evaluation.md#can-owners-distinguish-a-claim-from-an-unanswered-invitation)
+took 11,852, 13,631 and 11,808 ms. A duplicate variable in the
+initial harness prevented startup before these measurements.
+
+All comparisons used one Mac, three Chrome profiles and five
+scripted choices per room. Jules challenged v1 after the first
+Chrome check. We reversed the roles and withdrew the claimant in
+the narrow Chinese case. The interrupted retest used a controlled
+callback with no confirmed result. Every room had one missing
+check and zero verified deliveries. No paid provider participated.
+Cost per delivery is undefined.
+
+The first four comparisons after adding the claim matched on
+all four screens in 12,584, 11,184, 11,063 and 11,344 ms total.
+We replaced a test helper unavailable in the TypeScript target.
+A separate 12,632 ms run advanced the requester's clock 121
+seconds and exposed a stale approval message after expiry.
+Correcting the expiry label alone left a timer able to overwrite
+the stopped message in both languages (11,984 and 12,588 ms
+including teardown). The unclaimed and interrupted controls
+passed in 11,265 and 12,323 ms. These were automated checks.
+No independent operator or new reader took part.
+
+A detached timer now leaves the next room state alone. After
+that correction, the latest requester view, both devices and
+the offline review matched in each room below. Time to both
+views starts at withdrawal and excludes saving the review.
+The first check used Chrome. No retest observation was issued.
+
+| Retest at withdrawal | Last public action | Total ms | Stop to both views in ms |
+| --- | --- | ---: | ---: |
+| Neither volunteered | Invitation | 11,385 | 1,610 |
+| Mira claimed | Claim without launch | 11,354 | 1,616 |
+| Jules claimed and withdrew, Chinese at 320 px | Claim without launch | 12,791 | 2,326 |
+| Mira started the test | Dispatch without result | 13,885 | 2,103 |
+
+New records use the optional `checkClaim` field for an unlaunched
+check. It stores the public scope and member slot. A null member
+denotes a public invitation without a claim. A missing field
+provides no claim evidence. It cannot identify approval or denial.
+After dispatch, the launch and observation fields take precedence.
+
+The [four public records](2026-12-29-check-claims.json) came from
+an offline Node 22.19 install of the staged source ZIP. The test
+harness also saved each record and opened its Chinese HTML offline
+at 390 px. In table order the runs took 12,293, 12,054, 12,338 and
+11,963 ms including review. The room clocks alone totalled 34,710 ms.
+These cases intentionally fall outside the ten operator exercises.
+They contribute no independent operator evidence. Removing the
+claim field in three older-format controls left both claim and
+no-claim labels absent. Neither form required a network request.
+
+The first full acceptance run passed the four claim cases in
+10,715, 12,242, 12,481 and 11,814 ms. A separate folder audit
+raised `NotFoundError` during cutover after the requester accepted
+the draft. The exact missing entry is unknown. The test now waits
+for the still-connected writer to verify the final result before
+examining every file. Its deadline and disclosure checks are unchanged.
+The cutover then passed in 7,302 ms with both checks running once.
+All 97 browser cases passed. The four claim rooms took 12,673,
+11,661, 13,203 and 12,676 ms. Both views arrived in 1,776, 1,766,
+2,379 and 2,001 ms. Loading the public records into the offline
+review at 390 px reproduced the four distinct histories.
+
 ## Can both owners explain an interrupted revision?
 
 **Both connected devices now show the same work as the offline

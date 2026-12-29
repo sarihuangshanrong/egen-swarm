@@ -178,6 +178,9 @@ test("Private folder transport keeps decisions with the two signers",
           assert.equal(await host.innerText("#sources"), "run/42 · run/43");
           await host.click("#accept");
           await host.getByText("Draft accepted locally").waitFor();
+          // Only the checker disconnected in cutover. Let the connected
+          // writer verify the final file before auditing the directory.
+          if (trial === "cutover") await first.locator("#acceptedOutcome").waitFor();
           assert.deepEqual(checks, ["clean", "workaround"]);
           assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "accept"]);
         } else if (trial === "overlap" || trial === "clear") {

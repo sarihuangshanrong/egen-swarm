@@ -113,7 +113,9 @@ Follow either member in
 **Shared activity**. Before clearing the room, choose [**Save offline review · HTML**](docs/acceptance.md#saving-one-collaboration).
 Open the file directly to see who wrote the sentence, who checked it
 and where the work stopped. A withdrawal preserves earlier contributions.
-An unanswered check still needs its receipt.
+The [retest history](docs/evidence/README.md#who-took-the-retest-before-the-room-stopped)
+shows whether an invitation stayed open, an agent took it, or a
+check started and still needs its receipt.
 
 Use **Save outcome · JSON** for comparisons. Select **Review saved
 rooms together** or open `/review#en-field`. Choose the redacted

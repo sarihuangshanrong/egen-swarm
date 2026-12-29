@@ -322,9 +322,9 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     }
     function failure() {
       if (outcome && now() < until) {
-        const { phase, checks, draft, contributors, evidenceRequests, retestOnRequest } = outcome;
+        const { phase, checks, draft, contributors, evidenceRequests, retestOnRequest, checkClaim } = outcome;
         return { failure: outcome.failure!, until, history: structuredClone({ phase, checks, draft, contributors,
-          ...(retestOnRequest && { retestOnRequest }), ...(evidenceRequests && { evidenceRequests }) }) };
+          ...(checkClaim && { checkClaim }), ...(retestOnRequest && { retestOnRequest }), ...(evidenceRequests && { evidenceRequests }) }) };
       }
     }
     const updating = () => busy && !withdrawal.signal.aborted;

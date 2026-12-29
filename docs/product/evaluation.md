@@ -5373,3 +5373,27 @@ Require run/42 and the challenge in both records. Credit Mira
 with starting the retest only after dispatch. Neither record
 should claim run/43, a revision or an accepted delivery. Use
 the same 65 second room and five second transfer deadlines.
+
+### Can owners distinguish a claim from an unanswered invitation?
+
+At c01c492 let Jules challenge v1 and wait on the retest. Invite both
+members publicly. In separate rooms let Mira wait, claim without
+launching, or launch a retest whose callback never confirms. Withdraw
+after each boundary. Use scripted choices, three Chrome profiles, one
+actual first check and no paid route. Reverse the roles and vary who
+withdraws. Compare the requester, offline review, saved JSON and both
+device views. Require one missing retest, no verified delivery and no
+additional action. Allow 65 seconds per room and five seconds from
+withdrawal to the two verified histories. Record all attempts.
+
+Fail if the public history erases the difference between no claim and
+a recorded claim, turns an invitation into a commitment, implies private
+consent or credits a result to a volunteer. A launch with no observation
+must still be unresolved. Older files without claim evidence must stay
+readable without acquiring an invented claim or an invented absence.
+
+During the first full run the folder audit lost a file at cutover.
+Require the still-connected writer to verify the accepted result
+before enumerating files. Keep the 90 second exercise deadline and
+the same checks for disclosure and repeated work. In the two-loss
+control neither folder is available for that final transfer.

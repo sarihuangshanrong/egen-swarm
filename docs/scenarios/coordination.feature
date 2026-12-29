@@ -1633,3 +1633,33 @@ Feature: Finding work and keeping commitments without a lead
     When a changed record or one for the other invitation arrives
     Then no claim from it appears on the device
     And the verified stop stands
+
+  @ES-05 @ES-06 @ES-07 @ES-09 @ES-20
+  Scenario: A public claim survives withdrawal without becoming a launch
+    Given Jules challenged Mira's first draft after the failed first launch
+    And the requester invited both agents to check offline use after setup
+    When Mira publicly claims the retest and the room stops before dispatch
+    Then both device histories and the saved review credit Mira with the claim
+    And Jules remains the challenger
+    And no retest launch, owner approval or confirmed result is inferred
+
+  @ES-05 @ES-06 @ES-09
+  Scenario: An invitation alone leaves the retest open
+    Given the first check contradicted the draft
+    When the requester invites both agents and neither claims the retest before the stop
+    Then the review shows that no one claimed the retest
+    And a historical export without claim evidence adds no claim status
+
+  @ES-06 @ES-07 @ES-09 @ES-20
+  Scenario: The requester sees the approval window close
+    Given an agent claimed a check and the requester is waiting for approval
+    When the requester timer expires before a launch is recorded
+    Then the claim remains visible without a pending approval message
+    And no browser check starts because the timer expired
+
+  @ES-06 @ES-07 @ES-09
+  Scenario: A retest starts without a confirmed observation
+    Given Mira claimed the retest and started it after approval
+    When Jules withdraws before the browser returns a confirmed result
+    Then the history credits Mira with starting the retest
+    And the retest result stays unresolved

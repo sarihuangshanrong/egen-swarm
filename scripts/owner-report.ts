@@ -126,8 +126,22 @@ export function releaseHistory(view: View, phase: Phase, retestOnRequest = false
   const askedFirst = invited("clean", "run/41"), askedAgain = invited("workaround", "run/42");
   const evidenceRequests: Check | "both" | undefined = askedFirst
     ? askedAgain ? "both" : "clean" : askedAgain ? "workaround" : undefined;
+  // Credit the public commitment even if withdrawal released the slot.
+  // An absent field in an older download says nothing about volunteers.
+  function lastClaim(scope: Check, invited: boolean) {
+    if (phase !== "check" && phase !== "idle" && phase !== "stopped" && phase !== "failed") return;
+    const claim = events.findLast(e => e.scope === scope && (e.type === "work.claimed" || e.type === "goal.evidence"));
+    if (claim?.type !== "work.claimed") return invited && phase !== "check" ? { scope, member: null } : undefined;
+    if (phase === "idle") return;
+    const member = slot(claim.actor);
+    if (member === null || (scope === "workaround" && events.indexOf(claim) <= events.indexOf(challenge!))) return;
+    return { scope, member };
+  }
+  const checkClaim = !clean.started && !workaround.started ? lastClaim("clean", askedFirst)
+    : challenged && !workaround.started ? lastClaim("workaround", askedAgain) : undefined;
   return {
     phase, checks: { clean, workaround, missing },
+    ...(checkClaim && { checkClaim }),
     ...(retestOnRequest && { retestOnRequest: true as const }),
     ...(evidenceRequests && { evidenceRequests }),
     draft: { version: draft?.version ?? null, challenged, supported, accepted },

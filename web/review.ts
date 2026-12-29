@@ -378,7 +378,7 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
     append(item, "p", [duration(r.elapsedMs), r.usd === null ? tr("Unknown cost", "未知费用") : amount(r.usd),
       tr("Missing checks ", "缺少检查 ") + r.missingChecks, tr("Disputes ", "争议 ") + r.disputed].join(" · "));
     const trial = rows[r.position - 1]!;
-    if (rows.length > 1 && (trial.draft.version || trial.checks.clean.started || trial.evidenceRequests)) {
+    if (rows.length > 1 && (trial.draft.version || trial.checks.clean.started || trial.evidenceRequests || trial.checkClaim)) {
       const history = append(item, "details", "", "attemptHistory");
       append(history, "summary", tr("Who did what?", "查看协作过程"));
       history.ontoggle = () => {
@@ -411,7 +411,7 @@ function retestHelp() {
 }
 
 function explain(parent: HTMLElement, trial: Trial) {
-  const hasWork = !!trial.draft.version || !!trial.checks.clean.started || !!trial.evidenceRequests;
+  const hasWork = !!trial.draft.version || !!trial.checks.clean.started || !!trial.evidenceRequests || !!trial.checkClaim;
   if (hasWork) {
     releaseDecision(parent, tr, trial, "saved", trial.reviews?.disputed);
     if (trial.verifiedDeliveries || trial.phase === "review") {

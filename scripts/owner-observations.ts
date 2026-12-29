@@ -39,6 +39,7 @@ const exported = fields({
 }, {
   invitation: one("specific"), hostedMember: one(0, 1),
   evidenceRequests: one("clean", "workaround", "both"), retestOnRequest: one(true),
+  checkClaim: fields({ scope: one("clean", "workaround"), member: slot }),
   contributors: fields({ draft: one(0, 1), clean: slot, challenge: slot, workaround: slot }),
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
@@ -79,6 +80,18 @@ function valid(value: unknown): value is Outcome {
   const delivered = r.phase === "accepted" && r.enrolled === 2 && !r.withdrawals && !r.deniedCheck && !r.failure
     && !missing && r.draft.version === 2 && r.draft.accepted && r.draft.challenged && r.draft.supported;
   if (r.draft.accepted !== delivered || (r.phase === "accepted" && !delivered)) return false;
+  const claim = r.checkClaim;
+  if (claim) {
+    if (r.enrolled !== 2 || !["check", "idle", "stopped", "failed"].includes(r.phase)
+      || workaround.started || workaround.observed || workaround.unresolved || r.draft.supported || r.draft.accepted) return false;
+    if (missing !== (claim.scope === "clean" ? 2 : 1) || r.draft.version === 2
+      || [r.deniedCheck, r.exercise?.withdrawnCheck, r.exercise?.expiredCheck].some(scope => scope && scope !== claim.scope)) return false;
+    if (claim.scope === "clean" ? clean.started || clean.observed || clean.unresolved || r.draft.challenged
+      : clean.started !== 1 || !clean.observed || clean.unresolved || !r.draft.challenged || r.draft.version !== 1) return false;
+    if (claim.member === null && (r.phase === "check" || r.deniedCheck || r.exercise?.withdrawnCheck || r.exercise?.expiredCheck
+      || (r.evidenceRequests !== claim.scope && r.evidenceRequests !== "both"))) return false;
+    if (claim.member !== null && r.phase === "idle") return false;
+  }
   const actors = r.contributors;
   if (actors) {
     const v = r.draft;

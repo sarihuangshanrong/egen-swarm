@@ -345,6 +345,11 @@ for (const scenario of ["control", "offer", "reverse", "two gaps", "wait again",
     assert.deepEqual(checks, []);
     if (scenario === "wait again" || scenario === "failure") {
       assert.equal(result!.phase, scenario === "failure" ? "failed" : "idle");
+      assert.deepEqual(result!.history.checkClaim, { scope: "clean", member: null });
+      const download = JSON.parse(JSON.stringify(room.report()));
+      assert.equal(ownerField([download]).summary.verified, 0);
+      delete download.evidenceRequests;
+      assert.throws(() => ownerField([download]));
       assert.equal(result!.models!.failed, Number(scenario === "failure"));
       if (scenario === "failure") assert.deepEqual(result!.models!.issues, [{ scope: "clean", stage: "unknown", count: 1 }]);
       assert.equal(result!.pending, undefined);
@@ -1119,9 +1124,17 @@ for (const reverse of [false, true]) {
       const slots = { draft: writer, clean: null, challenge: null, workaround: null };
       const before = room.report()!;
       assert.deepEqual(before.contributors, slots);
+      assert.deepEqual(before.checkClaim, { scope: "clean", member: peer });
       assert.deepEqual(room.state().history.contributors, slots);
       const json = (record: unknown) => JSON.parse(JSON.stringify(record));
       assert.equal(ownerField([json(before)]).summary.verified, 0);
+      const legacy = json(before);
+      delete legacy.checkClaim;
+      assert.equal(ownerField([legacy]).trials[0]!.checkClaim, undefined);
+      for (const checkClaim of [null, { scope: "workaround", member: peer }, { scope: "clean", member: null },
+        { scope: "clean", member: 2 }, { scope: "clean", member: peer, approved: true }]) {
+        assert.throws(() => ownerField([{ ...json(before), checkClaim }]));
+      }
       for (const change of [{ draft: null }, { clean: peer }, { challenge: peer }, { workaround: peer }, { draft: "Mira" }]) {
         assert.throws(() => ownerField([{ ...json(before), contributors: { ...slots, ...change } }]));
       }
@@ -1129,6 +1142,8 @@ for (const reverse of [false, true]) {
       await approve();
       const challenged = room.report()!;
       assert.deepEqual(challenged.contributors, { ...slots, clean: peer, challenge: peer });
+      assert.deepEqual(challenged.checkClaim, { scope: "workaround", member: peer });
+      assert.throws(() => ownerField([{ ...json(challenged), checkClaim: before.checkClaim }]));
       assert.equal(challenged.draft.challenged, true);
       assert.equal(challenged.checks.workaround.started, 0);
       const disputed = json(challenged);
@@ -1146,6 +1161,8 @@ for (const reverse of [false, true]) {
       }
       const last = room.report()!;
       assert.deepEqual(last.contributors, { draft: writer, clean: peer, challenge: peer, workaround: peer });
+      assert.equal(last.checkClaim, undefined);
+      assert.throws(() => ownerField([{ ...json(last), checkClaim: challenged.checkClaim }]));
       const history = reverse ? room.failure()!.history : room.state().history;
       assert.deepEqual(history.contributors, last.contributors);
       assert.deepEqual(history.checks, last.checks);

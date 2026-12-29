@@ -30,7 +30,8 @@ export function stoppedReview() {
       const [history, proof] = JSON.parse(a.raw);
       assert.deepEqual(history, JSON.parse(b.raw)[0]);
       assert.notEqual(proof, JSON.parse(b.raw)[1]);
-      assert.deepEqual(Object.keys(history).sort(), ["checks", "contributors", "draft", "phase"]);
+      assert.deepEqual(Object.keys(history).sort(), ["checkClaim", "checks", "contributors", "draft", "phase"]);
+      assert.deepEqual(history.checkClaim, { scope: "workaround", member: checker === "Mira" ? 0 : 1 });
       assert.doesNotMatch(JSON.stringify(history), /[a-f0-9]{64}|MCowBQ|private|withdraw|denial|usage|offer|token|invite/i);
       if (invalid) {
         // A valid record issued to the other owner and a modified history.
@@ -90,4 +91,74 @@ export function stoppedReview() {
       }
     },
   };
+}
+
+// Let the challenger wait. Only a separate public invitation can bring
+// the writer back for this retest. Compare every surface in the same room.
+export async function compareClaim(browser: Browser, host: Page, pages: Map<Member, Page>,
+  writer: Member, checker: Member, scenario: "unclaimed" | "claimed" | "claimed-reverse" | "interrupted",
+  dispatched: Promise<void>) {
+  const owner = pages.get(writer)!, peer = pages.get(checker)!;
+  const reverse = scenario === "claimed-reverse", launched = scenario === "interrupted";
+  const open = scenario === "unclaimed";
+  await host.click("#clarify");
+  if (open) await host.locator('[data-unclaimed="workaround"]').waitFor();
+  else {
+    await owner.locator("#allow").waitFor();
+    const claim = host.locator('[data-step="claim"]');
+    assert.equal(await claim.getAttribute("data-member"), writer);
+    assert.match(await claim.innerText(), /Awaiting owner approval/);
+    if (reverse) {
+      // Only the requester clock advances. The claim remains public.
+      await host.clock.setFixedTime(new Date(Date.now() + 121_000));
+      await host.locator("#deadline").getByText("Check expired").waitFor({ timeout: 3000 });
+      assert.match(await claim.innerText(), /approval window closed/);
+      assert.doesNotMatch(await claim.innerText(), /Awaiting owner approval/);
+    }
+    if (launched) {
+      await owner.click("#allow");
+      await dispatched;
+    }
+  }
+  const start = performance.now();
+  const [signer, other] = reverse ? [owner, peer] : [peer, owner];
+  await signer.click("#stop");
+  await signer.locator("#verified").waitFor({ timeout: 5000 });
+  await other.locator("#deviceStopped").waitFor({ timeout: 5000 });
+  for (const page of pages.values()) await page.locator("#stoppedReview .resolution").waitFor({ timeout: 5000 });
+  const reviewMs = Math.ceil(performance.now() - start);
+  assert.ok(reviewMs < 5000);
+  if (reverse) for (const page of [host, owner, peer]) await page.click("#language");
+  const folder = mkdtempSync(join(tmpdir(), "egen-claim-"));
+  const saved = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 840 } });
+  try {
+    const download = host.waitForEvent("download");
+    await host.click("#playback");
+    const path = join(folder, "review.html");
+    await (await download).saveAs(path);
+    await saved.context().setOffline(true);
+    await saved.goto(pathToFileURL(path).href);
+    const expected = await saved.locator(".savedWork .decision").textContent({ timeout: 5000 });
+    assert.match(expected!, /run\/42/);
+    assert.doesNotMatch(expected!, /run\/43|v2|Awaiting owner approval|等待所有者批准/);
+    for (const page of [host, owner, peer, saved]) {
+      const view = page.locator((page === host ? "#main" : page === saved ? ".savedWork" : "#stoppedReview") + " .decision");
+      assert.equal(await view.textContent(), expected);
+      assert.equal(await view.locator('[data-step="challenge"]').getAttribute("data-member"), checker);
+      assert.equal(await view.locator('[data-step="claim"]').count(), Number(!open && !launched));
+      assert.equal(await view.locator("[data-unclaimed]").count(), Number(open));
+      assert.equal(await view.locator('[data-step="workaround"]').count(), Number(launched));
+      if (open) assert.match(expected!, /No one claimed the retest/);
+      else if (launched) assert.match(expected!, /MiraStarted the retest.*No confirmed result/s);
+      else {
+        assert.equal(await view.locator('[data-step="claim"]').getAttribute("data-member"), writer);
+        assert.match(expected!, reverse ? /认领复测.*没有启动/s : /Claimed the retest.*before this check started/s);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+  } finally {
+    await saved.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
+  return reviewMs;
 }

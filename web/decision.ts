@@ -22,8 +22,8 @@ export function withdrawalSummary(record: Pick<ReturnType<typeof releaseHistory>
       "如需继续，请新建房间，由两位所有者重新授权。");
 }
 
-// Captions describe the fixed exercise. Never infer a contribution from
-// enrollment order, a current holder, a pending request or a signed grant.
+// Only a public claim can name a volunteer. Only a dispatch can credit
+// a launch. Neither enrollment order nor a signed grant proves either.
 type HistoryStep = "draft" | "clean" | "challenge" | "workaround";
 export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string) => string,
   record: ReturnType<typeof releaseHistory>, mode: "live" | "pending" | "saved" | "paused", disputes = 0) {
@@ -39,8 +39,8 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
   const path = document.createElement("div");
   path.className = "reasoning";
   root.append(path);
-  function step(target: HTMLElement, id: HistoryStep | "revision", label: string, ref = "") {
-    const slot = contributors?.[id === "revision" ? "draft" : id];
+  function step(target: HTMLElement, id: HistoryStep | "revision" | "claim", label: string, ref = "") {
+    const slot = id === "claim" ? record.checkClaim?.member : contributors?.[id === "revision" ? "draft" : id];
     const member = slot == null ? undefined : ["Mira", "Jules"][slot];
     const row = document.createElement("div");
     row.dataset.step = id;
@@ -106,6 +106,23 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
   }
   if (mode === "paused") return;
   request("workaround");
+  const claim = record.checkClaim;
+  if (claim && mode !== "pending" && !checks[claim.scope].started) {
+    const first = claim.scope === "clean";
+    if (claim.member === null) {
+      const gap = document.createElement("p");
+      gap.dataset.unclaimed = claim.scope;
+      gap.textContent = first ? tr("No one claimed the first check.", "无人认领首次检查。")
+        : tr("No one claimed the retest.", "无人认领复测。");
+      path.append(gap);
+    } else {
+      const label = first ? tr("Claimed the first check", "认领首次检查") : tr("Claimed the retest", "认领复测");
+      const body = step(path, "claim", label);
+      body.textContent = phase === "stopped" ? tr("The room stopped before this check started.", "房间已停止，这次检查没有启动。")
+        : phase === "check" && mode === "live" ? tr("Awaiting owner approval. The check has not started.", "等待所有者批准。检查尚未启动。")
+        : tr("No launch was recorded for this check.", "没有记录到这次检查启动。");
+    }
+  }
   if (checks.workaround.observed) step(path, "workaround", tr("Tested after setup", "换条件复测"), "run/43").textContent =
     tr("After one online setup, the app started offline.", "先联网完成一次设置，再断网启动，成功了。");
   // The snapshot predates dispatch. Keep earlier evidence visible,

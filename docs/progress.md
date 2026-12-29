@@ -1607,7 +1607,19 @@ Gap One Mac, scripted choices and automated reading cannot establish independent
 
 Observed [Two additional rooms](evidence/README.md#did-the-challenger-run-the-retest) credited Jules with challenging v1 and only credited Mira with launching the retest after dispatch. No one had a confirmed result after setup. A public invitation alone did not say whether a volunteer was awaiting approval.
 
-Next Compare a stop with no volunteer against one with a public claim but no launch. Can both devices show the last public commitment without exposing an owner's private response or implying execution? Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At `c01c492` an unanswered invitation and a public claim awaiting approval produced identical stopped histories on all four screens.
+
+Decision Preserve the last public check claim separately from dispatch. Record an unanswered invitation explicitly. Leave older files without attribution unchanged.
+
+Retest [Four scripted comparisons](evidence/README.md#who-took-the-retest-before-the-room-stopped) separated no claim, a claim in either order and an unresolved launch. A clock advance revealed a stale pending message, then a detached timer overwrote the stopped summary. Both language checks passed after restricting the timer to the current request.
+
+Gap These results compare displayed facts. They do not establish that an independent reader can act on them. The operator exercise, permitted Jev access and priced paired and mixed comparisons remain outstanding.
+
+Observed Reviewing the four cases together required opening the section for attempts outside the standard operator comparison.
+
+Retest The [recorded stops](evidence/2026-12-29-check-claims.json) loaded offline at 390 px. All four histories were reachable. Three older-format controls showed no claim labels.
+
+Next Give a new reader a direct comparison of the recorded invitation outcomes from the review page. Check whether they can distinguish waiting for approval from a stopped claim and an unresolved launch without reading the operator metrics. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

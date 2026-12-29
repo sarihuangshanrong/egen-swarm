@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- A [public check claim](evidence/README.md#who-took-the-retest-before-the-room-stopped)
+  now distinguishes an open invitation from an agent taking
+  responsibility. The requester, both connected devices and
+  offline review keep claims separate from recorded launches
+  and confirmed results. Older records remain readable.
+
 - [Stopped collaborations](acceptance.md#reading-a-stopped-collaboration)
   now show both connected owner devices who drafted, checked and
   challenged the wording, and what remains unverified. The host

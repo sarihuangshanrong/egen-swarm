@@ -101,6 +101,8 @@ function countdown(member: string, deadline: number) {
   add(clock, "strong", member);
   const remaining = add(clock, "span", "");
   function update() {
+    // A queued tick from an old request must not rewrite a stopped room.
+    if (!clock.isConnected) return;
     const left = deadline - Date.now();
     const windowLeft = replyWindow ? Math.min(left, replyWindow.end - performance.now()) : left;
     const skew = signer && left > 120_000;
@@ -116,6 +118,8 @@ function countdown(member: string, deadline: number) {
       ? say("Check device time", "请核对设备时间") : say("Check expired", "检查授权已过期");
     if (!seconds) {
       clearInterval(ticking);
+      const claim = !signer && state?.phase === "check" && main.querySelector('[data-step="claim"] p');
+      if (claim) claim.textContent = say("The approval window closed. No launch was recorded.", "授权窗口已关闭，尚无启动记录。");
       if (!signer || dial || (replyWindow && !ended)) {
         const face = byId(member === "Mira" ? "leftFace" : "rightFace");
         face.classList.remove("pending", "waiting");
@@ -1160,7 +1164,7 @@ function requester() {
     }[failure.failure];
     add(main, "h2", say("Collaboration interrupted", "协作已中断"), "interrupted");
     add(main, "p", message + say(" No retry. Save the outcome before ", " 不会重试。请在以下时间之前保存记录 ") + time(failure.until));
-    if (failure.history.draft.version || failure.history.checks.clean.started || failure.history.evidenceRequests) releaseDecision(main, say, failure.history, "live");
+    if (failure.history.draft.version || failure.history.checks.clean.started || failure.history.evidenceRequests || failure.history.checkClaim) releaseDecision(main, say, failure.history, "live");
     outcomeControls();
     add(details, "h2", say("No delivery", "未完成交付"));
     add(details, "p", say("Both agents have stopped. A check without a confirmed result remains unresolved. Earlier requests may still be billed.",
@@ -1317,7 +1321,7 @@ function requester() {
     const notice = add(main, "section", "", "awaitingRoom");
     notice.setAttribute("role", "status");
     showSubmission(notice);
-    if (state.history.draft.version || state.history.evidenceRequests) releaseDecision(main, say, state.history, "pending");
+    if (state.history.draft.version || state.history.evidenceRequests || state.history.checkClaim) releaseDecision(main, say, state.history, "pending");
     add(details, "p", say("Room expires at ", "房间到期时间 ") + time(until));
     return;
   }
@@ -1425,7 +1429,7 @@ function requester() {
     if (manualCheck === pending.request) add(main, "p", say("Automatic pickup paused for this check. If a reply is hidden, privately return the original request above to the same owner.",
       "仅暂停本次检查的自动收取。若签名回复被隐藏，请将上方原请求码私下发回给同一位所有者。"), "manualNotice");
   }
-  if (state.history.draft.version || state.history.checks.clean.started || state.history.evidenceRequests) {
+  if (state.history.draft.version || state.history.checks.clean.started || state.history.evidenceRequests || state.history.checkClaim) {
     releaseDecision(main, say, state.history, "live", state.outcomes.filter(o => o.verdict === "disputed").length);
   }
   if (phase === "review") {
@@ -1905,7 +1909,7 @@ function renderStoppedReview() {
   }
   add(box, "strong", say("What the agents established", "智能体确认了什么"));
   add(box, "small", say("Host record verified", "已核验主机记录"));
-  if (!stoppedReview.draft.version && !stoppedReview.checks.clean.started && !stoppedReview.evidenceRequests) {
+  if (!stoppedReview.draft.version && !stoppedReview.checks.clean.started && !stoppedReview.evidenceRequests && !stoppedReview.checkClaim) {
     add(box, "p", say("No draft or browser check was recorded before the stop.", "停止前没有提交初稿，也没有启动浏览器检查。"));
     return;
   }

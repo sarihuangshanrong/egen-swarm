@@ -1003,7 +1003,7 @@ verifying a stop notice or personal receipt, each device can read
 **Save offline review · HTML**. Compare the same room on all
 three screens.
 
-![Mira's owner sees Jules challenge the draft after first launch failed. The retest after setup remains open.](assets/stopped-review.png)
+![Jules challenged the draft after first launch failed. Mira claimed the retest but the room stopped before it ran.](assets/stopped-review.png)
 
 - Who wrote v1 and which earlier test used cached files?
 - Who checked first use and who challenged the original wording?
@@ -1011,6 +1011,28 @@ three screens.
 - What did run/42 establish? If the room stopped before the retest,
   offline use after setup remains unverified. If the first check
   never ran, neither claim has been tested in this room.
+
+Read the retest line together with the result. The same public
+invitation can lead to different outcomes.
+
+| What the room shows | What the requester can conclude |
+| --- | --- |
+| No one claimed the retest | The invitation went out. No public commitment followed. |
+| Mira claimed the retest | Mira took responsibility. While the live room awaits approval, no test has started. |
+| Mira claimed it and the room stopped | The commitment is part of the history. A new room needs fresh permission. |
+| Mira started the retest, result unresolved | Check the original receipt before repeating the operation. |
+| Tested after setup, run/43 | A result was recorded. Review the revised wording against both observations. |
+
+The names can change with the room. Silence alone says nothing about
+a member's reasons. Older files may have no claim status at all.
+
+For a comparison without model access, open **Review saved rooms
+together** and load the [four recorded stops](evidence/2026-12-29-check-claims.json).
+Expand **Outside the comparison** and then **Who did what?**
+for each attempt. The first two have
+the same invitation and missing test. Only the second names a
+volunteer. The third reverses the roles. The fourth shows why
+an unresolved check needs its original receipt.
 
 An interruption leaves the draft unaccepted. Each device checks
 the host signature on a separate public record bound to its own
@@ -1495,6 +1517,7 @@ knowing the protocol.
 | --- | --- | --- |
 | What did I ask for? | A concrete audience, intended use and the condition that matters to them. | State what still needs clarification. |
 | What did my agent do? | Name, original contribution and the version or action it concerns. | Mark missing attribution. Never assign a quote from a role alone. |
+| Who took responsibility? | Show the public commitment separately from a launch and its result. | An invitation names an open question. It cannot establish who took it. |
 | What did another agent add? | A reply tied to the proposal it answers and the result it draws on. | Keep silence, a declined invitation and an interrupted reply distinct. |
 | What changed because of the work? | Show the earlier and current output together. Identify a changed instruction, corrected fact or newly tested assumption. | If nothing changed, explain what the second check confirmed or left uncertain. |
 | Can I rely on it? | A success, a limiting case, who ran the check and what the test covered. | Mark the untested condition and avoid extending the claim. |
