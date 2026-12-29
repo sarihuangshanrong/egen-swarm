@@ -21,6 +21,7 @@ function fields(required: Shape, optional: Shape = {}): Rule {
 }
 const check = (ref: string) => fields({ started: count(2), observed: one(ref, null), unresolved: flag });
 const scope = one(null, "clean", "workaround");
+const slot = one(0, 1);
 const exported = fields({
   format: one("egen.owner-room.v1"), task: one("synthetic-offline-release"),
   origin: one("local", "scripted", "automated-gateway"), independentOwners: one("unverified"),
@@ -36,6 +37,7 @@ const exported = fields({
     usd: dollars, usdPerVerifiedDelivery: dollars },
     { usageStatus: one("unchecked", "refreshing", "unavailable", "checked") }),
 }, {
+  contributors: fields({ draft: slot, clean: slot, challenge: slot, workaround: slot }),
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
   failure: one("check-expired", "unexpected-observation", "check-interrupted", "member-interrupted", "room-error"),
@@ -57,6 +59,7 @@ function valid(value: unknown): value is Outcome {
     || (r.reviews && (r.reviews.confirmed + r.reviews.disputed > 2 || !r.verifiedDeliveries))) return false;
   const delivered = r.phase === "accepted" && r.enrolled === 2 && !r.withdrawals && !r.deniedCheck && !r.failure
     && !missing && r.draft.version === 2 && r.draft.accepted && r.draft.challenged && r.draft.supported;
+  if (r.contributors && (!delivered || r.contributors.draft === r.contributors.challenge)) return false;
   if (r.verifiedDeliveries !== Number(delivered) || i.usdPerVerifiedDelivery !== (delivered ? i.usd : null)
     || d.turns > d.configuredClients * 3
     || d.cancelled + d.failed > d.turns) return false;
@@ -219,14 +222,16 @@ export function preparePacket(value: unknown) {
 // Compare only validated observations. File order and object key order
 // are incidental here. Keep multiplicity, and never use this comparison
 // for the maintainer's review, which covers the exact original order.
-function observationSet(trials: Outcome[]) {
-  // A lookup state alone cannot establish a new trial. Keep it in the
-  // exact review basis, but ignore it for duplicate detection.
-  const rows = trials.map(trial => JSON.stringify(trial, (key, value) =>
-    key === "usageStatus" ? undefined :
-    value && typeof value === "object" && !Array.isArray(value)
+function observationSet(trials: Outcome[], withUsage = false) {
+  // Reconciliation can change match counts and estimates long after a run.
+  // The request count and price source still distinguish configurations.
+  const rows = trials.map(trial => {
+    const { attempts, pricing } = trial.inference;
+    const row = withUsage ? trial : { ...trial, inference: { attempts, pricing } };
+    return JSON.stringify(row, (_, value) => value && typeof value === "object" && !Array.isArray(value)
       ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
-      : value));
+      : value);
+  });
   return JSON.stringify(rows.sort());
 }
 
@@ -238,13 +243,15 @@ export function compareObservations(validated: { reviewed: boolean; result: Retu
   const records = validated.map(({ result }) => result);
   // One export can include an earlier comparison alongside new runs.
   // Compare each whole configuration independently, preserving every row.
-  const firstPacket = new Map<string, number>();
+  const firstPacket = new Map<string, { packet: number; trials: Outcome[] }>();
   const groups = records.flatMap((result, index) => groupOutcomes(result).map(trials => {
     const packet = index + 1;
     const key = observationSet(trials);
-    const sameTrialsAsPacket = firstPacket.get(key);
-    if (!sameTrialsAsPacket) firstPacket.set(key, packet);
-    return { packet, ...groupCost(trials), ...(sameTrialsAsPacket && { sameTrialsAsPacket }) };
+    const first = firstPacket.get(key);
+    if (!first) firstPacket.set(key, { packet, trials });
+    const changed = first && observationSet(first.trials, true) !== observationSet(trials, true);
+    return { packet, ...groupCost(trials), ...(first && { sameTrialsAsPacket: first.packet }),
+      ...(changed && { usageChanged: true }) };
   }));
   const sharedOnce = expected.filter(id => groups.every(({ coverage: c }) =>
     !c.missing.includes(id) && !c.repeated.includes(id) && !c.unknownReads.includes(id)));

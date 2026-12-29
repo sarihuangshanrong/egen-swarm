@@ -35,6 +35,7 @@ export interface Receipt {
   tokens?: number;
   jevInput?: { model: string; tokens: number; day: string };
   completed?: boolean;
+  outputLimitReached?: true;
 }
 
 function account(receipt: Receipt | undefined, response: {
@@ -43,6 +44,7 @@ function account(receipt: Receipt | undefined, response: {
   if (!receipt) return;
   receipt.responseId = response.responseId;
   receipt.completed = response.stopReason === "stop";
+  if (response.stopReason === "length") receipt.outputLimitReached = true;
   if (response.usage && response.usage.totalTokens > 0) receipt.tokens = response.usage.totalTokens;
 }
 
@@ -51,7 +53,7 @@ export interface PiEngine {
   model: Model<string>;
   streamFn: StreamFn;
   /** Some providers count reasoning against the same limit as the decision. */
-  completionLimit?: 16 | 128;
+  completionLimit?: 16 | 128 | 1024;
 }
 
 export interface AttentionPermit {

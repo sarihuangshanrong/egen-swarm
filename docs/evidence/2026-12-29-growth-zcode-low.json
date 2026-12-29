@@ -1,0 +1,164 @@
+{
+  "started": "2026-12-29T03:24:18.579Z",
+  "requestLimits": {
+    "pi": 24,
+    "jev": 0
+  },
+  "shortfall": {},
+  "maxOutputTokens": 1024,
+  "reasoningEffort": "low",
+  "experiment": "growth",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "scope": "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.",
+  "meter": {
+    "attempts": 5,
+    "matched": 4,
+    "reads": 1,
+    "elapsedMs": 1119
+  },
+  "deadlineMs": 15000,
+  "interrupted": true,
+  "summary": {
+    "fresh": {
+      "cases": 1,
+      "correct": 1,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 557,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000205
+    },
+    "retained": {
+      "cases": 2,
+      "correct": 1,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 1,
+      "piCalls": 2,
+      "jevCalls": 0,
+      "incomplete": 1,
+      "piTokens": null,
+      "jevTokens": 0,
+      "estimatedModelUsd": null
+    },
+    "forgotten": {
+      "cases": 1,
+      "correct": 1,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 514,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000187
+    },
+    "lookup": {
+      "cases": 1,
+      "correct": 1,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 328,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000104
+    }
+  },
+  "complete": false,
+  "trials": [
+    {
+      "caseId": "Atlas",
+      "condition": "fresh",
+      "sourceFound": false,
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 5993,
+      "piEstimatesUsd": [
+        0.000205
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 557,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000205
+    },
+    {
+      "caseId": "Atlas",
+      "condition": "retained",
+      "sourceFound": true,
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 4600,
+      "piEstimatesUsd": [
+        0.000118
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 360,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000118
+    },
+    {
+      "caseId": "Atlas",
+      "condition": "forgotten",
+      "sourceFound": false,
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 6148,
+      "piEstimatesUsd": [
+        0.000187
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 514,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000187
+    },
+    {
+      "caseId": "Atlas",
+      "condition": "lookup",
+      "sourceFound": true,
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 4527,
+      "piEstimatesUsd": [
+        0.000104
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 328,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000104
+    },
+    {
+      "caseId": "Reed",
+      "condition": "retained",
+      "sourceFound": true,
+      "expected": "wait",
+      "actual": "uncertain",
+      "wallMs": 15004,
+      "piEstimatesUsd": [
+        null
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 1,
+      "piTokens": null,
+      "jevTokens": 0,
+      "estimatedModelUsd": null
+    }
+  ]
+}

@@ -8,7 +8,7 @@ const model = "zcode/GLM-5.3-Flash";
 const fault = process.env.EGEN_TEST_FAULT;
 const calls: string[] = [];
 process.on("exit", () => writeFileSync("calls.json", JSON.stringify(calls)));
-globalThis.fetch = async input => {
+globalThis.fetch = async (input, init) => {
   const url = String(input);
   if (url === "http://127.0.0.1:1/v1/models") return Response.json({ data: [{ id: model }] });
   if (url.endsWith("/systemone")) {
@@ -27,11 +27,22 @@ globalThis.fetch = async input => {
   }
   if (url === "http://127.0.0.1:1/v1/chat/completions") {
     calls.push("pi");
-    if (fault === "meter") writeFileSync("sent.json", JSON.stringify(calls));
-    const truncated = fault === "truncated" || fault === "truncate-at-" + calls.length
+    const effort = fault === "low" || fault === "none" ? fault : undefined;
+    const limitTest = fault === "needs-129" || fault === "short-fifth" || !!effort;
+    if (fault === "meter" || limitTest) writeFileSync("sent.json", JSON.stringify(calls));
+    const body = limitTest && JSON.parse(String(init?.body));
+    if (limitTest && (body.reasoning_effort !== effort
+      || body.messages.some((m: { content: unknown }) => JSON.stringify(m.content).includes("private marker")))) {
+      throw new Error("Unexpected transfer options");
+    }
+    const limit = body.max_tokens;
+    const capped = limitTest && (limit < 129 || (fault === "short-fifth" && calls.length === 5));
+    const truncated = capped || fault === "truncated" || fault === "truncate-at-" + calls.length
       || (fault === "escalation" && calls.includes("jev"));
     const choices = [{ index: 0, delta: { role: "assistant", content: fault === "maximum" ? "wait" : "wake" }, finish_reason: truncated ? "length" : "stop" }];
-    return new Response("data: " + JSON.stringify({ id: "sensitive-id-" + calls.length, model, choices })
+    const tokens = capped ? limit : 129;
+    const usage = limitTest ? { prompt_tokens: 94, completion_tokens: tokens, total_tokens: 94 + tokens } : undefined;
+    return new Response("data: " + JSON.stringify({ id: "sensitive-id-" + calls.length, model, choices, usage })
       + "\n\ndata: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
   }
   calls.push("unexpected");

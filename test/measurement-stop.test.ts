@@ -119,6 +119,37 @@ test("ES-13: interrupted transfer preserves only the attempted prefix", t => {
   }
 });
 
+test("Transfer output limits are explicit and never retry a billed truncation", t => {
+  const flags = ["--max-pi=24", "--max-jev=0"];
+  const large = [...flags, "--max-output=1024"];
+  const runs = [
+    runExperiment(t, "growth", "needs-129", flags, 1, "immediate"),
+    runExperiment(t, "growth", "needs-129", large, 0, "immediate"),
+    runExperiment(t, "growth", "short-fifth", large, 1, "immediate"),
+    runExperiment(t, "growth", "low", [...large, "--effort=low"], 0, "immediate"),
+    runExperiment(t, "growth", "none", [...large, "--effort=none"], 0, "immediate"),
+  ];
+  for (const [i, { report, calls }] of runs.entries()) {
+    const count = [1, 24, 5, 24, 24][i]!;
+    assert.equal(report.reasoningEffort, i === 3 ? "low" : i === 4 ? "none" : undefined);
+    const limit = i === 0 ? 128 : 1024;
+    assert.equal(report.maxOutputTokens, limit);
+    assert.equal(report.inference, "simulated");
+    assert.deepEqual(calls, Array(count).fill("pi"));
+    assert.equal(report.trials.length, count);
+    assert.equal(report.meter.matched, count);
+    assert.equal(report.complete, count === 24);
+    const last = report.trials.at(-1);
+    assert.equal(last.piTokens, 94 + (count === 24 ? 129 : limit));
+    assert.equal(last.outputLimitReached, count === 24 ? undefined : true);
+    assert.equal(last.estimatedModelUsd, 0.002);
+    const dir = mkdtempSync(join(tmpdir(), "egen-transfer-limit-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(join(dir, "growth.json"), JSON.stringify(report));
+    assert.throws(() => evidence(dir, "| 7 · Continuity | Verified |"), /Missing complete transfer/);
+  }
+});
+
 test("The whole experiment must fit each supplied request allowance before either backend starts", t => {
   const cwd = mkdtempSync(join(tmpdir(), "egen-allowance-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
@@ -141,6 +172,11 @@ test("The whole experiment must fit each supplied request allowance before eithe
   assert.deepEqual(short.requestLimits, { jev: 7 });
   assert.deepEqual(JSON.parse(run("mixed", ["--max-jev=8", "--max-pi=16", "--plan"], 0)).shortfall, {});
   assert.deepEqual(JSON.parse(run("growth", ["--plan", "--max-jev=0", "--max-pi=24"], 0)).shortfall, {});
+  assert.equal(JSON.parse(run("growth", ["--plan", "--max-output=1024"], 0)).maxOutputTokens, 1024);
+  assert.equal(JSON.parse(run("growth", ["--max-pi=23", "--max-output=1024"], 1)).shortfall.pi, 1);
+  assert.match(run("paired", ["--max-output=1024"], 1), /Choose/);
+  assert.match(run("paired", ["--effort=low"], 1), /Choose/);
+  assert.match(run("growth", ["--max-output=4096"], 1), /Choose/);
   for (const experiment of ["mixed", "paired", "history", "baseline", "growth"]) {
     const out = JSON.parse(run(experiment, ["--max-jev=7", "--max-pi=0"], 1));
     assert.equal(out.inference, "none");

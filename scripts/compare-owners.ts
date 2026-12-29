@@ -11,7 +11,10 @@ try {
   console.log(JSON.stringify(comparison, null, 2));
   console.error("Case coverage only. Verify owner independence, problem quality and pricing separately.");
   if (comparison.distinctConfigurations < 2) console.error("Supply at least two distinct configurations.");
-  if (comparison.repeatedPackets.length) console.error("Identical trial sets found. Check the original records before counting separate runs.");
+  if (comparison.repeatedPackets.length) console.error("Repeated trial sets found. Check the original records before counting separate runs.");
+  if (comparison.groups.some(g => g.usageChanged)) {
+    console.error("Usage or price changed for the same observations. Check both exports before counting charges.");
+  }
   if (comparison.groups.some(g => g.sameTrialsAsPacket && !comparison.repeatedPackets.includes(g.packet))) {
     console.error("A configuration group repeats an earlier packet's trials. Check sameTrialsAsPacket before counting runs.");
   }

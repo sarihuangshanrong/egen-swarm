@@ -1,0 +1,94 @@
+{
+  "started": "2026-12-29T03:15:54.109Z",
+  "requestLimits": {
+    "pi": 24,
+    "jev": 0
+  },
+  "shortfall": {},
+  "experiment": "growth",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "scope": "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.",
+  "meter": {
+    "attempts": 1,
+    "matched": 1,
+    "reads": 1,
+    "elapsedMs": 1381
+  },
+  "deadlineMs": 15000,
+  "interrupted": true,
+  "summary": {
+    "fresh": {
+      "cases": 1,
+      "correct": 0,
+      "missed": 1,
+      "unnecessary": 0,
+      "uncertain": 1,
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 1,
+      "piTokens": 222,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000065
+    },
+    "retained": {
+      "cases": 0,
+      "correct": 0,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    "forgotten": {
+      "cases": 0,
+      "correct": 0,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    "lookup": {
+      "cases": 0,
+      "correct": 0,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    }
+  },
+  "complete": false,
+  "trials": [
+    {
+      "caseId": "Atlas",
+      "condition": "fresh",
+      "sourceFound": false,
+      "expected": "wake",
+      "actual": "uncertain",
+      "wallMs": 2232,
+      "piEstimatesUsd": [
+        0.000065
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 1,
+      "piTokens": 222,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000065
+    }
+  ]
+}

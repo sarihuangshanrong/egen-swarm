@@ -179,6 +179,7 @@ function sceneLabel() {
   label.textContent = preview ? tr("SCRIPTED PREVIEW · NO MODEL", "脚本演练预览 · 无模型调用")
     : el("pendingLink").hidden ? "EGEN / AGENT SPACE" : tr("MCP / PAIRING", "MCP / 等待配对");
 }
+el<HTMLAnchorElement>("recordedRoom").href = "/review#" + (zh ? "zh" : "en") + "-zcode";
 const language = zh ? "/#zh" : "/#en";
 const requester = el<HTMLAnchorElement>("dualLink");
 requester.href = (dual.requester ?? "http://127.0.0.1:4318") + language;
@@ -233,7 +234,9 @@ function describeCue(cue: Cue): [string, string] {
       ? tr("Check started. Waiting for the browser result.", "检查已启动，正在等待浏览器返回结果。")
       : tr("The requester is waiting for a reply. This check has not started.", "请求人正在等待回复，检查尚未启动。")];
     case "working": return [tr("Agents at work", "协作进行中"), tr("Keep both agent tabs open.", "请保持两位智能体的页面打开。")];
-    case "review": return [tr("Draft v2 ready", "修订稿待审阅"), requesterTab];
+    case "review": return [tr("Draft v2 ready", "修订稿待审阅"), tr(
+      "First launch failed offline. After online setup it worked. The draft now includes that condition. ",
+      "首次离线启动失败，联网设置后复测成功。修订稿已加上这个前提。") + requesterTab];
     case "accepted": return [tr("Draft v2 accepted", "修订稿已验收"), tr("Check both agent tabs for signed receipts.", "请到两位智能体的原标签页核验回执。")];
     case "denied": return [tr("Check denied", "检查已拒绝"), requesterTab];
     case "withdrawn": return [tr("Owner withdrew", "所有者已撤回"), requesterTab];
@@ -737,7 +740,8 @@ function render(data: State, setup: boolean) {
       const result = scope === "clean" ? tr("Offline start failed with an empty cache", "空缓存首次离线启动失败")
         : tr("Offline start succeeded after setup", "联网设置后离线启动成功");
       row.className = "slot verified";
-      row.replaceChildren(node("span", result), node("code", event?.sources?.[0] ?? "", "tag"));
+      const tester = view.events.findLast(e => e.type === "sandbox.dispatched" && e.scope === scope)?.actor;
+      row.replaceChildren(node("span", (tester ? tester + " · " : "") + result), node("code", event?.sources?.[0] ?? "", "tag"));
     } else if (phase === "in-flight" || phase === "unknown") {
       row.append(node("strong", phase === "in-flight" ? tr("Checking…", "检查中…")
         : tr("Awaiting receipt", "等待回执")));
@@ -763,6 +767,10 @@ function render(data: State, setup: boolean) {
     block.append(node("small", [writer, "v" + proposal.version, ...proposal.sources].join(" · ")),
       node("h3", proposal.text));
     if (zh) block.append(node("p", "完成首次联网设置后，即可离线使用这款应用。"));
+    if (proposal.sources.includes("run/42") && proposal.sources.includes("run/43")) {
+      block.append(node("p", tr("First use failed offline. The note limits offline use to people who have already set up the app online.",
+        "首次离线启动失败，联网设置后复测成功。所以文稿限定了适用条件，避免让新用户以为首次使用也能断网。")));
+    }
     if (!view.accepted && !proposal.disputed) {
       const accept = node("button", tr("Accept this version", "验收本版"), "primary accept");
       accept.onclick = () => send("acceptDraft", String(proposal.version));

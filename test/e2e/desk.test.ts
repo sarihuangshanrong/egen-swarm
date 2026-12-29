@@ -543,6 +543,13 @@ for (const width of [1280, 320]) {
       if (r.method() === "POST" && r.postDataJSON().action !== "state") errors.push("mutation");
     });
     await page.goto(desk.url);
+    const opened = page.waitForEvent("popup");
+    await page.locator("#recordedRoom").press("Enter");
+    const recording = await opened;
+    await recording.waitForSelector("#story .decision", { timeout: 5000 });
+    assert.match(await recording.innerText("h1"), phone ? /离线/ : /offline/);
+    assert.equal(await recording.evaluate(() => window.opener === null), true);
+    await recording.close();
     await page.locator("#watch").press("Enter");
     const stage = page.locator("#theater");
     const step = page.locator("#storyStep");

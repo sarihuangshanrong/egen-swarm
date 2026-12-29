@@ -330,3 +330,5 @@ Feature: Learning together without forcing agreement
     Then the comparison retains every attempted judgment including the failure
     And no further request starts
     And a partial set cannot establish a benefit from recall
+    And an output limit interruption keeps its charge without an automatic retry
+    And a higher output limit applies only to an explicitly selected comparison

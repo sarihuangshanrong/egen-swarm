@@ -1,3 +1,4 @@
+import { reviewPage } from "./owners.ts";
 import { simulate } from "../src/simulation.ts";
 import { portraits } from "../web/portraits.ts";
 import { readFileSync } from "node:fs";
@@ -40,6 +41,7 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
       + '" data-mira="' + Mira + '" data-jules="' + Jules + '"');
   }
   let room: ReturnType<typeof deskRoom>;
+  let review: ReturnType<typeof reviewPage> | undefined;
   let confirming = false;
   const assets = new Map<string, [string, string | Buffer]>([
     ["/", ["text/html", page]],
@@ -66,6 +68,12 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
     res.setHeader("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'");
     const fail = (code = 403) => res.writeHead(code).end();
     if (req.headers.host !== host) return fail();
+    if (req.method === "GET" && req.url === "/review") {
+      try { review ??= reviewPage(); } catch { return fail(500); }
+      res.setHeader("Content-Security-Policy", review.policy);
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(review.body);
+      return;
+    }
     const asset = assets.get(req.url!);
     if (req.method === "GET" && asset) {
       res.writeHead(200, { "content-type": asset[0] + "; charset=utf-8" }).end(asset[1]);

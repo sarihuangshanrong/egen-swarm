@@ -62,6 +62,11 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
   const accepted = phase === "accepted" && view.accepted === 2 && last?.type === "draft.accepted"
     && last.actor === "Ada" && citesBoth(last.sources) && events.filter(e => e.type === "draft.accepted").length === 1;
   const delivered = accepted && supported && enrolled === 2 && !withdrawals && !deniedCheck;
+  // Fixed public fixture slots only. A challenger need not have run either check.
+  const slot = (actor?: string) => actor === "Mira" ? 0 as const : actor === "Jules" ? 1 as const : null;
+  const checker = (scope: Check) => slot(events.find(e => e.type === "sandbox.dispatched" && e.scope === scope)?.actor);
+  const contributors = { draft: slot(writer), clean: checker("clean"),
+    challenge: slot(challenge?.actor), workaround: checker("workaround") };
   const usage = models?.usage;
   const attempts = usage?.attempts ?? 0;
   const matched = usage?.matched ?? 0;
@@ -84,6 +89,7 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
     checks: { clean, workaround, missing },
     draft: { version: draft?.version ?? null, challenged, supported, accepted },
     verifiedDeliveries: Number(delivered),
+    ...(delivered && !Object.values(contributors).includes(null) && { contributors }),
     ...(devices && { devices: devices.routes }),
     decisions: devices ? { configuredClients: Object.keys(devices.routes).length, turns: devices.turns,
       failed: devices.failed, cancelled: devices.cancelled } : { configuredClients: models?.members.length ?? 0, turns: models?.turns ?? 0,

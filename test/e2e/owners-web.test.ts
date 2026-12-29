@@ -593,6 +593,13 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await second.click("#allow");
       await submit(await second.inputValue("#output"));
       await host.locator("#accept").waitFor();
+      const reasoning = await host.innerText("#main .decision");
+      assert.match(reasoning, /The app works offline.*run\/42.*empty cache.*run\/43.*After the initial online setup/s);
+      assert.match(reasoning, /unpublished|won.t publish/i);
+      if (outcome === "clarify") {
+        assert.match(await host.innerText('#main [data-step="clean"]'), /Mira/);
+        assert.match(await host.innerText('#main [data-step="challenge"]'), /Jules/);
+      }
       assert.equal(await host.innerText("#sources"), "run/42 · run/43");
       assert.match(await host.innerText("#details"), /First use needs a connection/);
       assert.doesNotMatch(await host.innerText("#details"), /Owner-|[a-f0-9]{64}|ticket|approval/);
@@ -840,19 +847,55 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.match((await response).headers()["content-security-policy"]!, /connect-src 'none'/);
     await page.waitForSelector("article");
     assert.equal(await page.evaluate(() => window.opener === null), true);
-    assert.equal(new URL(page.url()).hash, "#" + lang);
+    assert.equal(new URL(page.url()).hash, "#" + lang + "-zcode");
+    assert.ok(await page.locator("#story .decision").isVisible());
     loaded = true;
     await context.setOffline(true);
     const content = () => page.innerText("#results");
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
       && [...document.querySelectorAll("td button")].every(b => b.scrollWidth <= b.clientWidth + 1));
     assert.ok(await fits());
+    await page.locator("#example").press("Enter");
+    await page.waitForSelector("[data-example=true]");
     assert.equal(await page.locator("[data-example=true]").count(), 1);
     assert.equal(await page.locator("td button.stop").count(), 12);
     assert.match(await content(), /10\/10/);
     assert.match(await content(), /Operator review is missing|尚缺人工评审/);
+    await page.locator("#zcode").press("Enter");
+    await page.locator(".recordings button").first().waitFor();
+    assert.match(await page.innerText("#source"), /ZCode/i);
+    assert.match(await page.innerText("h1"), /offline|离线/);
+    const story = page.locator("#story .decision");
+    assert.ok(await story.isVisible());
+    assert.match(await story.innerText(), /The app works offline|这款应用可以离线使用/);
+    assert.match(await story.innerText(), /empty cache|空缓存/);
+    assert.match(await story.innerText(), /run\/41.*run\/42.*run\/43/s);
+    assert.match(await story.innerText(), /After the initial online setup|首次联网设置后/);
+    assert.match(await story.innerText(), /unpublished|未发布/i);
+    assert.match(await page.innerText("#next"), /automated|自动/);
+    assert.match(await content(), /8\/10/);
+    assert.equal(await page.locator("td [data-issue=true]").count(), 2);
+    for (const [index, price] of ["0.000693", "0.000412"].entries()) {
+      await page.locator(".recordings button").nth(index).press("Enter");
+      const writer = index ? "Jules" : "Mira", checker = index ? "Mira" : "Jules";
+      for (const step of ["draft", "clean", "challenge", "workaround", "revision"]) {
+        assert.equal(await story.locator('[data-step="' + step + '"] b').first().innerText(),
+          step === "draft" || step === "revision" ? writer : checker);
+      }
+      const note = await page.innerText(".insight");
+      assert.ok(note.includes(price));
+      assert.match(note, /run\/42.*run\/43/);
+      assert.match(note, /4\/4/);
+      assert.ok(await fits());
+    }
+    await page.locator(".recordings .gap").press("Enter");
+    assert.match(await page.innerText("#story"), /No one volunteered|无人认领/);
+    assert.doesNotMatch(await page.innerText("#story"), /run\/42|run\/43|Accepted locally|已在本机验收/);
+    assert.ok(await fits());
     await page.locator("#interruptions").press("Enter");
     await page.waitForSelector(".unclassified[open] li");
+    assert.equal(await page.locator(".recordings").count(), 0);
+    assert.equal(await page.locator("#story .decision").count(), 0);
     assert.equal(await page.locator("[data-example=true]").count(), 1);
     assert.equal(await page.locator(".unclassified li").count(), 6);
     assert.equal(await page.locator("td [data-issue=true]").count(), 10);
@@ -985,6 +1028,10 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.match(statuses[3]!, /Usage matched 0\/2|用量匹配 0\/2/);
     assert.doesNotMatch(await content(), /USD 0/);
     assert.ok(await fits());
+    await pick(disputed);
+    assert.match(await first.locator(".decision").innerText(), /Unrecorded agent|未记录执行者/);
+    assert.match(await first.locator(".decision .contested").innerText(), /dispute|异议/);
+    assert.doesNotMatch(await first.locator(".decision").innerText(), /Mira|Jules/);
     const partial = { started: devices.started, ...ownerField([unknown]) };
     await pick(partial);
     assert.equal(await page.locator(".unclassified").count(), 0);
@@ -1016,6 +1063,16 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     await first.locator('[data-case="forward/accepted"]').click();
     assert.match(await first.locator(".insight").innerText(), /Usage matched 3\/4|用量匹配 3\/4/);
     const reviewed = { started: rules.started, ...ownerField(local) };
+    const previous = { started: rules.started, ...ownerField([missing]) };
+    for (const pair of [[reviewed, previous], [previous, reviewed]]) {
+      await pick(...pair);
+      assert.match(await page.innerText("#headline"), /Repeated group|配置组重复/);
+      assert.equal(await page.locator("article").count(), 3);
+      assert.equal(await page.locator(".notes").getByText(/Usage or price changed|用量或价格有变化/).count(), 1);
+      assert.match(await content(), /USD 0\.004/);
+      assert.match(await content(), /cost per delivery are unknown|交付费用未知/);
+      assert.ok(await fits());
+    }
     const review = { basis: reviewed.basis, authenticatedOwners: 2, independentlyProvisioned: true,
       isolatedRuntimes: true, unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,
       noDisclosure: true, disputes: "none" };

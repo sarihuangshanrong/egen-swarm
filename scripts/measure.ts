@@ -8,7 +8,7 @@ import { decisionFindings, deliverDecision } from "./decision-findings.ts";
 import { simulate, type SimulationReport } from "../src/simulation.ts";
 import { jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { routes } from "../src/magpie-routes.ts";
-import { inspectRoute, MagpieError, magpieEngine } from "../src/magpie.ts";
+import { defaultCompletionLimit, inspectRoute, MagpieError, magpieEngine } from "../src/magpie.ts";
 import { compareRelease, modelPriceMatches, reconcilePrices, summarize, usage } from "./metrics.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, mixed } from "./mixed.ts";
 import { outcome, verifiedRelease, releaseDeadlineMs } from "./release-attention.ts";
@@ -34,12 +34,14 @@ if (!option || (offline && flags.length) || (!offline && !maximumRequests)
   process.exit(1);
 }
 const requestLimits: { jev?: number; pi?: number } = {};
+const zcodeTransfer = option === "--growth" && flags.includes("--zcode");
 for (const flag of flags) {
+  if (zcodeTransfer && ["--max-output=1024", "--effort=low", "--effort=none"].includes(flag)) continue;
   if (flag === "--jev-pricing=typesafe" && maximumRequests?.jev) continue;
   if (flag === "--plan" || flag === "--zcode") continue;
   const match = /^--max-(jev|pi)=(0|[1-9][0-9]*)$/.exec(flag);
   if (!match || !Number.isSafeInteger(Number(match[2]))) {
-    console.error("Choose --plan, --zcode, --jev-pricing=typesafe, --max-jev=N or --max-pi=N. Limits must be nonnegative integers.");
+    console.error("Choose --plan, --zcode, --jev-pricing=typesafe, --max-jev=N or --max-pi=N. Only --growth --zcode accepts --max-output=1024 or --effort=low|none.");
     process.exit(1);
   }
   requestLimits[match[1] === "jev" ? "jev" : "pi"] = Number(match[2]);
@@ -52,14 +54,17 @@ for (const backend of ["jev", "pi"] as const) {
   }
 }
 const fits = !Object.keys(shortfall).length;
-const budget = Object.keys(requestLimits).length ? { requestLimits, shortfall } : {};
+const maxOutputTokens = flags.includes("--max-output=1024") ? 1024 : defaultCompletionLimit;
+const reasoningEffort = flags.includes("--effort=low") ? "low" : flags.includes("--effort=none") ? "none" : undefined;
+const budget = { ...(Object.keys(requestLimits).length && { requestLimits, shortfall }),
+  ...(option === "--growth" && { maxOutputTokens, reasoningEffort }) };
 if (!fits && !flags.includes("--plan")) {
   console.error(JSON.stringify({ experiment: option.slice(2), maximumRequests, ...budget,
     inference: "none", error: "Insufficient request allowance for the full comparison" }));
   process.exit(1);
 }
 const provider = flags.includes("--zcode") ? "zcode" : "zhipu";
-const engine = () => magpieEngine(undefined, undefined, provider);
+const engine = () => magpieEngine(undefined, undefined, provider, maxOutputTokens, reasoningEffort);
 const usesJev = Boolean(maximumRequests?.jev);
 const { key: jevKey, rate } = usesJev ? jevConfig() : { key: undefined, rate: undefined };
 const byInput = flags.includes("--jev-pricing=typesafe");

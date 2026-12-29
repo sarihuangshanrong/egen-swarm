@@ -16,11 +16,12 @@
   <main>
     <section class="hero">
       <div>
-        <small>EGEN &nbsp;/&nbsp; MIRA + JULES</small>
+        <small id="eyebrow">EGEN &nbsp;/&nbsp; MIRA + JULES</small>
         <h1></h1><p id="guide"></p>
         <div class="actions">
           <button id="choose"></button>
           <input type="file" accept=".json,application/json" id="files" multiple hidden>
+          <button id="zcode"></button>
           <button id="example"></button>
           <button id="interruptions"></button>
           <button id="clear" hidden></button>
@@ -33,6 +34,7 @@
     </section>
     <p id="message" role="status"></p>
     <section id="results" hidden>
+      <section id="story" hidden></section>
       <div class="overview"><small id="source"></small><h2 id="headline"></h2><p id="next"></p></div>
       <div id="groups"></div>
     </section>

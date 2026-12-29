@@ -17,6 +17,13 @@ test("Owner field review keeps automated observations separate from the human as
     const started = new Date().toISOString();
     const report = ownerField(trials);
     assert.ok(report.complete);
+    const credits = trials[0]!.contributors!;
+    assert.deepEqual(credits, { draft: 0, clean: 1, challenge: 1, workaround: 1 });
+    assert.deepEqual(trials[5]!.contributors, { draft: 1, clean: 0, challenge: 0, workaround: 0 });
+    assert.throws(() => ownerField([{ ...trials[2], contributors: credits }]));
+    for (const change of [{ clean: 2 }, { challenge: 0 }, { extra: "ignored" }, { draft: "name" }]) {
+      assert.throws(() => ownerField([{ ...trials[0], contributors: { ...credits, ...change } }]));
+    }
     assert.deepEqual(report.summary, {
       attempts: 10, verified: 4, missingChecks: 12, launches: 8, elapsedMs: report.summary.elapsedMs,
       disputed: 0, confirmed: 8, usd: 0, usdPerVerifiedDelivery: 0, automated: 10, twoClientDeliveries: 0,
@@ -220,6 +227,30 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.ok(prices.completeCoverage && !prices.pricesComplete);
     assert.equal(prices.groups[1]!.usd, null);
     assert.equal(prices.groups[1]!.unpricedRooms, 1);
+    const before = structuredClone(priced).reverse();
+    const correction = structuredClone(priced);
+    for (const row of before) {
+      row.inference.matched = 0;
+      row.inference.usd = row.inference.usdPerVerifiedDelivery = null;
+      row.inference.usageStatus = "unchecked";
+    }
+    for (const row of correction) {
+      row.inference.usd! *= 2;
+      if (row.verifiedDeliveries) row.inference.usdPerVerifiedDelivery = row.inference.usd;
+    }
+    const snapshots = compareOwners([rules, packet(before), packet(unpriced), clients, packet(correction)]);
+    assert.ok(!snapshots.completeCoverage);
+    assert.deepEqual(snapshots.repeatedPackets, [3, 4, 5]);
+    assert.deepEqual(snapshots.groups.map(g => g.sameTrialsAsPacket), [undefined, undefined, 2, 2, 2]);
+    assert.deepEqual(snapshots.groups.map(g => !!g.usageChanged), [false, false, true, true, true]);
+    assert.deepEqual(snapshots.groups.map(g => g.usd), [0, null, null, clients.summary.usd, clients.summary.usd! * 2]);
+    assert.equal(snapshots.sharedOnce.length, 10);
+    const fewer = structuredClone(before);
+    fewer[0]!.inference.attempts = fewer[0]!.inference.attempts! - 1;
+    assert.ok(compareOwners([rules, packet(fewer), clients]).completeCoverage);
+    const corrected = compareOwners([clients, packet(correction)]);
+    assert.ok(!corrected.completeCoverage && corrected.pricesComplete && corrected.groups[1]!.usageChanged);
+    assert.ok(!copies.groups[2]!.usageChanged);
     const abnormal = structuredClone(unpriced);
     delete abnormal[0]!.exercise!.otherStatusReads;
     abnormal[1]!.exercise!.otherStatusReads = 1;
@@ -262,8 +293,8 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     const root = mkdtempSync(join(tmpdir(), "egen-comparison-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const command = join(import.meta.dirname, "../scripts/compare-owners.ts");
-    const run = (value: unknown) => {
-      writeFileSync(join(root, "one.json"), JSON.stringify(rules));
+    const run = (value: unknown, first = rules) => {
+      writeFileSync(join(root, "one.json"), JSON.stringify(first));
       writeFileSync(join(root, "two.json"), JSON.stringify(value));
       return spawnSync(process.execPath, [command, "one.json", "two.json"], { cwd: root, encoding: "utf8", timeout: 5000 });
     };
@@ -275,6 +306,15 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.equal(repeatedGroup.status, 1);
     assert.equal(JSON.parse(repeatedGroup.stdout).groups[1].sameTrialsAsPacket, 1);
     assert.match(repeatedGroup.stderr, /configuration group/);
+    for (const pair of [[packet(before), bundled], [bundled, packet(before)]] as const) {
+      const changed = run(pair[1], pair[0]);
+      assert.equal(changed.status, 1);
+      assert.match(changed.stderr, /usage or price/i);
+      const result = JSON.parse(changed.stdout);
+      assert.equal(result.groups[2].sameTrialsAsPacket, 1);
+      assert.equal(result.groups[2].usageChanged, true);
+      assert.deepEqual(result.repeatedPackets, []);
+    }
     for (const invalid of [{ ...clients, summary: { ...clients.summary, verified: 100 } }, { ...clients, code: "hidden-code" }]) {
       const bad = run(invalid);
       assert.equal(bad.status, 1);

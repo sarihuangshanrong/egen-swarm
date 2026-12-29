@@ -7,18 +7,25 @@ import { checkBrowser } from "./desk-browser.ts";
 import { clientsAvailable } from "./desk-mlx.ts";
 import { zcodeEngine } from "./desk-model.ts";
 import { deskUsage } from "./desk-usage.ts";
+import { caseId } from "./owner-observations.ts";
 import { ownerRoom } from "./owner-room.ts";
-import { ownerCosts, ownerField } from "./owner-field.ts";
+import { compareOwners, ownerCosts, ownerField } from "./owner-field.ts";
 import { startOwners } from "./owners.ts";
 
-// Standalone synthetic experiment. The only live option requires explicit
+// Standalone synthetic experiment. Live options require explicit
 // account authorization. No active desk, owner or saved room is used.
 const args = process.argv.slice(2);
-const live = args.length === 1 && args[0] === "--live";
+const reverse = args[1] === "--reverse";
+const extra = args.slice(reverse ? 2 : 1);
+const scenario = extra[0]?.match(/^--case=(recovered|withdrawn|denied|expired)$/)?.[1];
+const halt = !!scenario && scenario !== "recovered";
+const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!scenario);
+const live = (args.length === 1 && args[0] === "--live") || (review && args[0] === "--live-review");
 const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
 const withdraw = args.length === 1 && args[0] === "--withdraw";
-assert.ok(!args.length || live || control || clarify || withdraw, "Use --control, --clarify, --withdraw or --live separately");
+assert.ok(!args.length || live || review || control || clarify || withdraw,
+  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse and --case=recovered|withdrawn|denied|expired");
 let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
@@ -35,7 +42,7 @@ const gateway = createServer(async (req, res) => {
   assert.equal(messages[0].role, "user");
   const prompt = messages[0].content;
   assert.doesNotMatch(prompt, /run\/4|[a-f0-9-]{36}|Mira|Jules|user|owner|key|session|failed|succeeded/i);
-  const wait = (control || clarify) && prompts.length === 2;
+  const wait = (control || clarify || review) && prompts.length === 2;
   if (wait) assert.match(prompt, /fresh installation/);
   prompts.push(prompt);
   if (withdraw) {
@@ -65,6 +72,8 @@ let room: Awaited<ReturnType<typeof ownerRoom>> | undefined;
 const start = performance.now();
 const members = ["Mira", "Jules"] as const;
 let reachedReview = false;
+const gaps: string[] = [];
+let beforeLookup: ReturnType<typeof ownerField> | undefined;
 try {
   browser = await launchChrome();
   const owners = new Map<string, Awaited<ReturnType<typeof browser.newPage>>>();
@@ -80,7 +89,8 @@ try {
     checks.push(scope);
     return checkBrowser(scope, signal);
   }, Date.now, { members: [...members], engine }, live ? "automated-gateway" : "scripted");
-  for (const { name, request } of room.state().invitations) {
+  const invitations = room.state().invitations;
+  for (const { name, request } of reverse ? invitations.toReversed() : invitations) {
     const page = owners.get(name)!;
     await page.fill("#code", request);
     await page.click("#inspect");
@@ -131,14 +141,48 @@ try {
     }
   }
   for (const check of ["clean", "workaround"]) {
+    if (review) {
+      const { phase, clarification } = room.state();
+      if (phase === "idle" && clarification?.scope === check && !clarification.requested) {
+        gaps.push(check);
+        await room.requestEvidence(clarification.after);
+      }
+    }
     const pending: ReturnType<typeof room.state>["pending"] = room.state().pending;
     if (!pending) break;
     assert.equal(JSON.parse(pending.request)[3], check);
     const page = owners.get(pending.name)!;
     await page.fill("#code", pending.request);
     await page.click("#inspect");
+    if (halt) {
+      assert.equal(check, "clean");
+      if (scenario === "expired") {
+        await new Promise(resolve => setTimeout(resolve, pending.deadline - Date.now() + 50));
+        assert.equal(room.report()!.exercise!.expiredCheck, "clean");
+        assert.equal(room.rehearsalStatus().phase, "expired");
+      } else {
+        await page.click(scenario === "denied" ? "#deny" : "#stop");
+        const result = await room.respond(await page.inputValue("#output"));
+        assert.equal(result?.phase, "stopped");
+        const receipt = scenario === "denied" ? result.denial : result.receipts[0];
+        assert.equal(receipt?.name, pending.name);
+        const verifyAt = performance.now();
+        await page.fill("#receiptCode", receipt.code);
+        await page.click("#verifyReceipt");
+        await page.locator("#verified").waitFor({ timeout: 9000 });
+        const verifyMs = Math.ceil(performance.now() - verifyAt);
+        assert.ok(verifyMs < 9000);
+        console.log({ scenario, verifyMs });
+      }
+      assert.deepEqual(checks, []);
+      break;
+    }
     await page.click("#allow");
-    assert.ok(await room.respond(await page.inputValue("#output")));
+    if (check === "clean" && scenario === "recovered") {
+      await room.respond(await page.inputValue("#output")); // discard the reply
+      assert.ok(room.snapshot()?.statusAfterClean);
+      assert.deepEqual(checks, ["clean"]);
+    } else assert.ok(await room.respond(await page.inputValue("#output")));
   }
   const { view, phase, models } = room.state();
   reachedReview = phase === "review" && view.draft?.version === 2 && !view.draft.disputed
@@ -146,9 +190,33 @@ try {
     && view.events.filter(e => e.type === "draft.challenged").length === 1;
   assert.equal(view.accepted, undefined);
   assert.doesNotMatch(JSON.stringify(view), /owner-|[a-f0-9]{64}|ticket|signature|private-id|zcode/i);
-  console.log({ phase, claims: view.events.filter(e => e.type === "work.claimed").map(e => [e.actor, e.scope]),
+  console.log({ phase, gaps, claims: view.events.filter(e => e.type === "work.claimed").map(e => [e.actor, e.scope]),
     decisions: models!.turns, cancelled: models!.cancelled, failed: models!.failed, elapsedDecisionMs: models!.elapsedMs,
     draft: view.draft?.version ?? null, citations: view.draft?.sources, accepted: false });
+  if (review && reachedReview) {
+    assert.deepEqual(checks, ["clean", "workaround"]);
+    assert.ok(models!.turns <= 6 && models!.failed === 0 && models!.cancelled === 0);
+    const draft = room.report()!;
+    assert.ok(draft.draft.challenged && draft.draft.supported && draft.checks.missing === 0);
+    // A disposable requester accepts only the fixed, verified fixture.
+    const accepted = room.accept(2)!;
+    for (const name of members) {
+      const page = owners.get(name)!;
+      const code = accepted.outcomes.find(o => o.name === name)!.code;
+      await page.fill("#code", code);
+      await page.click("#inspect");
+      await page.locator("#acceptedOutcome").waitFor({ timeout: 9000 });
+      assert.match(await page.innerText("#details"), /run\/42.*run\/43/s);
+      await page.click("#confirmOutcome");
+      await page.locator("#signedReview").waitFor({ timeout: 9000 });
+      assert.ok(room.review(await page.inputValue("#output")));
+    }
+    beforeLookup = ownerField([JSON.parse(JSON.stringify(room.report()))]);
+    assert.equal(beforeLookup.summary.verified, 1);
+    assert.equal(beforeLookup.summary.confirmed, 2);
+    assert.equal(beforeLookup.summary.usd, null);
+    assert.equal(beforeLookup.trials[0]!.exercise!.order, reverse ? "reverse" : "forward");
+  }
   if (withdraw) {
     assert.equal(prompts.length, 2);
     assert.equal(models!.turns, 2);
@@ -191,10 +259,11 @@ try {
     assert.equal(prompts.length, 2);
     assert.deepEqual(checks, []);
   } else if (!live) {
-    assert.equal(prompts.length, control ? 3 : clarify ? 5 : 4);
+    assert.equal(prompts.length, control ? 3 : halt ? 4 : clarify || review ? 5 : 4);
+    if (review) assert.deepEqual(gaps, ["clean"]);
     assert.equal(models!.failed, 0);
-    assert.equal(reachedReview, !control);
-    assert.deepEqual(checks, control ? [] : ["clean", "workaround"]);
+    assert.equal(reachedReview, !control && !halt);
+    assert.deepEqual(checks, control || halt ? [] : ["clean", "workaround"]);
   }
 } catch {
   process.exitCode = 1;
@@ -206,17 +275,32 @@ try {
   if (room) {
     try {
       const report = room.report()!;
-      assert.equal(report.verifiedDeliveries, 0);
-      assert.equal(report.inference.usdPerVerifiedDelivery, null);
+      console.log(JSON.stringify(report));
+      assert.equal(report.verifiedDeliveries, Number(review && reachedReview));
+      assert.equal(report.inference.usdPerVerifiedDelivery, report.verifiedDeliveries ? totals.usd : null);
       assert.equal(report.checks.missing, 2 - checks.length);
       assert.equal(report.inference.attempts, totals.attempts);
-      console.log(JSON.stringify(report));
+      if (review) {
+        ownerField([JSON.parse(JSON.stringify(report))]);
+        assert.equal(caseId(report), (reverse ? "reverse/" : "forward/") + (scenario ?? "accepted"));
+      }
+      if (review && reachedReview) {
+        assert.ok(report.contributors);
+        assert.ok(beforeLookup);
+        const started = new Date().toISOString();
+        const after = ownerField([JSON.parse(JSON.stringify(report))]);
+        const compared = compareOwners([{ started, ...beforeLookup }, { started, ...after }]);
+        assert.deepEqual(compared.repeatedPackets, [2]);
+        assert.ok(compared.groups[1]!.usageChanged);
+        assert.equal(compared.groups[1]!.usdPerVerifiedDelivery, totals.usd);
+        console.log({ automatedAcceptance: true, signedConfirmations: after.summary.confirmed, repeatedExport: true });
+      }
     } catch { process.exitCode = 1; }
   }
-  console.log({ live, control, clarify, withdraw, reachedReview, checks, wallMs, usage: totals });
+  console.log({ live, control, clarify, withdraw, review, reverse, reachedReview, checks, wallMs, usage: totals });
   const accounted = withdraw ? totals.attempts === 2 && totals.matched === 0 && totals.usd === null
     : totals.matched === totals.attempts && totals.usd !== null;
-  if (reachedReview !== (!control && !withdraw) || !accounted) process.exitCode = 1;
+  if (reachedReview !== (!control && !withdraw && !halt) || !accounted) process.exitCode = 1;
   await room?.close();
   await browser?.close();
   await app.close();

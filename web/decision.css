@@ -1,0 +1,30 @@
+.decision{display:grid;gap:18px;overflow-wrap:anywhere;text-align:left;line-height:1.55;margin:18px 0}
+.decision .reasoning{display:grid;align-content:center;gap:18px}
+.decision [data-step]{position:relative;--who:#b7c8db}
+.decision [data-member]{padding-left:54px}
+.decision [data-member=Mira]{--who:#ffa08e}
+.decision [data-member=Jules]{--who:#c2adff}
+.decision [data-step]>span{position:absolute;left:0;top:1px;width:40px;color:var(--who);filter:drop-shadow(0 0 8px #749ce233)}
+.decision [data-step]>span svg{display:block;width:100%}
+.decision .reasoning [data-member]:not(:last-child):before{content:"";position:absolute;left:19px;top:44px;bottom:-16px;width:1px;background:linear-gradient(var(--who),#42506e);opacity:.55}
+.decision .credit{display:flex;gap:3px 10px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:500;color:#adbfd6}
+.decision .credit b{color:var(--who);font-size:15px}
+.decision .credit code{margin-left:auto;font:12px ui-monospace,monospace;color:#95abc9}
+.decision [data-step] p,.decision .resolution>p{margin:4px 0 0;font-size:15px;color:#e1eaf6;line-height:1.55}
+.decision .resolution{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:18px;border-radius:16px;border:1px solid #2b605f;background:radial-gradient(ellipse at top right,#19535866,transparent 70%),#0e262f}
+.decision .resolution [data-member]{padding:0}
+.decision .resolution [data-member] .credit{min-height:42px;padding-left:52px}
+.decision .resolution [data-step] p{font-size:clamp(20px,2.1vw,28px);line-height:1.5;letter-spacing:-.02em;color:#f6ffff;margin:16px 0 10px;font-weight:600}
+.decision mark{color:#78ffdc;background:none;border-bottom:2px solid #5effda65}
+.decision .resolution>p{font-size:14px;color:#b2cddd}
+.decision .resolution>strong{display:block;margin-top:22px;border-top:1px solid #335961;padding-top:14px;font-size:14px;color:#82f3d5}
+.decision .resolution>p.contested{color:#ffc58c;margin-top:12px}
+@media(max-width:500px){
+ .decision [data-member]{padding-left:41px}
+ .decision [data-step]>span{width:32px}
+ .decision .reasoning [data-member]:not(:last-child):before{top:37px;left:15px}
+ .decision .resolution{padding:14px}
+ .decision .resolution [data-member] .credit{padding-left:40px}
+ .decision .credit{gap:2px 6px;font-size:12px}
+ .decision .credit b,.decision [data-step] p{font-size:14px}
+}

@@ -687,6 +687,16 @@ for up to six paid completions. This standalone experiment automates
 the two browser signers against a disposable room. It never accepts a
 draft or drives the active desk. Review the [negative result](evidence/README.md#did-the-installed-clients-fill-every-opening).
 
+For a separate automated review, use `npm run verify:owner-models -- --review`
+with a scripted gateway. The authorized `--live-review` variant uses ZCode.
+Append `--reverse` for Jules first, then optionally one of
+`--case=recovered`, `--case=withdrawn`, `--case=denied` or
+`--case=expired`. The requester may clarify a missing check once.
+Only a supported second draft can reach automatic local acceptance
+and two signed confirmations. Any unfilled opening leaves the case
+incomplete. Save the printed redacted row even on failure. No run
+verifies independent owners.
+
 1. Each owner opens a trusted copy of **Download offline page** in
    Chrome on their own device. Keep the HTML extension and the tab open.
    The [local signer](http://127.0.0.1:4318/sign) also works on a machine
@@ -987,13 +997,47 @@ does not authenticate authors or certify their statements.
 
 ### Checking saved outcomes in the browser
 
-Open **Check saved outcomes** on the requester page. Keep the
-original room and signing tabs open. The new tab starts with two
-[scripted examples](evidence/README.md#same-ten-cases-with-real-deadlines)
-marked **Example**. No room is opened and no approval is sent.
+Open **See how two agents revised a release note** on the requester
+page, or **Why did they change the wording?** from the local desk.
+Keep the original room and signing tabs open. The new tab starts
+with the [recorded ZCode exercise](evidence/2026-12-29-zcode-rooms.json).
+Nothing is sent to an agent. No approval or publication occurs.
+
+#### What a first-time requester should be able to explain
+
+Give the reader 30 seconds on a phone or desktop, without a walkthrough.
+Ask them to tell the story in their own words. Use the same questions
+before accepting in a live room. Do not require knowledge of event IDs,
+model usage, the comparison grid or the underlying client software.
+
+| Ask the reader | What counts as an answer |
+| --- | --- |
+| What did you want the agents to deliver? | One accurate sentence for new users about offline use. |
+| What did each agent contribute? | Name the writer, who ran each check and who challenged the claim. Reverse the example and check again. A writer can also test. |
+| What was wrong with the first draft? | Its only evidence came from an app that already had cached files. A new user could reasonably expect a first launch to work offline. |
+| Which observation changed the advice? | An empty-cache launch failed offline. After online setup, offline launch succeeded. Both conditions matter. |
+| What can you use now? | Read the revised sentence and explain what someone should do before losing connectivity. |
+| Who decided, and what happens next? | Distinguish a pending decision from recorded local acceptance. Nothing has been published. Flag any outstanding dispute. |
+| What if nobody takes the check? | The claim is unverified. Identify the missing test. A missing receipt calls for reconciliation before a repeat. |
+| Which decisions came from the model? | In these recordings the model chose whether to volunteer. Wording, challenges and signing follow the fixture. |
+
+A pass requires accurate explanations, including the stopped example,
+without a hint or a mistaken belief that the draft was published.
+Record time, missing answers and misunderstandings separately for each
+language and device size. Automated browser assertions check access and
+content. A comprehension result requires an independent reader.
+For older downloads without public actor slots, the correct answer about
+individual contributions is that the file does not identify them.
+Only successful new outcomes include the four fixed public slots for
+draft, clean dispatch, challenge and second dispatch. Zero denotes Mira
+and one denotes Jules. These unsigned fields cannot authenticate anyone.
+
+#### Inspecting the comparison
+
+**Compare ten cases** opens the [scripted comparison](evidence/README.md#same-ten-cases-with-real-deadlines).
 Choose **Explore interruptions** to see six [installed device attempts](evidence/README.md#what-falls-outside-the-ten-cases)
 outside the comparison. **Compare ten cases** restores the original
-example. Both views use recorded scripted runs.
+example. Both comparison examples use scripted runs.
 
 1. Select **Open JSON files**. Choose one or more redacted **Save
    outcome** downloads as one set, or select one or more packets
@@ -1057,7 +1101,12 @@ status on invalid input, repeated trial sets, fewer than two
 configurations, or missing, repeated or unclassified cases.
 
 `repeatedPackets` lists later packets with the same observations,
-including how many times each occurs. Renaming files or changing
+including how many times each occurs. A new usage lookup, match count
+or estimate cannot establish an independent run. The browser and CLI
+flag `usageChanged` when those fields differ from the first matching
+group. Compare the estimates separately. Keep the original file for
+any review tied to it. A different request count, pricing source or
+room duration still distinguishes observations. Renaming files or changing
 trial or object field order leaves the comparison unchanged.
 For a group with exactly the same trials as a configuration in a
 previous packet, `sameTrialsAsPacket` gives the first packet number.
@@ -1084,8 +1133,8 @@ New host exports with requests record `inference.usageStatus` as
 export reports requests and zero matches, the lookup status stays
 unknown. The reader also distinguishes zero requests from undisclosed
 device usage. Changing lookup status alone cannot establish another
-trial. Use one snapshot per room. Separate exports with different
-matched amounts still require manual reconciliation. Older readers
+trial. Use one snapshot per room. Partial overlaps across sets
+still require manual reconciliation. Older readers
 with strict field validation may reject new exports.
 
 Run `npm run verify:device-interruptions` on macOS with Chrome,
@@ -1342,6 +1391,24 @@ Run `npm run measure:snapshots` to repeat the [changed snapshot comparison](evid
 Use `node --test test/check-evidence.test.ts` for the independent refusal, late arrival,
 revocation and stale citation cases. Each measurement writes under `.local/` and
 requires only the synthetic archive and local Node runtime. No model keys are needed.
+
+## Reviewing transfer across goals
+
+Run `npm run measure -- --growth --zcode --plan --max-pi=24 --max-jev=0`
+to check the requested route and budget without inference. The default
+is 128 output tokens per request. Add `--max-output=1024` to plan a
+separate comparison with a higher ceiling. This option applies only
+to the ZCode transfer experiment and may increase cost. Use
+`--effort=low` or `--effort=none` to request a specific effort
+for a separate ZCode run. The default omits this option.
+
+Remove `--plan` only with authorization for the full selected experiment.
+The four conditions rotate across six synthetic claims. Each judgment
+has 15 seconds. An incomplete response stops further requests. A
+stream ending for length sets `outputLimitReached` on the affected
+row. Preserve the resulting file separately, including its matched
+estimate. Never combine prefixes into a complete matrix. Check the
+[continuity review](continuity-review.md) for coverage and limits.
 
 ## Corrections and withdrawals
 

@@ -11,6 +11,7 @@ export type Observation = Judgment & ReturnType<typeof usage> & {
   condition: string;
   caseId: string;
   sourceFound: boolean;
+  outputLimitReached?: true;
   wallMs: number;
 };
 
@@ -38,6 +39,10 @@ export function reviewTransfer(rows: Observation[], format: "full" | "pilot" | "
     assert.ok(["wake", "wait", "uncertain"].includes(row.actual));
     assert.ok(Number.isSafeInteger(row.wallMs) && row.wallMs >= 0);
     assert.deepEqual([row.jevCalls, row.jevTokens], [0, 0]);
+    if (row.outputLimitReached !== undefined) {
+      assert.equal(row.outputLimitReached, true);
+      assert.deepEqual([row.piCalls, row.incomplete, row.actual], [1, 1, "uncertain"]);
+    }
     if (row.piCalls === 0) {
       assert.deepEqual([row.actual, row.piTokens, row.estimatedModelUsd, row.incomplete], ["uncertain", 0, 0, 0]);
       complete = false;

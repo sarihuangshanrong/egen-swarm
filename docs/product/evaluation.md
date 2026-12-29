@@ -4007,3 +4007,150 @@ start and before either submits a request. In a 320 px window within
 15 seconds require zero requests, unknown cost and no lookup action
 in both languages. Compare with the downloaded record. Abort the
 two pending choices without ever sending a prompt.
+
+### Can a price update count as a second experiment?
+
+Use `42ffaff` as the baseline. From one complete ten-case scripted
+configuration, take snapshots with no matches, partial matches,
+all matches and corrected estimates. Reverse the row and packet
+orders. Also embed the configuration beside a distinct rules group.
+Within 30 seconds per CLI or offline browser case, expect the later
+configuration to identify the first packet, flag the usage change
+and block complete coverage. Preserve each total and the exact
+review basis. A changed duration or request count must still be
+distinguishable. Keep older files valid. Do not expose identifiers
+or read a provider ledger. One simulated request costs USD 0.001
+before the tariff correction. The corrected price doubles.
+
+### Can a fresh live comparison complete the four transfer conditions?
+
+Repeat the six original judgments under fresh, retained, forgotten
+and direct lookup conditions once on ZCode GLM-5.3-Flash through
+Magpie. Keep the original key, rotated order, 15-second per-judgment
+limit and synthetic evidence. Stop at the first incomplete model
+response. At most 24 Pi requests, no Jev, retries or substitutions.
+Require a matched gateway estimate for every request in one export.
+Compare agreement, misses, abstentions, latency and cost per correct
+judgment. Preserve the previous incomplete Atlas result and stale
+reference checks. A tie between retention and lookup cannot establish
+a distinct benefit from memory.
+
+### Can the output ceiling interrupt a transfer judgment?
+
+After the first ZCode transfer hit the 128-token ceiling, use a
+local simulated stream that requires 129 tokens. Run the original
+limit, then an explicit 1024-token ceiling on the same rotated
+comparison. Keep every other mode at 128. Force a separate length
+stop on request five even with the higher ceiling. Require a recorded
+limit in the plan and measurement, a visible length stop, one attempt
+per row, all simulated charges and no requests after interruption.
+Reject a higher ceiling on another experiment and a short request
+budget before sending. Finish each control within 30 seconds. A
+simulated complete run must remain ineligible for the live milestone.
+A new live comparison requires separate authorization.
+
+### Can the ZCode transfer comparison finish with a higher ceiling?
+
+Use the separately authorized ZCode route with 1024 output tokens
+per judgment. Only the ceiling changes from the interrupted ZCode
+round. Retain all six cases, four conditions, original prompts,
+15-second deadline, one request per judgment and stop on incomplete
+inference. Keep the two reports separate. Verify each actual request
+against gateway usage. Report disagreement with the original key and
+differences between identical inputs. Do not infer autonomous learning.
+
+### Can lower reasoning effort meet the same transfer deadline?
+
+The 1024-token round timed out during Reed lookup. Select low
+reasoning effort explicitly for the ZCode transfer route. Require
+a simulated provider to observe the selected effort on all 24
+requests and keep the previous modes unchanged. Then run one
+separate live round with the same key, 1024-token ceiling, public
+inputs, rotation, 15-second deadline and interruption policy.
+Compare only complete judgments with the original key. Keep the
+timeout unpriced. No Jev or external private data.
+
+### Can installed clients reach a reviewed draft after a voluntary wait?
+
+In the previous live installed pilot the first launch stayed open
+after three decisions. Use the existing disposable signing tabs on
+one Mac and a synthetic requester. In a separate review exercise
+allow a single public request for missing evidence per check, only
+when it is idle, never a repeat choice by the same agent. Reverse
+enrollment order in a separate room. First use a scripted provider
+with a deliberate wait on first launch. Then use the authorized
+ZCode route with unscripted offer or wait decisions, no Jev.
+
+Keep the ten-minute room, two-minute approval and one-minute decision
+limits, with at most six model submissions per room. Require two
+distinct Chrome checks, one challenge and both references on the
+supported second draft before automated local acceptance. Verify the
+two signed outcomes and compare usage snapshots before and after
+matching. Stop on missing evidence or an unfilled opening. Count
+declines, failures, wall time, all attempts and missing prices. Neither
+a synthetic requester nor two automated signing tabs establish two
+independent owners or authorize publication.
+
+### Can an explicit no-reasoning request meet the deadline?
+
+The gateway recorded low effort for the timed-out fifth request.
+Request OpenAI-compatible `reasoning_effort=none` on the same
+ZCode route. Verify the outgoing option in a simulated control,
+then run a separate comparison with unchanged evidence, prompts,
+scoring, 1024-token ceiling and 15-second deadline. Check the
+gateway observation separately from the requested option. Abort
+on an incomplete response without retry or fallback. Do not infer
+how a provider processes requests from this setting.
+
+### Can the requester inspect actual model choices offline?
+
+At `42ffaff` the built-in examples both use scripted choices. Offer
+the two new redacted ZCode outcomes as a separate recording. Within
+30 seconds at 320 and 1280 px, require both enrollment orders, the
+two checked references, model requests and matched estimates per
+room. Distinguish real decisions from scripted acceptance and separate
+owner verification. Keep eight missing scenarios visible. Reject
+requests after page load, charge duplication or a stale result after
+switching back to the scripted data.
+
+### Can someone decide whether to accept the sentence?
+
+The first two ZCode recordings show coverage, totals and check IDs.
+A requester cannot read the original sentence or see why it changed.
+Use the synthetic release note, both orders and a counterexample
+where the writer takes the first check after the other agent waits.
+
+For ES-06 and ES-09, within 30 seconds of opening the review at 320
+and 1280 px, require the question, proposed wording, initial wording,
+who tested each condition, who challenged which claim, both outcomes,
+the revision, local decision and remaining authority. Check English
+and Chinese, keyboard switching, a missing result, a dispute and an
+older anonymous export. Fail on invented dialogue, attributing by
+join order, revealing future evidence or a second action on review.
+The live requester must see the rationale before accepting. Automated
+checks establish visibility only. Ask a first-time reader to explain
+the change without technical identifiers before claiming comprehension.
+
+### Can a stopped room explain why no draft was accepted?
+
+Extend the two recorded rooms with recovery, denial, withdrawal and
+expiry in both orders. Use an installed scripted control per branch,
+then the same authorized ZCode settings as the two direct rooms.
+Discard one first-check response and read state once for recovery.
+For stops require zero launches and zero deliveries, both checks
+missing, and a verified stop receipt within nine seconds or a real
+120-second approval expiry. Keep a ten-minute room, one minute per
+decision, at most six submissions and one public clarification per
+open check. Count every attempt including unfilled cases. No retry
+or fallback. Distinguish a lost response in this experiment from a
+status read of unknown cause in an imported file.
+
+### Can a clean archive reproduce the collaboration review?
+
+Repeat the two isolated source builds at one revision with the same
+five-minute limit for each install, acceptance and rollback step.
+Require identical manifests and bytes, both language paths, the
+anonymous historical comparison and the incomplete recording. Check
+the older interruption and ten-case CLI outputs against their previous
+bytes. A changed role, a hidden idle attempt, an invented recovery or
+a missing assertion fails the rehearsal.

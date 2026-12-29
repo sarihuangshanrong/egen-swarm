@@ -1,0 +1,197 @@
+{
+  "started": "2026-12-29T03:21:54.824Z",
+  "requestLimits": {
+    "pi": 24,
+    "jev": 0
+  },
+  "shortfall": {},
+  "maxOutputTokens": 1024,
+  "experiment": "growth",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "scope": "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.",
+  "meter": {
+    "attempts": 7,
+    "matched": 6,
+    "reads": 1,
+    "elapsedMs": 1430
+  },
+  "deadlineMs": 15000,
+  "interrupted": true,
+  "summary": {
+    "fresh": {
+      "cases": 1,
+      "correct": 1,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 332,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000111
+    },
+    "retained": {
+      "cases": 2,
+      "correct": 2,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "piCalls": 2,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 822,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000278
+    },
+    "forgotten": {
+      "cases": 2,
+      "correct": 1,
+      "missed": 0,
+      "unnecessary": 1,
+      "uncertain": 0,
+      "piCalls": 2,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 1053,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000385
+    },
+    "lookup": {
+      "cases": 2,
+      "correct": 1,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 1,
+      "piCalls": 2,
+      "jevCalls": 0,
+      "incomplete": 1,
+      "piTokens": null,
+      "jevTokens": 0,
+      "estimatedModelUsd": null
+    }
+  },
+  "complete": false,
+  "trials": [
+    {
+      "caseId": "Atlas",
+      "condition": "fresh",
+      "sourceFound": false,
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 3538,
+      "piEstimatesUsd": [
+        0.000111
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 332,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000111
+    },
+    {
+      "caseId": "Atlas",
+      "condition": "retained",
+      "sourceFound": true,
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 4899,
+      "piEstimatesUsd": [
+        0.000122
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 371,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000122
+    },
+    {
+      "caseId": "Atlas",
+      "condition": "forgotten",
+      "sourceFound": false,
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 5326,
+      "piEstimatesUsd": [
+        0.000189
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 518,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000189
+    },
+    {
+      "caseId": "Atlas",
+      "condition": "lookup",
+      "sourceFound": true,
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 8687,
+      "piEstimatesUsd": [
+        0.000209
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 579,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000209
+    },
+    {
+      "caseId": "Reed",
+      "condition": "retained",
+      "sourceFound": true,
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 7177,
+      "piEstimatesUsd": [
+        0.000156
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 451,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000156
+    },
+    {
+      "caseId": "Reed",
+      "condition": "forgotten",
+      "sourceFound": false,
+      "expected": "wait",
+      "actual": "wake",
+      "wallMs": 5305,
+      "piEstimatesUsd": [
+        0.000196
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 535,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000196
+    },
+    {
+      "caseId": "Reed",
+      "condition": "lookup",
+      "sourceFound": true,
+      "expected": "wait",
+      "actual": "uncertain",
+      "wallMs": 15004,
+      "piEstimatesUsd": [
+        null
+      ],
+      "piCalls": 1,
+      "jevCalls": 0,
+      "incomplete": 1,
+      "piTokens": null,
+      "jevTokens": 0,
+      "estimatedModelUsd": null
+    }
+  ]
+}

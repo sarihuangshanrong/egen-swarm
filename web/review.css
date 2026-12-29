@@ -97,3 +97,54 @@ details p{font-size:14px;margin:10px 0}
 .attemptTitle svg{display:block;width:100%}
 .attemptTitle b{margin-left:auto;color:#becffa;font-size:12px}
 .unclassified li .usage{color:#c4daf8;font-variant-numeric:tabular-nums}
+.recordings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:18px 0}
+.recordings button{display:grid;grid-template-columns:53px 1fr;gap:3px 14px;align-items:center;text-align:left;background:linear-gradient(112deg,#30202c,#141e32)}
+.recordings button+button{background:linear-gradient(112deg,#242143,#141e32)}
+.recordings button[aria-pressed=true]{border-color:var(--mint);box-shadow:0 0 15px #39ffcf14}
+.recordings svg{grid-row:span 2;width:100%;color:#ff897b}
+.recordings button+button svg{color:#b79bff}
+.recordings span{font-weight:450;color:#c4daf8;font-size:13px;font-variant-numeric:tabular-nums}
+.recorded .hero{padding:20px 0 0;grid-template-columns:1fr minmax(240px,28%)}
+.recorded h1{font-size:clamp(26px,3vw,38px)}
+.recorded .hero>div:first-child{display:contents}
+.recorded .hero{grid-template-areas:"heading art" "title art" "guide art";gap:0 28px}
+.recorded #eyebrow{grid-area:heading;align-self:end}
+.recorded h1{grid-area:title;align-self:center;margin:6px 0}
+.recorded #guide{grid-area:guide;align-self:start}
+.recorded .art{grid-area:art}
+.recorded .actions,.recorded #privacy{grid-column:1/-1}
+.recorded .actions button{padding:5px 11px;font-size:13px;background:none;color:#b6cae4;border-color:#314360}
+.recorded .actions button:hover{color:#82f6e1}
+.recorded .overview{margin-top:18px}
+#story{background:linear-gradient(125deg,#101d32,#0b1424);border:1px solid #283c58;border-radius:19px;padding:22px;margin-top:18px}
+#story .recordings{margin:0 0 22px}
+#story .recordings button.gap{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:#ffd197;background:#28202d}
+#story .decision{grid-template-columns:1.24fr 1fr;gap:30px}
+#story .resolution{padding:26px}
+#story .insight{padding:12px 0 0;border-top:1px solid #243851;border-radius:0;color:#abc0de;background:none;margin:0}
+.blocked{border-left:2px solid #ffd197;padding:12px 16px;margin:12px 0;background:#231f2d}
+.blocked strong{color:#ffd197}
+.blocked p{margin-top:6px}
+@media(max-width:860px){
+ #story .decision{grid-template-columns:1fr}
+ .recorded .hero{display:block;text-align:left}
+ .recorded .actions{justify-content:flex-start;margin-top:16px}
+ .recorded .art{display:none}
+ #story,#story .resolution{padding:15px}
+ #story .recordings svg{display:none}
+ #story .recordings span{display:block;font-size:12px}
+}
+.recorded #story{margin-top:10px}
+.recorded .actions{margin-top:22px}
+.recorded #choose{background:#182c42;border-color:#52718f;color:#d2ecff}
+.recorded #choose:hover{background:#213c54;color:var(--mint)}
+.recorded #privacy{margin:8px 0 18px}
+@media(max-width:860px){
+ .recorded .hero>div:first-child{text-align:left}
+ #story .recordings{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px}
+ #story .recordings button,#story .recordings button.gap{grid-column:auto;padding:9px 4px;display:block;text-align:center;font-size:12px}
+ #story .decision{gap:14px}
+ #story .resolution{grid-row:1}
+ #story .resolution>strong{margin-top:12px;padding-top:10px}
+ #story .resolution [data-step] p{margin:8px 0}
+}

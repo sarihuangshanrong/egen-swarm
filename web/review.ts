@@ -1,8 +1,9 @@
+import { releaseDecision } from "./decision.ts";
 import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
 
 type Report = ReturnType<typeof summarizeOutcomes>;
 type Group = ReturnType<typeof compareObservations>["groups"][number];
-type Example = "example" | "interruptions";
+type Example = "example" | "interruptions" | "zcode";
 type Input = Example | "packets" | "rooms";
 type Review = ReturnType<typeof compareObservations> & { rows: Report["trials"][]; kind: Input; count: number };
 
@@ -31,7 +32,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
     kind: example ?? (rooms ? "rooms" : "packets"), count: values.length };
 }
 
-let chinese = location.hash ? /^#zh(-interruptions)?$/.test(location.hash) : navigator.language.startsWith("zh");
+let chinese = location.hash ? /^#zh(-(interruptions|zcode))?$/.test(location.hash) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -93,6 +94,7 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
     append(heading, "strong", "#" + r.position + " · " + order);
     append(heading, "b", r.verified ? tr("Verified draft", "文稿已核验") : phases[r.phase]);
     const facts: string[] = [];
+    if (r.phase === "idle" && r.missingChecks === 2) facts.push(tr("First use remains unverified", "首次启动仍未验证"));
     if (r.failure) facts.push(failures[r.failure]);
     if (r.failedDecisions) facts.push(tr("Failed decisions ", "决策失败 ") + r.failedDecisions);
     if (r.cancelledDecisions) facts.push(tr("Cancelled decisions ", "决策取消 ") + r.cancelledDecisions);
@@ -109,6 +111,68 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
     append(item, "p", [duration(r.elapsedMs), r.usd === null ? tr("Unknown cost", "未知费用") : amount(r.usd),
       tr("Missing checks ", "缺少检查 ") + r.missingChecks, tr("Disputes ", "争议 ") + r.disputed].join(" · "));
   }
+}
+
+type Trial = Report["trials"][number];
+function explain(parent: HTMLElement, trial: Trial) {
+  if (trial.verifiedDeliveries) {
+    const slots = trial.contributors;
+    const who = (index?: number | null) => index == null ? undefined : members[index];
+    releaseDecision(parent, tr, { draft: who(slots?.draft), clean: who(slots?.clean),
+      challenge: who(slots?.challenge), workaround: who(slots?.workaround) }, true, trial.reviews?.disputed);
+    return;
+  }
+  const blocked = append(parent, "div", "", "blocked");
+  const reason = trial.deniedCheck ? tr("The owner declined the check.", "所有者拒绝了检查。")
+    : trial.withdrawals ? tr("An owner withdrew permission.", "所有者撤回了授权。")
+    : trial.exercise?.expiredCheck ? tr("The approval window closed.", "授权已过期。")
+    : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
+    : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
+  append(blocked, "strong", reason);
+  const { clean, workaround } = trial.checks;
+  append(blocked, "p", clean.unresolved || workaround.unresolved
+    ? tr("A check started without a confirmed result. Locate the original receipt before any repeat.",
+      "检查已经启动，结果仍未确认。请先查找原回执，避免重复执行。")
+    : !clean.observed ? tr("First use offline is still untested. The cached launch cannot support a promise to new users.",
+      "还没验证首次离线启动。只看有缓存的那次测试，不能向新用户承诺离线可用。")
+    : !workaround.observed ? tr("First use failed offline. Offline use after setup remains unverified.",
+      "首次离线启动失败。完成设置后能否离线使用，仍未得到验证。")
+    : tr("Both checks returned. Confirm the exact draft and requester decision.", "已收到两次检查结果，请核对文稿版本和请求人的决定。"));
+}
+
+function showStory(rows: Trial[]) {
+  const parent = get("story");
+  parent.hidden = false;
+  const recordings = append(parent, "div", "", "recordings");
+  const body = append(parent, "div");
+  body.setAttribute("aria-live", "polite");
+  const direct = rows.filter(r => caseId(r)?.endsWith("/accepted"));
+  const idle = rows.find(r => r.phase === "idle" && !r.checks.clean.started);
+  const choices = idle ? [...direct, idle] : direct;
+  const buttons = choices.map(trial => {
+    const button = append(recordings, "button");
+    const writer = trial.contributors?.draft;
+    if (writer != null) portrait(button, writer);
+    else button.className = "gap";
+    append(button, "strong", writer == null ? tr("Why work paused", "无人接手") : members[writer] + tr(" drafted", " 执笔"));
+    append(button, "span", writer == null ? tr("No delivery", "未交付")
+      : members[trial.contributors!.challenge!] + tr(" challenged", " 质疑"));
+    button.onclick = () => {
+      buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+      body.replaceChildren();
+      if (trial === idle) {
+        append(body, "p", tr("A draft was claimed. A public invitation asked for an empty-cache test, but neither agent took it. The requester still needs a volunteer to check first use.",
+          "有人认领了起草任务。请求人又公开邀请两位智能体清空缓存做首次启动测试，仍无人接手。下一步需要有人自愿验证首次启动。"));
+      }
+      explain(body, trial);
+      const metrics = append(body, "p", [duration(trial.elapsedMs), usageLine(usageEvidence(trial)),
+        trial.verifiedDeliveries ? "run/42 + run/43" : tr("No browser checks", "未启动浏览器检查"),
+        tr("Gateway estimate ", "网关估算 ") + amount(trial.inference.usd)].join(" · "), "insight");
+      metrics.setAttribute("role", "status");
+    };
+    return button;
+  });
+  buttons[0]?.click();
 }
 
 function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], review: Review) {
@@ -153,6 +217,8 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   const detail = append(article, "p", "", "insight");
   detail.setAttribute("role", "status");
   detail.hidden = true;
+  const explanation = append(article, "div");
+  if (rows.length === 1 && review.kind === "rooms") explain(explanation, rows[0]!);
   const cases = chinese ? ["正常验收", "回执恢复", "超时", "撤回", "拒绝"] : ["Accepted", "Recovery", "Expiry", "Withdrawal", "Denial"];
   conditions.forEach((condition, i) => {
     const row = append(body, "tr");
@@ -176,6 +242,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
         const open = cell.getAttribute("aria-pressed") !== "true";
         table.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
         cell.setAttribute("aria-pressed", String(open));
+        explanation.replaceChildren();
         detail.hidden = !open;
         if (!open) return;
         const lines = [cell.ariaLabel!];
@@ -186,10 +253,15 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
             tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2",
             tr("Disputes ", "争议 ") + (trial.reviews?.disputed ?? 0)].join(" · "));
           lines.push(usageLine(usageEvidence(trial)));
+          if (trial.checks.clean.observed && trial.checks.workaround.observed) {
+            lines.push(tr("First launch ", "首次启动 ") + trial.checks.clean.observed
+              + tr(" · After setup ", " · 设置后复测 ") + trial.checks.workaround.observed);
+          }
         }
         if (matched.length && stop) lines.push(tr("This case should stop before either check starts.", "按预期，本场景应在两次检查启动前停止。"));
         if (matched.length && condition === "recovered") lines.push(tr("A status read alone cannot prove a reply was lost.", "仅凭状态读取无法证实回执曾丢失。"));
         detail.textContent = lines.join("\n");
+        if (matched.length === 1) explain(explanation, matched[0]!);
       };
     });
   });
@@ -200,6 +272,9 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   else if (group.sameTrialsAsPacket) note(tr(
     "This group repeats the trials in packet " + group.sameTrialsAsPacket + ". Check the original records.",
     "本组与第 " + group.sameTrialsAsPacket + " 份汇总中的同配置记录重复。请核对原始记录。"), true);
+  if (group.usageChanged) note(tr(
+    "Usage or price changed since packet " + group.sameTrialsAsPacket + ". Compare the two exports before counting charges.",
+    "与第 " + group.sameTrialsAsPacket + " 份汇总相比，用量或价格有变化。请核对两份导出，避免重复计费。"), true);
   if (skip.unknownReads.length) note(tr("Check the status read counts in older exports.", "请核对旧版记录中的状态读取次数。"), true);
   if (group.disputed) note(group.disputed + tr(" disputed receipts. Check their resolution with both owners.", " 份回执有争议，请与双方核对处理结果。"), true);
   if (group.unpricedRooms) note(group.unpricedRooms + tr(" rooms have no price. Total and cost per delivery are unknown.",
@@ -225,15 +300,29 @@ function paint() {
   document.documentElement.lang = chinese ? "zh-CN" : "en";
   get("language").textContent = chinese ? "EN" : "中文";
   get("offline").textContent = tr("Local only", "仅本机");
-  const title = tr("Check saved outcomes", "核对协作记录");
+  const recorded = current?.kind === "zcode";
+  document.body.classList.toggle("recorded", recorded);
+  get("eyebrow").textContent = recorded
+    ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
+  const tools = document.querySelector(".actions")!;
+  if (recorded) get("story").after(tools, get("privacy"));
+  else get("guide").after(tools, get("privacy"));
+  get("story").hidden = true;
+  get("story").replaceChildren();
+  const title = recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = current?.kind === "interruptions"
+  get("guide").textContent = recorded
+    ? tr("Write one sentence for new users. See how Mira and Jules tested the claim before local review.",
+      "给新用户写一句发布说明。看看 Mira 和 Jules 如何验证这句话。")
+    : current?.kind === "interruptions"
     ? tr("See what happened when Mira and Jules lost a result, withdrew a decision or challenged an accepted draft.",
       "跟随 Mira 和 Jules，看看检查结果丢失、决策取消或验收后仍有异议时，协作记录会留下什么。")
     : tr("See which cases Mira and Jules covered in each order. Select a cell to inspect the recorded checks.",
       "对照 Mira 和 Jules 的加入顺序，查找缺少的场景。点击表格中的记录，查看检查结果。");
   get("choose").textContent = tr("Open JSON files", "选择 JSON 记录");
+  get("zcode").textContent = tr("ZCode recordings", "查看 ZCode 实测");
+  get("zcode").hidden = recorded;
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
   get("example").hidden = current?.kind === "example";
   get("interruptions").textContent = tr("Explore interruptions", "查看中断示例");
@@ -258,7 +347,8 @@ function paint() {
   const data = current;
   const sample = data.kind === "example" || data.kind === "interruptions";
   get("source").parentElement!.dataset.example = String(sample);
-  get("source").textContent = sample ? tr("EXAMPLE / SCRIPTED ON ONE MAC", "示例 · 单机脚本演练")
+  get("source").textContent = recorded ? tr("ZCODE / RECORDED ON ONE MAC", "ZCODE · 单机实测记录")
+    : sample ? tr("EXAMPLE / SCRIPTED ON ONE MAC", "示例 · 单机脚本演练")
     : data.count + (data.kind === "rooms" ? tr(" ROOM FILES / ONE SET", " 份房间记录 · 合并为一组") : tr(" REVIEW PACKETS", " 份汇总记录"));
   const count = data.sharedOnce.length;
   const repeatedGroup = data.groups.some(g => g.sameTrialsAsPacket);
@@ -280,7 +370,14 @@ function paint() {
   if (data.recordedReviews.length < (data.kind === "rooms" ? 1 : data.count)) actions.push(tr("Operator review is missing.", "尚缺人工评审。"));
   actions.push(tr("Verify actual charges and quality separately.", "实际扣费与质量需另行核实。"));
   get("next").textContent = actions.join(chinese ? "" : " ");
-  if (data.kind === "interruptions") {
+  if (recorded) {
+    showStory(data.rows[0]!);
+    get("headline").textContent = tr("10 attempts · 2 accepted · 6 deliberate stops · 2 without a volunteer",
+      "10 次尝试中，2 次验收，6 次按计划停止，2 次无人接手");
+    get("next").textContent = tr(
+      "Mira uses OpenClaw and Jules uses Hermes. GLM-5.3-Flash chose whether to volunteer. The wording and challenge follow a fixed exercise. Chrome ran the checks. Signing and local acceptance were automated on one Mac. Independent owners remain unverified.",
+      "Mira 接入 OpenClaw，Jules 接入 Hermes。GLM-5.3-Flash 决定是否认领任务，文案和质疑按预设流程生成。Chrome 实际执行了检查。签名与本地验收由程序自动完成，尚未验证两位独立所有者。");
+  } else if (data.kind === "interruptions") {
     get("headline").textContent = tr("Six attempts outside the comparison", "六次未纳入对照的尝试");
     get("next").textContent = tr(
       "In each order, one decision was cancelled, one check lost its result and one draft passed after an extra status read. Both accepted drafts have an open dispute.",
@@ -311,6 +408,7 @@ async function openRecords(source: File[] | Example) {
 }
 get("language").onclick = () => { chinese = !chinese; paint(); };
 get("choose").onclick = () => input.click();
+get("zcode").onclick = () => void openRecords("zcode");
 get("example").onclick = () => void openRecords("example");
 get("interruptions").onclick = () => void openRecords("interruptions");
 function clearReview() {
@@ -327,4 +425,4 @@ input.onchange = () => {
   input.value = "";
   if (files.length) void openRecords(files);
 };
-void openRecords(/^#(zh|en)-interruptions$/.test(location.hash) ? "interruptions" : "example");
+void openRecords(/^#(zh|en)-interruptions$/.test(location.hash) ? "interruptions" : "zcode");

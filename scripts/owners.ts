@@ -16,16 +16,47 @@ import type { Origin } from "./owner-report.ts";
 import { ownerRoom, type RehearsalStatus } from "./owner-room.ts";
 import { checkBrowser, type BrowserCheck } from "./desk-browser.ts";
 
+const read = (path: string) => readFileSync(resolve(import.meta.dirname, "../" + path));
+const digest = (text: string) => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
+// The requester can inspect downloads in a separate, network-free tab.
+// Only reviewed, redacted examples are bundled. No active room or signer state.
+export function reviewPage() {
+  const decision = read("web/decision.ts").toString();
+  const decisionStyle = read("web/decision.css").toString();
+  const examples = {
+    example: ["rules", "devices"].map(name =>
+      JSON.parse(read("docs/evidence/2026-12-28-coverage-" + name + ".json").toString())),
+    interruptions: [JSON.parse(read("docs/evidence/2026-12-29-device-interruptions.json").toString())],
+    zcode: [JSON.parse(read("docs/evidence/2026-12-29-zcode-rooms.json").toString())],
+  };
+  const review = read("web/review.ts").toString()
+    .replace('import { releaseDecision } from "./decision.ts";', () => decision)
+    .replace('import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";',
+      () => read("scripts/owner-observations.ts").toString());
+  const code = ts.transpileModule(review, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+  const css = decisionStyle + read("web/review.css").toString();
+  const body = portraits(read("web/review.html").toString())
+    .replace("/* styles */", () => css)
+    .replace("<!-- examples -->", () => JSON.stringify(examples).replaceAll("<", "\\u003c"))
+    .replace("/* script */", () => code);
+  return { body, policy: "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
+    + "connect-src 'none'; img-src data:; style-src " + digest(css) + "; script-src " + digest(code) };
+}
+
 type Host = { confirm: InstallOptions["confirm"]; engine: () => ReturnType<typeof zcodeEngine> };
 
 export async function startOwners(port = 4318, check: BrowserCheck = checkBrowser, native?: Host,
   origin: Origin = "scripted", device?: Device) {
   const agent = device && ownerAgent(device);
-  const read = (path: string) => readFileSync(resolve(import.meta.dirname, "../" + path));
   const html = portraits(read("web/owners.html").toString());
-  const style = read("web/desk.css").toString();
+  const decision = read("web/decision.ts").toString();
+  const decisionStyle = read("web/decision.css").toString();
+  const style = read("web/desk.css").toString() + decisionStyle;
   // Keep the downloadable signing page self-contained under its script hash.
-  const source = read("web/owners.ts").toString().replace(
+  const source = read("web/owners.ts").toString()
+    .replace('import { releaseDecision } from "./decision.ts";', () => decision).replace(
     'import { chooseFolder, folderPicker } from "./owner-folder.ts";',
     () => read("web/owner-folder.ts").toString().replace(
       'import { deviceProtocol, DeviceVersionError } from "../src/owner-device.ts";', "")).replace(
@@ -36,29 +67,6 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   const script = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
-  const digest = (text: string) => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
-  // The requester can inspect downloads in a separate, network-free tab.
-  // Only public scripted fixtures are bundled. No room or signer state.
-  function reviewPage() {
-    const examples = {
-      example: ["rules", "devices"].map(name =>
-        JSON.parse(read("docs/evidence/2026-12-28-coverage-" + name + ".json").toString())),
-      interruptions: [JSON.parse(read("docs/evidence/2026-12-29-device-interruptions.json").toString())],
-    };
-    const review = read("web/review.ts").toString()
-      .replace('import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";',
-        () => read("scripts/owner-observations.ts").toString());
-    const code = ts.transpileModule(review, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-    }).outputText;
-    const css = read("web/review.css").toString();
-    const body = portraits(read("web/review.html").toString())
-      .replace("/* styles */", () => css)
-      .replace("<!-- examples -->", () => JSON.stringify(examples).replaceAll("<", "\\u003c"))
-      .replace("/* script */", () => code);
-    return { body, policy: "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
-      + "connect-src 'none'; img-src data:; style-src " + digest(css) + "; script-src " + digest(code) };
-  }
   let review: ReturnType<typeof reviewPage> | undefined;
   const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src "
     + digest(style) + "; script-src " + digest(script);

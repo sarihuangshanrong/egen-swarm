@@ -821,3 +821,10 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
  #priorAction .ico{width:16px}
  .switch-story button{font-size:12px}
 }
+#firstDraft{margin:16px 0;padding:14px 16px;border-left:2px solid #ffca8a;background:#181f31;border-radius:0 12px 12px 0}
+#firstDraft strong{color:#ffca8a}
+#firstDraft p:first-of-type{font-size:18px;color:#f4f7ff}
+#recordedRoom{display:grid;gap:6px;flex:none;margin:20px 18px 0;padding:18px 20px;color:#b5cbe1;font-size:14px;text-decoration:none;border:1px solid #28585f;border-radius:18px;background:radial-gradient(ellipse at right top,#11655e52,transparent 75%),#102331}
+#recordedRoom strong{color:#f2f9ff;font-size:18px;line-height:1.4}
+#recordedRoom:is(:hover,:focus-visible){border-color:var(--aqua)}
+.rehearsing #recordedRoom{display:none}

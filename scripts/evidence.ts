@@ -607,6 +607,13 @@ export function evidence(root: string, roadmap: string) {
       continue;
     }
     if (data.experiment === "growth") {
+      if (data.reasoningEffort !== undefined) {
+        assert.ok(["low", "none"].includes(data.reasoningEffort));
+        assert.equal(data.model, routes.zcode.model);
+      }
+      if (data.maxOutputTokens !== undefined) {
+        assert.ok(data.maxOutputTokens === 128 || (data.maxOutputTokens === 1024 && data.model === routes.zcode.model));
+      }
       const pilot = file.endsWith("-pilot.json");
       const interrupted = data.interrupted === true;
       if (interrupted) assert.ok(!pilot && data.complete === false);

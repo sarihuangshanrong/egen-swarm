@@ -57,7 +57,8 @@ export async function transfer(engine?: PiEngine) {
           const actual = await inner.assess({ topic: lane, excerpt, shareable: true }, member.permit(), receipts);
           const expected = full ? "wait" as const : "wake" as const;
           rows.push({ caseId: product, condition, sourceFound: !!source, expected, actual,
-            wallMs: Math.ceil(performance.now() - start), receipts });
+            wallMs: Math.ceil(performance.now() - start), receipts,
+            ...(receipts[0]?.outputLimitReached && { outputLimitReached: true as const }) });
           if (!receipts[0]?.completed) return rows;
         } finally { memory.close(); }
       }

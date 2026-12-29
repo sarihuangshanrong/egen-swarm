@@ -1173,3 +1173,26 @@ Feature: Finding work and keeping commitments without a lead
     And the counts distinguish decisions, submitted requests and matching usage records
     And a partial match or undisclosed device usage leaves total cost unknown
     And checking usage cannot restart a decision or expose private request identifiers
+
+  @ES-09 @ES-21
+  Scenario: Matching charges changes a packet after an owner saves it
+    Given a requester saves all ten cases before and after checking usage
+    When the requester compares both versions alongside another configuration
+    Then the later copy identifies the first packet even if the prices differ
+    And both estimates remain visible with an explicit warning about changed usage
+    And the comparison withholds complete coverage without moving the original review
+
+  @ES-06 @ES-09
+  Scenario: The requester can explain a changed release claim
+    Given a first draft relied on a launch with cached files
+    When a fresh offline launch fails and a launch after setup succeeds
+    Then the requester sees both sentences and the two outcomes before accepting
+    And each contribution follows the public actions even if the writer ran the first check
+    And the local decision remains separate from publication and any owner dispute
+
+  @ES-09 @ES-21
+  Scenario: A reader inspects a saved collaboration without acting on it
+    Given a recording with a challenged version and an older anonymous export
+    When the reader switches between them
+    Then the original claim, evidence and revised condition remain readable
+    And missing attribution stays unknown and no check or decision is repeated

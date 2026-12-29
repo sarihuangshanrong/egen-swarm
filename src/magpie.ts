@@ -3,7 +3,7 @@ import { streamSimple } from "@earendil-works/pi-ai/api/openai-completions";
 import type { PiEngine } from "./inner-world.ts";
 import { routes, type MagpieProvider } from "./magpie-routes.ts";
 
-const completionLimit = 128;
+export const defaultCompletionLimit = 128;
 
 export class MagpieError extends Error {}
 
@@ -79,6 +79,8 @@ export async function magpieEngine(
   base = process.env.MAGPIE_BASE_URL ?? defaultBase,
   key = process.env.MAGPIE_API_KEY,
   provider: MagpieProvider = "zhipu",
+  completionLimit: 128 | 1024 = defaultCompletionLimit,
+  reasoning?: "low" | "none",
 ): Promise<PiEngine> {
   const { baseUrl, id } = await inspectRoute(provider, base, key);
   if (!id && provider === "zcode") throw new MagpieError("ZCode GLM-5.3-Flash is unavailable");
@@ -87,12 +89,13 @@ export async function magpieEngine(
   const model: Model<"openai-completions"> = {
     id, provider: "magpie", name: "GLM-5.3-Flash", api: "openai-completions", baseUrl,
     reasoning: true, input: ["text"],
+    ...(reasoning === "none" && { thinkingLevelMap: { off: "none" } }),
     // Conservative fixture limits. Pricing is unknown to the adapter.
     contextWindow: 8192, maxTokens: completionLimit,
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     compat: {
       supportsStore: false, supportsDeveloperRole: false, maxTokensField: "max_tokens",
-      thinkingFormat: "zai", supportsUsageInStreaming: false,
+      thinkingFormat: reasoning === "none" ? "openai" : "zai", supportsUsageInStreaming: false,
     },
   };
 
@@ -101,6 +104,7 @@ export async function magpieEngine(
     location: "remote", model, completionLimit,
     streamFn: (_, context, options) => streamSimple(model, normalizeContext(context), {
       signal: options?.signal, maxRetries: 0, maxTokens: options?.maxTokens, temperature: 0,
+      reasoning: reasoning === "low" ? "low" : undefined,
       apiKey: key || "unused",
       fetch: (url, init) => {
         // Pi's OpenAI client requires a key even when the gateway accepts anonymous requests.
