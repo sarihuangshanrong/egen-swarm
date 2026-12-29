@@ -990,6 +990,9 @@ Open **Check saved outcomes** on the requester page. Keep the
 original room and signing tabs open. The new tab starts with two
 [scripted examples](evidence/README.md#same-ten-cases-with-real-deadlines)
 marked **Example**. No room is opened and no approval is sent.
+Choose **Explore interruptions** to see six [installed device attempts](evidence/README.md#what-falls-outside-the-ten-cases)
+outside the comparison. **Compare ten cases** restores the original
+example. Both views use recorded scripted runs.
 
 1. Select **Open JSON files**. Choose one or more redacted **Save
    outcome** downloads as one set, or select one or more packets
@@ -999,7 +1002,12 @@ marked **Example**. No room is opened and no approval is sent.
 2. Find the configuration and first member. Each column shows one
    enrollment order. Select a case to inspect the elapsed time, model
    cost, checks and disputes. A recorded stop can correctly leave both
-   checks missing. Locate the original record before repeating a case.
+   checks missing. Expand **Outside the comparison** to inspect
+   attempts that could not fill any slot. Each number is the position
+   within that configuration. The portrait identifies who joined first.
+   It does not assign responsibility for a failure. Check the recorded
+   cause, missing and unresolved checks, extra reads, disputes and price.
+   An unresolved launch needs reconciliation before anyone repeats it.
 3. Check prices, disagreements and operator review separately. A
    disputed receipt remains visible even when the draft passed the
    checks. A gateway estimate is provisional. An unknown device
@@ -1056,6 +1064,22 @@ elapsed time makes a distinct record, which still needs review.
 `recordedReviews` lists one-based packet numbers with a consistent
 maintainer review. The review still requires the exact original
 basis. Neither list verifies identity, quality or real charges.
+
+A group with unmatched records includes `unclassifiedAttempts` in
+the CLI output. The original packet and review basis stay unchanged.
+A verified result may appear here if there was a status read outside
+the recovery window. Its cost, time, delivery and disputes still
+contribute to the totals. Even with ten matching cases, an additional
+unclassified attempt leaves complete coverage false.
+
+Run `npm run verify:device-interruptions` on macOS with Chrome,
+OpenClaw and Hermes installed to repeat the six scripted cases.
+In each enrollment order the exercise withholds a draft choice until
+withdrawal, interrupts delivery of the second check result, or drops
+the final approval response and rechecks status before accepting.
+Open the printed packet in the reader. Expect two drafts with open
+disputes and six missing checks across all attempts. No matched
+comparison slots should be filled by these six rooms.
 
 Check `pricesComplete` separately. When any price is missing,
 `knownUsd` counts only priced rooms in the group. The total and

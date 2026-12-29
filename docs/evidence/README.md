@@ -6326,3 +6326,78 @@ Device fixture inference was USD 0 per verified draft. Timings include
 automated browser interaction and exclude cleanup. This tests service
 interoperability between Node versions on one Mac. Independent
 provisioning, network folder delivery and live prices remain untested.
+
+## What falls outside the ten cases?
+
+At `a7b9540` the [offline reader](../../web/review.ts) and two CLI
+tests could count the extra attempts but could not show them
+individually. All four checks failed in 4,094 ms. One configuration
+contained ten matched cases plus an interrupted check, a cancelled
+choice and a disputed delivery with two extra status reads. The
+display still showed all ten cases with five verified drafts in
+thirteen rooms and sixteen missing checks overall.
+
+The next run passed both languages and the comparison test. The
+single-group CLI test wrote its report into the input directory.
+The following run correctly rejected that extra directory. Keeping
+the test downloads separate from its output fixed the setup. All
+four tests then passed in 7,046 ms. The reader retained a missing
+enrollment order and unknown cost without inferring a signer or
+a zero charge. Replacing the files cleared the previous details.
+
+We next ran installed OpenClaw and Hermes in temporary profiles on
+one Mac. Both used a scripted provider. The [exercise](../../test/e2e/device-field.ts)
+dropped a result after Chrome completed the second check, withheld
+a signed choice until withdrawal or dropped the final approval
+response and read status before acceptance. The first run passed
+five of six cases in 74,776 ms. With Mira first, withdrawal cancelled
+both choices while the test expected one. Both devices had been
+asked, neither check launched and the case failed at 13,429 ms.
+The five other reports had two verified drafts, four missing checks
+and two disputes. No six-room packet was saved.
+
+The corrected control waits until the requester shows only the held
+choice outstanding. It keeps the original sixty-second limit including
+cleanup. The [six saved outcomes](2026-12-29-device-interruptions.json)
+used Node 26.15.0. Their position follows the completion order in
+this configuration.
+
+| Position | First member | Event | Room ms | Missing checks | Verified drafts | Disputes |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 1 | Mira | Withdrawal during a choice | 9123 | 2 | 0 | 0 |
+| 2 | Mira | Second result interrupted | 15683 | 1 | 0 | 0 |
+| 3 | Mira | Read after both checks | 17812 | 0 | 1 | 1 |
+| 4 | Jules | Second result interrupted | 19372 | 1 | 0 | 0 |
+| 5 | Jules | Withdrawal during a choice | 8897 | 2 | 0 | 0 |
+| 6 | Jules | Read after both checks | 17281 | 0 | 1 | 1 |
+
+The six rooms totaled 88,168 ms. Two ran at once and the suite took
+68,599 ms. There were twenty scripted choices and eight launches.
+Each accepted draft retained a confirmation and an unresolved dispute.
+Device fixture inference was USD 0 per verified delivery. The two
+unconfirmed second launches remain unresolved. Neither launch was
+retried. All six records remained outside the ten comparison slots.
+A comparison with the standard rules packet exited nonzero with no
+shared cases. The ordinary rules and device result was unchanged.
+
+The new example switch and both languages passed four focused
+checks in 4,603 ms. The first layout sweep found horizontal overflow
+at 960 px. The decorative star field exceeded the viewport by 2 to
+12 px at five widths per language. Reducing its horizontal extension
+passed all 34 combinations from 320 through 1360 px. The direct
+example, alternate view and clear action worked offline at 320,
+390, 960 and 1360 px.
+
+On Node 22.19.0 the first run stopped after five completed cases
+(27,189, 18,610, 27,049, 31,705 and 13,311 ms). No result for the
+last read or complete packet survived the interruption. A fresh run
+passed all six in 75,450 ms. The rooms totaled 97,729 ms with the same
+twenty choices, eight launches, six missing checks, two disputed
+verified drafts and USD 0 fixture cost per delivery. Neither runtime
+used independent owners or generated a model charge. The final
+four focused checks passed in 3,970 ms.
+
+A planning check listed GLM-5.3-Flash through Magpie. Jev still
+lacked a matched positive rate. Seven remaining integration calls
+could not cover the minimum eight Jev calls in the mixed plan.
+The plan did not make an inference request.

@@ -69,7 +69,10 @@ and continuity evidence before a release decision.
   [equivalent sets](evidence/README.md#can-reordered-records-count-as-another-exercise)
   even when an export changes file or field order. It also flags
   [a repeated configuration](evidence/README.md#can-a-repeated-configuration-hide-inside-a-different-packet)
-  inside a mixed packet. Verify the
+  inside a mixed packet. The reader keeps
+  [unmatched attempts](evidence/README.md#what-falls-outside-the-ten-cases)
+  visible with their timing, missing checks and cost, outside the ten
+  comparison cases. Verify the
   clocks and pricing sources before comparing latency or costs.
   Operator independence requires
   separate review even when every recorded opinion is positive.

@@ -139,6 +139,21 @@ export function ownerCosts(report: ReturnType<typeof summarizeOutcomes>) {
   return groupOutcomes(report).map(groupCost);
 }
 
+// Positions follow the original order within this configuration. These
+// facts explain unmatched attempts without changing the original review packet.
+function unmatchedAttempt(r: Outcome, index: number) {
+  const exercise = r.exercise!;
+  return {
+    position: index + 1, order: exercise.order, phase: r.phase, failure: r.failure,
+    failedDecisions: r.decisions.failed, cancelledDecisions: r.decisions.cancelled,
+    otherStatusReads: exercise.otherStatusReads ?? null, statusAfterClean: exercise.statusAfterClean,
+    expiredCheck: exercise.expiredCheck, withdrawnCheck: exercise.withdrawnCheck, deniedCheck: r.deniedCheck,
+    missingChecks: r.checks.missing, unresolved: (["clean", "workaround"] as const).filter(key => r.checks[key].unresolved),
+    verified: r.verifiedDeliveries, disputed: r.reviews?.disputed ?? 0,
+    elapsedMs: r.elapsedMs, usd: r.inference.usd,
+  };
+}
+
 function groupCost(trials: Outcome[]) {
   const { origin, inference, decisions, devices } = trials[0]!;
   const { attempts, verified, missingChecks, launches, elapsedMs, usd, usdPerVerifiedDelivery,
@@ -147,6 +162,7 @@ function groupCost(trials: Outcome[]) {
   // They cannot establish that a direct or recovered case was isolated.
   const unknownReads = new Set(trials.filter(r => r.verifiedDeliveries && r.exercise?.otherStatusReads === undefined)
     .map(caseId));
+  const unclassifiedAttempts = trials.flatMap((r, i) => caseId(r) ? [] : [unmatchedAttempt(r, i)]);
   const priced = trials.filter(r => r.inference.usd !== null);
   const knownUsd = priced.length ? priced.reduce((n, r) => n + r.inference.usd!, 0) : null;
   if (knownUsd !== null && !Number.isFinite(knownUsd)) throw new Error("Invalid priced subtotal");
@@ -154,6 +170,7 @@ function groupCost(trials: Outcome[]) {
     origin, pricing: inference.pricing, clients: decisions.configuredClients, devices,
     rooms: attempts, verified, missingChecks, launches, elapsedMs, disputed, confirmed,
     coverage: { missing, repeated, unclassified: invalid, unknownReads: expected.filter(id => unknownReads.has(id)) },
+    ...(unclassifiedAttempts.length ? { unclassifiedAttempts } : {}),
     failedDecisions: trials.reduce((n, r) => n + r.decisions.failed, 0),
     cancelledDecisions: trials.reduce((n, r) => n + r.decisions.cancelled, 0),
     unpricedRooms: attempts - priced.length, knownUsd, usd, usdPerVerifiedDelivery,

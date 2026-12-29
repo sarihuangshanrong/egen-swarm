@@ -1146,3 +1146,21 @@ Feature: Finding work and keeping commitments without a lead
     Then the later rules group identifies the earlier packet and coverage stays incomplete
     And neither whole packet is marked as a copy of the other
     And both rules totals and the device observations remain inspectable
+
+  @ES-07 @ES-09 @ES-21
+  Scenario: A requester inspects attempts outside a full comparison
+    Given both enrollment orders cover all five comparison cases
+    And other rooms include an interrupted check, cancellation and additional status read
+    When the requester inspects the unmatched attempts offline
+    Then the original order, observed failures, time, check gaps and available prices remain visible
+    And the extra verified result and its dispute remain in the totals
+    And no unmatched attempt occupies a comparison slot or establishes full coverage
+    And selecting another set clears those details
+
+  @ES-07 @ES-09 @ES-20
+  Scenario: A requester loses a reply after both checks have finished
+    Given the agents checked both launches and the final approval response was lost
+    When the requester reads status and accepts the supported revision
+    Then the draft remains verified with the owners' separate opinions
+    And the extra read does not count as recovery between checks
+    And the offline reader can explain the recorded outcome without retrying

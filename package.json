@@ -42,6 +42,7 @@
     "measure:receiver": "node scripts/measure-receiver.ts",
     "verify:installations": "node scripts/verify-installations.ts",
     "verify:device-approval": "node --test test/e2e/device-approval.ts",
+    "verify:device-interruptions": "EGEN_TEST_RULE_FIELD=interruptions node --test test/e2e/device-field.ts",
     "verify:device-field": "EGEN_TEST_RULE_FIELD=0 node --test test/e2e/device-field.ts",
     "verify:rule-field": "EGEN_TEST_RULE_FIELD=1 node --test test/e2e/device-field.ts",
     "verify:devices": "EGEN_TEST_INSTALLED_DEVICES=1 node --test test/e2e/owner-device.test.ts",

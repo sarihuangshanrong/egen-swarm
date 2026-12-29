@@ -1159,7 +1159,15 @@ Retest The [source comparison](evidence/README.md#do-the-delayed-receipt-and-com
 
 Gap All installed choices were scripted on one Mac. The live comparison needs independent owners, upstream access and distinct matched prices. The Jev integration allowance remains insufficient for a full trial. The browser reports unclassified attempts only as a count.
 
-Next Supply a failed, cancelled and extra-read room alongside a matched set. Check whether the requester can inspect each unclassified attempt's order, cause, time, missing checks and known or unknown cost without adding it to a matched case or disclosing private data.
+Observed Four focused checks failed when readers could see a count but could not inspect the unmatched attempts. The first installed rehearsal cancelled two choices while the test expected one.
+
+Decision Keep each attempt in its original configuration. Show the order, event, missing checks, unresolved launches, elapsed time and cost. Wait for the first signed choice before cancelling the second in the exercise.
+
+Retest The [six interruptions](evidence/README.md#what-falls-outside-the-ten-cases) passed on Node 26 and on a complete Node 22 retry. Both orders kept the two disputed drafts and six missing checks outside all ten cases. Both languages worked offline.
+
+Gap All choices used scripted providers on one Mac. Independent owners, upstream Jev access, matched prices and authorization for a full live comparison remain open.
+
+Next Rehearse both source archives and compare the ordinary ten cases and six unmatched attempts against the original CLI outputs.
 
 ## Stage 7 · Continuity
 

@@ -7,6 +7,7 @@ import type { Member } from "../../../scripts/owner-choices.ts";
 // envelopes between the two private directories for a given owner.
 type Delivery = {
   directory?: string;
+  holdDraftVote?: () => void;
   beforeClean?: (request: string) => Promise<void>;
   outcome?: (receipt: string, deliver: () => Promise<void>) => Promise<void>;
   holdAnswer?: (resume: () => Promise<void>) => void;
@@ -27,6 +28,7 @@ export async function select(page: Page, member: Member, target: Page, options: 
       await writable.close();
     }, { id: directory, key, text });
     // A committed local file may still be absent at the other end.
+    if (options.holdDraftVote && envelope[3] === "vote-draft") return options.holdDraftVote();
     if (options.outcome && envelope[3] === "outcome") return options.outcome(envelope[4], copy);
     if (holdAnswer && envelope[3] === "workaround-answer") return holdAnswer(copy);
     await copy();

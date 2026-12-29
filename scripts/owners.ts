@@ -38,10 +38,13 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   }).outputText;
   const digest = (text: string) => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
   // The requester can inspect downloads in a separate, network-free tab.
-  // Only the two public fixtures are bundled. No room or signer state.
+  // Only public scripted fixtures are bundled. No room or signer state.
   function reviewPage() {
-    const examples = ["rules", "devices"].map(name =>
-      JSON.parse(read("docs/evidence/2026-12-28-coverage-" + name + ".json").toString()));
+    const examples = {
+      example: ["rules", "devices"].map(name =>
+        JSON.parse(read("docs/evidence/2026-12-28-coverage-" + name + ".json").toString())),
+      interruptions: [JSON.parse(read("docs/evidence/2026-12-29-device-interruptions.json").toString())],
+    };
     const review = read("web/review.ts").toString()
       .replace('import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes } from "../scripts/owner-observations.ts";',
         () => read("scripts/owner-observations.ts").toString());

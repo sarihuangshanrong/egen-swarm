@@ -14,7 +14,9 @@ import { outcome, select } from "./fixtures/device-pages.ts";
 // The control signs offline. Both arms use the same browser checks,
 // folder relay, lost reply, enrollment orders and real approval deadline.
 const rules = process.env.EGEN_TEST_RULE_FIELD === "1";
-const cases = ["expired", "accepted", "recovered", "withdrawn", "denied"] as const;
+const exceptions = process.env.EGEN_TEST_RULE_FIELD === "interruptions";
+const cases = exceptions ? ["interrupted", "cancelled", "extra-read"] as const
+  : ["expired", "accepted", "recovered", "withdrawn", "denied"] as const;
 type Condition = typeof cases[number];
 
 // Give the unrelated tab a real grant with the same display name.
@@ -82,7 +84,9 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
   try {
     const host = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
-      return checkBrowser(scope, signal);
+      const result = await checkBrowser(scope, signal);
+      if (condition === "interrupted" && scope === "workaround") throw new Error("Simulated interruption");
+      return result;
     });
     close.push(host.close);
     const browser = await launchChrome();
@@ -114,6 +118,8 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
       refusalMs = Math.ceil(performance.now() - began);
       refusals++;
     };
+    let notifyVote!: () => void;
+    const heldVote = new Promise<void>(resolve => { notifyVote = resolve; });
     const connect = async (name: "Mira" | "Jules") => {
       const app = rules ? undefined : await installedDevice(name, limit + 5000);
       if (app) close.push(app.close);
@@ -124,7 +130,9 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
         assert.equal(await page.evaluate(() => navigator.onLine), false);
       }
       await page.click("#" + name);
-      await select(page, name, requester);
+      await select(page, name, requester, {
+        holdDraftVote: condition === "cancelled" && name === checker ? notifyVote : undefined,
+      });
       await page.locator("#folderKey").waitFor({ state: "attached" });
       await select(requester, name, page, { beforeClean: name === checker ? beforeClean : undefined });
       await requester.locator("#unlink" + name).waitFor();
@@ -138,6 +146,62 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
     await requester.getByText(/joined. Waiting/).waitFor();
     assert.equal(count("choose"), 0);
     await second.click("#join");
+    if (exceptions) {
+      if (condition === "cancelled") {
+        await heldVote;
+        // A committed vote on the second device says nothing about
+        // whether the first device's choice reached the requester.
+        await requester.waitForFunction(name => {
+          const pending = document.querySelectorAll("#initialDecisions [data-member]");
+          return pending.length === 1 && pending[0]?.getAttribute("data-member") === name;
+        }, checker, { timeout: 15_000 });
+        await first.click("#stop");
+        await first.waitForSelector("#verified");
+        await second.waitForSelector("#deviceStopped");
+      } else {
+        await second.click("#allow");
+        await second.getByText("Offline launch after online setup", { exact: false }).waitFor();
+        assert.deepEqual(launches, ["clean"]);
+        if (condition === "extra-read") await loseApprovalResponse(requester);
+        await second.click("#allow");
+        if (condition === "interrupted") await requester.waitForSelector("#interrupted");
+        else {
+          await requester.click("#recover");
+          await requester.click("#accept");
+          await first.click("#confirmOutcome");
+          await requester.waitForSelector("#returnOutcome .confirmed");
+          await second.click("#disputeOutcome");
+          await requester.waitForSelector("#returnOutcome .disputed");
+        }
+      }
+      const report = await outcome(requester);
+      const cancelled = condition === "cancelled";
+      const accepted = condition === "extra-read";
+      assert.equal(report.origin, "scripted");
+      assert.equal(report.exercise.order, order);
+      assert.equal(report.exercise.otherStatusReads, Number(accepted));
+      assert.equal(report.exercise.statusAfterClean, false);
+      assert.equal(report.inference.pricing, "device-fixture");
+      assert.equal(report.inference.usd, 0);
+      assert.equal(report.decisions.cancelled, Number(cancelled));
+      assert.equal(report.decisions.turns, cancelled ? 2 : 4);
+      assert.equal(count("choose"), report.decisions.turns);
+      assert.equal(count("state"), Number(accepted));
+      assert.equal(count("usage"), 0);
+      assert.equal(count("withdraw"), Number(cancelled));
+      assert.equal(count("reply"), cancelled ? 2 : 4);
+      assert.equal(report.verifiedDeliveries, Number(accepted));
+      assert.equal(report.checks.missing, cancelled ? 2 : accepted ? 0 : 1);
+      if (accepted) assert.deepEqual(report.reviews, { confirmed: 1, disputed: 1 });
+      if (condition === "interrupted") {
+        assert.equal(report.failure, "check-interrupted");
+        assert.ok(report.checks.workaround.unresolved);
+      }
+      assert.deepEqual(launches, cancelled ? [] : ["clean", "workaround"]);
+      assert.deepEqual(problems, []);
+      assert.equal(ownerField([report]).summary.invalid, 1);
+      return report;
+    }
     await second.locator("#allow").waitFor();
     assert.equal(refusals, Number(condition === "accepted"));
     const face = checker === "Mira" ? "#leftFace" : "#rightFace";
@@ -216,7 +280,7 @@ async function exercise(t: TestContext, reverse: boolean, condition: Condition, 
   }
 }
 
-test(rules ? "Browser rules field rehearsal" : "Installed device field rehearsal", { concurrency: 2, timeout: 650_000 }, async t => {
+test(exceptions ? "Installed device interruptions" : rules ? "Browser rules field rehearsal" : "Installed device field rehearsal", { concurrency: 2, timeout: 650_000 }, async t => {
   assert.equal(process.platform, "darwin", "This rehearsal requires macOS");
   const started = new Date().toISOString();
   const trials: unknown[] = [];
@@ -230,14 +294,16 @@ test(rules ? "Browser rules field rehearsal" : "Installed device field rehearsal
   const { reviewed, summary } = reviewedField(packet);
   assert.equal(reviewed, false);
   t.diagnostic(JSON.stringify(summary));
-  assert.ok(packet.complete);
-  assert.equal(summary.automated, 10);
-  assert.equal(summary.verified, 4);
-  assert.equal(summary.confirmed, 8);
-  assert.equal(summary.missingChecks, 12);
+  assert.equal(packet.complete, !exceptions);
+  assert.equal(summary.invalid, exceptions ? 6 : 0);
+  assert.equal(summary.automated, exceptions ? 6 : 10);
+  assert.equal(summary.verified, exceptions ? 2 : 4);
+  assert.equal(summary.confirmed, exceptions ? 2 : 8);
+  assert.equal(summary.disputed, exceptions ? 2 : 0);
+  assert.equal(summary.missingChecks, exceptions ? 6 : 12);
   assert.equal(summary.launches, 8);
   assert.equal(summary.usdPerVerifiedDelivery, 0);
-  const file = (rules ? ".local/rule-field-" : ".local/device-field-") + started.replaceAll(":", "-") + ".json";
+  const file = (exceptions ? ".local/device-interruptions-" : rules ? ".local/rule-field-" : ".local/device-field-") + started.replaceAll(":", "-") + ".json";
   mkdirSync(".local", { recursive: true });
   writeFileSync(file, JSON.stringify(packet, null, 2) + "\n", { flag: "wx", mode: 0o600 });
   t.diagnostic(file);

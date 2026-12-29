@@ -835,6 +835,22 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.equal(await page.locator("td button.stop").count(), 12);
     assert.match(await content(), /10\/10/);
     assert.match(await content(), /Operator review is missing|尚缺人工评审/);
+    await page.locator("#interruptions").press("Enter");
+    await page.waitForSelector(".unclassified[open] li");
+    assert.equal(await page.locator("[data-example=true]").count(), 1);
+    assert.equal(await page.locator(".unclassified li").count(), 6);
+    assert.equal(await page.locator("td [data-issue=true]").count(), 10);
+    assert.match(await content(), /After setup unresolved|设置后复测结果未明/);
+    assert.match(await content(), /Cancelled decisions 1|决策取消 1/);
+    assert.match(await content(), /Extra status reads 1|额外读取状态 1/);
+    assert.match(await content(), /2 disputed receipts|2 份回执有争议/);
+    for (const size of [960, 1160, width]) {
+      await page.setViewportSize({ width: size, height: 810 });
+      assert.ok(await fits());
+    }
+    await page.click("#example");
+    await page.waitForSelector("article:nth-of-type(2)");
+    assert.equal(await page.locator(".unclassified").count(), 0);
     type Packet = ReturnType<typeof ownerField> & { started: string };
     const fixture = (name: string): Packet => JSON.parse(readFileSync(join(import.meta.dirname,
       "../../docs/evidence/2026-12-28-coverage-" + name + ".json"), "utf8"));
@@ -882,8 +898,54 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const disputed = { ...devices.trials[0]!, reviews: { confirmed: 1, disputed: 1 } };
     const unknown = { ...disputed, origin: "local", devices: { Mira: "zcode", Jules: "zcode" },
       inference: { attempts: null, matched: 0, pricing: "owner-unknown", usd: null, usdPerVerifiedDelivery: null } };
+    // Extra outcomes are projections of synthetic rooms, never real owner evidence.
+    const failed = structuredClone(devices.trials[3]!);
+    delete failed.deniedCheck;
+    failed.elapsedMs = 4179;
+    failed.phase = "failed";
+    failed.failure = "check-interrupted";
+    failed.checks.clean = { started: 1, observed: null, unresolved: true };
+    const cancelled = structuredClone(devices.trials[8]!);
+    delete cancelled.deniedCheck;
+    cancelled.elapsedMs = 2968;
+    cancelled.decisions.cancelled = 1;
+    const extra = { ...disputed, exercise: { ...disputed.exercise, otherStatusReads: 2 } };
+    const expanded = { started: devices.started, ...ownerField([...devices.trials, failed, cancelled, extra]) };
+    await pick(rules, expanded);
+    const deviceCard = page.locator("article").last();
+    assert.equal(await deviceCard.locator("td button[data-issue=true]").count(), 0);
+    assert.deepEqual((await deviceCard.locator(".metrics b").allTextContents()).slice(0, 2), ["5 / 13", "16"]);
+    const outside = deviceCard.locator(".unclassified");
+    assert.ok(await outside.isVisible());
+    assert.match(await page.innerText("#headline"), /3 outside|另有 3/);
+    assert.equal(await first.locator(".unclassified").count(), 0);
+    await outside.locator("summary").press("Enter");
+    const attempts = outside.locator("li");
+    assert.equal(await attempts.count(), 3);
+    const row = async (i: number) => attempts.nth(i).innerText();
+    assert.match(await row(0), /#11.*Mira/);
+    assert.match(await row(0), /Check interrupted|检查中断/);
+    assert.match(await row(0), /First launch unresolved|首次启动结果未明/);
+    assert.match(await row(0), /4\.179 s/);
+    assert.match(await row(0), /USD 0/);
+    assert.match(await row(1), /#12.*Jules/);
+    assert.match(await row(1), /Cancelled decisions 1|决策取消 1/);
+    assert.match(await row(1), /Missing checks 2|缺少检查 2/);
+    assert.match(await row(2), /Extra status reads 2|额外读取状态 2/);
+    assert.match(await row(2), /Disputes 1|争议 1/);
+    assert.match(await row(2), /Verified draft|文稿已核验/);
+    assert.ok(await fits());
+    const early = { ...cancelled, enrolled: 1, exercise: { ...cancelled.exercise, order: null },
+      devices: unknown.devices, origin: unknown.origin, inference: unknown.inference };
+    await pick(early);
+    await first.locator(".unclassified summary").press("Enter");
+    assert.match(await content(), /Order unknown|加入顺序未知/);
+    assert.match(await first.locator(".unclassified li").innerText(), /Unknown|未知费用/);
+    assert.doesNotMatch(await content(), /USD 0|4\.179 s/);
+    assert.ok(await fits());
     const partial = { started: devices.started, ...ownerField([unknown]) };
     await pick(partial);
+    assert.equal(await page.locator(".unclassified").count(), 0);
     assert.equal(await first.locator('td button[data-issue=true]').count(), 10);
     assert.match(await page.innerText("#headline"), /1\/10/);
     assert.match(await content(), /disputed receipts|回执有争议/);

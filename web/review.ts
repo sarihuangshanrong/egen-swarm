@@ -2,7 +2,8 @@ import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, 
 
 type Report = ReturnType<typeof summarizeOutcomes>;
 type Group = ReturnType<typeof compareObservations>["groups"][number];
-type Input = "example" | "packets" | "rooms";
+type Example = "example" | "interruptions";
+type Input = Example | "packets" | "rooms";
 type Review = ReturnType<typeof compareObservations> & { rows: Report["trials"][]; kind: Input; count: number };
 
 // Parsed JSON only. Compare every own field, including unexpected ones,
@@ -16,7 +17,7 @@ function sameJSON(left: unknown, right: unknown): boolean {
     && sameJSON(Reflect.get(left, key), Reflect.get(right, key)));
 }
 
-async function inspectRecords(values: unknown[], example = false): Promise<Review> {
+async function inspectRecords(values: unknown[], example?: Example): Promise<Review> {
   const rooms = values.every(v => (v as { format?: string })?.format === "egen.owner-room.v1");
   const entries = rooms ? [{ result: summarizeOutcomes(values), reviewed: false }]
     : await Promise.all(values.map(async value => {
@@ -27,10 +28,10 @@ async function inspectRecords(values: unknown[], example = false): Promise<Revie
       return packet.verify(basis, sameJSON);
     }));
   return { ...compareObservations(entries), rows: entries.flatMap(entry => groupOutcomes(entry.result)),
-    kind: example ? "example" : rooms ? "rooms" : "packets", count: values.length };
+    kind: example ?? (rooms ? "rooms" : "packets"), count: values.length };
 }
 
-let chinese = location.hash ? location.hash === "#zh" : navigator.language.startsWith("zh");
+let chinese = location.hash ? /^#zh(-interruptions)?$/.test(location.hash) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -50,6 +51,50 @@ const amount = (usd: number | null) => usd === null ? tr("Unknown", "未知") : 
 const duration = (ms: number) => (ms / 1000).toFixed(3) + " s";
 const orders = ["forward", "reverse"];
 const members = ["Mira", "Jules"];
+function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unclassifiedAttempts"]>) {
+  const panel = append(article, "details", "", "unclassified");
+  append(panel, "summary", tr("Outside the comparison", "未纳入对照的尝试") + " · " + attempts.length);
+  append(panel, "p", tr("Numbered within this group. Time, cost and verified drafts still count toward its totals.",
+    "按本组原始顺序编号。耗时、费用和核验交付仍计入本组总计。"));
+  const list = append(panel, "ol");
+  const failures = {
+    "check-expired": tr("Approval expired", "检查授权已过期"),
+    "check-interrupted": tr("Check interrupted", "检查中断"),
+    "unexpected-observation": tr("Unexpected check result", "检查结果与预期不符"),
+    "member-interrupted": tr("Member interrupted", "成员操作中断"),
+    "room-error": tr("Room error", "房间出错"),
+  };
+  const phases = {
+    enroll: tr("Enrolling", "接入中"), check: tr("Checking", "检查中"), review: tr("Awaiting review", "待审阅"),
+    idle: tr("Idle", "等待中"), stopped: tr("Stopped", "已停止"), failed: tr("Failed", "失败"),
+    accepted: tr("Accepted", "已验收"),
+  };
+  for (const r of attempts) {
+    const item = append(list, "li");
+    const index = orders.indexOf(r.order ?? "");
+    const heading = append(item, "div", "", "attemptTitle");
+    if (index >= 0) portrait(append(heading, "span"), index);
+    const order = index < 0 ? tr("Order unknown", "加入顺序未知") : members[index] + tr(" first", " 先加入");
+    append(heading, "strong", "#" + r.position + " · " + order);
+    append(heading, "b", r.verified ? tr("Verified draft", "文稿已核验") : phases[r.phase]);
+    const facts: string[] = [];
+    if (r.failure) facts.push(failures[r.failure]);
+    if (r.failedDecisions) facts.push(tr("Failed decisions ", "决策失败 ") + r.failedDecisions);
+    if (r.cancelledDecisions) facts.push(tr("Cancelled decisions ", "决策取消 ") + r.cancelledDecisions);
+    if (r.otherStatusReads) facts.push(tr("Extra status reads ", "额外读取状态 ") + r.otherStatusReads);
+    if (!r.elapsedMs) facts.push(tr("No elapsed time recorded", "无有效耗时"));
+    const scope = (key: string) => key === "clean" ? tr("First launch", "首次启动") : tr("After setup", "设置后复测");
+    if (r.expiredCheck) facts.push(scope(r.expiredCheck) + tr(" approval expired", "授权过期"));
+    if (r.withdrawnCheck) facts.push(scope(r.withdrawnCheck) + tr(" withdrawn", "已撤回"));
+    if (r.deniedCheck) facts.push(scope(r.deniedCheck) + tr(" denied", "已拒绝"));
+    for (const key of r.unresolved) facts.push(scope(key) + tr(" unresolved", "结果未明"));
+    if (r.statusAfterClean) facts.push(tr("Status read after first check", "首次检查后读取状态"));
+    append(item, "p", facts.join(" · ") || tr("No matching case for this room state", "此房间状态未匹配到对照场景"), "attention");
+    append(item, "p", [duration(r.elapsedMs), r.usd === null ? tr("Unknown cost", "未知费用") : amount(r.usd),
+      tr("Missing checks ", "缺少检查 ") + r.missingChecks, tr("Disputes ", "争议 ") + r.disputed].join(" · "));
+  }
+}
+
 function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], review: Review) {
   const skip = group.coverage;
   const article = append(parent, "article");
@@ -79,6 +124,10 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     const metric = append(metrics, "span");
     append(metric, "b", String(value));
     metric.append(name);
+  }
+  if (group.unclassifiedAttempts) {
+    showUnclassified(article, group.unclassifiedAttempts);
+    if (review.kind === "interruptions") article.querySelector("details")!.open = true;
   }
   const table = append(article, "table");
   const header = append(append(table, "thead"), "tr");
@@ -134,7 +183,6 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   else if (group.sameTrialsAsPacket) note(tr(
     "This group repeats the trials in packet " + group.sameTrialsAsPacket + ". Check the original records.",
     "本组与第 " + group.sameTrialsAsPacket + " 份汇总中的同配置记录重复。请核对原始记录。"), true);
-  if (skip.unclassified) note(skip.unclassified + tr(" unclassified attempts. Time and cost are retained.", " 次无法分类的尝试，耗时和费用仍计入。"), true);
   if (skip.unknownReads.length) note(tr("Check the status read counts in older exports.", "请核对旧版记录中的状态读取次数。"), true);
   if (group.disputed) note(group.disputed + tr(" disputed receipts. Check their resolution with both owners.", " 份回执有争议，请与双方核对处理结果。"), true);
   if (group.unpricedRooms) note(group.unpricedRooms + tr(" rooms have no price. Total and cost per delivery are unknown.",
@@ -163,11 +211,16 @@ function paint() {
   const title = tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = tr("See which cases Mira and Jules covered in each order. Select a cell to inspect the recorded checks.",
-    "对照 Mira 和 Jules 的加入顺序，查找缺少的场景。点击表格中的记录，查看检查结果。");
+  get("guide").textContent = current?.kind === "interruptions"
+    ? tr("See what happened when Mira and Jules lost a result, withdrew a decision or challenged an accepted draft.",
+      "跟随 Mira 和 Jules，看看检查结果丢失、决策取消或验收后仍有异议时，协作记录会留下什么。")
+    : tr("See which cases Mira and Jules covered in each order. Select a cell to inspect the recorded checks.",
+      "对照 Mira 和 Jules 的加入顺序，查找缺少的场景。点击表格中的记录，查看检查结果。");
   get("choose").textContent = tr("Open JSON files", "选择 JSON 记录");
-  get("example").textContent = tr("View example", "查看演练示例");
+  get("example").textContent = tr("Compare ten cases", "对照十个场景");
   get("example").hidden = current?.kind === "example";
+  get("interruptions").textContent = tr("Explore interruptions", "查看中断示例");
+  get("interruptions").hidden = current?.kind === "interruptions";
   get("clear").textContent = tr("Clear", "清空");
   get("clear").hidden = state === "empty";
   get("privacy").textContent = tr("Read in this tab only. No upload, model call or room action.", "记录只在本标签页读取，不上传、不调用模型、不操作房间。");
@@ -186,7 +239,7 @@ function paint() {
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
   if (!current) return;
   const data = current;
-  const sample = data.kind === "example";
+  const sample = data.kind === "example" || data.kind === "interruptions";
   get("source").parentElement!.dataset.example = String(sample);
   get("source").textContent = sample ? tr("EXAMPLE / SCRIPTED ON ONE MAC", "示例 · 单机脚本演练")
     : data.count + (data.kind === "rooms" ? tr(" ROOM FILES / ONE SET", " 份房间记录 · 合并为一组") : tr(" REVIEW PACKETS", " 份汇总记录"));
@@ -196,10 +249,13 @@ function paint() {
     : repeatedGroup ? tr("Repeated group found", "发现配置组重复")
     : count + (data.groups.length === 1 ? tr("/10 cases recorded once", "/10 个场景有唯一记录")
       : tr("/10 cases recorded once in every group", "/10 个场景在每组各有一份记录"));
+  const extra = data.groups.reduce((n, g) => n + g.coverage.unclassified, 0);
+  if (extra) get("headline").append(tr(" · " + extra + " outside the comparison", " · 另有 " + extra + " 次未纳入对照"));
   const actions: string[] = [];
   if (repeatedGroup) actions.push(tr("Check repeated exports before counting runs.", "先核对重复导出，避免重复计数。"));
   if (data.groups.some(g => g.disputed)) actions.push(tr("Check disputed receipts with both owners.", "请双方核对有争议的回执。"));
-  if (count < 10 || data.groups.some(g => g.coverage.unclassified)) actions.push(tr("Check missing or ambiguous records by enrollment order before repeating a case.", "按加入顺序核对缺失或无法归类的记录，再考虑是否需要补测。"));
+  if (extra) actions.push(tr("Review the attempts outside the comparison in each group.", "请逐组核对未纳入对照的尝试。"));
+  if (count < 10) actions.push(tr("Check missing or ambiguous records by enrollment order before repeating a case.", "按加入顺序核对缺失或无法归类的记录，再考虑是否需要补测。"));
   if (!data.pricesComplete) actions.push(tr("Ask each owner to check missing charges locally.", "请各所有者在本机核对缺失的费用。"));
   if (data.groups.some(g => g.origin !== "local")) actions.push(tr("Automated runs cannot verify independent operators.", "自动演练无法证明两位所有者独立操作。"));
   if (data.groups.some(g => g.missingChecks)) actions.push(tr("Expiry, withdrawal and denial leave checks unfinished by design.", "超时、撤回和拒绝会按预期留下未完成的检查。"));
@@ -207,20 +263,26 @@ function paint() {
   if (data.recordedReviews.length < (data.kind === "rooms" ? 1 : data.count)) actions.push(tr("Operator review is missing.", "尚缺人工评审。"));
   actions.push(tr("Verify actual charges and quality separately.", "实际扣费与质量需另行核实。"));
   get("next").textContent = actions.join(chinese ? "" : " ");
+  if (data.kind === "interruptions") {
+    get("headline").textContent = tr("Six attempts outside the comparison", "六次未纳入对照的尝试");
+    get("next").textContent = tr(
+      "In each order, one decision was cancelled, one check lost its result and one draft passed after an extra status read. Both accepted drafts have an open dispute.",
+      "两种加入顺序下，都出现过决策取消、检查结果丢失，以及额外读取状态后通过验收。两份已验收文稿仍有异议。");
+  }
   data.groups.forEach((group, i) => showGroup(get("groups"), group, data.rows[i]!, data));
 }
 
-async function openRecords(files?: File[]) {
+async function openRecords(source: File[] | Example) {
   const request = ++revision;
   current = undefined;
   state = "loading";
   paint();
   try {
-    if (files && (files.length > 100 || files.some(f => !/\.json$/i.test(f.name))
-      || files.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024)) throw new Error();
-    const records = files ? await Promise.all(files.map(async f => JSON.parse(await f.text())))
-      : JSON.parse(get("fixtures").textContent!);
-    const result = await inspectRecords(records, !files);
+    if (Array.isArray(source) && (source.length > 100 || source.some(f => !/\.json$/i.test(f.name))
+      || source.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024)) throw new Error();
+    const records = Array.isArray(source) ? await Promise.all(source.map(async f => JSON.parse(await f.text())))
+      : JSON.parse(get("fixtures").textContent!)[source];
+    const result = await inspectRecords(records, typeof source === "string" ? source : undefined);
     if (revision !== request) return;
     current = result;
     state = "ready";
@@ -232,7 +294,8 @@ async function openRecords(files?: File[]) {
 }
 get("language").onclick = () => { chinese = !chinese; paint(); };
 get("choose").onclick = () => input.click();
-get("example").onclick = () => void openRecords();
+get("example").onclick = () => void openRecords("example");
+get("interruptions").onclick = () => void openRecords("interruptions");
 function clearReview() {
   revision++;
   input.value = "";
@@ -247,4 +310,4 @@ input.onchange = () => {
   input.value = "";
   if (files.length) void openRecords(files);
 };
-void openRecords();
+void openRecords(/^#(zh|en)-interruptions$/.test(location.hash) ? "interruptions" : "example");

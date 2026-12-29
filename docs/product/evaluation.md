@@ -3942,3 +3942,33 @@ unintended signature or unexpected network request. Record all runs.
 The separate installations on one Mac use temporary profiles,
 scripted choices and device fixture pricing. No user accounts, live
 inference or claim of operator independence are involved.
+
+### Can a requester account for attempts outside the comparison?
+
+At `a7b9540`, append an interrupted check, a cancelled decision and
+a verified result with an extra status read to the same ten device
+cases. Compare with a clean group. Also open a single unpriced group
+and an attempt without an enrollment order. Within 30 seconds per
+offline Chrome or CLI case, require the group position, enrollment
+order if known, recorded failure or other limiting evidence, elapsed
+time, missing checks, unresolved operations, disputes and price for
+each unmatched attempt. Preserve unknown and zero prices separately.
+Fail if these attempts populate a matched slot, hide a disputed result,
+change historical packets or disappear from totals. Check keyboard
+access at 320 and 1280 px, stale results after replacement, rejected
+private fields and requests after page load. Keep fixture attempts
+separate from actual deliveries. No live calls or real charges.
+
+### Can the reader explain recorded interruptions from installed devices?
+
+Use the existing installed device rehearsal and temporary profiles
+with real Chrome checks. In both enrollment orders, interrupt the
+return of the second check after it launches, withhold one draft
+choice until withdrawal, or drop the final approval response and
+read status before accepting. Require each room to finish within
+60 seconds. Expect respectively one unresolved check, one cancelled
+choice or one verified draft with a dispute. A status read after
+both checks must not occupy the recovered slot. Keep all six outside
+the matched matrix. Reject duplicate calls or launches, private
+fields and missing attempts. Verify a saved packet in the browser
+and CLI. Report times and fixture costs separately from live evidence.

@@ -90,13 +90,14 @@ test("Owner field review keeps automated observations separate from the human as
 
     const root = mkdtempSync(join(tmpdir(), "egen-field-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
+    const input = mkdtempSync(join(root, "downloads-"));
     const command = join(import.meta.dirname, "../scripts/review-owners.ts");
-    const run = () => spawnSync(process.execPath, [command, root], { cwd: root, encoding: "utf8" });
-    writeFileSync(join(root, "wrong.json"), JSON.stringify(extra[2]));
+    const run = () => spawnSync(process.execPath, [command, input], { cwd: root, encoding: "utf8" });
+    writeFileSync(join(input, "wrong.json"), JSON.stringify(extra[2]));
     const failed = run();
     assert.equal(failed.status, 1);
     assert.doesNotMatch(failed.stderr + failed.stdout, /unexpected|wrong.json/);
-    rmSync(join(root, "wrong.json"));
+    rmSync(join(input, "wrong.json"));
     // The same four deliveries include three rules-only cases. Attribute
     // the expired room's cost only to its own two-client configuration.
     const mixed = structuredClone(trials);
@@ -131,7 +132,15 @@ test("Owner field review keeps automated observations separate from the human as
     const split = ownerCosts(ownerField([...separate, { ...separate[0], devices: { Jules: "rehearsal", Mira: "zcode" } }]));
     assert.deepEqual(split.map(g => g.rooms), [2, 1]);
     assert.ok(split.every(g => g.usd === null));
-    mixed.forEach((row, index) => writeFileSync(join(root, index + ".json"), JSON.stringify(row)));
+    const single = structuredClone(mixed[0]!);
+    single.exercise!.otherStatusReads = 2;
+    writeFileSync(join(input, "one.json"), JSON.stringify(single));
+    const incomplete = run();
+    assert.equal(incomplete.status, 1);
+    assert.match(incomplete.stdout, /"unclassifiedAttempts":.*"otherStatusReads":2/);
+    assert.doesNotMatch(incomplete.stdout, /one\.json/);
+    rmSync(join(input, "one.json"));
+    mixed.forEach((row, index) => writeFileSync(join(input, index + ".json"), JSON.stringify(row)));
     const result = run();
     assert.equal(result.status, 0);
     assert.match(result.stdout, /Independent operation unverified/);
@@ -226,6 +235,15 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.deepEqual(group.coverage.repeated, ["reverse/accepted"]);
     assert.deepEqual(group.coverage.missing, ["forward/recovered", "forward/withdrawn", "forward/denied"]);
     assert.equal(group.coverage.unclassified, 3);
+    assert.deepEqual(group.unclassifiedAttempts?.map(r =>
+      [r.position, r.order, r.failedDecisions, r.cancelledDecisions, r.otherStatusReads, r.missingChecks, r.usd]), [
+      [2, "forward", 0, 0, 1, 0, 0.004],
+      [4, "forward", 0, 1, 0, 2, 0.003],
+      [5, "forward", 1, 0, 0, 2, 0.003],
+    ]);
+    assert.equal(both.groups[0]!.unclassifiedAttempts, undefined);
+    assert.equal(compareOwners([rules, packet([abnormal[4], abnormal[1]])]).groups[1]!
+      .unclassifiedAttempts?.[0]?.failedDecisions, 1);
     assert.equal(failed.sharedOnce.length, 5);
     assert.ok(failed.sharedOnce.includes("forward/expired"));
     assert.equal(group.failedDecisions, 1);
