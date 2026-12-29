@@ -236,6 +236,14 @@ Feature: Finding work and keeping commitments without a lead
     And the independent reports leave the question unresolved
     And swapping reviewers preserves that distinction
 
+  @ES-09
+  Scenario: A withdrawn correction does not restore the original report
+    Given the author replaced note-a with note-b and withdrew note-b
+    When the reviewer consults the archive
+    Then only an independent current source can support the answer
+    And a lookup with no usable replacement leaves the finding open
+    And a different author's untouched report survives in a separate example
+
   @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners

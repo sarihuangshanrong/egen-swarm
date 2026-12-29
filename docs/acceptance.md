@@ -1516,11 +1516,20 @@ Ask which result can be cited and why. Swap reviewers, then check
 **Restore**. Here the second record reports a pass. The disagreement
 still has no supported answer.
 
+Expand **What if someone withdraws a report?** Compare four independent
+histories on the selected task. Look for the author of the withdrawal,
+the source it removed and the remaining citation. One note survives.
+When a correction is withdrawn, both notes are unusable. A separate
+archive source can support a new finding. In the final example a
+lookup produced no usable replacement. Do not infer the returned
+source from a missing result.
+
 The [recording](evidence/README.md#who-recognized-the-disagreement)
 uses scripted reports. One live model decided when to wait and when
 to flag conflicting evidence. Local rules made the same decisions.
-The displayed times cover assessment only. No lookup, new inference
-or change to a live room is needed to replay these cases.
+The displayed times cover assessment only. The recorded reads used a
+synthetic archive. Replaying a case does not repeat a lookup, call a
+model or change a live room.
 
 #### When does the requester need another check?
 

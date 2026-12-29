@@ -384,13 +384,21 @@ body[data-snapshot] .actions{display:none}
  .claimMoments button{padding:6px 9px}
 }
 
-.disputes .failed{color:#ffa697}
+.withdrawals{margin:14px 0 0;padding-bottom:0}
+.withdrawals summary{font-size:16px;color:var(--mint)}
+.withdrawals>p{margin:10px 0 15px}
+.withdrawals ol{padding-left:20px;margin:12px 0;color:#cfddf0;font-size:14px}
+.withdrawals li{padding:3px 0}
+.withdrawals li::marker{color:#86c5ed}
+.withdrawals li:last-child{color:var(--amber)}
+.withdrawals h3{font-size:17px}
+.withdrawals .timing,.disputes .timing{margin-top:12px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.pairs .failed{color:#ffa697}
 .disputes .observation{display:flex;gap:12px;align-items:center}
 .disputes .observation span{width:40px;color:#54daca}
 .disputes .observation svg{display:block;width:100%}
 .disputes .observation strong{margin-left:auto;font-size:15px}
 .disputes .observation code{display:block;margin:0}
 .disputes .relation{margin:6px 0 6px 19px;padding:2px 12px;border-left:1px solid #65ecdb77;color:#95d9cf;font-size:13px}
-.disputes .timing{margin-top:12px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .disputes .openConflict{background:linear-gradient(130deg,#221e2e,#0e1726);border-color:#5b463c}
 .disputes .openConflict>small,.disputes .openConflict .relation{color:var(--amber);border-color:#ffaa6166}

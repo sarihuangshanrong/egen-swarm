@@ -1703,7 +1703,15 @@ Retest [Offline replay](evidence/README.md#can-a-second-report-replace-the-first
 
 Gap Browser automation cannot establish that a new reader understands the difference. A single model playing both roles gives no independent owner evidence.
 
-Next Check whether retracting an explicit correction makes a reader think the original report is usable again. Compare the last remaining citation with a withdrawn source that appears in a new lookup. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Treating one author's withdrawal as the next moment of the original disagreement would change the statuses of both earlier reports in every case.
+
+Decision Show four independent histories with the withdrawn source and any surviving or newly obtained evidence. Preserve the distinction between reading an archive and finding support.
+
+Retest [Withdrawal examples](evidence/README.md#which-source-survived-withdrawal) kept 12 of 16 findings per route. Four lookups supplied no usable replacement. Both member orders excluded withdrawn evidence.
+
+Gap The rehearsed histories do not establish comprehension or how independently operated agents would resolve a live dispute.
+
+Next Test whether the verifier can distinguish an unobserved lookup result from a measured rejection of a withdrawn source. Keep the unwitnessed counterexample explicit. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

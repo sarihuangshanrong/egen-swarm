@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { currentEvidence } from "../src/check-history.ts";
 import { routes } from "../src/magpie-routes.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { directHistory, type PricedHistory } from "./history-comparison.ts";
@@ -23,13 +24,16 @@ export function historyReview(read: (path: string) => Buffer) {
   }
   return checked.disputes.filter(d => d.route === "Pi").map(({ snapshot, reviewer }) => {
     const reverse = reviewer === "Mira";
-    const cases = (["correction", "dispute"] as const).map(scenario => {
-      const { events } = historyFixture({ snapshot, scenario, reverse }).read()!;
-      const [a, b] = events;
-      assert.ok(a?.kind === "report" && b && b.kind !== "withdraw");
+    const pair = (scenario: PricedHistory["scenario"]) => {
       const attempts = rows.filter(r => r.snapshot === snapshot && r.scenario === scenario && r.reverse === reverse);
       const rules = attempts.find(row => row.mode === "rules")!;
       const pi = attempts.find(row => row.mode === "magpie")!;
+      return { rules, pi, view: historyFixture({ snapshot, scenario, reverse }).read()! };
+    };
+    const cases = (["correction", "dispute"] as const).map(scenario => {
+      const { rules, pi, view } = pair(scenario);
+      const [a, b] = view.events;
+      assert.ok(a?.kind === "report" && b && b.kind !== "withdraw");
       for (const attempt of [rules, pi]) {
         assert.equal(attempt.launches, 0);
         assert.deepEqual(attempt.result, b.kind === "correct" ? b.result : null);
@@ -37,6 +41,24 @@ export function historyReview(read: (path: string) => Buffer) {
       return { correction: b.kind === "correct", piMs: pi.assessmentMs, rulesMs: rules.assessmentMs,
         records: [a, b].map(({ author, result }) => ({ author, source: result.source, status: result.status })) };
     });
-    return { snapshot, reviewer, cases };
+    const withdrawals = (["survivor", "retracted", "withdrawal", "recycled"] as const).map(scenario => {
+      const { rules, pi, view } = pair(scenario);
+      const { records, retired } = currentEvidence(view);
+      const last = view.events.at(-1);
+      assert.ok(last?.kind === "withdraw");
+      assert.equal(records.length, scenario === "survivor" ? 1 : 0);
+      assert.equal(pi.launches, records.length ? 0 : 1);
+      assert.equal(pi.launches, rules.launches);
+      assert.deepEqual(pi.result, rules.result);
+      const source = pi.result?.source;
+      assert.equal(source, scenario === "survivor" ? "note-a" : scenario === "recycled" ? undefined : "run-" + snapshot);
+      if (source) assert.ok(!retired.has(source));
+      const reports = view.events.flatMap(event => event.kind === "withdraw" ? [] : [{
+        author: event.author, source: event.result.source, status: event.result.status, corrected: event.kind === "correct",
+      }]);
+      return { scenario, reports, author: last.author, withdrawn: last.previous,
+        source, status: pi.result?.status, reads: pi.launches, piMs: pi.assessmentMs, rulesMs: rules.assessmentMs };
+    });
+    return { snapshot, reviewer, cases, withdrawals };
   });
 }

@@ -945,6 +945,46 @@ function showWriting(trials: WritingTrial[], parent = get("story")) {
   draw(selected);
 }
 
+function showWithdrawals(parent: HTMLElement, story: ReturnType<typeof historyReview>[number]) {
+  parent.replaceChildren();
+  const { reviewer, withdrawals } = story;
+  const titles = {
+    survivor: tr("One report remains", "一条独立记录仍有效"),
+    retracted: tr("A correction is withdrawn", "更正也被撤回"),
+    withdrawal: tr("The only report is withdrawn", "唯一的记录被撤回"),
+    recycled: tr("A source cannot be reused", "已撤回的来源不能再用"),
+  };
+  const verdict = (status: string) => status === "passed" ? tr("Passed", "通过") : tr("Failed", "失败");
+  for (const item of withdrawals) {
+    const card = append(parent, "article");
+    append(card, "h3", titles[item.scenario]);
+    const trail = append(card, "ol");
+    for (const r of item.reports) {
+      const line = append(trail, "li", r.author + (r.corrected ? tr(" corrected note-a", " 更正 note-a") : ""));
+      append(line, "code", r.source);
+      append(line, "span", " · " + verdict(r.status));
+    }
+    const removed = append(trail, "li", item.author + tr(" withdrew", " 撤回了"));
+    append(removed, "code", item.withdrawn);
+    const result = append(card, "section");
+    append(result, "small", reviewer + (item.reads ? tr(" checked the archive once", " 查档 1 次") : tr(" used the remaining report", " 直接核对现有记录")));
+    if (item.source && item.status) {
+      append(result, "strong", verdict(item.status), item.status === "passed" ? "exact" : "failed");
+      append(result, "code", item.source);
+    } else append(result, "strong", tr("No usable citation", "仍无可用依据"), "caution");
+    append(result, "p", item.scenario === "survivor"
+      ? tr("The other author’s note-a was never withdrawn.", "另一位成员的 note-a 从未撤回，仍可引用。")
+      : item.scenario === "retracted"
+      ? tr("Withdrawing note-b cannot bring back note-a. Only the archive record supports this answer.",
+        "撤回 note-b 不会让 note-a 重新生效。只有新查到的档案能支持结论。")
+      : item.scenario === "withdrawal"
+      ? tr("The archive supplied a different source for this check.", "档案提供了另一条符合要求的依据。")
+      : tr("The lookup yielded no usable replacement. The withdrawn source stays excluded.",
+        "查档没有找到可用的新依据。原来源已经撤回，仍不能引用。"));
+    append(result, "p", "Pi · ZCode " + item.piMs + " ms  /  " + tr("Local rule ", "本地规则 ") + item.rulesMs + " ms", "timing");
+  }
+}
+
 function showDisputes(stories: ReturnType<typeof historyReview>) {
   const parent = get("story");
   parent.hidden = false;
@@ -952,6 +992,15 @@ function showDisputes(stories: ReturnType<typeof historyReview>) {
   const heading = append(parent, "h2");
   const content = append(parent, "div", "", "pairs disputes");
   content.setAttribute("aria-live", "polite");
+  const scope = append(parent, "p", "", "insight");
+  const more = append(parent, "details", "", "withdrawals");
+  append(more, "summary", tr("What if someone withdraws a report?", "有人撤回记录后，还能引用哪一条？"));
+  append(more, "p", tr("Four separate examples for the selected check. Each starts with its own reports. The times cover the decision before any archive lookup.",
+    "以下是当前测试的四组独立示例，各自从第一条记录开始。耗时只计算判断过程，不含查档。"));
+  const histories = append(more, "div", "", "pairs");
+  histories.setAttribute("aria-live", "polite");
+  more.open = showWithdrawn;
+  more.ontoggle = () => { if (more.isConnected) showWithdrawn = more.open; };
   const buttons = stories.map(({ snapshot, reviewer }, i) => {
     const topic = snapshot === "109" ? tr("Captions", "字幕") : tr("Restore", "恢复");
     const button = append(tabs, "button", topic + " · " + reviewer);
@@ -962,6 +1011,7 @@ function showDisputes(stories: ReturnType<typeof historyReview>) {
     selected = i;
     buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(n === i)));
     const { snapshot, reviewer, cases } = stories[i]!;
+    showWithdrawals(histories, stories[i]!);
     heading.textContent = snapshot === "109"
       ? tr("Did Italian captions pass on Quartz 2?", "Quartz 2 的意大利语字幕通过测试了吗？")
       : tr("Did Vale 4 restore the encrypted backup?", "Vale 4 能恢复加密备份吗？");
@@ -997,8 +1047,8 @@ function showDisputes(stories: ReturnType<typeof historyReview>) {
     }
   }
   draw(selected);
-  append(parent, "p", tr("The reports are scripted. One model assessed both roles in separate runs. The local rule agreed in every example. Neither route looked up new evidence.",
-    "测试记录由脚本生成。Mira 和 Ren 分别用同一模型判断。这些示例中，模型和本地规则的判断一致，都没有查阅新资料。"), "insight");
+  scope.textContent = tr("The reports are scripted. One model assessed both roles in separate runs. The local rule agreed in every example. Neither route looked up new evidence in the first two examples.",
+    "测试记录由脚本生成。Mira 和 Ren 分别用同一模型判断。模型与本地规则判断一致，上方两组示例都无需查档。");
 }
 
 function showAttention(data: ReturnType<typeof attentionReview>, timedStory?: HTMLElement) {
@@ -1350,6 +1400,7 @@ function showClaims({ before, rooms }: { before: Trial; rooms: Trial[] }) {
 type Walkthrough = "disputes" | "claims" | "writing" | "attention" | "invites" | "pause";
 let walkthrough: Walkthrough | undefined;
 let selected = 0;
+let showWithdrawn = false;
 let current: Review | undefined;
 let revision = 0;
 let state: "empty" | "loading" | "invalid" | "ready" = "empty";
@@ -1660,6 +1711,7 @@ function openWalkthrough(kind: Walkthrough) {
   revision++;
   current = undefined;
   walkthrough = kind;
+  showWithdrawn = false;
   comparingInvitations = false;
   selected = 0;
   beforeStop = false;

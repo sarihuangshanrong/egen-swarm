@@ -2659,6 +2659,36 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Which source survived withdrawal?
+
+A [replay of the same histories](2026-12-29-history-pi-zcode.json)
+found that all eight retracted corrections across both routes started
+with the same events as the corresponding correction. Zero of eight
+surviving reports started with the corresponding dispute. The statuses
+were reversed. Showing these as successive moments would invent a
+change of result. The reader now labels the four examples as separate.
+
+| Case | Current source after review | Reads per route across four cases |
+| --- | --- | ---: |
+| A second author withdraws their report | note-a | 0 |
+| A correction is withdrawn | run-109 or run-110 | 4 |
+| The only note is withdrawn | run-109 or run-110 | 4 |
+| A run is withdrawn and checked again | None | 4 |
+
+Each route supported 12 of these 16 findings. No withdrawn citation
+was restored. A missing result identifies no replacement source.
+The original assessment times and model estimates remain part of
+[the same 24 cases](#who-recognized-the-disagreement). This replay
+added no inference or archive work.
+
+The prior correction view at 4fab15f passed 554 unit, 41 CLI and
+104 browser tests in 385,741 ms. With the withdrawal view enabled,
+the standalone checks took 609 ms at 1,280 pixels in English and
+690 ms at 320 pixels in Chinese. Both retained the expanded examples
+while switching language and reviewer. Two separate offline owner
+review regressions passed with no unexpected requests. No independent
+readers participated.
+
 ## Can a second report replace the first?
 
 At aedf5d4 the offline reader had neither snapshot 109 nor 110.

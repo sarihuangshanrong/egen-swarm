@@ -254,6 +254,16 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+For the withdrawal replay, check each event prefix before calling a
+case a continuation. Require an exact match of author, operation,
+source, status and order. Treat the cases as independent histories.
+For each snapshot in both orders, expect one surviving note without
+a read, two new archive citations after a read each, and one read
+with no usable replacement. Reject a withdrawn source even if its
+status matches. Distinguish a new lookup from an observed new source.
+Keep the controls and Pi separate. Repeat without a network at 320
+and 1,280 pixels, including changing language and reviewer mid-view.
+
 At aedf5d4 try to tell which report remains usable from the offline
 reader. Hold the task and both statuses fixed. Vary only authorship
 and the explicit correction link. Show both reviewers on both tasks.

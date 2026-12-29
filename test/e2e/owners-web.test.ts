@@ -2341,6 +2341,9 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     page.setDefaultTimeout(4000);
     await page.goto(pathToFileURL(file).href);
     assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
+    const more = page.locator(".withdrawals");
+    assert.equal(await more.getAttribute("open"), null);
+    await more.locator("summary").press("Enter");
     for (const [i, ms] of [863, 873, 1038, 1168].entries()) {
       await page.locator(".choices button").nth(i).press("Enter");
       const initial = i % 2 ? "Ren" : "Mira", reviewer = i % 2 ? "Mira" : "Ren";
@@ -2350,6 +2353,15 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       assert.match(await page.innerText(".openConflict section strong"), /Unresolved|暂时无法下结论/);
       assert.ok((await page.innerText(".openConflict section small")).includes(reviewer));
       assert.ok((await page.innerText(".openConflict .timing")).includes(ms + " ms"));
+      const archive = i < 2 ? "run-109" : "run-110";
+      const examples = more.locator("article");
+      assert.equal(await examples.count(), 4);
+      assert.ok(await examples.last().isVisible());
+      assert.deepEqual(await more.locator("section code").allTextContents(), ["note-a", archive, archive]);
+      assert.deepEqual(await more.locator("li:last-child code").allTextContents(), ["note-b", "note-b", "note-a", archive]);
+      assert.equal(await examples.last().locator("section code").count(), 0);
+      assert.match(await examples.last().innerText(), /No usable citation|仍无可用依据/);
+      assert.ok((await more.locator("section small").allTextContents()).every(label => label.startsWith(reviewer)));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.locator("#language").press("Enter");
       assert.equal(await page.locator(".choices button").nth(i).getAttribute("aria-pressed"), "true");
@@ -2358,6 +2370,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.equal(await page.locator(".disputes").count(), 0);
     await page.locator("#disputes").press("Enter");
     assert.match(await page.innerText(".openConflict"), /863 ms/);
+    assert.equal(await more.getAttribute("open"), null);
     assert.deepEqual(unexpected, []);
   });
 

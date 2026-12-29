@@ -139,16 +139,28 @@ test("ES-09: the reader separates a correction from a conflict and rejects a dam
   assert.deepEqual(stories.map(s => [s.snapshot, s.reviewer]), [
     ["109", "Ren"], ["109", "Mira"], ["110", "Ren"], ["110", "Mira"],
   ]);
-  for (const { cases, reviewer } of stories) {
+  for (const { cases, reviewer, snapshot, withdrawals } of stories) {
+    const source = "run-" + snapshot;
+    assert.deepEqual(withdrawals.map(w => [w.withdrawn, w.reads, w.source]), [
+      ["note-b", 0, "note-a"], ["note-b", 1, source], ["note-a", 1, source], [source, 1, undefined],
+    ]);
+    assert.equal(withdrawals[0]!.author, reviewer);
+    assert.equal(withdrawals[1]!.author, withdrawals[1]!.reports[0]!.author);
+    assert.deepEqual(withdrawals[1]!.reports.map(r => r.status), cases[0]!.records.map(r => r.status));
+    assert.notDeepEqual(withdrawals[0]!.reports.map(r => r.status), cases[1]!.records.map(r => r.status));
     const [correction, dispute] = cases;
     assert.deepEqual(correction!.records.map(r => r.status), dispute!.records.map(r => r.status));
     assert.equal(correction!.records[0]!.author, correction!.records[1]!.author);
     assert.notEqual(correction!.records[1]!.author, reviewer);
     assert.equal(dispute!.records[1]!.author, reviewer);
   }
-  for (const damage of ["late", "incomplete", "result", "simulation", "reviewer"]) {
+  for (const damage of ["late", "incomplete", "result", "simulation", "reviewer", "retired"]) {
     const copy = JSON.parse(bytes.toString());
     const dispute = copy.trials.find((r: PricedHistory) => r.scenario === "dispute" && r.mode === "magpie");
+    if (damage === "retired") {
+      const row = copy.trials.find((r: PricedHistory) => r.scenario === "retracted" && r.mode === "magpie");
+      row.result.source = "note-b";
+    }
     if (damage === "late") dispute.assessmentMs = 15_001;
     if (damage === "incomplete") dispute.incomplete = 1;
     if (damage === "result") dispute.result = copy.trials[0].result;
