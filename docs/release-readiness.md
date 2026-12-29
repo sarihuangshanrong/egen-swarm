@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- On an [owner's Mac](acceptance.md#running-a-client-on-the-owners-mac),
+  **Check local usage** now shows which decision has a price, a missing
+  receipt or an ambiguous charge. A partial match leaves the total
+  unknown. The requester and the other owner receive no new fields.
+
 - Maintainers can [record a review offline](acceptance.md#recording-a-maintainer-review-offline)
   on a separate copy of one eligible owner packet. Each disputed row
   needs its own resolution check. Owners can compare both files with

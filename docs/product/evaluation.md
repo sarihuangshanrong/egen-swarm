@@ -5172,3 +5172,20 @@ review, and removing its review reproduces the entire source,
 including its timestamp. Reject a different timestamp with identical
 rows, a changed row order and two unreviewed inputs. Never echo a
 filename or a file body. Allow five seconds per local comparison.
+
+### Can an owner locate a missing price without sharing a bill? (ES-03, ES-09, ES-21)
+
+At ff87fcd, submit two synthetic requests and price only one. Swap
+the priced opening while holding counts and amount constant. Check
+whether the owner can distinguish the two cases. Require a price
+only beside the corresponding submitted decision, no incomplete
+total, and distinct states for an absent receipt, unmatched receipt,
+duplicate and unusable row. Clear stale values on a changed receipt,
+busy or failed lookup. Check late recovery after withdrawal, both
+withdrawal orders, an interrupted decision, English and Chinese,
+and an unchanged peer view and requester packet. The local lookup
+must not start another decision, carry identifiers or exceed the
+existing read window. Use in-memory ledgers and loopback fixtures
+with disposable installed clients. No account, paid request, or
+independent operator participates.
+Keep the existing 60-second deadline per installed failure case.

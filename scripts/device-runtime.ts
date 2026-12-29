@@ -10,7 +10,7 @@ export type Device = {
   confirm: (message: string) => Promise<boolean>;
   installation?: () => Installation;
   bindRehearsal?: (name: Member, invite: string) => AbortSignal | undefined;
-  usage?: Pick<ReturnType<typeof deskUsage>, "state" | "refresh">;
+  usage?: Pick<ReturnType<typeof deskUsage>, "state" | "refresh" | "breakdown">;
 };
 function verifies(pin: string, statement: string, proof: unknown) {
   const key = createPublicKey({ key: Buffer.from(pin, "base64"), format: "der", type: "spki" });
@@ -107,9 +107,13 @@ function singleAdmission(device: Device, now: () => number) {
       if (now() >= readUntil) return;
       const { attempts, matched, usd, refreshing } = usage.state();
       const current = checked && !busy && !refreshing && before === turns;
-      const complete = current && attempts > 0 && attempts === turns && matched === attempts
+      const prices = current ? usage.breakdown() : undefined;
+      const breakdown = prices && Object.keys(prices).every(scope => used.has(scope)) ? prices : undefined;
+      const complete = breakdown && Object.keys(breakdown).length === turns
+        && attempts > 0 && attempts === turns && matched === attempts
         && usd !== null && Number.isFinite(usd) && usd > 0;
-      return { turns, attempts, matched: current ? matched : null, usd: complete ? usd : null, checked: current };
+      return { turns, attempts, matched: current ? matched : null, usd: complete ? usd : null, checked: current,
+        ...(breakdown && { breakdown }) };
     }
     if (authorization !== "Bearer " + token) return;
     if (action === "stop" && input === null) { stop(); return { stopped: true }; }

@@ -1509,6 +1509,16 @@ Retest Node 26.15.0 completed 541 offline, 41 command and 78 browser checks in 2
 
 Gap An offline review cannot authenticate operators. Independent owners and first-time readers are unavailable. The spontaneous retest gap and priced Jev comparisons remain outstanding.
 
+Observed At `ff87fcd` a single matched charge for two requests looked identical whether drafting or first launch was priced. Even a stopped request could carry the charge.
+
+Decision Attribute the receipt when the model request is submitted. Show [per-decision estimates](acceptance.md#running-a-client-on-the-owners-mac) only to that owner. Leave a partial total unknown and never change a choice or infer a launch from a price.
+
+Retest [Swapped charges and interrupted decisions](evidence/README.md#which-decision-is-missing-a-price) distinguished both cases. Each of two 12-room batches used an installed client with a scripted peer. Each made eight loopback submissions, 16 reads and zero launches. The second run explained partial totals on a narrow display. Node 22.19 passed 18 focused offline tests and three browser cases. No paid calls.
+
+Gap Independent readers and operators remain unavailable. Local price estimates cannot identify overlapping accounts, establish a combined cost or replace the matched Jev comparisons. The first full browser run also recorded a portable signing timeout and a stale label assertion.
+
+Retest The fresh Node 26.15 suite passed 543 offline, 41 command and 78 browser checks in 296,854 ms with no skips or cancellations. The portable signing case completed both checks in 3,750 ms with unchanged deadlines. Its earlier timeout remains unexplained. A local source ZIP passed the 18 focused tests on Node 22.19 after offline installation.
+
 Next Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

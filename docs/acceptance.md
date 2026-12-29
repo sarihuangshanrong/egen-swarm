@@ -672,7 +672,18 @@ does not read the account export.
 The local decision panel distinguishes a blocked launcher, a failed
 turn before submission and a possible charge after interruption.
 When the local result is missing, check usage before closing the tab.
-The owner estimate still requires a unique match for every decision.
+After a successful read, follow the line under each submitted decision.
+An estimate on an interrupted turn covers the model request only.
+It cannot confirm that the agent volunteered or that a check ran.
+
+| Local label | What the owner can do |
+| --- | --- |
+| No response ID | The request was attempted. Keep the tab open for a late reply. |
+| No matching row | A response arrived. Check again within the hour for a delayed charge. |
+| Duplicate record | Check the original Magpie entries privately. Egen Swarm cannot pick one. |
+| Unusable price | Check the requested and served models, provider, status and positive amount. |
+
+The total still requires a unique match for every decision.
 If only one of two decisions submitted a request, a matched charge
 covers only that request. The page explains why the total remains
 unknown. Check late or repeated records with the provider. No price

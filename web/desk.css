@@ -535,6 +535,8 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #localDecisions div:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--light);border:3px solid #0f1a2a;outline:1px solid var(--light);margin:4px 0 6px}
 #localDecisions div+div:after{content:"";position:absolute;z-index:-1;top:11px;right:calc(50% + 12px);width:calc(100% - 24px);height:1px;background:linear-gradient(90deg,#455b7b,var(--light))}
 #localDecisions small{font-size:13px;color:var(--light)}
+#localDecisions [data-price]{max-width:100%;overflow-wrap:anywhere;font-size:12px;color:#ffca96;font-variant-numeric:tabular-nums}
+#localDecisions [data-price=matched]{color:#bfd3eb}
 #localDecisions [data-status=offer]{--light:var(--aqua)}
 #localDecisions [data-status=wait]{--light:#94c4ff}
 #localDecisions :is([data-status=interrupted],[data-status=failed]){--light:#ffba92}

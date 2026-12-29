@@ -20,7 +20,7 @@ test("A truncated decision remains billable and only aggregate estimates reach t
   assert.ok(address && typeof address !== "string");
   const usage = deskUsage(async () => header + row + row.replace("synthetic-id", "unrelated"));
   await assert.rejects(zcodeCompletion("public", new AbortController().signal, "http://127.0.0.1:" + address.port + "/v1",
-    "", usage), /Incomplete/);
+    "", { begin: () => usage.begin("draft") }), /Incomplete/);
   const desk = await startDesk(0, false, undefined, { native: { remoteModel: zcodeModel, usage, async choose() {} } });
   t.after(() => desk.close());
   const post = (payload: object) => fetch(desk.url + "/desk", {
@@ -158,4 +158,50 @@ test("ZCode counts completion attempts even on rejection, but never counts disco
   assert.equal(await usage.refresh(), true);
   assert.equal(usage.state().matched, 1);
   assert.equal(usage.state().usd, null);
+});
+
+test("Swap the matching receipt without changing the aggregate, then reject ambiguous charges", async () => {
+  const next = row.replace("synthetic-id", "second");
+  let csv = header + row;
+  const usage = deskUsage(async () => csv);
+  const draft = usage.begin("draft");
+  usage.begin("clean")("second");
+  draft("synthetic-id");
+  const matched = { status: "matched", usd: 0.00023 };
+  const unmatched = { status: "unmatched" };
+  const duplicate = { status: "duplicate" };
+  assert.ok(await usage.refresh());
+  const aggregate = usage.state();
+  assert.deepEqual(usage.breakdown(), { draft: matched, clean: unmatched });
+  csv = header + next;
+  assert.ok(await usage.refresh());
+  assert.deepEqual(usage.state(), aggregate);
+  assert.deepEqual(usage.breakdown(), { draft: unmatched, clean: matched });
+  csv = header + row + row + next.replace("false", "true");
+  assert.ok(await usage.refresh());
+  assert.deepEqual(usage.breakdown(), { draft: duplicate, clean: { status: "invalid" } });
+  usage.begin("workaround")("second");
+  assert.equal(usage.breakdown(), undefined);
+  csv = header + row + next;
+  assert.ok(await usage.refresh());
+  assert.deepEqual(usage.breakdown(), { draft: matched, clean: duplicate, workaround: duplicate });
+  assert.equal(usage.state().usd, null);
+});
+
+test("Late receipts invalidate an in-flight local breakdown and stale prices never survive a failed read", async () => {
+  let csv = header + row;
+  const usage = deskUsage(async () => csv);
+  const receive = usage.begin("workaround");
+  assert.ok(await usage.refresh());
+  assert.deepEqual(usage.breakdown(), { workaround: { status: "missing-id" } });
+  const pending = usage.refresh();
+  assert.equal(usage.breakdown(), undefined);
+  receive("synthetic-id");
+  assert.equal(await pending, false);
+  assert.equal(usage.breakdown(), undefined);
+  assert.ok(await usage.refresh());
+  assert.deepEqual(usage.breakdown(), { workaround: { status: "matched", usd: 0.00023 } });
+  csv = "";
+  assert.equal(await usage.refresh(), false);
+  assert.equal(usage.breakdown(), undefined);
 });

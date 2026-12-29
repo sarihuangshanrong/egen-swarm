@@ -135,7 +135,7 @@ for (const condition of ["cancelled", "malformed", "before-provider"] as const) 
         launches++;
         if (condition === "before-provider") throw new Error("No client");
         count();
-        receive = usage.begin();
+        receive = usage.begin(input.scope);
         if (condition === "cancelled") await new Promise(resolve => signal.addEventListener("abort", resolve));
         else receive("synthetic-id");
         return { turn: input.turn, choice: "offer", extra: true };
@@ -161,17 +161,19 @@ for (const condition of ["cancelled", "malformed", "before-provider"] as const) 
     assert.equal(reads, 0);
     const attempted = condition !== "before-provider";
     const unknown = { turns: 1, attempts: Number(attempted), matched: attempted ? 0 : null, usd: null, checked: attempted };
-    assert.deepEqual(await refresh(), unknown);
+    const partial = (status: string) => attempted ? { ...unknown, breakdown: { draft: { status } } } : unknown;
+    assert.deepEqual(await refresh(), partial(condition === "cancelled" ? "missing-id" : "unmatched"));
     rows = row;
     if (condition === "cancelled") {
-      assert.deepEqual(await refresh(), unknown);
+      assert.deepEqual(await refresh(), partial("missing-id"));
       receive!("synthetic-id");
     }
     const one = refresh();
     assert.deepEqual(await refresh(), { ...unknown, matched: null, checked: false });
-    assert.deepEqual(await one, attempted ? { ...unknown, matched: 1, usd: 0.00023 } : unknown);
+    assert.deepEqual(await one, attempted ? { ...unknown, matched: 1, usd: 0.00023,
+      breakdown: { draft: { status: "matched", usd: 0.00023 } } } : unknown);
     rows += row;
-    assert.deepEqual(await refresh(), unknown);
+    assert.deepEqual(await refresh(), partial("duplicate"));
     assert.equal(await device.handle("choose", question("clean"), read), undefined);
     assert.equal(await device.handle("choose", question("clean"), write), undefined);
     now += 3_600_000;

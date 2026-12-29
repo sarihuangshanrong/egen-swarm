@@ -4987,6 +4987,80 @@ checks and no delivery. The requester price remained unknown. Across
 the three probes there were no paid calls or verified deliveries,
 so cost per verified result is undefined.
 
+## Which decision is missing a price?
+
+At `ff87fcd` two synthetic requests with only one USD 0.00123 charge
+produced identical results when we swapped the row between drafting
+and first launch. Both showed one match and an unknown total. The
+two in-memory reads took 2.531 and 0.367 ms. The [same swap](../../test/desk-usage.test.ts)
+now moves the estimate between the decisions. Both totals remain
+unknown. The two probe reads took 1.562 and 0.216 ms. These timings
+exclude the gateway and say nothing about model speed.
+
+In [browser checks](../../test/e2e/owner-device.test.ts) we reversed
+the order of two synthetic entries and mixed both owners' entries
+in one export. The first owner saw USD 0.00031 for drafting. The
+other saw USD 0.001 for drafting and USD 0.00146 for first launch.
+Each owner's failed second read cleared only their own estimates.
+Six reads left the requester's stopped report unchanged. In a
+separate interruption, a late receipt priced an interrupted decision
+without changing its status. A duplicate removed that estimate
+and the total. A 320 px preview exposed a confusing combination
+of a priced draft and “Price unknown”. Partial matches now say
+“Total unknown” and explain how to recheck.
+
+[Installed failure tests](../../test/e2e/device-failures.ts) paired
+one installed client with a scripted peer and a loopback gateway.
+Both runs used disposable profiles. Times in milliseconds include
+the local usage checks. Each case had a 60,000 ms limit.
+
+| Failure | OpenClaw first | Hermes first | OpenClaw final | Hermes final |
+| --- | ---: | ---: | ---: | ---: |
+| Discovery | 8,468 | 5,690 | 9,278 | 6,963 |
+| Rejected request | 6,591 | 5,626 | 8,461 | 7,165 |
+| Stop after submission | 6,926 | 6,436 | 8,015 | 8,082 |
+| Stop during discovery | 8,570 | 6,358 | 7,300 | 6,756 |
+| Only first launch submitted | 13,017 | 10,038 | 14,165 | 12,333 |
+| Only draft submitted | 9,868 | 7,785 | 11,306 | 10,689 |
+
+Each batch of 12 rooms made 28 decisions, eight loopback completion
+requests and 16 fixture reads. The last four rooms per batch each
+showed no matching row, one USD 0.00037 estimate and a duplicate
+in sequence, always under the submitted decision. No read repeated
+a choice. Each batch had zero launches, 24 missing checks and zero
+verified deliveries. No model fee was incurred. Cost per verified
+delivery is undefined. These examples cannot establish independent
+operation or a combined account price.
+
+### What happened on repeat?
+
+Three focused Node 26.15 runs for interruption, forward denial and
+reverse denial took 7,467, 7,562 and 8,021 ms. The first Node 22.19
+series took 6,937, 8,295 and 10,210 ms. A 320 px interruption preview
+took 7,442 ms. The first full suite loaded the earlier “Price unknown”
+assertion before the page changed to “Total unknown”. The interruption
+stopped at 6,368 ms. Both denial orders passed in 7,855 and 7,802 ms.
+A separate portable signing case timed out waiting nine seconds for
+acceptance after the second approval. That test stopped at 32,569 ms.
+The failure did not establish whether the browser check returned.
+The suite completed 76 of 78 browser tests.
+
+A temporary preview copy then applied the new label to unavailable
+exports as well, an incorrect expectation. The interruption passed
+in 14,723 ms. The two negative controls failed at 10,960 and 8,764 ms.
+With the correct distinction between partial matches and no readable
+export, the repository tests on Node 22.19 passed all three in 7,692,
+7,715 and 7,607 ms. Each pricing exercise made three scripted choices,
+with two checks missing, no launches and zero verified deliveries.
+
+The fresh Node 26.15 full suite passed 543 offline, 41 command
+and 78 browser checks in 296,854 ms. The interruption and the two
+denials took 6,434, 7,476 and 7,619 ms. The portable signer completed
+both checks in 3,750 ms under the same deadlines. The earlier timeout
+remains unexplained. A ZIP of the staged source installed offline
+without local settings on Node 22.19 and passed 18 focused tests
+in 1,661 ms. The ZIP was local and contained no account data.
+
 ## Can both devices check charges after a signed stop?
 
 An initial four-input probe took 3.02 ms. Empty and newline-only

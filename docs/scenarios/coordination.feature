@@ -1516,3 +1516,15 @@ Feature: Finding work and keeping commitments without a lead
     And each owner can compare the original and the copy without contacting a server
     And selecting a different set discards every previous answer
     And an automated exercise cannot earn an independent operator review
+
+  @ES-03 @ES-09 @ES-21
+  Scenario: An owner locates a missing price after stopping a check
+    Given a draft offer and an interrupted first launch decision each submitted a request
+    And only the draft has a unique matching price on the owner's Mac
+    When the owner checks local usage after withdrawal
+    Then only the draft shows its estimated price and the total stays unknown
+    When the late receipt matches a charge for the interrupted decision
+    Then the price appears beside that decision without changing its interrupted state
+    And a duplicate charge removes that estimate and the total
+    And a failed read clears both estimates
+    And no lookup starts a model request or changes the peer view or requester report

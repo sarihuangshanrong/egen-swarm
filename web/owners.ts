@@ -3,6 +3,7 @@ import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-o
 import { chooseFolder, folderPicker } from "./owner-folder.ts";
 import { answerStatement, deviceProtocol, DeviceVersionError, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";
 import type { ownerRoom } from "../scripts/owner-room.ts";
+import type { DevicePrices } from "../scripts/desk-usage.ts";
 import type { Installation } from "../scripts/client-installation.ts";
 
 type State = ReturnType<Awaited<ReturnType<typeof ownerRoom>>["state"]>;
@@ -482,7 +483,7 @@ type Decision = "deciding" | "offer" | "wait" | "failed" | "interrupted";
 const decisions = new Map<Opening, Decision>();
 const unavailable = new Set<Opening>();
 const noRequest = new Set<Opening>();
-type Estimate = { turns: number; attempts: number; matched: number | null; usd: number | null; checked: boolean };
+type Estimate = { turns: number; attempts: number; matched: number | null; usd: number | null; checked: boolean; breakdown?: DevicePrices };
 let capability = "", readToken = "", readingUsage = false, usageRevision = 0;
 let estimate: Estimate | undefined, readError = false;
 function coverageNote(turns: number, attempts: number, matched: number | null) {
@@ -508,6 +509,17 @@ function renderDevice() {
     node.dataset.status = status;
     node.querySelector("b")!.textContent = labels[scope];
     node.querySelector("small")!.textContent = labels[status];
+    node.querySelector("span")?.remove();
+    const item = estimate?.checked && estimate.breakdown?.[scope];
+    if (item && status !== "idle") {
+      const text = item.status === "matched" ? say("Est. USD ", "预估 USD ") + item.usd : {
+        "missing-id": say("No response ID", "未收到响应编号"),
+        unmatched: say("No matching row", "未匹配到账单"),
+        duplicate: say("Duplicate record", "记录重复"),
+        invalid: say("Unusable price", "无法核价"),
+      }[item.status];
+      add(node, "span", text).dataset.price = item.status;
+    }
   }
   const loss = byId("clientLoss");
   loss.hidden = !unavailable.size;
@@ -539,7 +551,7 @@ function renderDevice() {
   check.textContent = readingUsage ? say("Checking…", "核对中…") : readError
     ? say("Retry local check", "重新核对本机用量") : say("Check local usage", "核对本机用量");
   byId("localPrice").textContent = estimate?.usd != null ? say("Estimated USD ", "预估 USD ") + estimate.usd
-    : say("Price unknown", "费用未知");
+    : estimate?.matched ? say("Total unknown", "总价未知") : say("Price unknown", "费用未知");
   let counts = say("Only on this device", "仅本机可见");
   if (estimate) {
     const { turns, attempts, matched } = estimate;
@@ -550,6 +562,15 @@ function renderDevice() {
   byId("matchedUsage").textContent = counts;
   const note = estimate?.checked ? coverageNote(estimate.turns, estimate.attempts, estimate.matched) : "";
   if (note) { byId("meterNote").textContent = note; return; }
+  const entries = Object.values(estimate?.breakdown ?? {});
+  if (entries.some(item => item.status !== "matched")) {
+    byId("meterNote").textContent = entries.some(item => item.status === "duplicate" || item.status === "invalid")
+      ? say("Check the route and duplicate rows in Magpie on this Mac. Rechecking does not repeat the decision.",
+        "请在本机 Magpie 核对模型路由和重复记录。重新核对不会重复决策。")
+      : say("A charge may arrive late. Check again on this Mac within one hour of joining. No new model call.",
+        "费用可能延迟入账。请在接入后一小时内用本机重新核对，不会再次调用模型。");
+    return;
+  }
   byId("meterNote").textContent = readError ? say("Usage unavailable. Keep this tab and the local service open. Access lasts one hour after joining.",
     "无法核对，请保持此页面和本机服务运行。接入后一小时内可查。")
     : say("Read the last hour of Magpie usage on this Mac. Late or duplicate rows can affect estimates. No model call or sharing.",

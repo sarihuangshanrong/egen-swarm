@@ -12,7 +12,7 @@ const magpieChoice = (usage: ReturnType<typeof deskUsage>, draft: Invitation): N
   nativeTurn(runtime, question, async (_messages, active) => {
     const prompt = volunteerPrompt(question, false, draft);
     if (!canExport(prompt)) throw new Error("Blocked public question");
-    return zcodeCompletion(prompt, active, undefined, undefined, usage);
+    return zcodeCompletion(prompt, active, undefined, undefined, { begin: () => usage.begin(question.scope) });
   }, signal, count, "GLM-5.3-Flash", draft);
 
 export function zcodeEngine(draft: Invitation, usage = deskUsage()) {

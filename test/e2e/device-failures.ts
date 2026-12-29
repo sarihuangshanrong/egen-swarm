@@ -13,21 +13,27 @@ import { startOwners } from "../../scripts/owners.ts";
 import { zcodeModel } from "../../src/magpie.ts";
 import { outcome, select } from "./fixtures/device-pages.ts";
 
-async function checkPartialPrice(local: Page, requester: Page, peer: Page) {
+async function checkPartialPrice(local: Page, requester: Page, peer: Page, billed: "draft" | "clean") {
   const counts: number[] = [];
   let explained = false;
-  for (const expected of [0, 1, 0]) {
+  for (const status of ["unmatched", "matched", "duplicate"]) {
+    const expected = Number(status === "matched");
     const read = local.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "usage");
     await local.click("#checkUsage");
     const estimate = await (await read).json();
     await local.locator("#checkUsage:enabled").waitFor();
     counts.push(estimate.matched);
-    assert.deepEqual(estimate, { turns: 2, attempts: 1, matched: expected, usd: null, checked: true });
-    assert.equal(await local.innerText("#localPrice"), "Price unknown");
+    assert.deepEqual(estimate, { turns: 2, attempts: 1, matched: expected, usd: null, checked: true,
+      breakdown: { [billed]: expected ? { status, usd: 0.00037 } : { status } } });
+    assert.equal(await local.locator("#localDecisions [data-price]").count(), 1);
+    assert.equal(await local.getAttribute("#step-" + billed + " span", "data-price"), status);
+    assert.ok(await local.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await local.innerText("#localPrice"), expected ? "Total unknown" : "Price unknown");
     if (expected === 1) {
       const en = await local.innerText("#meterNote");
       await local.click("#language");
       const zh = await local.innerText("#meterNote");
+      assert.equal(await local.innerText("#step-" + billed + " span"), "预估 USD 0.00037");
       explained = /decision.*without a model request/i.test(en) && /决策.*未发起模型请求/.test(zh);
       assert.ok(await local.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await local.click("#language");
@@ -138,7 +144,7 @@ for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discover
           await peer.locator("#deviceStopped").waitFor();
         }
         const report = await outcome(requester);
-        const price = await checkPartialPrice(local, requester, peer);
+        const price = await checkPartialPrice(local, requester, peer, peerFirst ? "draft" : "clean");
         const elapsedMs = Math.ceil(performance.now() - start);
         t.diagnostic(JSON.stringify({ name, condition, discoveries, posts, reads, elapsedMs, ...price,
           phase: report.phase, decisions: report.decisions, launches, missing: report.checks.missing,
@@ -193,6 +199,7 @@ for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discover
       assert.equal(report.inference.usd, null);
       assert.equal(estimate.usd, null);
       assert.equal(estimate.attempts, posts);
+      assert.deepEqual(estimate.breakdown, posts ? { draft: { status: "missing-id" } } : undefined);
       assert.equal(reads, posts);
       assert.equal(await local.innerText("#localPrice"), "Price unknown");
       assert.ok(await local.isHidden("#clientLoss"));

@@ -35,7 +35,7 @@ function pairedReaders(reverse: boolean) {
   const reads = { Mira: 0, Jules: 0 };
   const first = reverse ? "Jules" : "Mira", second = reverse ? "Mira" : "Jules";
   // The same export deliberately contains both agents' charges.
-  const csv = header + row(first + "-draft", "0.00031") + row(second + "-draft") + row(second + "-clean");
+  const csv = header + row(first + "-draft", "0.00031") + row(second + "-clean", "0.00146") + row(second + "-draft", "0.001");
   function reader(name: Member) {
     return deskUsage(async () => {
       if (++reads[name] === 2) {
@@ -50,21 +50,31 @@ function pairedReaders(reverse: boolean) {
     assert.deepEqual(reads, { Mira: 0, Jules: 0 });
     for (const name of [first, second] as const) {
       const n = name === first ? 1 : 2;
-      assert.deepEqual(await checkUsage(owners.get(name)!, price(name)),
-        { turns: n, attempts: n, matched: n, checked: true, usd: n === 1 ? 0.00031 : 0.00246 });
+      const page = owners.get(name)!;
+      const draft = n === 1 ? 0.00031 : 0.001;
+      assert.deepEqual(await checkUsage(page, price(name)), {
+        turns: n, attempts: n, matched: n, checked: true, usd: n === 1 ? draft : 0.00246,
+        breakdown: { draft: { status: "matched", usd: draft },
+          ...(n === 2 && { clean: { status: "matched", usd: 0.00146 } }) },
+      });
+      assert.equal(await page.innerText("#step-draft span"), "Est. USD " + draft);
+      assert.equal(await page.locator("#localDecisions span").count(), n);
+      if (n === 2) assert.equal(await page.innerText("#step-clean span"), "Est. USD 0.00146");
     }
     for (const name of [first, second] as const) {
       const page = owners.get(name)!, peer = owners.get(name === first ? second : first)!;
-      const unchanged = await peer.innerText("#deviceMeter");
+      const unchanged = await peer.innerText("#deviceTrack");
       const failure = await checkUsage(page, "Price unknown");
       assert.match(await page.innerText("#meterNote"), /Usage unavailable/);
       assert.equal(failure.checked, false);
+      assert.equal(failure.breakdown, undefined);
+      assert.equal(await page.locator("#localDecisions span").count(), 0);
       assert.equal(failure.matched, null);
       assert.doesNotMatch(await page.innerText("#matchedUsage"), /matched|null/);
-      assert.equal(await peer.innerText("#deviceMeter"), unchanged);
+      assert.equal(await peer.innerText("#deviceTrack"), unchanged);
       await checkUsage(page, price(name));
       assert.doesNotMatch(await page.innerText("#meterNote"), /Usage unavailable/);
-      assert.equal(await peer.innerText("#deviceMeter"), unchanged);
+      assert.equal(await peer.innerText("#deviceTrack"), unchanged);
     }
     assert.deepEqual(reads, { Mira: 3, Jules: 3 });
   }
@@ -155,9 +165,9 @@ for (const trial of deviceCases) {
             if (name === unavailable) throw new Error("private-installation-error");
             count();
             if (loss) return { choice: "wait", turn: input.turn };
-            if (usage && pair) usage.begin()("private-" + name + "-" + input.scope);
+            if (usage && pair) usage.begin(input.scope)("private-" + name + "-" + input.scope);
             else if (usage) {
-              const receive = usage.begin();
+              const receive = usage.begin(input.scope);
               if (input.scope === "draft") receive("private-draft");
               else delayed = receive;
             }
@@ -333,13 +343,21 @@ for (const trial of deviceCases) {
         assert.ok(await second.isVisible('#step-clean[data-status="interrupted"]'));
         assert.ok(await second.isVisible('#step-draft[data-status="offer"]'));
         assert.equal(reads, 0);
-        await checkUsage(second, "Price unknown");
+        await checkUsage(second, "Total unknown");
+        assert.match(await second.innerText("#meterNote"), /one hour of joining/);
         assert.match(await second.innerText("#matchedUsage"), /2 requests · 1 matched/);
+        assert.equal(await second.innerText("#step-draft span"), "Est. USD 0.00123");
+        assert.equal(await second.innerText("#step-clean span"), "No response ID");
         delayed!("private-clean");
         await checkUsage(second, "Estimated USD 0.00246");
+        assert.equal(await second.innerText("#step-clean span"), "Est. USD 0.00123");
+        assert.equal(await second.getAttribute("#step-clean", "data-status"), "interrupted");
         await second.click("#language");
-        await checkUsage(second, "费用未知");
+        await checkUsage(second, "总价未知");
+        assert.match(await second.innerText("#meterNote"), /重复记录/);
         assert.match(await second.innerText("#matchedUsage"), /2 次请求 · 1 条匹配/);
+        assert.equal(await second.innerText("#step-draft span"), "预估 USD 0.00123");
+        assert.equal(await second.innerText("#step-clean span"), "记录重复");
         assert.equal(reads, 3);
       } else if (trial === "withdraw") {
         await first.click("#stop");
