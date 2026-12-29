@@ -74,15 +74,23 @@ function valid(value: unknown): value is Outcome {
     || (workaround.started && !clean.observed) || (r.exercise!.order !== null) !== (r.enrolled === 2)
     || (r.exercise!.statusAfterClean && !clean.observed)
     || (r.reviews && (r.reviews.confirmed + r.reviews.disputed > 2 || !r.verifiedDeliveries))) return false;
-  // Expiry describes the one unlaunched request still pending at export.
-  // A stop clears it. A late reply can instead end the room with that failure.
-  const expired = r.exercise!.expiredCheck;
-  if (expired || r.failure === "check-expired") {
-    if (!expired || r.enrolled !== 2 || r.withdrawals || r.deniedCheck || r.exercise!.withdrawnCheck
-      || !((r.phase === "check" && !r.failure) || (r.phase === "failed" && r.failure === "check-expired"))
-      || workaround.started || r.draft.supported || r.draft.version === 2) return false;
-    if (expired === "clean" ? clean.started || r.draft.challenged
+  // These markers describe mutually exclusive outcomes of a pending request.
+  // An admission withdrawal alone can also happen after dispatch or expiry.
+  const { expiredCheck, withdrawnCheck } = r.exercise!;
+  const pending = expiredCheck ?? withdrawnCheck ?? r.deniedCheck;
+  if (r.failure === "check-expired" && !expiredCheck) return false;
+  if (pending) {
+    if (r.enrolled !== 2 || workaround.started || r.draft.supported || r.draft.version === 2) return false;
+    if (pending === "clean" ? clean.started || r.draft.challenged
       : !clean.observed || !r.draft.challenged || r.draft.version !== 1) return false;
+    if (expiredCheck) {
+      if (r.withdrawals || r.deniedCheck || withdrawnCheck
+        || !((r.phase === "check" && !r.failure) || (r.phase === "failed" && r.failure === "check-expired"))) return false;
+    } else {
+      if (r.phase !== "stopped" || r.failure) return false;
+      if (withdrawnCheck && r.deniedCheck) return false;
+      if (!!withdrawnCheck !== (r.withdrawals > 0)) return false;
+    }
   }
   if (r.failure === "check-timeout" && (r.phase !== "failed" || r.enrolled !== 2
     || r.deniedCheck || r.withdrawals || r.exercise?.expiredCheck || r.exercise?.withdrawnCheck

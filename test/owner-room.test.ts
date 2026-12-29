@@ -117,6 +117,51 @@ test("The private owner room requires a local requester session", async t => {
   assert.match(await page.text(), /<link rel="icon" href="data:image\/svg\+xml,/);
 });
 
+for (const reverse of [false, true]) {
+  for (const stop of ["pending", "expired", "writer-first", "denied"] as const) {
+    test("Signed retest stop / " + (reverse ? "reverse" : "forward") + " / " + stop,
+      { skip: process.platform !== "darwin", timeout: 5000 }, async t => {
+        const a = owner("Mira"), b = owner("Jules");
+        const [writer, checker] = reverse ? [b, a] : [a, b];
+        let now = Date.now();
+        const launches: string[] = [];
+        const room = await ownerRoom([a.pin, b.pin], async scope => {
+          launches.push(scope);
+          return "empty-offline";
+        }, () => now);
+        t.after(room.close);
+        const { invitations } = room.state();
+        const invite = (who: typeof a) => invitations.find(item => item.name === who.name)!.request;
+        for (const signer of [writer, checker]) assert.ok(await room.respond(signer.enroll(invite(signer))));
+        const first = room.state().pending!;
+        const next = (await room.respond(checker.allow(first.request)))!.pending!;
+        assert.equal(next.name, checker.name);
+        const signed = checker.allow(next.request);
+        now = next.deadline - Number(stop !== "expired");
+        const before = room.report()!;
+        assert.equal(before.exercise!.expiredCheck, stop === "expired" ? "workaround" : null);
+        if (stop === "denied") {
+          assert.ok(await room.respond(checker.allow(next.request, "deny")));
+        } else {
+          const signers = stop === "writer-first" ? [writer, checker] : [checker, writer];
+          for (const signer of signers) assert.ok(await room.respond(signer.stop(invite(signer))));
+        }
+        assert.equal(await room.respond(signed), undefined);
+        const result = room.report()!;
+        assert.equal(result.withdrawals, stop === "denied" ? 0 : 2);
+        assert.equal(result.exercise!.withdrawnCheck, stop === "pending" ? "workaround" : null);
+        assert.equal(result.exercise!.expiredCheck, null);
+        assert.equal(result.deniedCheck, stop === "denied" ? "workaround" : undefined);
+        assert.deepEqual(launches, ["clean"]);
+        for (const row of [before, result]) {
+          const { summary } = ownerField([JSON.parse(JSON.stringify(row))]);
+          assert.deepEqual([summary.verified, summary.launches, summary.missingChecks, summary.usd], [0, 1, 1, 0]);
+          assert.equal(row.inference.attempts, 0);
+        }
+      });
+  }
+}
+
 for (const condition of ["bad-login", "expired", "disagree", "double-submit"] as const) {
   test("Independent enrollment / " + condition, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
     const a = owner("Mira"), b = owner("Jules");

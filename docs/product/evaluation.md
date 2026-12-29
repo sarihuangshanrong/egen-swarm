@@ -5781,6 +5781,29 @@ Re-read all public outcome rows and the two recorded pairs. Allow five
 seconds per import. No provider requests, room actions or invented
 evidence in the public archive. Preserve all failures.
 
+After the import controls, issue fresh test keys in both orders.
+Use a scripted first result and a controlled clock. At the pending
+retest compare its owner withdrawing one millisecond before the
+deadline, withdrawing exactly at expiry, the writer withdrawing first,
+and a denial. Expect the pending withdrawal marker only in the first
+case. Retain both withdrawal receipts where applicable. Replaying
+an earlier approval must never start the retest. Require one launch,
+one missing check, no verified delivery and no model call per room.
+Allow five seconds per room, excluding the synthetic time advance.
+
+### Can a requester find a bad file without exposing it?
+
+Start with an incomplete selection containing one invalid owner
+outcome. Reverse its position. Repeat with an invalid packet,
+malformed JSON and more than one failure. The reader should point
+to the first failing file in browser order within five seconds.
+If the files pass individually but mix incompatible formats, explain
+the selection problem without accusing either file. Never show
+filenames, payloads, row summaries, parser text or partial results.
+Clear the warning on a new selection, clearance or a walkthrough.
+Test a stale read and a language switch offline in English and
+Chinese. No external traffic, room actions or inference.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

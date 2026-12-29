@@ -27,6 +27,21 @@ test("Owner field review keeps automated observations separate from the human as
           assert.throws(() => ownerField([older, changed]), /Invalid owner/);
         }
       }
+      const accepted = trials[offset]!, stopped = trials[offset + 3]!, denied = trials[offset + 4]!;
+      for (const conflict of [
+        ...["clean", "workaround"].map(withdrawnCheck => ({ ...accepted, exercise: { ...accepted.exercise, withdrawnCheck } })),
+        { ...denied, exercise: { ...denied.exercise, withdrawnCheck: "clean" } },
+        { ...stopped, deniedCheck: "clean" },
+        { ...stopped, withdrawals: 0 },
+        { ...stopped, exercise: { ...stopped.exercise, withdrawnCheck: "workaround" } },
+        { ...denied, deniedCheck: "workaround" },
+      ]) {
+        assert.throws(() => ownerField([accepted, conflict]), /Invalid owner/);
+        delete conflict.checkClaim;
+        assert.throws(() => ownerField([conflict]), /Invalid owner/);
+      }
+      // Both owners can withdraw. Only the first signer can stop a pending check.
+      assert.equal(ownerField([{ ...stopped, withdrawals: 2 }]).summary.verified, 0);
       assert.throws(() => ownerField([{ ...older, failure: "check-timeout" }]), /Invalid owner/);
       assert.throws(() => ownerField([{ ...older, exercise: { ...older.exercise, expiredCheck: null } }]), /Invalid owner/);
       assert.throws(() => ownerField([{ ...older, exercise: { ...older.exercise, expiredCheck: "workaround" } }]), /Invalid owner/);
@@ -187,6 +202,14 @@ test("Owner field review keeps automated observations separate from the human as
     const failed = run();
     assert.equal(failed.status, 1);
     assert.doesNotMatch(failed.stderr + failed.stdout, /unexpected|wrong.json/);
+    const delivery = trials[0]!;
+    writeFileSync(join(input, "wrong.json"), JSON.stringify({
+      ...delivery, exercise: { ...delivery.exercise, withdrawnCheck: "clean" },
+    }));
+    const contradiction = run();
+    assert.equal(contradiction.status, 1);
+    assert.equal(contradiction.stdout, "");
+    assert.ok(!readdirSync(root).includes(".local"));
     rmSync(join(input, "wrong.json"));
     // The same four deliveries include three rules-only cases. Attribute
     // the expired room's cost only to its own two-client configuration.

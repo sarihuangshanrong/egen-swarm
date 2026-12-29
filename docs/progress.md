@@ -1859,7 +1859,15 @@ Gap The first browser assertions missed the end of the English status card at 32
 
 Retest [Both timed examples](evidence/README.md#can-the-observer-score-a-repeated-citation-before-explaining-it) fit all twelve layouts. Four scripted observer sessions retained mistakes and omissions without adding attempts for repeated downloads. No human comprehension has been measured.
 
-Next Check whether a withdrawal or denial of a pending check can conflict with a saved delivery. Preserve legitimate stops after launch, expiry or another owner's withdrawal. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The reader loaded twenty contradictory stop records. Four counted as verified. The CLI returned an incomplete-set status but still produced a packet.
+
+Decision Reject contradictions before counting outcomes. Require the recorded scope to have been pending. Preserve admission withdrawals that do not identify a pending check.
+
+Retest [All 28 conflicting inputs](evidence/README.md#can-an-accepted-outcome-also-claim-a-pre-launch-stop) failed. All 164 controls loaded. Eight signed rooms preserved the first check and refused the late retest approval.
+
+Gap A rejected selection does not yet tell a requester which original record to check. The validation cannot establish who operated a device.
+
+Next Test whether the requester can locate the first invalid file without disclosing filenames, contents or any partial totals. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

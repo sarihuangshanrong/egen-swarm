@@ -1724,6 +1724,19 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       assert.equal(await page.locator("article").count(), 0);
       assert.equal(await page.locator(".savedWork").count(), 0);
     }
+    for (const order of ["forward", "reverse"]) {
+      const rows = devices.trials.filter(row => row.exercise?.order === order);
+      const accepted = rows.find(row => row.verifiedDeliveries)!;
+      const stopped = rows.find(row => row.exercise?.withdrawnCheck)!;
+      for (const invalid of [
+        { ...accepted, exercise: { ...accepted.exercise, withdrawnCheck: "workaround" } },
+        { ...stopped, deniedCheck: "clean" }, { ...stopped, withdrawals: 0 },
+      ]) {
+        await pick(accepted, invalid);
+        assert.ok(await page.isHidden("#results"));
+        assert.equal(await page.locator("#saveBatch,article,.savedWork").count(), 0);
+      }
+    }
     const pendingFeedback = { ...disputed, reviews: { confirmed: 1, disputed: 0 } };
     const withFeedback = (trial: typeof disputed) => ({
       started: devices.started, ...ownerField(devices.trials.with(0, trial).reverse()),

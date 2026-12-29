@@ -1407,6 +1407,14 @@ Retain incomplete sets separately when repeating a full experiment.
 An expired approval accounts for two missing checks, as do a timely
 withdrawal and a denial. No recheck can extend a deadline.
 
+An [inconsistent stop](evidence/README.md#can-an-accepted-outcome-also-claim-a-pre-launch-stop)
+rejects the entire selection. A check-specific withdrawal applies
+only while that owner's reply is pending. It cannot describe a check
+that already ran. Withdrawal at the deadline, a different owner
+withdrawing first or a stop after launch can leave the specific
+marker empty. Keep the original withdrawal receipts and any results.
+A denial and a withdrawal cannot both end the same request.
+
 For a mixed set the command prints the overall totals followed by
 one JSON line per configuration. Compare the reported origin,
 pricing source, client count and member routes. For a single hosted

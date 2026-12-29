@@ -1312,6 +1312,14 @@ Feature: Finding work and keeping commitments without a lead
     Then the review keeps both outcomes even if the work looks alike
 
   @ES-07 @ES-09 @ES-20 @ES-21
+  Scenario: A saved withdrawal cannot cancel a check that already returned
+    Given an outcome claims a pending approval was withdrawn
+    When the same check has a result or a separate denial in the file
+    Then the importer rejects the entire selection before counting deliveries
+    And a second owner may still withdraw after the first withdrawal
+    And withdrawing after dispatch preserves the actual launch
+
+  @ES-07 @ES-09 @ES-20 @ES-21
   Scenario: A second reader sees the same recorded work
     Given a requester sends a saved set with multiple outcomes
     When a maintainer checks two original rows in another language

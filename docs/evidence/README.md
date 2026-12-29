@@ -2679,6 +2679,62 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Can an accepted outcome also claim a pre-launch stop?
+
+[Protocol](../product/evaluation.md#can-a-pre-launch-stop-coexist-with-an-accepted-result) ·
+[Field controls](../../test/owner-field.test.ts) · [Signed stops](../../test/owner-room.test.ts)
+
+At df50d2d we altered copies of the ten scripted device outcomes.
+In each order we tried seven conflicts, with and without a claim.
+They covered an accepted result with either withdrawal marker,
+denial and withdrawal together, no withdrawal receipt and the
+wrong check on a stop or denial. Eight were rejected. Sixteen
+loaded as other outcomes. Four loaded as verified deliveries.
+All three new field and browser tests failed. The CLI flagged
+incomplete sets but still wrote a packet with four deliveries
+in each of the four altered selections.
+
+The browser and CLI now require a pending check for each marker.
+A retest needs the original launch and a challenged draft.
+A timely withdrawal requires at least one withdrawal receipt.
+A denial is a different end to the request. The full selection
+fails before the report is built if the facts conflict.
+
+| CLI selection | Before, forward / reverse ms | After, forward / reverse ms | Packets after, per order |
+| --- | --- | --- | --- |
+| Result plus withdrawal | 209 / 133 | 66 / 64 | 0 |
+| Denial plus withdrawal | 141 / 82 | 62 / 76 | 0 |
+| Unchanged ten cases | 120 / 123 | 62 / 76 | 1 |
+
+Each unchanged packet retained its four scripted deliveries. All
+28 conflicts now failed. All 160 public packet rows and four paired
+save examples loaded before and after. The in-memory sweep took
+8 and 4 ms respectively. The two browser tests passed in 3,620 and
+2,962 ms and the field test in 1,238 ms.
+
+Eight new scripted rooms used fresh keys and a controlled clock.
+Each kept run/42, one launch and one missing check. None launched
+again on a late signed approval. In each withdrawal case both
+owners received receipts. Only the pending checker's withdrawal
+before the deadline marked the retest as withdrawn.
+
+| Retest outcome | Mira wrote, ms | Jules wrote, ms |
+| --- | ---: | ---: |
+| Checker withdrew 1 ms before expiry | 164 | 168 |
+| Checker withdrew at expiry | 121 | 402 |
+| Writer withdrew first | 184 | 202 |
+| Checker denied | 150 | 280 |
+
+Times exclude the simulated clock advance. These were signed room
+tests on one machine with a scripted browser result. Zero verified
+deliveries in the eight new rooms. No model requests or charges.
+Cost per verified delivery is undefined.
+
+The full run took 301,599 ms. All 562 offline, 41 CLI and 121
+browser cases passed, including both stops during a running
+retest. The eight signed controls above ran separately after the
+offline phase. Type checking also passed with those tests included.
+
 ## Can the observer score a repeated citation before explaining it?
 
 [Protocol](../product/evaluation.md#can-a-reader-distinguish-two-saves-from-two-launches) ·
