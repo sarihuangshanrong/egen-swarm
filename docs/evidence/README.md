@@ -10365,6 +10365,25 @@ offline still launch separately, as do installed client rehearsals.
 The isolated results cannot explain the interrupted tab or establish
 a speedup.
 
+At `3b80fd7d390728260f7ba2bc2861ede490509ee0` Node 22 finished
+within the deadline but failed the two-signer browser test. No
+rollback ran. The verifier identified the test entry point only.
+Node 26 passed 570 offline, 41 CLI, 124 browser and four rollback
+checks on the first attempt. Installation took 1,667 ms, acceptance
+278,112 ms and rollback 372 ms. The compressed 505-file archive
+matched the Git export with SHA-256
+`586854538d802437d088aef98dcb6c2eb2ada7527f464168f373465d1d206a9d`.
+Both revisions were checked on the same Mac. A single timing per
+revision cannot establish a reliable performance difference.
+
+The [signing diagnostic](../product/evaluation.md#which-signing-scenario-stopped-in-the-archive)
+test failed to identify a delayed reply in reverse order. The other
+five verifier tests passed. The two reporters now retain a single
+known scenario and step for the signing file. All six checks passed
+on each runtime. On Node 22 the sixteen signing outcomes passed
+together in an isolated run lasting 36,554 ms. The earlier failure
+still has no known cause.
+
 ### Can both archives reproduce the linked room review?
 
 On 2026-12-29 UTC we ran `npm run verify:archive` sequentially on

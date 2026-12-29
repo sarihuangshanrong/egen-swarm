@@ -2125,4 +2125,12 @@ Retest [Seven focused checks](evidence/README.md#can-both-archives-reproduce-the
 
 Gap The interruption remains unexplained. Rehearse both complete archives before updating the matrix.
 
+Observed The Node 22 run at 3b80fd7 identified only the test covering sixteen signing outcomes. Node 26 completed all 735 acceptance checks and four rollback checks.
+
+Decision Keep the failure visible. Report one known signing scenario and step only when the verifier also identifies the corresponding browser test file.
+
+Retest [Both reporters](evidence/README.md#can-both-archives-reproduce-the-saved-set-checks) passed the six verifier tests on both runtimes. The signing suite passed alone on Node 22.
+
+Gap Isolated success cannot recover the lost failure details. Verify the instrumented revision on both runtimes.
+
 Next After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

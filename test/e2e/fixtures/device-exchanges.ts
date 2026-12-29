@@ -25,6 +25,14 @@ export const stopInterruption = (trial: typeof stopCases[number] | typeof claimC
 export const stopInterruptions = new Set([...stopCases, ...claimCases].flatMap(trial =>
   stopSteps.map(step => stopInterruption(trial, step))));
 
+export const signerCases = ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify",
+  "mismatch", "unresolved", "interrupt", "delayed", "delayed-reverse", "resume", "late"] as const;
+const signerSteps = ["pairing", "enrollment", "first approval", "second approval", "review", "acceptance"] as const;
+export type SignerStep = typeof signerSteps[number];
+export const signerInterruption = (trial: typeof signerCases[number], step: SignerStep) =>
+  "signer exercise " + trial + " · interrupted at " + step;
+export const signerInterruptions = new Set(signerCases.flatMap(trial => signerSteps.map(step => signerInterruption(trial, step))));
+
 export const consentChanges = ["before", "installation", "signing", "confirmation"] as const;
 const versionSteps = ["setup", "legacy requester", "folder warning", "language switch",
   "reconnect", "submit check", "owner link", "invitation", "owner warning"] as const;

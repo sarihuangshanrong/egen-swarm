@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Page } from "playwright-core";
 import { launchChrome } from "../../scripts/chrome.ts";
+import { signerCases, signerInterruption, type SignerStep } from "./fixtures/device-exchanges.ts";
 import { checkProgress } from "./fixtures/check-progress.ts";
 import { outcome as savedOutcome } from "./fixtures/device-pages.ts";
 import { scriptedBrowser } from "./fixtures/test-browser.ts";
@@ -599,8 +600,12 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     return page;
   };
   const file = pathToFileURL(path).href;
-  for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify",
-    "mismatch", "unresolved", "interrupt", "delayed", "delayed-reverse", "resume", "late"] as const) {
+  let current: typeof signerCases[number] | undefined;
+  let step: SignerStep = "pairing";
+  t.after(() => { if (current) t.diagnostic(signerInterruption(current, step)); });
+  for (const outcome of signerCases) {
+    current = outcome;
+    step = "pairing";
     const start = performance.now();
     if (outcome === "portable") {
       await b.context().setOffline(true);
@@ -690,6 +695,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
       continue;
     }
+    step = "enrollment";
     const order: [Page, string][] = [[a, "Mira"], [b, "Jules"]];
     if (outcome === "reverse" || outcome === "delayed-reverse") order.reverse();
     for (const [page, name] of order) {
@@ -780,6 +786,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await host.setViewportSize({ width: 1280, height: 850 });
       await host.click("#language");
     }
+    step = "first approval";
     const holder = order[outcome === "clarify" ? 0 : 1]![0];
     const request = await host.inputValue("#request");
     assert.equal(JSON.parse(request)[3], "clean");
@@ -1105,6 +1112,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       }
       await submit(first, true);
       assert.deepEqual(calls, ["clean"]);
+      step = "second approval";
       const second = order[1]![0];
       await review(second, await host.inputValue("#request"));
       await second.click("#allow");
@@ -1116,6 +1124,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
           .evaluateAll(nodes => nodes.map(node => node.id)).catch(() => []);
         t.diagnostic(JSON.stringify({ outcome, observations, visible }));
       }
+      step = "review";
       const reasoning = await host.innerText("#main .decision");
       assert.match(reasoning, /The app works offline.*run\/42.*empty cache.*run\/43.*After the initial online setup/s);
       assert.match(reasoning, /unpublished|won.t publish/i);
@@ -1182,6 +1191,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       assert.equal(draft.draft.supported, true);
       assert.equal(draft.contributors.draft, Number(outcome === "reverse"));
       assert.equal(draft.contributors.challenge, Number(outcome !== "reverse"));
+      step = "acceptance";
       await host.click("#accept");
       await host.getByText("Draft accepted locally").waitFor();
       if (savedReview) {
@@ -1239,6 +1249,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     await host.locator("#start").waitFor();
     t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
   }
+  current = undefined;
 });
 
 test("Requester partial pricing agrees with the room report in both orders",

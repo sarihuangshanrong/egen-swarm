@@ -5850,6 +5850,17 @@ start checks, installed clients or private sessions. Preserve all
 cases, concurrency and archive deadlines. Rehearse both clean
 exports again and retain any further failures.
 
+### Which signing scenario stopped in the archive?
+
+At 3b80fd7 Node 22 reported only the entry point of one test for
+sixteen outcomes. Use both Node reporters. Require the verifier to
+identify a single known signing case and step in the matching file.
+Keep unfamiliar, duplicated, extended or misplaced labels and all
+failure text out of the message. A valid label from another file
+must not cross over. Keep the existing five-second reporter,
+90-second signing and five-minute archive limits. Repeat the
+isolated test and both archive runs, including rollback on success.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

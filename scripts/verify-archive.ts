@@ -4,7 +4,7 @@ import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathS
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { deviceInterruptions, stopInterruptions } from "../test/e2e/fixtures/device-exchanges.ts";
+import { deviceInterruptions, signerInterruptions, stopInterruptions } from "../test/e2e/fixtures/device-exchanges.ts";
 import { folderInterruptions } from "../test/e2e/fixtures/folder-exchanges.ts";
 
 const required = ["README.md", "LICENSE", "ROADMAP.md", "SECURITY.md", "docs/release-readiness.md",
@@ -64,6 +64,7 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
   const folders: string[] = [];
   const devices: string[] = [];
   const stops: string[] = [];
+  const signers: string[] = [];
   for (const line of output.split(/\r?\n/)) {
     const command = /^> egen-swarm@\S+ (\S+)$/.exec(line);
     if (command && stage === "Acceptance") {
@@ -77,6 +78,9 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
     }
     if (suite === "browser" && /^(?:ℹ|#) stop exercise /.test(line) && stopInterruptions.has(line.slice(2))) {
       stops.push(line.slice(2));
+    }
+    if (suite === "browser" && /^(?:ℹ|#) signer exercise /.test(line) && signerInterruptions.has(line.slice(2))) {
+      signers.push(line.slice(2));
     }
     if (suite === "browser" && /^(?:ℹ|#) folder exchange /.test(line)) {
       const known = folderInterruptions.find(label => label === line.slice(2));
@@ -104,6 +108,8 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
     && [...places].some(place => place.startsWith("test/e2e/owner-device.test.ts:"))) hints.push(devices[0]!);
   if (hints[0] === "browser" && stops.length === 1
     && [...places].some(place => place.startsWith("test/e2e/owner-stopped.test.ts:"))) hints.push(stops[0]!);
+  if (hints[0] === "browser" && signers.length === 1
+    && [...places].some(place => place.startsWith("test/e2e/owners-web.test.ts:"))) hints.push(signers[0]!);
   return " · " + hints.join(" · ");
 }
 
