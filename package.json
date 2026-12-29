@@ -11,6 +11,7 @@
   },
   "scripts": {
     "demo": "node src/demo.ts",
+    "verify:desk-listeners": "node scripts/verify-desk-listeners.ts",
     "verify:browser-owners": "node scripts/verify-browser-owners.ts",
     "verify:jev": "node scripts/verify-jev.ts",
     "verify:native": "node scripts/verify-native.ts",

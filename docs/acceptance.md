@@ -334,6 +334,23 @@ the configured decision model under its own grant. A 401, 402, 403, 429
 or 451 response suspends further classifier requests for that member's
 connection. Direct requests always bypass the filter.
 
+Look under **Automatic responses** to distinguish a filter timeout
+from a voluntary wait. If Jev does not answer in five seconds, the
+listener checks that the task is open and the decision model still
+has permission. While the old filter call is pending, the listener
+cannot send a second classifier request. A late refusal can still
+suspend future filtering. A late answer cannot rewrite the earlier
+record. A decision timeout ends the whole 60 second turn, including
+filtering. A queued request can proceed within its own allowance.
+Disconnecting cancels outstanding work and discards the queue.
+
+On a Mac with both installed clients and Chrome, run
+`npm run verify:desk-listeners` to [rehearse the timeout](evidence/README.md#can-a-listener-recover-after-a-timeout).
+Each client takes the first check in one room. The command uses
+isolated profiles, a local scripted provider and simulated Jev.
+Expect two local deliveries with no missing checks. This command
+does not need a provider key or exercise real model judgment.
+
 The desk and explicit Jev commands read `TYPESAFE_API_KEY`, `JEV_API_KEY` or `jev_api_key` from the
 environment or ignored project `.env`, in that order within each source.
 Process settings take priority. Set `EGEN_IGNORE_DOTENV=1` to ignore the file.

@@ -4619,3 +4619,35 @@ For an accepted room with an incomplete decision, verify that the
 offline copy preserves the failure count next to the two confirmed
 observations. Do not attribute a failure to a particular member from
 an aggregate count or count the room as a clean comparison trial.
+
+## Can a listener recover after a timeout?
+
+Use fresh local desks with each runtime name. Inject a classifier
+that returns wait one second after its five second abort, or a
+decision that offers one second after its 60 second abort. Compare
+with an immediate filter error or decision error. Queue a direct
+request for the other check before the delay. Within one second of
+abort the second request must be answered independently of the blocked
+adapter. The fallback after a missed filter needs a separate model
+grant. Count each reserved attempt and never start a browser test.
+
+Check that late callbacks cannot change request counts, suppress an
+already authorized response, trigger retries or add claims. Vary
+disconnect, rejection and changed work. Record latency, observations,
+claims, missing checks and delivery counts. Use real timers and local
+injected responses only. No Jev, model service or personal profile.
+
+When the aborted classifier is still pending, reopen the same check.
+A second classification must not overlap the first. If a late HTTP
+451 arrives, subsequent filter calls on that membership must remain
+suspended. Retain the original timeout observation. A replacement
+membership starts with its own consent and independent status.
+
+On the installed desk, hold one simulated Jev response until after
+local acceptance. Swap which installed CLI gets the filter. Script
+the filtered member to offer the first check and the draft. Let the
+peer offer the other check. Use real Chrome and separate approvals.
+Allow 150 seconds per room. Fail if the first task is lost, the saved
+receipts or writer change, a second filter request occurs, any action
+repeats or the draft can be accepted early. Count both rooms. Use
+fresh temporary profiles, a loopback provider and no external services.

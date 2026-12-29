@@ -200,3 +200,167 @@ test("A single Jev diagnostic hides provider errors and distinguishes a complete
   assert.doesNotMatch(JSON.stringify(ok), /private-diagnostic/);
   assert.equal(calls, 2);
 });
+
+function gate() {
+  let open!: () => void;
+  const promise = new Promise<void>(resolve => { open = resolve; });
+  return { promise, open };
+}
+
+for (const during of ["filter", "decision", "disconnect"] as const) {
+  test("ES-07, ES-21: a held listener cannot stall the next request or change a completed row / " + during,
+    { timeout: 5000 }, async t => {
+      const started = gate(), held = gate(), deadline = new AbortController();
+      const timeout = AbortSignal.timeout;
+      const limit = during === "filter" ? 5000 : 60_000;
+      t.mock.method(AbortSignal, "timeout", (ms: number) => ms === limit ? deadline.signal : timeout(ms));
+      let filters = 0;
+      const calls: string[] = [];
+      const room = deskRoom({ native: {
+        async jev() { filters++; started.open(); await held.promise; return "wait"; },
+        async choose(_, { scope, turn }, _signal, count) {
+          calls.push(scope);
+          count();
+          if (scope === "clean" && during !== "filter") {
+            started.open();
+            await held.promise;
+            count();
+            if (during === "disconnect") throw new Error("Late adapter failure");
+          }
+          return { turn, choice: "offer" };
+        },
+      } });
+      t.after(() => { held.open(); room.close(); });
+      room.startNative("openclaw", during === "filter");
+      await started.promise;
+      room.ask("workaround");
+      const done = room.idle();
+      if (during === "disconnect") room.remove(room.state().peers[0]!.id);
+      else deadline.abort();
+      t.mock.restoreAll();
+      await done;
+      const before = structuredClone(room.state().observations);
+      assert.equal(filters, Number(during === "filter"));
+      assert.equal(before[0]!.requests, 1);
+      assert.equal(before[0]!.outcome, during === "disconnect" ? "cancelled" : during === "filter" ? "held" : "timeout");
+      assert.equal(before[0]!.attention, during === "filter" ? "timeout" : "rule");
+      assert.equal(before[1]?.outcome, during === "disconnect" ? undefined : "held");
+      held.open();
+      await new Promise<void>(resolve => setImmediate(resolve));
+      assert.deepEqual(room.state().observations, before);
+      assert.deepEqual(calls, during === "disconnect" ? ["clean"] : ["clean", "workaround"]);
+      assert.equal(room.state().view.work.clean.phase, during === "filter" ? "held" : "open");
+    });
+}
+
+test("ES-21: a delayed Jev refusal suspends its connection without overlapping requests",
+  { timeout: 5000 }, async t => {
+    const held = gate(), started = gate(), deadline = new AbortController();
+    const timeout = AbortSignal.timeout;
+    t.mock.method(AbortSignal, "timeout", (ms: number) => ms === 5000 ? deadline.signal : timeout(ms));
+    let filters = 0;
+    const room = deskRoom({ native: {
+      async jev(_, _signal, receipt) {
+        if (++filters === 1) {
+          started.open();
+          await held.promise;
+          receipt!.httpStatus = 451;
+        }
+        return "wait";
+      },
+      async choose(_, { turn }, _signal, count) { count(); return { turn, choice: "wait" }; },
+    } });
+    t.after(() => { held.open(); room.close(); });
+    const reopen = async () => {
+      room.example();
+      room.remove(room.state().peers.find(p => p.demo)!.id);
+      await room.idle();
+    };
+    room.startNative("hermes", true);
+    await started.promise;
+    deadline.abort();
+    t.mock.restoreAll();
+    await room.idle();
+    await reopen();
+    assert.equal(filters, 1);
+    held.open();
+    await new Promise<void>(resolve => setImmediate(resolve));
+    await reopen();
+    assert.equal(filters, 1);
+    assert.equal(room.state().peers[0]!.native!.suspended, 451);
+    assert.deepEqual(room.state().observations.map(o => [o.attention, o.jevStatus, o.outcome]), [
+      ["timeout", undefined, "wait"], ["unavailable", undefined, "wait"], ["unavailable", 451, "wait"],
+    ]);
+    room.remove(room.state().peers[0]!.id);
+    room.startNative("hermes", true);
+    await room.idle();
+    assert.equal(filters, 2);
+    assert.equal(room.state().observations.at(-1)!.outcome, "filtered");
+  });
+
+test("ES-19: filter timeout still requires a current task and a separate model grant",
+  { timeout: 5000 }, async t => {
+    const { nativeListener } = await import("../scripts/native-listener.ts");
+    const room = deskRoom();
+    t.after(room.close);
+    for (const taken of [false, true]) {
+      const held = gate(), started = gate(), deadline = new AbortController();
+      const timeout = AbortSignal.timeout;
+      const grants: string[] = [];
+      let calls = 0;
+      t.mock.method(AbortSignal, "timeout", (ms: number) => ms === 5000 ? deadline.signal : timeout(ms));
+      const listener = nativeListener("hermes", {
+        remoteModel: "zcode/GLM-5.3-Flash",
+        async jev() { started.open(); await held.promise; return "wake"; },
+        async choose() { calls++; },
+      }, {
+        read: () => room.state().view,
+        reserve: backend => { grants.push(backend); return backend === "jev"; },
+        claim: () => false, record() {},
+      });
+      listener.notify(room.state().view);
+      await started.promise;
+      if (taken) room.example();
+      deadline.abort();
+      t.mock.restoreAll();
+      await listener.idle();
+      held.open();
+      assert.deepEqual(grants, taken ? ["jev"] : ["jev", "remote"]);
+      assert.equal(calls, 0);
+      assert.equal(listener.state().latest!.outcome, taken ? "stale" : "limit");
+    }
+  });
+
+test("ES-07: disconnect during filtering never appears as a timeout or affects the replacement",
+  { timeout: 5000 }, async t => {
+    const held = gate(), started = gate();
+    let filters = 0, calls = 0;
+    const room = deskRoom({ native: {
+      async jev(_, _signal, receipt) {
+        if (++filters === 1) {
+          started.open();
+          await held.promise;
+          receipt!.httpStatus = 451;
+        }
+        return "wait";
+      },
+      async choose() { calls++; },
+    } });
+    t.after(() => { held.open(); room.close(); });
+    room.startNative("hermes", true);
+    await started.promise;
+    const done = room.idle();
+    room.remove(room.state().peers[0]!.id);
+    await done;
+    const first = structuredClone(room.state().observations[0]!);
+    room.startNative("hermes", true);
+    await room.idle();
+    held.open();
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.equal(calls, 0);
+    assert.equal(filters, 2);
+    assert.equal(room.state().peers[0]!.native!.suspended, undefined);
+    assert.deepEqual(room.state().observations[0], first);
+    assert.equal(first.outcome, "cancelled");
+    assert.equal(first.attention, "cancelled");
+  });

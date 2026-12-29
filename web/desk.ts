@@ -120,7 +120,7 @@ const phases: Record<string, string> = {
 };
 const outcomes = {
   held: tr("Claimed", "已认领"), wait: tr("Wait", "选择等待"), stale: tr("Superseded", "任务已变化"),
-  failed: tr("Failed", "响应失败"), cancelled: tr("Cancelled", "已取消"),
+  timeout: tr("Decision timed out", "决策超时"), failed: tr("Failed", "响应失败"), cancelled: tr("Cancelled", "已取消"),
   limit: phases.limit!, filtered: tr("Skipped by Jev", "Jev 建议等待"),
 };
 for (const id of ["home", "log", "owners", "connect"]) {
@@ -724,9 +724,13 @@ function render(data: State, setup: boolean) {
   const focusedCard = current?.closest<HTMLElement>(".peer");
   list.replaceChildren(...peers.sort((a, b) => Number(!!b.code) - Number(!!a.code)).map(peerCard));
   el("history").hidden = !data.observations.length;
+  const attention = {
+    cancelled: tr("cancelled", "筛选已取消"), timeout: tr("timed out", "筛选超时"), unavailable: tr("unavailable", "不可用"),
+    wait: tr("wait", "建议等待"), wake: tr("wake", "建议响应"), uncertain: tr("uncertain", "无法判断"),
+  };
   el("responses").replaceChildren(...data.observations.slice().reverse().map(o => node("li",
     [o.event, clientLabels[o.runtime], labels[o.scope], outcomes[o.outcome], (o.elapsedMs / 1000).toFixed(1) + " s",
-      ...(o.attention === "rule" ? [] : ["Jev " + (o.attention === "unavailable" ? tr("unavailable", "不可用") : o.attention)
+      ...(o.attention === "rule" || o.outcome === "filtered" ? [] : ["Jev " + attention[o.attention]
         + (o.jevStatus ? " HTTP " + o.jevStatus : "")])].join(" · "))));
   el("work").replaceChildren(...(["draft", "clean", "workaround"] as const).map(scope => {
     const { holder, phase } = view.work[scope];

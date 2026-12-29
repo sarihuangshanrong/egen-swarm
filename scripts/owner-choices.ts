@@ -1,6 +1,7 @@
 import { zcodeModel } from "../src/magpie.ts";
 import type { DurableRoom } from "../src/durable-room.ts";
 import type { RuntimeChoice } from "./two-owners.ts";
+import { untilAbort } from "./until-abort.ts";
 import type { zcodeEngine } from "./desk-model.ts";
 
 export const runtimes = { Mira: "openclaw", Jules: "hermes" } as const;
@@ -36,17 +37,8 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
       const cancel = () => { cancelled++; };
       signal.addEventListener("abort", cancel, { once: true });
       const limit = AbortSignal.any([signal, AbortSignal.timeout(60_000)]);
-      let stop!: () => void;
-      const aborted = new Promise<never>((_, reject) => {
-        stop = () => reject(limit.reason);
-        limit.addEventListener("abort", stop, { once: true });
-      });
       try {
-        // A stalled adapter must not hold another member's offer. The
-        // race also observes a late rejection after this turn has ended.
-        const reply = await Promise.race([
-          aborted, engine.choose(runtimes[name], question, limit, () => requests++),
-        ]);
+        const reply = await untilAbort(limit, () => engine.choose(runtimes[name], question, limit, () => requests++));
         limit.throwIfAborted();
         current();
         if (requests !== 1 || typeof reply !== "object" || !reply || Object.keys(reply).length !== 2
@@ -57,7 +49,6 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
         if (!signal.aborted) failed.add(id);
         return wait;
       } finally {
-        limit.removeEventListener("abort", stop);
         signal.removeEventListener("abort", cancel);
         elapsedMs += Math.ceil(performance.now() - start);
       }

@@ -89,6 +89,22 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       throw new TypeError("Lost response");
     };
   });
+  // Withdrawal settles the HTTP request even when the adapter is stuck.
+  // Hold delivery to the tab separately to exercise a stale response.
+  const holdReply = () => host.evaluate(() => {
+    const original = window.fetch;
+    Reflect.deleteProperty(window, "releaseReply");
+    window.fetch = async (...args) => {
+      window.fetch = original;
+      const response = await original(...args);
+      await new Promise<void>(resolve => Reflect.set(window, "releaseReply", resolve));
+      return response;
+    };
+  });
+  const releaseReply = async () => {
+    await host.waitForFunction(() => !!Reflect.get(window, "releaseReply"));
+    await host.evaluate(() => Reflect.get(window, "releaseReply")());
+  };
   const recover = async () => {
     await host.locator("#recover").waitFor();
     assert.equal(await host.locator("#clarify,#submit,#accept").count(), 0);
@@ -318,6 +334,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       wrong[0] = name === "Mira" ? "Jules" : "Mira";
       await submit(JSON.stringify(wrong), true);
       assert.deepEqual(choices, []);
+      if (blocking && name === "Jules") await holdReply();
       await submit(signed);
       if (blocking && name === "Jules") break;
       await host.locator(selector).waitFor({ state: "detached" });
@@ -335,7 +352,9 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await host.locator("#error").waitFor();
       await host.fill("#withdrawCode", withdrawal);
       const at = performance.now();
+      const reply = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
       await host.click("#withdrawNow");
+      assert.equal((await reply).status(), 200);
       await host.getByText("Room stopped", { exact: true }).waitFor();
       const stopMs = Math.ceil(performance.now() - at);
       assert.ok(stopMs < 9000);
@@ -348,9 +367,8 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       assert.match(await host.innerText("#turns"), /2 cancelled/);
       assert.match(await host.innerText("#cost"), /Not checked.*Cost unknown/);
       assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      const late = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
       finish();
-      assert.equal((await late).status(), 200);
+      await releaseReply();
       await host.click("#usage");
       await host.getByText("Room stopped", { exact: true }).waitFor();
       assert.equal(await host.locator("#accept,#request,#submit").count(), 0);
@@ -570,18 +588,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await submit(first.replace("allow-once", "deny"), true);
       assert.deepEqual(calls, []);
       if (outcome === "clarify" || mismatch) await loseResponse();
-      // Withdrawal now settles the outstanding HTTP request even when the
-      // runner is stuck. Delay delivery to the tab independently so it
-      // still exercises a stale response after recovering the stop.
-      if (delayReceipt) await host.evaluate(() => {
-        const original = window.fetch;
-        window.fetch = async (...args) => {
-          window.fetch = original;
-          const response = await original(...args);
-          await new Promise<void>(resolve => Reflect.set(window, "releaseCheckReply", resolve));
-          return response;
-        };
-      });
+      if (delayReceipt) await holdReply();
       await submit(first);
       if (mismatch) {
         await recover();
@@ -621,8 +628,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);
         assert.match(await host.innerText("#unresolved"), /unknown/);
         deliver();
-        await host.waitForFunction(() => !!Reflect.get(window, "releaseCheckReply"));
-        await host.evaluate(() => Reflect.get(window, "releaseCheckReply")());
+        await releaseReply();
         assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);
         assert.match(await host.innerText("#unresolved"), /unknown/);
         assert.equal(await host.locator("#request,#accept").count(), 0);

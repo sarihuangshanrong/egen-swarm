@@ -649,3 +649,73 @@ for (const width of [1280, 320]) {
     t.diagnostic(JSON.stringify({ width, ms: Math.ceil(performance.now() - begin), calls }));
   });
 }
+
+test("The desk distinguishes a Jev timeout, a voluntary wait and a missed decision in both languages",
+  { timeout: 45_000 }, async t => {
+    const { mkdtempSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    for (const zh of [false, true]) {
+      const home = mkdtempSync(join(tmpdir(), "egen-timeout-"));
+      let release!: () => void, ready!: () => void;
+      const held = new Promise<void>(resolve => { release = resolve; });
+      const started = new Promise<void>(resolve => { ready = resolve; });
+      const filter = new AbortController(), turn = new AbortController();
+      let filters = 0, decisions = 0;
+      const desk = await startDesk(0, true, { home, confirm: async () => true }, {
+        native: {
+          async jev() {
+            if (++filters === 2) ready();
+            await held;
+            return "wait";
+          },
+          async choose(runtime, { turn }, _signal, count) {
+            decisions++;
+            count();
+            if (runtime === "openclaw") await held;
+            return { turn, choice: runtime === "openclaw" ? "offer" : "wait" };
+          },
+        },
+      });
+      const page = await browser.newPage({ locale: zh ? "zh-CN" : "en-US", viewport: { width: zh ? 390 : 1280, height: 844 } });
+      page.setDefaultTimeout(7000);
+      try {
+        await page.goto(desk.url);
+        await page.click("#connect");
+        await page.check("#gate");
+        const timeout = AbortSignal.timeout;
+        t.mock.method(AbortSignal, "timeout", (ms: number) =>
+          ms === 5000 ? filter.signal : ms === 60_000 ? turn.signal : timeout(ms));
+        await page.click("#native");
+        await started;
+        t.mock.restoreAll();
+        filter.abort();
+        await page.click("#log");
+        const rows = page.locator("#responses li");
+        const wait = rows.filter({ hasText: "Hermes" });
+        await wait.waitFor();
+        assert.match(await wait.innerText(), zh ? /选择等待.*Jev 筛选超时/ : /Wait.*Jev timed out/);
+        turn.abort();
+        const late = rows.filter({ hasText: "OpenClaw" });
+        await late.waitFor();
+        assert.match(await late.innerText(), zh ? /决策超时.*Jev 筛选超时/ : /Decision timed out.*Jev timed out/);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        release();
+        await page.reload();
+        await page.click("#log");
+        await late.waitFor();
+        assert.equal(await rows.count(), 2);
+        assert.equal(await page.locator(".holder").count(), 0);
+        assert.equal(filters, 2);
+        assert.equal(decisions, 2);
+      } finally {
+        t.mock.restoreAll();
+        release();
+        desk.close();
+        await page.close();
+        rmSync(home, { recursive: true, force: true });
+      }
+    }
+  });

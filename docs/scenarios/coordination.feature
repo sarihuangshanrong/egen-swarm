@@ -1352,3 +1352,18 @@ Feature: Finding work and keeping commitments without a lead
     And the late answer cannot change the writer or repeat a check
     And an accepted copy still shows the failed decision and both receipts
     And this room stays outside the clean comparison cases
+
+  @ES-06 @ES-07 @ES-19 @ES-21
+  Scenario: A slow desk adapter cannot suppress a later request
+    Given the owner allowed one listener to consult Jev and a decision model
+    And the requester has asked directly for another check
+    When the filter has no result after five seconds
+    Then the listener rechecks the opening and model grant before deciding
+    And the missed filter cannot count as a voluntary wait
+    And a new opening cannot cause an overlapping filter call
+    When the first filter returns a late refusal
+    Then this connection suspends future filtering without changing the recorded outcome
+    When a separate model turn exceeds its 60 second window
+    Then the direct request can proceed within its own grant
+    And a late offer cannot take the task or change the recorded request count
+    And disconnecting cancels the queue without granting any checks

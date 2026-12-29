@@ -1,6 +1,7 @@
 import { claimChoice, type ClaimQuestion } from "../src/claim-choice.ts";
 import type { Classifier, Receipt } from "../src/inner-world.ts";
 import type { Scope, View } from "../src/space.ts";
+import { untilAbort } from "./until-abort.ts";
 import type { Runtime } from "./local-runtime.ts";
 
 export type NativeOptions = {
@@ -11,11 +12,11 @@ export type NativeOptions = {
   jev?: Classifier;
 };
 export const turnLimit = 4;
-type Outcome = "held" | "wait" | "stale" | "failed" | "cancelled" | "limit" | "filtered";
+type Outcome = "held" | "wait" | "stale" | "timeout" | "failed" | "cancelled" | "limit" | "filtered";
 export type Observation = {
   runtime: Runtime; event: string; scope: Scope; generation: number;
   jevStatus?: number;
-  attention: "rule" | "wake" | "wait" | "uncertain" | "unavailable";
+  attention: "rule" | "wake" | "wait" | "uncertain" | "timeout" | "cancelled" | "unavailable";
   outcome: Outcome; requests: number; elapsedMs: number;
 };
 type Port = {
@@ -34,6 +35,10 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
   let turns = 0, jev = 0, last = 0, heard = 0;
   let phase = "listening";
   let suspended: number | undefined;
+  let filterPending = false;
+  function rememberRefusal(status?: number) {
+    if (status && [401, 402, 403, 429, 451].includes(status)) suspended = status;
+  }
   let latest: Observation | undefined;
   const available = (view: View, scope: Scope) => view.work[scope].phase === "open"
     && (scope !== "draft" || (options.drafts && !view.draft
@@ -51,44 +56,63 @@ export function nativeListener(runtime: Runtime, options: NativeOptions, port: P
       const row: Observation = { runtime, event, scope, generation, requests: 0, attention: "rule",
         outcome: "failed", elapsedMs: 0 };
       const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(60_000)]);
+      const expired = () => signal.aborted || performance.now() - started >= 60_000;
+      let requests = 0;
       try {
         if (!valid(scope, generation)) { row.outcome = "stale"; continue; }
         if (turns >= turnLimit) { row.outcome = "limit"; continue; }
         const filter = scope !== "draft" && !direct;
-        if (filter && suspended) {
+        if (filter && (suspended || filterPending)) {
           row.attention = "unavailable";
           row.jevStatus = suspended;
         } else if (options.jev && filter && jev < turnLimit && port.reserve("jev")) {
           phase = "attention";
           jev++;
           const receipt: Receipt = { backend: "jev" };
+          const filterSignal = AbortSignal.any([signal, AbortSignal.timeout(5000)]);
+          const filterStart = performance.now();
+          const classify = options.jev;
           try {
             // Only a fixed public task label leaves this Mac. No member
             // identity, transcript or client system instructions.
-            row.attention = await options.jev("The " + scope + " check is open. No holder or evidence.",
-              AbortSignal.any([signal, AbortSignal.timeout(5000)]), receipt, "handoff");
+            row.attention = await untilAbort(filterSignal, async () => {
+              filterPending = true;
+              try {
+                return await classify("The " + scope + " check is open. No holder or evidence.",
+                  filterSignal, receipt, "handoff");
+              } finally {
+                // A late refusal can stop future filtering on this connection.
+                // It cannot revise a completed decision or a new connection.
+                rememberRefusal(receipt.httpStatus);
+                filterPending = false;
+              }
+            });
           } catch { row.attention = "unavailable"; }
+          if (lifetime.signal.aborted) { row.attention = "cancelled"; continue; }
+          if (filterSignal.aborted || performance.now() - filterStart >= 5000) row.attention = "timeout";
           if (receipt.completed === false || (receipt.httpStatus && receipt.httpStatus >= 400)) {
-            row.attention = "unavailable";
+            if (row.attention !== "timeout") row.attention = "unavailable";
             row.jevStatus = receipt.httpStatus;
-            if (receipt.httpStatus && [401, 402, 403, 429, 451].includes(receipt.httpStatus)) suspended = receipt.httpStatus;
+            rememberRefusal(receipt.httpStatus);
           }
           if (row.attention === "wait") { row.outcome = "filtered"; continue; }
         }
         if (!valid(scope, generation)) { row.outcome = "stale"; continue; }
-        signal.throwIfAborted();
+        if (expired()) { row.outcome = "timeout"; continue; }
         if (!port.reserve(options.remoteModel ? "remote" : "local")) { row.outcome = "limit"; continue; }
         turns++;
         phase = "thinking";
         const request = claimChoice({ type: "claim", scope, generation }, 60_000);
-        const reply = await options.choose(runtime, request.input, signal, () => row.requests++);
-        signal.throwIfAborted();
+        const reply = await untilAbort(signal, () => options.choose(runtime, request.input, signal, () => requests++));
+        if (expired()) { row.outcome = "timeout"; continue; }
         const decision = request.settle(reply);
-        if (!decision || row.requests !== 1) continue;
+        if (!decision || requests !== 1) continue;
         if (decision === "wait") row.outcome = "wait";
         else row.outcome = valid(scope, generation) && port.claim(scope, generation) ? "held" : "stale";
-      } catch { row.outcome = "failed"; }
+      } catch { row.outcome = expired() ? "timeout" : "failed"; }
       finally {
+        // Late callbacks cannot rewrite a completed observation.
+        row.requests = requests;
         if (lifetime.signal.aborted) row.outcome = "cancelled";
         row.elapsedMs = Math.ceil(performance.now() - started);
         phase = turns >= turnLimit ? "limit" : "listening";

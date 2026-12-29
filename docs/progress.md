@@ -1329,6 +1329,14 @@ Retest The [delayed draft study](evidence/README.md#does-a-slow-draft-decision-e
 
 Gap The first corrected pair took over one second from timeout to approval. A new decision can take longer still. These are scripted answers on one Mac. Independent owners, first-time readers and the matched Jev comparison remain outstanding.
 
+Observed Both runtime labels waited for a late filter or model reply. The first correction still allowed overlapping filter requests and lost a late 451. The old withdrawal test waited for a response after the host could already have returned it. A folder cutover also missed its second approval prompt.
+
+Decision Bound the wait separately from adapter cleanup. Keep each new decision subject to the current opening and its own grant. Suspend filtering on late refusals without changing prior observations. In browser tests withhold delivery separately from stopping the room.
+
+Retest The [desk comparison](evidence/README.md#can-a-listener-recover-after-a-timeout) retained the direct request in all four delayed cases. Both installed clients exchanged roles twice with four accepted drafts, eight Chrome checks and scripted decisions. All 628 tests passed on Node 26 after the initial two browser failures. Node 22.19 passed 76 focused tests.
+
+Gap The first folder cutover timeout remains unexplained. The simulated filter failure led to more model decisions. Actual Jev access and matched pricing remain unverified. One Mac cannot substitute for independent operators or first-time readers.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

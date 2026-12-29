@@ -11,6 +11,71 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Can a listener recover after a timeout?
+
+**2026-12-29 · Local desk, real timers and injected adapters.**
+The [test plan](../product/evaluation.md#can-a-listener-recover-after-a-timeout)
+queued a direct request for the other check. Initially a late Jev
+wait suppressed the first decision. A delayed model blocked the
+listener and a callback after cancellation changed its recorded
+request count. All four delayed runs were still waiting one second
+after the abort signal. After correction all four served the direct
+request while the delayed reply was still withheld.
+
+| Injected condition | Before, ms to idle | After, ms to idle | After, ms from abort to idle |
+| --- | ---: | ---: | ---: |
+| Immediate filter error | 112 / 20 | 141 / 19 | No timeout |
+| Filter held past five seconds | 6,030 / 6,022 | 5,028 / 5,018 | 2 / 1 |
+| Immediate model error | 24 / 16 | 24 / 14 | No timeout |
+| Model held past 60 seconds | 61,959 / 61,958 | 60,189 / 60,184 | 106 / 4 |
+
+Each pair used the OpenClaw then Hermes runtime label. Eight attempts
+per version made four simulated filter calls. Simulated model decisions
+rose from 14 to 16 because two late waits no longer suppressed a
+separately authorized decision. Claims rose from ten to twelve. Neither
+set had any check approvals, so each had 16 missing checks, no verified
+deliveries and no unit price. This test cannot show a cost saving.
+
+A further probe reopened a task twice. The first fix allowed overlapping
+filter calls and overlooked a late HTTP 451. Three injected filter calls
+and one model decision became one filter call and three model decisions
+after the overlap guard. The late refusal suspended filtering for that
+connection. The probe took 5,109 ms before and 5,089 ms after. Neither
+attempt launched a check or delivered a draft. Both checks remained
+missing. The simulated response says nothing about live Jev access.
+
+Disconnecting during filtering initially recorded both cancellation
+and a filter timeout. The corrected listener records cancellation for
+both. A late refusal for the old connection did not suspend the new
+one. A separate grant check produced no model calls when the task had
+already been claimed or the model grant was missing.
+
+**Installed clients.** The [desk rehearsal](../../scripts/verify-desk-listeners.ts)
+used fresh OpenClaw and Hermes profiles, scripted local decisions and
+real Chrome. The simulated filter held its response until acceptance.
+The first member checked a fresh launch and wrote the draft. The
+second checked offline use after setup. With OpenClaw first the room
+finished in 15,789 ms. With Hermes first it took 16,457 ms. Each had
+six scripted replies, one filter attempt, two separately approved
+checks, both receipts and one accepted draft. No late answer changed
+either outcome. A repeat checking all six individual submission
+counts passed in 13,901 and 13,943 ms. Across all four rooms there
+were four accepted drafts, eight Chrome checks and no missing checks.
+All probes used zero external model calls. Actual
+inference cost per verified delivery for the installed runs was USD 0.
+These are single-machine rehearsals with no independent owners.
+
+The first browser suite passed 62 of 64 tests. The withdrawal test
+began listening after the outstanding request could already have
+settled. It now listens before withdrawal and delays delivery to the
+tab separately. The corrected interruption stopped in 60 ms with no
+browser dispatch and two cancelled decisions. A separate folder
+cutover timed out while waiting for the second manual approval
+request. It passed unchanged in isolation in 8,287 ms with both
+checks. In the full repeat the same cutover took 7,077 ms and the
+withdrawal took 41 ms. All 64 browser tests passed. The cause of the
+initial cutover timeout is still unknown. Neither wait limit changed.
+
 ## Does a slow draft decision erase a peer's offer?
 
 **2026-12-29 · One Mac, scripted decisions.** The [paired test](../product/evaluation.md#does-one-slow-candidate-erase-a-peers-offer)
