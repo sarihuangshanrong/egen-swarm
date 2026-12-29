@@ -9,7 +9,7 @@ import { delayedOutcome, outcome, select } from "./fixtures/device-pages.ts";
 import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Page } from "playwright-core";
-import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
@@ -103,8 +103,7 @@ for (const trial of deviceCases) {
     }, undefined, paired ? "scripted" : "local");
     t.after(host.close);
     step = "launch Chrome";
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const open = async (url: string, role: "requester" | Member) => {
       step = `${role} tab`;
       const page = await browser.newPage({ locale: "en-US", viewport: { width: 390, height: 844 } });
@@ -492,8 +491,7 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
       name, mode: "rehearsal", installation: () => status, confirm: unexpected, choose: unexpected,
     });
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const page = await browser.newPage({ locale: "en-US", viewport: { width: 320, height: 780 } });
     const requester = await browser.newPage({ locale: "en-US" });
     for (const p of [page, requester]) p.setDefaultTimeout(5000);
@@ -587,8 +585,7 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
       name, mode, installation: () => "found", confirm: unexpected, choose: unexpected,
     });
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const options = { locale: "en-US", viewport: { width: 320, height: 780 } };
     const h = await browser.newPage(options), p = await browser.newPage(options);
     const posts: string[] = [];
@@ -696,8 +693,7 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
         choose: async () => { choices++; throw new Error(); },
       });
       t.after(app.close);
-      const browser = await launchChrome();
-      t.after(() => browser.close());
+      const browser = await testBrowser(t);
       const options = { locale: "en-US", viewport: { width: 320, height: 780 } };
       const page = await browser.newPage(options), requester = await browser.newPage(options);
       for (const p of [page, requester]) {

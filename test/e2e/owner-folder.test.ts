@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
 import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
@@ -16,8 +17,7 @@ test("Private folder transport keeps decisions with the two signers",
       return checkBrowser(scope, signal);
     });
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     // Exercise Chrome's file implementation in an isolated test profile.
     // Substitute only the picker. No real user directory is ever opened.
     async function select(page: Page, folder: string, member: string) {
@@ -462,8 +462,7 @@ test("Stopping a folder operation preserves manual keys and ignores late reads a
     const { owner } = await import("../fixtures/owner-field.ts");
     const app = await startOwners(0);
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const posts: string[] = [];
     for (const member of ["Mira", "Jules"] as const) {
       const zh = member === "Jules";

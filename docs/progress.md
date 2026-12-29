@@ -1379,6 +1379,24 @@ Retest After fixing a duplicate test variable, Node 26.15.0 passed 525 offline a
 
 Gap This repeat cannot identify the cause of the slowdown. The eight recovery and stop cases per single-client configuration have only scripted evidence.
 
+Observed At acfe23d a controlled 120 ms launch outlived a 30 ms test. Registering cleanup after startup let the cancelled test use the simulated browser once and close it zero times on Node 22.19.0 and 26.15.0.
+
+Decision Check the test signal before launch and again when the browser becomes available. Close a late browser immediately and preserve cancellation. Use this helper wherever the suite registered a standalone browser close hook.
+
+Retest Both runtimes preserved the deliberate timeout and recorded one close and zero uses. The [lifecycle checks](../test/browser-lifecycle.test.ts) also cover normal teardown and failed startup.
+
+Gap This reproduces a cleanup race. It cannot identify which operation delayed the original device tests. The experiment does not change any consent or product timeout.
+
+Observed After the cleanup change, 528 offline, 41 command and 63 of 64 Chrome tests passed. All six earlier browser interruptions passed. In the forward writer receipt case the test counted a running check after a failed relay read. Delaying inspection 900 ms reproduced the failure in both orders. By then the warning had disappeared.
+
+Decision Hold the next successful relay read until the test verifies the warning, missing running indicator, inactive portrait and surviving draft. Release the response and require the warning to clear and the correct checker to return. Leave product polling and time limits unchanged.
+
+Retest With the same delay, both orders kept the warning visible until release and reached one verified delivery each, with two launches, zero missing checks and no inference charges. The scripted rooms took 16,017 and 14,651 ms. The regular test omits the diagnostic delay.
+
+Retest On Node 26.15.0 the next full run passed 528 offline and 41 command tests. Both writer receipt orders passed. Mira's confirmation exceeded its 15-second deadline again, leaving 63/64 browser cases. The runner exited without manual cleanup. A separate full browser run passed 64/64 in 196,607 ms including replay generation. Mira's confirmation took 1,814 ms. No tests were skipped. The intermittent device slowdown is still unexplained.
+
+Gap The delayed inspection exposes a timing issue in the test. It cannot establish how quickly a person notices the warning.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

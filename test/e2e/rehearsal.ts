@@ -8,7 +8,7 @@ import { ownerField } from "../../scripts/owner-field.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
-import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { startDesk } from "../../scripts/desk.ts";
 import { startRehearsal } from "../../scripts/rehearsal.ts";
 import { startOwners } from "../../scripts/owners.ts";
@@ -24,8 +24,7 @@ test("Star maps open only their own local rehearsal pages", {
   const origins = [first, second].flatMap(app => [app.url, ...Object.values(app.links)]);
   assert.equal(new Set(origins).size, 8);
   await assert.rejects(startDesk(0, false, undefined, {}, { ...first.links, Mira: "https://example.invalid", status: () => ({ phase: "ready" }) }));
-  const browser = await launchChrome();
-  t.after(() => browser.close());
+  const browser = await testBrowser(t);
   for (const [app, width, lang] of [[first, 1280, "en"], [second, 320, "zh"]] as const) {
     const start = performance.now();
     const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
@@ -115,8 +114,7 @@ test("A preview name grants no access and pairing navigation cannot approve a cl
   const app = await startDesk(0, false, undefined, {}, { requester: "http://127.0.0.1:1",
     Mira: "http://127.0.0.1:2", Jules: "http://127.0.0.1:3", status: () => ({ phase: "ready" }) });
   t.after(app.close);
-  const browser = await launchChrome();
-  t.after(() => browser.close());
+  const browser = await testBrowser(t);
   const page = await browser.newPage({ viewport: { width: 320, height: 710 }, reducedMotion: "reduce" });
   page.setDefaultTimeout(5000);
   const writes: string[] = [];
@@ -178,8 +176,7 @@ test("A rehearsal loses contact, recovers and expires without a second signing t
   const desk = await startDesk(0, false, undefined, {}, { requester: "http://127.0.0.1:1",
     Mira: "http://127.0.0.1:2", Jules: "http://127.0.0.1:3", status: () => status });
   t.after(desk.close);
-  const browser = await launchChrome();
-  t.after(() => browser.close());
+  const browser = await testBrowser(t);
   const page = await browser.newPage({ viewport: { width: 320, height: 780 }, reducedMotion: "reduce" });
   page.setDefaultTimeout(4000);
   const unexpected: string[] = [];
@@ -239,8 +236,7 @@ test("An active room is visible only on its own map and stays outside MCP", {
   t.after(first.close);
   const second = await startRehearsal();
   t.after(second.close);
-  const browser = await launchChrome();
-  t.after(() => browser.close());
+  const browser = await testBrowser(t);
   const desk = await browser.newPage({ locale: "en-US" });
   const other = await browser.newPage({ locale: "en-US" });
   const requester = await browser.newPage({ locale: "en-US" });
@@ -312,8 +308,7 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
     test("Return to map / " + opener + " first / " + (withdraw ? "withdraw" : "accept"), {
       skip: process.platform !== "darwin", timeout: 135_000,
     }, async t => {
-      const browser = await launchChrome();
-      t.after(() => browser.close());
+      const browser = await testBrowser(t);
       let start = performance.now();
       const launches: string[] = [];
       let release!: () => void;
@@ -514,8 +509,7 @@ for (const first of ["Mira", "Jules"] as const) {
   }, async t => {
     const app = await startRehearsal();
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const desk = await browser.newPage({ locale: "en-US", viewport: { width: 320, height: 780 } });
     desk.setDefaultTimeout(4500);
     await desk.goto(app.url + (first === "Mira" ? "/#zh" : "/#en"));
@@ -589,8 +583,7 @@ for (const reverse of [false, true]) {
       return "empty-offline";
     });
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const page = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 800 } });
     page.setDefaultTimeout(4000);
     page.on("request", r => { if (r.method() === "POST") actions.push(r.postDataJSON()[0]); });
@@ -673,8 +666,7 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [fals
       return checkBrowser(scope, signal);
     });
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const desk = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 860 }, reducedMotion: "reduce" });
     desk.setDefaultTimeout(4000);
     const errors: string[] = [];

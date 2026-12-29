@@ -66,6 +66,8 @@ export function checkProgress(reverse: boolean) {
           const control = document.body.dataset;
           if (control.drop) {
             delete control.drop;
+            // Keep the next successful read from clearing the warning mid-assertion.
+            control.delay = "yes";
             throw new TypeError("Lost relay read");
           }
           if (control.delay) {
@@ -74,6 +76,7 @@ export function checkProgress(reverse: boolean) {
             response.json = async () => {
               control.held = "read";
               await new Promise<void>(done => document.addEventListener("releaseRead", () => done(), { once: true }));
+              delete control.held;
               return data;
             };
           }
@@ -89,11 +92,14 @@ export function checkProgress(reverse: boolean) {
       await running(page, "clean");
       shown.push(Math.ceil(performance.now() - started.clean));
       await page.evaluate(() => { document.body.dataset.drop = "yes"; });
-      await page.waitForSelector("#choiceIssue", { timeout: 3000 });
+      await page.waitForSelector('body[data-held="read"]', { timeout: 3000 });
+      assert.ok(await page.isVisible("#choiceIssue"));
       assert.equal(await pending(page).count(), 0);
       assert.equal(await page.locator(".checking").count(), 0);
       assert.match(await page.innerText("#main .decision"), /run\/41/);
+      await page.evaluate(() => document.dispatchEvent(new Event("releaseRead")));
       await running(page, "clean");
+      assert.ok(await page.isHidden("#choiceIssue"));
       clean.release();
       await page.waitForSelector("#deviceWait", { timeout: 16_000 });
       assert.equal(await pending(page).count(), 0);

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { startDesk } from "../../scripts/desk.ts";
@@ -246,8 +247,7 @@ test("Desk keeps listening after a browser closes and shows the next request on 
       },
     } });
     t.after(() => { resume(); desk.close(); });
-    const browser = await launchChrome(10_000);
-    t.after(() => browser.close());
+    const browser = await testBrowser(t, 10_000);
     const context = await browser.newContext({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
     context.setDefaultTimeout(5000);
     const page = await context.newPage();
@@ -372,8 +372,7 @@ test("Agent connections show the route, pending owner confirmation and each rema
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
     const { zcodeModel } = await import("../../src/magpie.ts");
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     for (const width of [1280, 390]) {
       const start = performance.now();
       const home = mkdtempSync(join(tmpdir(), "egen-pair-"));
@@ -514,8 +513,7 @@ test("Desk distinguishes an unread ledger, no matches and an unavailable export"
     native: { usage, remoteModel: zcodeModel, async choose() { calls++; } },
   });
   t.after(() => desk.close());
-  const browser = await launchChrome();
-  t.after(() => browser.close());
+  const browser = await testBrowser(t);
   const page = await browser.newPage({ locale: "en-US" });
   page.setDefaultTimeout(5000);
   await page.goto(desk.url);
@@ -547,8 +545,7 @@ for (const width of [1280, 320]) {
     let calls = 0;
     const desk = await startDesk(0, true, undefined, { native: { async choose() { calls++; } } });
     t.after(() => desk.close());
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const phone = width === 320;
     const page = await browser.newPage({ viewport: { width, height: phone ? 680 : 844 },
       reducedMotion: phone ? "reduce" : "no-preference", locale: phone ? "zh-CN" : "en-US" });
@@ -655,8 +652,7 @@ test("The desk distinguishes a Jev timeout, a voluntary wait and a missed decisi
     const { mkdtempSync, rmSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     for (const zh of [false, true]) {
       const home = mkdtempSync(join(tmpdir(), "egen-timeout-"));
       let release!: () => void, ready!: () => void;

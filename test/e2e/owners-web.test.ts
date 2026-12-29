@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Page } from "playwright-core";
 import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { zcodeModel } from "../../src/magpie.ts";
 import { startOwners } from "../../scripts/owners.ts";
@@ -796,8 +797,7 @@ test("Requester partial pricing agrees with the room report in both orders",
   { timeout: 48_000, skip: process.platform !== "darwin" }, async t => {
     const { owner } = await import("../fixtures/owner-field.ts");
     const { outcome } = await import("./fixtures/device-pages.ts");
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     for (const failed of ["openclaw", "hermes", "both", "withdraw"] as const) await t.test(failed, async t => {
       const started = performance.now();
       let launches = 0, reads = 0, turns = 0;
@@ -906,8 +906,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const begin = performance.now();
     const app = await startOwners(0);
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const context = await browser.newContext({ viewport: { width, height: 810 }, reducedMotion: "reduce" });
     const unexpected: string[] = [];
     let loaded = false;
@@ -1414,8 +1413,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const start = performance.now();
     const app = await startOwners(0);
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const page = await browser.newPage({ viewport: { width, height: 810 } });
     page.setDefaultTimeout(3500);
     const unexpected: string[] = [];

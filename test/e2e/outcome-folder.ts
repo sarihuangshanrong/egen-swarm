@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { owner } from "../fixtures/owner-field.ts";
@@ -16,8 +16,7 @@ for (const writer of ["Mira", "Jules"] as const) for (const change of ["removed"
       return checkBrowser(scope, signal);
     });
     t.after(app.close);
-    const browser = await launchChrome();
-    t.after(() => browser.close());
+    const browser = await testBrowser(t);
     const host = await browser.newPage({ locale: "en-US" });
     host.setDefaultTimeout(9000);
     host.on("request", r => { if (r.method() === "POST") actions.push(r.postDataJSON()[0]); });

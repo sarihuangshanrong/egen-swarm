@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import test from "node:test";
 import type { Page } from "playwright-core";
 import { setTimeout as delay } from "node:timers/promises";
-import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { inspectInstallation } from "../../scripts/client-installation.ts";
 import { zcodeEngine } from "../../scripts/desk-model.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
@@ -107,8 +107,7 @@ for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discover
         async choose(_runtime, question, _signal, count) { count(); return { choice: partial ? "offer" : "wait", turn: question.turn }; },
       });
       t.after(second.close);
-      const browser = await launchChrome();
-      t.after(() => browser.close());
+      const browser = await testBrowser(t);
       const open = async (url: string) => {
         const page = await browser.newPage({ locale: "en-US", viewport: { width: 320, height: 780 } });
         page.setDefaultTimeout(10_000);

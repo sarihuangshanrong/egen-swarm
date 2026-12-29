@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import type { Page } from "playwright-core";
-import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { owner } from "../fixtures/owner-field.ts";
@@ -30,8 +30,7 @@ async function approvalRoom(t: TestContext, reverse: boolean, limit: number,
     return checkBrowser(scope, signal);
   });
   t.after(app.close);
-  const browser = await launchChrome();
-  t.after(() => browser.close());
+  const browser = await testBrowser(t);
   async function open(url: string) {
     const page = await browser.newPage({ locale: "en-US", viewport: { width: reverse ? 320 : 1280, height: 800 } });
     page.setDefaultTimeout(20_000);

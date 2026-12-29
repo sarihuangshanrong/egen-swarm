@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
-import { launchChrome } from "../../scripts/chrome.ts";
+import { testBrowser } from "./fixtures/test-browser.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 import { ownerField } from "../../scripts/owner-field.ts";
 import { startOwners } from "../../scripts/owners.ts";
@@ -17,8 +17,7 @@ function gate() {
 async function prepare(t: TestContext, app: Awaited<ReturnType<typeof startOwners>>, reverse: boolean) {
   const actions: string[] = [];
   t.after(app.close);
-  const browser = await launchChrome();
-  t.after(() => browser.close());
+  const browser = await testBrowser(t);
   const page = await browser.newPage({ viewport: { width: reverse ? 320 : 1280, height: 800 } });
   page.setDefaultTimeout(4000);
   page.on("request", r => { if (r.method() === "POST") actions.push(r.postDataJSON()[0]); });

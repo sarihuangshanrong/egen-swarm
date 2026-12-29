@@ -4758,3 +4758,27 @@ USD 0.004250000000000001 due to addition order. In both offline
 layouts above, load both ten-room controls together. Expect USD
 0.017 total and USD 0.00425 per verified delivery for each. Fail
 if the display alters the saved totals or conceals a missing price.
+
+### Can a late browser survive a cancelled device test?
+
+At acfe23d a headless child remained after the last device test
+completed. Reproduce the cleanup order with a simulated browser
+that opens after a 30 ms Node test deadline. Record close calls and
+whether the test continued to use the browser. The test itself must
+still time out. Require exactly one close and no use after timeout.
+Check normal startup and a rejected launch too. This exercise uses
+no provider or user browser. Retain the 15-second deadlines for the
+three interrupted device checks. Repeat the full browser suite
+without simultaneous model trials.
+
+### Does the running indicator wait for fresh evidence?
+
+In a device exercise with a delayed writer receipt the test saw the
+sync warning, then counted one running indicator where it expected
+none. Delay inspection by 900 ms after seeing the warning in both
+orders. Record whether the warning is still present. Repeat with the
+next successful relay response held until inspection. During the hold
+expect no running label, no checking portrait and only run/41. After
+release expect the correct checker to return. Keep the 3-second UI
+waits, 65-second case limit and both decisions. These scripted Chrome
+checks need no external calls.
