@@ -1312,6 +1312,16 @@ Feature: Finding work and keeping commitments without a lead
     Then the review keeps both outcomes even if the work looks alike
 
   @ES-07 @ES-09 @ES-20 @ES-21
+  Scenario: A recipient can tell which part of a saved set failed verification
+    Given a saved set of interleaved owner records
+    When one row conflicts with its claimed outcome
+    Then the warning shows the original row position without exposing the record
+    And a change to a total, the ordered records or the owner review has a separate explanation
+    And no partial results, operator decisions or downloads are offered
+    When the recipient opens the unchanged original with its reviewed copy
+    Then the reader shows the matched pair once without the old warning
+
+  @ES-07 @ES-09 @ES-20 @ES-21
   Scenario: The requester locates a rejected file without publishing its contents
     Given a selection of owner outcomes has two invalid files
     When the later one is the first file to fail parsing

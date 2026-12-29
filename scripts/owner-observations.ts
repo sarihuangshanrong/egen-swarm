@@ -279,27 +279,50 @@ export function operatorChecks({ summary, complete, trials }: ReturnType<typeof 
   };
 }
 
+// A reader can display the failed check without retaining any input text.
+export class PacketProblem extends Error {
+  readonly issue: "summary" | "basis" | "review" | { row: number };
+  constructor(message: string, issue: PacketProblem["issue"]) {
+    super(message);
+    this.issue = issue;
+  }
+}
+
 // The maintainer records the out-of-band review separately, tied to the
 // exact observations. This checks consistency, never human identity.
 export function preparePacket(value: unknown) {
   const packet = value as ReturnType<typeof summarizeOutcomes> & {
     experiment: string; basis: string; started: string; review?: unknown;
   };
-  if (!packet || !Array.isArray(packet.trials) || typeof packet.started !== "string"
+  if (!packet || packet.experiment !== "owner-field" || !Array.isArray(packet.trials) || typeof packet.started !== "string"
     || !Number.isFinite(Date.parse(packet.started)) || new Date(packet.started).toISOString() !== packet.started) {
     throw new Error("Invalid owner field record");
   }
   const { started, review, ...record } = packet;
-  const outcomes = summarizeOutcomes(record.trials);
+  let outcomes: ReturnType<typeof summarizeOutcomes>;
+  try {
+    outcomes = summarizeOutcomes(record.trials);
+  } catch (error) {
+    const index = record.trials.findIndex(row => !valid(row));
+    if (index >= 0) throw new PacketProblem("Invalid owner outcome set", { row: index + 1 });
+    throw error;
+  }
   function verify(basis: string, equal: (a: unknown, b: unknown) => boolean) {
     const result = { experiment: "owner-field", basis, ...outcomes };
-    if (!equal(record, result)) throw new Error("Owner field summary mismatch");
+    if (!equal(record, result)) {
+      const message = "Owner field summary mismatch";
+      if (record.basis !== basis) throw new PacketProblem(message, "basis");
+      if (record.complete !== result.complete || !equal(record.summary, result.summary)) {
+        throw new PacketProblem(message, "summary");
+      }
+      throw new Error(message);
+    }
     const reviewed = Object.values(operatorChecks(result)).every(Boolean) && equal(review, {
       basis, authenticatedOwners: 2, independentlyProvisioned: true, isolatedRuntimes: true,
       unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,
       noDisclosure: true, disputes: result.summary.disputed ? "resolved" : "none",
     });
-    if (review !== undefined && !reviewed) throw new Error("Unsubstantiated independent owner review");
+    if (review !== undefined && !reviewed) throw new PacketProblem("Unsubstantiated independent owner review", "review");
     return { reviewed, result };
   }
   return { trials: outcomes.trials, verify };

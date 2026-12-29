@@ -3,7 +3,7 @@ import type { historyReview } from "../scripts/history-review.ts";
 import type { attentionReview } from "../scripts/attention-review.ts";
 import type { WritingTrial } from "../scripts/writing.ts";
 import { releaseDecision, withdrawalSummary } from "./decision.ts";
-import { caseId, compareObservations, conditions, groupOutcomes, operatorChecks, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
+import { caseId, compareObservations, conditions, groupOutcomes, operatorChecks, PacketProblem, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
 
 type Report = ReturnType<typeof summarizeOutcomes>;
 type Group = ReturnType<typeof compareObservations>["groups"][number];
@@ -1535,7 +1535,19 @@ let showWithdrawn = false;
 let current: Review | undefined;
 let revision = 0;
 let state: "empty" | "loading" | "invalid" | "ready" = "empty";
-type FileIssue = { position: number; total: number } | "mixed";
+function packetAdvice(issue?: PacketProblem["issue"]) {
+  if (!issue) return tr("Check that download, then select the full set again.", "请核对这份原始下载，再重新选择整组文件。");
+  if (issue === "summary") return tr("The totals or case coverage do not match the records. Rebuild the set from the original downloads.",
+    "合计或场景覆盖与记录不符。请用原始下载文件重新生成汇总。");
+  if (issue === "basis") return tr("The records or their order do not match the saved digest. Check the original set.",
+    "记录或其顺序与保存的摘要不符。请核对原始汇总。");
+  if (issue === "review") return tr("The owner review could not be verified. Ask the maintainer to check it against the original set.",
+    "人工评审未通过核对。请维护者对照原始汇总核查评审。");
+  return tr("Row " + issue.row + " in the original order failed verification. Check that room download and rebuild the set.",
+    "原始顺序中第 " + issue.row + " 行未通过核对。请核对该房间的原始下载文件，再重新生成汇总。");
+}
+
+type FileIssue = { position: number; total: number; problem?: PacketProblem["issue"] } | "mixed";
 let fileIssue: FileIssue | undefined;
 
 // Only diagnose a rejected selection. The first failure in browser order
@@ -1547,8 +1559,9 @@ async function locateIssue(values: unknown[], request: number): Promise<FileIssu
     try {
       const single = await inspectRecords([value]);
       if (single.batch) rooms++;
-    } catch {
-      return { position: index + 1, total: values.length };
+    } catch (error) {
+      return { position: index + 1, total: values.length,
+        problem: error instanceof PacketProblem ? error.issue : undefined };
     }
   }
   if (rooms && rooms < values.length) return "mixed";
@@ -1661,9 +1674,11 @@ function paint() {
     message.textContent = tr("Could not verify this selection. Open room files and review sets separately. No results retained.",
       "所选文件未通过核对。请将房间记录和汇总文件分开导入。已清空旧结果。");
   } else if (state === "invalid" && typeof fileIssue === "object") {
-    const { position, total } = fileIssue;
-    message.textContent = tr("Could not verify file " + position + " of " + total + " in selection order. Check that download, then select the full set again. No results retained.",
-      "按选择顺序，第 " + position + " 份文件未通过核对（共 " + total + " 份）。请核对这份原始下载，再重新选择整组文件。已清空旧结果。");
+    const { position, total, problem } = fileIssue;
+    const prefix = total === 1 && problem ? tr("Could not verify this set. ", "这份汇总未通过核对。")
+      : tr("Could not verify file " + position + " of " + total + " in selection order. ",
+        "按选择顺序，第 " + position + " 份文件未通过核对（共 " + total + " 份）。");
+    message.textContent = prefix + packetAdvice(problem) + tr(" No results retained.", "已清空旧结果。");
   } else message.textContent = state === "invalid" ? tr(
     "Could not verify these records. Check the file types, size, totals and original review. No results retained.",
     "记录未通过核对。请检查文件类型、大小、汇总和原始评审。旧结果已清空。")

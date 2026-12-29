@@ -2679,6 +2679,36 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Which row in the set failed verification?
+
+[Protocol](../product/evaluation.md#can-a-recipient-locate-a-problem-inside-a-saved-set) ·
+[Browser steps](../acceptance.md#preparing-an-owner-packet-in-the-browser)
+
+At e913390 both maintainer tests failed to locate row four in one
+saved set. The other three controls passed. The same five tests now
+pass. The reader identifies rows four and ten before grouping. It
+reports file two, row ten when file three also fails at row four.
+A mismatched review on a single set blocks display. Two individually
+valid sets with different records still allow comparison.
+
+We opened the exported pages offline with altered copies of the
+[ten scripted rooms](2026-12-28-coverage-devices.json). Elapsed times
+include selecting a file and waiting for the corresponding message.
+
+| Failed check | English at 1,280 pixels, ms | Chinese at 320 pixels, ms |
+| --- | ---: | ---: |
+| Row four | 67 | 25 |
+| Owner review | 7 | 6 |
+| Reversed records with the old digest | 6 | 4 |
+| Case coverage | 7 | 7 |
+
+Neither page overflowed or made any external requests. Reopening
+the original cleared the warning. Tests also changed a total, added
+an unknown field, switched languages and checked for stale results,
+review controls and downloads. A row identifies a failed consistency
+check. The source and the people operating the two clients remain
+unverified. No new deliveries, model calls or cost samples.
+
 ## Which file should the requester check?
 
 [Protocol](../product/evaluation.md#can-a-requester-find-a-bad-file-without-exposing-it) ·
@@ -2690,7 +2720,7 @@ collision, tests in both languages failed to locate a bad second
 record. The four preparation and maintainer controls passed.
 
 The browser now checks rejected selections in their original order.
-Only the position and total reach the warning. If the individual
+At that revision only the position and total reached the warning. If the individual
 files pass but mix room downloads and review sets, the warning
 explains how to open them separately. A type error in the first
 rendering of the two messages was corrected before browser testing.

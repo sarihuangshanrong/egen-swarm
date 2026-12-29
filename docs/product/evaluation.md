@@ -5810,6 +5810,31 @@ invalid position for both room and packet files. Confirm the
 oversized selection stops before reading file contents. Follow with
 a valid selection and verify the old warning disappears.
 
+### Can a recipient locate a problem inside a saved set?
+
+Use the same original and reviewed synthetic sets on both sides of
+the change. Check a bad original row in either member order, a
+changed total, a stale record digest, a review from a different
+original, and an unexpected field. Preserve the first invalid file
+position and use the original row order before grouping. Require
+the reader to distinguish a failed check on a single set from two
+individually consistent files that differ. Fail on any unverified
+names, totals, identifiers, record contents, review controls or
+downloads after rejection. Switch languages and reopen a clean
+pair. Allow five seconds per selection at 320 and 1,280 pixels.
+No network requests, actual human assessments or paid calls.
+
+### Can both archives reproduce the saved-set checks?
+
+Compare the linked review at 8266a5e with the committed reader.
+Run verify:archive sequentially on Node 22.19.0 and 26.15.0 on the
+same Mac. Require matching archive bytes, all offline, command and
+browser cases and all prior-host rollback cases. Keep the five-minute
+deadline per phase. Record each failure even if a later run passes.
+A development checkout finishing acceptance after 300 seconds is a
+counterexample to assuming that the larger suite fits the same limit.
+Keep rehearsal archives local.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

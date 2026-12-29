@@ -161,7 +161,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
     .replace('import { readerSession } from "./reader.ts";', () => snapshot ? "" : read("web/reader.ts").toString()
       .replace('import { readerCases, readerCriteria } from "./reader-criteria.ts";', () => read("web/reader-criteria.ts").toString()))
     .replace('import { releaseDecision, withdrawalSummary } from "./decision.ts";', () => decision)
-    .replace('import { caseId, compareObservations, conditions, groupOutcomes, operatorChecks, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";',
+    .replace('import { caseId, compareObservations, conditions, groupOutcomes, operatorChecks, PacketProblem, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";',
       () => read("scripts/owner-observations.ts").toString());
   const code = ts.transpileModule(review, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },

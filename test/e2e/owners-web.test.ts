@@ -2800,7 +2800,38 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       assert.ok(await panel.isHidden());
     }
     await open(source, copy);
+    const warning = page.locator("#message");
+    const broken = (index: number) => ({ ...source, trials: swapped.with(index, { ...swapped[index],
+      exercise: { ...swapped[index].exercise, withdrawnCheck: "clean" } }) });
+    const checksFailed: [unknown, RegExp][] = [
+      [broken(3), /Row 4|第 4 行/],
+      [broken(9), /Row 10|第 10 行/],
+      [{ ...source, summary: { ...source.summary, verified: 123456 } }, /totals|合计/],
+      [{ ...source, trials: disputed }, /records or their order|记录或其顺序/],
+      [{ ...source, review: { ...copy.review, basis: priced.basis } }, /owner review|人工评审/],
+    ];
+    for (const [rejected, reason] of checksFailed) {
+      const began = performance.now();
+      await open(rejected);
+      for (let i = 0; i < 2; i++) {
+        assert.match(await warning.innerText(), reason);
+        assert.doesNotMatch(await warning.innerText(), /Mira|Jules|123456|[a-f0-9]{64}|run\/|private-/);
+        assert.ok(await page.isHidden("#results"));
+        assert.equal(await page.locator("article,#saveReview,#saveBatch,.operatorChecks").count(), 0);
+        assert.equal(await copyStatus(), null);
+        await page.click("#language");
+      }
+      assert.ok(performance.now() - began < 5000);
+    }
+    await open(source, broken(9), broken(3));
+    assert.match(await warning.innerText(), /file 2 of 3.*Row 10|第 2 份文件.*第 10 行/);
+    await open({ ...source, unexpected: "private-value" });
+    assert.doesNotMatch(await warning.innerText(), /Row |第 .* 行|totals|合计|owner review|人工评审|private-value/);
+    await open(source, copy);
+    assert.equal(await warning.innerText(), "");
+    assert.equal(await copyStatus(), "matched");
     await open(source, { ...copy, review: { ...copy.review, disputes: "none" } });
+    assert.match(await warning.innerText(), /owner review|人工评审/);
     assert.ok(await page.isHidden("#results"));
     assert.equal(await copyStatus(), null);
     await open(copy);

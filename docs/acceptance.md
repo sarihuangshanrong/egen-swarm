@@ -1551,6 +1551,13 @@ The schema examples are temporary and must stay out of live evidence.
    that the remaining files are valid. Never omit a failed attempt
    to make a set pass. If both formats are valid on their own, open
    room downloads and review sets separately.
+
+   For a [rejected set](evidence/README.md#which-row-in-the-set-failed-verification),
+   count rows from one in the original file, before grouping by
+   scenario. Check that room's original download. Rebuild inconsistent
+   totals from all downloads. For a digest mismatch, check the original
+   records and their order. For a review mismatch, have the maintainer
+   compare the review with the original set. Keep both versions.
 4. Check the names beside drafts, challenges and check starts.
    Only public contributor slots count. A launch can still lack a
    result. The names describe the roles recorded in the exercise.

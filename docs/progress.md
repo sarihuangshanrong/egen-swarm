@@ -1875,7 +1875,15 @@ Retest [Eight 100-file selections](evidence/README.md#which-file-should-the-requ
 
 Gap A file number cannot establish that the original source is authentic. An operator must resolve the discrepancy without dropping attempts.
 
-Next Check whether a requester who receives a single combined packet can distinguish an invalid row from an altered packet total or a mismatched review without seeing any unverified details. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed A single rejected set pointed both readers to file one of one even when a specific room contradicted its recorded outcome.
+
+Decision Identify the first invalid row in original order. Distinguish inconsistent totals, changed records or order and a failed review. Keep unknown input generic.
+
+Retest [Both exported pages](evidence/README.md#which-row-in-the-set-failed-verification) located all four checks offline within 67 ms. The five focused tests and 611 offline checks passed.
+
+Gap These are automated consistency checks. They cannot establish the source of a discrepancy or a first-time reader's interpretation.
+
+Next Rehearse this reader from clean archives on the minimum and development runtimes. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
