@@ -449,11 +449,14 @@ for (const trial of deviceCases) {
           await progress?.second(requester);
           const typing = trial === "forward" || trial === "reverse";
           if (typing) {
+            step = "waiting for acceptance";
             awaitingAcceptanceMs = elapsed();
             await requester.waitForSelector("#accept");
             readyMs = elapsed();
+            step = reverse ? "Jules receipt controls" : "Mira receipt controls";
             await first.click("#receiptHelp");
             await first.fill("#finalCode", "unfinished");
+            step = reverse ? "Mira receipt controls" : "Jules receipt controls";
             await second.click("#receiptHelp");
             await second.focus("#verifyFinal");
           }

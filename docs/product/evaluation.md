@@ -5861,6 +5861,16 @@ must not cross over. Keep the existing five-second reporter,
 90-second signing and five-minute archive limits. Repeat the
 isolated test and both archive runs, including rollback on success.
 
+### Which device is waiting after the second check?
+
+The first minimum-runtime archive at 073b05f could not distinguish
+the wait for requester acceptance from opening either signer's receipt
+controls. Keep both orders of the same scripted case, the two real
+browser launches and the 65-second test limit per room. Test TAP and
+spec reporters with a single known label, an unknown member, a forged
+suffix and two conflicting labels. Fail if a checkpoint is missing or
+reveals arbitrary text. Preserve the original failure as unexplained.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

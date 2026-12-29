@@ -2145,4 +2145,12 @@ Retest [Both archives](evidence/README.md#did-both-runtimes-finish-the-signing-r
 
 Gap The three Node 22 interruptions occurred at different steps. Neither success on the second attempt nor the isolated runs establish reliability. Independent operator and priced live evidence remain outstanding.
 
-Next Distinguish the wait for the second result from opening receipt controls on each device during a failure. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed The original second check label also covered the requester waiting for acceptance and two separate owner receipt actions.
+
+Decision Record the wait and the correct member at the two receipt controls. Keep the two membership orders and existing deadlines.
+
+Retest [Three injected failures](evidence/README.md#which-device-was-waiting-when-the-second-check-stopped) identified all three steps. Both device orders completed with two checks each in the normal run.
+
+Gap The original interruption remains unexplained. The archive matrix covers 073b05f. The narrower checkpoints were exercised separately.
+
+Next Check for a delayed receipt while the requester already sees the acceptance control. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

@@ -10384,6 +10384,34 @@ on each runtime. On Node 22 the sixteen signing outcomes passed
 together in an isolated run lasting 36,554 ms. The earlier failure
 still has no known cause.
 
+### Which device was waiting when the second check stopped?
+
+[Protocol](../product/evaluation.md#which-device-is-waiting-after-the-second-check) ·
+[Original interruption](#did-both-runtimes-finish-the-signing-rehearsal)
+
+At 0e674de the verifier failed the new device checkpoint test.
+The two scripted rooms on Node 22 completed in 9,154 and 6,870 ms.
+The device test now distinguishes waiting for the requester to see
+the acceptance control from opening receipt controls on either owner
+device. The verifier recognizes only fixed labels. Both reporters
+discarded unknown members, extended labels and conflicting signals.
+
+The same three tests passed. The two rooms completed in 7,237 and
+6,938 ms. The acceptance control appeared 98 and 249 ms after the
+second result returned. Each of the four normal runs recorded one
+verified delivery, two real browser launches, four scripted choices,
+no missing checks and zero fixture cost per delivery.
+
+An initial local injection missed the browser page and the room
+finished normally. It provided no evidence about interruptions.
+We then interrupted the actual page actions with a synthetic error
+before waiting for acceptance in forward order and before the first
+and second receipt clicks in reverse order. The three tests failed
+as intended. The verifier identified the requester wait, Jules and
+Mira respectively, without including the error text. These injected
+failures did not measure delivery or inference. They cannot identify
+the cause of the earlier archive failure.
+
 ### Did both runtimes finish the signing rehearsal?
 
 On 2026-12-29 UTC we ran `npm run verify:archive` sequentially on

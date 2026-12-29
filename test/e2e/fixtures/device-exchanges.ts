@@ -7,7 +7,8 @@ const setupSteps = ["launch Chrome", "requester tab", "requester load",
   "Mira key", "Jules key", "Mira folder write", "Jules folder write", "Mira folder read", "Jules folder read"] as const;
 const steps = ["connect", ...setupSteps,
   "enroll", "initial decisions", "first approval", "first check",
-  "second approval", "second check", "acceptance", "receipt review", "outcome"] as const;
+  "second approval", "second check", "waiting for acceptance", "Mira receipt controls",
+  "Jules receipt controls", "acceptance", "receipt review", "outcome"] as const;
 export type DeviceStep = typeof steps[number];
 export const deviceInterruption = (trial: typeof deviceCases[number], step: DeviceStep) =>
   "device exercise " + trial + " · interrupted at " + step;
