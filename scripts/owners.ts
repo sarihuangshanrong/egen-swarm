@@ -28,6 +28,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   const decision = read("web/decision.ts").toString();
   const decisionStyle = read("web/decision.css").toString();
   const examples = snapshot ? { snapshot: summarizeOutcomes([snapshot.report]).trials } : {
+    rooms: summarizeOutcomes(JSON.parse(read("web/reader-rooms.json").toString())).trials,
     attention: attentionReview(read),
     writing: ["forward", "reverse", "verdict-stop", "review-stop", "initial"].map((name, i) => {
       const record = reviewWriting(JSON.parse(read("docs/evidence/2026-12-29-writing-" + name + ".json").toString()));
@@ -48,6 +49,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
     zcode: [JSON.parse(read("docs/evidence/2026-12-29-zcode-rooms.json").toString())],
   };
   const review = read("web/review.ts").toString()
+    .replace('import { readerSession } from "./reader.ts";', () => snapshot ? "" : read("web/reader.ts").toString())
     .replace('import { releaseDecision } from "./decision.ts";', () => decision)
     .replace('import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";',
       () => read("scripts/owner-observations.ts").toString());

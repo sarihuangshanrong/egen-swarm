@@ -956,6 +956,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     for (const [i, source] of ["run-102", "run-103", "run-105", "run-108"].entries()) {
       await page.locator(".choices button").nth(i).press("Enter");
       assert.ok((await cards.allInnerTexts()).join(" ").includes(source));
+      assert.deepEqual((await cards.locator(":scope > small").allInnerTexts()).map(v => v.split(" ")[1]), ["A", "B"]);
       assert.ok(await fits());
       if (i === 2) {
         await page.locator("#language").press("Enter");
@@ -1254,5 +1255,99 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
     assert.deepEqual(unexpected, []);
     t.diagnostic(JSON.stringify({ width, ms: Math.ceil(performance.now() - begin), unexpected: unexpected.length }));
+  });
+}
+
+for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
+  test("Reader records first explanations offline / " + lang, { timeout: 30_000 }, async t => {
+    const start = performance.now();
+    const app = await startOwners(0);
+    t.after(app.close);
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const page = await browser.newPage({ viewport: { width, height: 810 } });
+    page.setDefaultTimeout(3500);
+    const unexpected: string[] = [];
+    page.on("pageerror", e => unexpected.push(e.message));
+    await page.clock.install();
+    await page.goto(app.url + "/review#" + lang + "-reader");
+    await page.context().setOffline(true);
+    page.on("request", r => unexpected.push(r.method()));
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    const story = page.locator("#story");
+    const next = page.locator(".reader>button.primary");
+    assert.ok(await fits());
+    await page.locator("#language").press("Enter");
+    assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "en" : "zh-CN");
+    await page.locator("#language").press("Enter");
+    for (let i = 0; i < 9; i++) {
+      assert.equal(await page.locator("#story,fieldset,.actions,details").count(), 0);
+      await next.press("Enter");
+      assert.equal(await page.locator(".recordings,.choices,.stops,fieldset").count(), 0);
+      assert.ok(await fits());
+      const text = await story.innerText();
+      if (i < 7) {
+        assert.equal(await story.locator("[data-step=draft]").getAttribute("data-member"),
+          [1, 5, 6].includes(i) ? "Jules" : "Mira");
+      }
+      if (i === 0) assert.match(text, /questions v1|质疑 v1/);
+      if (i === 1) assert.match(text, /supports v1|支持 v1/);
+      if (i === 2) assert.match(text, /No usable reply|未收到有效回复/);
+      if (i === 3) assert.match(text, /Awaiting requester|待请求人/);
+      if (i === 4) assert.match(text, /run\/43.*(Stopped before|验收前已停止)/s);
+      if (i === 5) {
+        assert.match(text, /receipt|原回执/);
+        assert.doesNotMatch(text, /run\/43|v2/);
+      }
+      if (i === 6) assert.match(text, /Accepted locally|已在本机验收/);
+      if (i === 7) assert.match(text, /Atlas 8.*run-102/s);
+      if (i === 8) assert.match(text, /Flora 3.*run-105.*(CASE B|示例 B).*(No supported answer|未给出有依据的答案)/s);
+      if (!i) {
+        await page.clock.fastForward(30001);
+      } else if (i === 1) {
+        await page.evaluate(() => {
+          Object.defineProperty(document, "hidden", { configurable: true, value: true });
+          document.dispatchEvent(new Event("visibilitychange"));
+          Reflect.deleteProperty(document, "hidden");
+        });
+      } else await page.locator(".readerBar button").press("Enter");
+      assert.equal(await page.locator("#story,fieldset").count(), 0);
+      await page.locator(".reader>button").press("Enter");
+      assert.ok(await next.isDisabled());
+      assert.ok(await fits());
+      await page.locator(i === 1 ? "[data-value=yes]" : "[data-value=no]").press("Enter");
+      if (i === 0) {
+        await page.locator("[data-value=incorrect]").nth(1).press("Enter");
+        await page.locator("[data-value=incorrect]").nth(2).press("Enter");
+        await page.locator(".reader>button").last().press("Enter");
+        assert.ok(await next.isDisabled());
+        await page.selectOption("select", "review");
+      } else if (i === 1) await page.locator(".reader>button").last().press("Enter");
+      else await page.locator("[data-value=correct]").evaluateAll(buttons => buttons.forEach(b => (b as HTMLButtonElement).click()));
+      await next.press("Enter");
+    }
+    assert.equal(await page.locator("details").count(), 9);
+    assert.ok(await fits());
+    const file = page.waitForEvent("download");
+    await page.locator(".reader>button").press("Enter");
+    const raw = readFileSync(await (await file).path(), "utf8");
+    assert.doesNotMatch(raw, /passed|verified|https?:|run-105|run\/42|Mira|Jules|Chrome|ZCode/);
+    const data = JSON.parse(raw);
+    assert.equal(data.language, lang);
+    assert.equal(data.observations.length, 9);
+    const [one, two, three] = data.observations;
+    assert.equal(one.width, width);
+    assert.equal(one.end, "timeout");
+    assert.ok(one.elapsedMs >= 30000);
+    assert.equal(one.firstError, "review");
+    assert.equal(one.observations.author, "incorrect");
+    assert.equal(one.observations.task, "missing");
+    assert.equal(two.end, "hidden");
+    assert.equal(two.prompted, true);
+    assert.equal(three.end, "done");
+    assert.equal(three.firstError, null);
+    assert.equal(three.observations.decision, "correct");
+    assert.deepEqual(unexpected, []);
+    t.diagnostic("Nine scripted observations in " + Math.round(performance.now() - start) + " ms");
   });
 }

@@ -7196,3 +7196,29 @@ screens loaded offline, with no other requests, and both keyboard
 and button navigation worked. No images or personal responses are
 included in the source export. This check does not establish
 whether a first-time reader can explain the collaboration.
+
+### Could the observer identify the first misunderstanding?
+
+The previous walkthrough labeled the French keyboard examples B
+then A in both languages. The guide asked about B, while the lost
+answer appeared under A. The labels now follow the source order.
+The first example has a failed keyboard test. B has a passing
+record even though Ren's second answer is missing.
+
+Two [Chrome tests](../../test/e2e/owners-web.test.ts) visited all
+nine examples with a controlled clock. The first run took 681 ms
+in English at 1280 px and 563 ms in Chinese at 320 px. After the
+intro and language controls changed the retests took 727 and 652 ms.
+Each run selected two wrong points in the first recording, recorded
+the second listed error as the first spoken error, left the other
+points missing, then interrupted the next example with a hint.
+The export kept all nine attempts, including both cases. All four
+runs stayed offline after opening. The ordinary viewer passed in
+both languages before and after the layout change.
+
+These are 36 scripted presentations, zero independent readers, no
+new launches of the demo app, zero new deliveries and USD 0 additional
+model spending. Cost per new verified delivery is undefined. The
+reader exercises use the existing [three saved states](../../web/reader-rooms.json),
+the recorded writing and volunteering trials and Ren's existing
+decisions. Replaying them adds no evidence about human understanding.

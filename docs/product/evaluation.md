@@ -4382,3 +4382,27 @@ during the second launch. Reject a premature run/43, a revision,
 a result panel or a repeated approval. Repeat with the installed
 clients and both clean archives. Capture only synthetic requester
 screens without visible exchange fields or private data.
+
+### Can a first answer be checked without teaching it?
+
+Use the existing walkthrough as the control. Its tabs disclose
+other outcomes and its A/B labels depend on record coverage. Try
+the French keyboard question after Atlas. The second example must
+stay B even when it has the exact test. A reader who calls that
+missing answer a failed test has made a consequential error.
+
+Show one of nine observations at a time for up to 30 seconds.
+Cover both writers, a missing final opinion, saved pending and
+stopped copies, an unresolved retest, an accepted room, Atlas and
+Flora. Hide the record on timeout or loss of visibility. Before an
+observer confirms the oral response, show neither other recordings
+nor the scoring key. Require separate marks for inaccurate and
+missing explanations, the first error, hints and interruptions.
+Keep every attempt through local export without personal text.
+Fail on a leaked answer, stale timer, unexpected network request,
+invalid attribution or a scripted comprehension claim. Check English
+and Chinese on desktop and phone within 30 seconds per automated
+session using a controlled browser clock. Count any failed checks.
+The offline reader adds zero model calls or deliveries. No cost per
+new delivery can be inferred. An independent reader is required to
+test actual comprehension.

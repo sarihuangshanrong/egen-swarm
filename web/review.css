@@ -192,3 +192,35 @@ body[data-snapshot] .actions{display:none}
  .choices button{padding:8px 2px;font-size:13px}
 }
 .art.solo span{display:none}
+.reader{padding-top:clamp(20px,6vh,68px);max-width:1080px}
+.reader>p{margin:14px 0;max-width:56ch}
+.reader>button{margin:12px 10px 10px 0}
+.reader button.primary{background:var(--mint);border-color:transparent;color:#062630;padding:13px 20px}
+.reader button:disabled{opacity:.42;cursor:default}
+.readerBar{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:2;background:#080e19f5;padding:10px 0;border-bottom:1px solid var(--line)}
+.readerBar b{font:600 18px ui-monospace,monospace;color:var(--mint);margin-right:auto}
+.readerBar button,.reader [aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#133038}
+.reader [data-value=incorrect][aria-pressed=true]{border-color:var(--amber);color:var(--amber);background:#352027}
+.reader fieldset{border:0;border-bottom:1px solid var(--line);margin:14px 0;padding:0 0 14px;min-width:0}
+.reader legend{padding:0 0 8px}
+.reader fieldset button{margin:3px 6px 0 0}
+.reader select{display:block;width:100%;font:inherit;background:#0c192b;padding:12px;border:1px solid #466078;border-radius:8px}
+.reader #story{margin:18px 0}
+.reader h1{font-size:clamp(24px,3vw,36px);max-width:31ch}
+.reader h1:focus{outline:0}
+.reader h1{text-wrap:balance}
+.reader.intro{display:grid;grid-template-columns:1.25fr 1fr;align-content:center;min-height:min(660px,80vh);gap:14px 30px}
+.reader.intro .art{grid-column:2;grid-row:1/6;align-self:center}
+.reader.intro>:not(.art){grid-column:1;margin:0;justify-self:start}
+.reader.intro h1{font-size:clamp(28px,3.7vw,44px);max-width:16em}
+.reader.intro p:last-child{font-size:13px;color:#94abc6}
+@media(max-width:780px){
+ .reader.intro{grid-template-columns:1fr;align-content:start;padding-top:24px}
+ .reader.intro .art{grid-column:1;grid-row:1;width:min(85%,320px)}
+ .reader.intro h1{max-width:17ch}
+ .reader:not(.intro){padding-top:20px}
+}
+.reader .blocked{margin-bottom:15px}
+@media(max-width:480px){.reader fieldset button{padding:8px 6px}}
+.reader details{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#0e1829}
+.reader details p{margin:8px 0}

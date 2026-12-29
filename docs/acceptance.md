@@ -1144,6 +1144,43 @@ is still missing. Record the first unaided answer before any prompts.
 A correct guess with the wrong actor or invented evidence needs a
 follow-up. Repeat with a different writer and an interrupted attempt.
 
+#### Running the 30-second review
+
+Open `/review#en-reader` or `/review#zh-reader` on the desk or owner
+server before showing any walkthrough. The button on the recording
+page is also available for rehearsals. A reader who already saw the
+explanation is no longer a first-time reader. Select a language before
+starting. One session covers nine examples in a fixed order. Only
+the first is a first exposure. Later examples test whether the reader
+can apply the distinction to another case.
+
+Give the reader the screen. Let them finish early or wait 30 seconds.
+Changing tabs ends that attempt as interrupted. Ask only the opening
+question. Listen to the first answer before taking the screen back.
+Keep the observer controls private. Mark each point explained,
+omitted or mistaken. Flag hints separately. For multiple mistakes
+choose the first one the reader made. For silence mark every point
+omitted. Do not coach between examples.
+
+After each example save an optional cumulative JSON locally. Keep the
+longest export for each anonymous slot to avoid double counting. The
+file contains viewport size, reading time, end condition, language,
+case and fixed observation codes. It has no names, voices or free text.
+Reading time excludes the subsequent oral response. Reloading clears
+unsaved observations. Keep these files outside the repository and
+separate from room evidence. They cannot attest to identity or
+independence, and the page never awards a pass.
+
+After all nine examples expand each line with the observer to check
+the first misunderstanding and remaining gaps. Compare the pending
+and withdrawn snapshots of the same scripted room. The missing retest
+came from another room. These [three snapshots](../web/reader-rooms.json)
+come from the previously recorded Chrome interruption control.
+The separate local acceptance used real model volunteering with
+fixed wording. The first three examples use generated writing. The
+last two show Ren's choices and a synthetic archive. A and B follow
+the original record order regardless of which test was available.
+
 #### What a first-time requester should be able to explain
 
 Give the reader 30 seconds on a phone or desktop, without a walkthrough.

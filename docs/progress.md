@@ -1233,7 +1233,15 @@ Retest Both [final archives](evidence/README.md#could-the-final-archives-keep-th
 
 Gap Both clients ran on one Mac with automated signing. No unaided reader or independent owner results are available. The earlier archive failures remain unexplained. Jev access, pricing and a separately authorized complete comparison are outstanding.
 
-Next Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The walkthrough disclosed neighboring outcomes. The recorded French keyboard answer was labeled A while the guide asked about B.
+
+Decision Keep the record order stable. Show one example at a time and ask for an oral explanation before the observer can see the criteria. Keep omissions, hints, interruptions and the first misunderstanding separate.
+
+Retest The [offline browser sessions](evidence/README.md#could-the-observer-identify-the-first-misunderstanding) retained all nine observations per session with no model use. The observer form did not award a pass.
+
+Gap No first-time reader has yet given an unaided explanation. The fixed sequence tests transfer after the first recording. Independent ownership and matched Jev trials remain open.
+
+Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

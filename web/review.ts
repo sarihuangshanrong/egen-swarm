@@ -1,3 +1,4 @@
+import { readerSession } from "./reader.ts";
 import type { attentionReview } from "../scripts/attention-review.ts";
 import type { WritingTrial } from "../scripts/writing.ts";
 import { releaseDecision } from "./decision.ts";
@@ -35,7 +36,8 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 }
 
 const snapshot = document.body.dataset.snapshot;
-let chinese = snapshot ? snapshot === "zh" : location.hash ? /^#zh(-(interruptions|zcode|writing|attention))?$/.test(location.hash) : navigator.language.startsWith("zh");
+const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -321,8 +323,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     : tr("No operator review recorded.", "未附人工评审。"), !review.recordedReviews.includes(group.packet));
 }
 
-function showWriting(trials: WritingTrial[]) {
-  const parent = get("story");
+function showWriting(trials: WritingTrial[], parent = get("story")) {
   parent.hidden = false;
   const tabs = append(parent, "div", "", "recordings");
   const stops = append(parent, "div", "", "stops");
@@ -411,8 +412,7 @@ function showWriting(trials: WritingTrial[]) {
   draw(selected);
 }
 
-function showAttention(data: ReturnType<typeof attentionReview>) {
-  const parent = get("story");
+function showAttention(data: ReturnType<typeof attentionReview>, parent = get("story")) {
   parent.hidden = false;
   const tabs = append(parent, "div", "", "choices");
   const heading = append(parent, "h2");
@@ -439,12 +439,13 @@ function showAttention(data: ReturnType<typeof attentionReview>) {
     buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(n === i)));
     heading.textContent = requests[i]!;
     content.replaceChildren();
-    for (const item of data.questions.slice(i * 2, i * 2 + 2)) {
+    for (const [index, item] of data.questions.slice(i * 2, i * 2 + 2).entries()) {
       const { required, records, attempts } = item;
       const matches = (r: typeof records[number]) => r.revision === required.revision && r.target === required.target;
       const covered = records.some(matches);
       const card = append(content, "article");
-      append(card, "small", covered ? tr("CASE A · ALREADY TESTED", "示例 A · 已有对应测试") : tr("CASE B · EXACT TEST MISSING", "示例 B · 缺少这组测试"));
+      const label = index ? tr("CASE B", "示例 B") : tr("CASE A", "示例 A");
+      append(card, "small", label + " · " + (covered ? tr("ALREADY TESTED", "已有对应测试") : tr("EXACT TEST MISSING", "缺少这组测试")));
       for (const r of records) {
         const target = chinese ? targets[r.target] ?? r.target : r.target;
         const line = append(card, "p", r.revision + " · " + target + tr(" passed", " 通过"), matches(r) ? "exact" : "");
@@ -528,6 +529,7 @@ function paint() {
   get("writing").hidden = writing;
   get("attention").textContent = tr("When should Ren check again?", "看 Ren 何时需要查档");
   get("attention").hidden = attention;
+  get("reader").textContent = tr("30-second review", "30 秒看懂协作");
   get("zcode").textContent = tr("ZCode volunteering · fixed script", "ZCode 认领实测 · 固定文稿");
   get("zcode").hidden = current?.kind === "zcode";
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
@@ -623,6 +625,44 @@ async function openRecords(source: File[] | Example | "snapshot") {
   }
   paint();
 }
+function readerExample(index: number) {
+  const records = JSON.parse(get("fixtures").textContent!);
+  const story = document.createElement("section");
+  story.id = "story";
+  if (index < 3) {
+    selected = index;
+    showWriting(records.writing, story);
+    story.querySelectorAll(".recordings,.stops").forEach(el => el.remove());
+  } else if (index < 7) {
+    const room = index === 6 ? records.zcode[0].trials[1] : records.rooms[index - 3];
+    const trial = summarizeOutcomes([room]).trials[0]!;
+    explain(story, trial);
+    append(story, "p", (index === 6
+      ? tr("ZCode chose whether to volunteer. Fixed text and automated local acceptance.", "ZCode 决定是否认领。文稿预设，本机自动验收。")
+      : tr("Scripted decisions. Chrome tested a demo app.", "脚本决策。Chrome 实测示例应用。"))
+      + " · " + duration(trial.elapsedMs) + " · " + usageLine(usageEvidence(trial)) + " · " + amount(trial.inference.usd), "insight");
+  } else {
+    selected = index === 7 ? 0 : 2;
+    showAttention(records.attention, story);
+    story.querySelector(".choices")!.remove();
+    story.querySelector(".insight")!.textContent = tr("Ren chose whether to look up a record. The replay used a synthetic archive. A and B are independent.",
+      "Ren 决定是否查档，回放使用模拟档案。A 和 B 是两个独立案例。");
+  }
+  return story;
+}
+function beginReader() {
+  window.removeEventListener("pagehide", clearReview);
+  revision++;
+  current = undefined;
+  readerSession(chinese, readerExample, () => {
+    chinese = !chinese;
+    beginReader();
+  });
+}
+get("reader").onclick = () => {
+  history.replaceState(null, "", chinese ? "#zh-reader" : "#en-reader");
+  beginReader();
+};
 get("language").onclick = () => { chinese = !chinese; paint(); };
 get("choose").onclick = () => input.click();
 function openWalkthrough(kind: "writing" | "attention") {
@@ -658,6 +698,7 @@ if (snapshot) {
   input.disabled = true;
   get("help").hidden = get("privacy").hidden = true;
   void openRecords("snapshot");
-} else if (/^#(zh|en)-interruptions$/.test(location.hash)) void openRecords("interruptions");
+} else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
+else if (/^#(zh|en)-interruptions$/.test(location.hash)) void openRecords("interruptions");
 else if (/^#(zh|en)-zcode$/.test(location.hash)) void openRecords("zcode");
 else openWalkthrough(/^#(zh|en)-attention$/.test(location.hash) ? "attention" : "writing");

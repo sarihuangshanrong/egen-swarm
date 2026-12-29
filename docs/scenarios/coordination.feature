@@ -1197,6 +1197,15 @@ Feature: Finding work and keeping commitments without a lead
     Then the original claim, evidence and revised condition remain readable
     And missing attribution stays unknown and no check or decision is repeated
 
+  @ES-09 @ES-21
+  Scenario: A first-time reader explains a single recording
+    Given a public exercise and a separate observer
+    When the reader finishes or the reading period ends
+    Then the example disappears before the observer opens the criteria
+    And each omitted fact stays distinct from an inaccurate explanation
+    And the local record preserves interruptions without any private discussion
+    And no decision or owner attestation is made
+
   @ES-05 @ES-06 @ES-09
   Scenario: A concrete invitation leaves the check voluntary
     Given two enrolled agents can take a fresh installation check
