@@ -1179,7 +1179,11 @@ Retest The [withdrawal checks](evidence/README.md#what-does-a-cancelled-model-re
 
 Gap Lookup coverage cannot establish a bill or independent decisions. The two-owner trial, live access to Jev, prices and authorized comparison remain outstanding.
 
-Next Verify both archives, the original comparison and the installed withdrawal reader on the minimum supported runtime.
+Retest Both [cancelled usage archives](evidence/README.md#can-both-archives-account-for-cancelled-usage) reproduced the original ten-case comparison. The installed withdrawal check on the minimum runtime retained both cancellations, two missing checks and unknown cost.
+
+Gap A saved outcome is an unsigned observation. Different exports of one room can have different prices after a usage lookup. Two independent owners, confirmed charges, working Jev access and the authorized live comparison are still required.
+
+Next Compare two exports of one completed configuration before and after matching charges. Check whether changed usage alone can make one set of rooms look like independent runs. Keep genuine repetitions visible without disclosing account identifiers.
 
 ## Stage 7 · Continuity
 
@@ -1353,4 +1357,14 @@ Retest The [interruption archives](evidence/README.md#can-both-archives-replay-t
 
 Gap The minimum runtime had 8,926 ms to spare. The two failures are unexplained. Both live reviews and private reporting remain open.
 
-Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.
+Observed The repository still had private reporting disabled when checked on 2026-12-29.
+
+Decision Enable private vulnerability reporting with explicit maintainer permission and verify the entry point without submitting a report.
+
+Retest The [repository and public page](evidence/README.md#is-there-a-private-reporting-route) confirmed the private channel. The signed-out entry leads back to the report form after GitHub sign-in.
+
+Retest Both [cancelled usage archives](evidence/README.md#can-both-archives-account-for-cancelled-usage) at `2573b2b` passed 584 acceptance tests and four rollback checks. Both exports matched all 434 paths and left at least 80,813 ms to spare.
+
+Gap The live owner and transfer reviews remain incomplete. A development rehearsal cannot establish release approval.
+
+Next After the live reviews, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

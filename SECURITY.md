@@ -79,9 +79,11 @@ The owner may approve a submitted draft version for local review only.
 
 ## Reporting a problem
 
-Use **Security → Report a vulnerability** on GitHub if available. Otherwise contact the
-repository maintainer privately. If you need a contact channel, request one without posting
-sensitive details. Keep credentials, personal conversations, private memories, and reproduction
+Sign in to GitHub and [report a vulnerability privately](https://github.com/sarihuangshanrong/egen-swarm/security/advisories/new).
+You can also select **Report a vulnerability** on the repository's
+[Security page](https://github.com/sarihuangshanrong/egen-swarm/security).
+If the form is unavailable, request a private channel from the maintainer
+without posting sensitive details. Keep credentials, personal conversations, private memories, and reproduction
 details out of public issues.
 
 Include the affected revision, Node.js version, expected authority, observed action, and the

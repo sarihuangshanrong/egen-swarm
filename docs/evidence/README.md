@@ -6490,3 +6490,44 @@ and cost per delivery remained unknown. Neither fixture contacted
 a paid provider. The separate no-inference plan still listed the
 ZCode route, lacked a positive Jev rate and needed eight Jev calls
 against seven remaining integration requests.
+
+## Is there a private reporting route?
+
+On 2026-12-29 the Egen Swarm repository still returned disabled for
+private vulnerability reporting. With maintainer authorization we
+enabled that one setting. The [GitHub endpoint](https://docs.github.com/en/rest/repos/repos#enable-private-vulnerability-reporting-for-a-repository)
+returned HTTP 204. Two subsequent reads returned enabled. The
+[public security page](https://github.com/sarihuangshanrong/egen-swarm/security)
+returned HTTP 200 with a link to the private reporting form. A
+signed-out GET to that link redirected to GitHub sign-in with the
+form as the return destination. We sent no report and did not test
+notification delivery. Recheck availability at release.
+
+## Can both archives account for cancelled usage?
+
+On the same Mac, both fresh exports of `2573b2b` passed on the first
+attempt. They matched all 434 tracked paths and a fresh Git export
+with SHA-256 `ba4586b4f99e021d0769963464553fb8cf6be0c10c5782d1378da657e0678032`.
+
+| Node | Install ms | Acceptance ms | Rollback ms | Unit + CLI + browser | Prior host |
+| --- | ---: | ---: | ---: | --- | --- |
+| 22.19.0 | 1523 | 219187 | 391 | 491 + 41 + 52 | 4 |
+| 26.15.0 | 1466 | 210375 | 351 | 491 + 41 + 52 | 4 |
+
+The ten-case CLI result stayed byte-identical to the [previous
+matrix](#can-both-archives-replay-the-interruptions) on both runtimes.
+The comparison with the six interruptions still exited 1 with no
+shared cases. Its only change was the new usage projection, with
+report SHA-256 `e9038070a893fb7f585f9bd16d9674a08894ee269c21b7812ca19eaeb99761bc`.
+The four combinations of the existing recordings and their positions
+remained unchanged on each runtime.
+
+In a new extraction on Node 22.19.0 the installed withdrawal and
+offline 390 px reader passed in 4,429 ms. The room ran for 3,001 ms.
+Stopping took 10 ms, disconnection of both requests completed by
+244 ms and receipt verification took 34 ms. Both scripted requests
+were cancelled. Neither matched a usage row. Neither browser check
+started, leaving two missing checks and no delivery. The total and
+cost per delivery were unknown. No live provider or second operator
+participated. Passing this matrix does not resolve the earlier
+intermittent failures.

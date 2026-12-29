@@ -13,8 +13,8 @@ reached a draft with two browser receipts under one local owner. M1 still needs 
 owner provisioning, authorized inference and verified Jev pricing. The
 [continuity review](docs/continuity-review.md) still has one incomplete
 live judgment. Offline source rehearsals passed on two runtimes.
-A confirmed private reporting route and both live milestones are still
-required before publication.
+[Private vulnerability reporting](SECURITY.md#reporting-a-problem) is enabled.
+Both live milestones and final release review remain open.
 
 Run `npm run progress` to see the current experiment, the exit check and any blockers.
 See [release readiness](docs/release-readiness.md) for tested configurations and upgrade limits.

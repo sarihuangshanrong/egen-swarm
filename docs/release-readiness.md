@@ -44,7 +44,10 @@ and continuity evidence before a release decision.
   desk and owner estimates could include them as attempts. A submitted
   request can still incur a charge after cancellation. A matched
   request is insufficient to price a room with additional unsubmitted
-  decisions. The requester has no evidence of distinct device charges.
+  decisions. The [saved outcome reader](evidence/README.md#what-does-a-cancelled-model-request-cost)
+  distinguishes submitted requests, usage lookups and matches. Use
+  the current reader for exports with lookup status. The requester
+  has no evidence of distinct device charges.
   The [two-meter control](evidence/README.md#can-two-local-estimates-prove-two-charges)
   showed how the same charge could match on both devices. The [installed
   rehearsal](acceptance.md#rehearsing-the-ten-owner-cases) uses automated
@@ -103,8 +106,8 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [interruption viewer](evidence/README.md#can-both-archives-replay-the-interruptions)
-at `2586120` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [cancelled usage review](evidence/README.md#can-both-archives-account-for-cancelled-usage)
+at `2573b2b` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
 dependencies. The archives contained 434 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
@@ -113,8 +116,8 @@ and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 487/487 | 41/41 | 51/51 | 4/4 |
-| 26.15.0 | 11.21.3 | 487/487 | 41/41 | 51/51 | 4/4 |
+| 22.19.0 | 10.9.3 | 491/491 | 41/41 | 52/52 | 4/4 |
+| 26.15.0 | 11.21.3 | 491/491 | 41/41 | 52/52 | 4/4 |
 
 At `3a24d59` the first Node 22 archive failed during acceptance without identifying
 the failing case. A separate clean acceptance run and a fresh archive
@@ -150,7 +153,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 8,926 ms to spare.
+The successful minimum runtime check finished with 80,813 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed
@@ -181,8 +184,9 @@ and a model judgment have separate evidence. See the [measurements](evidence/REA
 ## Before any public release
 
 - Recheck [Stage 6 and Stage 7](progress.md) against their full exit conditions.
-- Confirm an available [private reporting route](../SECURITY.md) without
-  posting vulnerability details publicly.
+- Recheck the [private reporting route](../SECURITY.md#reporting-a-problem).
+  The [2026-12-29 check](evidence/README.md#is-there-a-private-reporting-route)
+  confirmed the setting and entry point without filing a report.
 - Rerun the two installation checks and the prior-version upgrade test on
   the exact release revision. Audit the tracked files and deployment scope.
 - Review the final notes, version and publication destination with the maintainer.
