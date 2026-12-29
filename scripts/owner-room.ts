@@ -12,6 +12,7 @@ import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts"
 import { notebook, ownerClient, principal } from "./two-owners.ts";
 import { ownerChoices, type Member, type OwnerModels } from "./owner-choices.ts";
 import { ownerReport, releaseHistory, type Exercise, type Failure, type Origin, type Phase } from "./owner-report.ts";
+import { checkDeadlineMs, runBrowserCheck } from "./check-deadline.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 
 const names = ["Mira", "Jules"] as const;
@@ -182,13 +183,13 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
             const scope = command.scope, operation = room.view().work[scope].operation;
             if (!operation) throw new Error("No operation");
             pending = undefined;
-            const signal = AbortSignal.any([work, AbortSignal.timeout(30_000)]);
+            const signal = AbortSignal.any([work, AbortSignal.timeout(checkDeadlineMs)]);
             reason = "check-interrupted";
             // A local signature or a busy room is not evidence of dispatch.
             // Show the member only while this specific result is outstanding.
             running = { member: peer.name, scope };
             let observed;
-            try { observed = await check(scope, signal); }
+            try { observed = await runBrowserCheck(check, scope, signal); }
             finally { running = undefined; }
             signal.throwIfAborted();
             current();

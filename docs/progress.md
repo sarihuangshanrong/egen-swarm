@@ -1305,6 +1305,14 @@ Retest The [delayed exchange](evidence/README.md#can-a-late-folder-read-replace-
 
 Gap The two clients still share one Mac. No independent reader study, separate operator verification or matched Jev price evidence is available. Browser startup remains a timing risk. A file already committing may remain on disk.
 
+Observed One second after a 30 second abort, two signed rooms still had no failure report and the desk was still busy. Immediate cancellation could leave the temporary server listening. The Chinese desk also dropped the checking member's name during both tests.
+
+Decision Stop waiting independently of browser cleanup. Ignore late outcomes. Keep unresolved checks in the signed report. Require a new approval for any reopened disposable check. Use the dispatch record to show who is checking what.
+
+Retest The [deadline comparison](evidence/README.md#can-a-browser-keep-a-room-waiting-after-its-deadline) settled in 40 to 83 ms after abort. Real Chrome disconnected in both controlled interruptions. All 619 acceptance tests passed on Node 26 and 71 focused tests on Node 22.19. After the attribution change all ten desk tests passed again. Both orders of the scripted browser exercise completed control and reconnect and blocked denial, expiry and revocation.
+
+Gap The cause of the earlier Chrome stall remains unknown. A caller timeout cannot guarantee that a process has already exited. Independent operators, first-time readers and comparable Jev results remain outstanding.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

@@ -11,6 +11,60 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Can a browser keep a room waiting after its deadline?
+
+**2026-12-29 · Synthetic decisions, real timers and deliberately stalled
+checks.** The [deadline test](../product/evaluation.md#does-the-requester-stop-waiting-when-a-check-ignores-cancellation)
+held the indicated runner for one second after its abort signal. It then
+returned the expected result. Each row ran once before and once after
+the change. Times start at the abort signal, which arrived 30,001 to
+30,057 ms after dispatch.
+
+| Check held | Before, ms to settle | After, ms to settle | After, while reply still withheld |
+| --- | ---: | ---: | --- |
+| Desk, first launch | 1,007 | 83 | Idle, no receipt, old approval rejected |
+| Mira joined first, first launch | 1,014 | 43 | Failed report, two checks missing |
+| Jules joined first, retest | 1,008 | 40 | Failed report, first receipt retained |
+
+Before the change both rooms still showed a running check one second
+after abort. Neither could return a failure report. The desk was busy.
+After the change all three stopped waiting before the reply. Each set
+had four simulated launches across three attempts, five missing results
+out of six, zero verified deliveries and no duplicates. No late reply
+added evidence. No inference ran. Model cost was USD 0 and cost per
+verified delivery was undefined.
+
+An immediate cancellation also left one temporary HTTP server listening
+60 ms later. Waiting for the asynchronous bind before cleanup reduced
+that count to zero in the repeat. Controlled tests cover cancellation
+during bind, browser launch, page creation and shutdown.
+
+In two additional probes a real Chrome ran with a new profile. A test
+harness delayed the return of a new page or the call to close Chrome.
+Cancellation reached the caller in 1 and under 1 ms respectively
+(rounded to whole ms). Both origins stopped listening. In the first
+case Chrome disconnected after 65 ms with zero page requests, before
+the harness released the page. In the second case the page had made
+four requests and Chrome disconnected after release. Each probe saw
+one disconnect and no accepted result. These injected delays establish
+neither a cause for the earlier stall nor a bound on OS process exit.
+
+On the 390 px Chinese desk, both approval rows named OpenClaw. Both
+running rows lost the name. Showing the recorded dispatcher kept both
+names and the first receipt visible at the right steps. The original
+and corrected scripted trials each delivered one locally accepted
+draft with two real checks and no missing receipts. The browser tests
+took 12,066 and 11,711 ms including setup, holds and reload.
+
+The [two-owner control](../acceptance.md#browser-checks-with-two-test-owners)
+used scripted volunteers and real Chrome. Normal cases took 1,635 and
+1,102 ms in opposite orders. Reconnects took 1,055 and 1,166 ms. The
+four verified deliveries used eight checks with none missing. Denial,
+expiry and revocation blocked all six other attempts in 166 to 178 ms
+with twelve checks missing and zero launches. Model cost was USD 0 per
+verified delivery because no model ran. One machine cannot establish
+independent owner behavior.
+
 ## Can a home installation start both clients?
 
 **2026-12-28 · Installed OpenClaw and Hermes, scripted decisions.**

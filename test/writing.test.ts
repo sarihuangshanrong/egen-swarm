@@ -77,3 +77,25 @@ test("ES-21: reject unexpected sources, secrets, extra instructions and stale vo
   assert.throws(() => readContribution("verdict", replies[1]!));
   assert.throws(() => readContribution("revise", replies[2]!.replace("run/42,", "")));
 });
+
+test("A timed-out browser cannot send the writers a late citation", { timeout: 5000 }, async t => {
+  const deadline = new AbortController();
+  const original = AbortSignal.timeout;
+  t.mock.method(AbortSignal, "timeout", (ms: number) => ms === 30_000 ? deadline.signal : original(ms));
+  let release!: () => void, turns = 0;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const result = await authorRelease("Mira", async () => {
+    deadline.abort();
+    await gate;
+    return "empty-offline";
+  }, async () => replies[turns++]!);
+  assert.equal(result.status, "timeout");
+  assert.equal(result.events.at(-1)?.step, "clean");
+  release();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(turns, 1);
+  assert.equal(result.events.length, 2);
+  const summary = writingSummary([{ ...result, attempts: 1, matched: 1, usd: 0.001 }]);
+  assert.equal(summary.verifiedDeliveries, 0);
+  assert.equal(summary.missingChecks, 2);
+});

@@ -320,12 +320,16 @@ test("MCP started before the desk pairs once, receives event IDs, and stops on r
 test("Desk checks a real empty and configured browser cache before requester review",
   { timeout: 60_000 }, async t => {
     const { checkBrowser } = await import("../../scripts/desk-browser.ts");
+    let resume!: () => void;
     const desk = await startDesk(0, false, undefined, {
       native: { async choose(_, input, _signal, count) { count(); return { turn: input.turn, choice: "offer" }; } },
-      check: checkBrowser,
+      async check(scope, signal) {
+        await new Promise<void>(resolve => { resume = resolve; });
+        return checkBrowser(scope, signal);
+      },
     });
     const browser = await launchChrome();
-    t.after(async () => { desk.close(); await browser.close(); });
+    t.after(async () => { desk.close(); resume?.(); await browser.close(); });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-CN" });
     page.setDefaultTimeout(15_000);
     await page.goto(desk.url);
@@ -335,9 +339,22 @@ test("Desk checks a real empty and configured browser cache before requester rev
       if (ref === "run/43") await page.getByRole("button", { name: "发出请求" }).click();
       await page.click(".review");
       await page.locator(".allow").waitFor();
+      assert.match(await page.innerText("#checks"), /两分钟内有效。检查启动后最多等待 30 秒/);
       assert.equal(await page.locator("#draft .accept").count(), 0);
+      const approval = await page.innerText("#checks .check .row strong");
+      const [task, member] = approval.split(" · ");
+      assert.ok(task && member);
       await page.click(".allow");
-      await page.locator(".verified code").filter({ hasText: ref }).waitFor();
+      const checking = page.locator("#work .slot").filter({ hasText: "检查中" });
+      await checking.waitFor();
+      assert.equal(await checking.locator("span").innerText(), member + " · " + task);
+      assert.match(await page.innerText("#checks"), /正在等 Chrome 返回结果。.*30 秒/);
+      assert.deepEqual(await page.locator(".verified code").allTextContents(), ref === "run/42" ? [] : ["run/42"]);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      resume();
+      const receipt = page.locator(".verified").filter({ hasText: ref });
+      await receipt.locator("code").waitFor();
+      assert.ok((await receipt.locator("span").innerText()).startsWith(member + " · "));
     }
     await page.locator(".accept").waitFor();
     assert.match(await page.innerText("#draft"), /After the initial online setup/);

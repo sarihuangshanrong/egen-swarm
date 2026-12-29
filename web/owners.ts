@@ -745,8 +745,8 @@ function showSubmission(notice: HTMLElement, progress?: Progress) {
     : say("Waiting for the room", "等待房间回应"));
   add(notice, "strong", (running ? "" : member + " · ") + describe(scope));
   add(notice, "p", running
-    ? say("No result yet. You can still withdraw. No further approval is needed for this check.",
-      "结果未返回。此项检查无需再次授权，仍可撤回。")
+    ? say("No result yet. The room waits up to 30 seconds after the check starts. You can withdraw. No further approval is needed.",
+      "结果未返回。房间从检查启动起最多等待 30 秒。此项无需再次授权，仍可撤回。")
     : say("Reply submitted. Wait for the result before sending anything else. You can still withdraw.",
       "回复已提交。请等待处理结果，避免重复发送。仍可提交撤回码。"));
 }

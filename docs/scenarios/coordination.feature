@@ -1312,3 +1312,14 @@ Feature: Finding work and keeping commitments without a lead
     And the initial draft remains visible throughout both checks
     And the first result and objection stay attributed during the retest
     And the second result appears only after the room confirms it
+
+  @ES-07 @ES-09 @ES-20
+  Scenario: A browser stops responding after dispatch
+    Given a signed room has the first receipt and has started the second check
+    When the second check passes its 30 second deadline
+    Then the requester can read a failed report with only the first receipt
+    And a late reply cannot resolve the second check or verify the task
+    When a desk member starts a disposable check
+    Then the running row names the member and task from the approval
+    When a disposable desk check times out without a receipt
+    Then a new claim needs fresh approval even if the same member volunteers

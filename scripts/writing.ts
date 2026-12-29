@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { routes } from "../src/magpie-routes.ts";
 import { canExport } from "../src/security.ts";
+import { checkDeadlineMs, runBrowserCheck } from "./check-deadline.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 import type { Member } from "./owner-choices.ts";
 
@@ -24,7 +25,7 @@ export type WritingTrial = { first: Member; events: WritingEvent[]; elapsedMs: n
   attempts: number; matched: number | null; usd: number | null };
 export const writingDeadline = 300_000;
 const isCheck = (request: Request) => request.actor === "Chrome";
-const limit = (request: Request) => isCheck(request) ? 30_000 : 60_000;
+const limit = (request: Request) => isCheck(request) ? checkDeadlineMs : 60_000;
 const peer = (member: Member) => member === "Mira" ? "Jules" : "Mira";
 const replies = {
   draft: { actions: ["draft"], version: 1, refs: ["run/41"] },
@@ -108,7 +109,7 @@ export async function authorRelease(first: Member, check: BrowserCheck,
     try {
       signal.throwIfAborted();
       if (request.actor === "Chrome") {
-        const result = await check(request.step, signal);
+        const result = await runBrowserCheck(check, request.step, signal);
         outcome = result === (request.step === "clean" ? "empty-offline" : "cached-offline") ? result : "invalid";
         if (outcome === "invalid") issue = "browser";
       } else {

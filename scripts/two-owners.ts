@@ -1,3 +1,4 @@
+import { runBrowserCheck } from "./check-deadline.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 import type { ClaimQuestion } from "../src/claim-choice.ts";
 import assert from "node:assert/strict";
@@ -265,7 +266,7 @@ export async function twoOwners(condition: Condition, reverse: boolean, route: R
         const item = work[check];
         if (!item.operation || item.phase !== "in-flight") continue;
         if (browser) {
-          const observed = await browser(check, signal);
+          const observed = await runBrowserCheck(browser, check, signal);
           signal.throwIfAborted();
           assert.equal(observed, check === "clean" ? "empty-offline" : "cached-offline");
         }

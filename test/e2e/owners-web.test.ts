@@ -570,6 +570,18 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await submit(first.replace("allow-once", "deny"), true);
       assert.deepEqual(calls, []);
       if (outcome === "clarify" || mismatch) await loseResponse();
+      // Withdrawal now settles the outstanding HTTP request even when the
+      // runner is stuck. Delay delivery to the tab independently so it
+      // still exercises a stale response after recovering the stop.
+      if (delayReceipt) await host.evaluate(() => {
+        const original = window.fetch;
+        window.fetch = async (...args) => {
+          window.fetch = original;
+          const response = await original(...args);
+          await new Promise<void>(resolve => Reflect.set(window, "releaseCheckReply", resolve));
+          return response;
+        };
+      });
       await submit(first);
       if (mismatch) {
         await recover();
@@ -597,16 +609,19 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await a.click("#stop");
         await host.click("#withdrawLabel");
         await host.fill("#withdrawCode", await a.inputValue("#output"));
+        const reply = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
         await loseResponse();
         await host.click("#withdrawNow");
+        assert.equal((await reply).status(), 200);
         await recover();
         await host.getByText("Room stopped", { exact: true }).waitFor();
         await confirmReceipt(a, outcome);
         assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);
         assert.match(await host.innerText("#unresolved"), /unknown/);
-        const late = host.waitForResponse(r => r.request().method() === "POST" && r.request().postDataJSON()[0] === "reply");
         deliver();
-        assert.equal((await late).status(), 200);
+        await host.waitForFunction(() => !!Reflect.get(window, "releaseCheckReply"));
+        await host.evaluate(() => Reflect.get(window, "releaseCheckReply")());
+        assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);
         assert.match(await host.innerText("#unresolved"), /unknown/);
         assert.equal(await host.locator("#request,#accept").count(), 0);
         assert.deepEqual(calls, ["clean"]);

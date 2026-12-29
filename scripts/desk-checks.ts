@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { DurableRoom } from "../src/durable-room.ts";
 import type { Check } from "../src/sandbox.ts";
 import type { View } from "../src/space.ts";
+import { checkDeadlineMs, runBrowserCheck } from "./check-deadline.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 
 const scopes = ["clean", "workaround"] as const;
@@ -73,13 +74,11 @@ export function deskChecks(room: DurableRoom, principal: string, run: BrowserChe
     plan.status = "running";
     failure = undefined;
     notify();
-    const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(30_000)]);
-    const start = performance.now();
+    const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(checkDeadlineMs)]);
     let verified = false;
     try {
-      const result = await run(scope, signal);
-      verified = !signal.aborted && performance.now() - start < 30_000
-        && result === (scope === "clean" ? "empty-offline" : "cached-offline");
+      const result = await runBrowserCheck(run, scope, signal);
+      verified = !signal.aborted && result === (scope === "clean" ? "empty-offline" : "cached-offline");
     } catch { /* Never infer an offline result from a browser failure. */ }
     if (lifetime.signal.aborted) return;
     if (!verified) failure = scope;

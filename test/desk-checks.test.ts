@@ -181,3 +181,38 @@ test("A contrary browser observation stops the two-owner rehearsal before accept
     async check => { checks.push(check); return "cached-offline"; }), { code: "ERR_ASSERTION" });
   assert.deepEqual(checks, ["clean"]);
 });
+
+test("ES-20: a stalled desk check releases the slot and cannot spend the approval twice",
+  { timeout: 5000 }, async t => {
+    let calls = 0, release!: () => void, started!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const running = new Promise<void>(resolve => { started = resolve; });
+    const { room, id } = await prepare(t, async () => {
+      calls++;
+      started();
+      await gate;
+      return "empty-offline";
+    });
+    const deadline = new AbortController();
+    const original = AbortSignal.timeout;
+    t.mock.method(AbortSignal, "timeout", (ms: number) => ms === 30_000 ? deadline.signal : original(ms));
+    assert.ok(room.decideCheck(id, "allow-once"));
+    await running;
+    deadline.abort();
+    await room.idle();
+    const before = room.state();
+    assert.equal(before.checks!.busy, false);
+    assert.equal(before.checks!.failure, "clean");
+    // This fixture always volunteers again. A new claim needs fresh review.
+    assert.ok(before.view.events.some(e => e.type === "work.open" && e.scope === "clean"));
+    assert.equal(before.view.work.clean.phase, "held");
+    assert.equal(before.view.work.clean.generation, 2);
+    assert.equal(before.checks!.requests[0]?.status, "ready");
+    assert.equal(before.checks!.requests[0]?.id, undefined);
+    assert.ok(!room.decideCheck(id, "allow-once"));
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(room.state().view, before.view);
+    assert.equal(calls, 1);
+    assert.equal(before.view.events.filter(e => e.type === "sandbox.observed").length, 0);
+  });

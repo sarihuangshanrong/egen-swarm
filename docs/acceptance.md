@@ -214,7 +214,12 @@ synthetic app on a temporary loopback port. It checks the server online,
 then disables networking in that browser context, checks the offline
 control and tries to load the app bundle. Finally it verifies that the
 origin still works. Neither the browser controls nor the model choose a
-URL or submit a result. The check deadline is 30 seconds.
+URL or submit a result. The two minutes to approve a request are separate
+from the 30 seconds to get a result once the check starts. A late reply
+cannot add a receipt or trigger a retry. A member can reclaim a reopened
+desk check, but starting it needs a new approval. In a signed two-owner
+room the dispatched check stays unresolved and the report shows the
+failure. If the second check stalls, the first receipt still stands.
 
 | Receipt | Expected observation |
 | --- | --- |

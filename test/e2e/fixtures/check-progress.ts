@@ -36,6 +36,7 @@ export function checkProgress(reverse: boolean) {
     } else assert.doesNotMatch(await work.innerText(), /run\/42/);
     assert.match(label, scope === "clean" ? /empty cache|空缓存/ : /after online setup|联网设置/);
     assert.match(label, reverse ? /结果未返回/ : /No result yet/);
+    assert.match(label, reverse ? /最多等待 30 秒/ : /up to 30 seconds/);
     assert.doesNotMatch(label, /run\/4[23]|[a-f0-9]{64}|MCowBQ/);
     assert.ok(await page.isVisible("#withdrawLabel") && await page.isHidden("#accept"));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

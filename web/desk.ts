@@ -731,7 +731,10 @@ function render(data: State, setup: boolean) {
   el("work").replaceChildren(...(["draft", "clean", "workaround"] as const).map(scope => {
     const { holder, phase } = view.work[scope];
     const row = node("div", "", "slot" + (holder ? " held" : ""));
-    row.append(node("span", labels[scope]));
+    const tester = view.events.findLast(e => e.type === "sandbox.dispatched" && e.scope === scope)?.actor;
+    const attribution = tester ? tester + " · " : "";
+    const checking = phase === "in-flight" || phase === "unknown";
+    row.append(node("span", (checking ? attribution : "") + labels[scope]));
     if (scope === "draft" && view.draft) {
       row.append(node("strong", "v" + view.draft.version + " · "
         + (view.accepted ? tr("Accepted", "已验收") : tr("For review", "待审阅"))));
@@ -740,9 +743,8 @@ function render(data: State, setup: boolean) {
       const result = scope === "clean" ? tr("Offline start failed with an empty cache", "空缓存首次离线启动失败")
         : tr("Offline start succeeded after setup", "联网设置后离线启动成功");
       row.className = "slot verified";
-      const tester = view.events.findLast(e => e.type === "sandbox.dispatched" && e.scope === scope)?.actor;
-      row.replaceChildren(node("span", (tester ? tester + " · " : "") + result), node("code", event?.sources?.[0] ?? "", "tag"));
-    } else if (phase === "in-flight" || phase === "unknown") {
+      row.replaceChildren(node("span", attribution + result), node("code", event?.sources?.[0] ?? "", "tag"));
+    } else if (checking) {
       row.append(node("strong", phase === "in-flight" ? tr("Checking…", "检查中…")
         : tr("Awaiting receipt", "等待回执")));
     } else if ((scope !== "draft" || (data.checks && view.work.clean.phase === "verified"
@@ -782,8 +784,12 @@ function render(data: State, setup: boolean) {
   }
   const checks = el("checks");
   checks.replaceChildren();
+  if (data.checks?.busy && [view.work.clean, view.work.workaround].some(item => item.phase === "in-flight")) {
+    checks.append(node("p", tr("Waiting for Chrome. Allow up to 30 seconds from the start of the check.",
+      "正在等 Chrome 返回结果。从检查启动起最多等待 30 秒。"), "note"));
+  }
   if (data.checks?.failure) checks.append(node("p", labels[data.checks.failure]
-    + tr(" · No matching browser result. No evidence added.", " · 浏览器检查未得到匹配结果，未添加证据。"), "note"));
+    + tr(" · No matching browser result. No evidence added. A retry needs fresh approval.", " · 浏览器检查未得到匹配结果，未添加证据。重试需要重新批准。"), "note"));
   for (const req of data.checks?.requests ?? []) {
     const block = node("div", "", "check");
     const line = node("div", "", "row");
@@ -796,8 +802,8 @@ function render(data: State, setup: boolean) {
       line.append(review);
     } else if (req.status === "pending" && req.id) {
       block.append(node("p", req.claim + " · " + tr("Generation ", "任务版本 ") + req.generation
-        + tr(" · One isolated Chrome check of the demo app. Valid for two minutes. Once both receipts arrive, listeners may use a model turn to consider the draft.",
-          " · 只在独立 Chrome 中检查演示应用一次。两分钟内有效。两份回执齐备后，监听中的成员可使用一轮模型决策来考虑提交草稿。")));
+        + tr(" · One isolated Chrome check of the demo app. Approval is valid for two minutes. The desk waits up to 30 seconds once the check starts. Once both receipts arrive, listeners may use a model turn to consider the draft.",
+          " · 只在独立 Chrome 中检查演示应用一次。批准在两分钟内有效。检查启动后最多等待 30 秒。两份回执齐备后，监听中的成员可使用一轮模型决策来考虑提交草稿。")));
       const actions = node("div", "", "actions");
       const allow = node("button", tr("Allow once", "允许一次"), "primary allow");
       allow.disabled = !!data.checks?.busy;

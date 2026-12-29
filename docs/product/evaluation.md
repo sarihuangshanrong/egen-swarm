@@ -4540,3 +4540,29 @@ Allow 30 seconds for the focused browser test. Keep the original
 65-second device limit and report a fixed interruption step only.
 A delayed file is a simulation. It cannot identify the cause of
 the earlier timeout. No user directory or account is needed.
+
+## Does the requester stop waiting when a check ignores cancellation?
+
+At 251d1d8 the desk and signed owner room pass an abort signal to
+the check and await its promise. Keep the production 30-second limit.
+Use disposable mock checks and real room transitions. Hold the first
+check with Mira joining first and the second with Jules joining first.
+Also hold the desk's first check. Return a plausible success only after
+each deadline. Within one second of abort, the owner room must expose
+a failed report with the dispatched check unresolved. The desk must
+leave its busy state without credit and reject the old approval.
+Observe both before releasing the late reply and again after it.
+Retain the first receipt only when the second check stalls.
+
+Fail on a repeated launch, false receipt, verification, hidden failure,
+or continued dependence on the blocked promise. Vary withdrawal,
+rejection, browser startup, page creation and cleanup separately with
+controlled signals. Check for late calls after abort. Do not attribute
+an injected delay to Chrome itself. Count launches, missing results,
+elapsed time and model charges. No live model or user profile.
+
+On the Chinese 390 px desk, hold each check before Chrome opens.
+Compare the member and task on the approval with the active row.
+Fail if the row loses the checker, suggests a result before Chrome
+returns or hides the first receipt during the second run. Both
+receipts must still lead to a reviewable draft. Use scripted offers.
