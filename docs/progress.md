@@ -1251,6 +1251,14 @@ Retest The [changed-folder tests](evidence/README.md#what-if-the-folder-changes-
 
 Gap These cases use a synthetic folder mirror on one Mac. External synchronization is not atomic. The original archive failure remains unexplained. Independent ownership, first-time readers and the matched Jev comparison remain outstanding.
 
+Observed Both archives exceeded the browser acceptance deadline. Starting the requester and two local devices repeatedly compiled identical public code.
+
+Decision Reuse one compilation for byte-identical input. Keep sessions, runtime permissions, identity and role markup separate. Preserve full test coverage, isolation and deadlines.
+
+Retest Both [archive checks](evidence/README.md#did-the-owner-checks-survive-both-clean-archives) passed on the updated revision. Both reproduced the prior reader and all 322 diagnostic checks. Node 22 finished acceptance with 2,658 ms to spare.
+
+Gap The cause of the earlier timeouts and device version failure remains open. No independent owner or reader results were produced. The matched Jev comparison still requires access, pricing and separate authorization.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- The device page [checks the owner folder during enrollment](acceptance.md#running-a-client-on-the-owners-mac).
+  A changed or missing device record can interrupt signing. A mismatch
+  detected on return from local activation drops the enrollment reply
+  and requests a stop. The requester and both owner services can reuse
+  the public UI compilation for identical source in one process.
+
 - The [30-second review](acceptance.md#running-the-30-second-review)
   lets an observer record an unaided explanation of one example at a
   time. The local export keeps mistakes, omissions, prompts and
@@ -139,8 +145,8 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [reader review](evidence/README.md#could-both-archives-reproduce-the-observer-screen)
-at `5c94097` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [device enrollment checks](evidence/README.md#did-the-owner-checks-survive-both-clean-archives)
+at `2274f80` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
 dependencies. The archives contained 459 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
@@ -149,8 +155,12 @@ and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 500/500 | 41/41 | 54/54 | 4/4 |
-| 26.15.0 | 11.21.3 | 500/500 | 41/41 | 54/54 | 4/4 |
+| 22.19.0 | 10.9.3 | 500/500 | 41/41 | 62/62 | 4/4 |
+| 26.15.0 | 11.21.3 | 500/500 | 41/41 | 62/62 | 4/4 |
+
+Both runtimes timed out during browser acceptance at `6e3e0f4`.
+The subsequent successful runs do not identify a single cause or
+establish sufficient margin under load.
 
 At `5c94097` the first Node 22 export failed in a device version
 browser test. Three isolated runs passed for both members. The
@@ -197,7 +207,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 48,416 ms to spare.
+The successful minimum runtime check finished with 2,658 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

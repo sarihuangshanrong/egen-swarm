@@ -7318,3 +7318,35 @@ returned to the original. The running service retained its own copy.
 No room, key, device decision or model request was needed. No task
 was delivered and no per-delivery cost applies. The measurement does
 not determine the cause of either timeout.
+
+### Did the owner checks survive both clean archives?
+
+Both fresh archives passed on the first try at `2274f80` on macOS
+arm64. All 459 paths and both compressed exports matched an independent
+Git archive with SHA-256
+`61e2df348d491cb8175c2adadbe5e9bbf6c1724efafe1ed69805dd5df86ea5fb`.
+
+| Runtime | Install ms | Acceptance ms | Rollback ms |
+| --- | ---: | ---: | ---: |
+| Node 22.19.0 with npm 10.9.3 | 2,625 | 297,342 | 438 |
+| Node 26.15.0 with npm 11.21.3 | 3,220 | 265,414 | 388 |
+
+Each run covered 500 unit and integration, 41 CLI, 62 browser and
+four rollback checks. This includes the eight changed-folder
+cases with stop acknowledgments for the two late confirmations.
+The 300-second acceptance limit left only 2,658 ms on Node 22.
+System load varied. The previous timeouts and device version
+failure remain unexplained.
+
+Both unpacked copies reproduced the observer pages and room
+comparisons and still refused a Stage 6 promotion. Both passed
+114 existing diagnostic probes and 208 additional checks for fixed
+version and consent labels across the two reporter formats.
+Each new check used a known label, an extra suffix, an unknown
+member or a duplicate. Only an unambiguous known label survived.
+
+A separate 390 px Chrome preview initially flagged the local desk
+because the probe expected only GET requests. Checking the action
+showed two local state reads on the desk during the retest. Both
+review pages remained offline after loading. All three screens fit.
+No external account, private folder or independent reader took part.
