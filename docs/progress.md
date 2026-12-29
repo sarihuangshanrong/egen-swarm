@@ -1775,6 +1775,10 @@ Retest [Four delayed comparisons](evidence/README.md#can-a-requester-leave-a-com
 
 Gap Under load, four second approvals timed out and one retest exceeded the room limit. Closing the context early and limiting offline workers did not eliminate stalls. The earlier full development acceptance took 398,449 ms against a 300,000 ms archive gate.
 
+Retest [Both installed role orders](evidence/README.md#can-both-archives-reproduce-the-linked-room-review) showed the second approval within 3,300 ms. Both owners saw the stop within 878 ms. Neither late return changed the result.
+
+Gap The installed pair used scripted choices on one Mac. Independent operators, first-time readers and the matched, priced Jev comparison remain outstanding. The cause of the earlier intermittent stalls is unknown.
+
 Next Compare a dropped first observation with a lost second approval under the normal rehearsal schedule. Keep the owner's ability to stop visible and check for new work after cancellation. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
@@ -2005,4 +2009,8 @@ Retest On Node 22 the new diagnostic identified an unclaimed retest during the w
 
 Gap These tests do not establish a cause for the browser stalls. The updated source needs both complete archive runs.
 
-Next Rehearse both clean source archives on the same committed revision and compare them with Git. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Retest [Both source archives](evidence/README.md#can-both-archives-reproduce-the-linked-room-review) at `8266a5e` passed 709 acceptance and four rollback checks per runtime. Each matched the 503-file Git export. The private reporting setting was still enabled.
+
+Gap This is a single-machine development rehearsal. Independent collaboration, matched live prices and maintainer review of a selected release revision remain open.
+
+Next After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

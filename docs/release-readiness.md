@@ -8,6 +8,14 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- After a withdrawal during a check, **Compare with room record**
+  reads the public steps once. You can switch languages or clear
+  the room while waiting. A single attribution difference points
+  to the affected step and the contributor in your original review.
+  The [comparison](evidence/README.md#which-contribution-needs-verification)
+  cannot authenticate an offline file. Check the original receipt
+  before deciding whether to repeat the work.
+
 - Open [**Where did the retest stop?**](acceptance.md#reading-a-stopped-collaboration)
   from the desk or review page. Compare a public invitation, a claim
   in either order and a launch without a result. The four scripted
@@ -255,20 +263,23 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [invitation review](evidence/README.md#did-both-archives-reproduce-the-invitation-review)
-at `1f9a6ac` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [linked room review](evidence/README.md#can-both-archives-reproduce-the-linked-room-review)
+at `8266a5e` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 486 files and matched byte for
+dependencies. The archives contained 503 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 530/530 | 41/41 | 68/68 | 4/4 |
-| 26.15.0 | 11.21.3 | 530/530 | 41/41 | 68/68 | 4/4 |
+| 22.19.0 | 10.9.3 | 562/562 | 41/41 | 106/106 | 4/4 |
+| 26.15.0 | 11.21.3 | 562/562 | 41/41 | 106/106 | 4/4 |
 
-Both passed on the first attempt at `1f9a6ac`. In the earlier
+Both passed on the first attempt at `8266a5e`. The preceding
+[three minimum-runtime failures](evidence/README.md#what-failed-on-the-minimum-runtime)
+occurred on `231531a`. The smaller [invitation review](evidence/README.md#did-both-archives-reproduce-the-invitation-review)
+at `1f9a6ac` passed on the first attempt on both runtimes. In the earlier
 [observer kit rehearsal](evidence/README.md#did-both-archives-reproduce-the-observer-kit)
 at `271fd0f` Node 22 passed on attempt three and Node 26 on
 attempt two. The other three attempts exceeded 300 seconds during
@@ -325,8 +336,8 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to three isolated test files at once.
-Installed-client tests still run sequentially. The 35,730 ms margin
-on the minimum runtime applied to the smaller suite at `1f9a6ac`.
+Installed-client tests still run sequentially. The minimum runtime
+finished with 28,125 ms to spare on `8266a5e`.
 Check the five-minute acceptance limit on each new revision.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

@@ -9710,6 +9710,39 @@ Jev key, with no configured per-request rate. The seven remaining
 integration requests do not authorize a matched experiment. The last
 observed live Jev response remains HTTP 451.
 
+### Can both archives reproduce the linked room review?
+
+On 2026-12-29 UTC we ran `npm run verify:archive` sequentially on
+`8266a5e7d3a07b82450bb6163d0a766ab8765986`. Each run used its own
+home, the locked offline dependencies and Chrome 159.0.8154.113 on
+one macOS 15.2 arm64 machine. The [previous failures](#what-failed-on-the-minimum-runtime)
+remain separate. All durations are milliseconds.
+
+| Runtime | Attempt | Install | Acceptance | Remaining of 300,000 | Previous host rollback |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Node 22.19.0 and npm 10.9.3 | 1 | 1,460 | 271,875 | 28,125 | 404 |
+| Node 26.15.0 and npm 11.21.3 | 1 | 1,694 | 253,196 | 46,804 | 373 |
+
+Each run passed 562 offline tests, 41 CLI tests, 106 browser tests
+and four prior-host checks with no skips or cancellations. Both
+compressed archives matched an independent Git export byte for byte.
+They contained 503 files. The SHA-256 digest was
+`c63eb7776edb6f9a2d112f25272c8d07b639fa194b7d7981e0d9d0f5e9377836`.
+The two runtime checks do not measure the rate of intermittent stalls.
+
+In two additional installed OpenClaw and Hermes rehearsals on the same
+Mac, Mira and Jules each wrote once and the other member challenged.
+The second approval became visible after 3,300 and 3,297 ms. Both
+owners saw the stop after 802 and 878 ms. Comparing the late result
+with the original room took 54 and 59 ms. Room times were 15,498 and
+15,177 ms. Each had four scripted choices, two launches, one missing
+check and zero verified deliveries. No paid inference ran. Cost per
+verified delivery was undefined. No independent operator participated.
+
+A read of GitHub's private vulnerability reporting setting on the
+same day returned enabled. We submitted no report and published no
+release. The check needs repeating for a release candidate.
+
 ### What failed on the minimum runtime?
 
 At 231531a one Node 26.15.0 source archive completed the offline
