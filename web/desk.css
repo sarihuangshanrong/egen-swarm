@@ -479,6 +479,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 
 .owners #record{margin-top:18px;border-top:1px solid var(--line)}
 .owners #record p{font-size:13px}
+.owners #fieldLink{display:inline-block;margin:6px 0 12px;color:var(--aqua);font-size:14px}
 
 #focusAgents{display:flex;gap:5px;margin:16px 0;padding:4px;background:#080f1f;border-radius:14px;border:1px solid var(--line)}
 .owners #focusAgents button{flex:1;gap:6px;padding:6px 3px;min-height:40px;margin:0;--tint:var(--aqua);color:#b7c9e0}

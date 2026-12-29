@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Requesters can [prepare an owner packet in the browser](acceptance.md#preparing-an-owner-packet-in-the-browser).
+  The download uses the existing owner-field format. Repeated
+  scenarios, unavailable prices and interrupted attempts remain in
+  the packet. Independent operation still requires human review.
+
 - The [offline observer](acceptance.md#reviewing-one-invitation-outcome)
   can open a single timed example with no controls to reveal the
   other outcomes. Keep both reader pages beside the observer page.

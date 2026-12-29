@@ -2,13 +2,14 @@ import { readerSession } from "./reader.ts";
 import type { attentionReview } from "../scripts/attention-review.ts";
 import type { WritingTrial } from "../scripts/writing.ts";
 import { releaseDecision } from "./decision.ts";
-import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
+import { caseId, compareObservations, conditions, groupOutcomes, operatorChecks, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
 
 type Report = ReturnType<typeof summarizeOutcomes>;
 type Group = ReturnType<typeof compareObservations>["groups"][number];
 type Example = "example" | "interruptions" | "zcode" | "routes" | "overlap";
 type Input = Example | "packets" | "rooms";
-type Review = ReturnType<typeof compareObservations> & { rows: Report["trials"][]; kind: Input; count: number };
+type ExportSet = Report & { experiment: "owner-field"; basis: string };
+type Review = ReturnType<typeof compareObservations> & { batch?: ExportSet; rows: Report["trials"][]; kind: Input; count: number };
 
 // Parsed JSON only. Compare every own field, including unexpected ones,
 // without trusting object key order or coercing a string to a number.
@@ -21,23 +22,33 @@ function sameJSON(left: unknown, right: unknown): boolean {
     && sameJSON(Reflect.get(left, key), Reflect.get(right, key)));
 }
 
+async function packetBasis(trials: Report["trials"]) {
+  const bytes = new TextEncoder().encode(JSON.stringify(trials));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function inspectRecords(values: unknown[], example?: Example): Promise<Review> {
   const rooms = values.every(v => (v as { format?: string })?.format === "egen.owner-room.v1");
-  const entries = rooms ? [{ result: summarizeOutcomes(values), reviewed: false }]
+  const result = rooms ? summarizeOutcomes(values) : undefined;
+  const entries = result ? [{ result, reviewed: false }]
     : await Promise.all(values.map(async value => {
       const packet = preparePacket(value);
-      const bytes = new TextEncoder().encode(JSON.stringify(packet.trials));
-      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-      const basis = Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
-      return packet.verify(basis, sameJSON);
+      return packet.verify(await packetBasis(packet.trials), sameJSON);
     }));
-  return { ...compareObservations(entries), rows: entries.flatMap(entry => groupOutcomes(entry.result)),
+  // Preserve selection order. Flattening the displayed groups here would
+  // silently rearrange interleaved clients and change the review basis.
+  const batch: ExportSet | undefined = result && !snapshot && !example
+    ? { experiment: "owner-field", basis: await packetBasis(result.trials), ...result } : undefined;
+  return { ...compareObservations(entries), batch, rows: entries.flatMap(entry => groupOutcomes(entry.result)),
     kind: example ?? (rooms ? "rooms" : "packets"), count: values.length };
 }
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|pause|overlap|writing|attention|reader|sample-[123]))?$/.test(initialView) : navigator.language.startsWith("zh");
+const field = !snapshot && /^#(zh|en)-field$/.test(initialView);
+document.body.classList.toggle("field", field);
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|pause|overlap|writing|attention|reader|field|sample-[123]))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -72,6 +83,111 @@ function usageLine({ turns, requests, matched, status }: ReturnType<typeof usage
   const gap = turns - requests;
   if (gap > 0) parts.push(tr(gap + (gap === 1 ? " decision" : " decisions") + " without a request", gap + " 次决策未发起请求"));
   return parts.join(" · ");
+}
+
+function caseLabels() {
+  return chinese ? ["正常验收", "回执恢复", "超时", "撤回", "拒绝"] : ["Accepted", "Recovery", "Expiry", "Withdrawal", "Denial"];
+}
+
+function showBatch(batch: ExportSet, groups: Group[], single: boolean) {
+  const panel = get("batch");
+  if (single) get("groups").after(panel);
+  else get("source").parentElement!.before(panel);
+  panel.hidden = false;
+  const checks = operatorChecks(batch);
+  const s = batch.summary;
+  const total = conditions.length * orders.length;
+  const unique = total - s.missing.length - s.repeated.length;
+  const unpriced = groups.reduce((n, group) => n + group.unpricedRooms, 0);
+  const heading = append(panel, "div", "", "batchHead");
+  append(heading, "h2", tr("One set for both owners", "双方复核用的汇总"));
+  const save = append(heading, "button", tr("Save set · JSON", "保存汇总 · JSON"));
+  save.id = "saveBatch";
+  if (!single) {
+    const named = batch.trials.flatMap(row => row.contributors ? [row.contributors] : []);
+    const work = append(panel, "div", "", "batchWork");
+    append(work, "p", tr("Verified deliveries " + s.verified + " · Checks started " + s.launches + " · "
+      + named.length + "/" + s.attempts + " records name contributors",
+      s.verified + " 次核验交付 · 发起 " + s.launches + " 项检查 · " + named.length + "/" + s.attempts + " 份记录有署名"));
+    if (named.length) members.forEach((name, i) => {
+      const row = append(work, "div");
+      portrait(append(row, "span"), i);
+      append(row, "b", name);
+      const count = (key: keyof typeof named[number]) => named.filter(entry => entry[key] === i).length;
+      append(row, "p", [tr("Drafts ", "初稿 ") + count("draft"), tr("Challenges ", "质疑 ") + count("challenge"),
+        tr("First checks started ", "发起首测 ") + count("clean"), tr("Retests started ", "发起复测 ") + count("workaround")].join(" · "));
+    });
+    if (named.length < s.attempts) append(work, "p", tr("Only named contributions count. Joining first does not establish who acted.",
+      "只统计有署名的分工，无法从加入顺序判断谁执行了操作。"));
+  }
+  const cards = append(panel, "div", "", "batchFacts");
+  function fact(label: string, value: string, description: string, attention: boolean) {
+    const card = append(cards, "div");
+    append(card, "small", label);
+    append(card, "strong", value, attention ? "pending" : "");
+    append(card, "p", description);
+  }
+  fact(tr("ACROSS ALL FILES", "全部文件合计"),
+    checks.allCases ? tr("All ten cases", "十个场景齐全") : tr("Incomplete set", "场景未齐"),
+    tr(unique + "/" + total + " cases occur once. Files selected " + s.attempts + " · Outside the comparison " + s.invalid + ".",
+       s.attempts + " 份记录中，" + unique + "/" + total + " 个场景各出现一次。另有 " + s.invalid + " 份未纳入对照。"),
+    !checks.allCases);
+  const route = groups.length === 1 ? groups[0]!.pricing : undefined;
+  fact(tr("PRICE RECORDS", "费用记录"),
+    !checks.priced ? tr(unpriced + " unpriced", unpriced + " 份费用未知")
+      : !route ? tr("See each group", "请分组核对")
+      : route === "gateway-estimate" ? tr("Estimate ", "预估 ") + amount(s.usd)
+      : route === "rules" ? tr("Rules · No calls", "规则 · 无模型请求")
+      : tr("Simulated ", "模拟 ") + amount(s.usd),
+    !checks.priced ? tr("Total unknown. Keep device billing records private.", "总费用未知。请在各自设备核对账单，勿上传。")
+      : !route ? tr("Each group has a price. Compare the sources separately.", "各组均有金额，请分别核对定价来源。")
+      : route === "gateway-estimate" ? tr("Includes stopped attempts. Check actual charges separately.", "含中止尝试的预估费用，实际扣费仍需另行确认。")
+      : tr("No paid requests in this exercise.", "本次演练未发起付费请求。"),
+    !checks.priced);
+  fact(tr("INDEPENDENT OWNERS", "独立操作"), tr("Unverified", "尚未核实"),
+    !checks.localOnly ? tr("Automated runs (" + s.automated + ") cannot establish who operated the agents.",
+      "含 " + s.automated + " 次自动演练，无法证明由谁操作智能体。")
+      : !checks.twoClients ? tr("Missing a local delivery with both clients.", "缺少两客户端共同完成的本机交付。")
+      : tr("Check identities, separate setups and unscripted choices with both owners.",
+        "请与双方核实身份、独立配置和自主决策。"), true);
+  const cautions: string[] = [];
+  if (groups.length > 1) cautions.push(tr("This set mixes configurations. Compare the cases in each group below.",
+    "汇总含多种配置，请逐组核对下方的场景覆盖。"));
+  if (!checks.readsKnown) cautions.push(tr("Verify extra status reads on delivered drafts.",
+    "请核对已交付文稿是否有额外的状态读取。"));
+  if (s.disputed) cautions.push(tr("Review disputed receipts with both owners.", "请双方核对有异议的回执。"));
+  if (s.repeated.length) cautions.push(tr("Repeated cases are included. Check for multiple saves of one room.",
+    "已保留重复场景。请核对是否重复保存了同一房间。"));
+  if (batch.trials.some(t => t.invitation !== batch.trials[0]!.invitation)) {
+    cautions.push(tr("Different invitation settings cannot complete one set.", "不同邀请方式不能合并为完整的一组。"));
+  }
+  if (cautions.length) append(panel, "p", cautions.join(chinese ? "" : " "), "batchCaution");
+  const issues = [...s.repeated, ...s.missing];
+  if (issues.length) {
+    const list = append(panel, "details", "", "batchIssues");
+    list.open = issues.length <= 2;
+    append(list, "summary", tr(s.missing.length + " missing · " + s.repeated.length + " repeated",
+      "缺少 " + s.missing.length + " 项 · 重复 " + s.repeated.length + " 项"));
+    for (const id of issues) {
+      const [order, kind] = id.split("/");
+      const rows = batch.trials.flatMap((r, index) => caseId(r) === id ? [index + 1] : []);
+      const first = members[orders.indexOf(order!)] + tr(" first", " 先加入");
+      const positions = rows.length ? tr("Rows ", "原始行号 ") + rows.join(", ") : tr("Missing", "缺记录");
+      append(list, "p", [first, caseLabels()[conditions.indexOf(kind!)], positions].join(" · "));
+    }
+  }
+  append(panel, "p", tr("Includes every selected outcome in file order. No file names or operator review. Keep this copy private.",
+    "按选择顺序保存全部记录，不含文件名或人工评审。请妥善保管。"));
+  save.onclick = () => {
+    if (current?.batch !== batch || !save.isConnected || state !== "ready") return;
+    const started = new Date().toISOString();
+    const text = JSON.stringify({ started, ...batch }, null, 2) + "\n";
+    const link = document.createElement("a");
+    link.download = "owner-field-" + started.replaceAll(":", "-") + ".json";
+    link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
 }
 
 type Match = NonNullable<Group["matchingTrials"]>[number];
@@ -479,7 +595,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   detail.hidden = true;
   const explanation = append(article, "div");
   if (rows.length === 1) explain(explanation, rows[0]!);
-  const cases = chinese ? ["正常验收", "回执恢复", "超时", "撤回", "拒绝"] : ["Accepted", "Recovery", "Expiry", "Withdrawal", "Denial"];
+  const cases = caseLabels();
   conditions.forEach((condition, i) => {
     const row = append(body, "tr");
     append(row, "th", cases[i]).scope = "row";
@@ -895,10 +1011,13 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = pause
+  get("guide").textContent = field && !current
+    ? tr("Choose one saved JSON outcome per room, including stops. Check who ran each test and save the set for both owners to review.",
+      "每个房间选一份已保存的 JSON 记录，保留中止的尝试。核对谁做了哪项检查，再保存汇总供双方复核。")
+    : pause
     ? tr("The requester chooses when to ask. Each agent decides whether to volunteer. Its owner approves the browser check separately.",
       "发起人决定何时询问，智能体自愿认领。启动浏览器前，负责复测的智能体还要获得所有者的单次授权。")
     : overlap
@@ -948,8 +1067,8 @@ function paint() {
   get("privacy").textContent = tr("Read in this tab only. No upload, model call or room action.", "记录只在本标签页读取，不上传、不调用模型、不操作房间。");
   document.querySelector("#help summary")!.textContent = tr("Which files can I open?", "可以选择哪些文件？");
   const help = document.querySelectorAll("#help p");
-  help[0]!.textContent = tr("Select redacted Save outcome downloads together as one set, or select separate review:owners packets. Keep these two formats separate. Use JSON files only, up to 100 files and 5 MiB total.",
-    "将「保存协作记录」下载的脱敏文件作为一组选择，或选择多份 review:owners 生成的汇总文件。两种格式请分开核对。仅支持 JSON，最多 100 份，合计不超过 5 MiB。");
+  help[0]!.textContent = tr("Select redacted Save outcome downloads together as one set, or select saved sets from this page or review:owners. Keep these two formats separate. Use JSON files only, up to 100 files and 5 MiB total.",
+    "将「保存协作记录」下载的脱敏文件作为一组选择，或选择本页或 review:owners 生成的汇总文件。两种格式请分开核对。仅支持 JSON，最多 100 份，合计不超过 5 MiB。");
   help[1]!.textContent = tr("Never select private messages, keys, codes or billing exports. Counts cannot establish separate operators, actual charges or equal quality. Expiry, withdrawal and denial can leave expected gaps in browser checks.",
     "请勿选择私人消息、密钥、签署码或账单。记录数量无法证明独立操作、实际扣费或质量一致。超时、撤回和拒绝可能按预期留下未完成的检查。");
   get("message").textContent = state === "invalid" ? tr(
@@ -959,6 +1078,8 @@ function paint() {
   get("results").hidden = !current && !walkthrough;
   get("source").parentElement!.hidden = !!walkthrough;
   get("groups").replaceChildren();
+  get("batch").replaceChildren();
+  get("batch").hidden = true;
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
   if (pause) return showPause(JSON.parse(get("fixtures").textContent!).paused);
   if (invites) return showInvitations(JSON.parse(get("fixtures").textContent!).invites);
@@ -1027,6 +1148,7 @@ function paint() {
       "In each order, one decision was cancelled, one check lost its result and one draft passed after an extra status read. Both accepted drafts have an open dispute.",
       "两种加入顺序下，都出现过决策取消、检查结果丢失，以及额外读取状态后通过验收。两份已验收文稿仍有异议。");
   }
+  if (data.batch) showBatch(data.batch, data.groups, single);
   const order = overlap ? [2, 3, 0, 1] : data.groups.map((_, i) => i);
   for (const i of order) showGroup(get("groups"), data.groups[i]!, data.rows[i]!, data);
 }
@@ -1148,7 +1270,8 @@ if (snapshot) {
   input.disabled = true;
   get("help").hidden = get("privacy").hidden = true;
   void openRecords("snapshot");
-} else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
+} else if (field) clearReview();
+else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
 else if (/^#(zh|en)-sample-[123]$/.test(initialView)) beginReader(Number(initialView.at(-1)));
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));

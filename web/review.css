@@ -300,3 +300,35 @@ body[data-snapshot] .actions{display:none}
  .inviteTabs button{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px;font-size:13px}
  .inviteTabs small{margin:0;letter-spacing:0}
 }
+.field .actions button:not(#choose,#clear){display:none}
+.field:not(.recorded) .hero{padding:24px 0 18px}
+#batch{padding:18px;margin:0 0 16px;border:1px solid #335271;border-radius:18px;background:radial-gradient(ellipse at top right,#18505655,transparent 60%),#101b2d}
+.batchHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#saveBatch{color:#062630;background:var(--mint);border-color:transparent}
+#saveBatch:is(:hover,:focus-visible){background:#a4ffeb}
+.batchFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.batchFacts>div{border:1px solid #293e59;border-radius:12px;padding:14px;background:#0a1423}
+.batchFacts strong{display:block;margin:5px 0;color:var(--mint);font-size:18px}
+.batchFacts .pending,#batch .batchCaution{color:var(--amber)}
+#batch p{font-size:14px}
+#batch .batchCaution{margin-bottom:6px}
+#batch .batchIssues{padding:10px 0;margin:6px 0;border-top:1px solid #284059}
+#batch .batchIssues summary{color:#b6dafe}
+#batch .batchIssues p{margin-top:5px;color:#e0e9f7}
+@media(max-width:720px){
+ #batch{padding:14px}
+ .batchFacts{grid-template-columns:1fr;gap:7px}
+ .batchFacts>div{padding:10px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+ .batchFacts strong{font-size:15px;margin:0}
+ .batchFacts p{width:100%}
+ .field:not(.recorded) .art{display:none}
+ .field:not(.recorded) .hero{grid-template-columns:1fr}
+}
+.batchWork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px}
+.batchWork>p{grid-column:1/-1}
+.batchWork>div{display:grid;grid-template-columns:42px 1fr;gap:1px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,#382331,#151e33);color:#ffa08e}
+.batchWork>div+div{background:linear-gradient(120deg,#2d2753,#141e32);color:#c2adff}
+.batchWork span{grid-row:span 2}
+.batchWork svg{display:block;width:100%}
+#batch .batchWork div p{color:#e4e9fa;font-size:13px}
+@media(max-width:780px){.batchWork{grid-template-columns:1fr}}

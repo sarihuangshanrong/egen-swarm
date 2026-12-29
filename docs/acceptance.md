@@ -1073,7 +1073,8 @@ Confirm there is no decision or launch. Do not share a code publicly.
 | Withdrawn | The owner of the pending first check withdraws before the deadline. Verify their receipt. |
 | Denied | Deny the first request. Verify its receipt and zero launches. |
 
-Run `npm run review:owners -- <folder>` on the requester machine.
+Use the [browser](#preparing-an-owner-packet-in-the-browser) or
+run `npm run review:owners -- <folder>` on the requester machine.
 The command writes a new local packet under `.local/`. Its start time
 is the review time. Keep the individual exports separate. Missing,
 repeated and unusable cases leave the set incomplete. An unexpected
@@ -1130,6 +1131,49 @@ Keep identities and supporting records private. After a disclosure
 review, the redacted copy can be evaluated in `docs/evidence` by
 `npm run progress`. The digest detects mismatched records. It
 does not authenticate authors or certify their statements.
+
+### Preparing an owner packet in the browser
+
+1. In the requester tab choose **Save outcome · JSON** before clearing
+   each room. Include stops and failed attempts. Keep one final file
+   per attempt in a dedicated directory. Leave all keys, exchange
+   folders, billing files and private records outside it.
+2. Select **Review saved rooms together** on the requester page.
+   It opens a new tab without sending any room information. Direct
+   addresses are `/review#en-field` and `/review#zh-field` on the
+   owner server or local desk. For offline use open the [reader
+   kit](#running-the-30-second-review) file `reader-en.html#en-field`
+   or `reader-zh.html#zh-field` in a new tab.
+3. Choose **Open JSON files** and select the individual outcomes
+   together. Keep packet files separate. The page accepts up to 100
+   files and 5 MiB total. For one outcome, scroll past its story to
+   find the save control. Saved HTML snapshots remain read-only.
+4. Check the names beside drafts, challenges and check starts.
+   Only public contributor slots count. A launch can still lack a
+   result. The names describe the roles recorded in the exercise.
+   They cannot tell which person operated a client or paid a bill.
+   Repeated inputs count repeatedly. Open the missing and repeated
+   cases to see the enrollment order and original row numbers.
+5. Select **Save set · JSON**. Incomplete sets can be saved. Keep
+   them with the original files for private review. The download
+   retains every outcome in the order the browser supplied it and adds
+   a review timestamp, totals and a digest. File names and an operator
+   attestation are excluded. Opening an existing packet for comparison
+   never repackages it. Clearing the page removes the selection.
+
+**What do the counts mean?** The top panel checks the ten scenarios
+across all selected files using the same rule as `review:owners`.
+The tables compare coverage within each configuration. For example,
+two groups with five complementary cases each can cover the full set
+without sharing a single case. [The mixed controls](evidence/README.md#can-ten-files-still-miss-a-case)
+show both outcomes. For a matched comparison, reopen the separate
+[packets](#comparing-owner-cases) and inspect each group.
+
+Missing prices leave the total unknown. A mixed set points to each
+group's own source. A gateway estimate includes failed attempts
+and needs checking against actual charges. The page cannot certify
+independent operation or resolve a dispute. Use the [maintainer
+procedure](#reviewing-the-owner-exercise) before recording a review.
 
 ### Saving one collaboration
 

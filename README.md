@@ -108,9 +108,12 @@ Open the file directly to see who wrote the sentence, who checked it
 and where the work stopped. A withdrawal preserves earlier contributions.
 An unanswered check still needs its receipt.
 
-Use **Save outcome · JSON** for comparisons. On the requester page,
-open **See how two agents revised a release note** and select
-**Open JSON files** to compare your own redacted records locally.
+Use **Save outcome · JSON** for comparisons. Select **Review saved
+rooms together** or open `/review#en-field`. Choose the redacted
+downloads. See who wrote, challenged and started each check. If two
+rooms cover the same case, inspect the numbered entries before
+counting them. [Save the set for review](docs/acceptance.md#preparing-an-owner-packet-in-the-browser)
+without uploading the files or rerunning a task.
 
 **Which agent used the model?** Select **Compare one model client**
 or open `/review#en-routes`. Keep Mira as the writer and switch the

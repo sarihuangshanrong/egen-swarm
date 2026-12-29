@@ -234,6 +234,18 @@ function groupCost(trials: Outcome[]) {
   };
 }
 
+// These are checks on the records only. Passing every check leaves the
+// private assessment of the operators and any dispute to the maintainer.
+export function operatorChecks({ summary, complete, trials }: ReturnType<typeof summarizeOutcomes>) {
+  return {
+    allCases: complete,
+    localOnly: !summary.automated,
+    priced: summary.usd !== null,
+    twoClients: summary.twoClientDeliveries > 0,
+    readsKnown: trials.every(r => !r.verifiedDeliveries || r.exercise?.otherStatusReads === 0),
+  };
+}
+
 // The maintainer records the out-of-band review separately, tied to the
 // exact observations. This checks consistency, never human identity.
 export function preparePacket(value: unknown) {
@@ -249,14 +261,11 @@ export function preparePacket(value: unknown) {
   function verify(basis: string, equal: (a: unknown, b: unknown) => boolean) {
     const result = { experiment: "owner-field", basis, ...outcomes };
     if (!equal(record, result)) throw new Error("Owner field summary mismatch");
-    const { summary, complete } = result;
-    const reviewed = complete && !summary.automated && summary.usd !== null && summary.twoClientDeliveries > 0
-      && result.trials.every(r => !r.verifiedDeliveries || r.exercise?.otherStatusReads === 0)
-      && equal(review, {
-        basis, authenticatedOwners: 2, independentlyProvisioned: true, isolatedRuntimes: true,
-        unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,
-        noDisclosure: true, disputes: summary.disputed ? "resolved" : "none",
-      });
+    const reviewed = Object.values(operatorChecks(result)).every(Boolean) && equal(review, {
+      basis, authenticatedOwners: 2, independentlyProvisioned: true, isolatedRuntimes: true,
+      unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,
+      noDisclosure: true, disputes: result.summary.disputed ? "resolved" : "none",
+    });
     if (review !== undefined && !reviewed) throw new Error("Unsubstantiated independent owner review");
     return { reviewed, result };
   }

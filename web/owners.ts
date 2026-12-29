@@ -990,6 +990,10 @@ function outcomeControls() {
   button(record, "report", say("Save outcome · JSON", "保存协作记录 · JSON"), () => post("report", null), "secondary");
   add(record, "p", say("Open HTML directly or use JSON for comparison. Both include public roles, checks, usage and reviews. No keys, private messages or signed codes.",
     "双击 HTML 查看本次协作，JSON 可用于多次对照。两者含公开分工、检查、用量和复核情况，不含密钥、私人消息或签名码。"));
+  const field = add(record, "a", say("Review saved rooms together ↗", "汇总已保存的房间记录 ↗"), "fieldLink");
+  field.href = "/review#" + (zh ? "zh" : "en") + "-field";
+  field.target = "_blank";
+  field.rel = "noopener noreferrer";
   button(main, "close", say("End and clear room", "结束并清除房间"), () => post("close", null), "remove");
 }
 // A key in a field has not been authenticated or enrolled.

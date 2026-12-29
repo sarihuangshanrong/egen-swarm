@@ -1465,3 +1465,18 @@ Feature: Finding work and keeping commitments without a lead
     When another reader sees only the unanswered first check
     Then no browser result or draft is attributed to either member
     And a saved single example contributes one observation without adding gaps to earlier sessions
+
+  @ES-06 @ES-09 @ES-21
+  Scenario: A requester prepares one review from saved rooms without uploading them
+    Given the requester selected ten saved room outcomes from two configurations
+    And both configurations contain an expiry with Jules first
+    And neither contains the corresponding denial
+    When the requester prepares an owner review offline
+    Then the missing denial and both expiry positions appear together
+    And the saved packet preserves all ten attempts in selection order
+    And only attributed drafts, challenges and check starts count toward a member
+    And a check start alone cannot confirm a result
+    And unknown device usage gives no combined price
+    And no operator review is created
+    When the requester opens the resulting packet or clears the selection
+    Then the earlier export action is unavailable

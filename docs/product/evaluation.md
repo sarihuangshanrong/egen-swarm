@@ -5023,3 +5023,57 @@ then add each single example twice. Require the older groups to
 stay identical and exactly 12 attempts across four sessions.
 A later conflicting answer must invalidate the entire input.
 Allow 10 seconds for the three CLI calls. Never use reader data.
+
+### Can a requester prepare the owner review in the browser?
+
+Start at `3b6287c`. Try to save an owner-field packet with no
+terminal from the ten recorded rules outcomes. Compare offline
+Chrome at 1280 px in English and 320 px in Chinese with the existing
+`review:owners` command and its packet verifier. Use only public
+room fixtures, including the ten scripted device cases, missing
+prices, an interrupted attempt, repeated rows, interleaved routes
+and the same rows in reverse order. Use the browser's selection
+order for the comparison. Permit 30 s per language for focused
+controls. No new rooms, paid requests or operator attestations.
+
+Reject a packet if it drops or reorders an attempt, changes any
+owner feedback or price, substitutes zero for unknown usage, or
+earns an independent review. Show the difference between ten cases
+across the set and per-configuration coverage. Distinguish missing
+prices, incomplete reads, automated signers and the need for human
+verification. Disputed receipts still require investigation. Fail
+on additional network activity, horizontal overflow, file names
+in exports, or if examples, signed-off packets, snapshots, stale
+selections or invalid inputs can produce a new packet.
+
+The first positional mix gave a repeated reverse expiry and a
+missing reverse denial. Retain it. Identify both cases and the
+original row numbers of repeated entries in the browser. Then
+match by case when constructing the complete mixed control. The
+ten files in that control cover the set once and share no case
+between the two groups. Preserve both statements on screen.
+
+Check the generated file with the ordinary owner review command
+on two directories of ten numbered, publicly recorded outcomes.
+One uses the archived scripted device cases. The other is the
+positional mix above. Compare every field except the timestamp
+against the browser download. Check both directions of the
+round trip, the normal and incomplete exit codes, and the same
+views at 320 and 1280 px in Chinese. Allow 30 s per width.
+
+The initial view had no overview of who did the work. Neither
+ten-case baseline has contributor slots. Compare them with the
+ten archived OpenClaw outcomes where the author also launched
+the first check in one reverse-order case. Count only recorded
+drafts, objections and check starts. Require distinct first and
+second launch counts, explicitly mark incomplete attribution
+and never infer actors from client routes. Keep every row. Check
+that an unresolved launch cannot become a confirmed result.
+
+After the full run, check the requester link itself with fresh
+synthetic keys and no enrollment, once per language on temporary
+owner services. Allow 30 s per language. Opening the second tab
+must not add a POST, send a referrer, copy the original room or
+grant access to the opener. Choose the ten public OpenClaw
+recordings from the local example kit. The new tab must export
+the original trial basis offline. Close each temporary room.

@@ -12,7 +12,8 @@ import { deskUsage } from "../../scripts/desk-usage.ts";
 import { zcodeModel } from "../../src/magpie.ts";
 import { startOwners } from "../../scripts/owners.ts";
 import { readerKit } from "../../scripts/prepare-readers.ts";
-import { compareOwners, ownerField } from "../../scripts/owner-field.ts";
+import { compareOwners, ownerField, reviewedField } from "../../scripts/owner-field.ts";
+import { caseId } from "../../scripts/owner-observations.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
 for (const outcome of ["accept", "deny", "wait", "interrupted", "pause"] as const) {
@@ -363,6 +364,8 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
   const snapshot = async (phase: string, expected: RegExp) => {
     const before = [posts, choices.length, calls.length], start = performance.now();
+    assert.equal(await host.getAttribute("#fieldLink", "href"), "/review#en-field");
+    assert.equal(await host.getAttribute("#fieldLink", "rel"), "noopener noreferrer");
     const download = host.waitForEvent("download", { timeout: 9000 });
     await host.locator("#playback").press("Enter");
     const file = await download;
@@ -385,6 +388,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
     assert.equal(payload.snapshot[0].phase, phase);
     assert.doesNotMatch(JSON.stringify(payload), /Mira|Jules|Owner-[AB]\b|[0-9a-f]{64}|message|ticket|signature|receipt|prompt|token|MCowBQ/i);
     assert.equal(await page.locator("button:visible").count(), 1);
+    assert.equal(await page.locator("#saveBatch").count(), 0);
     assert.equal(await page.locator("form,textarea,a").count(), 0);
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
     await page.click("#language");
@@ -1344,6 +1348,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     await page.waitForSelector("article:nth-of-type(2)");
     assert.equal(await page.locator(".unclassified").count(), 0);
     type Packet = ReturnType<typeof ownerField> & { started: string };
+    assert.equal(await page.locator("#saveBatch").count(), 0);
     const fixture = (name: string): Packet => JSON.parse(readFileSync(join(import.meta.dirname,
       "../../docs/evidence/2026-12-28-coverage-" + name + ".json"), "utf8"));
     const rules = fixture("rules"), devices = fixture("devices");
@@ -1567,6 +1572,9 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.ok(await fits());
     const interrupted = { ...failed, checks: { clean: disputed.checks.clean, workaround: failed.checks.clean, missing: 1 },
       draft: { ...failed.draft, challenged: true }, contributors: { draft: 1, clean: 1, challenge: 0, workaround: 0 } };
+    await pick(interrupted, disputed);
+    assert.match(await page.locator(".batchWork>div").first().innerText(), /Mira[\s\S]*(Retests started|发起复测) 1/);
+    assert.match(await page.innerText("#batch"), /Verified deliveries 1|1 次核验交付/);
     await pick(interrupted);
     assert.match(await work.innerText(), /run\/42.*(No confirmed result|尚未确认结果)/s);
     assert.doesNotMatch(await work.innerText(), /run\/43|v2|Accepted locally|已在本机验收/);
@@ -1668,6 +1676,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     await pick({ ...reviewed, review });
     assert.equal(await page.locator("article").count(), 2);
     assert.match(await content(), /Operator review recorded|已附人工评审/);
+    assert.equal(await page.locator("#saveBatch").count(), 0);
     assert.match(await page.innerText("#headline"), /0\/10/);
     const reordered = { started: rules.started, ...ownerField(local.slice().reverse()), review };
     for (const records of [[sample(2, 1, "unchecked")], [sample(2, 0, "private-value")], [sample(0, 0, "checked")],
@@ -1700,6 +1709,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     }, disputed);
     assert.ok(await page.isHidden("#results"));
     assert.equal(await page.locator("article").count(), 0);
+    assert.equal(await page.locator("#saveBatch").count(), 0);
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
     assert.deepEqual(unexpected, []);
     t.diagnostic(JSON.stringify({ width, ms: Math.ceil(performance.now() - begin), unexpected: unexpected.length }));
@@ -1972,5 +1982,108 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     await fit(observer);
     assert.deepEqual(unexpected, []);
     t.diagnostic(JSON.stringify({ lang, width, elapsedMs: Math.ceil(performance.now() - started), unexpected }));
+  });
+}
+
+for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
+  test("Requester prepares an owner packet offline / " + lang, { timeout: 30_000 }, async t => {
+    const dir = mkdtempSync(join(tmpdir(), "egen-field-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "reader.html");
+    writeFileSync(file, readerKit()[lang === "zh" ? "reader-zh.html" : "reader-en.html"]);
+    const browser = await testBrowser(t);
+    const page = await browser.newPage({ viewport: { width, height: 840 } });
+    await page.context().setOffline(true);
+    page.setDefaultTimeout(4000);
+    const unexpected: string[] = [];
+    page.on("request", r => { if (!r.url().startsWith("file:")) unexpected.push(r.method()); });
+    page.on("pageerror", e => unexpected.push(e.name));
+    const start = performance.now();
+    await page.goto(pathToFileURL(file).href + "#" + lang + "-field");
+    assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
+    assert.ok(await page.isVisible("#choose"));
+    const save = page.locator("#saveBatch");
+    assert.equal(await save.count(), 0);
+    const set = async (values: unknown[]) => {
+      await page.setInputFiles("#files", values.map((value, i) => ({ name: "private-name-" + i + ".json",
+        mimeType: "application/json", buffer: Buffer.from(JSON.stringify(value)) })));
+      await page.waitForFunction(() => !document.getElementById("results")!.hidden
+        || /Could not verify|未通过/.test(document.getElementById("message")!.textContent!));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.doesNotMatch(await page.innerText("main"), /private-/);
+    };
+    const rows = (name: string): ReturnType<typeof ownerField>["trials"] =>
+      JSON.parse(readFileSync(join(import.meta.dirname, "../../docs/evidence/2026-12-" + name + ".json"), "utf8")).trials;
+    const rules = rows("28-coverage-rules"), devices = rows("28-coverage-devices");
+    const paused = rows("29-retest-live"), interrupted = rows("29-device-interruptions");
+    const exportSet = async (trials: unknown[]) => {
+      await set(trials);
+      const pending = page.waitForEvent("download");
+      await save.press("Enter");
+      const file = await pending;
+      assert.match(file.suggestedFilename(), /^owner-field-.*\.json$/);
+      const raw = readFileSync(await file.path(), "utf8");
+      assert.doesNotMatch(raw, /private-|token|secret|MCow|signature|https?:|file:/i);
+      const packet = JSON.parse(raw);
+      assert.deepEqual(packet, { started: packet.started, ...ownerField(trials) });
+      assert.equal(reviewedField(packet).reviewed, false);
+      assert.match(await page.innerText("#batch"), /Unverified|尚未核实/);
+      return packet;
+    };
+    const a = await exportSet(rules);
+    assert.match(await page.innerText("#batch"), /All ten cases|十个场景齐全/);
+    assert.equal(await page.locator(".batchWork b").count(), 0);
+    assert.match(await page.innerText(".batchWork"), /0\/10/);
+    const credited = await exportSet(rows("29-single-openclaw-live"));
+    assert.equal(credited.summary.verified, 4);
+    assert.match(await page.innerText("#batch"), /USD 0\.002486/);
+    const work = page.locator(".batchWork>div");
+    assert.match(await work.first().innerText(), /Mira[\s\S]*5.*2.*1.*2/);
+    assert.match(await work.last().innerText(), /Jules[\s\S]*5.*2.*3.*2/);
+    const b = await exportSet(devices.toReversed());
+    assert.equal(compareOwners([a, b]).sharedOnce.length, 10);
+    await set([a, b]);
+    assert.equal(await save.count(), 0);
+    assert.match(await page.innerText("#headline"), /10\/10/);
+    // The two archived orders differ in the last two rows. Keep the
+    // positional mix as a counterexample, then match by public case.
+    const positional = await exportSet(rules.map((r, i) => i % 2 ? devices[i] : r));
+    assert.deepEqual(positional.summary.repeated, ["reverse/expired"]);
+    assert.deepEqual(positional.summary.missing, ["reverse/denied"]);
+    const issues = await page.innerText(".batchIssues");
+    assert.match(issues, /Jules.*(Expiry|超时).*9.*10/);
+    assert.match(issues, /Jules.*(Denial|拒绝).*(Missing|缺记录)/);
+    const mixed = rules.map((r, i) => i % 2 ? devices.find(d => caseId(d) === caseId(r)) : r);
+    assert.ok((await exportSet(mixed)).complete);
+    assert.match(await page.innerText("#batch"), /mixes configurations|含多种配置/);
+    assert.match(await page.innerText("#headline"), /0\/10/);
+    const extra = await exportSet([rules[0], ...interrupted, ...paused, rules[0]]);
+    assert.equal(extra.summary.disputed, 2);
+    assert.match(await page.innerText(".batchWork"), /1\/10/);
+    assert.equal(extra.summary.invalid, 8);
+    assert.match(await page.innerText("#batch"), /Repeated cases|重复场景/);
+    const partial = structuredClone(paused[1]!);
+    partial.inference.matched--;
+    partial.inference.usd = partial.inference.usdPerVerifiedDelivery = null;
+    const incomplete = await exportSet([partial, rules[1]]);
+    assert.equal(incomplete.summary.usd, null);
+    assert.match(await page.innerText("#batch"), /1 unpriced|1 份费用未知/);
+    await page.click("#language");
+    assert.match(await page.innerText("#batch"), lang === "zh" ? /Total unknown/ : /总费用未知/);
+    const stale = await save.elementHandle();
+    assert.ok(stale);
+    await page.click("#clear");
+    assert.equal(await save.count(), 0);
+    let downloads = 0;
+    page.on("download", () => downloads++);
+    await stale.evaluate(button => (button as HTMLButtonElement).click());
+    for (const invalid of [[rules[0], b], [{ ...rules[0], secret: "private-data" }], [{ ...a, review: {} }]]) {
+      await set(invalid);
+      assert.ok(await page.isHidden("#results"));
+      assert.equal(await save.count(), 0);
+    }
+    assert.equal(downloads, 0);
+    assert.deepEqual(unexpected, []);
+    t.diagnostic(JSON.stringify({ lang, width, packets: 7, ms: Math.ceil(performance.now() - start), unexpected }));
   });
 }

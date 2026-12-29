@@ -103,6 +103,84 @@ two simulated submissions cost USD 0.002 in the fixture. With zero
 verified deliveries, the unit cost is undefined. This separate repeat
 does not replace the miss or enter the ten-case groups.
 
+## Can ten files still miss a case?
+
+**Both copies of the expiry had Jules joining first. The denial
+with Jules first was missing.** The [browser review](../acceptance.md#preparing-an-owner-packet-in-the-browser)
+shows the two expiry positions together, rows 9 and 10. Keep both
+until the owners have checked what happened. All ten files remain
+in the download.
+
+At `3b6287c` Chrome showed ten of ten [rules cases](2026-12-28-coverage-rules.json)
+in 135 ms at 1280 px in English and 74 ms at 320 px in Chinese.
+Neither view offered to save the set. The [test plan](../product/evaluation.md#can-a-requester-prepare-the-owner-review-in-the-browser)
+compares the new download against the same records in the CLI.
+
+The first browser tests passed both existing reader controls and
+failed both new mixed controls. They incorrectly assumed that
+[devices](2026-12-28-coverage-devices.json) and rules recorded
+the same cases in the same order. The last two rows were reversed.
+The first type check also found a possibly absent test button.
+The corrected tests check that the original button exists before
+clearing, then try the detached control. The positional mix stays
+as a counterexample. Matching by scenario instead produced ten
+unique cases overall and zero shared between configurations.
+Both corrected tests passed. Each downloaded six packets, including
+an incomplete price and two disputed results.
+
+### Whose work is in the file?
+
+The two older sets lack contributor slots. The reader left all
+roles unattributed. In the [OpenClaw set](2026-12-29-single-openclaw-live.json)
+all ten rows identify a writer. Mira and Jules each drafted five
+times, challenged twice and started two retests. Mira started one
+first check and Jules three. One reverse-order delivery had Jules
+write and start the first check. Order alone cannot assign a role.
+Only Mira used a model in this configuration. Jules followed rules.
+The wording, signing and acceptance were automated on one Mac.
+
+| Input | CLI status | Verified | Checks started / missing | Recorded room ms | Model USD per verified result |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Scripted devices | 0 | 4 | 8 / 12 | 367,274 | 0 simulated |
+| Positional mix of rules and scripted devices | 1 | 4 | 8 / 12 | 438,698 | 0 simulated |
+| OpenClaw with rules peer | 0 | 4 | 8 / 12 | 407,296 | 0.0006215 estimated |
+
+The positional mix reuses observations. Do not sum these rows.
+The Magpie estimate of USD 0.002486 includes stops. There were
+no new model requests, payments, browser checks of the app or
+operator decisions in this file exercise.
+
+### Comparing the downloads
+
+An initial two-folder round trip took 391 and 211 ms at 1280 and
+320 px. Adding a third folder initially stopped before Chrome
+because the local harness prefixed the recording name twice.
+With the corrected path the three-folder check passed. In the
+final Chinese layout it took 1,735 and 481 ms. All six browser
+downloads matched CLI output except for the timestamp. Chrome
+also read each CLI packet without offering to re-export it. Both
+tools kept the incomplete cases and withheld independent review.
+
+Node 22.19.0 passed the owner-field control and four browser tests.
+The final requester checks exported seven sets per language in
+459 ms in English and 451 ms in Chinese, with no unexpected network
+requests. Each test checked a reversed set, interleaved configurations,
+repeated outcomes, partial pricing, retained disputes and stale or
+invalid selections. These are automation times. No independent
+operators have assessed the workflow.
+
+Full acceptance on Node 26.15.0 passed 538 offline, 41 command
+and 73 browser tests in 270,569 ms without skips or cancellations.
+The prior timeout in reverse device order did not recur.
+
+In two further link checks we opened temporary requester rooms
+with synthetic keys and no enrollment. The new tab received one
+local document, no referrer, no opener and no selected outcomes.
+It added no POST requests. We went offline, selected the ten
+OpenClaw outcomes and verified the saved basis against the
+original. Both temporary rooms closed. The exercise took 611 ms
+in Chinese at 320 px and 607 ms in English at 1280 px.
+
 ## Seven deliveries or eleven?
 
 The [first four rooms](2026-12-29-single-client.json) also appear

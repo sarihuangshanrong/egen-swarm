@@ -1457,6 +1457,16 @@ Retest Full acceptance on Node 26.15.0 passed 538 offline, 41 command and 71 bro
 
 Gap These reading observations were scripted. There are no independent reader results or independent owner runs. The earlier spontaneous wait and the priced Jev comparison remain open.
 
+Observed At 3b6287c the browser showed ten of ten rooms but offered no way to prepare the file for review. The first mixed test then failed in both languages. Alternating by row position took the reverse expiry twice and missed the reverse denial. A type check also flagged the test's possibly absent button.
+
+Decision Add [browser packet preparation](acceptance.md#preparing-an-owner-packet-in-the-browser) to the requester. Keep every validated room in selection order. Show recorded contributions, starts, costs and operator evidence separately. Report repeated scenarios by their original positions. Share the checks with the existing review verifier and leave attestation to the maintainer.
+
+Retest The [positional mix](evidence/README.md#can-ten-files-still-miss-a-case) identifies rows 9 and 10. Matching by scenario covered the ten cases once with zero shared between groups. Node 22.19.0 passed the owner-field check and four browser controls. The final three-folder round trip matched the CLI except for the timestamp in both layouts. The recorded OpenClaw roles showed one first check started by Mira and three by Jules. The two older sets lacked attribution.
+
+Retest Node 26.15.0 passed 538 offline, 41 command and 73 browser tests with no skips or cancellations. The requester link opened a separate tab in both languages. Neither opening added a POST or carried a referrer. Both offline downloads matched the earlier OpenClaw basis.
+
+Gap None of the packet checks establishes distinct operators, independently observed choices, actual charges or unaided reader comprehension. Device prices remain unknown to the requester. The spontaneous retest gap and priced Jev comparison still need separate evidence.
+
 Next Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
