@@ -281,6 +281,14 @@ Feature: Finding work and keeping commitments without a lead
     And they show the first failure and a retest with no confirmed result
     And no revised draft, acceptance or additional dispatch appears
 
+  @ES-07 @ES-09
+  Scenario: A requester leaves a comparison while a report is on its way
+    Given a stopped review has requested a fresh comparison
+    When the requester switches language before a conflicting report arrives
+    Then a fresh comparison is available immediately in the new language
+    And the old response cannot replace the new result
+    And clearing the room during a comparison still returns to enrollment
+
   @ES-09 @ES-19
   Scenario: A stopped room report disagrees about who launched a retest
     Given the saved public steps credit Jules with starting the retest

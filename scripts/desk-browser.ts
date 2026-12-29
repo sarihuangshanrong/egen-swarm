@@ -6,10 +6,18 @@ import type { Check } from "../src/sandbox.ts";
 export type BrowserResult = "empty-offline" | "cached-offline";
 export type BrowserCheck = (check: Check, signal: AbortSignal) => Promise<BrowserResult>;
 
+// Optional local timings record completed milestones since invocation.
+// Never record the origin, browser profile or page contents.
+export type BrowserMilestones = Partial<Record<"bound" | "launched" | "page" | "online" | "offline" | "recovered" | "closed", number>>;
+
 // Only this fixed demo app is tested. Each launch uses an ephemeral origin
 // and a fresh browser. A network failure alone is never proof of an empty cache.
-export const checkBrowser: BrowserCheck = async (check, signal) => {
+export async function checkBrowser(check: Check, signal: AbortSignal, timings?: BrowserMilestones): Promise<BrowserResult> {
   signal.throwIfAborted();
+  const start = performance.now();
+  const mark = (step: keyof BrowserMilestones) => {
+    if (timings) timings[step] = Math.ceil(performance.now() - start);
+  };
   const server = createServer((req, res) => {
     res.setHeader("Cache-Control", "no-store");
     if (req.url === "/") res.writeHead(200, { "content-type": "text/html" }).end("<title>Offline fixture</title>");
@@ -32,6 +40,7 @@ export const checkBrowser: BrowserCheck = async (check, signal) => {
     signal.addEventListener("abort", stopServer, { once: true });
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("No fixture origin");
+    mark("bound");
     const browser = await launchChrome(12_000);
     let closing: Promise<void> | undefined;
     const close = () => closing ??= browser.close();
@@ -39,10 +48,12 @@ export const checkBrowser: BrowserCheck = async (check, signal) => {
     signal.addEventListener("abort", stop, { once: true });
     try {
       signal.throwIfAborted();
+      mark("launched");
       const context = await browser.newContext({ serviceWorkers: "block" });
       signal.throwIfAborted();
       const page = await context.newPage();
       signal.throwIfAborted();
+      mark("page");
       page.setDefaultTimeout(6000);
       await page.goto("http://127.0.0.1:" + address.port);
       signal.throwIfAborted();
@@ -54,6 +65,7 @@ export const checkBrowser: BrowserCheck = async (check, signal) => {
         if (setup) await cache.put("/bundle", response);
       }, check === "workaround");
       signal.throwIfAborted();
+      mark("online");
       await context.setOffline(true);
       signal.throwIfAborted();
       const result = await page.evaluate(async () => {
@@ -69,20 +81,23 @@ export const checkBrowser: BrowserCheck = async (check, signal) => {
         return "cached-offline" as const;
       });
       signal.throwIfAborted();
+      mark("offline");
       await context.setOffline(false);
       signal.throwIfAborted();
       if (!await page.evaluate(async () => (await (await fetch("/bundle")).text()) === "demo-v1")) {
         throw new Error("Origin did not recover");
       }
       signal.throwIfAborted();
+      mark("recovered");
       return result;
     } finally {
       signal.removeEventListener("abort", stop);
       await close();
+      mark("closed");
       signal.throwIfAborted();
     }
   } finally {
     signal.removeEventListener("abort", stopServer);
     stopServer();
   }
-};
+}

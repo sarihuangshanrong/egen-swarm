@@ -13,7 +13,7 @@ import type { Page } from "playwright-core";
 import { testBrowser } from "./fixtures/test-browser.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { startOwners } from "../../scripts/owners.ts";
-import { checkBrowser } from "../../scripts/desk-browser.ts";
+import { checkBrowser, type BrowserMilestones } from "../../scripts/desk-browser.ts";
 import { ownerField } from "../../scripts/owner-field.ts";
 import type { Member } from "../../scripts/owner-choices.ts";
 
@@ -859,19 +859,43 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     let calls = 0;
     let onDispatch!: () => void;
     const dispatched = new Promise<void>(resolve => { onDispatch = resolve; });
-    let release!: () => void, cancelled = false, returned = false;
+    const elapsed = () => Math.ceil(performance.now() - started);
+    const approvalLimit = installed ? 22_000 : 8000;
+    const approval: { dispatchMs?: number; returnedMs?: number; failedMs?: number; waitMs?: number; visibleMs?: number } = {};
+    const browserMs: BrowserMilestones = {}, retestMs: BrowserMilestones = {};
+    if (active) t.after(() => t.diagnostic(JSON.stringify({ writer, checker, installed, approval, browserMs, retestMs, launches, calls })));
+    let release!: () => void, ready = false, cancelled = false, returned = false;
     const held = new Promise<void>(resolve => { release = resolve; });
     if (active) t.after(release);
     const app = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
+      if (active && scope === "clean") {
+        approval.dispatchMs = elapsed();
+        try {
+          const result = await checkBrowser(scope, signal, browserMs);
+          approval.returnedMs = elapsed();
+          return result;
+        } catch (error) {
+          approval.failedMs = elapsed();
+          throw error;
+        }
+      }
       if (active && scope === "workaround") {
         // Delay only delivery. A browser that has finished can no longer be stopped.
-        const observed = await checkBrowser(scope, signal).finally(onDispatch);
-        assert.equal(observed, "cached-offline");
-        signal.addEventListener("abort", () => { cancelled = true; }, { once: true });
-        await held;
-        returned = true;
-        return observed;
+        // A check deadline can precede browser teardown. Wake the test on
+        // cancellation too, without treating it as a completed observation.
+        signal.addEventListener("abort", () => { cancelled = true; onDispatch(); }, { once: true });
+        try {
+          const observed = await checkBrowser(scope, signal, retestMs);
+          assert.equal(observed, "cached-offline");
+          ready = true;
+          onDispatch();
+          await held;
+          returned = true;
+          return observed;
+        } finally {
+          onDispatch();
+        }
       }
       if (claim && scope === "workaround") {
         onDispatch();
@@ -883,7 +907,7 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     const browser = await testBrowser(t);
     const open = async (url: string) => {
       const page = await browser.newPage({ locale: "en-US", viewport: { width: reverse ? 320 : 1280, height: 840 } });
-      page.setDefaultTimeout(installed ? 22_000 : 8000);
+      page.setDefaultTimeout(approvalLimit);
       page.on("pageerror", error => errors.push(error.name));
       page.on("request", r => {
         if (new URL(r.url()).origin !== url) errors.push("unexpected request");
@@ -933,8 +957,15 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     await tester.click("#allow");
     await tester.locator("#allow").waitFor({ state: "detached" });
     if (active) {
-      await tester.click("#allow");
+      approval.waitMs = elapsed();
+      const allow = tester.locator("#allow");
+      await allow.waitFor({ state: "visible" });
+      approval.visibleMs = elapsed();
+      const remaining = approvalLimit - (approval.visibleMs - approval.waitMs);
+      assert.ok(remaining > 0);
+      await allow.click({ timeout: remaining });
       await dispatched;
+      assert.ok(ready && !cancelled, "The retest did not finish before withdrawal");
       let compareMs = 0;
       const reviewMs = await compareStoppedCheck(browser, host, pages, writer, checker, reverse, "checker", writer, async () => {
         const original = await outcome(host);

@@ -37,7 +37,9 @@ function button(parent: HTMLElement, id: string, label: string, task: () => unkn
   el.className = style;
   el.onclick = () => {
     if (busy || withdraw.disabled || delivering || stopping) return;
-    busy = el;
+    // This read owns only its button. A new view detaches its result,
+    // so switching language or clearing the room need not wait for it.
+    if (id !== "checkStopped") busy = el;
     el.disabled = true;
     const old = el.textContent;
     if (id === "clarify") el.textContent = say("Waiting for volunteers…", "正在等待成员自愿认领…");

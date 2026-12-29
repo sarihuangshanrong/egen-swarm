@@ -254,6 +254,35 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+At 4867534 one stopped retest timed out before the second approval
+appeared. Repeat both orders with the signer test and offline suite
+running, then without competing tests. Measure first dispatch, browser
+return, start of the second wait and first visibility of the approval
+control from the same origin. Include partial timings on failure.
+Keep eight seconds for visibility and action together in simulation,
+22 seconds on installed clients and 65 seconds per room. Fail on an
+extra launch or a missing approval. Use scripted choices only.
+
+In the same stopped task hold a read-only report across a language
+switch or room clearance. Both actions should work within one second
+without waiting for the report. Deliver conflicting data to the old
+read. Fail on a stale message, blocked next action, new approval or
+repeated launch. A fresh comparison must remain possible after the
+language switch. Keep five seconds for a read. Use no paid inference.
+
+After the recovery probe finished but browser shutdown stalled,
+try closing the completed fixture context explicitly before exiting
+Chrome. Keep the same concurrent work, clean profile and deadlines.
+Require the loopback listener to close even during teardown and no
+result before the browser closes. Recheck cancellation during cleanup.
+
+On this ten-core Mac the default test script overlaps both browser
+signer and device cases with the full offline suite. Repeat twice
+with four concurrent offline test files and the same two browser
+files, tests and deadlines. Compare time to approval and total check
+time. Count incomplete signer runs separately from scenarios they
+never reached. Keep all browser cleanup and isolation requirements.
+
 At 1c7c940 a changed contributor raises only a generic warning.
 In two simulated stopped retests, change one contributor per report
 read for the draft, first launch, challenge and retest. Reverse both

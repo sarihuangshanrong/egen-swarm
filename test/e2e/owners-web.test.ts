@@ -985,10 +985,11 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
           assert.match(await host.locator('#stoppedResult[data-status="' + status + '"]').innerText(), message);
         };
         await compare("same", /First launch still has no confirmed result/);
-        await host.route("**/room", route => {
+        const conflict = () => host.route("**/room", route => {
           assert.equal(route.request().postDataJSON()[0], "report");
           return route.fulfill({ json: { ...original, contributors: { ...original.contributors, clean: null } } });
         }, { times: 1 });
+        await conflict();
         await compare("different", /Records differ.*First launch.*Jules.*original receipt/);
         await compare("same", /Records match/);
         await loseResponse();
@@ -999,8 +1000,33 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.deepEqual(calls, ["clean"]);
         assert.deepEqual(choices, []);
         assert.deepEqual(errors, []);
-        await host.click("#close");
-        await host.locator("#start").waitFor();
+        for (const action of ["language", "close"]) {
+          await conflict();
+          await holdReply();
+          const before = posts;
+          const old = await host.locator("#checkStopped").elementHandle();
+          assert.ok(old);
+          await old.click();
+          await host.waitForFunction(() => !!Reflect.get(window, "releaseReply"));
+          assert.ok(await old.isDisabled());
+          const began = performance.now();
+          await host.click("#" + action, { timeout: 1000 });
+          const next = action === "language" ? 'html[lang="zh"] #checkStopped' : "#start";
+          await host.locator(next).waitFor({ timeout: 1000 });
+          const switchMs = Math.ceil(performance.now() - began);
+          assert.ok(switchMs < 1000);
+          if (action === "language") await compare("same", /记录一致.*首次启动/);
+          await releaseReply();
+          await host.waitForFunction(button => !(button as HTMLButtonElement).disabled, old);
+          await old.dispose();
+          assert.equal(posts - before, 2);
+          if (action === "language") assert.match(await host.innerText("#stoppedResult"), /记录一致/);
+          else assert.equal(await host.locator("#stoppedResult,#checkStopped").count(), 0);
+          assert.deepEqual(calls, ["clean"]);
+          assert.deepEqual(choices, []);
+          assert.deepEqual(errors, []);
+          t.diagnostic(JSON.stringify({ action, switchMs, checks: calls }));
+        }
         t.diagnostic(JSON.stringify({ outcome, checks: calls, wallMs: Math.ceil(performance.now() - start) }));
         continue;
       }

@@ -969,6 +969,11 @@ the contributor shown on the original page. It cannot decide who
 was right. If several fields differ, review the full record with
 both owners before relying on any of it.
 
+While the read is pending, try switching languages and comparing again.
+A response for the old page must not replace the new result. Clearing
+a stopped room during a read should return to enrollment without
+waiting for the report. Check that neither action starts another test.
+
 Compare the requester, both owners and the offline copy. Keep
 `run/42`, the challenge and the member who started the retest. Expect
 no `run/43`, revision or delivery. Read the outcome heading alone.

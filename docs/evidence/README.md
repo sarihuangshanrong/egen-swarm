@@ -2659,6 +2659,71 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Can a requester leave a comparison?
+
+At 4867534 a read occupied the shared action lock. Holding the
+response left the English page in place for the full 1,000 ms
+language test. The test stopped there, before trying clearance.
+With the lock confined to the read button, the [signer test](../../test/e2e/owners-web.test.ts)
+held conflicting reports past both actions. A new Chinese read
+matched before the earlier response arrived. Clearing the room
+returned to enrollment. Neither old response changed the new page.
+
+| Run reaching this case | Change language ms | Clear room ms | Case ms |
+| --- | ---: | ---: | ---: |
+| Signers alone | 43 | 61 | 2,655 |
+| Four offline workers, first | 41 | 60 | 3,073 |
+| Four offline workers, second | 42 | 58 | 2,902 |
+| Both browser tests, no offline suite | 40 | 65 | 2,553 |
+
+Each case had one launch, two missing checks, zero model choices and
+no verified delivery. Four other concurrent signer runs stopped in
+an earlier portable signing case and never reached this test. Two
+waited for a retest request and two for acceptance. Their missing
+counts are unknown. The earlier baseline with an ordinary report
+read took 2,518 ms and did not exercise interruption.
+
+## Where did the second approval wait?
+
+The [device rehearsal](../../test/e2e/owner-device.test.ts) records
+dispatch, browser return and first observed visibility of the next
+approval from the same clock. Browser milestones measure elapsed
+milliseconds since each launch. The table gives the wait from the
+first control disappearing to the second appearing, by writer.
+The limit was 8,000 ms including the click. A dash marks a timeout.
+
+| Simulated device pair | Mira ms | Jules ms | Concurrent offline and CLI check ms |
+| --- | ---: | ---: | ---: |
+| Default worker count | — | 3,330 | 65,563 |
+| Devices alone | 2,293 | 3,298 | None |
+| Browser milestones | — | 2,805 | 61,653 |
+| Close context first | — | 2,800 | 62,554 |
+| Observe process exit | 4,495 | 2,293 | 62,858 |
+| Sample slow shutdown | — | 2,808 | 63,865 |
+| Four offline workers, first | 3,434 | 3,870 | 70,673 |
+| Four offline workers, second | 3,381 | 2,288 | 72,377 |
+| Both browser tests alone | 2,793 | 2,805 | None |
+
+In the second instrumented failure Chrome had recovered connectivity
+after 1,299 ms, but shutdown had not finished at the cutoff. Explicit
+context closure finished after 1,729 ms and the same wait failed.
+During process observation one signer browser had closed its pipes
+at three seconds but exited at 12,841 ms. This differs from the old
+inherited output pipe issue. Sampling also perturbs timing. The
+sampled first launch returned after 5,732 ms and its approval still
+missed the limit. No single cause was established.
+
+All four waits that expired involved a single first launch. The
+second four-worker run lost one additional room to the 65-second
+limit after both launches. Its retest process took 60,009 ms to
+exit. No final report was available for those five interruptions.
+Thirteen of eighteen rooms completed the intended stop. Each kept
+one missing check after four choices and two launches. No stopped
+room delivered a verified draft. None used paid inference. Cost per
+verified delivery was undefined. We retained the normal worker count
+and browser cleanup. The test now wakes on cancellation and checks
+that an observation actually finished before requesting withdrawal.
+
 ## Which contribution needs verification?
 
 At 1c7c940 a changed contributor produced a generic warning. In
