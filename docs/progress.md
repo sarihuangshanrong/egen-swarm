@@ -1549,7 +1549,21 @@ Gap These controls used disposable signers and a scripted gateway. The previous 
 
 Observed In a [mixed sequence](evidence/README.md#where-did-the-retest-decision-stop) an earlier draft failure followed by a valid retest wait still left the summary ambiguous in both signing orders.
 
-Next Identify the affected public task on the requester page without exposing a member's private answer. Keep the original room outcome and grant limits. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Decision Group host-only failure counts by public task. Credit the first check only to the contributor recorded with run/42. Keep the original outcome, signatures and grant limits.
+
+Retest In [both signing orders](evidence/README.md#where-did-the-retest-decision-stop) a draft failure stayed beside drafting after a later wait. The requester recovered the first check and the outstanding retest in English and Chinese without another launch, approval or decision.
+
+Gap The saved report still has only a total. The checks do not measure comprehension. Independent participants and live priced comparisons remain outstanding.
+
+Observed The offline reader displayed the decision failure beside the unstarted retest. The report cannot identify which task was affected.
+
+Decision Explain the missing task detail in the reader without copying diagnostics into exports.
+
+Retest Both languages showed the limitation with the earlier lost-reply packet. Six installed-client controls from the staged ZIP identified the retest on the host. Neither observation established a cause for the earlier live failure.
+
+Retest A second failure at the retest produced two distinct local counts in both orders. The narrow requester page retained both after a lost reply. Only the total was exported.
+
+Next Check the same failure sequence across withdrawal. Confirm that the requester can tell which results survived, what stopped and whether a new invitation would need fresh consent. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

@@ -396,6 +396,8 @@ function decisionGaps(parent: HTMLElement, trial: Trial) {
   if (failed) counts.push(tr("Failed ", "失败 ") + failed);
   if (cancelled) counts.push(tr("Cancelled ", "取消 ") + cancelled);
   append(parent, "p", counts.join(" · "), "attention");
+  if (failed) append(parent, "p", tr("This report counts failed decisions without identifying the affected task.",
+    "这份报告只记录决策失败次数，无法确定失败发生在哪项任务。"));
   append(parent, "p", trial.draft.supported
     ? tr("Both browser checks returned. The incomplete decision still counts, so this room is outside the comparison.",
       "两次浏览器检查都有回执。未完成的决策仍计入总数，本次协作不纳入对照。")

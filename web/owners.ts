@@ -1234,6 +1234,9 @@ function requester() {
     add(details, "p", say("Room expires at ", "房间到期时间 ") + time(until));
     return;
   }
+  const issues = state.models?.issues;
+  const opening = view.work.draft.phase === "open" ? "draft" : view.work.clean.phase === "open" ? "clean" : "workaround";
+  const earlierOnly = phase === "failed" && !!issues?.length && !issues.some(row => row.scope === opening);
   const paused = state.models?.retestOnRequest && clarification?.scope === "workaround";
   add(main, "h2", {
     enroll: invitations.map(i => i.name).join(" · ") + say(" · Awaiting owner consent", " · 等待所有者签署"),
@@ -1241,38 +1244,52 @@ function requester() {
     review: view.work.draft.holder + say(" revised the draft", " 已修订草稿"), accepted: say("Draft accepted locally", "已在本地验收草稿"),
     stopped: say("Room stopped", "房间已停止"),
     idle: paused ? say("Review the first result", "先核对首次检查结果") : say("No further offers", "暂无人继续认领"),
-    failed: say("Decision unavailable", "未获得有效决策"),
+    failed: earlierOnly ? say("No further offers", "暂无人继续认领") : say("Decision unavailable", "未获得有效决策"),
   }[phase]);
   add(main, "p", say("Room expires at ", "房间到期时间 ") + time(until));
   folderStatus();
   if (paused) add(main, "p", say("You paused here. Neither agent has been asked to retest.", "已按你的设置暂停。尚未询问两位智能体是否愿意复测。"), "gap");
   else if (phase === "idle" || phase === "failed") {
-    const gap = view.work.draft.phase === "open" ? say("Draft the release note", "起草发布说明")
-      : describe(view.work.clean.phase === "open" ? "clean" : "workaround");
+    const gap = opening === "draft" ? say("Draft the release note", "起草发布说明") : describe(opening);
+    const checker = state.history.contributors?.clean;
+    const member = checker == null ? undefined : ["Mira", "Jules"][checker];
+    if (issues && member && state.history.checks.clean.observed && !state.history.checks.workaround.started) {
+      const result = add(main, "p", "", "confirmedCheck");
+      add(result, "strong", member);
+      result.append(say(" confirmed that first launch failed offline.", " 已确认首次离线启动失败。"));
+      add(result, "code", "run/42");
+    }
     const unclaimed = phase === "idle" && !clarification && state.history.evidenceRequests === "clean"
       && !state.history.checks.clean.started;
-    const incomplete = phase === "failed" && state.models?.failed && state.history.checks.clean.observed
+    const incomplete = phase === "failed" && !earlierOnly && state.models?.failed && state.history.checks.clean.observed
       && !state.history.checks.workaround.started;
-    add(main, "p", incomplete
+    add(main, "p", earlierOnly && opening === "workaround"
+      ? say("The first result still stands. No one claimed the retest. No automatic retry.",
+        "首次检查结果仍有效。复测尚未认领，不会自动重试。")
+      : incomplete
       ? say("A decision was incomplete. The first result still stands. The retest never started. No automatic retry.",
         "有一次决策未完成，首次检查结果仍有效。复测没有启动，不会自动重试。")
       : unclaimed ? say("Both agents were invited. No one took the first check. The browser never ran and there is no draft to approve. No automatic retry.",
         "已邀请双方，首次检查仍无人认领。浏览器未启动，没有待验收的初稿，也不会自动重试。")
       : say("Still open · ", "尚未认领 · ") + gap + say(". No automatic retry.", "。不会自动重试。"), "gap");
   }
-  const issues = state.models?.issues;
   if (issues) {
-    const lines: string[] = [];
-    function issue(count: number, en: string, cn: string) {
-      if (count) lines.push(say(en, cn) + " × " + count);
+    const task = { draft: say("Draft", "起草"), clean: say("First check", "首次检查"), workaround: say("Retest", "复测") };
+    const detail = {
+      setup: say("Stopped before sending the model request", "发送模型请求前已停止"),
+      exchange: say("No complete, valid model reply", "未收到完整有效的模型回复"),
+      choice: say("Model replied, but the client returned no valid offer or wait", "模型已回复，但客户端未返回有效的认领或等待选择"),
+      handoff: say("The room could not accept the client reply", "房间未能接收客户端的选择"),
+      timeout: say("The decision deadline passed", "决策已超时"),
+      unknown: say("Decision failed at an unknown step", "决策失败，环节未知"),
+    };
+    const box = add(main, "section", "", "decisionIssue");
+    for (const { scope, stage, count } of issues) {
+      const row = add(box, "p", "");
+      add(row, "strong", task[scope]);
+      row.append(" · " + detail[stage] + " ");
+      add(row, "span", "× " + count);
     }
-    issue(issues.setup, "Stopped before sending the model request", "发送模型请求前已停止");
-    issue(issues.exchange, "No complete, valid model reply", "未收到完整有效的模型回复");
-    issue(issues.choice, "Model replied, but the client returned no valid offer or wait", "模型已回复，但客户端未返回有效的认领或等待选择");
-    issue(issues.handoff, "The room could not accept the client reply", "房间未能接收客户端的选择");
-    issue(issues.timeout, "The decision deadline passed", "决策已超时");
-    issue(issues.unknown, "Decision failed at an unknown step", "决策失败，环节未知");
-    add(main, "p", lines.join(" · "), "decisionIssue");
   }
   if (clarification) {
     const note = add(main, "section", "", "evidence");

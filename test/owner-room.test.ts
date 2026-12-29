@@ -226,8 +226,7 @@ for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "handof
       const failed = condition !== "both-wait";
       const issues = room.state().models!.issues;
       if (failed) {
-        assert.equal(issues?.[condition === "handoff" ? "handoff" : "unknown"], 2);
-        assert.equal(Object.values(issues!).reduce((a, b) => a + b), 2);
+        assert.deepEqual(issues, [{ scope: "draft", stage: condition === "handoff" ? "handoff" : "unknown", count: 2 }]);
       } else assert.equal(issues, undefined);
       assert.equal(room.state().clarification, undefined);
       assert.equal(room.state().phase, failed ? "failed" : "idle");
@@ -344,6 +343,7 @@ for (const scenario of ["control", "offer", "reverse", "two gaps", "wait again",
     if (scenario === "wait again" || scenario === "failure") {
       assert.equal(result!.phase, scenario === "failure" ? "failed" : "idle");
       assert.equal(result!.models!.failed, Number(scenario === "failure"));
+      if (scenario === "failure") assert.deepEqual(result!.models!.issues, [{ scope: "clean", stage: "unknown", count: 1 }]);
       assert.equal(result!.pending, undefined);
       return;
     }
@@ -1153,8 +1153,7 @@ for (const reverse of [false, true]) {
       assert.equal(state.view.work.draft.holder, peer.name);
       assert.equal(refusals, Number(reverse));
       assert.equal(state.models!.failed, 1);
-      assert.equal(state.models!.issues?.timeout, 1);
-      assert.equal(state.models!.issues?.handoff, 0);
+      assert.deepEqual(state.models!.issues, [{ scope: "draft", stage: "timeout", count: 1 }]);
       assert.equal(state.pending!.name, slow.name);
       for (const scope of ["clean", "workaround"]) {
         const pending = room.state().pending!;

@@ -11,6 +11,7 @@ export class DecisionFailure extends Error {
   readonly stage: "setup" | "exchange" | "choice";
   constructor(stage: DecisionFailure["stage"]) {
     super("No usable decision");
+    if (stage !== "setup" && stage !== "exchange" && stage !== "choice") throw new Error("Unknown decision stage");
     this.stage = stage;
   }
 }

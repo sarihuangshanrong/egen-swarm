@@ -9,7 +9,9 @@ measurement and local continuity scenarios. It establishes no learning advantage
 ## Draft release notes
 
 - The requester can see [where a hosted decision stopped](acceptance.md#explaining-who-runs-the-check).
-  A model request can have a price even if no usable answer arrived.
+  Errors refer to drafting, the first check or the retest. The requester
+  can see who actually checked first launch even when a later decision
+  is missing. A request can have a price without a usable answer.
   A deliberate wait leaves the check open with no failure. The counts
   stay on the host and do not change saved reports.
 

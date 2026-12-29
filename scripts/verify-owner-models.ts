@@ -339,8 +339,7 @@ try {
     }
     assert.equal(models!.failed, Number(!!expectedIssue));
     if (expectedIssue) {
-      assert.equal(models!.issues?.[expectedIssue], 1);
-      assert.equal(Object.values(models!.issues!).reduce((a, b) => a + b), 1);
+      assert.deepEqual(models!.issues, [{ scope: "workaround", stage: expectedIssue, count: 1 }]);
       assert.doesNotMatch(JSON.stringify(room.report()), /"issues"|maybe/);
     } else assert.equal(models!.issues, undefined);
     assert.equal(reachedReview, !control && !halt && !negative);

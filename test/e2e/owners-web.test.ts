@@ -20,16 +20,18 @@ import { compareOwners, ownerField, reviewedField } from "../../scripts/owner-fi
 import { caseId } from "../../scripts/owner-observations.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
-for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specific", "both", "no-check", "solo", "solo-reverse", "incomplete", "unusable"] as const) {
+for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specific", "both", "no-check", "solo", "solo-reverse", "incomplete", "unusable", "earlier", "earlier-reverse", "double"] as const) {
   test("Requester invites a volunteer after a lost reply / " + outcome,
     { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
+      const double = outcome === "double";
+      const earlier = outcome === "earlier" || outcome === "earlier-reverse" || double;
       const pause = outcome === "pause" || outcome === "both";
       const incomplete = outcome === "incomplete" || outcome === "unusable";
       const solo = outcome === "solo" || outcome === "solo-reverse" || incomplete;
       const specific = outcome === "specific" || outcome === "both" || outcome === "no-check" || solo;
       const accepts = outcome === "accept" || pause || outcome === "specific" || solo;
-      const two = outcome === "wait" || pause || (specific && !solo);
-      const reverse = outcome === "deny" || pause || outcome === "solo-reverse" || incomplete, width = reverse ? 320 : 1280;
+      const two = earlier || outcome === "wait" || pause || (specific && !solo);
+      const reverse = double || outcome === "earlier-reverse" || outcome === "deny" || pause || outcome === "solo-reverse" || incomplete, width = reverse ? 320 : 1280;
       let confirmation = "";
       const a = owner("Mira"), b = owner("Jules");
       const [writer, peer] = reverse ? [b, a] as const : [a, b] as const;
@@ -45,6 +47,10 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
           return { remoteModel: zcodeModel, ...(invitation === "specific" && { invitation }), usage: deskUsage(async () => ""), async choose(runtime, input, _signal, count) {
             count();
             decisions.push(runtime + "/" + input.scope);
+            if (earlier && input.scope === "draft" && runtime === (reverse ? "openclaw" : "hermes")) {
+              throw new DecisionFailure("exchange");
+            }
+            if (double && input.scope === "workaround") throw new DecisionFailure("choice");
             if (incomplete && input.scope === "workaround") {
               throw new DecisionFailure(outcome === "unusable" ? "choice" : "exchange");
             }
@@ -144,8 +150,50 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
       });
       await submit(signed);
       await host.click("#recover");
+      if (earlier) {
+        await host.locator("#gap").waitFor();
+        assert.equal(await host.innerText("#confirmedCheck strong"), peer.name);
+        assert.match(await host.innerText("#confirmedCheck"), /first launch failed offline.*run\/42/s);
+        if (double) {
+          const lines = host.locator("#decisionIssue p");
+          assert.equal(await lines.count(), 2);
+          assert.match(await lines.first().innerText(), /^Draft · No complete, valid model reply × 1$/);
+          assert.match(await lines.last().innerText(), /^Retest · Model replied.*no valid offer or wait × 1$/);
+          assert.match(await host.innerText("#gap"), /decision was incomplete.*never started/i);
+          await host.click("#language");
+          assert.match(await lines.last().innerText(), /^复测 · 模型已回复/);
+          assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          const report = await savedOutcome(host);
+          assert.equal(report.decisions.failed, 2);
+          assert.doesNotMatch(JSON.stringify(report), /"issues"|exchange|choice/);
+          assert.equal(report.checks.missing, 1);
+          assert.equal(report.verifiedDeliveries, 0);
+          assert.deepEqual(checks, ["clean"]);
+          assert.equal(decisions.length, 4);
+          return;
+        }
+        assert.match(await host.innerText("#decisionIssue"), /^Draft · No complete, valid model reply × 1$/);
+        assert.match(await host.innerText("#gap"), /first result still stands.*No one claimed the retest/);
+        assert.match(await host.innerText("#main h2:first-of-type"), /No further offers/);
+        await host.click("#language");
+        assert.equal(await host.innerText("#confirmedCheck strong"), peer.name);
+        assert.match(await host.innerText("#confirmedCheck"), /首次离线启动失败/);
+        assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.match(await host.innerText("#decisionIssue"), /^起草 · 未收到完整有效的模型回复 × 1$/);
+        assert.match(await host.innerText("#gap"), /首次检查结果仍有效.*复测尚未认领/);
+        assert.deepEqual(checks, ["clean"]);
+        assert.equal(decisions.length, 4);
+        assert.equal(await host.locator("#accept,#request,#clarify").count(), 0);
+        const report = await savedOutcome(host);
+        assert.equal(report.decisions.failed, 1);
+        assert.equal(report.checks.missing, 1);
+        assert.equal(report.verifiedDeliveries, 0);
+        assert.doesNotMatch(JSON.stringify(report), /"issues"|exchange/);
+        return;
+      }
       if (incomplete) {
         await host.locator("#gap").waitFor();
+        assert.match(await host.innerText("#decisionIssue"), /^Retest · /);
         assert.match(await host.innerText("#gap"), /decision was incomplete.*never started/i);
         assert.match(await host.innerText("#decisionIssue"), outcome === "unusable"
           ? /Model replied.*no valid offer or wait × 1/ : /No complete, valid model reply × 1/);
@@ -1392,6 +1440,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
             assert.equal(await evidence.locator('[data-step="clean"]').getAttribute("data-member"), writer ? "Mira" : "Jules");
             if (writer) {
               assert.match(await evidence.innerText(), /retest never started|复测没有启动/);
+              assert.match(await evidence.innerText(), lang === "en" ? /without identifying the affected task/ : /无法确定失败发生在哪项任务/);
               assert.doesNotMatch(await evidence.innerText(), /run\/43|v2/);
             } else assert.match(await evidence.innerText(), /run\/43/);
             assert.ok(await fits());

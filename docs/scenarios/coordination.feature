@@ -1564,3 +1564,13 @@ Feature: Finding work and keeping commitments without a lead
     And a missing model before submission leaves two matched requests and an unknown total
     And a deadline followed by a refused fallback counts once
     And no diagnostic or raw answer enters shared activity or a saved report
+
+  @ES-03 @ES-05 @ES-09 @ES-21
+  Scenario: A failed draft choice does not explain every later gap
+    Given one draft decision failed and a peer offered a draft
+    And the first check contradicted that draft
+    When the retest choice is a valid wait
+    Then the requester sees the failure beside drafting and the retest as unclaimed
+    And a lost approval reply does not prompt another launch or another model choice
+    And the saved outcome retains one failure and one missing check without an agent diagnosis
+    And the offline reader says the report does not identify the affected task

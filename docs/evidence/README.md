@@ -475,6 +475,39 @@ decisions, one missing check and zero deliveries per room took 208
 and 157 ms. No model requests or measured charges. The requester
 could mistake an earlier error for a failed retest.
 
+**Correction at the requester.** Grouping the local counts by
+public task identified the draft exchange in both orders. The two
+simulated rooms took 150 and 138 ms. The four decisions, first
+check, missing retest, zero deliveries and zero model requests
+per room were unchanged. Cost per delivery remains undefined.
+
+A desktop and a 320 px browser lost the first approval reply.
+In both orders the host recovered the recorded checker and run/42,
+a draft error and an unclaimed retest. No extra approval or choice
+was sent. The scripted tests switched between English and Chinese.
+At 320 px the failure count initially broke onto two lines. Keeping
+the count together passed a second visual inspection. These checks
+cannot establish what a new reader understands.
+
+On Node 22.19 the new ZIP passed 13 targeted tests. The six
+installed-client repeats located every failure at the retest.
+Times in Hermes / OpenClaw order were 8,345 / 14,933 ms for no
+submission, 8,193 / 15,435 ms for a truncated reply and 8,264 /
+17,725 ms for an unusable choice. Request counts and fictional
+prices matched the table. Each missed one retest and delivered
+nothing. The offline reader now explains the missing task detail
+in both languages. Replaying the saved evidence took 2,746 ms at
+1280 px and 3,066 ms at 320 px with zero unexpected requests.
+
+Replacing the retest wait with an unusable reply produced two
+distinct local counts and only a total of two in the export. Both
+signing orders used four scripted decisions, one first check and no
+model requests. Each missed the retest and delivered nothing in 112
+and 94 ms respectively. A 320 px browser repeated the reverse order
+with a lost approval reply in 1,070 ms. It showed both tasks without
+another decision or launch. These simulated failures have no price
+per delivery.
+
 ## Who decides whether to retest?
 
 **Jules took the retest after the requester asked both agents.**

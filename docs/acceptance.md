@@ -1679,8 +1679,12 @@ objection and the first result without starting a second check.
 | `--case=incomplete` | The third request started. A complete model reply never arrived. | 3 |
 | `--case=unusable` | The model replied. The client supplied no valid offer or wait. | 3 |
 
-For a hosted room, read the failure counts on the requester page
-before closing it. They show where progress stopped. A stop before
+For a hosted room, read the requester page before closing it.
+Look at the task beside each failure. If **Draft** has an error
+and Jules confirmed that first launch failed offline, the first
+check still counts. An unclaimed retest has no second result.
+The name beside run/42 comes from the recorded check. No name
+is attached to an error. Counts show where progress stopped. A stop before
 submission could also mean the client failed to start. A missing
 choice after a reply cannot establish who caused it. A deadline or
 a rejected handoff has its own count. Cancellation is separate.

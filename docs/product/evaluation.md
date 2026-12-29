@@ -5272,3 +5272,9 @@ then waits on the retest. Use the same decision and check deadlines.
 Require one failed decision, a preserved objection, one open check,
 no delivery, no implicit extra decision and a clear distinction
 between the earlier error and the current opening. No model calls.
+
+Repeat the mixed sequence with an unusable retest answer in place
+of the wait in each order. Require two distinct local counts for
+four decisions and only the total in the report. Preserve one
+missing check and no delivery within the same deadlines. Keep this
+simulation separate from installed-client measurements.
