@@ -50,6 +50,9 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
     ...(deniedCheck && { deniedCheck }),
     verifiedDeliveries: Number(delivered),
     ...(devices && { devices: devices.routes }),
+    // With a single hosted client the count alone loses which route was configured.
+    // This public slot describes the grant, never a private choice or a charge.
+    ...(models?.members.length === 1 && { hostedMember: models.members[0] === "Mira" ? 0 as const : 1 as const }),
     decisions: devices ? { configuredClients: Object.keys(devices.routes).length, turns: devices.turns,
       failed: devices.failed, cancelled: devices.cancelled } : { configuredClients: models?.members.length ?? 0, turns: models?.turns ?? 0,
       failed: models?.failed ?? 0, cancelled: models?.cancelled ?? 0 },

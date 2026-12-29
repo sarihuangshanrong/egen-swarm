@@ -4710,3 +4710,51 @@ and the priced copy. Require two confirmations, both receipts and one
 delivery. Both later copies should show the owner update relative to
 the initial copy. Only the final copy should show a usage change.
 Use the synthetic ledger price of USD 0.001 per completion.
+
+### Which agent used the requester's client?
+
+At 0fc065b select only Mira or only Jules in a requester-funded room.
+Reverse enrollment for each selection. Keep the other agent on rules.
+Use installed OpenClaw and Hermes in temporary profiles, fresh local
+signers and Chrome. Allow 120 seconds per room. First use a scripted
+loopback provider that always offers, at a fixture price of USD 0.001
+per submission. Repeat after the change. Fail if the four reports
+form one cost group, if the reader infers the choice from who wrote
+the draft, or if a client is credited with generating the fixed text.
+Do not expose signatures, private choices, keys or request identifiers.
+
+Use the same four conditions once on authorized Magpie ZCode with
+the public opening prompt. Allow one invitation for each unfilled
+check. Count missing work, elapsed time, incomplete decisions and
+every submitted request. Use matched Magpie estimates only. Keep
+scripted controls separate. One scripted requester accepts a supported
+v2 and both local signers review it. No operator claim follows.
+
+Check both languages offline at 320 and 1280 px within 30 seconds
+per layout. Keep historical one-client exports readable with the
+member unknown. Do not assign them to either configuration. A
+missing cost must stay unknown. Check that changing one route
+cannot silently transfer the original maintainer review.
+
+For each single-client route extend the scripted control to recovery,
+expiry, withdrawal and denial in each enrollment order. Use the same
+fixture tariff. Keep each accepted control above once. Allow 180
+seconds for each real two-minute expiry and 90 seconds otherwise.
+Require one status read after the dropped reply and two launches
+per recovery. Denial and withdrawal need a verified receipt. Each
+stop must leave both checks unstarted and its cost in the group.
+Fail if the combined comparison loses a configuration, misses a case,
+or treats a scripted room as independent operation. Use no live calls.
+
+The first OpenClaw control with Jules enrolled first missed its
+180-second expiry target. Keep the original ten rows and repeat only
+that condition after the parallel browser suites exit. Measure time
+to the first approval separately. Retain the two-minute authorization
+window and 180-second room target. Record the repeat separately even
+if it succeeds.
+
+The Hermes fixture packet displays USD 0.017000000000000005 and
+USD 0.004250000000000001 due to addition order. In both offline
+layouts above, load both ten-room controls together. Expect USD
+0.017 total and USD 0.00425 per verified delivery for each. Fail
+if the display alters the saved totals or conceals a missing price.

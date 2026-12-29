@@ -171,6 +171,10 @@ details p{font-size:14px;margin:10px 0}
  .savedWork .decision{grid-template-columns:1fr;gap:14px}
 }
 body[data-snapshot] .actions{display:none}
+.choiceRoutes{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.choiceRoutes b{color:#ffac99}
+.choiceRoutes span+span b{color:#cab7ff}
+.choiceRoutes p{width:100%}
 .savedWork~.notes{margin-top:12px}
 .choices{display:flex;flex-wrap:wrap;gap:8px}
 .choices button[aria-pressed=true]{background:#18393e;border-color:var(--mint);color:var(--mint)}
@@ -230,3 +234,25 @@ body[data-snapshot] .actions{display:none}
 @media(max-width:480px){.reader fieldset button{padding:8px 6px}}
 .reader details{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#0e1829}
 .reader details p{margin:8px 0}
+.routeWriter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.routeWriter strong{margin-right:6px}
+.routeWriter button{padding:5px 14px}
+.routeCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.routeCards button{text-align:left;display:grid;grid-template-columns:54px 1fr;align-items:center;gap:3px 14px;background:linear-gradient(115deg,#352432,#111d32)}
+.routeCards button+button{background:linear-gradient(115deg,#30244f,#111d32)}
+.routeCards svg{width:100%;grid-row:span 3;color:#ff897b}
+.routeCards button+button svg{color:#b79bff}
+.routeCards span{font-weight:450;color:#c4daf8}
+.routeCards b{font-variant-numeric:tabular-nums;font-size:13px}
+.routeCards [aria-pressed=true],.routeWriter [aria-pressed=true]{border-color:var(--mint);box-shadow:0 0 14px #39ffcf15;color:var(--mint)}
+.routeSummary{margin:0 0 16px;font-size:14px}
+@media(max-width:850px){
+ .routeCards{grid-template-columns:1fr;gap:8px}
+ .routeCards button{grid-template-columns:36px 1fr;gap:2px 10px}
+}
+@media(max-width:430px){
+ .routeWriter strong{width:100%}
+ .routeCards button{font-size:13px;padding:9px}
+ .routeCards b{grid-column:1/-1;font-size:12px}
+ .routeCards svg{grid-row:span 2}
+}

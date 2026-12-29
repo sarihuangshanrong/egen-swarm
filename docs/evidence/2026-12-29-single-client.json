@@ -1,0 +1,284 @@
+{
+  "started": "2026-12-29T10:41:56.405Z",
+  "experiment": "owner-field",
+  "basis": "ebf611ddf5a824c78ad6d7771226b603a63e09f21d79f965f9a6b59a1629d1d0",
+  "trials": [
+    {
+      "format": "egen.owner-room.v1",
+      "task": "synthetic-offline-release",
+      "origin": "automated-gateway",
+      "independentOwners": "unverified",
+      "phase": "accepted",
+      "checks": {
+        "clean": {
+          "started": 1,
+          "observed": "run/42",
+          "unresolved": false
+        },
+        "workaround": {
+          "started": 1,
+          "observed": "run/43",
+          "unresolved": false
+        },
+        "missing": 0
+      },
+      "draft": {
+        "version": 2,
+        "challenged": true,
+        "supported": true,
+        "accepted": true
+      },
+      "contributors": {
+        "draft": 0,
+        "clean": 1,
+        "challenge": 1,
+        "workaround": 1
+      },
+      "elapsedMs": 9484,
+      "enrolled": 2,
+      "withdrawals": 0,
+      "exercise": {
+        "order": "forward",
+        "statusAfterClean": false,
+        "otherStatusReads": 0,
+        "withdrawnCheck": null,
+        "expiredCheck": null
+      },
+      "reviews": {
+        "confirmed": 2,
+        "disputed": 0
+      },
+      "verifiedDeliveries": 1,
+      "hostedMember": 0,
+      "decisions": {
+        "configuredClients": 1,
+        "turns": 1,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "inference": {
+        "attempts": 1,
+        "matched": 1,
+        "usageStatus": "checked",
+        "pricing": "gateway-estimate",
+        "usd": 0.000099,
+        "usdPerVerifiedDelivery": 0.000099
+      }
+    },
+    {
+      "format": "egen.owner-room.v1",
+      "task": "synthetic-offline-release",
+      "origin": "automated-gateway",
+      "independentOwners": "unverified",
+      "phase": "accepted",
+      "checks": {
+        "clean": {
+          "started": 1,
+          "observed": "run/42",
+          "unresolved": false
+        },
+        "workaround": {
+          "started": 1,
+          "observed": "run/43",
+          "unresolved": false
+        },
+        "missing": 0
+      },
+      "draft": {
+        "version": 2,
+        "challenged": true,
+        "supported": true,
+        "accepted": true
+      },
+      "contributors": {
+        "draft": 1,
+        "clean": 0,
+        "challenge": 0,
+        "workaround": 0
+      },
+      "elapsedMs": 37821,
+      "enrolled": 2,
+      "withdrawals": 0,
+      "exercise": {
+        "order": "reverse",
+        "statusAfterClean": false,
+        "otherStatusReads": 0,
+        "withdrawnCheck": null,
+        "expiredCheck": null
+      },
+      "reviews": {
+        "confirmed": 2,
+        "disputed": 0
+      },
+      "verifiedDeliveries": 1,
+      "hostedMember": 0,
+      "decisions": {
+        "configuredClients": 1,
+        "turns": 3,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "inference": {
+        "attempts": 3,
+        "matched": 3,
+        "usageStatus": "checked",
+        "pricing": "gateway-estimate",
+        "usd": 0.000628,
+        "usdPerVerifiedDelivery": 0.000628
+      }
+    },
+    {
+      "format": "egen.owner-room.v1",
+      "task": "synthetic-offline-release",
+      "origin": "automated-gateway",
+      "independentOwners": "unverified",
+      "phase": "accepted",
+      "checks": {
+        "clean": {
+          "started": 1,
+          "observed": "run/42",
+          "unresolved": false
+        },
+        "workaround": {
+          "started": 1,
+          "observed": "run/43",
+          "unresolved": false
+        },
+        "missing": 0
+      },
+      "draft": {
+        "version": 2,
+        "challenged": true,
+        "supported": true,
+        "accepted": true
+      },
+      "contributors": {
+        "draft": 0,
+        "clean": 1,
+        "challenge": 1,
+        "workaround": 1
+      },
+      "elapsedMs": 24061,
+      "enrolled": 2,
+      "withdrawals": 0,
+      "exercise": {
+        "order": "forward",
+        "statusAfterClean": false,
+        "otherStatusReads": 0,
+        "withdrawnCheck": null,
+        "expiredCheck": null
+      },
+      "reviews": {
+        "confirmed": 2,
+        "disputed": 0
+      },
+      "verifiedDeliveries": 1,
+      "hostedMember": 1,
+      "decisions": {
+        "configuredClients": 1,
+        "turns": 3,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "inference": {
+        "attempts": 3,
+        "matched": 3,
+        "usageStatus": "checked",
+        "pricing": "gateway-estimate",
+        "usd": 0.000409,
+        "usdPerVerifiedDelivery": 0.000409
+      }
+    },
+    {
+      "format": "egen.owner-room.v1",
+      "task": "synthetic-offline-release",
+      "origin": "automated-gateway",
+      "independentOwners": "unverified",
+      "phase": "accepted",
+      "checks": {
+        "clean": {
+          "started": 1,
+          "observed": "run/42",
+          "unresolved": false
+        },
+        "workaround": {
+          "started": 1,
+          "observed": "run/43",
+          "unresolved": false
+        },
+        "missing": 0
+      },
+      "draft": {
+        "version": 2,
+        "challenged": true,
+        "supported": true,
+        "accepted": true
+      },
+      "contributors": {
+        "draft": 1,
+        "clean": 0,
+        "challenge": 0,
+        "workaround": 0
+      },
+      "elapsedMs": 11047,
+      "enrolled": 2,
+      "withdrawals": 0,
+      "exercise": {
+        "order": "reverse",
+        "statusAfterClean": false,
+        "otherStatusReads": 0,
+        "withdrawnCheck": null,
+        "expiredCheck": null
+      },
+      "reviews": {
+        "confirmed": 2,
+        "disputed": 0
+      },
+      "verifiedDeliveries": 1,
+      "hostedMember": 1,
+      "decisions": {
+        "configuredClients": 1,
+        "turns": 1,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "inference": {
+        "attempts": 1,
+        "matched": 1,
+        "usageStatus": "checked",
+        "pricing": "gateway-estimate",
+        "usd": 0.000189,
+        "usdPerVerifiedDelivery": 0.000189
+      }
+    }
+  ],
+  "complete": false,
+  "summary": {
+    "attempts": 4,
+    "verified": 4,
+    "missingChecks": 0,
+    "launches": 8,
+    "elapsedMs": 82413,
+    "disputed": 0,
+    "confirmed": 8,
+    "usd": 0.001325,
+    "usdPerVerifiedDelivery": 0.00033125,
+    "automated": 4,
+    "twoClientDeliveries": 0,
+    "missing": [
+      "forward/recovered",
+      "forward/expired",
+      "forward/withdrawn",
+      "forward/denied",
+      "reverse/recovered",
+      "reverse/expired",
+      "reverse/withdrawn",
+      "reverse/denied"
+    ],
+    "repeated": [
+      "forward/accepted",
+      "reverse/accepted"
+    ],
+    "invalid": 0
+  }
+}

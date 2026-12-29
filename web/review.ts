@@ -6,7 +6,7 @@ import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, 
 
 type Report = ReturnType<typeof summarizeOutcomes>;
 type Group = ReturnType<typeof compareObservations>["groups"][number];
-type Example = "example" | "interruptions" | "zcode";
+type Example = "example" | "interruptions" | "zcode" | "routes";
 type Input = Example | "packets" | "rooms";
 type Review = ReturnType<typeof compareObservations> & { rows: Report["trials"][]; kind: Input; count: number };
 
@@ -37,7 +37,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -55,7 +55,7 @@ function portrait(parent: Element, index: number) {
 document.querySelectorAll(".art span").forEach(portrait);
 const ren = append(document.querySelector(".art")!, "span", "", "ren");
 ren.append((get("face-member") as HTMLTemplateElement).content.cloneNode(true));
-const amount = (usd: number | null) => usd === null ? tr("Unknown", "未知") : "USD " + usd;
+const amount = (usd: number | null) => usd === null ? tr("Unknown", "未知") : "USD " + Number(usd.toPrecision(12));
 const duration = (ms: number) => (ms / 1000).toFixed(3) + " s";
 const orders = ["forward", "reverse"];
 const members = ["Mira", "Jules"];
@@ -225,11 +225,100 @@ function showStory(rows: Trial[]) {
   buttons[0]?.click();
 }
 
+// This comparison belongs only to the four recorded, automated rooms.
+// An imported file cannot select this narrative or make its claims.
+function matchesRouteExample(data: Review) {
+  const rows = data.rows.flat();
+  return rows.length === 4 && [0, 1].every(writer => [0, 1].every(slot => rows.some(row =>
+    row.hostedMember === slot && row.contributors?.draft === writer
+    && row.contributors.challenge === 1 - writer && row.contributors.clean === 1 - writer
+    && row.contributors.workaround === 1 - writer && row.origin === "automated-gateway"
+    && row.inference.pricing === "gateway-estimate" && row.inference.usd !== null
+    && row.inference.usageStatus === "checked" && row.inference.attempts === (slot === writer ? 1 : 3)
+    && row.reviews?.confirmed === 2
+    && caseId(row) === (writer ? "reverse/accepted" : "forward/accepted"))));
+}
+
+let routeWriter = 0, routeClient = 0;
+function showRouteExample(rows: Trial[]) {
+  const parent = get("story");
+  parent.hidden = false;
+  const top = append(parent, "div", "", "routeWriter");
+  append(top, "strong", tr("Who drafted v1?", "谁写了初稿？"));
+  const writers = members.map((name, index) => {
+    const button = append(top, "button", name);
+    button.onclick = () => { routeWriter = index; update(); };
+    return button;
+  });
+  const cards = append(parent, "div", "", "routeCards");
+  const clients = ["OpenClaw", "Hermes"].map((client, index) => {
+    const button = append(cards, "button");
+    portrait(button, index);
+    append(button, "strong", members[index] + " · " + client);
+    const role = append(button, "span");
+    const usage = append(button, "b");
+    button.onclick = () => { routeClient = index; update(); };
+    return { button, role, usage };
+  });
+  const body = append(parent, "div");
+  body.setAttribute("aria-live", "polite");
+  function update() {
+    writers.forEach((button, i) => button.setAttribute("aria-pressed", String(i === routeWriter)));
+    body.replaceChildren();
+    clients.forEach(({ button, role, usage }, i) => {
+      const row = rows.find(r => r.contributors?.draft === routeWriter && r.hostedMember === i)!;
+      const chosen = routeClient === i;
+      button.setAttribute("aria-pressed", String(chosen));
+      role.textContent = i === routeWriter ? tr("ZCode for the writer", "主笔接入 ZCode")
+        : tr("ZCode for the reviewer", "复核方接入 ZCode");
+      const n = row.inference.attempts!;
+      usage.textContent = tr(n + (n === 1 ? " request" : " requests"), n + " 次请求") + " · " + amount(row.inference.usd)
+        + " · " + duration(row.elapsedMs);
+      if (!chosen) return;
+      const other = members[1 - i];
+      const question = i === routeWriter
+        ? tr("GLM-5.3-Flash considered only whether " + members[i] + " should volunteer to draft. " + other
+          + " used rules to take both checks.",
+          "GLM-5.3-Flash 只判断 " + members[i] + " 是否认领初稿。" + other + " 按规则接手两次检查。")
+        : tr("GLM-5.3-Flash considered three tasks for " + members[i] + " — drafting, first launch and the retest. "
+          + other + " took the draft using rules.",
+          "GLM-5.3-Flash 分别判断 " + members[i] + " 是否认领初稿、首次检查和复测。" + other + " 按规则接手初稿。");
+      append(body, "p", question + tr(" Both drafts and the objection were scripted.",
+        "两版文稿和质疑均为预设。"), "routeSummary");
+      explain(body, row);
+      append(body, "p", usageLine(usageEvidence(row)) + " · " + ownerFeedback(row), "insight");
+    });
+  }
+  update();
+}
+
 function ownerFeedback(trial: Trial) {
   if (!trial.reviews) return tr("Owner feedback was not recorded.", "未记录所有者反馈。");
   const { confirmed, disputed } = trial.reviews;
   return [tr("Owner confirmations ", "所有者确认 ") + confirmed, tr("Disputes ", "争议 ") + disputed,
     tr("No reply recorded ", "未收到回复 ") + (2 - confirmed - disputed)].join(" · ");
+}
+
+function showRoutes(parent: HTMLElement, group: Group) {
+  const panel = append(parent, "div", "", "choiceRoutes");
+  if (group.hostedMember === null) {
+    append(panel, "strong", tr("One hosted client · Agent unknown", "一个主机客户端 · 未记录接入的智能体"), "attention");
+  } else {
+    for (const [slot, name] of (["Mira", "Jules"] as const).entries()) {
+      const device = group.devices?.[name];
+      const hosted = !group.devices && (group.clients === 2 || group.hostedMember === slot);
+      const runtime = name === "Mira" ? "OpenClaw" : "Hermes";
+      const route = device ? device === "zcode" ? tr("ZCode on device", "设备端 ZCode") : tr("Device rehearsal", "设备端演练")
+        : hosted ? runtime + (group.pricing === "fixture" ? tr(" · scripted", " · 脚本") : " · ZCode")
+        : tr("Rules", "规则");
+      const line = append(panel, "span");
+      append(line, "b", name);
+      line.append(" / " + route);
+    }
+  }
+  if (group.clients) append(panel, "p", tr(
+    "Clients decide whether to volunteer. The exercise supplies the wording and the objection.",
+    "客户端负责决定是否认领。初稿、质疑和修订文案均由演练预设。"));
 }
 
 function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], review: Review) {
@@ -243,16 +332,13 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     "owner-unknown": tr("Owner devices", "所有者设备"),
   };
   const coverage = new Set([...skip.missing, ...skip.repeated, ...skip.unknownReads]);
-  const routes = (["Mira", "Jules"] as const).flatMap(name => {
-    const route = group.devices?.[name];
-    return route ? [name + " / " + (route === "zcode" ? "ZCode" : tr("scripted", "脚本"))] : [];
-  });
-  if (group.invitation) routes.push(tr("Explicit invitation", "说明检查方式后邀请"));
+  const routes = group.invitation ? [tr("Explicit invitation", "说明检查方式后邀请")] : [];
   const origin = group.origin === "scripted" ? tr("Automated", "自动演练")
     : group.origin === "automated-gateway" ? tr("Automated gateway", "自动网关测试") : tr("Local report", "本机记录");
   if (single) {
     const trial = rows[0]!;
     explain(append(article, "section", "", "savedWork"), trial);
+    showRoutes(article, group);
     const facts = append(article, "div", "", "notes");
     const checks = tr("Confirmed checks ", "已确认检查 ") + (2 - group.missingChecks) + "/2";
     append(facts, "p", [checks, duration(group.elapsedMs), origin, ...routes].join(" · "));
@@ -266,7 +352,8 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   const label = append(article, "div", "", "groupTitle");
   append(label, "h3", (review.kind === "rooms" ? "" : "#" + group.packet + "  ") + titles[group.pricing]);
   append(label, "strong", (10 - coverage.size) + tr("/10 cases", "/10 个场景"));
-  append(article, "p", [origin, group.clients + tr(" clients", " 个客户端"), ...routes].join(" · "), "route");
+  append(article, "p", [origin, group.clients + tr(group.clients === 1 ? " client" : " clients", " 个客户端"), ...routes].join(" · "), "route");
+  showRoutes(article, group);
   const metrics = append(article, "div", "", "metrics");
   for (const [name, value] of [
     [tr("Verified / rooms", "核验交付 / 房间"), group.verified + " / " + group.rooms],
@@ -565,7 +652,8 @@ function paint() {
   const single = current?.kind === "rooms" && current.count === 1;
   const writing = walkthrough === "writing";
   const attention = walkthrough === "attention";
-  const recorded = !!walkthrough || current?.kind === "zcode" || single;
+  const routes = current?.kind === "routes";
+  const recorded = !!walkthrough || current?.kind === "zcode" || routes || single;
   document.body.classList.toggle("recorded", recorded);
   document.querySelector(".art")!.classList.toggle("solo", attention);
   get("eyebrow").textContent = single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
@@ -576,10 +664,13 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = routes ? tr("Which agent used the model?", "哪位智能体接入了模型？") : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = attention
+  get("guide").textContent = routes
+    ? tr("Choose a writer, then compare two recorded runs. Each card shows model requests, estimated cost and time to acceptance.",
+      "先选主笔，再切换模型接入方。对比两次实测的模型请求数、预估费用和验收用时。")
+    : attention
     ? tr("Two independent examples ask the same question. On the second run, Ren had to match all conditions in one record.",
       "同一个问题，两组独立的模拟记录。复测时要求 Ren 确认同一条记录满足全部条件。")
     : single
@@ -604,6 +695,8 @@ function paint() {
   get("reader").textContent = tr("30-second review", "30 秒看懂协作");
   get("zcode").textContent = tr("ZCode volunteering · fixed script", "ZCode 认领实测 · 固定文稿");
   get("zcode").hidden = current?.kind === "zcode";
+  get("routes").textContent = tr("Compare one model client", "对比单侧接入");
+  get("routes").hidden = routes;
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
   get("example").hidden = current?.kind === "example";
   get("interruptions").textContent = tr("Explore interruptions", "查看中断示例");
@@ -636,13 +729,16 @@ function paint() {
     : data.count + (data.kind === "rooms" ? tr(" ROOM FILES / ONE SET", " 份房间记录 · 合并为一组") : tr(" REVIEW PACKETS", " 份汇总记录"));
   const count = data.sharedOnce.length;
   const repeatedGroup = data.groups.some(g => g.sameTrialsAsPacket);
+  const unknownRoute = data.groups.some(g => g.hostedMember === null);
   get("headline").textContent = data.repeatedPackets.length ? tr("Repeated sets found", "发现等同的记录组")
     : repeatedGroup ? tr("Repeated group found", "发现配置组重复")
+    : unknownRoute ? tr("Hosted client unknown", "主机客户端归属未知")
     : count + (data.groups.length === 1 ? tr("/10 cases recorded once", "/10 个场景有唯一记录")
       : tr("/10 cases recorded once in every group", "/10 个场景在每组各有一份记录"));
   const extra = data.groups.reduce((n, g) => n + g.coverage.unclassified, 0);
   if (extra) get("headline").append(tr(" · " + extra + " outside the comparison", " · 另有 " + extra + " 次未纳入对照"));
   const actions: string[] = [];
+  if (unknownRoute) actions.push(tr("Check the original client settings before attributing costs.", "请先核对原始客户端配置，再判断费用归属。"));
   if (repeatedGroup) actions.push(tr("Check repeated exports before counting runs.", "先核对重复导出，避免重复计数。"));
   if (data.groups.some(g => g.disputed)) actions.push(tr("Check disputed receipts with both owners.", "请双方核对有争议的回执。"));
   if (extra) actions.push(tr("Review the attempts outside the comparison in each group.", "请逐组核对未纳入对照的尝试。"));
@@ -650,7 +746,7 @@ function paint() {
   if (!data.pricesComplete) actions.push(tr("Ask each owner to check missing charges locally.", "请各所有者在本机核对缺失的费用。"));
   if (data.groups.some(g => g.origin !== "local")) actions.push(tr("Automated runs cannot verify independent operators.", "自动演练无法证明两位所有者独立操作。"));
   if (data.groups.some(g => g.missingChecks)) actions.push(tr("Expiry, withdrawal and denial leave checks unfinished by design.", "超时、撤回和拒绝会按预期留下未完成的检查。"));
-  if (data.distinctConfigurations < 2) actions.push(tr("Only one configuration is present.", "仅有一种配置。"));
+  if (!unknownRoute && data.distinctConfigurations < 2) actions.push(tr("Only one configuration is present.", "仅有一种配置。"));
   if (data.recordedReviews.length < (data.kind === "rooms" ? 1 : data.count)) actions.push(tr("Operator review is missing.", "尚缺人工评审。"));
   actions.push(tr("Verify actual charges and quality separately.", "实际扣费与质量需另行核实。"));
   get("next").textContent = actions.join(chinese ? "" : " ");
@@ -660,6 +756,12 @@ function paint() {
     get("next").textContent = tr("Verify this unsigned record with the owners. Check the original room for later decisions.",
       "这份记录未签名，请与所有者核对。后续决定以原房间为准。");
     get("groups").after(get("source").parentElement!, tools, get("privacy"));
+  } else if (routes) {
+    showRouteExample(data.rows.flat());
+    get("headline").textContent = tr("Four runs, the same revised advice", "四次实测，给出了相同的修订建议");
+    get("next").textContent = tr(
+      "Chrome checked each condition. Local approvals and acceptance were automated. Each combination ran once on one Mac. Magpie estimates cannot establish which client costs less in general.",
+      "每轮由 Chrome 验证两种启动条件，授权和本机验收均由程序完成。每种组合只在同一台 Mac 上运行一次，Magpie 估算不足以判断哪个客户端长期更省钱。");
   } else if (recorded) {
     showStory(data.rows[0]!);
     get("headline").textContent = tr("10 attempts · 2 accepted · 6 deliberate stops · 2 without a volunteer",
@@ -689,6 +791,10 @@ async function openRecords(source: File[] | Example | "snapshot") {
       : JSON.parse(get("fixtures").textContent!)[source];
     const result = await inspectRecords(records, typeof source === "string" && source !== "snapshot" ? source : undefined);
     if (revision !== request) return;
+    if (source === "routes") {
+      if (!matchesRouteExample(result)) throw new Error("Incomplete route comparison");
+      routeWriter = routeClient = 0;
+    }
     current = result;
     state = "ready";
   } catch {
@@ -748,6 +854,7 @@ function openWalkthrough(kind: "writing" | "attention") {
 get("writing").onclick = () => openWalkthrough("writing");
 get("attention").onclick = () => openWalkthrough("attention");
 get("zcode").onclick = () => void openRecords("zcode");
+get("routes").onclick = () => void openRecords("routes");
 get("example").onclick = () => void openRecords("example");
 get("interruptions").onclick = () => void openRecords("interruptions");
 function clearReview() {
@@ -772,5 +879,6 @@ if (snapshot) {
   void openRecords("snapshot");
 } else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
+else if (/^#(zh|en)-routes$/.test(initialView)) void openRecords("routes");
 else if (/^#(zh|en)-zcode$/.test(initialView)) void openRecords("zcode");
 else openWalkthrough(/^#(zh|en)-attention$/.test(initialView) ? "attention" : "writing");

@@ -1361,6 +1361,24 @@ Retest The [late dispute comparison](evidence/README.md#does-a-late-dispute-crea
 
 Gap Matching observations cannot establish whether files came from the same physical room. The local signers were scripted. Independent owners, first-time readers and matched live Jev measurements remain outstanding.
 
+Observed The four scripted rooms with one hosted client collapsed into one cost group. The public writer and checker stayed the same when we changed which agent used the model.
+
+Decision Preserve the configured public slot for single-client runs. Show its route separately from contributions and actual request counts. Keep earlier unknown routes separate. Let readers compare two recordings with the same writer.
+
+Retest The [single-client comparison](evidence/README.md#which-agent-used-the-model) separated both configurations. All four ZCode rooms delivered v2 with eight matched requests and eight Chrome checks. Each combination ran once with scripted consent and fixed wording.
+
+Gap Only direct acceptance was measured live for these routes. Independent operators, first-time readers and matched Jev pricing and quality remain outstanding.
+
+Observed The [scripted controls](evidence/README.md#what-happens-when-approval-never-arrives) covered ten cases per client. One OpenClaw expiry took 207,694 ms against a 180-second target. During concurrent runs three of 64 browser tests timed out on folder replay, a pending Mira approval during a switch and a two-signer room. The Hermes total displayed spurious decimal places.
+
+Decision Measure time to the first approval request, keep the original time limits and repeat separately from the other browser exercises. Round only the displayed amounts.
+
+Retest The isolated expiry reached the first approval in 8,297 ms and ended in 128,378 ms. Neither check launched. Both ten-room groups retain four deliveries and six stops, including the timing miss. Each has 17 simulated requests at USD 0.001 per request.
+
+Retest After fixing a duplicate test variable, Node 26.15.0 passed 525 offline and 41 command checks. The browser repeat passed the three earlier misses and both offline layouts. It passed 61/64 overall. Three other tests exceeded 15 seconds. One headless test process remained open after device assertions ended and was closed manually. The Jules version, Mira confirmation and Jules preflight tests then passed alone in 9,904, 10,030 and 3,475 ms respectively. Neither full run was green.
+
+Gap This repeat cannot identify the cause of the slowdown. The eight recovery and stop cases per single-client configuration have only scripted evidence.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

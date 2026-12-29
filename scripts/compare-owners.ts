@@ -21,6 +21,9 @@ try {
   if (comparison.groups.some(g => g.sameTrialsAsPacket && !comparison.repeatedPackets.includes(g.packet))) {
     console.error("A configuration group repeats an earlier packet's trials. Check sameTrialsAsPacket before counting runs.");
   }
+  if (comparison.groups.some(g => g.hostedMember === null)) {
+    console.error("The single hosted client is unidentified. Compare the original route settings before attributing costs.");
+  }
   if (!comparison.completeCoverage) console.error("Check repeated packets and the coverage fields for each group.");
   if (!comparison.pricesComplete) console.error("Some prices are missing. The known subtotal excludes unpriced rooms.");
   if (!comparison.completeCoverage || comparison.distinctConfigurations < 2) process.exitCode = 1;

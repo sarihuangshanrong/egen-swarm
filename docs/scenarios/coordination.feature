@@ -1237,6 +1237,17 @@ Feature: Finding work and keeping commitments without a lead
     And both estimates remain visible with an explicit warning about changed usage
     And the comparison withholds complete coverage without moving the original review
 
+  @ES-06 @ES-09 @ES-19 @ES-21
+  Scenario: One member uses a model and the peer follows rules
+    Given both enrollment orders have a run with only Mira connected and a run with only Jules connected
+    When the requester switches clients while keeping the same writer
+    Then the recording keeps the writer and checker tied to their public actions
+    And the configured client, request count, elapsed time and estimate match the selected run
+    And the reader can distinguish volunteering from fixed wording and local acceptance
+    And the costs for the two configurations remain separate
+    And a historical export without a client slot cannot identify either route
+    And replay sends no private choices or new requests
+
   @ES-09 @ES-21
   Scenario: A dispute arrives after the first export
     Given the requester saved an accepted draft before either owner replied

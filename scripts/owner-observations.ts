@@ -37,7 +37,7 @@ const exported = fields({
     usd: dollars, usdPerVerifiedDelivery: dollars },
     { usageStatus: one("unchecked", "refreshing", "unavailable", "checked") }),
 }, {
-  invitation: one("specific"),
+  invitation: one("specific"), hostedMember: one(0, 1),
   contributors: fields({ draft: one(0, 1), clean: slot, challenge: slot, workaround: slot }),
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
@@ -51,6 +51,7 @@ function valid(value: unknown): value is Outcome {
   const r = value as Outcome;
   const { clean, workaround, missing } = r.checks;
   const d = r.decisions, i = r.inference;
+  if (r.hostedMember !== undefined && (r.devices || d.configuredClients !== 1)) return false;
   if (r.invitation && (r.origin === "local" || r.devices || d.configuredClients !== 2)) return false;
   if (i.usageStatus && (r.devices || !i.attempts
     || (i.usageStatus !== "checked" && (i.matched !== 0 || i.usd !== null)))) return false;
@@ -153,7 +154,7 @@ export function summarizeOutcomes(inputs: unknown[]) {
 
 function configuration(trial: Outcome) {
   return JSON.stringify([trial.origin, trial.inference.pricing, trial.decisions.configuredClients,
-    trial.devices?.Mira, trial.devices?.Jules, trial.invitation]);
+    trial.devices?.Mira, trial.devices?.Jules, trial.invitation, trial.hostedMember]);
 }
 
 // A mixed packet can be useful for operator review. Its pooled denominator
@@ -211,6 +212,7 @@ function groupCost(trials: Outcome[]) {
   return {
     ...(trials[0]!.invitation && { invitation: trials[0]!.invitation }),
     origin, pricing: inference.pricing, clients: decisions.configuredClients, devices,
+    ...(!devices && decisions.configuredClients === 1 && { hostedMember: trials[0]!.hostedMember ?? null }),
     rooms: attempts, verified, missingChecks, launches, elapsedMs, disputed, confirmed,
     coverage: { missing, repeated, unclassified: invalid, unknownReads: expected.filter(id => unknownReads.has(id)) },
     ...(unclassifiedAttempts.length ? { unclassifiedAttempts } : {}),
@@ -288,7 +290,9 @@ export function compareObservations(validated: { reviewed: boolean; result: Retu
   }));
   const sharedOnce = expected.filter(id => groups.every(({ coverage: c }) =>
     !c.missing.includes(id) && !c.repeated.includes(id) && !c.unknownReads.includes(id)));
-  const distinctConfigurations = new Set(records.flatMap(r => r.trials.map(configuration))).size;
+  const known = records.flatMap(r => r.trials.filter(t =>
+    t.decisions.configuredClients !== 1 || t.devices || t.hostedMember !== undefined));
+  const distinctConfigurations = new Set(known.map(configuration)).size;
   const seen = new Set<string>();
   const repeatedPackets: number[] = [];
   records.forEach(({ trials }, index) => {
@@ -297,7 +301,7 @@ export function compareObservations(validated: { reviewed: boolean; result: Retu
     seen.add(observations);
   });
   const completeCoverage = !repeatedPackets.length && sharedOnce.length === expected.length
-    && groups.every(g => !g.coverage.unclassified && !g.sameTrialsAsPacket);
+    && groups.every(g => !g.coverage.unclassified && !g.sameTrialsAsPacket && g.hostedMember !== null);
   return { distinctConfigurations, repeatedPackets, recordedReviews, completeCoverage, sharedOnce,
     pricesComplete: groups.every(g => g.unpricedRooms === 0), groups };
 }

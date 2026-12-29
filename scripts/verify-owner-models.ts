@@ -17,16 +17,17 @@ import { startOwners } from "./owners.ts";
 const args = process.argv.slice(2);
 const reverse = args[1] === "--reverse";
 const extra = args.slice(reverse ? 2 : 1);
-const scenario = extra[0]?.match(/^--case=(recovered|withdrawn|denied|expired)$/)?.[1];
-const specific = scenario === "recovered" && extra[1] === "--specific";
+const only = extra[0] === "--only=Mira" ? "Mira" : extra[0] === "--only=Jules" ? "Jules" : undefined;
+const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired)$/)?.[1];
+const specific = !only && scenario === "recovered" && extra[1] === "--specific";
 const halt = !!scenario && scenario !== "recovered";
-const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!scenario) + Number(specific);
+const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!only) + Number(!!scenario) + Number(specific);
 const live = (args.length === 1 && args[0] === "--live") || (review && args[0] === "--live-review");
 const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
 const withdraw = args.length === 1 && args[0] === "--withdraw";
 assert.ok(!args.length || live || review || control || clarify || withdraw,
-  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse and --case=recovered|withdrawn|denied|expired. Only recovery accepts --specific");
+  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired. Only two-client recovery accepts --specific");
 let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
@@ -43,7 +44,7 @@ const gateway = createServer(async (req, res) => {
   assert.equal(messages[0].role, "user");
   const prompt = messages[0].content;
   assert.doesNotMatch(prompt, /run\/4|[a-f0-9-]{36}|Mira|Jules|user|owner|key|session|failed|succeeded/i);
-  const wait = (control || clarify || review) && prompts.length === 2;
+  const wait = !only && (control || clarify || review) && prompts.length === 2;
   if (wait) assert.match(prompt, /fresh installation/);
   assert.equal(prompt.includes("separate approval"), specific && prompts.length >= 2);
   prompts.push(prompt);
@@ -78,6 +79,7 @@ function record() {
 const start = performance.now();
 const members = ["Mira", "Jules"] as const;
 let reachedReview = false;
+let firstApprovalMs: number | undefined;
 const gaps: string[] = [];
 let beforeReviews: ReturnType<typeof ownerField> | undefined;
 let beforeLookup: ReturnType<typeof ownerField> | undefined;
@@ -95,13 +97,15 @@ try {
   room = await ownerRoom(pins, async (scope, signal) => {
     checks.push(scope);
     return checkBrowser(scope, signal);
-  }, Date.now, { members: [...members], engine }, live ? "automated-gateway" : "scripted");
+  }, Date.now, { members: only ? [only] : [...members], engine }, live ? "automated-gateway" : "scripted");
   const invitations = room.state().invitations;
   for (const { name, request } of reverse ? invitations.toReversed() : invitations) {
     const page = owners.get(name)!;
     await page.fill("#code", request);
     await page.click("#inspect");
-    assert.match(await page.innerText("#grant"), /zcode\/GLM-5.3-Flash/);
+    const grant = await page.innerText("#grant");
+    if (only && only !== name) assert.doesNotMatch(grant, /zcode/i);
+    else assert.match(grant, /zcode\/GLM-5.3-Flash/);
     await page.click("#join");
     assert.equal(usage.state().attempts, 0);
     const signed = await page.inputValue("#output");
@@ -158,6 +162,7 @@ try {
     const pending: ReturnType<typeof room.state>["pending"] = room.state().pending;
     if (!pending) break;
     assert.equal(JSON.parse(pending.request)[3], check);
+    if (check === "clean") firstApprovalMs = Math.ceil(performance.now() - start);
     const page = owners.get(pending.name)!;
     await page.fill("#code", pending.request);
     await page.click("#inspect");
@@ -268,8 +273,15 @@ try {
     assert.equal(prompts.length, 2);
     assert.deepEqual(checks, []);
   } else if (!live) {
-    assert.equal(prompts.length, control ? 3 : halt ? 4 : clarify || review ? 5 : 4);
-    if (review) assert.deepEqual(gaps, ["clean"]);
+    if (only) {
+      const first = reverse ? "Jules" : "Mira";
+      assert.equal(prompts.length, only === first ? 1 : halt ? 2 : 3);
+      assert.equal(models!.turns, prompts.length);
+      assert.deepEqual(gaps, []);
+    } else {
+      assert.equal(prompts.length, control ? 3 : halt ? 4 : clarify || review ? 5 : 4);
+      if (review) assert.deepEqual(gaps, ["clean"]);
+    }
     assert.equal(models!.failed, 0);
     assert.equal(reachedReview, !control && !halt);
     assert.deepEqual(checks, control || halt ? [] : ["clean", "workaround"]);
@@ -285,6 +297,7 @@ try {
     try {
       const report = record();
       console.log(JSON.stringify(report));
+      assert.equal(report.hostedMember, only ? members.indexOf(only) : undefined);
       assert.equal(report.verifiedDeliveries, Number(review && reachedReview));
       assert.equal(report.inference.usdPerVerifiedDelivery, report.verifiedDeliveries ? totals.usd : null);
       assert.equal(report.checks.missing, 2 - checks.length);
@@ -312,7 +325,7 @@ try {
       }
     } catch { process.exitCode = 1; }
   }
-  console.log({ live, control, clarify, withdraw, review, reverse, reachedReview, checks, wallMs, usage: totals });
+  console.log({ live, control, clarify, withdraw, review, reverse, reachedReview, checks, firstApprovalMs, wallMs, usage: totals });
   const accounted = withdraw ? totals.attempts === 2 && totals.matched === 0 && totals.usd === null
     : totals.matched === totals.attempts && totals.usd !== null;
   if (reachedReview !== (!control && !withdraw && !halt) || !accounted) process.exitCode = 1;

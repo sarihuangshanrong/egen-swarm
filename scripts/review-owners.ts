@@ -22,7 +22,7 @@ try {
   writeFileSync(path, JSON.stringify({ started, ...report }, null, 2) + "\n", { flag: "wx", mode: 0o600 });
   console.log(path);
   console.log("All rooms combined", report.summary);
-  if (groups.length > 1 || groups[0]?.unclassifiedAttempts) {
+  if (groups.length > 1 || groups[0]?.hostedMember !== undefined || groups[0]?.unclassifiedAttempts) {
     console.log("Costs by configuration. Check missing and repeated cases before comparing.");
     for (const group of groups) console.log(JSON.stringify(group));
   }

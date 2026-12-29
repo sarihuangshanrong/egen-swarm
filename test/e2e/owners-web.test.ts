@@ -1004,8 +1004,33 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.equal(await page.locator("td button.stop").count(), 12);
     assert.match(await content(), /10\/10/);
     assert.match(await content(), /Operator review is missing|尚缺人工评审/);
+    await page.locator("#routes").press("Enter");
+    const writers = page.locator(".routeWriter button"), clients = page.locator(".routeCards button");
+    const evidence = page.locator("#story");
+    await clients.first().waitFor();
+    for (const writer of [0, 1]) {
+      await writers.nth(writer).press("Enter");
+      for (const client of [0, 1]) {
+        await clients.nth(client).press("Enter");
+        const cost = [["0.000099", "0.000409"], ["0.000628", "0.000189"]][writer]![client]!;
+        assert.ok((await clients.nth(client).innerText()).includes("USD " + cost));
+        const name = writer ? "Jules" : "Mira";
+        assert.equal(await evidence.locator('[data-step="revision"]').getAttribute("data-member"), name);
+        assert.equal(await evidence.locator('[data-step="clean"]').getAttribute("data-member"), writer ? "Mira" : "Jules");
+        assert.match(await evidence.locator(".insight").innerText(), writer === client ? /1\/1/ : /3\/3/);
+        const explanation = await evidence.locator(".routeSummary").innerText();
+        assert.match(explanation, writer === client ? /considered only|只判断/ : /three tasks|分别判断/);
+        assert.match(explanation, /scripted|预设/);
+        assert.ok(await fits());
+      }
+    }
+    await page.locator("#language").press("Enter");
+    assert.equal(await clients.last().getAttribute("aria-pressed"), "true");
+    assert.equal(await writers.last().getAttribute("aria-pressed"), "true");
+    await page.locator("#language").press("Enter");
     await page.locator("#zcode").press("Enter");
     await page.locator(".recordings button").first().waitFor();
+    assert.equal(await clients.count(), 0);
     assert.match(await page.innerText("#source"), /ZCode/i);
     assert.match(await page.innerText("h1"), /offline|离线/);
     const story = page.locator("#story .decision");
@@ -1066,6 +1091,13 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       assert.equal(await page.inputValue("#files"), "");
       assert.doesNotMatch(await page.innerText("body"), /private-name|private-value/);
     };
+    const hostedControls = ["openclaw", "hermes"].map(name => JSON.parse(readFileSync(join(import.meta.dirname,
+      "../../docs/evidence/2026-12-29-single-" + name + "-control.json"), "utf8")));
+    await pick(...hostedControls);
+    assert.match(await page.innerText("#headline"), /10\/10/);
+    const hostedNotes = await page.locator("article .notes").allInnerTexts();
+    assert.equal(hostedNotes.length, 2);
+    for (const notes of hostedNotes) assert.match(notes, /USD 0\.017 .*USD 0\.00425 /);
     const control = compareOwners([rules, devices]);
     await pick(rules, devices);
     assert.equal(await page.locator("[data-example=true]").count(), 0);
@@ -1288,6 +1320,24 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const missing = { ...priced, inference: { ...priced.inference, usd: null, usdPerVerifiedDelivery: null, matched: 3 } };
     const short = { ...priced, decisions: { ...priced.decisions, turns: 3 },
       inference: { ...priced.inference, attempts: 3, matched: 3, usd: 0.003, usdPerVerifiedDelivery: 0.003 } };
+    // Identical contributions cannot identify the member connected to a single client.
+    const one = { ...priced, contributors: { draft: 0, clean: 1, challenge: 1, workaround: 1 },
+      decisions: { ...priced.decisions, configuredClients: 1, turns: 1 },
+      inference: { ...priced.inference, attempts: 1, matched: 1, usd: 0.001, usdPerVerifiedDelivery: 0.001 } };
+    const mira = { ...one, hostedMember: 0 }, jules = { ...one, hostedMember: 1 };
+    await pick(mira, jules, one);
+    const routes = page.locator(".choiceRoutes");
+    assert.equal(await routes.count(), 3);
+    assert.match(await routes.nth(0).innerText(), /Mira \/ OpenClaw.*Jules \/ (Rules|规则)/s);
+    assert.match(await routes.nth(1).innerText(), /Mira \/ (Rules|规则).*Jules \/ Hermes/s);
+    assert.match(await routes.nth(2).innerText(), /Agent unknown|未记录接入/);
+    assert.doesNotMatch(await routes.nth(2).innerText(), /Mira|Jules/);
+    assert.ok(await fits());
+    await pick(jules);
+    assert.match(await routes.innerText(), /Jules \/ Hermes.*(whether to volunteer|是否认领).*(supplies the wording|演练预设)/s);
+    assert.equal(await work.locator('[data-step="draft"]').getAttribute("data-member"), "Mira");
+    assert.match(await first.locator(".notes").innerText(), /USD 0\.001/);
+    assert.ok(await fits());
     await pick(short);
     const issue = first.locator(".unclassified[open]");
     assert.match(await issue.innerText(), /Recorded 3 client decisions.*4–6.*both checks|记录了 3 次客户端判断.*两项检查.*4–6/);
@@ -1325,6 +1375,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const reordered = { started: rules.started, ...ownerField(local.slice().reverse()), review };
     for (const records of [[sample(2, 1, "unchecked")], [sample(2, 0, "private-value")], [sample(0, 0, "checked")],
       [partial, disputed], [{ ...rules, basis: devices.basis }],
+      [{ ...jules, hostedMember: "private-value" }], [{ ...priced, hostedMember: 0 }],
       [{ ...rules, summary: { ...rules.summary, verified: 10 } }], [{ ...rules, review: {} }],
       [{ ...disputed, secret: "private-value" }], [reordered]]) {
       await pick(...records);

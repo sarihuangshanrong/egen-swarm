@@ -106,7 +106,7 @@ test("Draft openings never imply that either check has already happened", () => 
   }
 });
 
-for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdraw"] as const) {
+for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "both-offer", "withdraw"] as const) {
   test("Signed model route / " + condition, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
     const a = owner("Mira"), b = owner("Jules");
     const calls: string[] = [], checks: string[] = [];
@@ -116,7 +116,7 @@ for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdra
       checks.push(scope);
       return scope === "clean" ? "empty-offline" : "cached-offline";
     }, Date.now, {
-      members: condition === "mixed" ? ["Jules"] : ["Mira", "Jules"],
+      members: condition === "mixed" ? ["Jules"] : condition === "writer-only" ? ["Mira"] : ["Mira", "Jules"],
       engine: { remoteModel: zcodeModel, usage, async choose(runtime, input, _, count) {
         count();
         calls.push(runtime + "/" + input.scope);
@@ -132,7 +132,7 @@ for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdra
     for (const signer of [a, b]) {
       const { request } = invitations.find(item => item.name === signer.name)!;
       const signed = signer.enroll(request);
-      if (signer === b || condition !== "mixed") {
+      if (condition === "writer-only" ? signer === a : signer === b || condition !== "mixed") {
         const stripped = JSON.parse(signed);
         stripped[2].pop();
         assert.equal(await room.respond(JSON.stringify(stripped)), undefined);
@@ -167,12 +167,15 @@ for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdra
       assert.deepEqual(checks, ["clean", "workaround"]);
       assert.equal(room.state().phase, "review");
       assert.equal(room.state().view.accepted, undefined);
-      assert.deepEqual(calls.sort(), [...(condition === "mixed" ? [] : ["openclaw/draft"]), "hermes/draft",
-        "hermes/clean", "hermes/workaround"].sort());
+      const expected = condition === "mixed" ? [] : ["openclaw/draft"];
+      if (condition !== "writer-only") expected.push("hermes/draft", "hermes/clean", "hermes/workaround");
+      assert.deepEqual(calls.sort(), expected.sort());
     }
     const summary = await room.usage();
     assert.equal(summary!.models!.usage.usd, calls.length * 0.001);
     const report = room.report()!;
+    assert.equal(report.hostedMember, condition === "mixed" ? 1 : condition === "writer-only" ? 0 : undefined);
+    assert.doesNotMatch(JSON.stringify(report), /Mira|Jules|private-id|hermes|openclaw/i);
     assert.equal(report.inference.pricing, "fixture");
     assert.equal(report.inference.usd, calls.length * 0.001);
     assert.equal(report.inference.usdPerVerifiedDelivery, null);

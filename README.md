@@ -112,6 +112,12 @@ Use **Save outcome · JSON** for comparisons. On the requester page,
 open **See how two agents revised a release note** and select
 **Open JSON files** to compare your own redacted records locally.
 
+**Which agent used the model?** Select **Compare one model client**
+or open `/review#en-routes`. Keep Mira as the writer and switch the
+model to Jules. The advice stays the same. The model now considers
+three openings instead of one. [Explore the four recordings](docs/evidence/README.md#which-agent-used-the-model)
+to see what each agent did and what Magpie estimated.
+
 ## Five agents, one sentence
 
 The offline prototype starts with five simulated agents running the same policy. Any

@@ -81,6 +81,27 @@ test("Owner field review keeps automated observations separate from the human as
         inference: { ...row.inference, attempts: turns, matched: turns, pricing: "gateway-estimate",
           usd: turns / 1000, usdPerVerifiedDelivery: row.verifiedDeliveries ? turns / 1000 : null } };
     }
+    const one = local.map(row => pricedRow(row, 1, 1));
+    const mira = one.map(row => ({ ...row, hostedMember: 0 as const }));
+    const jules = one.map(row => ({ ...row, hostedMember: 1 as const }));
+    const hosted = (rows: unknown[]) => ({ started, ...ownerField(rows) });
+    const sides = compareOwners([hosted(mira), hosted(jules)]);
+    assert.equal(sides.distinctConfigurations, 2);
+    assert.ok(sides.completeCoverage);
+    assert.deepEqual(sides.groups.map(g => g.hostedMember), [0, 1]);
+    const unknown = compareOwners([hosted(one), hosted(mira)]);
+    assert.equal(unknown.groups[0]!.hostedMember, null);
+    assert.equal(unknown.distinctConfigurations, 1);
+    assert.ok(!unknown.completeCoverage);
+    assert.deepEqual(ownerCosts(ownerField([mira[0], jules[0], one[0], mira[1]])).map(g => g.rooms), [2, 1, 1]);
+    for (const bad of [null, -1, 2, "Mira"]) assert.throws(() => ownerField([{ ...one[0], hostedMember: bad }]));
+    for (const row of [trials[0], local[0]]) assert.throws(() => ownerField([{ ...row, hostedMember: 0 }]));
+    assert.throws(() => ownerField([{ ...mira[0], devices: { Mira: "zcode" },
+      inference: { pricing: "owner-unknown", attempts: null, matched: 0, usd: null, usdPerVerifiedDelivery: null } }]));
+    const mixedMira = local.with(1, mira[1]!);
+    const mixedJules = local.with(1, jules[1]!);
+    assert.ok(assess(mixedMira).reviewed);
+    assert.throws(() => assess(mixedJules, { basis: ownerField(mixedMira).basis }), /Unsubstantiated/);
     const full = local.map(row => pricedRow(row, row.verifiedDeliveries ? 4 : 3));
     assert.ok(assess(full).reviewed);
     assert.ok(assess(full.map(row => pricedRow(row, row.verifiedDeliveries ? 6 : 4))).reviewed);

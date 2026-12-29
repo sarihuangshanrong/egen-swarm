@@ -754,6 +754,14 @@ Any unfilled opening leaves the case incomplete. Save the printed
 redacted row even on failure. No run
 verifies independent owners. For the [second recovery experiment](evidence/README.md#did-the-specific-invitation-restore-the-missing-check), append `--specific` after `--case=recovered`. This explains what a volunteer requests and who runs the test. The scope, separate consent and option to wait remain unchanged. Compare these exports separately.
 
+To connect just one requester-funded client, run
+`npm run verify:owner-models -- --review --only=Mira`. Repeat with
+`--only=Jules` and with `--reverse` before each selection. Use the
+same selection before `--case` to check a recovery or stop. The local
+fixture offers on every opening. The other member uses rules. Only when separately authorized,
+replace `--review` with `--live-review` for up to three paid ZCode
+decisions per room. Retain every result, including refusals and stops.
+
 1. Each owner opens a trusted copy of **Download offline page** in
    Chrome on their own device. Keep the HTML extension and the tab open.
    The [local signer](http://127.0.0.1:4318/sign) also works on a machine
@@ -1075,7 +1083,13 @@ withdrawal and a denial. No recheck can extend a deadline.
 
 For a mixed set the command prints the overall totals followed by
 one JSON line per configuration. Compare the reported origin,
-pricing source, client count and device routes. Each line divides
+pricing source, client count and member routes. For a single hosted
+client, `hostedMember` is the configured slot, 0 for Mira and 1 for
+Jules. A client configured before enrollment may make zero requests.
+Earlier one-client records omit the slot. Their comparison group
+reports null and cannot establish distinct or complete route coverage.
+Their original totals remain available. Older readers may reject the
+new field. Use the accompanying HTML or a current reader. Each line divides
 the cost of all rooms in that group, including stops, by its own
 verified deliveries. A missing price withholds that group's cost
 and the combined total. Zero deliveries leave the unit cost unknown.
@@ -1370,6 +1384,32 @@ action. A released claim does not erase an earlier submission. A
 request for approval has no dispatch slot until execution starts.
 An observed reference requires a confirmed result. The slots are
 unsigned and cannot authenticate anyone.
+
+To inspect [both scripted controls](evidence/README.md#what-happens-when-approval-never-arrives),
+load both files in the offline reviewer or run
+
+```sh
+npm run compare:owners -- docs/evidence/2026-12-29-single-openclaw-control.json docs/evidence/2026-12-29-single-hermes-control.json
+```
+
+Expect ten cases in common, four verified deliveries per client and
+six deliberate stops each. Check the separate timing miss in the
+evidence before interpreting coverage.
+
+#### Which agent used the model?
+
+Open `/review#en-routes` or `/review#zh-routes` on the requester
+server. Select **Compare one model client** in an existing review.
+Keep the writer fixed and switch the model from the writer to the
+reviewer. Compare the client, requests, Magpie estimate and room
+time through acceptance. Switch writers and repeat. Switching
+languages should preserve both selections. In these [four recorded
+runs](evidence/README.md#which-agent-used-the-model), the client
+considered only drafting when its agent wrote v1. When the peer
+wrote v1, the client also considered both tests. Chrome executed
+the checks. The wording was fixed and local acceptance automated.
+The client choice cannot establish who initiated a check. Use the
+public attribution on the matching step.
 
 #### Inspecting the comparison
 

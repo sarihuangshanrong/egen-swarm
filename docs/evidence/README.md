@@ -11,6 +11,98 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Which agent used the model?
+
+In [four recorded rooms](2026-12-29-single-client.json), one agent
+used ZCode GLM-5.3-Flash through the requester's local Magpie.
+The other followed rules. Each room had one draft, one objection,
+two Chrome checks and a supported revision. Changing the model
+connection while keeping the writer fixed changed the number of
+model requests. The release advice stayed the same.
+
+| Writer | Client using ZCode | Matched requests | Through acceptance | Through both confirmations | Estimated USD per verified delivery |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Mira | Mira / OpenClaw | 1/1 | 9,484 ms | 10,662 ms | 0.000099 |
+| Mira | Jules / Hermes | 3/3 | 24,061 ms | 25,338 ms | 0.000409 |
+| Jules | Mira / OpenClaw | 3/3 | 37,821 ms | 39,024 ms | 0.000628 |
+| Jules | Jules / Hermes | 1/1 | 11,047 ms | 12,193 ms | 0.000189 |
+
+All four rooms reached local acceptance. The four deliveries had
+eight checks, zero missing checks, zero failed or cancelled decisions
+and eight scripted confirmations. The selected client considered
+drafting once. When the other agent wrote the draft, the client
+also considered the empty-cache check and the test after online
+setup. A decision to volunteer does not authorize Chrome. Disposable
+signers approved each launch separately on one Mac.
+
+Magpie matched eight submissions for an estimated USD 0.001325.
+The two OpenClaw deliveries averaged USD 0.0003635 and the two
+Hermes deliveries USD 0.000299. Only the direct acceptance case
+ran in each order. Eight of ten cases per configuration remain
+unmeasured. The recorded estimates exclude infrastructure. Each
+combination ran once. Fixed text and automated review cannot show
+a general cost advantage, better writing or independent consent.
+
+At 0fc065b the reporting code pooled all four scripted controls
+under one configuration. It could not distinguish who had the
+client. We repeated each condition after preserving the configured
+public slot. Each set of four scripted rooms produced four accepted
+drafts and eight Chrome checks without a miss. The fixture ledger
+charged USD 0.001 per simulated submission. Before and after, eight
+submissions per set gave a fixture average of USD 0.002 per verified
+delivery. No provider was billed for these controls.
+
+| Client | First to join | Before, ms | After, ms | Requests each time |
+| --- | --- | ---: | ---: | ---: |
+| Mira | Mira | 5,760 | 6,142 | 1 |
+| Mira | Jules | 9,912 | 9,533 | 3 |
+| Jules | Mira | 7,021 | 7,715 | 3 |
+| Jules | Jules | 3,854 | 3,991 | 1 |
+
+The control times include both confirmations. The corrected comparison
+keeps two separate groups of two. Original one-client records still
+have an unidentified route. Contributor slots, enrollment order and
+pricing cannot fill it in. The [interactive replay](../acceptance.md#which-agent-used-the-model)
+uses only the four recorded ZCode rooms.
+
+### What happens when approval never arrives?
+
+The [OpenClaw control](2026-12-29-single-openclaw-control.json) and
+[Hermes control](2026-12-29-single-hermes-control.json) each cover
+ten cases with one scripted client. Each includes its two corrected
+direct runs above once. Times below measure the harness from the
+start of the exercise through the final room outcome, including
+automated confirmations where applicable. They exclude final price
+lookup. The exported room timer has a narrower scope.
+
+| Client | First to join | Direct, ms | Lost reply, ms | Withdrawn, ms | Denied, ms | Expired, ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| OpenClaw | Mira | 6,142 | 9,047 | 48,796 | 11,676 | 131,678 |
+| OpenClaw | Jules | 9,533 | 63,476 | 29,758 | 18,304 | 207,694 |
+| Hermes | Mira | 7,715 | 14,571 | 33,404 | 11,679 | 132,864 |
+| Hermes | Jules | 3,991 | 56,842 | 9,055 | 6,535 | 159,560 |
+
+Each configuration delivered four revisions with eight Chrome launches,
+eight confirmations and no disputes. Each lost reply took one status
+read without repeating a launch. All eight withdrawal or denial
+receipts verified offline. The six deliberate stops per configuration
+left twelve planned checks unstarted. Including stops, each group
+used 17 simulated requests at USD 0.001 each, or USD 0.00425 per
+verified delivery. The comparison shows ten shared cases, two
+configurations and no independent operator review.
+
+Nineteen of twenty exercises met the time targets. With Jules first,
+the OpenClaw expiry exceeded 180 seconds. Two scripted decisions
+took 72,590 ms before the 120-second approval window. Other browser
+tests ran concurrently. This observation cannot isolate the cause.
+
+We repeated that expiry alone. The first request for approval appeared
+at 8,297 ms, including 5,474 ms for two scripted decisions. The run
+ended at 128,378 ms with both checks unstarted and no delivery. Its
+two simulated submissions cost USD 0.002 in the fixture. With zero
+verified deliveries, the unit cost is undefined. This separate repeat
+does not replace the miss or enter the ten-case groups.
+
 ## Does a late dispute create another run?
 
 At ef507ea the requester saved the same accepted v2 three times.

@@ -46,6 +46,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
     example: ["rules", "devices"].map(name =>
       JSON.parse(read("docs/evidence/2026-12-28-coverage-" + name + ".json").toString())),
     interruptions: [JSON.parse(read("docs/evidence/2026-12-29-device-interruptions.json").toString())],
+    routes: [JSON.parse(read("docs/evidence/2026-12-29-single-client.json").toString())],
     zcode: [JSON.parse(read("docs/evidence/2026-12-29-zcode-rooms.json").toString())],
   };
   const review = read("web/review.ts").toString()
