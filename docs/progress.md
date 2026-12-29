@@ -1115,7 +1115,17 @@ Retest The [competing writes](evidence/README.md#can-a-second-writer-replace-a-p
 
 Gap Changes after the final check are still possible. Neither the empty-read experiment nor the conflicting write establishes the original failure's cause. Live owner independence, pricing and equal quality are open. The no-inference ZCode plan still lacks one Jev request and a positive rate.
 
-Next Rehearse both offline archives with the staged transfer controls. Check every test count, the exported tree and both owner comparisons before reconsidering release readiness.
+Retest The [folder correction](evidence/README.md#can-the-folder-correction-be-reproduced-from-source) passed 575 acceptance and four previous-host checks per runtime. The archives and ten-case comparisons matched.
+
+Observed Both disconnected signers missed the accepted receipt while the requester still saw a connected folder. Switching to manual review initially put focus on a button that signed a confirmation on repeated Enter.
+
+Decision Allow manual review for the affected member after acceptance. Keep focus on read-only content until the owner chooses a verdict.
+
+Retest The [device return](evidence/README.md#can-a-disconnected-signer-review-an-accepted-draft) took 10 to 34 ms to expose the receipt across four installed fixture runs. Each kept one confirmation and one dispute. Repeated Enter cast no vote in the corrected simulation.
+
+Gap One overlapping simulation timed out before acceptance. Its cause and the two earlier archive failures remain unknown. Scripted decisions cannot establish independent owner agreement or live cost.
+
+Next Verify both offline archives and the shared comparison after the device review change. Then test a missing receipt while the signer's own folder still looks connected.
 
 ## Stage 7 · Continuity
 

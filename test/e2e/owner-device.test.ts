@@ -353,6 +353,28 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
           await requester.click("#accept");
           await first.locator("#acceptedOutcome").waitFor();
           await second.locator("#acceptedOutcome").waitFor();
+          if (trial === "handoff") {
+            await first.click("#confirmOutcome");
+            await requester.waitForSelector("#reviewMira.confirmed");
+            assert.ok(await requester.isHidden("#unlinkMira"));
+            for (const page of [requester, second]) {
+              await page.click("#language");
+              assert.match(await page.innerText("#unlinkJules"), /Jules.*手动复核/);
+              assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+              await page.click("#unlinkJules");
+            }
+            assert.ok(await requester.isVisible("#outcomeJules:focus"));
+            assert.ok(await requester.isHidden("#outcomeMira"));
+            await second.keyboard.press("Enter");
+            await second.waitForSelector("#signedReview, #acceptedOutcome:focus", { timeout: 3000 });
+            assert.ok(await second.isHidden("#signedReview"), "Repeating the navigation key must not sign a review");
+            assert.ok(await second.isVisible("#acceptedOutcome:focus"));
+            await second.click("#disputeOutcome");
+            await requester.fill("#ownerReview", await second.inputValue("#output"));
+            await requester.click("#submitReview");
+            await requester.waitForSelector("#reviewJules.disputed");
+            assert.ok(await requester.isHidden("#accept"));
+          }
         }
       }
       const report = await outcome(requester);
@@ -360,6 +382,7 @@ for (const trial of ["forward", "reverse", "deny", "withdraw", "meter", "pair", 
       const summary = ownerField([report]).summary;
       const success = trial === "forward" || trial === "reverse" || trial === "handoff";
       if (trial === "handoff-stop") assert.equal(report.withdrawals, 1);
+      if (trial === "handoff") assert.deepEqual(report.reviews, { confirmed: 1, disputed: 1 });
       assert.equal(report.origin, "scripted");
       assert.equal(report.inference.pricing, hasUsage ? "owner-unknown" : "device-fixture");
       assert.doesNotMatch(JSON.stringify(report), /private-|0\.00(?:246|031|123)|readToken/);

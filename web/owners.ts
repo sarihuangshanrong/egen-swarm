@@ -324,6 +324,11 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
     }
     if (link) {
       add(wrap, "strong", member + say(" · Private folder connected", " · 已连接私密文件夹"));
+      // The requester can still see a healthy local folder after the
+      // remote signer has lost theirs. Only an accepted result can
+      // switch a device to manual review without affecting decisions.
+      const review = link.mode && !input && (signer ? !!accepted
+        : state?.outcomes.some(o => o.name === member && !o.verdict));
       if (link.mode && !input) {
         const pending = state?.pending;
         if (pending?.name === member && manualCheck !== pending.request) {
@@ -333,12 +338,17 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
             byId("reply").focus();
           }, "secondary");
         }
-        if (!ended && state?.denial?.name !== member && !state?.receipts.some(r => r.name === member)) return;
+        if (!review && !ended && state?.denial?.name !== member && !state?.receipts.some(r => r.name === member)) return;
       }
-      button(wrap, "unlink" + member, say("Switch to manual", "改用手动传码"), () => {
+      button(wrap, "unlink" + member, review
+        ? say("Manual review for " + member, member + " 改用手动复核") : say("Switch to manual", "改用手动传码"), () => {
         unlink(member);
         if (input) { input.value = ""; show(); }
-        else render();
+        else {
+          render();
+          // A repeated Enter must never cast a vote after navigation.
+          if (review) (signer ? byId("output") ?? byId("acceptedOutcome") : byId("outcome" + member))?.focus();
+        }
       }, "secondary");
       return;
     }
@@ -1444,6 +1454,7 @@ async function reviewOutcome(verdict: Verdict) {
 }
 function showOutcome(result: NonNullable<typeof accepted>, linked: boolean) {
   const box = add(main, "section", "", "acceptedOutcome");
+  box.tabIndex = -1;
   add(box, "strong", say("v2 · Host signature verified", "v2 · 已核验主机签名"));
   add(box, "blockquote", result.text);
   add(box, "p", say("The requester accepted this version locally. Nothing was published.",

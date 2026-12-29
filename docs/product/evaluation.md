@@ -3832,3 +3832,42 @@ tests on each runtime. Verify the released file list against the
 tested tree, compare archive bytes and reproduce the earlier rules
 and scripted-device comparison. Any skipped or mismatched case
 invalidates that attempt. Keep both previous archive failures open.
+
+### Can an installed client recover a conflicting final approval?
+
+Repeat the approval conflict at `6df76f6` with the installed OpenClaw
+and Hermes adapters and the local scripted provider. Use the existing
+device approval deadlines (75 seconds per delivery, three seconds
+for handoff and restoration). Reverse enrollment and make the second
+signer the checking member. Compare the original owner-file interruption
+against a competing write to the final answer. Require the other
+content to remain intact, zero reply bytes on the requester, one
+signature, no launch for the second check until explicit manual
+transfer, four decisions and one acceptance. Inspect an earlier
+or truncated code and one with a changed deadline before restoring
+the original. Keep only aggregate counts, latency and synthetic prices.
+Never use a personal session, real synced directory or paid provider.
+
+### Can a disconnected signer verify the accepted result?
+
+At `6df76f6` extend the final-answer interruption beyond requester
+acceptance. An approval submitted manually can still leave the
+requester's folder apparently connected and the signer disconnected.
+Test both installed clients as the disconnected checker with the
+existing scripted provider, both orders, 75-second room limit and
+three seconds to find the manual return after the peer receives its
+receipt. Count an accepted draft without a return path as a recovery
+failure. The other owner must still be able to confirm from their
+folder. The checker must verify the original outcome in its own tab
+and return a dispute, without another check, decision, approval or
+acceptance. Keep the dispute unresolved. No private data leaves
+the test profiles. Do not expose manual routing for an active
+device decision.
+
+In the separate scripted device handoff, press Enter again after
+switching a verified signer to manual review. Fail if the navigation
+focus permits the extra Enter to sign a verdict. Require explicit
+selection of a review and keep the original two checks, peer
+confirmation and single acceptance. Use the existing 60-second test
+limit and no real model. Rehearse the changed UI on the two Node
+versions with the same archive limits and counts as the folder fix.

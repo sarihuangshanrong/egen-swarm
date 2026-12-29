@@ -131,6 +131,7 @@ for (const condition of ["deliver", "withdraw", "expire"] as const) for (const r
       }
     }
     if (delivery) {
+      assert.ok(await host.isHidden("#unlink" + member));
       const restore = performance.now();
       await second.fill("#code", original);
       await second.click("#inspect");
@@ -144,6 +145,27 @@ for (const condition of ["deliver", "withdraw", "expire"] as const) for (const r
       await host.click("#submit");
       await host.click("#accept");
       await host.waitForSelector("#returnOutcome");
+      const peer = reverse ? "Jules" : "Mira";
+      await first.waitForSelector("#acceptedOutcome");
+      await first.click("#confirmOutcome");
+      await host.waitForSelector("#review" + peer + ".confirmed");
+      assert.ok(await second.isHidden("#acceptedOutcome"));
+      assert.equal(await host.locator("#ownerReview").count(), 0);
+      const at = performance.now();
+      await host.click("#unlink" + member, { timeout: 3000 });
+      const receipt = await host.inputValue("#outcome" + member, { timeout: 3000 });
+      const manualMs = Math.ceil(performance.now() - at);
+      assert.ok(manualMs <= 3000);
+      assert.ok(await host.isHidden("#outcome" + peer));
+      await second.fill("#code", receipt);
+      await second.click("#inspect");
+      await second.waitForSelector("#acceptedOutcome");
+      await second.click("#disputeOutcome");
+      await host.fill("#ownerReview", await second.inputValue("#output"));
+      await host.click("#submitReview");
+      await host.waitForSelector("#review" + member + ".disputed");
+      assert.equal(count("review"), 2);
+      t.diagnostic(JSON.stringify({ order, manualMs, reviews: count("review") }));
     } else if (condition === "withdraw") {
       await first.click("#stop");
       await first.waitForSelector("#verified");
@@ -167,6 +189,7 @@ for (const condition of ["deliver", "withdraw", "expire"] as const) for (const r
     assert.equal(report.inference.pricing, "device-fixture");
     assert.equal(report.inference.usd, 0);
     assert.equal(report.verifiedDeliveries, Number(delivery));
+    if (delivery) assert.deepEqual(report.reviews, { confirmed: 1, disputed: 1 });
     assert.equal(report.checks.missing, delivery ? 0 : 2);
     assert.equal(report.decisions.turns, delivery ? 4 : 3);
     assert.equal(count("choose"), report.decisions.turns);

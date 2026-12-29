@@ -752,6 +752,13 @@ draft or drives the active desk. Review the [negative result](evidence/README.md
    owner. Leave the changed folder disconnected. A discrepancy
    remains visible alongside acceptance. Resolve it with the owners
    before relying on the result.
+   If the checking device lost its folder while returning an approval,
+   the requester may still see a connection. After acceptance, select
+   **Manual review for Mira** or **Manual review for Jules** for that
+   owner alone. Privately send the original receipt to the same signing
+   tab. A device that already verified the receipt can also switch to
+   manual review to return its signed verdict. Switching alone records
+   no verdict. Check the [interruption exercise](evidence/README.md#can-a-disconnected-signer-review-an-accepted-draft).
 7. For model routes use **Check usage** before **Save outcome · JSON**.
    Save before clearing or expiry. The [local snapshot](evidence/README.md#can-a-requester-follow-each-agent-and-keep-the-result)
    shows the elapsed time, missing evidence, acceptance and inference

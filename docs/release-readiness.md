@@ -96,18 +96,18 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [agent viewer checkpoint](evidence/README.md#can-the-agent-viewer-be-reproduced-offline)
-at `d31249d` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [folder correction](evidence/README.md#can-the-folder-correction-be-reproduced-from-source)
+at `6df76f6` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 432 files and matched byte for
+dependencies. The archives contained 433 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 486/486 | 41/41 | 45/45 | 4/4 |
-| 26.15.0 | 11.21.3 | 486/486 | 41/41 | 45/45 | 4/4 |
+| 22.19.0 | 10.9.3 | 487/487 | 41/41 | 47/47 | 4/4 |
+| 26.15.0 | 11.21.3 | 487/487 | 41/41 | 47/47 | 4/4 |
 
 At `3a24d59` the first Node 22 archive failed during acceptance without identifying
 the failing case. A separate clean acceptance run and a fresh archive
@@ -138,7 +138,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 94,120 ms to spare.
+The successful minimum runtime check finished with 83,645 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

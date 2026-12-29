@@ -6037,3 +6037,85 @@ missing checks, zero deliveries, no inference and undefined cost per
 delivery. The 22 separate rehearsal checks passed in 88,235 ms.
 All four staged outcome tests with a changed owner committed and
 mirrored zero bytes, keeping the peer's dispute intact.
+
+## Can the folder correction be reproduced from source?
+
+Both fresh offline exports of `6df76f6` passed on the first attempt.
+All 433 files and the manifest matched Git on macOS 15.2 arm64.
+Each archive matched a fresh Git export byte for byte with SHA-256
+`c5198f68afdf131bfe97b9b0a2841994eb4096661bdd4e4d9b0c480239599c84`.
+
+| Node | Install ms | Acceptance ms | Rollback ms | Unit + CLI + browser | Prior host |
+| --- | ---: | ---: | ---: | --- | --- |
+| 26.15.0 | 1721 | 211794 | 365 | 487 + 41 + 47 | 4 |
+| 22.19.0 | 1706 | 216355 | 415 | 487 + 41 + 47 | 4 |
+
+The two extracted comparisons reproduced the earlier digest
+`64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
+Each input group retained ten cases, four verified drafts, twelve
+missing checks, eight launches and USD 0 per delivery under rules
+or device fixture pricing. No live charges, new deliveries, repeated
+packets or independent operator review followed from reprocessing.
+Neither successful run resolves the two earlier intermittent failures.
+
+## Can a disconnected signer review an accepted draft?
+
+With installed OpenClaw and Hermes in temporary profiles, the
+[interrupted device test](../../test/e2e/device-approval.ts) first
+stopped at requester acceptance. We used the scripted provider on
+one Mac. The first result with an empty cache was already visible
+when the second approval was interrupted. One variant removed or
+replaced the signer's owner file. A separate local variant had a
+second tab write thirteen unrelated bytes into the pending answer.
+No approval bytes reached the requester through the folder. In the
+latter case those thirteen bytes survived. Both variants returned the
+original signature after the signer inspected an earlier or truncated
+request and a changed deadline.
+
+| Initial interruption at `6df76f6` | Checking member | Handoff ms | Restore ms | Room ms | Verified drafts |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Owner file lost | Jules | 6 | 28 | 13958 | 1 |
+| Owner file replaced | Mira | 11 | 32 | 15365 | 1 |
+| Competing answer | Jules | 107 | 31 | 14013 | 1 |
+| Competing answer | Mira | 108 | 32 | 15513 | 1 |
+
+Extending the owner-file tests beyond acceptance revealed a gap.
+Both requesters still saw the original folder, while the checking
+signer had disconnected it. The other owner confirmed. Neither
+requester could display the checking owner's receipt within three
+seconds. Both runs failed the return check (22,176 and 22,497 ms
+including cleanup) despite reaching acceptance. They did not save
+a final report.
+
+After the change, an accepted room with a pending review permits the
+requester to switch that member to manual review. A signer can do so
+after verifying the accepted version. The first installed retest took
+25 and 24 ms to expose the original receipts for the owner-file cases
+and 24 and 33 ms for the competing writes, in forward and reverse
+order respectively. All four rooms retained one confirmation and
+one dispute, four scripted decisions, two verified checks and one
+acceptance. The regular device simulation also passed once in 12,027 ms.
+
+A repeat-Enter probe first timed out waiting for acceptance after
+both launches during an overlapping installed test (26,033 ms).
+The cause is unknown. On an isolated repeat the first implementation
+focused the confirmation button. An extra Enter signed a confirmation
+in the simulated tab (12,319 ms including cleanup). Focusing the
+read-only receipt prevented this. The [keyboard check](../../test/e2e/owner-device.test.ts)
+then allowed an explicit dispute in 11,798 ms with no missing check.
+
+| Final interruption | Checking member | Handoff ms | Restore ms | Room ms | Manual receipt ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Owner file lost | Jules | 11 | 26 | 14978 | 13 |
+| Owner file replaced | Mira | 11 | 27 | 16261 | 34 |
+| Competing answer | Jules | 97 | 29 | 15543 | 10 |
+| Competing answer | Mira | 135 | 29 | 18586 | 33 |
+
+Manual receipt time starts at the requester's switch after the peer
+confirmed and ends when the original receipt is available to copy.
+It excludes human transfer time. All four final rooms had four
+scripted decisions, two checks, one verified delivery, no missing
+check and no repeat approval. Each retained one confirmation and one
+unresolved dispute. The device fixture reports USD 0 per verified
+delivery. These tests used temporary profiles on one Mac. Independent
+owners, real folder synchronization and live costs remain unmeasured.

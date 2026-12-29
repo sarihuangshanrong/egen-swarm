@@ -1101,3 +1101,19 @@ Feature: Finding work and keeping commitments without a lead
     And the challenge disappears on rewinding to the first draft
     And switching to the missing receipt story cannot carry over the accepted draft
     And leaving the replay preserves membership and opens no approval
+
+  @ES-01 @ES-09 @ES-19 @ES-20
+  Scenario: The requester still sees a folder after the device disconnects
+    Given the checking device returned its final approval manually
+    And the requester accepted the supported draft and the other owner confirmed it
+    When the requester switches only the checking device to manual review
+    Then its original signer can verify the host receipt and flag a discrepancy
+    And the other confirmation remains visible beside the dispute
+    And no check, agent decision or acceptance repeats
+
+  @ES-09 @ES-19
+  Scenario: A device switches to manual review with the keyboard
+    Given the device already verified the accepted draft in its own tab
+    When the owner switches to manual review and presses Enter again
+    Then the receipt has focus and no verdict is signed
+    And the owner may still confirm, dispute or leave the review unanswered
