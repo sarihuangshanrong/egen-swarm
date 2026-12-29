@@ -4877,3 +4877,36 @@ language. Fail on a missing tab, a different first check, a timed
 assessment starting from the invitation link, a changed default
 assessment, a page error or an external request. Preserve any failed
 attempt. No provider calls or participant scores are involved.
+
+### Can both supported runtimes reproduce the invitation review and rollback?
+
+The focused exports at aca8954 covered six browser checks each.
+Use 1f9a6ac for two fresh full rehearsals, Node 22.19.0 followed
+by 26.15.0, with no competing browser runs. Apply the source archive
+protocol above. Require the same 486 files, identical compressed
+bytes, 530 offline, 41 command, 68 browser and four previous-host
+checks per runtime. Compare each saved digest against the actual
+archive and the committed source. Fail on differing revisions, any
+skip, timeout or missing recovery case. Keep every failed attempt.
+The exercise is offline and carries no model charge.
+
+### Can a requester recognize rooms reused in a larger comparison?
+
+Use the four saved single-client ZCode rooms and the later twenty
+rooms that include them. The existing comparison recognizes identical
+packets and groups. Test importing the later pair alone, adding the
+four earlier rooms first or last, and repeating a whole group. Allow
+five seconds per command and 30 seconds per browser layout. Check
+English and Chinese offline. Read public records only.
+
+Expect four matching observations across different-sized groups in
+either order. Preserve the original 24 exported rows, delivery and
+cost figures, unclassified cases, review basis and per-group coverage.
+Identify the earlier packet and positions within each configuration
+without assuming shared identity. Reject a claim of another independent
+run based on a later price or response. Check repeated occurrences,
+changed duration, order, disputes, missing prices and distinct clients.
+A match is a reason to inspect the originals. Redaction prevents
+proving identity. Do not join costs, erase attempts, or award a missing
+case. Report the number and value of the matching observations and
+the time taken. No model calls, new deliveries or private owner data.

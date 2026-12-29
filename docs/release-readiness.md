@@ -158,20 +158,22 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [observer kit](evidence/README.md#did-both-archives-reproduce-the-observer-kit)
-at `271fd0f` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [invitation review](evidence/README.md#did-both-archives-reproduce-the-invitation-review)
+at `1f9a6ac` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 468 files and matched byte for
+dependencies. The archives contained 486 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 505/505 | 41/41 | 62/62 | 4/4 |
-| 26.15.0 | 11.21.3 | 505/505 | 41/41 | 62/62 | 4/4 |
+| 22.19.0 | 10.9.3 | 530/530 | 41/41 | 68/68 | 4/4 |
+| 26.15.0 | 11.21.3 | 530/530 | 41/41 | 68/68 | 4/4 |
 
-At `271fd0f` Node 22 passed on attempt three and Node 26 on
+Both passed on the first attempt at `1f9a6ac`. In the earlier
+[observer kit rehearsal](evidence/README.md#did-both-archives-reproduce-the-observer-kit)
+at `271fd0f` Node 22 passed on attempt three and Node 26 on
 attempt two. The other three attempts exceeded 300 seconds during
 browser acceptance. Keep these timeouts open for reliability review.
 
@@ -224,7 +226,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 52,014 ms to spare.
+The successful minimum runtime check finished with 35,730 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

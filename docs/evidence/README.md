@@ -7989,6 +7989,30 @@ Jev key, with no configured per-request rate. The seven remaining
 integration requests do not authorize a matched experiment. The last
 observed live Jev response remains HTTP 451.
 
+### Did both archives reproduce the invitation review?
+
+The [two focused runs](#can-a-clean-reader-kit-show-the-same-invitation)
+covered the offline review on separate exports. They left the rest
+of the acceptance suite and the previous host untested on this build.
+On December 29 the [complete rehearsal](../product/evaluation.md#can-both-supported-runtimes-reproduce-the-invitation-review-and-rollback)
+ran at `1f9a6ac` on one Mac. Each invocation of `npm run verify:archive`
+created a new temporary home and installed locked dependencies offline.
+
+| Runtime | Attempt | Install ms | Acceptance ms | Time left of 300 s, ms | Rollback ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Node 22.19.0 with npm 10.9.3 | 1 | 1,666 | 264,270 | 35,730 | 426 |
+| Node 26.15.0 with npm 11.21.3 | 1 | 1,841 | 249,392 | 50,608 | 384 |
+
+Both runs passed 530 offline tests, 41 command tests, 68 browser
+tests and four previous-host checks with no skips or cancellations.
+Both saved archives contained the same 486 tracked files and
+matched a third export from Git byte for byte. The SHA-256 digest
+of each compressed archive was
+`7d5fc1385a1930025a1e0495162479ad61add4fb2e6e05534f34553367ee491b`.
+No model calls, independent operator judgments or publication took
+place. This verifies the invitation review revision only. Earlier
+timeouts remain in the record.
+
 ### Did both archives reproduce the observer kit?
 
 At `271fd0f` both initial archive runs timed out in browser

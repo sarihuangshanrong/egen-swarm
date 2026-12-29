@@ -1625,6 +1625,12 @@ Decision Test the authenticated download separately from the public examples. Ve
 
 Retest The [offline room review archives](evidence/README.md#can-each-clean-archive-reconstruct-an-unfinished-room) at `e31f3fc` matched all 450 paths and passed 590 acceptance and four rollback tests per runtime. Both kept the unfinished rooms out of verified deliveries. The private reporting setting still returned enabled.
 
+Observed Both focused exports reproduced the invitation review. The release matrix still covered the earlier observer kit and its three acceptance timeouts.
+
+Decision Rehearse the entire committed invitation review on both supported runtimes with the existing deadline. Compare the compressed archives with a fresh Git export and check previous-host recovery separately.
+
+Retest Both [invitation review archives](evidence/README.md#did-both-archives-reproduce-the-invitation-review) at `1f9a6ac` passed 639 acceptance tests and four previous-host checks on the first attempt. All 486 files and both compressed archives matched. Node 22 had 35,730 ms left and Node 26 had 50,608 ms left in acceptance.
+
 Gap The independently operated collaboration review and matched Jev comparison remain incomplete. A development rehearsal cannot establish release approval.
 
 Next After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
