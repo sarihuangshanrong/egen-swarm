@@ -430,10 +430,10 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #pair h3{font-size:22px}
 #pair small{color:#b5c6dd}
 #pair textarea{display:block;min-height:62px}
-#retestOption{padding:12px;border:1px solid #334560;border-radius:12px;background:#111d32;cursor:pointer}
-#retestOption[hidden]{display:none}
-#retestOption:has(:checked){border-color:var(--aqua)}
-#retestOption p{margin:5px 0 0 21px;font-size:13px}
+:is(#specificOption,#retestOption){padding:12px;border:1px solid #334560;border-radius:12px;background:#111d32;cursor:pointer}
+:is(#specificOption,#retestOption)[hidden]{display:none}
+:is(#specificOption,#retestOption):has(:checked){border-color:var(--aqua)}
+:is(#specificOption,#retestOption) p{margin:5px 0 0 21px;font-size:13px}
 #pair .row label{display:flex;align-items:center;gap:8px;margin:0 0 0 auto;cursor:pointer;padding:8px 0 8px 8px}
 #pair input{appearance:none;position:relative;width:36px;height:21px;border-radius:22px;margin:0;background:#2e4059;border:none;padding:0}
 #pair input:before{content:"";position:absolute;inset:3px auto auto 3px;width:15px;height:15px;border-radius:50%;background:#bacde5;transition:transform .22s}

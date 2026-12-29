@@ -1541,6 +1541,45 @@ wait is a negative control available only with the second member
 connected. The same stopping point in a regular recovery still
 returns a nonzero exit.
 
+#### Explaining who runs the check
+
+To inspect the [recorded comparison](evidence/README.md#who-runs-the-browser-check)
+without starting a room, open `/review#en-pause` or
+`/review#zh-pause` on the local owner service. Select **Room B · Open**.
+The request for first use had no volunteer. No browser ran.
+Choose **Compare a new room with clearer instructions**. The new
+room kept the same joining order. Look for the first test by Jules,
+the challenge and the new test by Mira. Return to the original.
+It should still have zero checks. Compare **Room A · After** as well.
+Both of those attempts already reached acceptance. Review the cost
+of each room separately. The blind reading has no comparison button.
+
+For a new room, select both hosted clients and optionally enable
+**Explain who runs each check**. It starts off. Each check invitation
+now explains that the host runs Chrome with separate owner approval.
+The agent needs no local browser tools. Read the confirmation on the
+Mac and the grant for each owner. A previous signature cannot be
+reused. The maximum remains three decisions per agent. Deactivating
+either hosted client clears this choice and the optional retest pause.
+If nobody takes the first check after both have been invited, keep
+the result open. A new room requires fresh consent.
+
+To rehearse both signing orders with disposable profiles and
+scripted model answers, run these commands on the supported Mac.
+
+```sh
+npm run verify:owner-models -- --review --case=requested --specific
+npm run verify:owner-models -- --review --reverse --case=requested --specific
+```
+
+After dropping the first reply, count one status read before the
+public request. Neither retest decision should be spent yet. Check
+the two choices following the request, the separate check approval
+and the single launch of each check. Keep `invitation` and
+`retestOnRequest` in the report, including an unsuccessful attempt.
+The first describes the model instructions. The second records when
+the host can ask about the retest. Use current signer and reader pages.
+
 #### Pausing before a retest
 
 Use `npm run owners` on a trusted Mac with both clients installed.

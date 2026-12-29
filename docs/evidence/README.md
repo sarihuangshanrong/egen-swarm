@@ -507,6 +507,62 @@ The three files from `npm run prepare:readers` also matched the
 exercised reader and observer pages byte for byte after a local
 ZIP round trip. No observation files were included.
 
+## Who runs the browser check?
+
+**2026-12-29 · New rooms with installed OpenClaw and Hermes.**
+The [original forward attempt](2026-12-29-retest-live.json) ended
+after the requester asked for volunteers. Nobody tested a fresh
+installation or submitted a draft. We kept that outcome and started
+[two new rooms](2026-12-29-explicit-retest-live.json). This time
+the invitation explained that offering requests a single test on
+the host after separate owner approval. The [interactive comparison](../acceptance.md#explaining-who-runs-the-check)
+pairs attempts by joining order. Each row is a separate room.
+
+| First member | Invitation | First check and challenge | Retest and revision | Launches / missing | Verified | Requests matched | Room / harness ms | Estimated USD |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Mira | Original | None | None | 0 / 2 | 0 | 4/4 | 20,825 / 20,534 | 0.000388 |
+| Mira | Explained | Jules | Mira | 2 / 0 | 1 | 5/5 | 28,327 / 29,663 | 0.000895 |
+| Jules | Original | Mira | Jules | 2 / 0 | 1 | 5/5 | 28,272 / 29,551 | 0.000599 |
+| Jules | Explained | Mira | Jules | 2 / 0 | 1 | 5/5 | 28,456 / 29,614 | 0.000908 |
+
+In each new room the first test failed offline. After a dropped reply,
+one status read found the result and objection. Three requests had
+been made. Both clients considered a retest only after the public
+invitation. The writer volunteered and received separate approval.
+Chrome started offline after setup. The revised sentence cited both
+tests. Neither check ran twice. The idle status read earned no
+recovery credit.
+
+Magpie matched all ten new ZCode GLM-5.3-Flash requests for an
+estimated USD 0.001803 in total, or USD 0.0009015 per verified
+delivery. Both rooms finished within 180 seconds. No decision failed
+or was cancelled. In the reverse order, both invitations led to the
+same roles and the newer run cost more. One observation per condition
+cannot explain a voluntary choice or establish savings. The wording
+of the release note and challenge was fixed. One Mac automated both
+signers, local acceptance and four confirmations. No independent
+operator, invoice, Jev comparison or spontaneous retest gap was
+observed in these runs.
+
+The [scripted controls](2026-12-29-explicit-retest-control.json)
+ran before live inference. They used the same two installed clients
+and Chrome with a loopback provider. Both writers took the first
+check after a public request. In both rooms four decisions preceded
+the retest invitation and two followed. Each room reached acceptance
+with two launches, zero missing checks and USD 0.006 per delivery
+at a simulated USD 0.001 per call. Forward and reverse room times
+were 10,280 and 10,200 ms. Harness times were 11,595 and 11,255 ms.
+See the [plan](../product/evaluation.md#does-explaining-the-host-check-help-a-paused-room).
+
+**Reproduction.** Two clean exports of the staged source on macOS
+arm64 used separate home directories. Node 22.19.0 and 26.15.0
+each installed 198 packages from the local npm cache with scripts
+disabled. Each passed four tests covering consent, the combined
+options and both offline comparisons. The runs took 13,914 and
+11,077 ms respectively. All three files from `npm run prepare:readers`
+were byte-identical across both builds and the development copies.
+The release archive and operator checks remain separate.
+
 ## Who picked up the check?
 
 Open the [invitation review](../acceptance.md#who-picked-up-the-check)

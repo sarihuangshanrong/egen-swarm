@@ -314,6 +314,10 @@ function explain(parent: HTMLElement, trial: Trial) {
     : trial.phase === "idle" && trial.retestOnRequest && trial.draft.challenged
       && trial.evidenceRequests !== "both" && trial.evidenceRequests !== "workaround"
       ? tr("Paused by the requester. Neither agent has been asked to retest.", "请求人选择了暂停。尚未询问双方是否愿意复测。")
+    : trial.phase === "idle" && trial.evidenceRequests === "clean" && !trial.checks.clean.started
+      && !trial.draft.version && !trial.decisions.failed && !trial.decisions.cancelled
+      ? tr("No one volunteered after both agents were invited. The browser never ran and no draft was submitted.",
+        "已邀请双方，首次检查仍无人认领。浏览器未启动，也没有提交初稿。")
     : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
@@ -548,8 +552,9 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     "owner-unknown": tr("Owner devices", "所有者设备"),
   };
   const coverage = new Set([...skip.missing, ...skip.repeated, ...skip.unknownReads]);
-  const routes = group.retestOnRequest ? [tr("Retest by invitation", "邀请后才考虑复测")]
-    : group.invitation ? [tr("Explicit invitation", "说明检查方式后邀请")] : [];
+  const routes = [];
+  if (group.invitation) routes.push(tr("Explicit invitation", "说明检查方式后邀请"));
+  if (group.retestOnRequest) routes.push(tr("Retest by invitation", "邀请后才考虑复测"));
   const origin = group.origin === "scripted" ? tr("Automated", "自动演练")
     : group.origin === "automated-gateway" ? tr("Automated gateway", "自动网关测试") : tr("Local report", "本机记录");
   if (single) {
@@ -917,7 +922,8 @@ function showInvitations(trials: Trial[]) {
     .onclick = () => { openWalkthrough("pause"); window.scrollTo(0, 0); };
 }
 
-function showPause(rooms: [Trial, Trial]) {
+let comparingInvitations = false;
+function showPause(rooms: [Trial, Trial], explicit: [Trial, Trial]) {
   const parent = get("story");
   parent.hidden = false;
   const tabs = append(parent, "div", "", "inviteTabs pauseTabs");
@@ -931,12 +937,28 @@ function showPause(rooms: [Trial, Trial]) {
     const button = append(tabs, "button");
     append(button, "small", label!);
     append(button, "b", title!);
-    button.onclick = () => { selected = index; update(); };
+    button.onclick = () => { selected = index; comparingInvitations = false; update(); };
     return button;
   });
   function update() {
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(selected === i)));
     details.replaceChildren();
+    if (selected) {
+      const compare = append(details, "button", comparingInvitations
+        ? tr("← Return to the original room", "← 返回原房间记录")
+        : tr("Compare a new room with clearer instructions →", "对照新房间 · 说明由谁执行检查 →"), "compareInvitation");
+      compare.setAttribute("aria-expanded", String(comparingInvitations));
+      compare.onclick = () => {
+        comparingInvitations = !comparingInvitations;
+        update();
+        details.querySelector("button")!.focus();
+      };
+      if (comparingInvitations) {
+        const i = selected === 2 ? 0 : 1;
+        showInvitationPair(details, rooms[i], explicit[i]);
+        return;
+      }
+    }
     pauseEvidence(details, rooms, selected, () => {
       buttons[1]!.click();
       buttons[1]!.focus();
@@ -944,6 +966,32 @@ function showPause(rooms: [Trial, Trial]) {
     });
   }
   update();
+}
+
+function showInvitationPair(parent: HTMLElement, earlier: Trial, next: Trial) {
+  const pair = append(parent, "div", "", "invitationPair");
+  for (const trial of [earlier, next]) {
+    const box = append(pair, "section");
+    append(box, "small", trial === earlier ? tr("Original room", "原房间") : tr("New room · Same order", "新房间 · 相同接入顺序"));
+    const writer = trial.contributors?.draft === 0 ? "Mira" : "Jules";
+    append(box, "strong", trial.verifiedDeliveries
+      ? "2/2 · " + writer + tr(" revised the draft", " 修订文稿")
+      : tr("0/2 · No one took the first check", "0/2 · 首次检查无人认领"));
+    append(box, "p", duration(trial.elapsedMs) + " · " + tr("Magpie estimate ", "Magpie 估算 ")
+      + amount(trial.inference.usd).replace(" ", "\u00a0"));
+  }
+  const writer = next.contributors!.draft === 0 ? "Mira" : "Jules";
+  const peer = writer === "Mira" ? "Jules" : "Mira";
+  const note = append(parent, "div", "", "insight");
+  append(note, "p", tr("The new room told both agents that offering only requests a check. The host runs it after owner approval. Each agent could wait.",
+    "新房间向两位智能体说明，认领只会发起申请，由主机在所有者批准后执行检查。双方都可以等待。"));
+  append(note, "p", peer + tr(" challenged the claim. After the invitation, ", " 提出质疑。发出复测邀请后，") + writer
+    + tr(" volunteered to retest. These are separate attempts. The wording alone cannot explain the outcome.",
+      " 认领复测。两次记录来自不同房间，仅凭这组对照无法判断措辞是否影响了结果。"));
+  append(parent, "h2", tr("Inside the new room", "新房间里的协作"));
+  releaseDecision(parent, tr, next, "saved");
+  append(parent, "p", tr("Five ZCode requests, two after the retest invitation. OpenClaw and Hermes on one Mac. Fixed text and automated signers.",
+    "OpenClaw 和 Hermes 在同一台 Mac 上发起 5 次 ZCode 请求，其中 2 次在复测邀请后。文稿预设，签名由程序完成。"), "insight");
 }
 
 function pauseEvidence(details: HTMLElement, [open, revision]: [Trial, Trial], index: number, reveal?: () => void) {
@@ -1081,7 +1129,10 @@ function paint() {
   get("batch").replaceChildren();
   get("batch").hidden = true;
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
-  if (pause) return showPause(JSON.parse(get("fixtures").textContent!).paused);
+  if (pause) {
+    const records = JSON.parse(get("fixtures").textContent!);
+    return showPause(records.paused, records.explicitRetests);
+  }
   if (invites) return showInvitations(JSON.parse(get("fixtures").textContent!).invites);
   if (attention) return showAttention(JSON.parse(get("fixtures").textContent!).attention);
   if (writing) return showWriting(JSON.parse(get("fixtures").textContent!).writing);
@@ -1239,6 +1290,7 @@ function openWalkthrough(kind: Walkthrough) {
   revision++;
   current = undefined;
   walkthrough = kind;
+  comparingInvitations = false;
   selected = 0;
   state = "ready";
   paint();

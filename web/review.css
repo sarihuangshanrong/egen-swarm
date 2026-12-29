@@ -288,7 +288,13 @@ body[data-snapshot] .actions{display:none}
 .pauseTabs button:nth-child(2){background:linear-gradient(115deg,#153c3c,#13253f)}
 .pauseTabs button:last-child{background:linear-gradient(115deg,#332837,#181f32)}
 .pauseTabs button:last-child small{color:var(--amber)}
-#story .openPause,#story .revealRetest{padding:10px 16px;color:var(--mint);background:#102937;border-color:#31616b;margin:8px 0 12px;max-width:100%}
+.invitationPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:8px 0 12px}
+.invitationPair section{background:#171e35;border:1px solid #344462;border-radius:14px;padding:14px}
+.invitationPair section+section{background:#102937;border-color:#31616b}
+.invitationPair strong{display:block;margin:6px 0;color:#f3f8ff}
+.invitationPair p{font-size:13px;color:#bbcfdf;font-variant-numeric:tabular-nums}
+#story .invitationPair + .insight + h2{margin-top:16px}
+#story .compareInvitation,#story .openPause,#story .revealRetest{padding:10px 16px;color:var(--mint);background:#102937;border-color:#31616b;margin:8px 0 12px;max-width:100%}
 #story .revealRetest{color:#042025;background:var(--mint);margin-top:18px}
 #story .pausePoint small{color:var(--amber)}
 #story .pausePoint h2{line-height:1.35;margin:10px 0}

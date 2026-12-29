@@ -312,12 +312,15 @@ function versionIssue(parent: HTMLElement, member: string) {
   message.setAttribute("role", "alert");
   message.className = "versionIssue";
 }
-function syncRetest() {
-  const box = byId("retestOnRequest") as HTMLInputElement | null;
-  if (!box) return;
-  box.disabled = ["Mira", "Jules"].some(member => !(byId("use" + member) as HTMLInputElement)?.checked);
-  if (box.disabled) box.checked = false;
-  box.parentElement!.hidden = box.disabled;
+function syncHostedOptions() {
+  const pair = ["Mira", "Jules"].every(member => (byId("use" + member) as HTMLInputElement)?.checked);
+  for (const id of ["specificInvitation", "retestOnRequest"]) {
+    const box = byId(id) as HTMLInputElement | null;
+    if (!box) continue;
+    box.disabled = !pair;
+    if (!pair) box.checked = false;
+    box.parentElement!.hidden = !pair;
+  }
 }
 function syncRoutes() {
   const local = [...links.values()].some(link => link.mode);
@@ -332,7 +335,7 @@ function syncRoutes() {
     if (label) label.textContent = mode ? deviceLabel(mode) : choice?.checked
       ? say("Up to 3 paid calls", "最多 3 次付费调用") : say("Rules · 0 model calls", "固定规则 · 0 次模型调用");
   }
-  syncRetest();
+  syncHostedOptions();
 }
 // File System Access promises can outlive the page action. Release the UI
 // immediately on cancellation and never let a late result attach a folder.
@@ -1065,7 +1068,7 @@ function requester() {
         input.value = member;
         input.onchange = () => {
           mode.textContent = input.checked ? say("Up to 3 paid calls", "最多 3 次付费调用") : rules;
-          syncRetest();
+          syncHostedOptions();
         };
         choices.push(input);
       }
@@ -1085,13 +1088,18 @@ function requester() {
     if (available) add(main, "p", say("Optional clients use Magpie zcode/GLM-5.3-Flash to decide whether to volunteer. Paid calls require Mac and owner approval.",
       "开启客户端后，由 Magpie 的 zcode/GLM-5.3-Flash 决定是否认领。付费调用需本机和所有者确认。"));
     if (available) {
+      const detail = add(main, "label", "", "specificOption");
+      add(detail, "input", "", "specificInvitation").type = "checkbox";
+      add(detail, "strong", say("Explain who runs each check", "说明由谁执行检查"));
+      add(detail, "p", say("Tell both agents they can request a browser check without local tools. The host runs it after owner approval.",
+        "告诉两位智能体，无需自备工具，认领只会发起申请。所有者批准后，由主机运行浏览器检查。"));
       const label = add(main, "label", "", "retestOption");
       const box = add(label, "input", "", "retestOnRequest");
       box.type = "checkbox";
       add(label, "strong", say("Pause before asking about a retest", "复测前先暂停"));
       add(label, "p", say("Review the first result before inviting both agents. Retest model calls wait for your invitation. Either agent may decline.",
         "先查看首次检查结果，再决定是否邀请双方复测。发出邀请前不会为复测调用模型，双方都可拒绝。"));
-      syncRetest();
+      syncHostedOptions();
     }
     button(main, "start", say("Create a 10-minute room", "创建 10 分钟房间"), async () => {
       for (const member of incompatible) {
@@ -1106,8 +1114,8 @@ function requester() {
       }
       const pins = keys.map(pin => pin.value.trim());
       const selected = choices.filter(box => box.checked).map(box => box.value);
-      const pause = () => selected.length === 2 && (byId("retestOnRequest") as HTMLInputElement).checked;
-      const retestOnRequest = pause();
+      const option = (id: string) => selected.length === 2 && (byId(id) as HTMLInputElement).checked;
+      const retestOnRequest = option("retestOnRequest"), specific = option("specificInvitation");
       for (const [i, member] of ["Mira", "Jules"].entries()) {
         const link = links.get(member);
         if (!link) continue;
@@ -1121,11 +1129,13 @@ function requester() {
           if (!checked || links.get(member) !== link) return;
         } catch (cause) { return resetFolder(member, keys[i]!, cause); }
       }
-      if (retestOnRequest !== pause() || keys.some((key, i) => key.value.trim() !== pins[i])
+      if (retestOnRequest !== option("retestOnRequest") || specific !== option("specificInvitation")
+        || keys.some((key, i) => key.value.trim() !== pins[i])
         || choices.some(box => box.checked !== selected.includes(box.value))) throw new Error();
       const routes = Object.fromEntries([...links.values()].filter(link => link.mode).map(link => [link.member, link.mode]));
       if (Object.keys(routes).length) return post("devices", { pins, routes, protocol: deviceProtocol });
-      return selected.length ? post("zcode", { pins, members: selected, zh, ...(retestOnRequest && { retestOnRequest }) }) : post("start", pins);
+      return selected.length ? post("zcode", { pins, members: selected, zh,
+        ...(specific && { invitation: "specific" }), ...(retestOnRequest && { retestOnRequest }) }) : post("start", pins);
     });
     add(details, "h2", say("Owner instructions", "所有者如何加入"));
     add(details, "p", say("Each owner opens a trusted copy of the offline page in Chrome on their own device. No installation required.",
@@ -1197,7 +1207,12 @@ function requester() {
   else if (phase === "idle" || phase === "failed") {
     const gap = view.work.draft.phase === "open" ? say("Draft the release note", "起草发布说明")
       : describe(view.work.clean.phase === "open" ? "clean" : "workaround");
-    add(main, "p", say("Still open · ", "尚未认领 · ") + gap + say(". No automatic retry.", "。不会自动重试。"), "gap");
+    const unclaimed = phase === "idle" && !clarification && state.history.evidenceRequests === "clean"
+      && !state.history.checks.clean.started;
+    add(main, "p", unclaimed
+      ? say("Both agents were invited. No one took the first check. The browser never ran and there is no draft to approve. No automatic retry.",
+        "已邀请双方，首次检查仍无人认领。浏览器未启动，没有待验收的初稿，也不会自动重试。")
+      : say("Still open · ", "尚未认领 · ") + gap + say(". No automatic retry.", "。不会自动重试。"), "gap");
   }
   if (clarification) {
     const note = add(main, "section", "", "evidence");
@@ -1307,6 +1322,8 @@ function requester() {
   }
   if (state.models) {
     const { members, turns, failed, cancelled, usage } = state.models;
+    if (state.models.invitation) add(main, "p", say("Check invitations explain that the host runs the browser after owner approval.",
+      "检查邀请会说明，所有者批准后由主机运行浏览器检查。"), "specificMode");
     add(main, "p", "ZCode · " + members.join(" + ") + " · " + turns + say(" decisions", " 次决策")
       + " · " + failed + say(" failed", " 次失败")
       + (cancelled ? " · " + cancelled + say(" cancelled", " 次已取消") : ""), "turns");
@@ -1443,7 +1460,7 @@ let accepted: { writer: string; text: string; code: string; verdict?: Verdict } 
 let admission: { id: string; invite: string; host: CryptoKey; deadline: number } | undefined;
 let denied: { scope: string; statement: string } | undefined;
 let ended: "stop" | "deny" | undefined, verified = false;
-let proposal: { raw: string; deadline: number; scope?: string; runtime?: string; ticket?: string; statement?: string; host?: CryptoKey; id: string } | undefined;
+let proposal: { raw: string; deadline: number; scope?: string; runtime?: string; specific?: boolean; ticket?: string; statement?: string; host?: CryptoKey; id: string } | undefined;
 function fresh(deadline: number, ms: number) {
   const now = Date.now();
   if (!Number.isSafeInteger(deadline)) throw new Error();
@@ -1854,6 +1871,8 @@ function owner() {
       else add(main, "p", proposal.runtime ? proposal.runtime + " · Magpie zcode/GLM-5.3-Flash · "
         + say("Send public scope and generation for up to 3 paid decisions on the host account.",
           "发送公开任务类型和轮次，使用主机账户，最多 3 次付费决策。") : say("Zero model calls.", "模型调用次数为零。"), "grant");
+      if (proposal.specific) add(main, "p", say("Your agent will be told that volunteering only requests a check. The host runs the browser after your separate approval.",
+        "会告知你的智能体，认领只会发起检查申请。你另行批准后，由主机运行浏览器检查。"), "specificGrant");
       if (!checkClient || installation === "found") button(main, "join", say("Sign enrollment", "签署接入授权"), () => answer("join"));
     }
   }

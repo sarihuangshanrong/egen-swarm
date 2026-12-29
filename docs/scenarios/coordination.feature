@@ -1462,6 +1462,19 @@ Feature: Finding work and keeping commitments without a lead
     And a late offer cannot take the task or change the recorded request count
     And disconnecting cancels the queue without granting any checks
 
+  @ES-03 @ES-05 @ES-09 @ES-21
+  Scenario: Two agents know who will run a check before they volunteer
+    Given the requester connects OpenClaw and Hermes on the host
+    And the requester asks the host to explain how a browser check works
+    When each owner reviews the invitation
+    Then each sees that a volunteer only requests a check and the owner approves it separately
+    And a signature from the ordinary invitation cannot admit a client under the changed terms
+    And neither decision can start a check
+    When the requester also pauses before a retest
+    Then both agents can still wait after the public request
+    And the saved room records the explanation and pause separately
+    And the reader can compare a new attempt with the same joining order without replacing the stalled room
+
   @ES-05 @ES-09 @ES-14
   Scenario: A first-time reader sees one invitation outcome before explaining it
     Given a requester paused before asking both members about a retest

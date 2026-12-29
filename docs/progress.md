@@ -1483,6 +1483,22 @@ Retest All 84 individual changes to the recorded outcomes or deadline were rejec
 
 Gap Automated acceptance cannot establish independent operation or unaided reader comprehension. The earlier spontaneous retest gap and the matched Jev release and mixed comparisons remain open.
 
+Observed The first hosted room with the pause enabled spent four decisions but nobody took the fresh launch. At `371d09c` the CLI rejected the combined pause and explicit invitation before any model call. The requester could only select the original invitation.
+
+Decision Offer [an explanation of who runs the check](acceptance.md#explaining-who-runs-the-check) when both clients run on the host. Include the option in each signed grant. Keep it off by default. Preserve separate prices and distinguish an unanswered first check from a failed test.
+
+Retest The first browser test expected a request after scripting both agents to wait. It timed out in 6,620 ms. After giving the writer an independent offer in that case, all eight scenarios passed, including both waits and a room with no first check. Seventy-six focused checks passed on Node 26.15.0. Twenty focused checks passed on Node 22.19.0.
+
+Retest Both [new live rooms](evidence/README.md#who-runs-the-browser-check) reached automated acceptance after a dropped reply, four launches and zero missing checks. Both kept the first result and required a separate approval. Ten ZCode submissions matched USD 0.001803 in Magpie estimates. The two scripted controls also delivered both revisions at USD 0.006 simulated per delivery.
+
+Retest The online service supplied each walkthrough before the browser went offline. The English and Chinese controls completed in 3,891 and 2,712 ms with zero unexpected requests. The isolated first reading still showed only its selected case. A separate local Chinese file opened both comparisons, switched back to the original and loaded only its own document at 1,280 and 320 px.
+
+Retest On two clean staged exports, Node 22.19.0 and 26.15.0 each passed four focused checks after offline installation. Both rebuilt the same three reader pages byte for byte.
+
+Retest Node 26.15.0 completed 541 offline, 41 command and 76 browser checks in 272,414 ms with zero skips or cancellations.
+
+Gap No evidence establishes why a member waited. These runs use one Mac, two installed clients and automated signers. Independent owners, first-time readers, a spontaneous retest gap and matched Jev comparisons remain open.
+
 Next Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

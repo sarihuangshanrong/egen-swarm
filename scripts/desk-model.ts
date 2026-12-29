@@ -16,7 +16,8 @@ const magpieChoice = (usage: ReturnType<typeof deskUsage>, draft: Invitation): N
   }, signal, count, "GLM-5.3-Flash", draft);
 
 export function zcodeEngine(draft: Invitation, usage = deskUsage()) {
-  return { remoteModel: zcodeModel, choose: magpieChoice(usage, draft), usage } as const;
+  return { remoteModel: zcodeModel, choose: magpieChoice(usage, draft), usage,
+    ...(draft === "specific" && { invitation: "specific" as const }) } as const;
 }
 
 export function deskEngine(model?: string): NativeOptions | undefined {

@@ -5109,3 +5109,36 @@ change one execution count, change one dispatch count, flip the
 reminder count and exceed the deadline by one millisecond. Leave
 costs and totals alone. Expect all 84 altered copies to fail offline
 and the untouched original to pass, with no model calls.
+
+### Does explaining the host check help a paused room?
+
+Compare both orders of the December 29 [paused rooms](../evidence/README.md#live-choices-with-the-pause-enabled)
+with the same retest pause and the existing explicit invitation.
+The earlier forward room stopped after a request about first use.
+Hold the draft, sandbox, owner approvals, choice limits, dropped
+reply and public questions fixed. Explain only that volunteering
+requests one browser check which the host runs after separate
+approval. Each agent can wait. No additional choice is offered.
+
+First try the combined selection at `371d09c` and on the new build.
+Check a normal and a paused selection in the browser within 30 s
+each. Ensure that a single hosted client and a device cannot opt
+in, each signer sees the choice, and exports preserve both settings.
+Keep pricing separate from ordinary invitations. Run both orders
+on installed clients with a scripted provider. If they pass, run
+both once with live Magpie ZCode GLM-5.3-Flash, disposable profiles
+and automated signers. Allow 180 s per room and at most three
+model decisions per client. Record missed checks, failure to find
+a volunteer, decisions before and after the public request, time,
+verified deliveries and matched estimates including open rooms.
+A lost reply must never lead to a repeated launch. An idle status
+read cannot earn recovery credit. Two rooms cannot isolate causation
+or establish independent operation. No Jev requests.
+
+For each completed or unclaimed original example in the walkthrough,
+let a requester compare the new room with the same joining order.
+Keep the first snapshot and every blind reader case separate. At
+320 and 1,280 px in both languages, verify the original status,
+launch counts, actor attribution, usage, distinct-room label and
+keyboard return without a network request. Allow 30 seconds per
+layout. Do not combine the two reports into one delivered task.

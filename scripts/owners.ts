@@ -36,7 +36,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
       reviewedField(packet);
       const trials = packet.trials as ReturnType<typeof ownerField>["trials"];
       const [open, revision] = trials;
-      if (trials.length !== 2 || !open || !revision || trials.some(t => !t.retestOnRequest
+      if (trials.length !== 2 || !open || !revision || trials.some(t => t.invitation || !t.retestOnRequest
         || t.origin !== "automated-gateway" || t.decisions.failed || t.decisions.cancelled
         || t.inference.matched !== t.decisions.turns || t.inference.usd === null)
         || open.exercise?.order !== "forward" || open.phase !== "idle" || open.draft.version !== null
@@ -47,6 +47,20 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
         || revision.contributors?.draft !== 1 || revision.contributors.clean !== 0
         || revision.contributors.challenge !== 0 || revision.contributors.workaround !== 1) {
         throw new Error("Unexpected retest recording");
+      }
+      return trials;
+    })(),
+    explicitRetests: (() => {
+      const packet = JSON.parse(read("docs/evidence/2026-12-29-explicit-retest-live.json").toString());
+      reviewedField(packet);
+      const trials = packet.trials as ReturnType<typeof ownerField>["trials"];
+      if (trials.length !== 2 || trials.some((t, i) => t.origin !== "automated-gateway" || !t.verifiedDeliveries
+        || !t.retestOnRequest || !t.invitation || t.evidenceRequests !== "workaround"
+        || t.exercise?.order !== (i ? "reverse" : "forward") || t.exercise.statusAfterClean || t.exercise.otherStatusReads !== 1
+        || t.decisions.failed || t.decisions.cancelled || t.decisions.turns !== 5 || t.inference.matched !== 5
+        || t.inference.usd === null || t.contributors?.draft !== i || t.contributors.workaround !== i
+        || t.contributors.clean !== 1 - i || t.contributors.challenge !== 1 - i)) {
+        throw new Error("Unexpected explicit retest recording");
       }
       return trials;
     })(),
@@ -110,7 +124,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   return { body, policy: policy + "; frame-ancestors 'none'" };
 }
 
-type Host = { confirm: InstallOptions["confirm"]; engine: () => ReturnType<typeof zcodeEngine> };
+type Host = { confirm: InstallOptions["confirm"]; engine: (invitation: "opening" | "specific") => ReturnType<typeof zcodeEngine> };
 
 // The requester and both local owner services ship the same public
 // script. Only reuse it for identical input. Role markup, sessions,
@@ -214,8 +228,9 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
           || pins[0] === pins[1]) return fail(400);
         const members: Member[] = paid ? value.members : [];
         const pause = paid && value.retestOnRequest === true;
-        if (paid && (!native || Object.keys(value).length !== (pause ? 4 : 3) || typeof value.zh !== "boolean"
-          || (pause && members?.length !== 2)
+        const specific = paid && value.invitation === "specific";
+        if (paid && (!native || Object.keys(value).length !== 3 + Number(pause) + Number(specific) || typeof value.zh !== "boolean"
+          || ((pause || specific) && members?.length !== 2)
           || !Array.isArray(members) || !members.length || members.length > 2 || new Set(members).size !== members.length
           || members.some(name => typeof name !== "string" || !Object.hasOwn(runtimes, name)))) return fail(400);
         const previous = active;
@@ -235,8 +250,13 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
           const timing = !pause ? "" : value.zh
             ? " 复测将等到你公开邀请双方后再询问模型，最多使用其中 2 次。"
             : " Both retest decisions wait for your public invitation and may use two of these calls.";
-          if (!native || !await native.confirm(prompt + timing)) throw new Error("Cancelled");
-          return ownerRoom(pins, check, Date.now, { members, engine: native.engine(),
+          const detail = !specific ? "" : value.zh
+            ? " 将告知双方，认领仅发起申请，所有者单独批准后由主机运行浏览器检查。"
+            : " Tell both agents that volunteering requests a browser check on this Mac after separate owner approval.";
+          if (!native || !await native.confirm(prompt + detail + timing)) throw new Error("Cancelled");
+          const engine = native.engine(specific ? "specific" : "opening");
+          if (engine.invitation !== (specific ? "specific" : undefined)) throw new Error("Unexpected invitation");
+          return ownerRoom(pins, check, Date.now, { members, engine,
             ...(pause && { retestOnRequest: true as const }) }, origin);
         }
         const session: Session = { token: randomBytes(32).toString("hex"), ready: prepare() };
@@ -303,7 +323,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const host = desktopOptions();
   const app = await startOwners(4318, checkBrowser, host && clientsAvailable()
-    ? { confirm: host.confirm, engine: () => zcodeEngine("opening") } : undefined, "local");
+    ? { confirm: host.confirm, engine: invitation => zcodeEngine(invitation) } : undefined, "local");
   console.log("Egen Swarm · Requester " + app.url + " · Owner " + app.url + "/sign");
   process.once("SIGINT", () => void app.close());
   process.once("SIGTERM", () => void app.close());

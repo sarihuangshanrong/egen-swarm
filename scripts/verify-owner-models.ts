@@ -27,7 +27,7 @@ if (followup && only) assert.equal(only, reverse ? "Mira" : "Jules",
 const unclaimed = scenario === "unclaimed";
 if (unclaimed) assert.ok(args[0] === "--review" && only === (reverse ? "Mira" : "Jules"),
   "The unclaimed retest requires a scripted review with only the second member connected");
-const specific = !only && scenario === "recovered" && extra[1] === "--specific";
+const specific = !only && (scenario === "recovered" || requested) && extra[1] === "--specific";
 const halt = !!scenario && scenario !== "recovered" && !unclaimed && !followup;
 const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!only) + Number(!!scenario) + Number(specific);
 const live = (args.length === 1 && args[0] === "--live") || (review && args[0] === "--live-review");
@@ -35,7 +35,7 @@ const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
 const withdraw = args.length === 1 && args[0] === "--withdraw";
 assert.ok(!args.length || live || review || control || clarify || withdraw,
-  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup|requested. The unclaimed control requires --review. Only two-client recovery accepts --specific");
+  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup|requested. The unclaimed control requires --review. Only two-client recovered and requested cases accept --specific");
 let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
@@ -83,7 +83,8 @@ let browser: Awaited<ReturnType<typeof launchChrome>> | undefined;
 let room: Awaited<ReturnType<typeof ownerRoom>> | undefined;
 function record() {
   const report = room!.report()!;
-  return specific ? { ...report, invitation: "specific" as const } : report;
+  assert.equal(report.invitation, specific ? "specific" : undefined);
+  return report;
 }
 const start = performance.now();
 const members = ["Mira", "Jules"] as const;
@@ -115,6 +116,7 @@ try {
     const grant = await page.innerText("#grant");
     if (only && only !== name) assert.doesNotMatch(grant, /zcode/i);
     else assert.match(grant, /zcode\/GLM-5.3-Flash/);
+    assert.equal(await page.locator("#specificGrant").count(), Number(specific));
     await page.click("#join");
     assert.equal(usage.state().attempts, 0);
     const signed = await page.inputValue("#output");

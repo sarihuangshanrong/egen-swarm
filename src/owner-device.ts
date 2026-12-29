@@ -29,8 +29,9 @@ export function parseInvitation(raw: string, name: string, pin: string, mode?: D
   if (!Array.isArray(input) || input.length !== 6 || input[0] !== "join" || input[1] !== pin
     || !publicKey(pin) || !challenge(input[3]) || !["Mira", "Jules"].includes(name)) throw new Error();
   const runtime = input[4] !== null ? (name === "Mira" ? "openclaw" : "hermes") : undefined;
+  const specific = !mode && input[4]?.[4] === "specific";
   const route = mode ? deviceRoute(name, mode)
-    : runtime ? [runtime, "zcode/GLM-5.3-Flash", "public-scope-generation", 3] : null;
+    : runtime ? [runtime, "zcode/GLM-5.3-Flash", "public-scope-generation", 3, ...(specific ? ["specific"] : [])] : null;
   if (mode && Array.isArray(input[4]) && input[4][1] === "owner-device"
     && input[4][6] !== deviceProtocol) throw new DeviceVersionError();
   if (JSON.stringify(input[4]) !== JSON.stringify(route)) throw new Error();
@@ -44,5 +45,5 @@ export function parseInvitation(raw: string, name: string, pin: string, mode?: D
       backends: paid ? ["remote"] : [], cleanEnvironments: null, reminder: null }]);
   if (statement !== expected || !challenge(id) || !publicKey(member) || member === pin
     || !publicKey(hostPin) || hostPin === pin || hostPin === member || !Number.isSafeInteger(deadline)) throw new Error();
-  return { raw: JSON.stringify(input), deadline, runtime, statement, ticket: input[3], id, hostPin };
+  return { raw: JSON.stringify(input), deadline, runtime, ...(specific && { specific: true }), statement, ticket: input[3], id, hostPin };
 }

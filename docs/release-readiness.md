@@ -8,6 +8,13 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Requesters using both hosted clients can [explain who runs each
+  check](acceptance.md#explaining-who-runs-the-check) before the agents
+  volunteer. Older signers reject the new optional invitation. Update
+  both signing pages and the reader together. Existing invitations
+  remain the default. The comparison keeps the earlier unanswered
+  request and the new room separate.
+
 - Requesters can [prepare an owner packet in the browser](acceptance.md#preparing-an-owner-packet-in-the-browser).
   The download uses the existing owner-field format. Repeated
   scenarios, unavailable prices and interrupted attempts remain in

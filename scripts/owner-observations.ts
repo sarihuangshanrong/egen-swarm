@@ -2,7 +2,7 @@ import type { ownerReport } from "./owner-report.ts";
 
 // This packet contains only the public shape of local outcome downloads.
 // No review is inferred from the origin, the number of keys or the votes.
-type Outcome = ReturnType<typeof ownerReport> & { invitation?: "specific" };
+type Outcome = ReturnType<typeof ownerReport>;
 type Rule = (value: unknown) => boolean;
 type Shape = { [key: string]: Rule };
 const one = (...values: unknown[]): Rule => value => values.includes(value);
@@ -53,7 +53,7 @@ function valid(value: unknown): value is Outcome {
   const { clean, workaround, missing } = r.checks;
   const d = r.decisions, i = r.inference;
   if (r.retestOnRequest) {
-    if (r.devices || r.invitation || d.configuredClients !== 2) return false;
+    if (r.devices || d.configuredClients !== 2) return false;
     const invited = r.evidenceRequests === "workaround" || r.evidenceRequests === "both";
     const initial = r.evidenceRequests === "clean" || r.evidenceRequests === "both" ? 4 : 3;
     if (d.turns > initial + (invited ? 2 : 0)) return false;
@@ -63,7 +63,7 @@ function valid(value: unknown): value is Outcome {
   if (r.evidenceRequests && (r.enrolled !== 2 || !d.configuredClients
     || (r.evidenceRequests !== "clean" && (!clean.observed || !r.draft.challenged || !r.draft.version)))) return false;
   if (r.hostedMember !== undefined && (r.devices || d.configuredClients !== 1)) return false;
-  if (r.invitation && (r.origin === "local" || r.devices || d.configuredClients !== 2)) return false;
+  if (r.invitation && (r.devices || d.configuredClients !== 2)) return false;
   if (i.usageStatus && (r.devices || !i.attempts
     || (i.usageStatus !== "checked" && (i.matched !== 0 || i.usd !== null)))) return false;
   if (missing !== Number(!clean.observed) + Number(!workaround.observed)

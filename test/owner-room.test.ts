@@ -7,6 +7,8 @@ import { ownerReport } from "../scripts/owner-report.ts";
 import { ownerRoom } from "../scripts/owner-room.ts";
 import { deskUsage } from "../scripts/desk-usage.ts";
 import { volunteerPrompt } from "../scripts/local-runtime.ts";
+import { parseInvitation } from "../src/owner-device.ts";
+import { zcodeEngine } from "../scripts/desk-model.ts";
 import { zcodeModel } from "../src/magpie.ts";
 import { startOwners } from "../scripts/owners.ts";
 import { owner } from "./fixtures/owner-field.ts";
@@ -20,12 +22,40 @@ test("Retest by invitation needs two hosted clients before account confirmation"
   t.after(app.close);
   const request = { pins: [owner("Mira").pin, owner("Jules").pin], members: ["Mira", "Jules"], zh: false, retestOnRequest: true };
   for (const value of [{ ...request, members: ["Mira"] }, { ...request, members: ["Jules", "Jules"] },
+    { ...request, members: ["Mira"], invitation: "specific" }, { ...request, invitation: "custom" },
     { ...request, retestOnRequest: "true" }, { ...request, retestOnRequest: false }, { ...request, extra: true }]) {
     const response = await fetch(app.url + "/room", { method: "POST", headers: { origin: app.url,
       "sec-fetch-site": "same-origin", "content-type": "application/json" }, body: JSON.stringify(["zcode", value]) });
     assert.equal(response.status, 400);
   }
   assert.equal(prompts, 0);
+});
+
+test("The two hosted signers consent to the specific invitation before any decision", async t => {
+  const a = owner("Mira"), b = owner("Jules");
+  const pins = [a.pin, b.pin];
+  const engine = { ...zcodeEngine("specific", deskUsage(async () => "")),
+    async choose(): Promise<never> { throw new Error("Unexpected choice"); } };
+  const check = async (): Promise<never> => { throw new Error("Unexpected launch"); };
+  await assert.rejects(ownerRoom(pins, check, Date.now, { members: ["Mira"], engine }), /both hosted/);
+  const room = await ownerRoom(pins, check, Date.now, { members: ["Mira", "Jules"], engine,
+    retestOnRequest: true }, "local");
+  t.after(room.close);
+  for (const signer of [a, b]) {
+    const { request } = room.state().invitations.find(item => item.name === signer.name)!;
+    assert.ok(parseInvitation(request, signer.name, signer.pin).specific);
+    assert.throws(() => parseInvitation(request, signer.name, signer.pin, "zcode"));
+    const copy = JSON.parse(request);
+    copy[4][4] = "custom";
+    assert.throws(() => parseInvitation(JSON.stringify(copy), signer.name, signer.pin));
+    copy[4].pop();
+    assert.equal(await room.respond(signer.enroll(JSON.stringify(copy))), undefined);
+  }
+  assert.equal(engine.usage.state().attempts, 0);
+  const saved = JSON.parse(JSON.stringify(room.report()));
+  assert.equal(saved.invitation, "specific");
+  assert.equal(saved.retestOnRequest, true);
+  assert.equal(ownerField([saved]).summary.verified, 0);
 });
 
 test("The private owner room requires a local requester session", async t => {
@@ -1199,7 +1229,8 @@ for (const result of ["both", "peer", "wait", "deny", "withdraw", "interrupted"]
     if (accepted) {
       const { evidenceRequests: _request, ...noInvite } = saved;
       assert.throws(() => ownerField([noInvite]));
-      assert.throws(() => ownerField([{ ...saved, invitation: "specific" }]));
+      assert.equal(ownerField([{ ...saved, invitation: "specific" }]).complete, false);
+      assert.throws(() => ownerField([{ ...saved, invitation: "specific", devices: { Mira: "zcode" } }]));
       assert.throws(() => ownerField([{ ...saved, retestOnRequest: "Mira" }]));
     }
   });
