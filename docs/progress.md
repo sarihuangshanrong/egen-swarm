@@ -1663,7 +1663,15 @@ Gap Matching records cannot prove independent operation or actual charges. The i
 
 Retest Zero-allowance plans listed the local ZCode model. No positive flat Jev rate was configured. Simulated HTTP 451 stopped the paired and mixed runs with two and one unanswered decisions respectively. Both kept the attempted calls and withheld savings. No upstream decision was requested.
 
-Next Replay the interrupted paired and mixed reports through the evidence checker. Check that missing or inconsistent charges and changed failure statuses cannot support a savings claim. Keep simulation and live evidence separate. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Both rejected comparisons retained unknown savings but the checker accepted an impossible status and dropped fields.
+
+Decision Validate failure counts against both backends, require explicit unknown amounts and reconcile numeric estimates before reading summary claims.
+
+Retest [Six replay variants per comparison](evidence/README.md#can-an-incomplete-comparison-lose-its-failure-evidence) retained both genuine simulated interruptions and rejected every altered report. History rejection and malformed-response controls also ran offline.
+
+Gap Consistency checks cannot authenticate a provider response. No live Jev comparison, independent owner review or first-time reader score is available.
+
+Next Check whether a stopped mixed comparison can include work recorded after its first incomplete decision. Distinguish a prefix from a complete matrix and retain any actual attempts without awarding extra credit. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

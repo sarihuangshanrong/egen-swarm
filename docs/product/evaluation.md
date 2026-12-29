@@ -76,6 +76,18 @@ case or zero correct judgments. A complete list of responses alone cannot verify
 pricing. Test a synthetic matrix in which all eight Jev decisions escalate but
 the recorded totals cover only Jev. It must fail the pricing check.
 
+### What survives a rejected classifier call?
+
+Replay paired and mixed rejections offline with the scripted provider.
+Allow 30 seconds per command and no external requests. Keep the
+attempted prefix. Mutate the status, omit the failure list, omit
+the unknown estimate, claim a price and insert a saving separately.
+Check consistency against the backend counts. A failed Jev request
+has a status in 100–599 or an explicit null if unavailable. A 200
+response can still contain an unusable decision. Check the same
+conditions on history trials and allow a truncated Pi stream to
+retain a separately observed charge.
+
 ### Can a verified delivery hide missed interventions?
 
 Before comparing model savings, run the release protocol under four local

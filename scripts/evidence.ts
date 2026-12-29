@@ -52,6 +52,26 @@ import { routes } from "../src/magpie-routes.ts";
 
 type Run = Delivery & { mode: string };
 
+// The attempted calls bound how many failures can belong to each backend.
+// A status can be unknown (no HTTP response) or 200 (an unusable answer).
+function checkComparisonUsage(row: Delivery) {
+  const { jevCalls, piCalls, incomplete, jevFailureStatuses: failures } = row;
+  for (const count of [jevCalls, piCalls, incomplete]) {
+    assert.ok(Number.isSafeInteger(count) && count >= 0, "Invalid attempt count");
+  }
+  if (failures !== undefined) {
+    assert.ok(Array.isArray(failures) && failures.length > 0 && failures.length <= jevCalls,
+      "Invalid Jev failure count");
+    assert.ok(failures.every(code => code === null || (Number.isInteger(code) && code >= 100 && code <= 599)),
+      "Invalid Jev failure status");
+    assert.equal(row.estimatedModelUsd, null, "Failed Jev calls have no confirmed estimate");
+  }
+  const remaining = incomplete - (failures?.length ?? 0);
+  assert.ok(remaining >= 0 && remaining <= piCalls, "Incomplete calls do not match recorded failures");
+  assert.ok(row.estimatedModelUsd === null || (Number.isFinite(row.estimatedModelUsd) && row.estimatedModelUsd >= 0),
+    "Missing or invalid model estimate");
+}
+
 // Recalculate outcomes from redacted trial rows. The reviewer still checks provenance and scope.
 export function evidence(root: string, roadmap: string) {
   const paired = new Set<string>();
@@ -96,6 +116,14 @@ export function evidence(root: string, roadmap: string) {
     } else if (rate != null) {
       assert.equal(typeof rate, "number");
       comparisonRoute = JSON.stringify([data.model, rate]);
+    }
+    if (["paired", "mixed", "history"].includes(data.experiment)) {
+      for (const row of data.trials as Delivery[]) {
+        checkComparisonUsage(row);
+        if (data.jevPricing === undefined && row.estimatedModelUsd !== null) {
+          assert.ok(modelPriceMatches(row, rate), "Invalid flat-rate estimate");
+        }
+      }
     }
     const calibrated = ["mixed", "mixed-pi", "paired", "baseline"].includes(data.experiment)
       && (data.maxOutputTokens !== undefined || data.reasoningEffort !== undefined);

@@ -2639,6 +2639,28 @@ verified result, with zero provider requests. Human relay time,
 independent ownership, infrastructure cost and model quality remain
 unmeasured. No private decision material is included here.
 
+## Can an incomplete comparison lose its failure evidence?
+
+**Offline controls only.** At `855d3f8` the [replay checks](../product/evaluation.md#what-survives-a-rejected-classifier-call)
+accepted an invalid status of 999, a deleted failure list and
+an omitted estimate in both rejected reports. A changed charge
+or invented saving already failed. The same six inputs per report
+now preserve only the unmodified record.
+
+| Simulated HTTP 451 | Attempted rows | Pi / Jev calls | Incomplete Jev decisions | Replay before / after |
+| --- | ---: | ---: | ---: | ---: |
+| Paired release | 3 | 2 / 2 | 2 | 161 / 184 ms |
+| Mixed attention | 5 | 1 / 1 | 1 | 264 / 303 ms |
+
+Times include generation and six local checks. Neither Jev route
+produced a verified result. The paired arm missed two required
+wakes and ran no checks. The mixed arm ended uncertain. The
+provider was intercepted locally. Unknown prices, unit costs and
+savings remain unknown. The history control also preserves absent
+HTTP responses as explicit nulls. Replay validates structure and
+arithmetic. It cannot authenticate a plausible replacement status
+or establish what the provider actually charged.
+
 ## Did Jev return a decision?
 
 **2026-12-28 · Live access check.** The [integration plan](../product/evaluation.md#does-jev-respond-on-the-authorized-desk-path)

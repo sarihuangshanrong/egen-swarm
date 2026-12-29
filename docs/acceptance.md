@@ -306,6 +306,10 @@ prints only status, completion, expected and observed decisions, elapsed
 time and available token counts. A rejection has no model decision.
 The [initial access check](evidence/README.md#did-jev-return-a-decision)
 stopped on HTTP 451. Check access with the provider before repeating it.
+For an [offline rejection replay](evidence/README.md#can-an-incomplete-comparison-lose-its-failure-evidence),
+run `node --test test/measurement-stop.test.ts`. Keep the failure
+status list and the explicit null estimate in a rejected report.
+An unknown response status uses a null entry.
 
 For an authorized manual check on a Mac with `jev_api_key` in the
 project `.env`, use the [same synthetic request](assets/jev-check.json).

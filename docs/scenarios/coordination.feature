@@ -193,6 +193,16 @@ Feature: Finding work and keeping commitments without a lead
     And an older summary alone cannot qualify a route for Stage 6
 
   @ES-03 @ES-09
+  Scenario: A failed classifier attempt keeps its status and unknown cost
+    Given a paired or mixed comparison stopped after a rejected Jev request
+    When a reviewer replays the redacted report
+    Then the failure has a valid HTTP status or an explicit unknown response
+    And incomplete decisions must fit the recorded calls to each provider
+    And the attempt has an explicit unknown estimate
+    And a missing estimate field or an impossible status invalidates the report
+    And the failure cannot establish a saving
+
+  @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners
     When a Jev decision leaves one material gap unanswered

@@ -75,6 +75,26 @@ for (const [experiment, fault, length, expected] of cases) {
     if (fault === "malformed") assert.deepEqual(last.jevFailureStatuses, [200, 200]);
     assert.equal(last.estimatedModelUsd, null);
     assert.equal((report.comparison ?? report.findings.comparison).estimatedModelSavingsPct, null);
+    if (fault === "rejected") {
+      const dir = mkdtempSync(join(tmpdir(), "egen-rejected-"));
+      t.after(() => rmSync(dir, { recursive: true, force: true }));
+      const replay = (patch: Record<string, unknown>) => {
+        const rows = [...report.trials.slice(0, -1), { ...last, ...patch }];
+        writeFileSync(join(dir, "report.json"), JSON.stringify({ ...report, trials: rows }));
+        evidence(dir, "");
+      };
+      assert.doesNotThrow(() => replay({}));
+      assert.doesNotThrow(() => replay({ jevFailureStatuses: Array(last.incomplete).fill(null) }));
+      for (const code of [99, 600, 451.5, "451", { status: 451 }]) {
+        assert.throws(() => replay({ jevFailureStatuses: Array(last.incomplete).fill(code) }), /Invalid Jev failure status/);
+      }
+      for (const value of [undefined, [], null, Array(last.jevCalls + 1).fill(451)]) {
+        assert.throws(() => replay({ jevFailureStatuses: value }), assert.AssertionError);
+      }
+      assert.throws(() => replay({ estimatedModelUsd: undefined }), assert.AssertionError);
+      assert.throws(() => replay({ estimatedModelUsd: 0.001 }), /no confirmed estimate/);
+      assert.throws(() => replay({ incomplete: 0 }), /Incomplete calls/);
+    }
     if (experiment === "paired") {
       assert.equal(last.verified, false);
       assert.equal(last.executions, 0);
@@ -296,6 +316,13 @@ test("Simulated provider and meter cannot qualify as live evidence", t => {
   assert.doesNotThrow(() => evidence(dir, ""));
   assert.throws(() => evidence(dir, "| 6 · Live collaboration · M1 | Verified |"), /Missing priced, matched/);
   for (const report of [paired, mixed]) assert.equal(report.inference, "simulated");
+  const first = mixed.trials.find((r: { jevCalls: number }) => r.jevCalls);
+  for (const patch of [{ jevFailureStatuses: [451], estimatedModelUsd: null },
+    { estimatedModelUsd: first.estimatedModelUsd + 0.001 }]) {
+    const trials = mixed.trials.map((row: unknown) => row === first ? { ...first, ...patch } : row);
+    writeFileSync(path, JSON.stringify({ ...mixed, trials }));
+    assert.throws(() => evidence(dir, ""), /Incomplete calls|Invalid flat-rate estimate/);
+  }
   for (const invalid of [{ matched: 0 }, { attempts: 17 }, { reads: 0 }, { reads: 4 }, { elapsedMs: -1 }]) {
     writeFileSync(path, JSON.stringify({ ...mixed, meter: { ...mixed.meter, ...invalid } }));
     assert.throws(() => evidence(dir, ""), assert.AssertionError);
