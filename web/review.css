@@ -148,3 +148,17 @@ details p{font-size:14px;margin:10px 0}
  #story .resolution>strong{margin-top:12px;padding-top:10px}
  #story .resolution [data-step] p{margin:8px 0}
 }
+#story .writing .resolution [data-step=verdict]{margin-top:12px;border-top:1px dashed #40666d;padding-top:14px}
+#story .writing .resolution [data-step=verdict]>span{top:15px}
+#story .writing .resolution [data-step=verdict] p{font-size:15px;font-weight:400;margin:6px 0;color:#c5dbe6}
+#story .writing .experiment{border-left:2px solid #fcaa74;padding-left:12px;margin-left:19px}
+#story .writing .experiment[data-step=workaround]{border-color:var(--mint)}
+.writing .experiment b{color:#b3c9e2}
+#story .writing .experiment p{margin:1px 0;font-size:14px}
+.stops:not([hidden]){display:flex;gap:8px;flex-wrap:wrap}
+.stops button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+#story .insight p+p{margin-top:6px;color:#acddda;font-variant-numeric:tabular-nums}
+@media(max-width:860px){
+ #story .writing .resolution{grid-row:auto}
+ #story .writing .experiment{margin-left:15px}
+}

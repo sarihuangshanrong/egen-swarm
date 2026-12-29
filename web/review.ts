@@ -1,3 +1,4 @@
+import type { WritingTrial } from "../scripts/writing.ts";
 import { releaseDecision } from "./decision.ts";
 import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
 
@@ -32,7 +33,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
     kind: example ?? (rooms ? "rooms" : "packets"), count: values.length };
 }
 
-let chinese = location.hash ? /^#zh(-(interruptions|zcode))?$/.test(location.hash) : navigator.language.startsWith("zh");
+let chinese = location.hash ? /^#zh(-(interruptions|zcode|writing))?$/.test(location.hash) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -192,6 +193,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     const route = group.devices?.[name];
     return route ? [name + " / " + (route === "zcode" ? "ZCode" : tr("scripted", "脚本"))] : [];
   });
+  if (group.invitation) routes.push(tr("Explicit invitation", "说明检查方式后邀请"));
   const origin = group.origin === "scripted" ? tr("Automated", "自动演练")
     : group.origin === "automated-gateway" ? tr("Automated gateway", "自动网关测试") : tr("Local report", "本机记录");
   append(article, "p", [origin, group.clients + tr(" clients", " 个客户端"), ...routes].join(" · "), "route");
@@ -293,6 +295,97 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     : tr("No operator review recorded.", "未附人工评审。"), !review.recordedReviews.includes(group.packet));
 }
 
+function showWriting(trials: WritingTrial[]) {
+  const parent = get("story");
+  parent.hidden = false;
+  const tabs = append(parent, "div", "", "recordings");
+  const stops = append(parent, "div", "", "stops");
+  const content = append(parent, "div");
+  content.setAttribute("aria-live", "polite");
+  const stopped = trials.slice(2);
+  const buttons = trials.map((trial, i) => {
+    const button = append(i < 2 ? tabs : stops, "button");
+    if (i < 2) {
+      portrait(button, members.indexOf(trial.first));
+      append(button, "b", trial.first + tr(" writes", " 主笔"));
+      append(button, "span", (trial.first === "Mira" ? "Jules" : "Mira") + tr(" reviews", " 评审"));
+    } else {
+      button.textContent = trial.first + (trial.events.at(-1)?.step === "verdict" ? tr(" · final review missing", " · 缺复核")
+        : trial.status === "invalid" ? tr(" · invalid reply", " · 回复无效") : tr(" · review missing", " · 缺初评"));
+    }
+    button.onclick = () => draw(i);
+    return button;
+  });
+  const gap = append(tabs, "button", "", "gap");
+  append(gap, "b", tr("Where it stopped", "哪里卡住了"));
+  append(gap, "span", stopped.length + tr(" unfinished", " 次未完成"));
+  gap.onclick = () => draw(2);
+
+  function draw(index: number) {
+    selected = index;
+    buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
+    gap.setAttribute("aria-pressed", String(index >= 2));
+    stops.hidden = index < 2;
+    content.replaceChildren();
+    const trial = trials[index]!;
+    const area = append(content, "div", "", "decision writing");
+    const thread = append(area, "div", "", "reasoning");
+    const result = append(area, "div", "", "resolution");
+    const final = trial.status === "peer-supported" || trial.status === "contested";
+    const revised = trial.events.some(e => typeof e.outcome === "object" && e.step === "revise");
+    if (final) {
+      const change = append(thread, "div", "", "change");
+      append(change, "small", tr("WHAT CHANGED", "改了什么"));
+      append(change, "h2", tr("From cached files to a clear first step", "从“已有缓存”到“先联网完成设置”"));
+    }
+    for (const { step, actor, outcome } of trial.events) {
+      const line = append(step === "revise" || step === "verdict" ? result : thread, "div");
+      line.dataset.step = step;
+      if (actor !== "Chrome") {
+        line.dataset.member = actor;
+        portrait(append(line, "span"), members.indexOf(actor));
+      }
+      const credit = append(line, "div", "", "credit");
+      append(credit, "b", actor);
+      if (typeof outcome === "object") {
+        const action = outcome.kind === "challenge" ? tr("questions", "质疑") : tr("supports", "支持");
+        append(credit, "span", step === "draft" ? tr("First draft · v1", "初稿 · v1")
+          : step === "revise" ? tr("Revised copy · v2", "修订稿 · v2") : action + " v" + outcome.version);
+        append(credit, "code", outcome.refs.join(" + "));
+        append(line, "p", tr(outcome.en, outcome.zh));
+      } else if (outcome === "empty-offline" || outcome === "cached-offline") {
+        line.className = "experiment";
+        const fresh = outcome === "empty-offline";
+        append(credit, "span", fresh ? tr("New installation", "全新安装") : tr("After online setup", "联网设置后"));
+        append(credit, "code", fresh ? "run/42" : "run/43");
+        append(line, "p", fresh ? tr("Offline launch failed with an empty cache.", "没有缓存，断网后启动失败。")
+          : tr("With the files saved, offline launch worked.", "文件已缓存，断网后可以启动。"));
+      } else {
+        append(credit, "span", outcome === "invalid" ? tr("Reply failed validation", "回复未通过校验")
+          : outcome === "pass" ? tr("Passed", "放弃本轮") : tr("No usable reply", "未收到有效回复"), "attention");
+      }
+    }
+    if (!revised) {
+      append(result, "h2", tr("No revised draft", "还没有修订稿"));
+      append(result, "p", tr("The first review is missing. Offline launch after setup was never tested.",
+        "缺少对初稿的反馈，也没测过联网设置后能否离线启动。"));
+    }
+    append(result, "strong", tr("Not accepted · Unpublished", "未验收 · 未发布"));
+    append(result, "p", !final ? tr("Get " + trial.events.at(-1)!.actor + "’s review before deciding whether to use the text.",
+        "还缺 " + trial.events.at(-1)!.actor + " 的" + (revised ? "复核" : "初评") + "，暂不能判断是否可用。")
+      : trial.status === "contested" ? tr("The reviewer still objects. Revisit the wording.", "仍有异议，请继续核对文稿。")
+      : tr("Your decision in a real task would be whether v2 gives a new user a clear first step.",
+        "请你判断，读完修订稿，新用户知道第一步该做什么吗？"));
+    const facts = append(content, "div", "", "insight");
+    append(facts, "p", tr("Mira uses OpenClaw and Jules uses Hermes. Both wrote with ZCode GLM-5.3-Flash on one Mac. The cached launch was supplied. Chrome tested the demo app. Separate owners remain unverified.",
+      "Mira 使用 OpenClaw，Jules 使用 Hermes。两者在同一台 Mac 上用 ZCode GLM-5.3-Flash 写作。已有缓存是题设，Chrome 实测了示例应用。尚未验证两位独立所有者。"));
+    append(facts, "p", [duration(trial.elapsedMs), tr("Matched requests ", "请求已核对 ") + (trial.matched ?? "–") + "/" + trial.attempts,
+      tr("Gateway estimate ", "网关估算 ") + amount(trial.usd)].join(" · "));
+  }
+  draw(selected);
+}
+
+let writing = false, selected = 0;
 let current: Review | undefined;
 let revision = 0;
 let state: "empty" | "loading" | "invalid" | "ready" = "empty";
@@ -300,9 +393,9 @@ function paint() {
   document.documentElement.lang = chinese ? "zh-CN" : "en";
   get("language").textContent = chinese ? "EN" : "中文";
   get("offline").textContent = tr("Local only", "仅本机");
-  const recorded = current?.kind === "zcode";
+  const recorded = writing || current?.kind === "zcode";
   document.body.classList.toggle("recorded", recorded);
-  get("eyebrow").textContent = recorded
+  get("eyebrow").textContent = writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
     ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
   const tools = document.querySelector(".actions")!;
   if (recorded) get("story").after(tools, get("privacy"));
@@ -312,7 +405,10 @@ function paint() {
   const title = recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = recorded
+  get("guide").textContent = writing
+    ? tr("Write a release note for a new user. What must they do before going offline?",
+      "请给新用户写一句发布说明，讲清楚断网前要做什么。")
+    : recorded
     ? tr("Write one sentence for new users. See how Mira and Jules tested the claim before local review.",
       "给新用户写一句发布说明。看看 Mira 和 Jules 如何验证这句话。")
     : current?.kind === "interruptions"
@@ -321,8 +417,10 @@ function paint() {
     : tr("See which cases Mira and Jules covered in each order. Select a cell to inspect the recorded checks.",
       "对照 Mira 和 Jules 的加入顺序，查找缺少的场景。点击表格中的记录，查看检查结果。");
   get("choose").textContent = tr("Open JSON files", "选择 JSON 记录");
-  get("zcode").textContent = tr("ZCode recordings", "查看 ZCode 实测");
-  get("zcode").hidden = recorded;
+  get("writing").textContent = tr("Read the agents’ drafts", "看智能体原稿");
+  get("writing").hidden = writing;
+  get("zcode").textContent = tr("ZCode volunteering · fixed script", "ZCode 认领实测 · 固定文稿");
+  get("zcode").hidden = current?.kind === "zcode";
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
   get("example").hidden = current?.kind === "example";
   get("interruptions").textContent = tr("Explore interruptions", "查看中断示例");
@@ -340,9 +438,11 @@ function paint() {
     "Could not verify these records. Check the file types, size, totals and original review. No results retained.",
     "记录未通过核对。请检查文件类型、大小、汇总和原始评审。旧结果已清空。")
     : state === "loading" ? tr("Checking files…", "正在核对文件…") : "";
-  get("results").hidden = !current;
+  get("results").hidden = !current && !writing;
+  get("source").parentElement!.hidden = writing;
   get("groups").replaceChildren();
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
+  if (writing) return showWriting(JSON.parse(get("fixtures").textContent!).writing);
   if (!current) return;
   const data = current;
   const sample = data.kind === "example" || data.kind === "interruptions";
@@ -388,6 +488,7 @@ function paint() {
 
 async function openRecords(source: File[] | Example) {
   const request = ++revision;
+  writing = false;
   current = undefined;
   state = "loading";
   paint();
@@ -408,10 +509,20 @@ async function openRecords(source: File[] | Example) {
 }
 get("language").onclick = () => { chinese = !chinese; paint(); };
 get("choose").onclick = () => input.click();
+function openWriting() {
+  revision++;
+  current = undefined;
+  writing = true;
+  selected = 0;
+  state = "ready";
+  paint();
+}
+get("writing").onclick = openWriting;
 get("zcode").onclick = () => void openRecords("zcode");
 get("example").onclick = () => void openRecords("example");
 get("interruptions").onclick = () => void openRecords("interruptions");
 function clearReview() {
+  writing = false;
   revision++;
   input.value = "";
   current = undefined;
@@ -425,4 +536,6 @@ input.onchange = () => {
   input.value = "";
   if (files.length) void openRecords(files);
 };
-void openRecords(/^#(zh|en)-interruptions$/.test(location.hash) ? "interruptions" : "zcode");
+if (/^#(zh|en)-interruptions$/.test(location.hash)) void openRecords("interruptions");
+else if (/^#(zh|en)-zcode$/.test(location.hash)) void openRecords("zcode");
+else openWriting();

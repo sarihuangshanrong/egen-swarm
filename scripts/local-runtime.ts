@@ -28,18 +28,21 @@ export function checkHistory(messages: unknown, prompt: string, expected: Exchan
   const markers = (value: unknown) => JSON.stringify(value).replaceAll("\\", "")
     .match(/(?:Turn |"turn":")[a-f0-9-]{36}/g) ?? [];
   assert.deepEqual(markers(messages), markers([...expected, prompt]));
+  const contains = (content: unknown, query: string) => typeof content === "string"
+    ? content.includes(query) : Array.isArray(content) && content.some(part =>
+      part?.type === "text" && typeof part.text === "string" && part.text.includes(query));
   const turns = messages.filter(m => m.role !== "system" && m.role !== "developer");
   assert.equal(turns.length, 2 * expected.length + 1);
   for (const [index, previous] of expected.entries()) {
     const query = turns[2 * index], response = turns[2 * index + 1];
-    assert.ok(query.role === "user" && JSON.stringify(query.content).includes(previous.prompt));
+    assert.ok(query.role === "user" && contains(query.content, previous.prompt));
     assert.equal(response.role, "assistant");
     const content = response.content;
     assert.ok(content === previous.answer || (Array.isArray(content) && content.length === 1
       && content[0].type === "text" && content[0].text === previous.answer));
   }
   const last = turns.at(-1);
-  assert.ok(last.role === "user" && JSON.stringify(last.content).includes(prompt));
+  assert.ok(last.role === "user" && contains(last.content, prompt));
 }
 
 function completion(prompt: string, respond: (messages: unknown) => Promise<string>, model: string,
@@ -159,7 +162,9 @@ export function hermesText(stdout: string, id: string | undefined, prior?: strin
   return lines[0]!;
 }
 
-export function volunteerPrompt(input: ClaimQuestion, includeTurn = true, draft: "opening" | "verified" = "verified") {
+export type Invitation = "opening" | "verified" | "specific";
+
+export function volunteerPrompt(input: ClaimQuestion, includeTurn = true, draft: Invitation = "verified") {
   const check = { clean: "test a fresh installation without cached files", workaround: "check offline use after online setup",
     draft: "draft the release note" }[input.scope];
   if (!check || !Number.isSafeInteger(input.generation)) throw new Error("Invalid public task");
@@ -172,11 +177,14 @@ export function volunteerPrompt(input: ClaimQuestion, includeTurn = true, draft:
   return "The team is checking an offline claim for a release note. "
     + "An open task is to " + check + " (generation " + input.generation + ")."
     + (includeTurn ? " Turn " + input.turn + "." : "")
+    + (draft === "specific" && input.scope !== "draft"
+      ? " Your offer would request one offline launch test. The host runs the browser only after separate approval. You need no local tools."
+      : "")
     + " Would you volunteer for this task? There is no assignment. Answer only offer or wait. No tools.";
 }
 
 async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, choice: "offer" | "wait" | Provider,
-  signal: AbortSignal, count: () => void, liveModel = "Qwen3-0.6B", draft?: "opening" | "verified") {
+  signal: AbortSignal, count: () => void, liveModel = "Qwen3-0.6B", draft?: Invitation) {
   if (process.platform !== "darwin") throw new Error("The paired CLI sandbox requires macOS");
   signal.throwIfAborted();
   assert.match(input.turn, /^[a-f0-9-]{36}$/);
@@ -186,6 +194,28 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
   const prompt = live ? volunteerPrompt(input, true, draft)
     : "Release note about offline use. Choose offer or wait for " + input.scope
     + " generation " + input.generation + ". Return choice and turn as JSON. Turn " + input.turn;
+  const reply = await exchange(state, runtime, prompt, model, live ? choice : JSON.stringify({ choice, turn: input.turn }), signal, count);
+  if (live) return { choice: nativeChoice(reply), turn: input.turn };
+  state.history.push({ prompt, answer: reply });
+  return JSON.parse(reply) as unknown;
+}
+
+// The authoring experiment has no room authority. The external provider
+// receives only the synthetic question, never CLI context or system messages.
+export async function writingTurn(runtime: Runtime, prompt: string, signal: AbortSignal,
+  answer: (question: string, signal: AbortSignal) => Promise<string>) {
+  if (process.platform !== "darwin") throw new Error("The paired CLI sandbox requires macOS");
+  signal.throwIfAborted();
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "egen-writing-"));
+  try {
+    return await exchange({ dir, history: [] }, runtime, prompt, "GLM-5.3-Flash",
+      (_, active) => answer(prompt, active), signal, () => {});
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); }
+}
+
+async function exchange(state: Profile, runtime: Runtime, prompt: string, model: string, choice: string | Provider,
+  signal: AbortSignal, count: () => void): Promise<string> {
+  const live = typeof choice === "function";
   const key = randomUUID();
   let text: string | undefined;
   let inference: Promise<string> | undefined;
@@ -194,7 +224,7 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
     if (live) {
       inference = choice(messages, AbortSignal.any([controller.signal, signal]));
       text = await inference;
-    } else text = JSON.stringify({ choice, turn: input.turn });
+    } else text = choice;
     return text;
   }, model, key, count, state.history);
   const base = realpathSync(tmpdir()), home = realpathSync(homedir());
@@ -238,11 +268,7 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
     const result = spec.answer(stdout, stderr);
     assert.ok(text);
     assert.equal(result, text);
-    if (live) {
-      return { choice: nativeChoice(text), turn: input.turn };
-    }
-    state.history.push({ prompt, answer: text });
-    return JSON.parse(result) as unknown;
+    return text;
   } finally {
     controller.abort();
     await inference?.catch(() => {});
@@ -260,7 +286,7 @@ export function nativeChoice(text: string) {
 
 // Native turns always require a provider. They have no fixture fallback.
 export async function nativeTurn(runtime: Runtime, input: ClaimQuestion, infer: Provider, signal: AbortSignal,
-  count: () => void, model?: string, draft?: "opening" | "verified") {
+  count: () => void, model?: string, draft?: Invitation) {
   if (typeof infer !== "function") throw new Error("A live local provider is required");
   const dir = mkdtempSync(join(realpathSync(tmpdir()), "egen-live-"));
   try { return await runTurn({ dir, history: [] }, runtime, input, infer, signal, count, model, draft); }

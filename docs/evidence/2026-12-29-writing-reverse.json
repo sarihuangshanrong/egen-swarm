@@ -1,0 +1,102 @@
+{
+  "started": "2026-12-29T04:15:15.949Z",
+  "reasoning": "none",
+  "format": "bounded-lines-v2",
+  "experiment": "writing",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "deadlineMs": 300000,
+  "trials": [
+    {
+      "first": "Jules",
+      "events": [
+        {
+          "actor": "Jules",
+          "step": "draft",
+          "outcome": {
+            "kind": "draft",
+            "version": 1,
+            "refs": [
+              "run/41"
+            ],
+            "zh": "应用曾在已有缓存文件的设备上成功离线启动，首次使用请确保网络可用。",
+            "en": "The app has launched offline only on devices with cached files; first-time users should ensure a network connection is available."
+          },
+          "ms": 3332
+        },
+        {
+          "actor": "Chrome",
+          "step": "clean",
+          "outcome": "empty-offline",
+          "ms": 802
+        },
+        {
+          "actor": "Mira",
+          "step": "review",
+          "outcome": {
+            "kind": "support",
+            "version": 1,
+            "refs": [
+              "run/42"
+            ],
+            "zh": "草稿与测试结果一致：有缓存可离线启动，首次使用需联网。",
+            "en": "The draft matches the test: cached devices launch offline, while first-time users need a network connection."
+          },
+          "ms": 4287
+        },
+        {
+          "actor": "Chrome",
+          "step": "workaround",
+          "outcome": "cached-offline",
+          "ms": 447
+        },
+        {
+          "actor": "Jules",
+          "step": "revise",
+          "outcome": {
+            "kind": "revise",
+            "version": 2,
+            "refs": [
+              "run/42",
+              "run/43"
+            ],
+            "zh": "首次使用请联网完成初始设置，之后即可离线启动。",
+            "en": "First-time users should connect online to complete initial setup; afterwards the app can launch offline."
+          },
+          "ms": 3249
+        },
+        {
+          "actor": "Mira",
+          "step": "verdict",
+          "outcome": {
+            "kind": "support",
+            "version": 2,
+            "refs": [
+              "run/42",
+              "run/43"
+            ],
+            "zh": "结论准确：首次使用需联网完成初始设置，之后即可离线启动。",
+            "en": "Version 2 correctly states that first-time users need to connect online for initial setup, after which offline launch works."
+          },
+          "ms": 3566
+        }
+      ],
+      "elapsedMs": 15681,
+      "status": "peer-supported",
+      "attempts": 4,
+      "matched": 4,
+      "usd": 0.000261
+    }
+  ],
+  "summary": {
+    "attempts": 4,
+    "matched": 4,
+    "elapsedMs": 15681,
+    "missingChecks": 0,
+    "supported": 1,
+    "contested": 0,
+    "usd": 0.000261,
+    "verifiedDeliveries": 0,
+    "usdPerVerifiedDelivery": null
+  }
+}

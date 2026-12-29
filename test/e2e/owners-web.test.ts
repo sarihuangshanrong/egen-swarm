@@ -845,9 +845,9 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const page = await tab;
     page.setDefaultTimeout(4000);
     assert.match((await response).headers()["content-security-policy"]!, /connect-src 'none'/);
-    await page.waitForSelector("article");
+    await page.waitForSelector("#story .writing");
     assert.equal(await page.evaluate(() => window.opener === null), true);
-    assert.equal(new URL(page.url()).hash, "#" + lang + "-zcode");
+    assert.equal(new URL(page.url()).hash, "#" + lang + "-writing");
     assert.ok(await page.locator("#story .decision").isVisible());
     loaded = true;
     await context.setOffline(true);
@@ -855,6 +855,40 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
       && [...document.querySelectorAll("td button")].every(b => b.scrollWidth <= b.clientWidth + 1));
     assert.ok(await fits());
+    const exchange = page.locator("#story .writing");
+    for (const [i, name] of ["forward", "reverse", "verdict-stop", "review-stop", "initial"].entries()) {
+      const packet = JSON.parse(readFileSync("docs/evidence/2026-12-29-writing-" + name + ".json", "utf8"));
+      const trial = packet.trials[0];
+      if (i < 2) await page.locator(".recordings button").nth(i).press("Enter");
+      else {
+        if (i === 2) await page.locator(".recordings .gap").press("Enter");
+        await page.locator(".stops button").nth(i - 2).press("Enter");
+      }
+      assert.ok(await fits());
+      assert.match(await exchange.innerText(), /Not accepted · Unpublished|未验收 · 未发布/);
+      assert.equal(await exchange.locator("[data-step]").count(), trial.events.length);
+      assert.equal(await exchange.locator(".change").count(), Number(i < 2));
+      assert.ok((await content()).includes(String(trial.usd)));
+      for (const { actor, step, outcome } of trial.events) {
+        const row = exchange.locator('[data-step="' + step + '"]');
+        assert.equal(await row.locator("b").innerText(), actor);
+        if (typeof outcome === "object") {
+          assert.equal(await row.locator("p").innerText(), outcome[lang]);
+          assert.equal(await row.locator("code").innerText(), outcome.refs.join(" + "));
+        }
+      }
+      if (i < 2) {
+        assert.match(await exchange.innerText(), /run\/41.*run\/42.*run\/43/s);
+        assert.match(await exchange.locator("[data-step=review]").innerText(), i ? /supports|支持/ : /questions|质疑/);
+      } else {
+        assert.match(await exchange.innerText(), /No usable reply|Reply failed validation|未收到有效回复|回复未通过校验/);
+        assert.doesNotMatch(await exchange.innerText(), /supports v2|支持 v2/);
+        if (i > 2) assert.doesNotMatch(await exchange.innerText(), /run\/43|v2/);
+      }
+    }
+    await page.locator("#language").press("Enter");
+    assert.equal(await page.locator(".stops button[aria-pressed=true]").count(), 1);
+    await page.locator("#language").press("Enter");
     await page.locator("#example").press("Enter");
     await page.waitForSelector("[data-example=true]");
     assert.equal(await page.locator("[data-example=true]").count(), 1);

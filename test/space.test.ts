@@ -148,6 +148,9 @@ test("ES-09: only the latest evidence-backed version can be accepted by the requ
   jules.member.send({ ...start, scope: "workaround" });
   bench.resolve("w1", "completed");
   space.reconcile("w1");
+  // Model-authored wording has a separate review boundary.
+  const external = JSON.parse(JSON.stringify({ ...valid, text: "Set up online once to start offline." }));
+  assert.throws(() => ren.member.send(external), /Unsupported/);
   draft();
   assert.throws(() => space.accept("Ren", 1), /Review/);
   space.accept("Ada", 1);

@@ -81,6 +81,7 @@
     "compare:owners": "node scripts/compare-owners.ts",
     "owners": "node scripts/owners.ts",
     "owner-agent": "node scripts/owner-agent.ts",
+    "measure:writing": "node scripts/measure-writing.ts",
     "verify:owner-models": "node scripts/verify-owner-models.ts"
   },
   "dependencies": {

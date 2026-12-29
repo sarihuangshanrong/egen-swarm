@@ -1,0 +1,102 @@
+{
+  "started": "2026-12-29T04:14:57.786Z",
+  "reasoning": "none",
+  "format": "bounded-lines-v2",
+  "experiment": "writing",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "deadlineMs": 300000,
+  "trials": [
+    {
+      "first": "Mira",
+      "events": [
+        {
+          "actor": "Mira",
+          "step": "draft",
+          "outcome": {
+            "kind": "draft",
+            "version": 1,
+            "refs": [
+              "run/41"
+            ],
+            "zh": "应用可在离线状态下启动，前提是您的设备上已有缓存文件。",
+            "en": "The app can launch offline, provided cached files already exist on your device."
+          },
+          "ms": 5233
+        },
+        {
+          "actor": "Chrome",
+          "step": "clean",
+          "outcome": "empty-offline",
+          "ms": 1008
+        },
+        {
+          "actor": "Jules",
+          "step": "review",
+          "outcome": {
+            "kind": "challenge",
+            "version": 1,
+            "refs": [
+              "run/42"
+            ],
+            "zh": "初稿忽略了全新安装且无缓存时无法离线启动，结论过于笼统。",
+            "en": "The draft overlooks that a fresh install with an empty cache fails to launch offline, so the conclusion is too broad."
+          },
+          "ms": 3161
+        },
+        {
+          "actor": "Chrome",
+          "step": "workaround",
+          "outcome": "cached-offline",
+          "ms": 410
+        },
+        {
+          "actor": "Mira",
+          "step": "revise",
+          "outcome": {
+            "kind": "revise",
+            "version": 2,
+            "refs": [
+              "run/42",
+              "run/43"
+            ],
+            "zh": "新用户请先联网完成初始设置，之后即可离线启动应用；全新安装若无缓存则无法离线使用。",
+            "en": "Complete the initial setup online first; after that the app can launch offline, but a fresh install without cached files cannot run offline."
+          },
+          "ms": 3998
+        },
+        {
+          "actor": "Jules",
+          "step": "verdict",
+          "outcome": {
+            "kind": "support",
+            "version": 2,
+            "refs": [
+              "run/42",
+              "run/43"
+            ],
+            "zh": "结论准确：首次联网完成初始设置后即可离线启动，全新安装无缓存则不行。",
+            "en": "Version 2 correctly addresses the challenge and accurately describes both tests, requiring online initial setup before offline launch."
+          },
+          "ms": 2742
+        }
+      ],
+      "elapsedMs": 16548,
+      "status": "peer-supported",
+      "attempts": 4,
+      "matched": 4,
+      "usd": 0.000269
+    }
+  ],
+  "summary": {
+    "attempts": 4,
+    "matched": 4,
+    "elapsedMs": 16548,
+    "missingChecks": 0,
+    "supported": 1,
+    "contested": 0,
+    "usd": 0.000269,
+    "verifiedDeliveries": 0,
+    "usdPerVerifiedDelivery": null
+  }
+}

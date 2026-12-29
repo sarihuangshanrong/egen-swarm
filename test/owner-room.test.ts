@@ -82,6 +82,13 @@ test("Draft openings never imply that either check has already happened", () => 
   assert.doesNotMatch(volunteerPrompt(input, false, "opening"), /run\/4|succeeded|failed|local-id/i);
   assert.match(volunteerPrompt(input, true, "opening"), /local-id/);
   assert.match(volunteerPrompt(input, false, "verified"), /Run\/42.*Run\/43/);
+  assert.equal(volunteerPrompt(input, false, "specific"), volunteerPrompt(input, false, "opening"));
+  for (const scope of ["clean", "workaround"] as const) {
+    const text = volunteerPrompt({ ...input, scope }, false, "specific");
+    assert.match(text, /browser.*separate approval.*offer or wait/);
+    assert.doesNotMatch(text, /run\/4|succeeded|failed|local-id|Mira|Jules/i);
+    assert.doesNotMatch(volunteerPrompt({ ...input, scope }, false, "opening"), /separate approval/);
+  }
 });
 
 for (const condition of ["mixed", "both-wait", "invalid", "both-offer", "withdraw"] as const) {

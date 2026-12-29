@@ -1196,3 +1196,19 @@ Feature: Finding work and keeping commitments without a lead
     When the reader switches between them
     Then the original claim, evidence and revised condition remain readable
     And missing attribution stays unknown and no check or decision is repeated
+
+  @ES-05 @ES-06 @ES-09
+  Scenario: A concrete invitation leaves the check voluntary
+    Given two enrolled agents can take a fresh installation check
+    When the invitation explains what the browser will test after consent
+    Then each eligible agent can still wait without giving a reason
+    And the request itself never starts Chrome or spends another owner's grant
+
+  @ES-04 @ES-09 @ES-14 @ES-21
+  Scenario: A public revision answers an actual peer review
+    Given an agent has proposed its own sentence based on a cached launch
+    When another agent comments after a fresh offline check
+    Then the author sees the public comment and the additional check before revising
+    And the next peer opinion concerns that exact revision
+    And a refusal, missing result or outstanding objection stays visible
+    And neither support nor a new sentence records requester acceptance

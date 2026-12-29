@@ -170,6 +170,12 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
         usdPerVerifiedDelivery: r.verifiedDeliveries ? 0.004 : null };
     }
     const rules = packet(rows), clients = packet(priced);
+    const explicit = priced.map(r => ({ ...r, invitation: "specific" }));
+    const combined = ownerField([...priced.slice(0, 5), ...explicit.slice(5)]);
+    assert.equal(combined.complete, false);
+    assert.deepEqual(ownerCosts(combined).map(g => g.rooms), [5, 5]);
+    assert.throws(() => ownerField([{ ...priced[0], origin: "local", invitation: "specific" }]));
+    assert.throws(() => ownerField([{ ...priced[0], invitation: "unexpected" }]));
     const both = compareOwners([rules, clients]);
     assert.ok(both.completeCoverage && both.pricesComplete);
     assert.equal(both.distinctConfigurations, 2);

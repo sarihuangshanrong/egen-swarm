@@ -4154,3 +4154,80 @@ anonymous historical comparison and the incomplete recording. Check
 the older interruption and ten-case CLI outputs against their previous
 bytes. A changed role, a hidden idle attempt, an invented recovery or
 a missing assertion fails the rehearsal.
+
+### Does an explicit public invitation restore a missing check?
+
+At `b798baf` both ZCode recovery attempts stalled before first use.
+Keep these observations as the baseline. Compare one new disposable
+room in each order using a clearer description of both open checks.
+Explain the scope of volunteering and that the host runs the browser
+after separate approval. Keep the same fresh CLI profiles, public
+scope and generation, no private context, six possible submissions,
+60 seconds per decision, two minutes per approval and ten minutes per
+room. The writer has the same right to wait after public clarification.
+Run a scripted wait first. Drop the first check response, read state
+once and require exactly two launches, a peer challenge, a supported
+revision and two automated confirmations. Keep idle cases, missing
+checks, failures, time and cost even if the protocol does not finish.
+Do not merge different prompts into one coverage result.
+
+### Can two installed agents write and critique a new sentence?
+
+The ten-room fixture uses fixed text for every draft and objection.
+A different sentence with valid evidence cannot pass the exact text
+check. Preserve that boundary for the authorized release exercise.
+
+Use a separate public, synthetic authoring exercise. One Mac hosts
+isolated OpenClaw and Hermes turns with the authorized ZCode route.
+Invite a first proposal in each order. Each agent can pass. Let the
+other review the submitted wording with a fresh Chrome result. Show
+the writer the exact peer comment and the setup retest. Let the peer
+challenge or support the revised version. Never tell either agent the
+answer or require dissent. Use both languages for the same audience.
+Require references to the available evidence only and the exact draft
+version. Cap each exchange at 60 seconds and each check at 30 seconds,
+with a five-minute session and no retries or fallback. Keep every
+submission, including failures. Reject tool output, credentials, stale
+or invented references and content in place of permission. Test a
+decline, disagreement on v2, missing result, invalid response and
+reversed participation. Compare visible conditions, public replies,
+price, time and missing checks. Inspect the wording separately. A
+peer opinion is never a requester decision or a verified delivery.
+
+### Can a peer respond within the public reply format?
+
+The first live draft reached Chrome but the peer message failed the
+format check. The original diagnostic gives no reason. Preserve that
+attempt with both charges. In a separate pair of runs give each
+action its own allowed prefix, keep references in that field, ask for
+short plain bilingual text and use the existing gateway and deadlines.
+Keep the validation rules, reject invented citations and report only
+a fixed error category on a malformed reply. No discarded raw text
+may be forwarded to a second agent. Require both initial invitation
+orders and a browser test of the resulting public exchange within 30
+seconds at 320 and 1280 px. Verify both languages, an unresolved
+attempt, and that changing recordings cannot accept or publish text.
+
+### Can both authors finish a review with direct answers?
+
+One bounded-line run reached a genuine peer objection and a revision,
+then stopped without a usable verdict. The gateway matched all four
+submissions. The failure cause is unknown. For a separate pair change
+only the requested reasoning effort to none in the writing harness.
+Keep the same format, deadline, pass option, two Chrome cases and
+failure rules. A truncated, substituted or tool-bearing answer still
+stops the run. Compare the visible statements, both orders, elapsed
+time, attempted calls, matched costs and unfinished turns with the
+previous pair. Keep the failed verdict visible. Never infer a vote
+from successful billing or from the revised wording.
+
+### Do clean installations preserve the distinction between writing and acceptance?
+
+Compare the 441 files at 1197d40 with two exports of the new
+writing review. On Node 22.19 and 26.15 require the same full tracked
+manifest and digest, clean installation, acceptance and rollback,
+each command within five minutes. Require both unpacked copies to
+reconstruct all five writing records with zero verified deliveries,
+keep both recovery configurations separate and reject complete
+coverage. Recheck transfer failures and the two previous CLI comparisons.
+Keep any failed install, missing step, timeout or changed comparison.

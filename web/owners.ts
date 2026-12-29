@@ -1844,7 +1844,7 @@ function render() {
   byId("role").textContent = signer ? say("Owner", "所有者") : say("Requester", "请求人");
   if (!signer) {
     const review = byId("reviewLink") as HTMLAnchorElement;
-    review.href = "/review#" + (zh ? "zh" : "en") + "-zcode";
+    review.href = "/review#" + (zh ? "zh" : "en") + "-writing";
     review.textContent = say("See how two agents revised a release note ↗", "看两位智能体如何改写发布说明 ↗");
     review.hidden = false;
   }

@@ -170,6 +170,8 @@ test("ZCode volunteering sends only the public question and accepts one complete
   assert.equal(body.model, "zcode/GLM-5.3-Flash");
   assert.equal(body.max_tokens, 2048);
   assert.equal(body.reasoning_effort, "low");
+  assert.equal(await zcodeCompletion(prompt, new AbortController().signal, url, "test-key", undefined, "none"), "wait");
+  assert.deepEqual(JSON.parse(calls[1]!), { ...body, reasoning_effort: "none" });
   assert.deepEqual(body.messages, [{ role: "user", content: prompt }]);
   assert.match(prompt, /fresh installation/);
 });

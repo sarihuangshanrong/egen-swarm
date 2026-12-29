@@ -1,0 +1,92 @@
+{
+  "started": "2026-12-29T04:11:15.759Z",
+  "format": "bounded-lines-v2",
+  "experiment": "writing",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "deadlineMs": 300000,
+  "trials": [
+    {
+      "first": "Mira",
+      "events": [
+        {
+          "actor": "Mira",
+          "step": "draft",
+          "outcome": {
+            "kind": "draft",
+            "version": 1,
+            "refs": [
+              "run/41"
+            ],
+            "zh": "若设备上已有缓存文件，应用可在离线状态下启动。",
+            "en": "The app can launch offline when cached files are already on your device."
+          },
+          "ms": 18124
+        },
+        {
+          "actor": "Chrome",
+          "step": "clean",
+          "outcome": "empty-offline",
+          "ms": 909
+        },
+        {
+          "actor": "Jules",
+          "step": "review",
+          "outcome": {
+            "kind": "challenge",
+            "version": 1,
+            "refs": [
+              "run/42"
+            ],
+            "zh": "草稿只涵盖已有缓存的情况，但新测试显示全新安装且缓存为空时无法离线启动，答案不完整，需补充该限制。",
+            "en": "The draft covers only the cached case; new evidence shows offline launch fails on a fresh install with an empty cache, so it needs that limitation added."
+          },
+          "ms": 14771
+        },
+        {
+          "actor": "Chrome",
+          "step": "workaround",
+          "outcome": "cached-offline",
+          "ms": 543
+        },
+        {
+          "actor": "Mira",
+          "step": "revise",
+          "outcome": {
+            "kind": "revise",
+            "version": 2,
+            "refs": [
+              "run/42",
+              "run/43"
+            ],
+            "zh": "新用户请先联网完成初始设置；设置完成后，应用即可离线启动。",
+            "en": "New users should complete initial setup online first; after setup, the app can launch offline."
+          },
+          "ms": 11010
+        },
+        {
+          "actor": "Jules",
+          "step": "verdict",
+          "outcome": "interrupted",
+          "ms": 22271
+        }
+      ],
+      "elapsedMs": 67626,
+      "status": "interrupted",
+      "attempts": 4,
+      "matched": 4,
+      "usd": 0.002181
+    }
+  ],
+  "summary": {
+    "attempts": 4,
+    "matched": 4,
+    "elapsedMs": 67626,
+    "missingChecks": 0,
+    "supported": 0,
+    "contested": 0,
+    "usd": 0.002181,
+    "verifiedDeliveries": 0,
+    "usdPerVerifiedDelivery": null
+  }
+}

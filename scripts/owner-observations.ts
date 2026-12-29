@@ -2,7 +2,7 @@ import type { ownerReport } from "./owner-report.ts";
 
 // This packet contains only the public shape of local outcome downloads.
 // No review is inferred from the origin, the number of keys or the votes.
-type Outcome = ReturnType<typeof ownerReport>;
+type Outcome = ReturnType<typeof ownerReport> & { invitation?: "specific" };
 type Rule = (value: unknown) => boolean;
 type Shape = { [key: string]: Rule };
 const one = (...values: unknown[]): Rule => value => values.includes(value);
@@ -37,6 +37,7 @@ const exported = fields({
     usd: dollars, usdPerVerifiedDelivery: dollars },
     { usageStatus: one("unchecked", "refreshing", "unavailable", "checked") }),
 }, {
+  invitation: one("specific"),
   contributors: fields({ draft: slot, clean: slot, challenge: slot, workaround: slot }),
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
@@ -50,6 +51,7 @@ function valid(value: unknown): value is Outcome {
   const r = value as Outcome;
   const { clean, workaround, missing } = r.checks;
   const d = r.decisions, i = r.inference;
+  if (r.invitation && (r.origin === "local" || r.devices || d.configuredClients !== 2)) return false;
   if (i.usageStatus && (r.devices || !i.attempts
     || (i.usageStatus !== "checked" && (i.matched !== 0 || i.usd !== null)))) return false;
   if (missing !== Number(!clean.observed) + Number(!workaround.observed)
@@ -118,13 +120,14 @@ export function summarizeOutcomes(inputs: unknown[]) {
       && r.decisions.turns >= 4 && r.verifiedDeliveries === 1)),
     missing, repeated, invalid,
   };
-  const complete = !missing.length && !repeated.length && !invalid;
+  const complete = !missing.length && !repeated.length && !invalid
+    && inputs.every(r => r.invitation === inputs[0]!.invitation);
   return { trials: inputs, complete, summary };
 }
 
 function configuration(trial: Outcome) {
   return JSON.stringify([trial.origin, trial.inference.pricing, trial.decisions.configuredClients,
-    trial.devices?.Mira, trial.devices?.Jules]);
+    trial.devices?.Mira, trial.devices?.Jules, trial.invitation]);
 }
 
 // A mixed packet can be useful for operator review. Its pooled denominator
@@ -180,6 +183,7 @@ function groupCost(trials: Outcome[]) {
   const knownUsd = priced.length ? priced.reduce((n, r) => n + r.inference.usd!, 0) : null;
   if (knownUsd !== null && !Number.isFinite(knownUsd)) throw new Error("Invalid priced subtotal");
   return {
+    ...(trials[0]!.invitation && { invitation: trials[0]!.invitation }),
     origin, pricing: inference.pricing, clients: decisions.configuredClients, devices,
     rooms: attempts, verified, missingChecks, launches, elapsedMs, disputed, confirmed,
     coverage: { missing, repeated, unclassified: invalid, unknownReads: expected.filter(id => unknownReads.has(id)) },

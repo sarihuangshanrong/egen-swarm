@@ -179,7 +179,7 @@ function sceneLabel() {
   label.textContent = preview ? tr("SCRIPTED PREVIEW · NO MODEL", "脚本演练预览 · 无模型调用")
     : el("pendingLink").hidden ? "EGEN / AGENT SPACE" : tr("MCP / PAIRING", "MCP / 等待配对");
 }
-el<HTMLAnchorElement>("recordedRoom").href = "/review#" + (zh ? "zh" : "en") + "-zcode";
+el<HTMLAnchorElement>("recordedRoom").href = "/review#" + (zh ? "zh" : "en") + "-writing";
 const language = zh ? "/#zh" : "/#en";
 const requester = el<HTMLAnchorElement>("dualLink");
 requester.href = (dual.requester ?? "http://127.0.0.1:4318") + language;

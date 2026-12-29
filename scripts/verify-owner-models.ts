@@ -18,14 +18,15 @@ const args = process.argv.slice(2);
 const reverse = args[1] === "--reverse";
 const extra = args.slice(reverse ? 2 : 1);
 const scenario = extra[0]?.match(/^--case=(recovered|withdrawn|denied|expired)$/)?.[1];
+const specific = scenario === "recovered" && extra[1] === "--specific";
 const halt = !!scenario && scenario !== "recovered";
-const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!scenario);
+const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!scenario) + Number(specific);
 const live = (args.length === 1 && args[0] === "--live") || (review && args[0] === "--live-review");
 const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
 const withdraw = args.length === 1 && args[0] === "--withdraw";
 assert.ok(!args.length || live || review || control || clarify || withdraw,
-  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse and --case=recovered|withdrawn|denied|expired");
+  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse and --case=recovered|withdrawn|denied|expired. Only recovery accepts --specific");
 let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
@@ -44,6 +45,7 @@ const gateway = createServer(async (req, res) => {
   assert.doesNotMatch(prompt, /run\/4|[a-f0-9-]{36}|Mira|Jules|user|owner|key|session|failed|succeeded/i);
   const wait = (control || clarify || review) && prompts.length === 2;
   if (wait) assert.match(prompt, /fresh installation/);
+  assert.equal(prompt.includes("separate approval"), specific && prompts.length >= 2);
   prompts.push(prompt);
   if (withdraw) {
     res.once("close", () => {
@@ -65,10 +67,14 @@ if (!live) {
 }
 const usage = live ? deskUsage() : deskUsage(async () => "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
   + prompts.map((_, i) => "fixture-" + (i + 1) + "," + zcodeModel + ",zcode,GLM-5.3-Flash,false,200,0.001").join("\n"));
-const engine = zcodeEngine("opening", usage);
+const engine = zcodeEngine(specific ? "specific" : "opening", usage);
 const app = await startOwners(0);
 let browser: Awaited<ReturnType<typeof launchChrome>> | undefined;
 let room: Awaited<ReturnType<typeof ownerRoom>> | undefined;
+function record() {
+  const report = room!.report()!;
+  return specific ? { ...report, invitation: "specific" as const } : report;
+}
 const start = performance.now();
 const members = ["Mira", "Jules"] as const;
 let reachedReview = false;
@@ -211,7 +217,7 @@ try {
       await page.locator("#signedReview").waitFor({ timeout: 9000 });
       assert.ok(room.review(await page.inputValue("#output")));
     }
-    beforeLookup = ownerField([JSON.parse(JSON.stringify(room.report()))]);
+    beforeLookup = ownerField([JSON.parse(JSON.stringify(record()))]);
     assert.equal(beforeLookup.summary.verified, 1);
     assert.equal(beforeLookup.summary.confirmed, 2);
     assert.equal(beforeLookup.summary.usd, null);
@@ -274,7 +280,7 @@ try {
   const totals = usage.state();
   if (room) {
     try {
-      const report = room.report()!;
+      const report = record();
       console.log(JSON.stringify(report));
       assert.equal(report.verifiedDeliveries, Number(review && reachedReview));
       assert.equal(report.inference.usdPerVerifiedDelivery, report.verifiedDeliveries ? totals.usd : null);

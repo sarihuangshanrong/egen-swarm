@@ -42,6 +42,7 @@ import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
 import { reproducedRevisions, revisionDeadline, revisionResults } from "./revision-metrics.ts";
 import { methodDeadline, methodResults } from "./method-metrics.ts";
 import { ownerResults as continuityResults } from "./owner-continuity-metrics.ts";
+import { reviewWriting } from "./writing.ts";
 import { reviewedField } from "./owner-field.ts";
 import { limitMs, ownerExperiments, ownerResults } from "./two-owners.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
@@ -65,6 +66,12 @@ export function evidence(root: string, roadmap: string) {
     return { file: data.inference === "simulated" ? file + " [simulated]" : file, data };
   });
   for (const { file, data } of reports.sort((a, b) => a.data.started.localeCompare(b.data.started))) {
+    if (data.experiment === "writing") {
+      const { summary } = reviewWriting(data);
+      console.log(file, summary.supported, "peer endorsements ·", summary.missingChecks,
+        "missing checks ·", summary.verifiedDeliveries, "deliveries");
+      continue;
+    }
     if (data.experiment === "owner-field") {
       const { reviewed, summary } = reviewedField(data);
       if (reviewed) operators = true;

@@ -17,6 +17,9 @@ test("ES-02: detect an extra synthetic turn even inside the current session's me
     { role: "assistant", content: [{ type: "text", text: earlier.answer }] }, user];
   checkHistory(messages, prompt, [earlier]);
   checkHistory([user], prompt, []);
+  const multiline = 'First line\n{"zh":"说明","en":"Note"}';
+  checkHistory([{ role: "user", content: [{ type: "text", text: multiline }] }], multiline, []);
+  assert.throws(() => checkHistory([{ role: "user", content: JSON.stringify(multiline) }], multiline, []));
   assert.throws(() => checkHistory(messages, prompt, []));
   assert.throws(() => checkHistory([user], prompt, [earlier]));
   assert.throws(() => checkHistory([{ role: "system", content: "Turn " + peer }, ...messages], prompt, [earlier]));

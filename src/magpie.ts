@@ -40,7 +40,8 @@ async function discover(base: string, key?: string, signal?: AbortSignal) {
 // their original provider and pricing rules.
 export async function zcodeCompletion(prompt: string, signal: AbortSignal,
   base = process.env.MAGPIE_BASE_URL ?? defaultBase, key = process.env.MAGPIE_API_KEY,
-  tracking?: { begin(): (id: string) => void } | ((id: string) => void)) {
+  tracking?: { begin(): (id: string) => void } | ((id: string) => void),
+  reasoning: "low" | "none" = "low") {
   const { baseUrl, ids } = await discover(base, key, signal);
   if (!ids.includes(zcodeModel)) throw new MagpieError("ZCode GLM-5.3-Flash is unavailable");
   // A catalog lookup consumes no inference. Count a submission even if
@@ -51,7 +52,7 @@ export async function zcodeCompletion(prompt: string, signal: AbortSignal,
     method: "POST", redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
     headers: { "content-type": "application/json", ...(key ? { authorization: "Bearer " + key } : {}) },
     body: JSON.stringify({ model: zcodeModel, stream: false, max_tokens: 2048, temperature: 0,
-      reasoning_effort: "low", messages: [{ role: "user", content: prompt }] }),
+      reasoning_effort: reasoning, messages: [{ role: "user", content: prompt }] }),
   });
   if (!response.ok) throw new MagpieError("Magpie rejected the decision request");
   const result = await response.json() as { id?: string; model?: string; choices?: {

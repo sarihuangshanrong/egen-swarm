@@ -1,5 +1,6 @@
 import { deviceProtocol } from "../src/owner-device.ts";
 import { ownerAgent, type Device } from "./device-runtime.ts";
+import { reviewWriting } from "./writing.ts";
 import { portraits } from "../web/portraits.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
@@ -24,6 +25,19 @@ export function reviewPage() {
   const decision = read("web/decision.ts").toString();
   const decisionStyle = read("web/decision.css").toString();
   const examples = {
+    writing: ["forward", "reverse", "verdict-stop", "review-stop", "initial"].map((name, i) => {
+      const record = reviewWriting(JSON.parse(read("docs/evidence/2026-12-29-writing-" + name + ".json").toString()));
+      if (record.inference !== "live" || record.trials.length !== 1) throw new Error("Expected one live exercise");
+      const trial = record.trials[0]!;
+      const complete = i < 2;
+      const last = trial.events.at(-1)!;
+      if (trial.first !== (i % 2 ? "Jules" : "Mira") || trial.events.some(e => e.outcome === "pass")
+        || last.step !== (i < 3 ? "verdict" : "review")
+        || trial.status !== (complete ? "peer-supported" : i === 4 ? "invalid" : "interrupted")) {
+        throw new Error("Recording no longer matches the reviewed story");
+      }
+      return trial;
+    }),
     example: ["rules", "devices"].map(name =>
       JSON.parse(read("docs/evidence/2026-12-28-coverage-" + name + ".json").toString())),
     interruptions: [JSON.parse(read("docs/evidence/2026-12-29-device-interruptions.json").toString())],

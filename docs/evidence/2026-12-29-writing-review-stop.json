@@ -1,0 +1,57 @@
+{
+  "started": "2026-12-29T04:12:24.997Z",
+  "format": "bounded-lines-v2",
+  "experiment": "writing",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "deadlineMs": 300000,
+  "trials": [
+    {
+      "first": "Jules",
+      "events": [
+        {
+          "actor": "Jules",
+          "step": "draft",
+          "outcome": {
+            "kind": "draft",
+            "version": 1,
+            "refs": [
+              "run/41"
+            ],
+            "zh": "测试中，应用在已有缓存文件时可离线启动，首次启动可能需要联网。",
+            "en": "In our test, the app launched offline once files were cached, so an internet connection may be needed for the very first launch."
+          },
+          "ms": 15748
+        },
+        {
+          "actor": "Chrome",
+          "step": "clean",
+          "outcome": "empty-offline",
+          "ms": 844
+        },
+        {
+          "actor": "Mira",
+          "step": "review",
+          "outcome": "interrupted",
+          "ms": 31056
+        }
+      ],
+      "elapsedMs": 47648,
+      "status": "interrupted",
+      "attempts": 2,
+      "matched": 2,
+      "usd": 0.001294
+    }
+  ],
+  "summary": {
+    "attempts": 2,
+    "matched": 2,
+    "elapsedMs": 47648,
+    "missingChecks": 1,
+    "supported": 0,
+    "contested": 0,
+    "usd": 0.001294,
+    "verifiedDeliveries": 0,
+    "usdPerVerifiedDelivery": null
+  }
+}

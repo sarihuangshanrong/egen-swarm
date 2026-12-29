@@ -1,0 +1,56 @@
+{
+  "started": "2026-12-29T04:08:10.924Z",
+  "experiment": "writing",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "deadlineMs": 300000,
+  "trials": [
+    {
+      "first": "Mira",
+      "events": [
+        {
+          "actor": "Mira",
+          "step": "draft",
+          "outcome": {
+            "kind": "draft",
+            "version": 1,
+            "refs": [
+              "run/41"
+            ],
+            "zh": "文件已缓存后，无需联网即可打开应用，离线也能轻松上手。",
+            "en": "Once your files are cached, you can open the app even without an internet connection and get started offline."
+          },
+          "ms": 15201
+        },
+        {
+          "actor": "Chrome",
+          "step": "clean",
+          "outcome": "empty-offline",
+          "ms": 847
+        },
+        {
+          "actor": "Jules",
+          "step": "review",
+          "outcome": "invalid",
+          "ms": 23471
+        }
+      ],
+      "elapsedMs": 39518,
+      "status": "invalid",
+      "attempts": 2,
+      "matched": 2,
+      "usd": 0.001227
+    }
+  ],
+  "summary": {
+    "attempts": 2,
+    "matched": 2,
+    "elapsedMs": 39518,
+    "missingChecks": 1,
+    "supported": 0,
+    "contested": 0,
+    "usd": 0.001227,
+    "verifiedDeliveries": 0,
+    "usdPerVerifiedDelivery": null
+  }
+}
