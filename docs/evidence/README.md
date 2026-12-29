@@ -2659,6 +2659,26 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Can the expanded browser suite fit the archive budget?
+
+The earlier development acceptance took 398,449 ms including
+343,486 ms in Chrome. At cde071e the simulated device and stopped
+room cases shared one long sequential file. We split off the
+[stopped rooms](../../test/e2e/owner-stopped.test.ts) and raised
+browser file concurrency from two to four. The installed exercise
+still runs both files sequentially. Test bodies in both halves
+matched their original bytes. We sorted and compared all 106 browser
+test names, including nested cases, against the earlier run.
+
+One Node 26.15.0 working-tree acceptance took 265,126 ms including
+209,511 ms in Chrome. All 562 offline, 41 CLI and 106 browser cases
+passed with no skips. The two active withdrawals waited 2,828 and
+3,866 ms for the second control. Each kept one missing check and
+zero deliveries. Language change and clearance during a delayed
+read took 39 and 59 ms. There was no paid inference or verified live
+delivery. The 133,323 ms reduction is a difference between two runs,
+not a bound on future installations.
+
 ## Can a requester leave a comparison?
 
 At 4867534 a read occupied the shared action lock. Holding the
@@ -2685,7 +2705,7 @@ read took 2,518 ms and did not exercise interruption.
 
 ## Where did the second approval wait?
 
-The [device rehearsal](../../test/e2e/owner-device.test.ts) records
+The [device rehearsal](../../test/e2e/owner-stopped.test.ts) records
 dispatch, browser return and first observed visibility of the next
 approval from the same clock. Browser milestones measure elapsed
 milliseconds since each launch. The table gives the wait from the
@@ -2727,7 +2747,7 @@ that an observation actually finished before requesting withdrawal.
 ## Which contribution needs verification?
 
 At 1c7c940 a changed contributor produced a generic warning. In
-[simulated device rooms](../../test/e2e/owner-device.test.ts),
+[simulated device rooms](../../test/e2e/owner-stopped.test.ts),
 alter only the downloaded report response seen by the comparison.
 Keep the original attribution visible for each of the draft, first
 launch, challenge and retest. Changing two at once must not single
@@ -2784,7 +2804,7 @@ was undefined. No independent readers participated.
 
 At d363eeb cancellation rejected the callback. That left open what
 would happen if a browser had finished before cancellation and its
-answer arrived afterwards. The [installed rehearsal](../../test/e2e/owner-device.test.ts)
+answer arrived afterwards. The [installed rehearsal](../../test/e2e/owner-stopped.test.ts)
 now holds the actual cached launch result through withdrawal and the
 offline save. Only its delivery is delayed. Both temporary clients
 run on one Mac with scripted decisions and a fixed browser fixture.
@@ -2828,7 +2848,7 @@ nor reader understanding was measured.
 
 At 6d93807 the installed-device receipt tests stopped before the
 second approval. A separate exercise interrupted a writer's invited
-check with scripted devices. The [new test](../../test/e2e/owner-device.test.ts)
+check with scripted devices. The [new test](../../test/e2e/owner-stopped.test.ts)
 lets the original challenger start the second check, then the writer
 withdraws while the callback is held. The installed OpenClaw and
 Hermes processes used temporary profiles, a scripted provider and

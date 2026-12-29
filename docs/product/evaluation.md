@@ -254,6 +254,15 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+The development acceptance run preceding cde071e took 398,449 ms.
+The source archive allows 300,000 ms. Separate independent stopped
+rooms from the other device cases and compare the browser inventory
+with the original. Keep installed runs sequential, the existing per
+case deadlines, fresh isolated clients and all 106 browser cases.
+Reject missing, cancelled or skipped tests. Count unsuccessful runs.
+Rehearse package installation, acceptance and prior-host rollback in
+a clean archive on the minimum and current local runtimes.
+
 At 4867534 one stopped retest timed out before the second approval
 appeared. Repeat both orders with the signer test and offline suite
 running, then without competing tests. Measure first dispatch, browser

@@ -1775,7 +1775,7 @@ Retest [Four delayed comparisons](evidence/README.md#can-a-requester-leave-a-com
 
 Gap Under load, four second approvals timed out and one retest exceeded the room limit. Closing the context early and limiting offline workers did not eliminate stalls. The earlier full development acceptance took 398,449 ms against a 300,000 ms archive gate.
 
-Next Schedule independent browser cases within the archive budget. Keep all tests, fresh profiles and deadlines. Rehearse the committed source on the supported runtimes. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Next Compare a dropped first observation with a lost second approval under the normal rehearsal schedule. Keep the owner's ability to stop visible and check for new work after cancellation. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -1989,4 +1989,12 @@ Retest Both [invitation review archives](evidence/README.md#did-both-archives-re
 
 Gap The independently operated collaboration review and matched Jev comparison remain incomplete. A development rehearsal cannot establish release approval.
 
-Next After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed In a working-tree run the browser suite alone took 343,486 ms. The whole acceptance would have exceeded the five-minute archive limit even without installation.
+
+Decision Put [stopped rooms](../test/e2e/owner-stopped.test.ts) in a separate browser file and run up to four files concurrently. Keep the installed clients sequential. Retain every test body and deadline.
+
+Retest [All 709 checks](evidence/README.md#can-the-expanded-browser-suite-fit-the-archive-budget) passed in 265,126 ms in the working tree. The same 106 browser names and both installed test files were present.
+
+Gap A working tree cannot establish that the packaged source installs, passes and rolls back on both runtimes.
+
+Next Rehearse both clean source archives on the same committed revision and compare them with Git. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

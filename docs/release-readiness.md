@@ -322,9 +322,10 @@ attempt in the record.
 
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
-The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 35,730 ms to spare.
-A working-tree run with concurrent rehearsals exceeded 300 seconds.
+The browser command runs up to four isolated test files at once.
+Installed-client tests still run sequentially. The 35,730 ms margin
+on the minimum runtime applied to the smaller suite at `1f9a6ac`.
+Check the five-minute acceptance limit on each new revision.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed
 HEAD. It excludes uncommitted changes and local state. It checks file modes,
