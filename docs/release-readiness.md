@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Generate a [local reader kit](acceptance.md#running-the-30-second-review)
+  with `npm run prepare:readers`. The separate observer page compares
+  cumulative exports by language and viewport, retains interruptions and
+  refuses conflicting answers. No real participant results are included.
+
 - The device page [checks the owner folder during enrollment](acceptance.md#running-a-client-on-the-owners-mac).
   A changed or missing device record can interrupt signing. A mismatch
   detected on return from local activation drops the enrollment reply
@@ -145,18 +150,22 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [device enrollment checks](evidence/README.md#did-the-owner-checks-survive-both-clean-archives)
-at `2274f80` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [observer kit](evidence/README.md#did-both-archives-reproduce-the-observer-kit)
+at `271fd0f` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 459 files and matched byte for
+dependencies. The archives contained 468 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 500/500 | 41/41 | 62/62 | 4/4 |
-| 26.15.0 | 11.21.3 | 500/500 | 41/41 | 62/62 | 4/4 |
+| 22.19.0 | 10.9.3 | 505/505 | 41/41 | 62/62 | 4/4 |
+| 26.15.0 | 11.21.3 | 505/505 | 41/41 | 62/62 | 4/4 |
+
+At `271fd0f` Node 22 passed on attempt three and Node 26 on
+attempt two. The other three attempts exceeded 300 seconds during
+browser acceptance. Keep these timeouts open for reliability review.
 
 Both runtimes timed out during browser acceptance at `6e3e0f4`.
 The subsequent successful runs do not identify a single cause or
@@ -207,7 +216,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 2,658 ms to spare.
+The successful minimum runtime check finished with 52,014 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

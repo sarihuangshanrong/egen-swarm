@@ -4471,3 +4471,16 @@ and observer views for use from disk. In Chrome check both languages,
 no unexpected network traffic. Allow 30 seconds per automated session
 with a controlled reading clock. No model call, launch, verified
 delivery or cost per delivery belongs to these offline checks.
+
+### Can a fresh compilation cache reduce release setup time?
+
+At `271fd0f` both archives timed out during browser acceptance.
+A second Node 22 run reached the browser tests about 90 seconds
+after startup. The device and owner page files were both active
+at the last sample. Keep the original 300-second release step,
+individual deadlines, process isolation and browser concurrency.
+Compare the existing unit command with the same command using a
+fresh per-run Node compilation directory. Count all 505 tests.
+Allow no dependency on earlier caches, changed test results or
+retained cache files. Verify both versions from clean archives.
+No model or owner account activity is part of this comparison.

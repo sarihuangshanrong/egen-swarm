@@ -1267,6 +1267,14 @@ Retest The [offline import](evidence/README.md#how-many-observations-did-the-dow
 
 Gap The organizer has no participants available yet. A slot cannot establish first exposure or independent ownership. No live Jev access or matched comparison was established. Previous timeout and version risks remain open.
 
+Observed Both first archives and a repeated Node 22 run exceeded 300 seconds during browser acceptance. The second Node 22 attempt reached browser work after about 90 seconds.
+
+Decision Keep the original deadlines. Compare a fresh Node compilation cache on the same 505 tests. The cache was slower in this sample and was not adopted.
+
+Retest Both [successful archives](evidence/README.md#did-both-archives-reproduce-the-observer-kit) passed 612 checks each and reproduced the three offline pages byte for byte. The previous timeouts remain unexplained.
+
+Gap The organizer has no participants yet. Identity, independent comprehension, separate operators and the matched Jev comparison remain open. The manual Jev example has only been verified against local fixtures.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

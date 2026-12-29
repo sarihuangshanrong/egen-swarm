@@ -7400,3 +7400,35 @@ followed no redirects. The paired plan listed ZCode and a configured
 Jev key, with no configured per-request rate. The seven remaining
 integration requests do not authorize a matched experiment. The last
 observed live Jev response remains HTTP 451.
+
+### Did both archives reproduce the observer kit?
+
+At `271fd0f` both initial archive runs timed out in browser
+acceptance. A second Node 22 run also timed out. Sampling the test
+processes about every 2.2 seconds showed browser work at 90 seconds
+from startup. The owner device and owner web files were still active
+at the last sample. The first browser samples in successful runs
+were at 62 seconds on Node 22 and 51 seconds on Node 26. These are
+sampling times and cannot establish which check caused a timeout.
+
+A separate Node 22 control used an isolated checkout with a new
+compilation cache. All 505 unit tests passed in 44,948 ms. Without
+the cache they passed in 42,425 ms. The local cache was removed.
+The release procedure remained unchanged. The successful attempts
+used the same revision and 300-second acceptance limit.
+
+| Runtime | Attempt | Install ms | Acceptance ms | Rollback ms |
+| --- | ---: | ---: | ---: | ---: |
+| Node 22.19.0 with npm 10.9.3 | 3 | 1,378 | 247,986 | 372 |
+| Node 26.15.0 with npm 11.21.3 | 2 | 1,408 | 239,840 | 357 |
+
+Both successful exports matched all 468 paths and a fresh independent
+Git export with SHA-256
+`d0ebff574e315212ad5577a36a0f029e2a2c2cd35993a39718aaa0c178d130df`.
+Each passed 505 unit and integration tests, 41 CLI, 62 browser
+and four rollback cases. Both extracted copies reproduced the three
+pages in the local ZIP byte for byte and all nine scenarios, the
+manual Jev request with a local wait response, owner comparison
+records and 322 diagnostic probes. Neither allowed promotion of
+Stage 6. These checks used no live account and measured no independent
+reader. The intermittent failures remain open.
