@@ -2361,6 +2361,12 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       assert.deepEqual(await more.locator("li:last-child code").allTextContents(), ["note-b", "note-b", "note-a", archive]);
       assert.equal(await examples.last().locator("section code").count(), 0);
       assert.match(await examples.last().innerText(), /No usable citation|仍无可用依据/);
+      assert.match(await examples.last().locator("section").innerText(), /did not record|未记录/);
+      assert.equal(await more.locator("aside").count(), 1);
+      const refusal = await examples.last().locator("aside").innerText();
+      assert.match(refusal, /SEPARATE LOCAL TEST · NO MODEL|单独的本机复测 · 未调用模型/);
+      assert.match(refusal, /rejected|拒绝引用/);
+      assert.ok(refusal.includes(archive));
       assert.ok((await more.locator("section small").allTextContents()).every(label => label.startsWith(reviewer)));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.locator("#language").press("Enter");

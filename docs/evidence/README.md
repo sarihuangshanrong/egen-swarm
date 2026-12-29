@@ -2659,6 +2659,48 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## What did the archive return?
+
+At 86473c4 an empty archive reply substituted for the withdrawn run
+passed the selective control in both orders on both snapshots. Both
+paths recorded one launch, no error and no citation. Dropping the
+four corresponding Jev lookups in a simulated three-route comparison
+also left its cost verdict unchanged. The fixture reported a 20%
+premium before and after the dropped reads. The damaged comparison
+now gives no savings verdict. The old [model run](2026-12-29-history-pi-zcode.json)
+has no reply receipts and remains unobserved on this question.
+
+The [local replay](2026-12-29-history-lookups.json) recorded the
+matching public run at the archive boundary, then recorded whether
+the member refused the withdrawn source after rechecking access.
+Across 96 trials, both direct and selective policies refused all
+four withdrawn replies and supported 16 of 24 findings each. Neither
+made an unsupported claim. Each negative control made eight. No trial
+missed the five-second deadline or reported a lookup error.
+
+| Policy | Reads | Simulated units per finding | ms per finding | Withdrawn replies refused |
+| --- | ---: | ---: | ---: | ---: |
+| Direct | 24 | 1.50 | 82.27 | 4 |
+| Selective | 12 | 0.75 | 41.59 | 4 |
+
+One simulated unit represents one archive launch. Time includes
+unsuccessful attempts. No model ran and there is no provider charge.
+The checks retained the null result for wrong targets, empty replies,
+failed reads, missing observations and a 5,000,001 microsecond trial.
+None earned a refusal. The two [offline views](../acceptance.md#reading-two-opposite-reports)
+separated the original gap from the local replay at 1,280 and 320
+pixels. This checks rendering and does not measure comprehension.
+
+A separate fault injection changed only the public archive identifier
+to a synthetic private marker. Of 96 rows, 68 launched reads and 40
+copied the marker to the result. After filtering unexpected replies
+at the experiment boundary, 68 reads remained, all 68 were recorded
+as unexpected and no row copied the marker. In 72 simulated comparison
+rows, the same fault affected 12 rule reads, 24 Pi reads and 24
+escalated reads. No marker survived or earned a refusal or a saving.
+These fixtures made no paid requests. A fresh normal run reproduced
+the original 96 rows except for timing. The table shows that retest.
+
 ## Which source survived withdrawal?
 
 A [replay of the same histories](2026-12-29-history-pi-zcode.json)

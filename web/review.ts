@@ -979,9 +979,15 @@ function showWithdrawals(parent: HTMLElement, story: ReturnType<typeof historyRe
         "撤回 note-b 不会让 note-a 重新生效。只有新查到的档案能支持结论。")
       : item.scenario === "withdrawal"
       ? tr("The archive supplied a different source for this check.", "档案提供了另一条符合要求的依据。")
-      : tr("The lookup yielded no usable replacement. The withdrawn source stays excluded.",
-        "查档没有找到可用的新依据。原来源已经撤回，仍不能引用。"));
+      : tr("The original run recorded one lookup and no usable citation. It did not record what the archive returned.",
+        "原始实测只记录了查档 1 次、没有可用依据。档案具体返回了什么，未记录。"));
     append(result, "p", "Pi · ZCode " + item.piMs + " ms  /  " + tr("Local rule ", "本地规则 ") + item.rulesMs + " ms", "timing");
+    if (item.localRefusal) {
+      const separate = append(card, "aside", "", "ruleAnswer");
+      append(separate, "small", tr("SEPARATE LOCAL TEST · NO MODEL", "单独的本机复测 · 未调用模型"));
+      append(separate, "p", tr("The archive returned ", "档案返回了 ") + item.localRefusal
+        + tr(". The local rule rejected it because it had already been withdrawn.", "。本地规则发现这条记录已撤回，拒绝引用。"));
+    }
   }
 }
 

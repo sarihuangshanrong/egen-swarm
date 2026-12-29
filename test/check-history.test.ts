@@ -6,7 +6,7 @@ import { historyAttention, reviewHistory } from "../src/history-review.ts";
 import { InnerWorld, type Receipt } from "../src/inner-world.ts";
 import { AgentMemory } from "../src/memory.ts";
 import { offlineEngine } from "../src/simulation.ts";
-import { historyResults, type HistoryRow } from "../scripts/history-metrics.ts";
+import { historyPlan, historyResults, type HistoryRow } from "../scripts/history-metrics.ts";
 import { historyFixture, historyTrial } from "../scripts/history-trial.ts";
 
 const required = { operation: "Captions", revision: "Quartz 2", target: "Italian", snapshot: "109" };
@@ -58,17 +58,18 @@ test("ES-07: a stale or revoked lookup cannot publish, repeat, or import a withd
       assert.ok(member.report(archived));
       assert.ok(member.withdraw(archived.source));
     }
-    let calls = 0;
+    let calls = 0, refusals = 0;
     const lookup = peer.prepareLookup(() => {
       calls++;
       if (action === "during") assert.ok(member.report(a));
       if (action === "revoke") grants.delete("Ren");
       return action === "wrong" ? { ...archived, target: "French" } : archived;
-    })!;
+    }, false, undefined, () => { refusals++; })!;
     if (action === "before") assert.ok(member.report(a));
     assert.equal(lookup(), undefined);
     assert.equal(lookup(), undefined);
     assert.equal(calls, Number(action !== "before"));
+    assert.equal(refusals, Number(action === "retired"));
   }
 });
 
@@ -142,4 +143,49 @@ test("ES-09: unsupported status matches, stale citations and dropped reads fail 
   assert.equal(scored.complete, false);
   assert.equal(scored.summary.selective!.errors, 1);
   assert.equal(scored.summary.selective!.unitsPerVerified, 12 / 15);
+});
+
+test("ES-09: no reply, a stale task and an actual refusal all leave the same empty citation", () => {
+  const rows: HistoryRow[] = JSON.parse(readFileSync("docs/evidence/2026-12-29-history-lookups.json", "utf8")).trials;
+  const baseline = historyResults(rows);
+  assert.ok(baseline.complete);
+  assert.deepEqual(Object.values(baseline.summary).map(group => group.retiredRefusals), [0, 0, 4, 4]);
+  for (const [i, row] of rows.entries()) {
+    if (row.scenario !== "recycled" || row.policy !== "selective") continue;
+    const source = "run-" + row.snapshot;
+    assert.deepEqual(row.lookup, { reply: source, refused: true });
+    const empty = historyTrial(row, () => undefined);
+    const wrong = historyTrial(row, target => ({ ...target, source, status: "passed", target: "private marker" }));
+    const failed = historyTrial(row, () => { throw new Error("private marker"); });
+    assert.deepEqual([empty.lookup!.reply, wrong.lookup!.reply, failed.lookup!.reply], ["empty", "unexpected", "error"]);
+    assert.doesNotMatch(JSON.stringify([empty, wrong, failed]), /private marker/);
+    const { lookup, ...unobserved } = row;
+    for (const change of [empty, wrong, failed, unobserved, { ...row, wallUs: 5_000_001 },
+      { ...row, lookup: { reply: lookup!.reply, refused: false } }]) {
+      assert.equal(change.launches, 1);
+      assert.equal(change.result, null);
+      const result = historyResults(rows.with(i, change));
+      assert.equal(result.complete, false);
+      assert.equal(result.summary.selective!.retiredRefusals, 3);
+      assert.equal(result.summary.selective!.verified, 16);
+    }
+    for (const damage of [{ reply: row.reverse ? "other" : "private marker" }, { arbitrary: true }]) {
+      const changed = { ...row, lookup: { ...row.lookup!, ...damage } } as HistoryRow;
+      assert.throws(() => historyResults(rows.with(i, changed)), assert.AssertionError);
+    }
+  }
+});
+
+test("ES-09: all four policies preserve the cost of an unexpected source without copying it", () => {
+  const rows = historyPlan.map(plan => historyTrial(plan, target => ({
+    ...target, source: "private-canary", status: target.snapshot === "109" ? "failed" : "passed",
+  })));
+  assert.doesNotMatch(JSON.stringify(rows), /private-canary/);
+  const { complete, summary } = historyResults(rows);
+  assert.equal(complete, false);
+  assert.equal(rows.filter(row => row.launches).length, 68);
+  for (const policy of Object.values(summary)) {
+    assert.equal(policy.unexpectedReplies, policy.units);
+    assert.equal(policy.retiredRefusals, 0);
+  }
 });

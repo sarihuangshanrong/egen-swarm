@@ -9,8 +9,8 @@ import { Sandbox } from "../src/sandbox.ts";
 import { Space } from "../src/space.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { queryArchive } from "./finding-trial.ts";
-import { citationRule, historyPlan } from "./history-metrics.ts";
-import { historyFixture } from "./history-trial.ts";
+import { citationRule, historyPlan, reviewLookup, type ArchiveReceipt } from "./history-metrics.ts";
+import { historyFixture, observeArchive, type ArchiveQuery } from "./history-trial.ts";
 import { modelPriceMatches, sum, type usage } from "./metrics.ts";
 import { answered, attentionDeadlineMs } from "./mixed.ts";
 
@@ -21,6 +21,7 @@ export const comparisonPlan = historyPlan.filter(r => r.policy === "selective").
   })));
 
 type Attempt = typeof comparisonPlan[number] & {
+  lookup?: ArchiveReceipt;
   actual: Decision;
   assessmentMs: number;
   deliveryMs: number;
@@ -32,16 +33,16 @@ export type PricedHistory = Attempt & ReturnType<typeof usage>;
 
 const directPlan = comparisonPlan.filter(row => row.mode !== "jev");
 
-export function runHistory(pi: PiEngine, jev: Classifier, query = queryArchive) {
+export function runHistory(pi: PiEngine, jev: Classifier, query: ArchiveQuery = queryArchive) {
   return collect(comparisonPlan, pi, jev, query);
 }
 
-export function runDirectHistory(pi: PiEngine, query = queryArchive) {
+export function runDirectHistory(pi: PiEngine, query: ArchiveQuery = queryArchive) {
   return collect(directPlan, pi, undefined, query);
 }
 
 async function collect(planRows: typeof comparisonPlan, pi: PiEngine, jev: Classifier | undefined,
-  query: typeof queryArchive) {
+  query: ArchiveQuery) {
   const rows: (Attempt & { receipts: Receipt[] })[] = [];
   for (const plan of planRows) {
     const { mode, reverse } = plan;
@@ -59,24 +60,20 @@ async function collect(planRows: typeof comparisonPlan, pi: PiEngine, jev: Class
         : await reviewHistory(peer.read, text => text === excerpt, inner, member.permit(), receipts);
       const assessed = performance.now();
       const assessmentMs = Math.ceil(assessed - start);
-      let launches = 0, error = false;
+      const archive = observeArchive(plan, query, () => Math.floor(findingDeadlineMs - (performance.now() - assessed)));
       let result: CheckResult | null = null;
       const view = peer.read();
       if (assessmentMs <= attentionDeadlineMs && view && historyExcerpt(view) === excerpt) {
         if (actual === "wait") result = finding(view.required, currentEvidence(view).records) ?? null;
         if (actual === "wake") {
-          const lookup = peer.prepareLookup(target => {
-            const remaining = Math.floor(findingDeadlineMs - (performance.now() - assessed));
-            if (remaining < 1) return;
-            launches++;
-            try { return query(target, remaining); }
-            catch { error = true; return; }
-          }, true);
+          const lookup = peer.prepareLookup(archive.inspect, true, undefined, archive.onRetired);
           result = lookup?.() ?? null;
         }
       }
       const deliveryMs = Math.ceil(performance.now() - assessed);
-      rows.push({ ...plan, receipts, actual, assessmentMs, deliveryMs, error, launches, result });
+      const { lookup } = archive;
+      rows.push({ ...plan, receipts, actual, assessmentMs, deliveryMs, lookup,
+        error: lookup.reply === "error", launches: Number(lookup.reply !== "not-read"), result });
       if (receipts.some(r => !r.completed) || (mode === "magpie" && receipts[0]?.backend !== "remote")
         || (mode === "jev" && receipts[0]?.backend !== "jev")) break;
     } finally { memory.close(); }
@@ -107,8 +104,11 @@ function scoreHistory(rows: PricedHistory[], plan: typeof comparisonPlan, rate?:
     const expected = need ? "wake" : scenario === "dispute" ? "uncertain" : "wait";
     const missed = need && !woke, falseWake = !need && woke;
     const wrongConflict = scenario === "dispute" && (!covered || decisionLate || actual !== "uncertain");
-    const supported = covered && actual !== "uncertain" && (!woke || launches === 1) && matches(result, launches, error);
-    return { r, covered, priced: modelPriceMatches(r, rate), verified: !late && supported,
+    const lookup = reviewLookup(r, late || !covered, true);
+    const supported = lookup.valid && covered && actual !== "uncertain" && (!woke || launches === 1) && matches(result, launches, error);
+    return { r, covered, observed: lookup.observed, refusal: lookup.refusal, unexpected: r.lookup?.reply === "unexpected",
+      missingRead: !lookup.observed || !lookup.valid || (woke && !launches) || (scenario === "recycled" && !lookup.refusal),
+      priced: modelPriceMatches(r, rate), verified: !late && supported,
       unsupported: result !== null && !supported, correct: covered && !decisionLate && actual === expected,
       missed, falseWake, wrongConflict, late, error };
   });
@@ -131,7 +131,10 @@ function scoreHistory(rows: PricedHistory[], plan: typeof comparisonPlan, rate?:
     const verified = count("verified");
     const cost = complete && group.every(item => item.priced) ? sum(group.map(item => item.r.estimatedModelUsd)) : null;
     const elapsed = total("assessmentMs") + total("deliveryMs");
-    return [mode, { attempted: group.length, verified, correct: count("correct"), missed: count("missed"),
+    return [mode, { attempted: group.length, verified,
+      ...(count("observed") && { observedTrials: count("observed"), retiredRefusals: count("refusal"),
+        unexpectedReplies: count("unexpected") }),
+      correct: count("correct"), missed: count("missed"),
       falseWakes: count("falseWake"), lostConflicts: count("wrongConflict"), unsupported: count("unsupported"),
       late: count("late"), errors: count("error"), reads: total("launches"), incomplete: total("incomplete"),
       piCalls: total("piCalls"), jevCalls: total("jevCalls"), estimatedModelUsd: cost,
@@ -151,6 +154,7 @@ export function compareHistory(rows: PricedHistory[], rate?: JevRate | null) {
   if (!complete) reasons.push("Incomplete history comparison");
   if (checked.some(item => !item.priced)) reasons.push("Missing or inconsistent estimates");
   if (checked.some(item => item.unsupported || item.error)) reasons.push("Unsupported result or failed lookup");
+  if (checked.some(item => item.missingRead)) reasons.push("Missing archive evidence or withdrawn source refusal");
   const rules = groups("rules"), pi = groups("magpie"), hybrid = groups("jev");
   // Two equally blind model routes can appear to save money while both
   // abandon findings that the structured control delivers without inference.

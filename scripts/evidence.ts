@@ -383,7 +383,11 @@ export function evidence(root: string, roadmap: string) {
       if ("comparison" in scores) assert.deepEqual(data.comparison, scores.comparison);
       console.log(file, Object.entries(scores.summary).map(([mode, item]) => mode + " " + item.verified
         + "/" + item.attempted + " cited (" + item.unsupported + " unsupported, "
-        + ("units" in item ? item.units : item.reads) + " reads)").join(" · "), scores.complete ? "" : "· incomplete");
+        + ("units" in item ? item.units : item.reads) + " reads, "
+        + (item.observedTrials === item.attempted && item.attempted
+          ? item.retiredRefusals + " withdrawn replies refused, " + item.unexpectedReplies + " unexpected replies"
+          : "refusals unobserved") + ")").join(" · "),
+        scores.complete ? "" : "· incomplete");
       continue;
     }
     if (data.experiment === "client-reentry") {

@@ -1521,8 +1521,11 @@ histories on the selected task. Look for the author of the withdrawal,
 the source it removed and the remaining citation. One note survives.
 When a correction is withdrawn, both notes are unusable. A separate
 archive source can support a new finding. In the final example a
-lookup produced no usable replacement. Do not infer the returned
-source from a missing result.
+lookup produced no usable replacement. The original run did not
+record the archive reply. Look for **Separate local test** on the
+last card. Only that [instrumented replay](evidence/README.md#what-did-the-archive-return)
+observed the retired source and the refusal. Switch reviewers and
+tasks. The returned source should follow the snapshot.
 
 The [recording](evidence/README.md#who-recognized-the-disagreement)
 uses scripted reports. One live model decided when to wait and when
@@ -2511,7 +2514,14 @@ estimate. Never combine prefixes into a complete matrix. Check the
 Run `npm run measure:history` to [compare citation policies](evidence/README.md#can-a-correct-status-still-be-unsupported).
 Check unsupported claims even when the status matches. Expect 16 exact
 findings and eight unresolved cases per policy that checks current evidence.
-Inspect the full 96 rows under `.local/`. Use
+Inspect the full 96 rows under `.local/`. In the direct and selective
+policies expect four `retiredRefusals` each. For each refusal check
+`lookup.reply` against the withdrawn source and require `lookup.refused`.
+No receipt means the response was unobserved. Empty replies, failed
+reads and unexpected records cannot demonstrate a refusal. Check
+`unexpectedReplies` before drawing conclusions about lower costs.
+The synthetic benchmark counts a mismatched reply without retaining
+its identifier. Use
 `node --test test/check-history.test.ts test/history-comparison.test.ts`
 to exercise stale grants, consent loss, stale readings, missing prices
 and the two always-wait routes. These checks need no live credentials.

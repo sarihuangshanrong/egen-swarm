@@ -120,7 +120,8 @@ export class CheckHistory {
       },
       // A member explicitly opts into a read. The result is private and grants
       // no right to publish. A later edit invalidates both delay and delivery.
-      prepareLookup: (inspect: (target: CheckTarget) => CheckResult | undefined, always = false, expected?: HistoryHead) => {
+      prepareLookup: (inspect: (target: CheckTarget) => CheckResult | undefined, always = false, expected?: HistoryHead,
+        onRetired?: () => void) => {
         if (!live()?.mayInspect) return;
         const initial = header();
         if (expected && !matches(expected)) return;
@@ -132,7 +133,12 @@ export class CheckHistory {
           if (used || !valid()) return;
           used = true;
           const result = inspect({ ...initial.required });
-          if (!valid() || !result || !sameCheck(initial.required, result) || retired(result.source)) return;
+          if (!valid() || !result || !sameCheck(initial.required, result)) return;
+          if (retired(result.source)) {
+            // Only this caller observes the refusal, after the post-read grant and scope checks.
+            onRetired?.();
+            return;
+          }
           const existing = records.find(record => record.source === result.source);
           if (existing && existing.status !== result.status) return;
           return finding(initial.required, existing ? records : [...records, result]);

@@ -1711,7 +1711,23 @@ Retest [Withdrawal examples](evidence/README.md#which-source-survived-withdrawal
 
 Gap The rehearsed histories do not establish comprehension or how independently operated agents would resolve a live dispute.
 
-Next Test whether the verifier can distinguish an unobserved lookup result from a measured rejection of a withdrawn source. Keep the unwitnessed counterexample explicit. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At 86473c4 an empty reply reproduced a withdrawn-source case. Skipping all four corresponding reads on the simulated escalation route preserved its comparison verdict.
+
+Decision Record a bounded archive reply and the member's refusal separately. Keep earlier results unobserved. Suppress savings when required reads or refusals are missing.
+
+Retest [Archive replies](evidence/README.md#what-did-the-archive-return) showed four refusals each under direct and selective review. A late, empty, failed or unobserved lookup supplied no refusal credit. Both offline readers kept the separate local check distinct from earlier model results.
+
+Gap The replay establishes synthetic source handling only. Real operator review, first-time comprehension and a permitted priced Jev comparison remain outstanding.
+
+Observed A different source carrying the expected status put a synthetic private marker in 40 of 96 history rows.
+
+Decision Limit the synthetic benchmark to its exact public archive replies. Count every unexpected reply and retain its launch without copying its contents.
+
+Retest [Source substitution](evidence/README.md#what-did-the-archive-return) retained all 68 local and 60 simulated comparison reads. No marker reached a result. The unchanged normal cases still produced 16 supported findings per current-evidence policy.
+
+Gap These local trials do not demonstrate independent operation or a live cost advantage.
+
+Next Check whether history lookups over the installed client adapters retain the same observation boundaries as the local controls. Vary the source and who withdrew it. Verify both the result and the messages visible to the other member. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

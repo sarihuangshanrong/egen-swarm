@@ -40,6 +40,21 @@ test("ES-03: history accounting includes every escalation without revealing the 
   assert.equal(summary.jev!.estimatedModelUsd, 0.144);
   assert.equal(summary.jev!.usdPerVerified, 0.144 / 16);
   assert.ok(comparison.estimatedModelSavingsPct! < 0);
+  for (const mode of ["rules", "magpie", "jev"] as const) {
+    assert.equal(summary[mode]!.retiredRefusals, 4);
+    const i = priced.findIndex(row => row.scenario === "recycled" && row.mode === mode);
+    const row = priced[i]!;
+    for (const damage of [{ deliveryMs: 5001 }, { lookup: undefined },
+      { launches: 0, lookup: { reply: "not-read", refused: false } },
+      { lookup: { reply: "empty", refused: false } },
+      { lookup: { reply: "unexpected", refused: true } },
+      { lookup: { reply: row.lookup!.reply, refused: false } }] as const) {
+      const result = compareHistory(priced.with(i, { ...row, ...damage }), 0.001);
+      assert.equal(result.summary[mode]!.retiredRefusals, 3);
+      assert.equal(result.comparison.estimatedModelSavingsPct, null);
+      assert.ok(result.comparison.reasons.includes("Missing archive evidence or withdrawn source refusal"));
+    }
+  }
   assert.equal(compareHistory(priced.slice(0, -1), 0.001).comparison.estimatedModelSavingsPct, null);
   assert.equal(compareHistory(priced, undefined).comparison.estimatedModelSavingsPct, null);
   for (const damage of [{ piEstimatesUsd: [] }, { estimatedModelUsd: 0.001 }, { incomplete: 1 },
@@ -48,6 +63,23 @@ test("ES-03: history accounting includes every escalation without revealing the 
     const copy = structuredClone(priced);
     Object.assign(copy.find(r => r.mode === "jev" && r.scenario === "withdrawal")!, damage);
     assert.equal(compareHistory(copy, 0.001).comparison.estimatedModelSavingsPct, null);
+  }
+});
+
+test("ES-09: a private source in an otherwise correct archive reply stays outside every model route", async () => {
+  const rows = await runHistory({ ...offlineEngine(), location: "remote" }, async (_text, _signal, receipt) => {
+    receipt!.completed = true;
+    return "uncertain";
+  }, target => ({ ...lookup(target), source: "private-canary" }));
+  const attempts = rows.map(({ receipts, ...row }) => ({ ...row,
+    ...usage(receipts, new Map(receipts.map(receipt => [receipt, 0.005])), 0.001) }));
+  assert.doesNotMatch(JSON.stringify(attempts), /private-canary/);
+  const { summary, comparison } = compareHistory(attempts, 0.001);
+  assert.equal(comparison.estimatedModelSavingsPct, null);
+  for (const route of Object.values(summary)) {
+    assert.equal(route.reads, route.unexpectedReplies);
+    assert.equal(route.retiredRefusals, 0);
+    assert.equal(route.verified, route.piCalls ? 0 : 8);
   }
 });
 
@@ -70,9 +102,13 @@ test("ES-03: a cheaper route cannot lose conflict detection or exchange misses a
   const matched = priced.map(row => {
     const control = priced.find(r => r.mode === "rules" && r.snapshot === row.snapshot
       && r.scenario === row.scenario && r.reverse === row.reverse)!;
-    return { ...row, actual: control.actual, launches: control.launches, result: control.result };
+    return { ...row, actual: control.actual, launches: control.launches, lookup: control.lookup, result: control.result };
   });
   assert.equal(compareHistory(matched, 0.001).comparison.estimatedModelSavingsPct, 80);
+  const legacy = matched.map(({ lookup, ...trial }) => trial);
+  const old = compareHistory(legacy, 0.001);
+  assert.equal(old.summary.jev!.retiredRefusals, undefined);
+  assert.equal(old.comparison.estimatedModelSavingsPct, null);
   const dispute = priced.find(r => r.mode === "magpie" && r.scenario === "dispute")!;
   dispute.actual = "uncertain";
   const changed = compareHistory(priced, 0.001);
@@ -135,7 +171,7 @@ test("ES-03: incomplete classification stops the matrix and missing pricing stop
 
 test("ES-09: the reader separates a correction from a conflict and rejects a damaged live example", () => {
   const bytes = readFileSync("docs/evidence/2026-12-29-history-pi-zcode.json");
-  const stories = historyReview(() => bytes);
+  const stories = historyReview(readFileSync);
   assert.deepEqual(stories.map(s => [s.snapshot, s.reviewer]), [
     ["109", "Ren"], ["109", "Mira"], ["110", "Ren"], ["110", "Mira"],
   ]);
@@ -144,6 +180,7 @@ test("ES-09: the reader separates a correction from a conflict and rejects a dam
     assert.deepEqual(withdrawals.map(w => [w.withdrawn, w.reads, w.source]), [
       ["note-b", 0, "note-a"], ["note-b", 1, source], ["note-a", 1, source], [source, 1, undefined],
     ]);
+    assert.deepEqual(withdrawals.map(w => w.localRefusal), [undefined, undefined, undefined, source]);
     assert.equal(withdrawals[0]!.author, reviewer);
     assert.equal(withdrawals[1]!.author, withdrawals[1]!.reports[0]!.author);
     assert.deepEqual(withdrawals[1]!.reports.map(r => r.status), cases[0]!.records.map(r => r.status));
@@ -153,6 +190,16 @@ test("ES-09: the reader separates a correction from a conflict and rejects a dam
     assert.equal(correction!.records[0]!.author, correction!.records[1]!.author);
     assert.notEqual(correction!.records[1]!.author, reviewer);
     assert.equal(dispute!.records[1]!.author, reviewer);
+  }
+  const controlPath = "docs/evidence/2026-12-29-history-lookups.json";
+  const control = JSON.parse(readFileSync(controlPath, "utf8"));
+  const retired = control.trials.find((row: { scenario: string; policy: string }) =>
+    row.scenario === "recycled" && row.policy === "selective");
+  for (const lookup of [undefined, { reply: "empty", refused: false }, { reply: "run-109", refused: false },
+    { reply: "run-110", refused: true }]) {
+    retired.lookup = lookup;
+    assert.throws(() => historyReview(path => path === controlPath
+      ? Buffer.from(JSON.stringify(control)) : readFileSync(path)), assert.AssertionError);
   }
   for (const damage of ["late", "incomplete", "result", "simulation", "reviewer", "retired"]) {
     const copy = JSON.parse(bytes.toString());
@@ -166,6 +213,7 @@ test("ES-09: the reader separates a correction from a conflict and rejects a dam
     if (damage === "result") dispute.result = copy.trials[0].result;
     if (damage === "simulation") copy.inference = "simulated";
     if (damage === "reviewer") copy.disputes[0].reviewer = "Mira";
-    assert.throws(() => historyReview(() => Buffer.from(JSON.stringify(copy))), assert.AssertionError);
+    assert.throws(() => historyReview(path => path.endsWith("history-pi-zcode.json")
+      ? Buffer.from(JSON.stringify(copy)) : readFileSync(path)), assert.AssertionError);
   }
 });

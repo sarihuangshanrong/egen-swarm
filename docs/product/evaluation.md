@@ -254,6 +254,26 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+Vary the archive source alone while keeping a correct status and
+task. Use a private canary as an otherwise valid identifier in both
+orders. Check direct and selective local policies, the two negative
+controls, and simulated Pi and escalation attempts. Reject any canary
+in a serialized trial or a credited finding for an unknown source.
+Retain the launch, five-second deadline, anomaly and loss of coverage.
+Only the public synthetic archive is in scope for this projection.
+
+At 86473c4, substitute an empty reply for the expected withdrawn
+run. Hold the launch count, final citation, timing and model decisions
+constant. A null finding cannot prove what the archive returned.
+Test missing, wrong, failed and late reads in both member orders.
+Fail if these cases earn a refusal or support an equal-quality saving.
+Expect four observed refusals per direct and selective local policy
+in 96 offline trials, with 16 supported findings each. Count one unit
+per local read. Allow five seconds per trial. Keep the negative controls
+and the unobserved historical responses. Use simulated model routes
+for accounting and do not repeat paid inference. In the reader, label
+the separate local observation and the original gap independently.
+
 For the withdrawal replay, check each event prefix before calling a
 case a continuation. Require an exact match of author, operation,
 source, status and order. Treat the cases as independent histories.

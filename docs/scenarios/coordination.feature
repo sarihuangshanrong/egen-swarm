@@ -245,6 +245,21 @@ Feature: Finding work and keeping commitments without a lead
     And a different author's untouched report survives in a separate example
 
   @ES-03 @ES-09
+  Scenario: A missing citation cannot prove the member refused a withdrawn source
+    Given the original run saved the lookup count and no usable citation
+    When the separate local replay receives the withdrawn source again
+    Then only the replay records the refusal after checking scope and permission
+    And a missing, unexpected or late reply cannot earn refusal credit
+    And a route skipping that read cannot claim equal-quality savings
+
+  @ES-09 @ES-21
+  Scenario: An unexpected archive identifier stays outside the experiment report
+    Given the synthetic archive returns the expected status with an unknown identifier
+    When the agent evaluates the reply in either member order
+    Then the report counts one read and one unexpected reply
+    And the identifier remains outside the report and earns no citation or refusal
+
+  @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners
     When a Jev decision leaves one material gap unanswered
