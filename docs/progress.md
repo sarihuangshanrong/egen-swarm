@@ -1283,6 +1283,20 @@ Retest None of the 16 variants completed coverage or supported a review. Both ru
 
 Gap No independent first-time readers or separate operators are available yet. Jev access and matched pricing remain open after HTTP 451. No new live model calls or release approval.
 
+Observed The [Flora keyboard case](evidence/README.md#could-the-requester-still-cite-a-keyboard-test) had an exact pass that Ren left unanswered. The walkthrough omitted the local rule. Two substituted controls with recalculated totals also passed both evidence checks.
+
+Decision Recompute the local decisions from each original packet before release review or display. Show what the rule cited separately from Ren's actual response in the walkthrough. Keep both additions out of timed questions.
+
+Retest The repeat covered all eight questions with four simulated reads. Both the walkthrough and the release reviewer rejected both substitutions. The reviewer retained a failed lookup among the attempts. Node 22 and 26 reproduced the same offline kit and passed 21 focused unit checks each.
+
+Observed A scripted forward connection exceeded its 65-second test deadline in the first browser run.
+
+Decision Preserve the timeout. Repeat the browser suite with an idle sleep assertion and monitor a one-second timer in a separate process. Check forward enrollment and both reader paths again at the supported Node minimum.
+
+Retest All 62 browser tests passed on repeat, including forward enrollment. The five Node 22 browser checks passed. The [timing data](evidence/README.md#could-the-requester-still-cite-a-keyboard-test) cannot establish the cause of the first interruption.
+
+Gap There are still no independent readers or separate operators. The local rule applies only to structured records. Jev access and matched pricing remain open after HTTP 451. This repeat required no new inference.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

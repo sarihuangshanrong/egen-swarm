@@ -45,7 +45,7 @@ import { ownerResults as continuityResults } from "./owner-continuity-metrics.ts
 import { reviewWriting } from "./writing.ts";
 import { reviewedField } from "./owner-field.ts";
 import { limitMs, ownerExperiments, ownerResults } from "./two-owners.ts";
-import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, directPrices, plan, type AttentionRow } from "./mixed.ts";
+import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, directPrices, verifyAttentionRows, type AttentionRow } from "./mixed.ts";
 
 import { evidencePolicy } from "../src/inner-world.ts";
 import { routes } from "../src/magpie-routes.ts";
@@ -570,18 +570,8 @@ export function evidence(root: string, roadmap: string) {
     if (["mixed-rules", "mixed", "mixed-pi"].includes(data.experiment)) {
       const kind = data.experiment === "mixed-pi" ? "pi" : data.experiment === "mixed" ? "paired" : "controls";
       const rows: AttentionRow[] = data.trials;
-      const planned = plan(kind);
       assert.equal(data.deadlineMs, attentionDeadlineMs);
-      assert.ok(rows.length > 0 && rows.length <= planned.length);
-      for (const [i, r] of rows.entries()) {
-        const { caseId, mode, expected } = planned[i]!;
-        assert.deepEqual([r.caseId, r.mode, r.expected], [caseId, mode, expected]);
-        assert.ok(["wake", "wait", "uncertain"].includes(r.actual));
-        assert.ok(Number.isInteger(r.wallMs) && r.wallMs >= 0);
-        if (mode !== "magpie" && mode !== "jev") {
-          assert.deepEqual([r.piCalls, r.jevCalls, r.incomplete, r.estimatedModelUsd], [0, 0, 0, 0]);
-        }
-      }
+      verifyAttentionRows(rows, kind);
       assert.equal(data.complete, completeAttention(rows, kind));
       assert.deepEqual(data.summary, attentionSummary(rows));
       if (data.findings) {

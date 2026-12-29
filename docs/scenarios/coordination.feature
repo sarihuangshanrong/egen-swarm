@@ -167,6 +167,23 @@ Feature: Finding work and keeping commitments without a lead
     And a stale membership cannot use replay to restore access
 
   @ES-03 @ES-09
+  Scenario: A requester distinguishes a missed answer from a failed test
+    Given one French keyboard example needs a lookup that finds a failure
+    And the other already has a matching pass that Ren left unanswered
+    When the requester compares both runs with the local rule
+    Then the first example cites the failed lookup and the second cites the existing pass
+    And the rule cannot supply an answer on Ren's behalf or change his recorded cost
+    And the timed reader sees neither the rule answers nor the cost comparison
+
+  @ES-03 @ES-09
+  Scenario: An unrelated control was substituted for the whole-record rule
+    Given the control now always reads or combines different records
+    And its deliveries and prices have been recalculated
+    When the saved comparison is checked for display or release review
+    Then the original input must reproduce each local decision
+    And an actual lookup failure still counts as an attempt with no verified answer
+
+  @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners
     When a Jev decision leaves one material gap unanswered

@@ -1131,6 +1131,15 @@ The model decides whether to look for another record. The local
 replay supplies the result. The two examples for each question
 are independent. A result from one cannot answer the other.
 
+For a first exposure use [the timed reader](#running-the-30-second-review)
+before showing the comparison. In the walkthrough, **Local rule**
+shows what a separate process could cite with no model calls. One
+record must cover the operation, revision and target in the same
+snapshot. If no single record suffices, this rule requests a simulated
+archive lookup. Both runs show model cost and time per cited answer
+across all eight questions, including time and cost of unanswered
+attempts. These numbers are separate from the earlier release tasks.
+
 Give a first-time reader 30 seconds. Ask what they would tell each
 Atlas user and which evidence supports the answer. They should be
 able to point to the exact ARM test in A, explain why two partial

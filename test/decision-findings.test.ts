@@ -98,3 +98,48 @@ test("ES-03, ES-09: lower spend on a different set of answers cannot establish s
   extra.piCalls = 1;
   assert.equal(score(rows, 0.004).comparison.estimatedModelSavingsPct, null);
 });
+
+test("ES-03, ES-09: recomputed prices cannot disguise a different control in the reader or release review", async t => {
+  const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { evidence } = await import("../scripts/evidence.ts");
+  const { attentionReview } = await import("../scripts/attention-review.ts");
+  const { attentionSummary, directPrices } = await import("../scripts/mixed.ts");
+  const dir = mkdtempSync(join(tmpdir(), "egen-control-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.mock.method(console, "log", () => {});
+  const path = "docs/evidence/2026-12-29-mixed-pi-zcode-retest.json";
+  const run = attentionReview(readFileSync);
+  assert.deepEqual(run.totals.map(group => [group.verified, group.rules.verified, group.rules.reads]), [[5, 8, 4], [7, 8, 4]]);
+  assert.equal(run.questions[5]!.attempts[1]!.source, undefined);
+  assert.deepEqual(run.questions[5]!.control, { caseId: "C2", reads: 0, status: "passed", source: "public-1" });
+  for (const [id, replacement] of [["A1", "wake-all"], ["C1", "fields"], ["C1", "error"]] as const) {
+    const data = JSON.parse(readFileSync(path, "utf8"));
+    const rows: AttentionRow[] = data.trials;
+    const outcomes: ReturnType<typeof deliverDecision>[] = data.findings.outcomes;
+    const find = (mode: string) => rows.findIndex(r => r.mode === mode && r.caseId === id);
+    const i = find("rules");
+    if (replacement === "error") {
+      outcomes[i] = deliverDecision(rows[i]!, () => { throw new Error("Unavailable"); });
+    } else {
+      const j = find(replacement);
+      rows[i]!.actual = rows[j]!.actual;
+      outcomes[i] = { ...outcomes[j]!, mode: "rules" };
+    }
+    data.summary = attentionSummary(rows);
+    data.prices = directPrices(rows);
+    data.findings = decisionFindings(rows, outcomes, "pi");
+    const bytes = Buffer.from(JSON.stringify(data));
+    writeFileSync(join(dir, "case.json"), bytes);
+    const display = () => attentionReview(file => file === path ? bytes : readFileSync(file));
+    if (replacement === "error") {
+      assert.equal(data.findings.summary.rules.verified, 7);
+      assert.doesNotThrow(() => evidence(dir, ""));
+      assert.throws(display, assert.AssertionError);
+    } else {
+      assert.throws(display, /Control decision mismatch/);
+      assert.throws(() => evidence(dir, ""), /Control decision mismatch/);
+    }
+  }
+});

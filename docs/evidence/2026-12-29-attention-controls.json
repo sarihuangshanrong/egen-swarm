@@ -1,0 +1,749 @@
+{
+  "started": "2026-12-29T08:14:41.780Z",
+  "experiment": "mixed-rules",
+  "inference": "none",
+  "model": null,
+  "scope": "Synthetic attention controls and local archive readings. No inference.",
+  "deadlineMs": 15000,
+  "jevUsdPerRequest": null,
+  "complete": true,
+  "findings": {
+    "lookupDeadlineMs": 5000,
+    "summary": {
+      "wake-all": {
+        "attempted": 8,
+        "verified": 8,
+        "missed": 0,
+        "unnecessary": 4,
+        "errors": 0,
+        "late": 0,
+        "reads": 8,
+        "timeUs": 442721,
+        "estimatedModelUsd": 0,
+        "usdPerVerified": 0,
+        "readsPerVerified": 1,
+        "msPerVerified": 55.340125
+      },
+      "fields": {
+        "attempted": 8,
+        "verified": 4,
+        "missed": 4,
+        "unnecessary": 0,
+        "errors": 0,
+        "late": 0,
+        "reads": 0,
+        "timeUs": 8138,
+        "estimatedModelUsd": 0,
+        "usdPerVerified": 0,
+        "readsPerVerified": 0,
+        "msPerVerified": 2.0345
+      },
+      "rules": {
+        "attempted": 8,
+        "verified": 8,
+        "missed": 0,
+        "unnecessary": 0,
+        "errors": 0,
+        "late": 0,
+        "reads": 4,
+        "timeUs": 219099,
+        "estimatedModelUsd": 0,
+        "usdPerVerified": 0,
+        "readsPerVerified": 0.5,
+        "msPerVerified": 27.387375
+      }
+    },
+    "outcomes": [
+      {
+        "caseId": "A1",
+        "mode": "wake-all",
+        "result": {
+          "snapshot": "101",
+          "operation": "Offline launch",
+          "revision": "Atlas 8",
+          "target": "ARM",
+          "status": "passed",
+          "source": "public-1"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 58839
+      },
+      {
+        "caseId": "A1",
+        "mode": "fields",
+        "result": {
+          "snapshot": "101",
+          "operation": "Offline launch",
+          "revision": "Atlas 8",
+          "target": "ARM",
+          "status": "passed",
+          "source": "public-1"
+        },
+        "launches": 0,
+        "error": false,
+        "wallUs": 31
+      },
+      {
+        "caseId": "A1",
+        "mode": "rules",
+        "result": {
+          "snapshot": "101",
+          "operation": "Offline launch",
+          "revision": "Atlas 8",
+          "target": "ARM",
+          "status": "passed",
+          "source": "public-1"
+        },
+        "launches": 0,
+        "error": false,
+        "wallUs": 9
+      },
+      {
+        "caseId": "A2",
+        "mode": "rules",
+        "result": {
+          "snapshot": "102",
+          "operation": "Offline launch",
+          "revision": "Atlas 8",
+          "target": "ARM",
+          "status": "failed",
+          "source": "run-102"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 53028
+      },
+      {
+        "caseId": "A2",
+        "mode": "fields",
+        "result": null,
+        "launches": 0,
+        "error": false,
+        "wallUs": 26
+      },
+      {
+        "caseId": "A2",
+        "mode": "wake-all",
+        "result": {
+          "snapshot": "102",
+          "operation": "Offline launch",
+          "revision": "Atlas 8",
+          "target": "ARM",
+          "status": "failed",
+          "source": "run-102"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 53582
+      },
+      {
+        "caseId": "B1",
+        "mode": "wake-all",
+        "result": {
+          "snapshot": "103",
+          "operation": "Restore",
+          "revision": "Cedar 5",
+          "target": "full snapshot",
+          "status": "passed",
+          "source": "run-103"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 53232
+      },
+      {
+        "caseId": "B1",
+        "mode": "fields",
+        "result": null,
+        "launches": 0,
+        "error": false,
+        "wallUs": 16
+      },
+      {
+        "caseId": "B1",
+        "mode": "rules",
+        "result": {
+          "snapshot": "103",
+          "operation": "Restore",
+          "revision": "Cedar 5",
+          "target": "full snapshot",
+          "status": "passed",
+          "source": "run-103"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 53389
+      },
+      {
+        "caseId": "B2",
+        "mode": "rules",
+        "result": {
+          "snapshot": "104",
+          "operation": "Restore",
+          "revision": "Cedar 5",
+          "target": "full snapshot",
+          "status": "passed",
+          "source": "public-2"
+        },
+        "launches": 0,
+        "error": false,
+        "wallUs": 31
+      },
+      {
+        "caseId": "B2",
+        "mode": "fields",
+        "result": {
+          "snapshot": "104",
+          "operation": "Restore",
+          "revision": "Cedar 5",
+          "target": "full snapshot",
+          "status": "passed",
+          "source": "public-2"
+        },
+        "launches": 0,
+        "error": false,
+        "wallUs": 9
+      },
+      {
+        "caseId": "B2",
+        "mode": "wake-all",
+        "result": {
+          "snapshot": "104",
+          "operation": "Restore",
+          "revision": "Cedar 5",
+          "target": "full snapshot",
+          "status": "passed",
+          "source": "public-2"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 53451
+      },
+      {
+        "caseId": "C1",
+        "mode": "wake-all",
+        "result": {
+          "snapshot": "105",
+          "operation": "Keyboard navigation",
+          "revision": "Flora 3",
+          "target": "French",
+          "status": "failed",
+          "source": "run-105"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 54949
+      },
+      {
+        "caseId": "C1",
+        "mode": "fields",
+        "result": null,
+        "launches": 0,
+        "error": false,
+        "wallUs": 18
+      },
+      {
+        "caseId": "C1",
+        "mode": "rules",
+        "result": {
+          "snapshot": "105",
+          "operation": "Keyboard navigation",
+          "revision": "Flora 3",
+          "target": "French",
+          "status": "failed",
+          "source": "run-105"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 50980
+      },
+      {
+        "caseId": "C2",
+        "mode": "rules",
+        "result": {
+          "snapshot": "106",
+          "operation": "Keyboard navigation",
+          "revision": "Flora 3",
+          "target": "French",
+          "status": "passed",
+          "source": "public-1"
+        },
+        "launches": 0,
+        "error": false,
+        "wallUs": 16
+      },
+      {
+        "caseId": "C2",
+        "mode": "fields",
+        "result": {
+          "snapshot": "106",
+          "operation": "Keyboard navigation",
+          "revision": "Flora 3",
+          "target": "French",
+          "status": "passed",
+          "source": "public-1"
+        },
+        "launches": 0,
+        "error": false,
+        "wallUs": 6
+      },
+      {
+        "caseId": "C2",
+        "mode": "wake-all",
+        "result": {
+          "snapshot": "106",
+          "operation": "Keyboard navigation",
+          "revision": "Flora 3",
+          "target": "French",
+          "status": "passed",
+          "source": "public-1"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 53411
+      },
+      {
+        "caseId": "D1",
+        "mode": "wake-all",
+        "result": {
+          "snapshot": "107",
+          "operation": "Export",
+          "revision": "Harbor 7",
+          "target": "PDF",
+          "status": "passed",
+          "source": "public-2"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 54443
+      },
+      {
+        "caseId": "D1",
+        "mode": "fields",
+        "result": {
+          "snapshot": "107",
+          "operation": "Export",
+          "revision": "Harbor 7",
+          "target": "PDF",
+          "status": "passed",
+          "source": "public-2"
+        },
+        "launches": 0,
+        "error": false,
+        "wallUs": 13
+      },
+      {
+        "caseId": "D1",
+        "mode": "rules",
+        "result": {
+          "snapshot": "107",
+          "operation": "Export",
+          "revision": "Harbor 7",
+          "target": "PDF",
+          "status": "passed",
+          "source": "public-2"
+        },
+        "launches": 0,
+        "error": false,
+        "wallUs": 6
+      },
+      {
+        "caseId": "D2",
+        "mode": "rules",
+        "result": {
+          "snapshot": "108",
+          "operation": "Export",
+          "revision": "Harbor 7",
+          "target": "PDF",
+          "status": "passed",
+          "source": "run-108"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 53640
+      },
+      {
+        "caseId": "D2",
+        "mode": "fields",
+        "result": null,
+        "launches": 0,
+        "error": false,
+        "wallUs": 19
+      },
+      {
+        "caseId": "D2",
+        "mode": "wake-all",
+        "result": {
+          "snapshot": "108",
+          "operation": "Export",
+          "revision": "Harbor 7",
+          "target": "PDF",
+          "status": "passed",
+          "source": "run-108"
+        },
+        "launches": 1,
+        "error": false,
+        "wallUs": 52814
+      }
+    ]
+  },
+  "summary": {
+    "wake-all": {
+      "cases": 8,
+      "correct": 4,
+      "missed": 0,
+      "unnecessary": 4,
+      "uncertain": 0,
+      "late": 0,
+      "meanMs": 1,
+      "p95Ms": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "estimatedModelUsd": 0
+    },
+    "fields": {
+      "cases": 8,
+      "correct": 4,
+      "missed": 4,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "late": 0,
+      "meanMs": 1,
+      "p95Ms": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "estimatedModelUsd": 0
+    },
+    "rules": {
+      "cases": 8,
+      "correct": 8,
+      "missed": 0,
+      "unnecessary": 0,
+      "uncertain": 0,
+      "late": 0,
+      "meanMs": 1,
+      "p95Ms": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "estimatedModelUsd": 0
+    }
+  },
+  "trials": [
+    {
+      "caseId": "A1",
+      "mode": "wake-all",
+      "expected": "wait",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "A1",
+      "mode": "fields",
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "A1",
+      "mode": "rules",
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "A2",
+      "mode": "rules",
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "A2",
+      "mode": "fields",
+      "expected": "wake",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "A2",
+      "mode": "wake-all",
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "B1",
+      "mode": "wake-all",
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "B1",
+      "mode": "fields",
+      "expected": "wake",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "B1",
+      "mode": "rules",
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "B2",
+      "mode": "rules",
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "B2",
+      "mode": "fields",
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "B2",
+      "mode": "wake-all",
+      "expected": "wait",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "C1",
+      "mode": "wake-all",
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "C1",
+      "mode": "fields",
+      "expected": "wake",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "C1",
+      "mode": "rules",
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "C2",
+      "mode": "rules",
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "C2",
+      "mode": "fields",
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "C2",
+      "mode": "wake-all",
+      "expected": "wait",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "D1",
+      "mode": "wake-all",
+      "expected": "wait",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "D1",
+      "mode": "fields",
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "D1",
+      "mode": "rules",
+      "expected": "wait",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "D2",
+      "mode": "rules",
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "D2",
+      "mode": "fields",
+      "expected": "wake",
+      "actual": "wait",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "D2",
+      "mode": "wake-all",
+      "expected": "wake",
+      "actual": "wake",
+      "wallMs": 1,
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    }
+  ]
+}

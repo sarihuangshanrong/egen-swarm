@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import type { JevRate } from "./jev-pricing.ts";
 import { InnerWorld, type Classifier, type Decision, type PiEngine, type Receipt } from "../src/inner-world.ts";
 import { finding, parseCheckPacket } from "../src/check-evidence.ts";
@@ -77,6 +78,22 @@ export interface AttentionRow extends Judgment, ReturnType<typeof usage> {
   caseId: string;
   mode: Mode;
   wallMs: number;
+}
+
+// Recompute deterministic decisions from the public input, independently
+// of the answer key. A stopped run may contain only a prefix of the plan.
+export function verifyAttentionRows(rows: AttentionRow[], kind: AttentionPlan) {
+  const planned = plan(kind);
+  assert.ok(rows.length > 0 && rows.length <= planned.length);
+  for (const [i, r] of rows.entries()) {
+    const { caseId, mode, expected, excerpt } = planned[i]!;
+    assert.deepEqual([r.caseId, r.mode, r.expected], [caseId, mode, expected]);
+    assert.ok(["wake", "wait", "uncertain"].includes(r.actual));
+    assert.ok(Number.isSafeInteger(r.wallMs) && r.wallMs >= 0);
+    if (mode === "magpie" || mode === "jev") continue;
+    assert.deepEqual([r.piCalls, r.jevCalls, r.incomplete, r.estimatedModelUsd], [0, 0, 0, 0]);
+    assert.equal(r.actual, controlDecision(excerpt, mode), "Control decision mismatch for " + mode + "/" + caseId);
+  }
 }
 
 export function attentionSummary(trials: AttentionRow[]) {

@@ -4499,3 +4499,24 @@ the attempt, verification, missing checks, time or recorded amount.
 Keep valid extra offers, one-client and rules controls. Use 30 seconds
 for the field test and the existing browser deadline per language.
 No provider, participant, new dispatch or saved operator assessment.
+
+## Could the requester answer Flora without another model call?
+
+Compare the two saved direct ZCode runs with their own whole-record
+controls. Replay all 24 offline decisions once more with the same
+eight packets. Use the same 15-second decision and five-second
+lookup limits. Count all attempts, source matches, missing answers,
+unnecessary lookups, lookup failures, time and estimated model cost
+per cited answer. A failed test with the right source is an answer.
+An uncertain decision never supplies one. Do not call a provider.
+
+Before accepting the comparison, substitute an always-read decision
+for the Atlas A control and a fields-only decision for Flora A.
+Recompute the summaries and deliveries in memory. Fail if the reader
+or release reviewer accepts those controls under their original names.
+Preserve honest lookup failures. Check the offline screen in English
+and Chinese within 30 seconds each. Fail if a rule citation appears
+as Ren's answer, if A lends a source to B, if an unanswered question
+appears as a failed test, or if the new comparison gives hints during
+the timed reader exercise. These are display and accounting checks.
+First-time understanding still requires independent participants.

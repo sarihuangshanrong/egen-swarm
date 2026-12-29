@@ -954,9 +954,15 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.match(await cards.first().innerText(), /public-1.*(repeated|多查).*public-1.*(waited|等待)/s);
     assert.match(await cards.last().innerText(), /x86.*Atlas 7.*(failed|失败).*run-102/s);
     assert.match(await page.innerText(".insight"), /5\/8.*0\.000183.*7\/8.*0\.000323/s);
+    assert.equal(await page.locator(".art.solo .ren svg").count(), 1);
+    assert.match(await page.innerText(".insight"), /2048\.73 ms.*0\.00003660.*8\/8.*27\.62.*USD 0.*1774\.77 ms.*0\.00004614.*8\/8.*27\.59 ms.*USD 0/s);
     for (const [i, source] of ["run-102", "run-103", "run-105", "run-108"].entries()) {
       await page.locator(".choices button").nth(i).press("Enter");
-      assert.ok((await cards.allInnerTexts()).join(" ").includes(source));
+      const local = cards.locator(".ruleAnswer");
+      assert.equal(await local.count(), 2);
+      assert.ok((await cards.locator("section").allInnerTexts()).join(" ").includes(source));
+      assert.deepEqual(await local.locator("code").allInnerTexts(),
+        i === 0 || i === 3 ? ["public-" + (i ? 2 : 1), source] : [source, i === 1 ? "public-2" : "public-1"]);
       assert.deepEqual((await cards.locator(":scope > small").allInnerTexts()).map(v => v.split(" ")[1]), ["A", "B"]);
       assert.ok(await fits());
       if (i === 2) {
@@ -964,6 +970,8 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
         const last = cards.last().locator("section").last();
         assert.match(await last.innerText(), /No supported answer|未给出有依据的答案/);
         assert.doesNotMatch(await last.innerText(), /public-1|failed|失败/);
+        assert.match(await local.last().innerText(), /(?:worked|成功).*public-1.*(?:No lookup|无需再查档)/s);
+        assert.match(await local.first().innerText(), /(?:failed|失败).*run-105/s);
         await page.locator("#language").press("Enter");
       }
     }
@@ -1298,7 +1306,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     for (let i = 0; i < 9; i++) {
       assert.equal(await page.locator("#story,fieldset,.actions,details").count(), 0);
       await next.press("Enter");
-      assert.equal(await page.locator(".recordings,.choices,.stops,fieldset").count(), 0);
+      assert.equal(await page.locator(".recordings,.choices,.stops,fieldset,.ruleAnswer,.runCost").count(), 0);
       assert.ok(await fits());
       const text = await story.innerText();
       if (i < 7) {

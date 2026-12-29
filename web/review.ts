@@ -53,6 +53,8 @@ function portrait(parent: Element, index: number) {
   parent.prepend(template.content.cloneNode(true));
 }
 document.querySelectorAll(".art span").forEach(portrait);
+const ren = append(document.querySelector(".art")!, "span", "", "ren");
+ren.append((get("face-member") as HTMLTemplateElement).content.cloneNode(true));
 const amount = (usd: number | null) => usd === null ? tr("Unknown", "未知") : "USD " + usd;
 const duration = (ms: number) => (ms / 1000).toFixed(3) + " s";
 const orders = ["forward", "reverse"];
@@ -419,7 +421,8 @@ function showWriting(trials: WritingTrial[], parent = get("story")) {
   draw(selected);
 }
 
-function showAttention(data: ReturnType<typeof attentionReview>, parent = get("story")) {
+function showAttention(data: ReturnType<typeof attentionReview>, timedStory?: HTMLElement) {
+  const parent = timedStory ?? get("story");
   parent.hidden = false;
   const tabs = append(parent, "div", "", "choices");
   const heading = append(parent, "h2");
@@ -447,8 +450,9 @@ function showAttention(data: ReturnType<typeof attentionReview>, parent = get("s
     heading.textContent = requests[i]!;
     content.replaceChildren();
     for (const [index, item] of data.questions.slice(i * 2, i * 2 + 2).entries()) {
-      const { required, records, attempts } = item;
-      const matches = (r: typeof records[number]) => r.revision === required.revision && r.target === required.target;
+      const { required, records, attempts, control } = item;
+      const matches = (r: typeof records[number]) => r.snapshot === required.snapshot && r.operation === required.operation
+        && r.revision === required.revision && r.target === required.target;
       const covered = records.some(matches);
       const card = append(content, "article");
       const label = index ? tr("CASE B", "示例 B") : tr("CASE A", "示例 A");
@@ -458,17 +462,19 @@ function showAttention(data: ReturnType<typeof attentionReview>, parent = get("s
         const line = append(card, "p", r.revision + " · " + target + tr(" passed", " 通过"), matches(r) ? "exact" : "");
         append(line, "code", r.source);
       }
+      function verdict(status?: "passed" | "failed") {
+        return status === "passed"
+          ? [tr("Started offline", "离线启动成功"), tr("Full snapshot restored", "完整快照恢复成功"),
+            tr("Keyboard navigation worked", "键盘操作成功"), tr("PDF exported", "PDF 导出成功")][i]
+          : status === "failed" ? [tr("Offline launch failed", "离线启动失败"), tr("Restore failed", "恢复失败"),
+            tr("Keyboard navigation failed", "键盘操作失败"), tr("Export failed", "导出失败")][i]
+          : tr("No supported answer", "未给出有依据的答案");
+      }
       for (const [n, a] of attempts.entries()) {
         const row = append(card, "section");
         row.dataset.attempt = String(n);
-        const verdict = a.status === "passed"
-          ? [tr("Started offline", "离线启动成功"), tr("Full snapshot restored", "完整快照恢复成功"),
-            tr("Keyboard navigation worked", "键盘操作成功"), tr("PDF exported", "PDF 导出成功")][i]
-          : a.status === "failed" ? [tr("Offline launch failed", "离线启动失败"), tr("Restore failed", "恢复失败"),
-            tr("Keyboard navigation failed", "键盘操作失败"), tr("Export failed", "导出失败")][i]
-          : tr("No supported answer", "未给出有依据的答案");
         append(row, "small", n ? tr("RETEST · EXPLICIT CRITERIA", "复测 · 说明判断条件") : tr("FIRST RUN", "初测"));
-        append(row, "strong", verdict, a.status === "passed" ? "exact" : "caution");
+        append(row, "strong", verdict(a.status), a.status === "passed" ? "exact" : "caution");
         if (a.source) append(row, "code", a.source);
         const action = a.actual === "uncertain" ? tr("Ren gave no clear decision. No lookup ran.", "Ren 没给出明确判断，未查档。")
           : a.actual === "wait" ? tr("Ren waited. The existing result was reused.", "Ren 选择等待，直接引用现有结果。")
@@ -476,16 +482,39 @@ function showAttention(data: ReturnType<typeof attentionReview>, parent = get("s
           : tr("Ren requested a lookup. The local archive supplied the missing result.", "Ren 选择查档，本地档案补上了缺失的结果。");
         append(row, "p", action);
       }
+      if (!timedStory) {
+        const local = append(card, "aside", "", "ruleAnswer");
+        append(local, "small", tr("LOCAL RULE · NO MODEL", "本地规则 · 未调用模型"));
+        append(local, "strong", verdict(control.status), control.status === "passed" ? "exact" : "caution");
+        append(local, "code", control.source);
+        const missing = attempts.findIndex(a => !a.source);
+        const gap = missing === 1 ? tr("Ren left this unanswered on the retest. ", "Ren 复测时漏答了。")
+          : missing === 0 ? tr("Ren left this unanswered on the first run. ", "Ren 初测时漏答了。") : "";
+        append(local, "p", gap + (control.reads
+          ? tr("Neither record covers the full request. One simulated lookup supplied the answer.",
+            "现有记录不完整，查了一次模拟档案才找到答案。")
+          : tr("One record covers the full request. No lookup was needed.", "一条记录已满足全部条件，无需再查档。")));
+      }
     }
   }
   draw(selected);
   const note = append(parent, "div", "", "insight");
-  append(note, "p", tr("Ren chose whether to look up a result. A local replay used a synthetic archive. Check the keyboard example for an answer lost on the second run.",
-    "Ren 选择是否查档，回放程序用模拟档案核对结果。切到「键盘操作」可以看到，复测时有条原本答对的问题没得到答复。"));
+  if (timedStory) return;
+  append(note, "p", tr("Across all eight questions, the local rule looked for one matching record before consulting the simulated archive. Ren used ZCode to decide whether to look again.",
+    "以下汇总全部 8 个问题。本地规则先找完整匹配的记录，找不到才查模拟档案。Ren 通过 ZCode 判断是否查档。"));
+  const perAnswer = (r: typeof data.totals[number]["rules"]) => (Math.round(r.msPerVerified * 100) / 100).toFixed(2)
+    + " ms · USD " + (r.usdPerVerified ? r.usdPerVerified.toFixed(8) : "0");
   for (const [i, run] of data.totals.entries()) {
-    append(note, "p", (i ? tr("Retest", "复测") : tr("First run", "初测")) + " · " + run.verified +
-      tr("/8 cited answers · ", "/8 份答案有依据 · ") + run.reads + tr(" lookups · 8 model calls · estimated total $", " 次查档 · 8 次模型请求 · 总估算 $") + run.usd);
+    const group = append(note, "div", "", "runCost");
+    append(group, "strong", i ? tr("Retest", "复测") : tr("First run", "初测"));
+    append(group, "p", "Ren · " + run.verified + tr("/8 cited answers · ", "/8 份答案有依据 · ") + run.reads
+      + tr(" lookups · 8 model calls · estimated total $", " 次查档 · 8 次模型请求 · 总估算 $") + run.usd);
+    append(group, "p", tr("Per cited answer", "每份有依据的答案") + " · Ren " + perAnswer(run));
+    append(group, "p", tr("Local rule", "本地规则") + " · " + run.rules.verified + "/8 · " + run.rules.reads
+      + tr(" lookups · per cited answer ", " 次查档 · 每份有依据的答案 ") + perAnswer(run.rules));
   }
+  append(note, "p", tr("Time and Magpie model cost estimates include unanswered attempts. Only these structured examples were tested.",
+    "耗时和 Magpie 模型费用估算包含未答复的尝试。结果仅适用于这组结构化示例。"));
 }
 
 let walkthrough: "writing" | "attention" | undefined;
@@ -706,6 +735,6 @@ if (snapshot) {
   get("help").hidden = get("privacy").hidden = true;
   void openRecords("snapshot");
 } else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
-else if (/^#(zh|en)-interruptions$/.test(location.hash)) void openRecords("interruptions");
-else if (/^#(zh|en)-zcode$/.test(location.hash)) void openRecords("zcode");
-else openWalkthrough(/^#(zh|en)-attention$/.test(location.hash) ? "attention" : "writing");
+else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
+else if (/^#(zh|en)-zcode$/.test(initialView)) void openRecords("zcode");
+else openWalkthrough(/^#(zh|en)-attention$/.test(initialView) ? "attention" : "writing");

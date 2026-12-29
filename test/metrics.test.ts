@@ -250,7 +250,7 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
 
   // Exercise the reviewer with temporary, synthetic reports only.
   const { evidence } = await import("../scripts/evidence.ts");
-  const { attentionPrices, attentionSummary, plan } = await import("../scripts/mixed.ts");
+  const { attentionPrices, attentionSummary, controlDecision, plan } = await import("../scripts/mixed.ts");
   const { decisionFindings, deliverDecision } = await import("../scripts/decision-findings.ts");
   const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
@@ -261,11 +261,12 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
   writeFileSync(join(dir, "paired.json"), JSON.stringify({ ...common, experiment: "paired",
     deadlineMs: 30_000, rules: summarize(group("rules")), magpie: summarize(group("magpie")),
     hybrid: summarize(group("jev")), comparison, trials }));
-  const decisions = plan("paired").map(({ caseId, mode, expected }) => {
+  const decisions = plan("paired").map(({ caseId, mode, expected, excerpt }) => {
     const pi: Receipt = { backend: "remote", completed: true };
     const classifier: Receipt = { backend: "jev", completed: true };
     const calls = mode === "magpie" ? [pi] : mode === "jev" ? [classifier] : [];
-    return { caseId, mode, expected, actual: expected, wallMs: 1, ...usage(calls, new Map([[pi, 0.002]]), tariff) };
+    const actual = mode === "magpie" || mode === "jev" ? expected : controlDecision(excerpt, mode);
+    return { caseId, mode, expected, actual, wallMs: 1, ...usage(calls, new Map([[pi, 0.002]]), tariff) };
   });
   const mixed = { ...common, experiment: "mixed", deadlineMs: 15_000, trials: decisions, complete: true,
     summary: attentionSummary(decisions), prices: attentionPrices(decisions, tariff),

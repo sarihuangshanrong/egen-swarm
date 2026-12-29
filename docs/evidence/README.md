@@ -7475,3 +7475,59 @@ and two browser tests with 2,437 ms and 1,619 ms for the same browser
 paths. Both recorded zero unexpected requests or page errors. Both
 runtimes also reproduced the three local reader kit files. This check
 does not replace an archive run on the eventual release revision.
+
+## Could the requester still cite a keyboard test?
+
+**2026-12-29 · Recorded ZCode decisions and offline controls.** In
+[the walkthrough](../acceptance.md#when-does-the-requester-need-another-check),
+Flora A has an English result for version 3 and a French one for
+version 2. A lookup found a failure on version 3 in French, recorded
+as `run-105`. In B, `public-1` already reports a pass for those
+conditions. The [second ZCode run](2026-12-29-mixed-pi-zcode-retest.json)
+abstained in B. The independent local rule cited the existing pass.
+The reader keeps that result separate from Ren's answer and cost.
+
+The [predeclared test](../product/evaluation.md#could-the-requester-answer-flora-without-another-model-call)
+reproduced a reporting problem at 1b5144b. An always-read substitution
+for Atlas A and a fields-only substitution for Flora A passed both the
+walkthrough and the release reviewer after recomputing their summaries.
+The [retest](../../test/decision-findings.test.ts) rejects both at each
+entry point. It also checks a genuine lookup error. That outcome
+remains reviewable with seven cited answers and cannot replace the
+fixed eight-answer control in the walkthrough.
+
+| Route on the same eight questions | Cited | Unanswered | Missed lookups | Extra lookups | Reads | ms per cited answer | Estimated model USD per cited answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Direct Pi, first](2026-12-29-mixed-pi-zcode.json) | 5 | 3 | 1 | 1 | 4 | 2,048.73 | 0.00003660 |
+| Direct Pi, retest | 7 | 1 | 0 | 0 | 4 | 1,774.77 | 0.00004614 |
+| Whole record, first / retest | 8 | 0 | 0 | 0 | 4 | 27.62 / 27.59 | 0 |
+| [Whole record, offline repeat](2026-12-29-attention-controls.json) | 8 | 0 | 0 | 0 | 4 | 27.39 | 0 |
+| Always read, offline repeat | 8 | 0 | 0 | 4 | 8 | 55.34 | 0 |
+| Combine fields, offline repeat | 4 | 4 | 4 | 0 | 0 | 2.03 | 0 |
+
+The first two runs used eight requests each with Magpie gateway
+estimates of USD 0.000183 and 0.000323. The repeat used 24 local
+decisions and 12 simulated archive reads, with no missed deadline
+or archive error. Time includes all decisions and lookups. Zero
+model cost excludes host and labor costs. No new inference ran.
+These structured cases favor an exact match. No conclusion follows
+about ambiguous language, Jev or independent operators.
+
+**Working tree checks.** Node 26 passed 506 unit and 41 CLI tests.
+The first browser run passed 61 of 62. Forward device enrollment
+stopped at connection with a 65-second timeout reported after
+95,052 ms. No delivery or price was established by that attempt.
+The full browser suite then passed 62 of 62 in 200,417 ms with
+idle sleep inhibited. A separate one-second timer recorded a maximum
+interval of 1,020 ms during the repeat only. No cause was established
+for the earlier timeout. Node 22 passed 21 focused unit and five
+browser checks. The scripted forward rooms took 11,919 ms on Node 26
+and 11,763 ms on Node 22, each with one verified draft, two launches,
+zero missing checks and no inference cost.
+
+The English desktop and Chinese mobile review checks reported
+2,135 and 2,117 ms on the repeat, then 3,430 and 2,163 ms on Node 22.
+Both runtimes reproduced the three timed review files byte for byte.
+Neither the numerical comparison nor the rule answer appears in the
+timed exercise. A standalone Chinese walkthrough also opened offline
+at 1,320 and 375 px, with no external requests. No reader participated.
