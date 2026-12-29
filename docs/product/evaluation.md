@@ -4682,3 +4682,31 @@ a later example, exactly 30,000 ms and a 30,001 ms timeout. Exclude
 hints, hidden tabs, later examples and over-time readings from the
 first unprompted breakdown only. Never infer a person or a pass.
 Count attempts and latency. No private files or provider calls.
+
+### Can a later owner response be mistaken for another run?
+
+At ef507ea save an accepted room before any owner response, after
+one confirmation and after a dispute. Use both enrollment orders,
+fresh signing keys, scripted local owners and real Chrome. Give each
+room 60 seconds for two separate approvals and one accepted delivery.
+Keep all three snapshots. Rebuild the comparison with that order's
+accepted row in the recorded ten-case rules set replaced by each
+snapshot in turn. Keep the ten-case device set as a separate control.
+These constructed comparisons do not constitute operator evidence.
+
+Fail if the repeated observations pass as separate runs, any dispute
+disappears, a change in owner feedback alone suggests another charge,
+or any snapshot inherits a maintainer review. Test both input orders,
+a group inside a larger packet, missing historical feedback, concurrent
+price changes and a different elapsed time. Check the CLI within five
+seconds per comparison and English and Chinese offline in Chrome
+within 30 seconds per layout. Preserve every row and original total.
+Use no external model or personal account.
+
+Repeat with installed OpenClaw and Hermes, a loopback scripted gateway
+and real Chrome in each enrollment order. Allow 120 seconds per room.
+Compare the accepted copy before either response, the confirmed copy
+and the priced copy. Require two confirmations, both receipts and one
+delivery. Both later copies should show the owner update relative to
+the initial copy. Only the final copy should show a usage change.
+Use the synthetic ledger price of USD 0.001 per completion.

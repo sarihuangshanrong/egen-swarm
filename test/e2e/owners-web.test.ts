@@ -1098,6 +1098,29 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     }
 
     const disputed = { ...devices.trials[0]!, reviews: { confirmed: 1, disputed: 1 } };
+    const pendingFeedback = { ...disputed, reviews: { confirmed: 1, disputed: 0 } };
+    const withFeedback = (trial: typeof disputed) => ({
+      started: devices.started, ...ownerField(devices.trials.with(0, trial).reverse()),
+    });
+    for (const order of [[pendingFeedback, disputed], [disputed, pendingFeedback]]) {
+      await pick(rules, ...order.map(withFeedback));
+      assert.match(await page.innerText("#headline"), /Repeated|等同/);
+      const notes = page.locator("article").last().locator(".notes");
+      assert.match(await notes.innerText(), /Owner feedback differs from packet 2|所有者反馈与第 2 份汇总不同/);
+      assert.doesNotMatch(await notes.innerText(), /Usage or price changed|用量或价格有变化/);
+      for (const [i, trial] of order.entries()) {
+        const group = page.locator("article").nth(i + 1);
+        await group.locator('[data-case="forward/accepted"]').click();
+        const text = await group.locator(".insight").innerText();
+        assert.match(text, /Owner confirmations 1|所有者确认 1/);
+        assert.match(text, trial === disputed ? /Disputes 1.*No reply recorded 0|争议 1.*未收到回复 0/
+          : /Disputes 0.*No reply recorded 1|争议 0.*未收到回复 1/);
+        assert.equal(await group.locator(".contested").count(), Number(trial === disputed));
+      }
+      assert.ok(await fits());
+    }
+    await pick({ ...disputed, reviews: undefined });
+    assert.match(await first.locator(".notes").innerText(), /Owner feedback was not recorded|未记录所有者反馈/);
     const unknown = { ...disputed, origin: "local", devices: { Mira: "zcode", Jules: "zcode" },
       inference: { attempts: null, matched: 0, pricing: "owner-unknown", usd: null, usdPerVerifiedDelivery: null } };
     // Extra outcomes are projections of synthetic rooms, never real owner evidence.
@@ -1288,6 +1311,10 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       assert.match(await content(), /cost per delivery are unknown|交付费用未知/);
       assert.ok(await fits());
     }
+    await pick(reviewed, { started: rules.started, ...ownerField([{ ...missing, reviews: disputed.reviews }]) });
+    const combinedNotes = await page.locator("article").last().locator(".notes").innerText();
+    assert.match(combinedNotes, /Owner feedback differs|所有者反馈与/);
+    assert.match(combinedNotes, /Usage or price changed|用量或价格有变化/);
     const review = { basis: reviewed.basis, authenticatedOwners: 2, independentlyProvisioned: true,
       isolatedRuntimes: true, unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,
       noDisclosure: true, disputes: "none" };

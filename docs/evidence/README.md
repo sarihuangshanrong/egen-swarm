@@ -11,6 +11,58 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Does a late dispute create another run?
+
+At ef507ea the requester saved the same accepted v2 three times.
+First neither signer had replied. Then one confirmed. Finally the
+other disputed the receipt. Each save changed the comparison enough
+to count as a separate run. This happened in both enrollment orders.
+
+We ran two local rules rooms before the change and two after it.
+Generated keys signed each decision. Real Chrome ran the empty-cache
+check and the check after setup exactly once per room. Every room
+accepted one v2, with zero missing checks and USD 0 inference per
+delivery because the rules route makes no model requests. Times
+cover opening the room through the last owner response.
+
+| First member | Before | After | Repeated exports flagged before | After |
+| --- | ---: | ---: | ---: | ---: |
+| Mira | 3,040 ms | 1,635 ms | 0/2 | 2/2 |
+| Jules | 1,396 ms | 1,214 ms | 0/2 | 2/2 |
+
+Each comparison kept the scripted device control and substituted
+the three snapshots, one at a time, into the same accepted slot
+of a ten-case rules packet. We reversed file order for Jules.
+The initial two configurations still covered all ten cases. Adding
+the other two copies now withholds complete coverage. All four sets
+stay visible. The three rules copies retained six, seven and seven
+confirmations, with a single dispute in the last snapshot. The
+comparison raised no charge warning. A separate control changing
+both price and feedback raised both warnings.
+
+We also repeated the exercise with installed OpenClaw and Hermes
+and a scripted loopback gateway. With Mira first, Mira drafted and
+initiated the empty-cache check. Jules challenged the claim and
+initiated the retest. Reversing enrollment reversed these roles.
+The rooms took 10,999 and 9,531 ms to acceptance, or 13,008 and
+10,791 ms through both scripted confirmations. Each produced one
+verified v2 with zero missing checks. Five of five requests matched
+the synthetic ledger per room, USD 0.005 per verified delivery at
+the fixture rate of USD 0.001 per request. No provider was billed.
+
+Both installed runs identified the two later copies. The feedback
+warning appeared for each copy relative to the initial save. Only
+the priced copy also showed the usage warning. Both HTML replays
+kept all five contributions and both confirmation counts offline.
+The comparison browser tests took 3,632 and 2,360 ms in English
+and Chinese on Node 26, then 3,913 and 2,470 ms on Node 22.19.
+The CLI tests passed in both orders on both versions.
+
+These are constructed comparisons. The saved evidence cannot prove
+operator identity or the order in which the files were created.
+Resolve any discrepancy with both owners before using the draft.
+The maintainer review remains bound to the original observations.
+
 ## Could the reader explain the objection without a hint?
 
 Two synthetic sessions each included the first Mira recording.

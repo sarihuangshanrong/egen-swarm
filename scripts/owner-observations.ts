@@ -252,12 +252,13 @@ export function preparePacket(value: unknown) {
 // Compare only validated observations. File order and object key order
 // are incidental here. Keep multiplicity, and never use this comparison
 // for the maintainer's review, which covers the exact original order.
-function observationSet(trials: Outcome[], withUsage = false) {
-  // Reconciliation can change match counts and estimates long after a run.
-  // The request count and price source still distinguish configurations.
-  const rows = trials.map(trial => {
-    const { attempts, pricing } = trial.inference;
-    const row = withUsage ? trial : { ...trial, inference: { attempts, pricing } };
+function observationSet(trials: Outcome[], include?: "usage" | "reviews") {
+  // The owner can respond after acceptance and usage can settle later.
+  // Compare each update against the same work, independent of the other.
+  const rows = trials.map(({ reviews, inference, ...work }) => {
+    const { attempts, pricing } = inference;
+    const row = { ...work, inference: include === "usage" ? inference : { attempts, pricing },
+      ...(include === "reviews" && { reviews }) };
     return JSON.stringify(row, (_, value) => value && typeof value === "object" && !Array.isArray(value)
       ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
       : value);
@@ -279,9 +280,11 @@ export function compareObservations(validated: { reviewed: boolean; result: Retu
     const key = observationSet(trials);
     const first = firstPacket.get(key);
     if (!first) firstPacket.set(key, { packet, trials });
-    const changed = first && observationSet(first.trials, true) !== observationSet(trials, true);
+    const changed = (part: "usage" | "reviews") => first
+      && observationSet(first.trials, part) !== observationSet(trials, part);
     return { packet, ...groupCost(trials), ...(first && { sameTrialsAsPacket: first.packet }),
-      ...(changed && { usageChanged: true }) };
+      ...(changed("usage") && { usageChanged: true }),
+      ...(changed("reviews") && { ownerReviewsChanged: true }) };
   }));
   const sharedOnce = expected.filter(id => groups.every(({ coverage: c }) =>
     !c.missing.includes(id) && !c.repeated.includes(id) && !c.unknownReads.includes(id)));

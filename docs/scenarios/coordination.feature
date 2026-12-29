@@ -1237,6 +1237,15 @@ Feature: Finding work and keeping commitments without a lead
     And both estimates remain visible with an explicit warning about changed usage
     And the comparison withholds complete coverage without moving the original review
 
+  @ES-09 @ES-21
+  Scenario: A dispute arrives after the first export
+    Given the requester saved an accepted draft before either owner replied
+    When the requester compares the set with another export after one confirmation and one dispute
+    Then the same work appears twice and cannot establish separate runs
+    And both exports retain their own feedback counts without naming a signer
+    And feedback alone cannot trigger a price warning or transfer a maintainer review
+    And a separate change to usage appears alongside the feedback warning
+
   @ES-06 @ES-09
   Scenario: The requester can explain a changed release claim
     Given a first draft relied on a launch with cached files

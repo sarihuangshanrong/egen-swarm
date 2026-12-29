@@ -1353,6 +1353,14 @@ Retest Both [hint comparisons](evidence/README.md#could-the-reader-explain-the-o
 
 Gap An observation slot cannot prove that a participant was new, that the observer marked every hint or that two owners worked independently. Live Jev quality and pricing remain unresolved.
 
+Observed Three saves of the same accepted draft appeared to be separate runs when the owners returned a confirmation and a dispute. Both enrollment orders passed the old coverage check.
+
+Decision Compare work independently of feedback and usage reconciliation. Keep both changes visible and every original total intact. Preserve the exact observations required by a maintainer review.
+
+Retest The [late dispute comparison](evidence/README.md#does-a-late-dispute-create-another-run) caught all four repeat exports across both orders. Both browser layouts showed the feedback change separately from any usage change. Two installed client rooms with scripted responses preserved one delivery each across three saves. Node 26 passed 524 offline tests and 41 command-line tests. Both Node 26 and 22.19 passed the focused comparison and offline browser tests.
+
+Gap Matching observations cannot establish whether files came from the same physical room. The local signers were scripted. Independent owners, first-time readers and matched live Jev measurements remain outstanding.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

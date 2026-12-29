@@ -747,8 +747,11 @@ Append `--reverse` for Jules first, then optionally one of
 `--case=recovered`, `--case=withdrawn`, `--case=denied` or
 `--case=expired`. The requester may clarify a missing check once.
 Only a supported second draft can reach automatic local acceptance
-and two signed confirmations. Any unfilled opening leaves the case
-incomplete. Save the printed redacted row even on failure. No run
+and two signed confirmations. The runner compares the accepted
+record before either owner replies, after both confirmations and
+after checking usage. Expect two repeated copies for one delivery.
+Any unfilled opening leaves the case incomplete. Save the printed
+redacted row even on failure. No run
 verifies independent owners. For the [second recovery experiment](evidence/README.md#did-the-specific-invitation-restore-the-missing-check), append `--specific` after `--case=recovered`. This explains what a volunteer requests and who runs the test. The scope, separate consent and option to wait remain unchanged. Compare these exports separately.
 
 1. Each owner opens a trusted copy of **Download offline page** in
@@ -1443,11 +1446,17 @@ status on invalid input, repeated trial sets, fewer than two
 configurations, or missing, repeated or unclassified cases.
 
 `repeatedPackets` lists later packets with the same observations,
-including how many times each occurs. A new usage lookup, match count
-or estimate cannot establish an independent run. The browser and CLI
-flag `usageChanged` when those fields differ from the first matching
-group. Compare the estimates separately. Keep the original file for
-any review tied to it. A different request count, pricing source or
+including how many times each occurs. Review updates and new usage
+lookups can arrive after the same delivery. The browser and CLI
+compare each group with its first match. The `ownerReviewsChanged`
+flag identifies different confirmation or dispute records. Select the
+same case in both groups to inspect the replies. Older exports may
+lack feedback entirely. A missing reply does not establish agreement.
+The `usageChanged` flag separately identifies differences in usage
+lookup, matched requests or price. Both flags can appear together.
+See the [late feedback exercise](evidence/README.md#does-a-late-dispute-create-another-run).
+Check both originals with the owners and keep the original file for
+any maintainer review tied to it. A different request count, pricing source or
 room duration still distinguishes observations. Renaming files or changing
 trial or object field order leaves the comparison unchanged.
 For a group with exactly the same trials as a configuration in a

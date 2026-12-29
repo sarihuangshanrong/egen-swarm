@@ -79,6 +79,7 @@ const start = performance.now();
 const members = ["Mira", "Jules"] as const;
 let reachedReview = false;
 const gaps: string[] = [];
+let beforeReviews: ReturnType<typeof ownerField> | undefined;
 let beforeLookup: ReturnType<typeof ownerField> | undefined;
 try {
   browser = await launchChrome();
@@ -206,6 +207,8 @@ try {
     assert.ok(draft.draft.challenged && draft.draft.supported && draft.checks.missing === 0);
     // A disposable requester accepts only the fixed, verified fixture.
     const accepted = room.accept(2)!;
+    beforeReviews = ownerField([JSON.parse(JSON.stringify(record()))]);
+    assert.equal(beforeReviews.summary.confirmed, 0);
     for (const name of members) {
       const page = owners.get(name)!;
       const code = accepted.outcomes.find(o => o.name === name)!.code;
@@ -292,14 +295,20 @@ try {
       }
       if (review && reachedReview) {
         assert.ok(report.contributors);
-        assert.ok(beforeLookup);
+        assert.ok(beforeReviews && beforeLookup);
         const started = new Date().toISOString();
         const after = ownerField([JSON.parse(JSON.stringify(report))]);
         const compared = compareOwners([{ started, ...beforeLookup }, { started, ...after }]);
         assert.deepEqual(compared.repeatedPackets, [2]);
         assert.ok(compared.groups[1]!.usageChanged);
         assert.equal(compared.groups[1]!.usdPerVerifiedDelivery, totals.usd);
-        console.log({ automatedAcceptance: true, signedConfirmations: after.summary.confirmed, repeatedExport: true });
+        assert.ok(!compared.groups[1]!.ownerReviewsChanged);
+        const copies = compareOwners([beforeReviews, beforeLookup, after].map(packet => ({ started, ...packet })));
+        assert.deepEqual(copies.repeatedPackets, [2, 3]);
+        assert.deepEqual(copies.groups.map(g => !!g.ownerReviewsChanged), [false, true, true]);
+        assert.deepEqual(copies.groups.map(g => !!g.usageChanged), [false, false, true]);
+        console.log({ automatedAcceptance: true, signedConfirmations: after.summary.confirmed, repeatedExport: true,
+          repeatedCopies: copies.repeatedPackets.length });
       }
     } catch { process.exitCode = 1; }
   }

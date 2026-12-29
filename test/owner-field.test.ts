@@ -112,6 +112,11 @@ test("Owner field review keeps automated observations separate from the human as
     assert.deepEqual(copies.recordedReviews, [2]);
     assert.deepEqual(copies.repeatedPackets, [2]);
     assert.throws(() => compareOwners([attested, { ...reordered, review: attested.review }]), /Unsubstantiated/);
+    const response = { started, ...ownerField(local.with(0, { ...local[0]!, reviews: { confirmed: 1, disputed: 0 } })) };
+    const feedback = compareOwners([attested, response]);
+    assert.deepEqual(feedback.recordedReviews, [1]);
+    assert.deepEqual(feedback.repeatedPackets, [2]);
+    assert.throws(() => compareOwners([attested, { ...response, review: attested.review }]), /Unsubstantiated/);
     const legacy = structuredClone(local);
     delete legacy[0]!.exercise!.otherStatusReads;
     assert.ok(ownerField(legacy).complete);
@@ -285,6 +290,23 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.deepEqual(snapshots.groups.map(g => !!g.usageChanged), [false, false, true, true, true]);
     assert.deepEqual(snapshots.groups.map(g => g.usd), [0, null, null, clients.summary.usd, clients.summary.usd! * 2]);
     assert.equal(snapshots.sharedOnce.length, 10);
+    // A later confirmation or dispute does not imply a fresh launch or another bill.
+    const votes = structuredClone(priced);
+    votes[0]!.reviews = { confirmed: 1, disputed: 1 };
+    const older = structuredClone(votes);
+    delete older[0]!.reviews;
+    const votesOnly = packet(votes.slice().reverse());
+    const changedBoth = structuredClone(correction);
+    changedBoth[0]!.reviews = votes[0]!.reviews;
+    const responses = compareOwners([rules, clients, votesOnly, packet(older), packet(changedBoth)]);
+    assert.ok(!responses.completeCoverage);
+    assert.deepEqual(responses.repeatedPackets, [3, 4, 5]);
+    assert.deepEqual(responses.groups.map(g => !!g.ownerReviewsChanged), [false, false, true, true, true]);
+    assert.deepEqual(responses.groups.map(g => !!g.usageChanged), [false, false, false, false, true]);
+    assert.deepEqual(responses.groups.map(g => g.disputed), [0, 0, 1, 0, 1]);
+    assert.deepEqual(responses.groups.map(g => g.verified), [4, 4, 4, 4, 4]);
+    assert.deepEqual(responses.groups.map(g => g.confirmed), [8, 8, 7, 6, 7]);
+    assert.ok(!snapshots.groups.some(g => g.ownerReviewsChanged));
     const fewer = structuredClone(before);
     fewer[0]!.inference.attempts = fewer[0]!.inference.attempts! - 1;
     assert.ok(compareOwners([rules, packet(fewer), clients]).completeCoverage);
@@ -342,6 +364,16 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.equal(ok.status, 0);
     assert.deepEqual(JSON.parse(ok.stdout), JSON.parse(JSON.stringify(both)));
     assert.equal(run(altered).status, 1);
+    const reviewBundle = packet([...rows, ...votes]);
+    for (const pair of [[clients, reviewBundle], [reviewBundle, clients]] as const) {
+      const result = run(pair[1], pair[0]);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /owner feedback/i);
+      assert.doesNotMatch(result.stderr, /usage or price/i);
+      const group = JSON.parse(result.stdout).groups[2];
+      assert.equal(group.sameTrialsAsPacket, 1);
+      assert.equal(group.ownerReviewsChanged, true);
+    }
     const repeatedGroup = run(bundled);
     assert.equal(repeatedGroup.status, 1);
     assert.equal(JSON.parse(repeatedGroup.stdout).groups[1].sameTrialsAsPacket, 1);

@@ -225,6 +225,13 @@ function showStory(rows: Trial[]) {
   buttons[0]?.click();
 }
 
+function ownerFeedback(trial: Trial) {
+  if (!trial.reviews) return tr("Owner feedback was not recorded.", "未记录所有者反馈。");
+  const { confirmed, disputed } = trial.reviews;
+  return [tr("Owner confirmations ", "所有者确认 ") + confirmed, tr("Disputes ", "争议 ") + disputed,
+    tr("No reply recorded ", "未收到回复 ") + (2 - confirmed - disputed)].join(" · ");
+}
+
 function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], review: Review) {
   const skip = group.coverage;
   const article = append(parent, "article");
@@ -252,8 +259,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     const price = group.pricing === "rules" ? tr("Rules · No model requests", "按规则执行 · 未调用模型")
       : usageLine(usageEvidence(trial)) + " · " + titles[group.pricing];
     append(facts, "p", price + " · " + amount(group.usd));
-    if (group.verified) append(facts, "p", tr("Owner confirmations ", "所有者确认 ") + group.confirmed
-      + tr(" · Disputes ", " · 异议 ") + group.disputed);
+    if (group.verified) append(facts, "p", ownerFeedback(trial));
     if (group.unclassifiedAttempts && !snapshot) showUnclassified(article, group.unclassifiedAttempts, rows);
     return;
   }
@@ -316,8 +322,8 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
           "先查找对应加入顺序与场景的已保存记录，再考虑是否需要重跑。"));
         for (const trial of matched) {
           lines.push([duration(trial.elapsedMs), amount(trial.inference.usd),
-            tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2",
-            tr("Disputes ", "争议 ") + (trial.reviews?.disputed ?? 0)].join(" · "));
+            tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2"].join(" · "));
+          if (trial.verifiedDeliveries) lines.push(ownerFeedback(trial));
           lines.push(usageLine(usageEvidence(trial)));
           if (trial.checks.clean.observed && trial.checks.workaround.observed) {
             lines.push(tr("First launch ", "首次启动 ") + trial.checks.clean.observed
@@ -338,6 +344,9 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   else if (group.sameTrialsAsPacket) note(tr(
     "This group repeats the trials in packet " + group.sameTrialsAsPacket + ". Check the original records.",
     "本组与第 " + group.sameTrialsAsPacket + " 份汇总中的同配置记录重复。请核对原始记录。"), true);
+  if (group.ownerReviewsChanged) note(tr(
+    "Owner feedback differs from packet " + group.sameTrialsAsPacket + ". Check both copies with the owners before using the draft.",
+    "所有者反馈与第 " + group.sameTrialsAsPacket + " 份汇总不同。使用文稿前，请和双方核对两份记录。"), true);
   if (group.usageChanged) note(tr(
     "Usage or price changed since packet " + group.sameTrialsAsPacket + ". Compare the two exports before counting charges.",
     "与第 " + group.sameTrialsAsPacket + " 份汇总相比，用量或价格有变化。请核对两份导出，避免重复计费。"), true);
