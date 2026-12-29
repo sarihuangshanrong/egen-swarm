@@ -11,6 +11,39 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Does a pasted approval survive a second folder loss?
+
+The requester had already pasted a signed answer when the writer's
+folder disconnected. The page rebuilt the form and silently cleared
+the answer both times. The same request was still open. Each requester
+had to paste again to finish. The page now carries the field across
+that redraw only for the same pending check. It keeps no saved copy.
+
+| Checking owner | Before, with one extra paste | After, no extra paste |
+| --- | ---: | ---: |
+| Jules | 10,744 ms | 7,889 ms |
+| Mira | 7,665 ms | 7,642 ms |
+
+Times cover setup through clearing the room. Both initial attempts
+failed the editing test. Both repeats kept the original request, focus
+and backward selection. No check ran before verification. All four
+rooms eventually accepted v2 with run/42 and run/43, eight Chrome
+checks, zero missing or repeated checks and a blank second input.
+Provider cost was USD 0 per verified draft by construction. The local
+script used generated keys and Chrome storage on one Mac. It made no
+model calls. These timings do not estimate a speed improvement.
+
+The [earlier timeout](#can-a-listener-recover-after-a-timeout) occurred
+without the second interruption. Its cause remains unknown. The original
+single disconnect stays in the suite. If the next prompt times out,
+the test reports whether a reply left the requester, a launch began,
+an error was visible or the page was still waiting. It logs no codes.
+
+The ten-case folder run took 58,222 ms. The single and double losses
+finished in 8,529 and 7,535 ms. In full acceptance they finished in
+7,612 and 10,258 ms with both checks each time. All 628 tests passed
+on Node 26. The nine-second bound applies per action, not per room.
+
 ## Can a listener recover after a timeout?
 
 **2026-12-29 · Local desk, real timers and injected adapters.**

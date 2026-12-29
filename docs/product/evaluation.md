@@ -4651,3 +4651,20 @@ Allow 150 seconds per room. Fail if the first task is lost, the saved
 receipts or writer change, a second filter request occurs, any action
 repeats or the draft can be accepted early. Count both rooms. Use
 fresh temporary profiles, a loopback provider and no external services.
+
+### Can losing the other folder erase an approval before verification?
+
+Use the existing Chrome folder exchange as the baseline. Disconnect the
+checker's folder after delivery of the first request. Paste the signed
+answer manually, then remove the writer's folder marker before verification.
+Repeat with the join order reversed. Use fresh browser storage, generated
+keys and the local release exercise. Keep the nine-second action limit
+and the original two-minute approval window.
+
+Count a lost paste, focus or selection, a changed request, an unsolicited
+submission or a carried-over answer as a failure. Allow one recorded
+re-paste to measure recovery. Require exactly one launch for each of
+the two checks, both receipts and explicit acceptance of v2. Record
+elapsed time, missed checks and any recovery separately for each room.
+No model or provider participates. This test cannot diagnose an earlier
+intermittent timeout without observing the same failure.

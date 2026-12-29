@@ -618,6 +618,16 @@ Feature: Finding work and keeping commitments without a lead
     Then the requester still has the exact same check request
     And one signed reply can launch that check only once
 
+  @ES-19 @ES-20 @ES-21
+  Scenario: The other folder disconnects after the requester pastes an approval
+    Given the checker has returned a signed answer manually for the first check
+    And the requester has pasted it and selected part of the answer
+    When the writer's folder becomes unavailable before verification
+    Then the same request, deadline, answer, focus and selection remain
+    And the room receives no reply until the requester verifies it
+    And each check runs once after its own approval
+    And the next check starts with an empty reply field
+
   @ES-07 @ES-19
   Scenario: A requester clears the room before a receipt write commits
     Given a signed withdrawal has stopped the room

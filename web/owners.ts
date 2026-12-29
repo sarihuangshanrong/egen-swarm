@@ -275,10 +275,24 @@ function unlink(member: string) {
   links.get(member)?.close();
   links.delete(member);
 }
+// A folder change redraws the form even when the room is still waiting
+// for the same approval. Keep edits local to this synchronous redraw.
+function renderFolderChange() {
+  const pending = state?.pending;
+  const reply = pending && !submitted && !uncertain ? byId("reply") : null;
+  const focused = reply === document.activeElement;
+  render();
+  const next = byId("reply");
+  if (pending !== state?.pending || !(reply instanceof HTMLTextAreaElement)
+    || !(next instanceof HTMLTextAreaElement)) return;
+  next.value = reply.value;
+  next.setSelectionRange(reply.selectionStart, reply.selectionEnd, reply.selectionDirection);
+  if (focused) next.focus({ preventScroll: true });
+}
 function manual(member: string) {
   disableDevice();
   unlink(member);
-  render();
+  renderFolderChange();
   error.hidden = false;
   error.textContent = member + say(" · Folder unavailable or unexpected file. Check the room before exchanging codes manually.",
     " · 文件夹不可用或文件不匹配。请先核对房间状态，再手动传码。");
@@ -388,7 +402,7 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
         unlink(member);
         if (input) { input.value = ""; show(); }
         else {
-          render();
+          renderFolderChange();
           // A repeated Enter must never cast a vote after navigation.
           if (review) (signer ? byId("output") ?? byId("acceptedOutcome") : byId("outcome" + member))?.focus();
         }

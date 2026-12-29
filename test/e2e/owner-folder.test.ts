@@ -109,7 +109,7 @@ test("Private folder transport keeps decisions with the two signers",
         await host.locator("#inviteMira").waitFor({ state: "detached" });
         assert.deepEqual(actions, ["start", "reply"]);
       } else {
-        const [first, second] = ["reverse", "overlap", "clear"].includes(trial) ? [b, a] as const : [a, b] as const;
+        const [first, second] = ["reverse", "overlap", "clear", "second-loss"].includes(trial) ? [b, a] as const : [a, b] as const;
         await first.locator("#join").waitFor();
         await second.locator("#join").waitFor();
         assert.deepEqual(actions, ["start"]);
@@ -123,28 +123,54 @@ test("Private folder transport keeps decisions with the two signers",
         assert.deepEqual(actions, ["start", "reply", "reply"]);
         assert.deepEqual(checks, []);
         assert.ok(await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        if (trial === "cutover") {
-          const original = await host.evaluate(async () => {
-            const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Jules");
+        if (trial === "cutover" || trial === "second-loss") {
+          const checker = second === b ? "Jules" : "Mira";
+          const original = await host.evaluate(async member => {
+            const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
             const file = await (await dir.getFileHandle("egen-clean.json")).getFile();
             await dir.removeEntry("egen-owner.json");
             return JSON.parse(await file.text())[4];
-          });
+          }, checker);
           await host.locator("#request").waitFor();
-          await second.locator("#unlinkJules").waitFor({ state: "detached" });
-          assert.equal(await host.inputValue("#request"), original);
+          await second.locator("#unlink" + checker).waitFor({ state: "detached" });
+          assert.ok(await host.inputValue("#request") === original);
           assert.deepEqual(JSON.parse(original).slice(3, 5), ["clean", 1]);
           assert.deepEqual(checks, []);
           for (const scope of ["clean", "workaround"]) {
             if (scope === "workaround") {
-              await host.waitForFunction(() =>
-                document.querySelector<HTMLTextAreaElement>("#request")?.value.includes("workaround"));
+              try {
+                await host.waitForFunction(() =>
+                  document.querySelector<HTMLTextAreaElement>("#request")?.value.includes("workaround"));
+              } catch (cause) {
+                t.diagnostic(JSON.stringify({ trial, firstReplySent: actions.length > 3,
+                  firstLaunch: checks.length > 0, errorVisible: await host.locator("#error").isVisible(),
+                  awaitingRoom: await host.locator("#awaitingRoom").isVisible() }));
+                throw cause;
+              }
+              assert.ok(!await host.inputValue("#reply"));
               assert.deepEqual(checks, ["clean"]);
               await second.fill("#code", await host.inputValue("#request"));
               await second.click("#inspect");
             }
             await second.click("#allow");
-            await host.fill("#reply", await second.inputValue("#output"));
+            const answer = await second.inputValue("#output");
+            const reply = host.locator("#reply");
+            await reply.fill(answer);
+            if (trial === "second-loss" && scope === "clean") {
+              await reply.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(2, 6, "backward"));
+              await host.evaluate(async () => {
+                const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Jules");
+                await dir.removeEntry("egen-owner.json");
+              });
+              await host.locator("#unlinkJules").waitFor({ state: "detached" });
+              assert.ok(await host.inputValue("#request") === original);
+              assert.ok(await reply.inputValue() === answer);
+              const selection = await reply.evaluate((el: HTMLTextAreaElement) =>
+                [el === document.activeElement, el.selectionStart, el.selectionEnd, el.selectionDirection]);
+              assert.deepEqual(selection, [true, 2, 6, "backward"]);
+              assert.deepEqual(actions, ["start", "reply", "reply"]);
+              assert.deepEqual(checks, []);
+            }
             await host.click("#submit");
           }
           await host.locator("#accept").waitFor();

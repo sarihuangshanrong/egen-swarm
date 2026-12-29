@@ -1337,6 +1337,14 @@ Retest The [desk comparison](evidence/README.md#can-a-listener-recover-after-a-t
 
 Gap The first folder cutover timeout remains unexplained. The simulated filter failure led to more model decisions. Actual Jev access and matched pricing remain unverified. One Mac cannot substitute for independent operators or first-time readers.
 
+Observed Both join orders lost a pasted approval when the other folder disconnected before verification. The original check stayed open and a second paste recovered it.
+
+Decision Keep the edit, focus and selection across the folder redraw for the same pending check. Leave verification with the requester. Start the next check with an empty reply.
+
+Retest The [two-folder exercise](evidence/README.md#does-a-pasted-approval-survive-a-second-folder-loss) kept both answers in place. Both roles completed both checks with separate approvals and no extra launches.
+
+Gap The earlier single disconnect timeout did not involve a second folder loss. Its cause remains unknown. These scripted Chrome rooms cannot establish independent owner behavior, reader comprehension or live Jev costs.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

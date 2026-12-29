@@ -972,6 +972,12 @@ separate operations. A later write or sync conflict can still occur.
   member on both pages. Return the existing signed reply privately
   if the requester is still waiting for it. The signature and deadline
   stay the same. Continue with manual codes for this member.
+  If the other folder disconnects while you are editing a pasted
+  answer, the text and selection should stay in place. Confirm the
+  same member, check and original deadline before choosing **Verify
+  reply**. No check should start on disconnect. Expect a blank reply
+  field for the next check and a separate approval. See the
+  [two-folder exercise](evidence/README.md#does-a-pasted-approval-survive-a-second-folder-loss).
 - On an owner device with an otherwise working folder, select **Use a
   code for this reply**. The requester selects **Enter signed reply**
   for that member and verifies the code. This pauses automatic pickup
