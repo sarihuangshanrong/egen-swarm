@@ -12,6 +12,17 @@ export const deviceInterruption = (trial: typeof deviceCases[number], step: Devi
   "device exercise " + trial + " · interrupted at " + step;
 export const deviceInterruptions = new Set(deviceCases.flatMap(trial => steps.map(step => deviceInterruption(trial, step))));
 
+export const stopCases = ["writer", "checker", "deny", "late", "outgoing-writer", "outgoing-checker",
+  "active", "active-reverse"] as const;
+export const claimCases = ["unclaimed", "claimed", "claimed-reverse", "interrupted"] as const;
+const stopSteps = ["setup", "enrollment", "first approval", "second approval", "retest", "claim",
+  "receipt", "review", "report"] as const;
+export type StopStep = typeof stopSteps[number];
+export const stopInterruption = (trial: typeof stopCases[number] | typeof claimCases[number], step: StopStep) =>
+  "stop exercise " + trial + " · interrupted at " + step;
+export const stopInterruptions = new Set([...stopCases, ...claimCases].flatMap(trial =>
+  stopSteps.map(step => stopInterruption(trial, step))));
+
 export const consentChanges = ["before", "installation", "signing", "confirmation"] as const;
 const versionSteps = ["setup", "legacy requester", "folder warning", "language switch",
   "reconnect", "submit check", "owner link", "invitation", "owner warning"] as const;

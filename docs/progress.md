@@ -1997,4 +1997,12 @@ Retest [All 709 checks](evidence/README.md#can-the-expanded-browser-suite-fit-th
 
 Gap A working tree cannot establish that the packaged source installs, passes and rolls back on both runtimes.
 
+Observed [Three Node 22 archive attempts](evidence/README.md#what-failed-on-the-minimum-runtime) failed at different locations on 231531a. Node 26 completed the same archive. A shared declaration could not identify the interrupted stop case.
+
+Decision Keep the deadline. Name a single recognized stopped scenario and checkpoint, limit concurrent browser files to three and look for replies more frequently for four seconds following a linked view change.
+
+Retest On Node 22 the new diagnostic identified an unclaimed retest during the working-tree suite. The invitation wait expired. This case passed alone. Both ordinary second approvals became visible in under 2,400 ms in that run.
+
+Gap These tests do not establish a cause for the browser stalls. The updated source needs both complete archive runs.
+
 Next Rehearse both clean source archives on the same committed revision and compare them with Git. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

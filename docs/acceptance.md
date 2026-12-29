@@ -382,7 +382,11 @@ no model account or external service.
 | `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence offline. Run the [local desk](#connecting-an-agent-from-the-local-desk) with loopback connections on desktop and mobile layouts. |
 | `npm run accept` | Entire offline suite | All of the above exit successfully. A missing browser is a failure. |
 
-The browser suite runs up to four files at once. Each simulated
+After a linked view changes, the page checks for new folder messages
+every 250 ms for up to four seconds. Idle views return to 500 ms.
+A poll does not grant approval or ask an agent to reconsider a choice.
+
+The browser suite runs up to three files at once. Each simulated
 device room uses a fresh browser and separate clients. Run
 `npm run verify:devices` to check installed clients sequentially,
 including [stops and withdrawals](../test/e2e/owner-stopped.test.ts).

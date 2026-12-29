@@ -1133,7 +1133,16 @@ function pollFolders() {
     }).finally(() => reading.delete(link));
   }
 }
-window.setInterval(pollFolders, 500);
+// After a linked view changes a signed reply may already be on its way.
+// Leave idle rooms and manual exchanges on the normal cadence.
+let responsiveUntil = 0;
+function schedulePoll() {
+  window.setTimeout(() => {
+    pollFolders();
+    schedulePoll();
+  }, links.size && performance.now() < responsiveUntil ? 250 : 500);
+}
+schedulePoll();
 window.addEventListener("focus", pollFolders);
 
 // A committed folder write does not prove delivery to the other Mac.
@@ -2321,6 +2330,7 @@ function approvalHero(scope: string) {
   face.append(svg);
 }
 function render() {
+  if (links.size) responsiveUntil = performance.now() + 4000;
   openingFolder?.abort();
   clearInterval(ticking);
   refreshClock = undefined;

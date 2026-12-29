@@ -146,7 +146,8 @@ test("Device failures share only one recognized exercise and checkpoint", t => {
   const path = "test/e2e/owner-device.test.ts";
   const other = "test/e2e/desk.test.ts";
   const known = "device exercise receipt-writer · interrupted at second approval";
-  const files = new Set([path, other]);
+  const stopped = "test/e2e/owner-stopped.test.ts";
+  const files = new Set([path, other, stopped]);
   writeFileSync(join(tree, path), [
     'import test from "node:test";',
     'test("private-title", t => {',
@@ -165,6 +166,14 @@ test("Device failures share only one recognized exercise and checkpoint", t => {
     assert.equal(child.status, 1);
     const clean = "Acceptance failed · nonzero exit · browser · " + path + ":2:1";
     assert.throws(() => run(child.stdout), { message: clean + " · " + known });
+    const stop = "stop exercise active-reverse · interrupted at second approval";
+    const sample = child.stdout.replaceAll(path, stopped).replace(known, stop);
+    const cleanStop = clean.replace(path, stopped);
+    assert.throws(() => run(sample), { message: cleanStop + " · " + stop });
+    assert.throws(() => run(sample.replace(stop, stop + " private-data")), { message: cleanStop });
+    assert.throws(() => run(sample.replace(stop, stop.replace("active-reverse", "private"))), { message: cleanStop });
+    assert.throws(() => run(sample + "\n# " + stop), { message: cleanStop });
+    assert.throws(() => run(sample.replaceAll(stopped, path)), { message: clean });
     for (const extra of ["device exercise forward · interrupted at requester tab",
       "device exercise reverse · interrupted at Jules folder read",
       "device exercise forward · interrupted at Mira folder write",

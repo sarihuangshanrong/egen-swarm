@@ -254,6 +254,17 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+At 231531a the minimum runtime failed three archive attempts at
+different browser cases. Run at most three browser files at once.
+The two normal simulated retests waited 2,828 and 3,866 ms for the
+next approval under four-file load. During an active linked exchange
+try polling every 250 ms instead of 500 ms for up to four seconds
+after a view transition. Return to the previous cadence while idle.
+Compare second approval wait, first and second launch count, missing
+checks and decision count in both orders. Reject a duplicate vote,
+a repeated launch, any shortened consent window or a missed stop.
+Keep the 300-second archive and original case limits. No inference.
+
 The development acceptance run preceding cde071e took 398,449 ms.
 The source archive allows 300,000 ms. Separate independent stopped
 rooms from the other device cases and compare the browser inventory
@@ -5057,6 +5068,17 @@ language. Fail on a missing tab, a different first check, a timed
 assessment starting from the invitation link, a changed default
 assessment, a page error or an external request. Preserve any failed
 attempt. No provider calls or participant scores are involved.
+
+### Can a failed stop be identified without exporting its contents?
+
+At 231531a the archive checker reported a shared declaration for
+twelve stopped room cases. Supply one known interrupted case and
+step in real TAP and spec output on the two supported Node versions.
+Accept it only with the tracked stopped test path. Suppress duplicates,
+unknown labels, extra payloads and crossed paths. Never pass through
+raw errors. Use a five-second limit per reporter. Recheck all twelve
+isolated simulated browser cases with their existing deadlines.
+No paid calls.
 
 ### Can both supported runtimes reproduce the invitation review and rollback?
 

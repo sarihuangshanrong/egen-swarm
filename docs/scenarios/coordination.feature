@@ -281,6 +281,14 @@ Feature: Finding work and keeping commitments without a lead
     And they show the first failure and a retest with no confirmed result
     And no revised draft, acceptance or additional dispatch appears
 
+  @ES-07 @ES-19
+  Scenario: A linked room looks for replies more frequently after a change
+    Given two owners have linked separate folders
+    When the first launch finishes and a retest is offered
+    Then the new approval still belongs to the volunteer's owner
+    And checking the folder again cannot repeat a decision or start the test
+    And a withdrawal still stops the room before another approval
+
   @ES-07 @ES-09
   Scenario: A requester leaves a comparison while a report is on its way
     Given a stopped review has requested a fresh comparison

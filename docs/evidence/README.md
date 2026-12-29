@@ -9710,6 +9710,38 @@ Jev key, with no configured per-request rate. The seven remaining
 integration requests do not authorize a matched experiment. The last
 observed live Jev response remains HTTP 451.
 
+### What failed on the minimum runtime?
+
+At 231531a one Node 26.15.0 source archive completed the offline
+install in 1,820 ms, all 709 checks in 261,580 ms and four prior-host
+checks in 369 ms. Its 503 files and compressed bytes matched a fresh
+Git export. All three Node 22.19.0 attempts failed on that revision.
+
+| Attempt | Total elapsed ms | Last diagnostic | Focused check on the minimum runtime |
+| --- | ---: | --- | --- |
+| 1 | 303,415 | Acceptance timeout, partial pricing location | Parent and four children passed in 4,323 ms |
+| 2 | 274,997 | Browser failure, shared stopped-room location | All twelve stopped rooms passed in 145,492 ms |
+| 3 | 303,053 | Acceptance timeout, writer receipt requester tab | No isolated conclusion |
+
+No failed attempt reached prior-host rollback. The diagnostic locations
+cannot identify the root cause. Each isolated stopped room retained one
+missing check. Each of the four pricing controls kept two checks missing
+and no reported price. No verified delivery resulted from those controls.
+
+The next minimum-runtime working-tree run finished in 271,359 ms.
+Of 709 tests, 708 passed. The new interruption label identified the
+unclaimed case in the claim step. It failed waiting eight seconds
+for the invitation button. The isolated repeat passed in 8,987 ms
+with one launch, one missing check, five scripted decisions and no
+delivery. In the two active withdrawals, the second approval appeared
+after 2,368 and 2,319 ms. Each kept four decisions, two launches, one
+missing check and no delivery. The changes to worker count, timing
+and runtime prevent attributing the difference to polling alone.
+One Chrome probe saw the linked page return to the 500 ms cadence
+after the initial burst. The unlinked tab stayed at 500 ms. Neither
+made a POST or launched a test. No inference charges were incurred.
+Cost per verified result was undefined for the stopped rooms.
+
 ### Did both archives reproduce the invitation review?
 
 The [two focused runs](#can-a-clean-reader-kit-show-the-same-invitation)

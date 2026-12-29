@@ -315,14 +315,16 @@ A skipped platform test leaves that configuration unverified.
 On failure, use the [diagnostic](evidence/README.md#which-check-failed-during-release-rehearsal)
 to identify the stage and up to five tracked test locations. Inspect the
 tested revision privately. A single recognized device failure can name
-the scripted exercise and interrupted step. A failed folder transport case can also
+the scripted exercise and interrupted step. A stopped room can
+identify one interrupted scenario and step from a fixed list.
+A failed folder transport case can also
 name the interrupted and last completed exchanges. A timeout or an
 unrecognized reporter can leave the case unknown. Keep the failed
 attempt in the record.
 
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
-The browser command runs up to four isolated test files at once.
+The browser command runs up to three isolated test files at once.
 Installed-client tests still run sequentially. The 35,730 ms margin
 on the minimum runtime applied to the smaller suite at `1f9a6ac`.
 Check the five-minute acceptance limit on each new revision.

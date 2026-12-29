@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { stopCases, claimCases, stopInterruption, type StopStep } from "./fixtures/device-exchanges.ts";
 import { compareClaim, compareStoppedCheck, stoppedReview } from "./fixtures/stopped-review.ts";
 import { outcome, select } from "./fixtures/device-pages.ts";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -12,13 +13,13 @@ import type { Member } from "../../scripts/owner-choices.ts";
 
 const installed = process.env.EGEN_TEST_INSTALLED_DEVICES === "1";
 
-const claimCases = ["unclaimed", "claimed", "claimed-reverse", "interrupted"] as const;
-for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", "outgoing-checker",
-  "active", "active-reverse", ...(installed ? [] : claimCases)] as const) {
+for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
   const claim = claimCases.find(item => item === scenario);
   const active = scenario === "active" || scenario === "active-reverse";
   test((active ? "Active retest withdrawal / " : claim ? "Public check claim / " : "Private stop receipt / ") + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
     const started = performance.now();
+    let step: StopStep | undefined = "setup";
+    t.after(() => { if (step) t.diagnostic(stopInterruption(scenario, step)); });
     const outgoing = scenario.startsWith("outgoing-");
     const reverse = scenario.endsWith("checker") || scenario === "active-reverse" || claim === "claimed-reverse", deny = scenario === "deny";
     const arrivesWhileTyping = scenario === "late";
@@ -33,13 +34,15 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     const approvalLimit = installed ? 22_000 : 8000;
     const approval: { dispatchMs?: number; returnedMs?: number; failedMs?: number; waitMs?: number; visibleMs?: number } = {};
     const browserMs: BrowserMilestones = {}, retestMs: BrowserMilestones = {};
-    if (active) t.after(() => t.diagnostic(JSON.stringify({ writer, checker, installed, approval, browserMs, retestMs, launches, calls })));
+    t.after(() => {
+      if (active || step) t.diagnostic(JSON.stringify({ writer, checker, installed, approval, browserMs, retestMs, launches, calls }));
+    });
     let release!: () => void, ready = false, cancelled = false, returned = false;
     const held = new Promise<void>(resolve => { release = resolve; });
     if (active) t.after(release);
     const app = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
-      if (active && scope === "clean") {
+      if (scope === "clean") {
         approval.dispatchMs = elapsed();
         try {
           const result = await checkBrowser(scope, signal, browserMs);
@@ -120,12 +123,15 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     }
     const signer = pages.get(member)!, other = pages.get(member === writer ? checker : writer)!;
     const tester = pages.get(checker)!;
+    step = "enrollment";
     await host.click("#start");
     await pages.get(writer)!.click("#join");
     await host.getByText(/joined. Waiting/).waitFor();
     await tester.click("#join");
+    step = "first approval";
     await tester.click("#allow");
     await tester.locator("#allow").waitFor({ state: "detached" });
+    step = "second approval";
     if (active) {
       approval.waitMs = elapsed();
       const allow = tester.locator("#allow");
@@ -134,8 +140,10 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
       const remaining = approvalLimit - (approval.visibleMs - approval.waitMs);
       assert.ok(remaining > 0);
       await allow.click({ timeout: remaining });
+      step = "retest";
       await dispatched;
       assert.ok(ready && !cancelled, "The retest did not finish before withdrawal");
+      step = "review";
       let compareMs = 0;
       const reviewMs = await compareStoppedCheck(browser, host, pages, writer, checker, reverse, "checker", writer, async () => {
         const original = await outcome(host);
@@ -175,6 +183,7 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
         assert.deepEqual(await outcome(host), original);
         assert.equal(await host.locator("#allow,#accept,#request").count(), 0);
       });
+      step = "report";
       const report = await outcome(host);
       assert.equal(report.phase, "stopped");
       assert.deepEqual([report.withdrawals, report.verifiedDeliveries, report.checks.missing], [1, 0, 1]);
@@ -188,11 +197,14 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
       assert.deepEqual(launches, ["clean", "workaround"]);
       assert.equal(calls, 4);
       assert.deepEqual(errors, []);
+      step = undefined;
       t.diagnostic(JSON.stringify({ writer, checker, installed, calls, launches, reviewMs, compareMs, returned, elapsedMs: Math.ceil(performance.now() - started) }));
       return;
     }
     if (claim) {
+      step = "claim";
       const reviewMs = await compareClaim(browser, host, pages, writer, checker, claim, dispatched);
+      step = "report";
       const report = await outcome(host);
       const launched = claim === "interrupted";
       assert.deepEqual(report.checkClaim, launched ? undefined :
@@ -205,10 +217,12 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
       assert.equal(actions.filter(action => action === "withdraw").length, 1);
       assert.equal(calls, 5);
       assert.deepEqual(errors, []);
+      step = undefined;
       t.diagnostic(JSON.stringify({ claim, calls, launches, reviewMs, elapsedMs: Math.ceil(performance.now() - started) }));
       return;
     }
     await tester.locator("#allow").waitFor();
+    step = "receipt";
     await signer.click(deny ? "#deny" : "#stop");
     let handoff = 0;
     if (outgoing) {
@@ -293,6 +307,7 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     assert.deepEqual(actions, counts);
     assert.deepEqual(localActions, localCounts);
     assert.equal(calls, 4);
+    step = "report";
     const report = await outcome(host);
     assert.equal(report.phase, "stopped");
     assert.equal(report.withdrawals, Number(!deny));
@@ -301,11 +316,13 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     assert.equal(report.verifiedDeliveries, 0);
     assert.doesNotMatch(JSON.stringify(report), /receipt|[a-f0-9]{64}/i);
     assert.equal(report.decisions.turns, calls);
+    step = "review";
     const comparison = await review.compare(browser, host, pages, writer, checker, reverse, scenario === "outgoing-writer");
     assert.deepEqual(actions, [...counts, "report", ...(comparison.matched ? ["playback"] : [])]);
     assert.deepEqual(localActions, localCounts);
     assert.deepEqual(launches, ["clean"]);
     assert.deepEqual(errors, []);
+    step = undefined;
     t.diagnostic(JSON.stringify({ scenario, member, installed, calls, verifyMs, comparison, elapsedMs: Math.ceil(performance.now() - started) }));
   });
 }
