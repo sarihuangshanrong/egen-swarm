@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -177,6 +177,10 @@ test("A single Jev diagnostic hides provider errors and distinguishes a complete
   let calls = 0;
   t.mock.method(globalThis, "fetch", async (_url: unknown, options: RequestInit) => {
     assert.equal(options.redirect, "error");
+    assert.equal(String(_url), "https://api.typesafe.ai/v1/systemone");
+    assert.equal(options.method, "POST");
+    assert.equal(new Headers(options.headers).get("authorization"), "Bearer synthetic-key");
+    assert.deepEqual(JSON.parse(String(options.body)), JSON.parse(readFileSync("docs/assets/jev-check.json", "utf8")));
     if (++calls === 1) return new Response("private-error", { status: 451 });
     return Response.json({ id: "private-diagnostic", model: "jev-1.14.0", usage: { input_tokens: 92, output_tokens: 7 },
       answers: { attention: { type: "choice", choice: "uncertain", confidence: 1,

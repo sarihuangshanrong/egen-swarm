@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { readerCases, readerCriteria } from "../web/reader-criteria.ts";
+import { summarizeReaders } from "../scripts/reader-observations.ts";
+
+const { criteria } = readerCriteria(en => en);
+function packet(count: number, language = "zh") {
+  const observations = readerCases.slice(0, count).map((name, i) => ({
+    case: name, width: 390, height: 810, elapsedMs: 10234, end: "done", prompted: false, firstError: null as string | null,
+    observations: Object.fromEntries(criteria(i).map(([key]) => [key, "correct"])),
+  }));
+  const slot = language === "zh" ? "12345678-1234-4234-8234-123456789012" : "abcdefff-1234-4234-b234-123456789012";
+  return { format: "egen.reader-observations.v1", language, slot, observations };
+}
+
+test("Compatible cumulative exports preserve first mistakes and interruptions exactly once", () => {
+  const full = packet(9);
+  const first = full.observations[0]!;
+  Object.assign(first.observations, { task: "missing", author: "incorrect", review: "incorrect" });
+  Object.assign(first, { firstError: "review", elapsedMs: 30002, end: "timeout" });
+  Object.assign(full.observations[1]!, { prompted: true, end: "hidden" });
+  const partial = packet(1, "en");
+  const early = structuredClone(full);
+  early.observations.length = 1;
+  early.observations[0]!.observations = Object.fromEntries(Object.entries(first.observations).reverse());
+  const files = [early, { ...full, observations: full.observations.slice(0, 2) }, full, full, partial];
+  const report = summarizeReaders(files);
+  assert.deepEqual(report, summarizeReaders(files.reverse()));
+  const { groups, ...totals } = report;
+  assert.deepEqual(totals, { files: 5, slots: 2, attempts: 10, partial: 1, unrecorded: 8,
+    incorrect: 2, missing: 1, prompted: 1, interrupted: 1 });
+  const zh = groups.filter(g => g.language === "zh");
+  assert.equal(zh.length, 9);
+  assert.equal(zh[0]!.over30s, 1);
+  assert.equal(zh[0]!.timeouts, 1);
+  assert.equal(zh[0]!.points.find(p => p.id === "review")!.firstInSession, 1);
+  assert.equal(zh[0]!.points.find(p => p.id === "author")!.firstInExample, 0);
+  assert.equal(zh[1]!.prompted, 1);
+  assert.equal(zh[1]!.earlierHint, 0);
+  assert.equal(zh[8]!.earlierHint, 1);
+  assert.doesNotMatch(JSON.stringify(report), /slot"|12345678|abcdefff|passed|verified/);
+});
+
+test("Reader reports keep different viewports, hints, silence and later misconceptions distinct", () => {
+  const one = packet(3);
+  const two = packet(3);
+  two.slot = "eeeeeeee-aaaa-4bbb-bbbb-abcdefabcdef";
+  const [first, second, third] = one.observations;
+  for (const key of Object.keys(first!.observations)) first!.observations[key] = "missing";
+  second!.width = 1280;
+  for (const row of [second!, third!]) {
+    row.firstError = "publication";
+    row.observations.publication = "incorrect";
+  }
+  const report = summarizeReaders([one, two]);
+  assert.equal(report.groups.length, 4);
+  assert.equal(report.groups.find(g => g.case === "mira")!.allOmitted, 1);
+  assert.equal(report.groups.find(g => g.width === 1280)!.attempts, 1);
+  const point = report.groups.find(g => g.case === "missing-opinion")!.points.find(p => p.id === "publication")!;
+  assert.deepEqual(point, { id: "publication", correct: 1, incorrect: 1, firstInExample: 1, firstInSession: 0, missing: 0 });
+});
+
+test("Contradictory histories cannot be replaced by the longest or latest export", () => {
+  const full = packet(9);
+  const early = packet(1);
+  for (const edit of [{ end: "hidden" }, { elapsedMs: 5 }, { width: 890 }, { prompted: true },
+    { observations: { ...early.observations[0]!.observations, decision: "missing" } }]) {
+    const changed = { ...early, observations: [{ ...early.observations[0], ...edit }] };
+    for (const inputs of [[full, changed], [changed, full]]) assert.throws(() => summarizeReaders(inputs), /Conflicting/);
+  }
+  assert.throws(() => summarizeReaders([full, { ...early, language: "en" }]), /Conflicting/);
+});
+
+test("Reader inputs reject unexpected fields, invalid dimensions and inconsistent answers", () => {
+  const good = packet(1);
+  const first = good.observations[0]!;
+  assert.throws(() => summarizeReaders([]));
+  for (const edit of [{ name: "private" }, { passed: true }, { language: "fr" }, { slot: "name" }, { format: "unknown" },
+    { observations: [] }, { observations: packet(9).observations.reverse() }]) {
+    assert.throws(() => summarizeReaders([{ ...good, ...edit }]), /Invalid/);
+  }
+  for (const edit of [{ note: "private" }, { width: 0 }, { height: 1.1 }, { elapsedMs: -5 }, { end: "timeout" },
+    { end: "aborted" }, { prompted: "yes" }, { case: "jules" }, { firstError: "publication" },
+    { observations: { ...first.observations, author: "wrong" } }, { observations: { ...first.observations, review: "incorrect" } },
+    { observations: { ...first.observations, author: "incorrect" }, firstError: "decision" },
+    { observations: { ...first.observations, note: "private" } }, { observations: {} }]) {
+    assert.throws(() => summarizeReaders([{ ...good, observations: [{ ...first, ...edit }] }]), /Invalid/);
+  }
+});
+
+test("The reader CLI exposes no raw paths or observations after a rejected import", t => {
+  const dir = mkdtempSync(join(tmpdir(), "egen-observer-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const run = () => spawnSync(process.execPath, ["scripts/review-readers.ts", dir], { encoding: "utf8" });
+  writeFileSync(join(dir, "a.json"), JSON.stringify(packet(1)));
+  writeFileSync(join(dir, "b.json"), JSON.stringify(packet(2)));
+  const ok = run();
+  assert.equal(ok.status, 0);
+  assert.equal(JSON.parse(ok.stdout).attempts, 2);
+  const unwanted = join(dir, "private-path.json");
+  for (const data of ["not-json", JSON.stringify({ ...packet(2), name: "private-value" }), " ".repeat(16385), null]) {
+    if (data === null) symlinkSync(join(dir, "b.json"), unwanted);
+    else writeFileSync(unwanted, data);
+    const rejected = run();
+    assert.equal(rejected.status, 1);
+    assert.equal(rejected.stdout, "");
+    assert.ok(!rejected.stderr.includes(dir));
+    assert.doesNotMatch(rejected.stderr, /private-|12345678/);
+    rmSync(unwanted);
+  }
+});

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -9,6 +9,7 @@ import { launchChrome } from "../../scripts/chrome.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { zcodeModel } from "../../src/magpie.ts";
 import { startOwners } from "../../scripts/owners.ts";
+import { readerKit } from "../../scripts/prepare-readers.ts";
 import { compareOwners, ownerField } from "../../scripts/owner-field.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
@@ -1276,6 +1277,12 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     const story = page.locator("#story");
     const next = page.locator(".reader>button.primary");
+    const saves: string[] = [];
+    const download = async () => {
+      const file = page.waitForEvent("download");
+      await page.locator(".reader>button").last().press("Enter");
+      saves.push(readFileSync(await (await file).path(), "utf8"));
+    };
     assert.ok(await fits());
     await page.locator("#language").press("Enter");
     assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "en" : "zh-CN");
@@ -1325,12 +1332,12 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       } else if (i === 1) await page.locator(".reader>button").last().press("Enter");
       else await page.locator("[data-value=correct]").evaluateAll(buttons => buttons.forEach(b => (b as HTMLButtonElement).click()));
       await next.press("Enter");
+      if (i < 2) await download();
     }
     assert.equal(await page.locator("details").count(), 9);
     assert.ok(await fits());
-    const file = page.waitForEvent("download");
-    await page.locator(".reader>button").press("Enter");
-    const raw = readFileSync(await (await file).path(), "utf8");
+    await download();
+    const raw = saves[2]!;
     assert.doesNotMatch(raw, /passed|verified|https?:|run-105|run\/42|Mira|Jules|Chrome|ZCode/);
     const data = JSON.parse(raw);
     assert.equal(data.language, lang);
@@ -1347,7 +1354,50 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.equal(three.end, "done");
     assert.equal(three.firstError, null);
     assert.equal(three.observations.decision, "correct");
+    assert.equal(unexpected.length, 0);
+    const dir = mkdtempSync(join(tmpdir(), "egen-reader-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const kit = readerKit();
+    for (const [filename, text] of Object.entries(kit)) writeFileSync(join(dir, filename), text);
+    const offline = await browser.newPage({ viewport: { width, height: 810 } });
+    await offline.context().setOffline(true);
+    offline.setDefaultTimeout(4000);
+    offline.on("pageerror", () => unexpected.push("script error"));
+    offline.on("request", r => { if (!r.url().startsWith("file:")) unexpected.push(r.method()); });
+    await offline.goto(pathToFileURL(join(dir, "reader-" + lang + ".html")).href);
+    await offline.locator(".reader>.primary").waitFor();
+    assert.equal(await offline.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
+    await offline.goto(pathToFileURL(join(dir, "observer.html")).href + "#" + lang);
+    const choose = async (...samples: string[]) => offline.setInputFiles("#files", samples.map((text, i) => ({
+      name: "local-" + i + ".json", mimeType: "application/json", buffer: Buffer.from(text),
+    })));
+    const good = async () => {
+      await choose(raw, ...saves);
+      await offline.locator(".totals").waitFor();
+      assert.deepEqual(await offline.locator(".totals b").allTextContents(), ["1", "9", "2", "12"]);
+      assert.match(await offline.innerText(".firstFact"), /Jules/);
+    };
+    await good();
+    await offline.locator("summary").first().press("Enter");
+    assert.match(await offline.innerText(".focus"), /Jules/);
+    assert.ok(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await offline.click("#language");
+    assert.equal(await offline.locator("#sessions details").count(), 9);
+    assert.doesNotMatch(await offline.innerText("main"), new RegExp(data.slot));
+    const conflict = JSON.parse(saves[0]!);
+    conflict.observations[0].firstError = "author";
+    await choose(raw, JSON.stringify(conflict));
+    await offline.locator("#message").filter({ hasText: /disagree|冲突/ }).waitFor();
+    assert.equal(await offline.locator(".totals, #sessions details").count(), 0);
+    await good();
+    await choose(JSON.stringify({ ...data, note: "private-note" }));
+    await offline.locator("#message").filter({ hasText: /Invalid|未通过/ }).waitFor();
+    assert.doesNotMatch(await offline.innerText("main"), /private-note/);
+    assert.equal(await offline.locator(".totals, #sessions details").count(), 0);
+    await good();
+    await offline.click("#clear");
+    assert.equal(await offline.locator(".totals, #sessions details").count(), 0);
     assert.deepEqual(unexpected, []);
-    t.diagnostic("Nine scripted observations in " + Math.round(performance.now() - start) + " ms");
+    t.diagnostic("Nine scripted observations and offline review in " + Math.round(performance.now() - start) + " ms");
   });
 }

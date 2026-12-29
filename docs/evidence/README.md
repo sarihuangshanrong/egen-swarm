@@ -7350,3 +7350,53 @@ because the probe expected only GET requests. Checking the action
 showed two local state reads on the desk during the retest. Both
 review pages remained offline after loading. All three screens fit.
 No external account, private folder or independent reader took part.
+
+### How many observations did the downloads contain?
+
+The [cumulative control](../../test/reader-observations.test.ts)
+used one initial observation, two observations, nine observations,
+a duplicate of the last export and one observation in a second
+language. Adding five files gave 22 observations, eight wrong
+points and four omissions. Matching cumulative prefixes produced
+ten observations, two wrong points and one omission. The second
+session left eight examples unrecorded. The first error was the
+reviewer's contribution even though the author's name appeared
+earlier on the form. Reversing file order preserved the summary.
+
+The tests rejected changed earlier answers and times, inconsistent
+first mistakes, a missing case, a premature timeout, extra fields,
+a claim of success and a language change within a slot. The CLI
+rejected unexpected text, oversized files and a symbolic link without
+printing the input path, identifier or partial summary.
+
+The initial offline Chrome test failed in both languages because its
+test harness tried opening a second page in a single-page context.
+A new isolated offline context passed on Node 26 in 1,520 and 1,023 ms,
+then on Node 22 in 6,568 and 3,186 ms. After highlighting the first
+mistaken fact, the final retests used the following times.
+
+| Runtime | English 1280 px, ms | Chinese 320 px, ms |
+| --- | ---: | ---: |
+| Node 22.19.0 | 1,300 | 1,256 |
+| Node 26.15.0 | 1,650 | 1,235 |
+
+Each completed retest used the browser's first, second and final
+downloads and a copy of the final file. All nine examples counted
+once. All twelve omitted points and both incorrect points remained
+visible. Conflict and invalid-field probes cleared the previous
+results, and a fresh selection recovered them without network access.
+A separate two-language layout probe with five synthetic files,
+including errors in the second session, measured 613 ms before and
+1,115 ms after the highlight. All twelve widths and language
+combinations fit on each run. No independent reader was involved.
+No new model call, charge, demo launch or verified delivery occurred.
+There is no new per-delivery cost.
+
+The manual [Jev request body](../assets/jev-check.json) matched the
+application's synthetic handoff with a mocked fetch on both runtimes.
+A separate curl check used a temporary test key and loopback endpoint.
+It sent one POST apiece for simulated 200, 451 and 307 responses and
+followed no redirects. The paired plan listed ZCode and a configured
+Jev key, with no configured per-request rate. The seven remaining
+integration requests do not authorize a matched experiment. The last
+observed live Jev response remains HTTP 451.

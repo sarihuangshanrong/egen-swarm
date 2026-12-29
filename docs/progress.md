@@ -1259,6 +1259,14 @@ Retest Both [archive checks](evidence/README.md#did-the-owner-checks-survive-bot
 
 Gap The cause of the earlier timeouts and device version failure remains open. No independent owner or reader results were produced. The matched Jev comparison still requires access, pricing and separate authorization.
 
+Observed Five cumulative reader downloads overstated the observation count by twelve and multiplied the reported errors by four.
+
+Decision Accept exact cumulative extensions in either order. Reject contradictory originals, keep incomplete sessions visible and separate the first misunderstanding from other omissions and mistakes. Bundle the reader and observer pages for use without a server.
+
+Retest The [offline import](evidence/README.md#how-many-observations-did-the-downloads-contain) reproduced ten observations across two anonymous slots and kept eight unrecorded examples separate. Both runtimes also verified the manual Jev body offline.
+
+Gap The organizer has no participants available yet. A slot cannot establish first exposure or independent ownership. No live Jev access or matched comparison was established. Previous timeout and version risks remain open.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

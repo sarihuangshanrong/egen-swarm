@@ -253,7 +253,10 @@ attention. In the two-client exercise, each agent decides whether to volunteer.
 Select **Where it stopped** to see a revised draft that never received a final review.
 For a [30-second review](docs/acceptance.md#running-the-30-second-review), give a
 new reader the direct link `/review#en-reader` before showing the walkthrough.
-The observer can compare missed evidence and mistaken conclusions on the same device.
+For a session without a server run `npm run prepare:readers`. Open the
+English or Chinese reader page and keep the observer page separate.
+The observer can compare omitted evidence and mistaken conclusions across
+sessions without uploading answers.
 In **ZCode volunteering · fixed script** you can also see what happened when nobody took the check. [Ten recorded attempts](docs/evidence/README.md#did-the-installed-agents-change-the-sentence)
 used real volunteer decisions, a fixed task and automated approvals on one Mac.
 A separate [transfer comparison](docs/evidence/README.md#did-all-transfer-judgments-finish)

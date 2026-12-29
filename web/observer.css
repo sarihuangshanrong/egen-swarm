@@ -1,0 +1,28 @@
+.observer{max-width:1000px;padding-top:clamp(24px,6vh,66px)}
+.observer>p{max-width:68ch}
+.observer h1{text-wrap:balance}
+.observer #summary{margin:24px 0}
+.observer .totals{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #30496a;border-radius:16px;background:linear-gradient(120deg,#13283e,#121934);margin-bottom:16px}
+.observer .totals div{padding:16px}
+.observer .totals b{font-size:28px;color:var(--mint);font-variant-numeric:tabular-nums}
+.observer .totals p,.observer details p{font-size:14px}
+.observer .totals div:nth-child(n+3) b{color:var(--amber)}
+.observer .firstFact{margin-top:16px;padding:16px;border-radius:14px;background:linear-gradient(110deg,#2d2426,#15192a);border:1px solid #735447}
+.observer .firstFact small{color:var(--amber)}
+.observer .firstFact strong{display:block;margin:6px 0}
+.observer .firstFact p{font-size:13px}
+.observer h2{margin:30px 0 12px;font-size:19px}
+.observer details{padding:16px;border:1px solid var(--line);background:#0d1726;border-radius:14px;margin:10px 0}
+.observer summary{font-size:16px}
+.observer summary span{display:block;color:var(--muted);margin-top:4px;font-size:13px;font-weight:400}
+.observer details p{margin-top:8px}
+.observer .point{border-top:1px solid var(--line);padding:12px 0 2px;margin-top:12px}
+.observer .point p{display:flex;gap:6px 14px;flex-wrap:wrap}
+.observer .risk{color:var(--amber)}
+.observer .focus{border-left:2px solid var(--amber);padding:4px 13px;color:var(--text);margin-top:12px}
+@media(max-width:620px){
+ .observer .totals{grid-template-columns:repeat(2,1fr)}
+ .observer .totals div{padding:10px 14px}
+ .observer .actions{justify-content:start}
+ .observer details{padding:12px}
+}

@@ -1215,6 +1215,15 @@ Feature: Finding work and keeping commitments without a lead
     And the local record preserves interruptions without any private discussion
     And no decision or owner attestation is made
 
+  @ES-09 @ES-21
+  Scenario: An observer saves the same review more than once
+    Given an early explanation with two errors and a later interrupted explanation
+    When the observer selects matching cumulative downloads together
+    Then each recorded example counts once in its language and viewport
+    And the first error in the session stays distinct from later errors and omissions
+    And conflicting early answers clear the report without revealing the files
+    And no report certifies participant identity or independent understanding
+
   @ES-05 @ES-06 @ES-09
   Scenario: A concrete invitation leaves the check voluntary
     Given two enrolled agents can take a fresh installation check

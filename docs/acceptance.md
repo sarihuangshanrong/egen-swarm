@@ -302,6 +302,24 @@ time and available token counts. A rejection has no model decision.
 The [initial access check](evidence/README.md#did-jev-return-a-decision)
 stopped on HTTP 451. Check access with the provider before repeating it.
 
+For an authorized manual check on a Mac with `jev_api_key` in the
+project `.env`, use the [same synthetic request](assets/jev-check.json).
+Run the whole pipeline from the repository root. It sends the header
+through standard input, disables user curl settings and does not follow
+redirects or retry. Running this command instead of the Node probe
+uses one potentially billable request. Do not run both for one check.
+
+```sh
+node --env-file=.env -e 'console.log("Authorization: Bearer " + process.env.jev_api_key.trim())' | \
+  curl -q -sS --max-time 5 --retry 0 -H @- -H 'Content-Type: application/json' \
+  --data-binary @docs/assets/jev-check.json -w '\nHTTP %{http_code}\n' \
+  https://api.typesafe.ai/v1/systemone
+```
+
+Inspect the HTTP status and `answers.attention.choice` locally.
+Expect 200 and `wait`. A rejected response has no usable decision.
+Do not share the key, headers or complete provider response.
+
 The Jev indicator checks key presence only. Local decisions need no key.
 For an authorized paid test, start with `EGEN_ENABLE_JEV=1 npm run desk`,
 select the filter before connecting and confirm the macOS dialog. Each
@@ -1176,14 +1194,38 @@ omitted or mistaken. Flag hints separately. For multiple mistakes
 choose the first one the reader made. For silence mark every point
 omitted. Do not coach between examples.
 
-After each example save an optional cumulative JSON locally. Keep the
-longest export for each anonymous slot to avoid double counting. The
+To run entirely from disk, use `npm run prepare:readers`. The command
+prints a new private local directory. Start with `reader-en.html` or
+`reader-zh.html`. Keep `observer.html` on the observer's computer.
+No model key, room, web server or account access is needed.
+
+After each example save an optional cumulative JSON locally. Keep all
+exports in a dedicated folder. The
 file contains viewport size, reading time, end condition, language,
 case and fixed observation codes. It has no names, voices or free text.
 Reading time excludes the subsequent oral response. Reloading clears
 unsaved observations. Keep these files outside the repository and
 separate from room evidence. They cannot attest to identity or
 independence, and the page never awards a pass.
+
+Open `observer.html` and select those files together, up to 500 files
+and 16 KiB each. For JSON output run `npm run review:readers -- <folder>`.
+Both views use the same [checks](../scripts/reader-observations.ts).
+An export can extend a session only when the earlier answers, time,
+language, viewport and hints agree. A conflict rejects the batch.
+Investigate the originals privately before using any aggregate.
+A new slot after a reload does not establish a new participant.
+
+Compare recorded examples, omitted facts and specific errors separately.
+An unfinished session leaves unrecorded cases. An unanswered question
+can leave every fact omitted. Each example keeps its own first error.
+The first mistake in a session is counted only once, even when a later
+example was read on a different screen. Earlier hints stay visible on
+later examples. The highlighted fact is one of the most frequent first
+mistakes within a single language, viewport, example and criterion.
+The timer and observed elapsed time are separate. Even a normal browser
+timer can fire just after 30 seconds. Counts include all interrupted,
+prompted and over-time records. Review them before drawing conclusions.
 
 After all nine examples expand each line with the observer to check
 the first misunderstanding and remaining gaps. Compare the pending

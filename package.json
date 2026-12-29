@@ -77,6 +77,8 @@
     "upgrade:room": "node scripts/upgrade-room.ts",
     "test:recovery": "node --test test/e2e/recovery.test.ts",
     "measure": "node scripts/measure.ts",
+    "prepare:readers": "node scripts/prepare-readers.ts",
+    "review:readers": "node scripts/review-readers.ts",
     "review:owners": "node scripts/review-owners.ts",
     "compare:owners": "node scripts/compare-owners.ts",
     "owners": "node scripts/owners.ts",

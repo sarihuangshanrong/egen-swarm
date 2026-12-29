@@ -4448,3 +4448,26 @@ with both Node versions, two browser files at a time and the original
 No client choice, model submission, demo check or delivery belongs
 to this startup test. Report no price per delivery. Startup time
 alone cannot establish why the release rehearsal timed out.
+
+### Can an observer count explanations without counting downloads?
+
+The existing reader saves a cumulative file after each observation.
+Use a synthetic first answer with one omission and two misconceptions,
+a second answer after a hint and interruption and a full nine-case
+export from the same slot. Add an exact repeat and an incomplete
+second slot in the other language. Compare counting each file with
+merging exact prefixes. Require the same result in any file order.
+Keep the first wrong point distinct from the remaining errors. Keep
+missing points, late records, hidden tabs and hints visible. Group
+by the recorded language and viewport at each example. Never infer
+people or successful independent comprehension from slot counts.
+
+Try conflicting early answers, a different language in one slot,
+a missing case, an incorrect first-error pointer, a premature timeout,
+unknown fields and a purported pass. Require a clear rejection with
+no previous results, identifiers or private strings. Package the reader
+and observer views for use from disk. In Chrome check both languages,
+320 and 1280 pixels, real browser-generated cumulative exports and
+no unexpected network traffic. Allow 30 seconds per automated session
+with a controlled reading clock. No model call, launch, verified
+delivery or cost per delivery belongs to these offline checks.

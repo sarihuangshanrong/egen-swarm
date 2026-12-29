@@ -49,7 +49,8 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
     zcode: [JSON.parse(read("docs/evidence/2026-12-29-zcode-rooms.json").toString())],
   };
   const review = read("web/review.ts").toString()
-    .replace('import { readerSession } from "./reader.ts";', () => snapshot ? "" : read("web/reader.ts").toString())
+    .replace('import { readerSession } from "./reader.ts";', () => snapshot ? "" : read("web/reader.ts").toString()
+      .replace('import { readerCases, readerCriteria } from "./reader-criteria.ts";', () => read("web/reader-criteria.ts").toString()))
     .replace('import { releaseDecision } from "./decision.ts";', () => decision)
     .replace('import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";',
       () => read("scripts/owner-observations.ts").toString());
