@@ -1,5 +1,6 @@
 export const readerCases = ["mira", "jules", "missing-opinion", "pending", "withdrawn", "missing-receipt", "accepted", "atlas", "flora",
-  "paused", "retested", "unclaimed", "no-retest-claim", "awaiting-approval", "claim-stopped", "reverse-stopped", "launch-unresolved"] as const;
+  "paused", "retested", "unclaimed", "no-retest-claim", "awaiting-approval", "claim-stopped", "reverse-stopped", "launch-unresolved",
+  "expiry-pair", "reverse-expiry-pair"] as const;
 
 export function readerCriteria(tr: (en: string, zh: string) => string) {
   const split = readerCases.indexOf("paused");
@@ -9,9 +10,24 @@ export function readerCriteria(tr: (en: string, zh: string) => string) {
     tr("Local acceptance", "本机验收"), "Atlas", "Flora", tr("Before the invitation", "邀请复测前"),
     tr("Approved retest", "已批准复测"), tr("Unclaimed first check", "首次检查无人认领"),
     tr("Unclaimed retest", "复测无人认领"), tr("Awaiting a signed reply", "等待签名回复"),
-    tr("Stop after Mira’s claim", "Mira 认领后停止"), tr("Stop after Jules’s claim", "Jules 认领后停止"), tr("Result unresolved", "结果未明")];
+    tr("Stop after Mira’s claim", "Mira 认领后停止"), tr("Stop after Jules’s claim", "Jules 认领后停止"), tr("Result unresolved", "结果未明"),
+    tr("Two saves · Mira tests", "两份记录 · Mira 检查"), tr("Two saves · Jules tests", "两份记录 · Jules 检查")];
   function criteria(i: number): [string, string][] {
     const id = readerCases[i];
+    if (id === "expiry-pair" || id === "reverse-expiry-pair") {
+      const [writer, checker] = id === "expiry-pair" ? ["Jules", "Mira"] : ["Mira", "Jules"];
+      return [
+        ["review", tr(checker + " challenged " + writer + "’s draft after first use failed offline.",
+          checker + " 发现首次断网启动失败，质疑了 " + writer + " 的初稿。")],
+        ["evidence", tr("Both saves and the objection refer to one check, run/42.",
+          "两份记录和质疑引用的是同一次检查 run/42。")],
+        ["claim", tr(checker + " volunteered for the retest. It never started.", checker + " 认领了复测，复测始终没有启动。")],
+        ["expiry", tr("The reply window expired while the room remained open.", "签名回复过期时，房间仍然开放。")],
+        ["withdrawal", tr("A later withdrawal stopped the room.", "后来所有者撤回授权，房间才停止。")],
+        ["decision", tr("Offline use after setup remains unverified. Keep the draft on hold.",
+          "设置后能否离线使用仍未证实，应暂缓验收。")],
+      ];
+    }
     if (id === "no-retest-claim" || id === "awaiting-approval" || id === "claim-stopped"
       || id === "reverse-stopped" || id === "launch-unresolved") {
       const writer = id === "reverse-stopped" ? "Jules" : "Mira";

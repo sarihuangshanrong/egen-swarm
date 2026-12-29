@@ -141,7 +141,7 @@ test("Single timed examples stay independent from each other and the original ni
   const { standard, samples } = readerCriteria(en => en);
   assert.equal(standard.length, 9);
   assert.deepEqual(samples, ["paused", "retested", "unclaimed", "no-retest-claim", "awaiting-approval",
-    "claim-stopped", "reverse-stopped", "launch-unresolved"]);
+    "claim-stopped", "reverse-stopped", "launch-unresolved", "expiry-pair", "reverse-expiry-pair"]);
   const singles = samples.map((name, i) => {
     const item = packet(1);
     item.format = "egen.reader-sample.v1";
@@ -159,9 +159,23 @@ test("Single timed examples stay independent from each other and the original ni
   const list = [packet(1), packet(9), ...singles, ...singles];
   const report = summarizeReaders(list);
   assert.deepEqual(report, summarizeReaders(list.reverse()));
-  assert.deepEqual([report.slots, report.partial, report.attempts, report.unrecorded], [9, 0, 17, 0]);
+  assert.deepEqual([report.slots, report.partial, report.attempts, report.unrecorded], [11, 0, 19, 0]);
   const groups = report.groups.slice(9);
-  assert.deepEqual(groups.map(g => g.firstReading!.attempts), [1, 0, 0, 1, 1, 1, 1, 1]);
+  assert.deepEqual(groups.map(g => g.firstReading!.attempts), [1, 0, 0, 1, 1, 1, 1, 1, 1, 1]);
+  for (const input of singles.slice(8)) {
+    const row = input.observations[0]!;
+    const { evidence, ...other } = row.observations;
+    assert.equal(evidence, "correct");
+    for (const change of [{ observations: other }, { case: "expiry" }, { firstError: "evidence" }]) {
+      assert.throws(() => summarizeReaders([{ ...input, observations: [{ ...row, ...change }] }]), /Invalid/);
+    }
+    const errors = { ...row.observations, evidence: "incorrect", expiry: "incorrect", withdrawal: "missing" };
+    const changed = { ...input, observations: [{ ...row, observations: errors, firstError: "expiry" }] };
+    const counts = summarizeReaders([changed, changed]);
+    assert.deepEqual([counts.attempts, counts.incorrect, counts.missing], [1, 2, 1]);
+    assert.equal(counts.groups[0]!.points.find(p => p.id === "expiry")!.firstInSession, 1);
+    assert.throws(() => summarizeReaders([input, changed]), /Conflicting/);
+  }
   assert.equal(groups[0]!.firstReading!.points.find(p => p.id === "pause")!.incorrect, 1);
   assert.equal(groups[0]!.points.find(p => p.id === "pause")!.firstInSession, 1);
   assert.equal(summarizeReaders([packet(2), ...singles]).unrecorded, 7);

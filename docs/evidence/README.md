@@ -2679,6 +2679,59 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Can the observer score a repeated citation before explaining it?
+
+[Protocol](../product/evaluation.md#can-a-reader-distinguish-two-saves-from-two-launches) ·
+[Private setup](../acceptance.md#reviewing-one-invitation-outcome)
+
+At 6c4723d the observer offered eight standalone examples. The
+[Jules draft](../../web/expiry-boundary.json) already had a guided
+explanation. It disclosed the answer before timing. Three browser
+checks expected ten links and found eight. The offline list check
+also failed. We added this pair and the [Mira draft](../../web/expiry-mira-draft.json)
+from the same two installed rehearsals described below. Each
+question shows one scripted room. Both reference the first launch
+in the objection and in each save. Their shared provenance comes
+from the capture, never a match on the reference alone.
+
+The list and three existing browser tests then passed. Four
+expanded browser tests opened all ten examples, changed language
+twice, entered synthetic marks and reloaded duplicate downloads.
+They took 2,271 and 2,026 ms in English and Chinese at 1,280 px,
+2,067 and 2,003 ms at 320 px. These tests checked the evidence and
+used an 840-pixel height. They missed a shorter screen failure.
+
+| 320 by 680, card bottom in pixels | Jules draft | Mira draft |
+| --- | --- | --- |
+| English, first layout | 700 | 722 |
+| Chinese, first layout | 628 | 628 |
+| English, shorter question | 651 | 651 |
+| Chinese, shorter question | 608 | 608 |
+
+The stricter English test failed before the layout change. We kept
+both saves and shortened the question and spacing. All twelve
+combinations now fit, including 390 by 844 and 1,280 by 840.
+Opening the example and entering the reading took 54–101 ms.
+No reader response time was measured.
+
+Both narrow tests then failed when only the new examples switched
+to a shorter viewport. The observer groups by screen size before
+case number. The test selected a different case by row position.
+Matching on the visible case label fixed both. The ten-example
+loops took 2,235 and 2,081 ms at desktop width, 2,166 and 2,140 ms
+at phone width in English and Chinese respectively. Each loaded
+twenty files as ten attempts with twelve mistaken and 44 omitted
+points. A simulated double count and mistaken expiry remained
+distinct from an omitted withdrawal. The first error survived and
+the prompted example stayed outside the unaided results.
+
+These checks observed no network traffic or page errors. There
+were no human readers, new launches, verified deliveries, provider
+requests or model charges. Cost per verified delivery is undefined.
+
+Full development acceptance took 289,730 ms. All 562 offline,
+41 CLI and 121 browser tests passed without skips or cancellations.
+
 ## Can a recipient check both moments without the original files?
 
 [Protocol](../product/evaluation.md#does-the-second-reader-still-see-the-original-work) ·

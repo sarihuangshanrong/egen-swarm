@@ -5748,6 +5748,39 @@ actions, missing results, language changes, narrow screens, offline
 navigation and zero provider calls. Keep independent comprehension and
 cost per accepted delivery unmeasured.
 
+### Can a reader distinguish two saves from two launches?
+
+Count timed examples and inspect what a new reader sees before the
+clock starts. Compare with the guided expiry story, which explains
+the answer. Use two separately recorded rooms in opposite member
+orders. Give each first-time reader one room, two saves and 30 seconds.
+Show the draft, challenge, evidence reference, volunteer, room state
+and retest status. Hide the guide, scores and other outcomes. Fail if
+the reader must infer room identity from names or timing.
+
+In English and Chinese check the first viewport at 320 by 680 and
+1,280 by 840. Retain the original nine-example series and eight
+single links. Test per-point omissions and mistakes, the first
+mistake when several occur, a prompted or interrupted answer and
+the same exports loaded twice. Reject an invented case or missing
+point. Use synthetic marks only. No network, room actions, paid
+requests or human comprehension claims.
+
+### Can a pre-launch stop coexist with an accepted result?
+
+Start with both orders from the recorded ten device cases. Add a
+withdrawn-check marker to an accepted delivery for each scope. Mix a
+denial and a withdrawal, change the scope and remove the withdrawal
+count. Repeat without a public claim to cover older records. Reject
+contradictory rows before totalling deliveries, in the CLI and both
+browser languages. Keep a second owner's withdrawal, a withdrawal
+after expiry with no marker and a late stop after dispatch. An
+admission withdrawal alone does not prove which check was pending.
+
+Re-read all public outcome rows and the two recorded pairs. Allow five
+seconds per import. No provider requests, room actions or invented
+evidence in the public archive. Preserve all failures.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

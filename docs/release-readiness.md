@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- The [offline reader kit](acceptance.md#reviewing-one-invitation-outcome)
+  adds two 30-second examples. Each follows one scripted room
+  from an expired retest reply to withdrawal. Use the new reader
+  and observer together. Earlier versions only know examples 1–8.
+  Keep the guided replay for the debrief.
+
 - After a withdrawal during a check, **Compare with room record**
   reads the public steps once. You can switch languages or clear
   the room while waiting. A single attribution difference points

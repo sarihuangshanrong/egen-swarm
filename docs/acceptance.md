@@ -1824,7 +1824,7 @@ the original record order regardless of which test was available.
 
 Use this instead of the nine-example session when the first thing
 you want to measure is a reader's understanding of an invitation.
-Each person sees one state. The [walkthrough](#pausing-before-a-retest)
+Each person sees one case. The [walkthrough](#pausing-before-a-retest)
 contains the other outcomes, so save it for the debrief.
 
 Run `npm run prepare:readers`. Keep `reader-en.html`, `reader-zh.html`
@@ -1846,6 +1846,19 @@ Chinese replace `en` with `zh`. The number stays the same.
 | `/review#en-sample-6` | The same room stopped before Mira launched the retest. A new test needs fresh permission. |
 | `/review#en-sample-7` | Mira challenged Jules’s draft. Jules claimed the retest. Again the room stopped before launch. |
 | `/review#en-sample-8` | Mira started the retest. Find the original receipt before retrying. No result confirms whether offline use worked after setup. |
+| `/review#en-sample-9` | Jules wrote the draft. Mira challenged it after the failed first launch and volunteered to retest. Both saves refer to one check. The reply expired while the room was open. Withdrawal stopped the room before a retest. |
+| `/review#en-sample-10` | Mira wrote the draft. Jules checked, challenged and volunteered. The same sequence occurred in a separate scripted room. |
+
+For 9 and 10, give each person only one case. Do not show the
+[guided example](#compare-expiry-with-withdrawal) first. The
+recording establishes that both saves in the selected example
+came from the same room. This cannot be inferred from matching
+names or reference numbers across arbitrary files. Ask the neutral
+question below. Score the challenge, the shared check, the volunteer
+and missing launch, the expiry, the withdrawal and the acceptance
+decision separately. A missing detail is distinct from a mistaken
+explanation. Leave the draft on hold until the retest has evidence.
+These two cases need the current reader and observer together.
 
 Examples 4–8 show one moment apiece from the [scripted retest
 comparison](#reading-a-stopped-collaboration). The original check

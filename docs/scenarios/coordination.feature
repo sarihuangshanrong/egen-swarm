@@ -1730,6 +1730,16 @@ Feature: Finding work and keeping commitments without a lead
     And the timeline still contains the earlier draft and invitation
 
   @ES-05 @ES-06 @ES-07 @ES-09 @ES-14 @ES-20
+  Scenario: A reader sees two saves of one room before the guided explanation
+    Given the same first launch appears in an objection and two saved outcomes
+    When the observer privately chooses either member order for a timed reading
+    Then the reader sees the two room states and the same evidence reference
+    And neither a second launch nor a verified revision appears
+    And the scoring guide stays hidden until the reader hands back the screen
+    When the observer records a mistaken second launch and an omitted withdrawal
+    Then both marks survive export and duplicate downloads count once
+
+  @ES-05 @ES-06 @ES-07 @ES-09 @ES-14 @ES-20
   Scenario: One reader sees only one moment in the retest
     Given an observer chose the pending claim privately
     When a first-time reader opens the timed example

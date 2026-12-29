@@ -1851,7 +1851,15 @@ Retest [The recipient comparison](evidence/README.md#can-a-recipient-check-both-
 
 Gap The example explains the answer. It cannot measure what someone knew on first sight. Separate owners, authorized priced comparisons and independent readers are still needed.
 
-Next Check that an observer can score an unaided explanation of expiry, withdrawal and one shared citation without showing the guided answer first. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The guided pair gave away the repeated launch count. None of eight standalone examples could score the two saves.
+
+Decision Offer one room in either member order. Ask a neutral question and let an observer code six points only after the explanation.
+
+Gap The first browser assertions missed the end of the English status card at 320 by 680. Mixed viewport heights also invalidated a positional test assumption.
+
+Retest [Both timed examples](evidence/README.md#can-the-observer-score-a-repeated-citation-before-explaining-it) fit all twelve layouts. Four scripted observer sessions retained mistakes and omissions without adding attempts for repeated downloads. No human comprehension has been measured.
+
+Next Check whether a withdrawal or denial of a pending check can conflict with a saved delivery. Preserve legitimate stops after launch, expiry or another owner's withdrawal. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

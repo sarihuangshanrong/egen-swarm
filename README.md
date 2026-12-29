@@ -325,6 +325,8 @@ sessions without uploading answers. To test a [single decision](docs/acceptance.
 open `observer.html` privately. Choose one of eight examples and
 show only the new tab. Can a first-time reader tell whether the
 agents have been asked, who volunteered and what remains untested?
+Choose example 9 or 10 before showing the guided expiry replay.
+Can the reader tell how many checks ran and when the room stopped?
 In **ZCode volunteering · fixed script** you can also see what happened when nobody took the check. [Ten recorded attempts](docs/evidence/README.md#did-the-installed-agents-change-the-sentence)
 used real volunteer decisions, a fixed task and automated approvals on one Mac.
 A separate [transfer comparison](docs/evidence/README.md#did-all-transfer-judgments-finish)

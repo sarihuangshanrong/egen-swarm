@@ -23,6 +23,22 @@ import { checkBrowser, type BrowserCheck } from "./desk-browser.ts";
 
 const read = (path: string) => readFileSync(resolve(import.meta.dirname, "../" + path));
 const digest = (text: string) => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
+// Only these recorded exercises have known provenance across saves.
+function expiryPair(path: string, writer: 0 | 1) {
+  const checker = 1 - writer;
+  const rows = summarizeOutcomes(JSON.parse(read(path).toString())).trials;
+  const [before, after] = rows;
+  if (rows.length !== 2 || !before || !after || before.elapsedMs >= after.elapsedMs
+    || before.phase !== "check" || before.exercise?.expiredCheck !== "workaround"
+    || after.phase !== "stopped" || after.withdrawals !== 1 || rows.some(r =>
+      r.origin !== "scripted" || r.decisions.turns !== 4 || r.decisions.failed || r.decisions.cancelled
+      || r.inference.attempts || r.verifiedDeliveries || r.contributors?.draft !== writer
+      || r.contributors.challenge !== checker || r.contributors.clean !== checker || r.checkClaim?.member !== checker
+      || r.checkClaim.scope !== "workaround" || r.checks.clean.observed !== "run/42"
+      || r.checks.clean.started !== 1 || r.checks.workaround.started || r.checks.missing !== 1)) throw new Error("Unexpected expiry recording");
+  return rows;
+}
+
 // The requester can inspect downloads in a separate, network-free tab.
 // The authenticated download embeds one validated projection in place of
 // the public examples. Neither form includes the live room or signer state.
@@ -33,19 +49,8 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
     rooms: summarizeOutcomes(JSON.parse(read("web/reader-rooms.json").toString())).trials,
     attention: attentionReview(read),
     disagreements: historyReview(read),
-    expiry: (() => {
-      const rows = summarizeOutcomes(JSON.parse(read("web/expiry-boundary.json").toString())).trials;
-      const [before, after] = rows;
-      if (rows.length !== 2 || !before || !after || before.elapsedMs >= after.elapsedMs
-        || before.phase !== "check" || before.exercise?.expiredCheck !== "workaround"
-        || after.phase !== "stopped" || after.withdrawals !== 1 || rows.some(r =>
-          r.origin !== "scripted" || r.decisions.turns !== 4 || r.decisions.failed || r.decisions.cancelled
-          || r.inference.attempts || r.verifiedDeliveries || r.contributors?.draft !== 1
-          || r.contributors.challenge !== 0 || r.contributors.clean !== 0 || r.checkClaim?.member !== 0
-          || r.checkClaim.scope !== "workaround" || r.checks.clean.observed !== "run/42"
-          || r.checks.workaround.started || r.checks.missing !== 1)) throw new Error("Unexpected expiry recording");
-      return rows;
-    })(),
+    expiry: expiryPair("web/expiry-boundary.json", 1),
+    otherExpiry: expiryPair("web/expiry-mira-draft.json", 0),
     claims: (() => {
       const packet = JSON.parse(read("docs/evidence/2026-12-29-check-claims.json").toString());
       reviewedField(packet);

@@ -381,6 +381,17 @@ body[data-snapshot] .actions{display:none}
 .claimMoments:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#b8c8df}
 .claimMoments button{font-size:13px;padding:7px 12px;border-radius:18px}
 .claimMoments [aria-pressed=true]{background:#9deedc;color:#071427}
+.expiryStates{margin-bottom:12px}
+.expiryStates small,.expiryStates code{color:#a5c5ef}
+.expiryStates h2{margin:6px 0;font-size:clamp(18px,2vw,25px);line-height:1.25}
+.expiryStates>div{padding:9px 12px;margin-top:8px;border-left:2px solid var(--mint);background:#08152399;border-radius:0 8px 8px 0}
+.expiryStates>div+div{border-color:var(--amber)}
+.expiryStates b,.expiryStates code{font-size:12px}
+@media(max-width:380px){
+ .expiryStates>div{padding:6px 9px;margin-top:6px}
+ .expiryStates{margin-bottom:8px}
+}
+.expiryStates p{color:var(--text);font-size:14px;margin:1px 0}
 .claimStatus{padding-bottom:18px;border-bottom:1px solid #345d68;margin-bottom:16px}
 .claimStatus small{color:#ffce98}
 .claimProof code{display:inline-block;color:#a5c5ef;font-size:12px;margin-left:6px}

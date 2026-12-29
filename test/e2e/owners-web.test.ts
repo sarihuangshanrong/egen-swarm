@@ -2176,7 +2176,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
   });
 }
 
-for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
+for (const [lang, width] of [["en", 1280], ["zh", 1280], ["zh", 320], ["en", 320]] as const) {
   test("Single first reading from the offline observer / " + lang + " / " + width, { timeout: 30_000 }, async t => {
     const dir = mkdtempSync(join(tmpdir(), "egen-single-reader-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -2194,17 +2194,18 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
     await observer.goto(pathToFileURL(join(dir, "observer.html")).href + "#" + lang);
     const links = observer.locator("#openings a");
     await links.first().waitFor();
-    assert.equal(await links.count(), 8);
+    assert.equal(await links.count(), 10);
     assert.ok(await links.last().evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
     await fit(observer);
     const files: string[] = [];
     for (const [i, name] of ["paused", "retested", "unclaimed", "no-retest-claim",
-      "awaiting-approval", "claim-stopped", "reverse-stopped", "launch-unresolved"].entries()) {
+      "awaiting-approval", "claim-stopped", "reverse-stopped", "launch-unresolved", "expiry-pair", "reverse-expiry-pair"].entries()) {
       const tab = context.waitForEvent("page");
       await links.nth(i).press("Enter");
       const page = await tab;
       const next = page.locator(".reader>button.primary");
       await next.waitFor();
+      if (i >= 8 && width === 320) await page.setViewportSize({ width, height: 680 });
       assert.equal(await page.evaluate(() => !!window.opener), false);
       for (const [step, choice] of [lang, lang === "zh" ? "en" : "zh", lang].entries()) {
         if (step) await page.click("#language");
@@ -2219,7 +2220,7 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
       assert.equal(await page.locator("#story button,.pauseTabs,fieldset,details").count(), 0);
       const text = await story.innerText();
       if (i < 3) assert.ok(text.includes(["1/2", "2/2", "0/2"][i]!));
-      for (const area of [i < 3 ? ".routeResult" : ".claimStatus", ".resolution"]) {
+      for (const area of [i < 3 ? ".routeResult" : i < 8 ? ".claimStatus" : ".expiryStates", ".resolution"]) {
         assert.ok(await story.locator(area).evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
       }
       if (i < 2) {
@@ -2239,6 +2240,24 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
         assert.equal(await story.locator("[data-step]").count(), 0);
         assert.equal(await story.locator("[data-invitation=clean]").count(), 1);
         assert.match(text, /Four decisions|4 次模型决策/);
+      } else if (i >= 8) {
+        const checker = i === 8 ? "Mira" : "Jules", writer = i === 8 ? "Jules" : "Mira";
+        const states = story.locator(".expiryStates");
+        assert.match(await states.innerText(), /SAME ROOM|同一房间/);
+        assert.ok((await states.locator("h2").innerText()).includes(checker));
+        assert.match(await states.locator("p").first().innerText(), /Reply expired.*Room open|回复过期.*房间开放/);
+        assert.match(await states.locator("p").last().innerText(), /withdrawn.*Room stopped|撤回授权.*房间停止/);
+        for (const ref of await states.locator("code").allInnerTexts()) assert.match(ref, /^run\/42.* 0$/);
+        assert.equal(await states.locator("code").count(), 2);
+        assert.equal(await story.locator("[data-step=draft]").getAttribute("data-member"), writer);
+        for (const step of ["clean", "challenge", "claim"]) {
+          assert.equal(await story.locator("[data-step=" + step + "]").getAttribute("data-member"), checker);
+        }
+        assert.equal(await story.locator("[data-step=workaround],.filePair,#expiryExample").count(), 0);
+        assert.doesNotMatch(text, /Both saves|两份记录和质疑|Why keep|为什么每个房间|four decisions|四次决策/);
+        if (width === 320) {
+          assert.ok(await story.locator(".resolution").evaluate(e => e.getBoundingClientRect().bottom <= 680));
+        }
       } else {
         assert.equal(await story.locator(".claimTabs,.claimMoments,.actions").count(), 0);
         const proof = story.locator(".claimProof");
@@ -2260,9 +2279,13 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
       assert.equal(await page.locator("#story,fieldset").count(), 0);
       await page.locator(".reader>button").press("Enter");
       const questions = page.locator("fieldset");
-      assert.equal(await questions.count(), [7, 9, 6][i] ?? 6);
-      await questions.first().locator(i === 1 ? "[data-value=yes]" : "[data-value=no]").press("Enter");
+      assert.equal(await questions.count(), i >= 8 ? 7 : [7, 9, 6][i] ?? 6);
+      await questions.first().locator(i === 1 || i === 9 ? "[data-value=yes]" : "[data-value=no]").press("Enter");
       await questions.nth(i === 1 || i === 2 ? 1 : 4).locator("[data-value=incorrect]").press("Enter");
+      if (i >= 8) {
+        await questions.nth(2).locator("[data-value=incorrect]").press("Enter");
+        await page.locator("select").selectOption("evidence");
+      }
       await page.locator(".reader>button:not(.primary)").press("Enter");
       await fit(page);
       await next.press("Enter");
@@ -2274,6 +2297,11 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
       assert.equal(data.format, "egen.reader-sample.v1");
       assert.equal(data.observations.length, 1);
       assert.equal(data.observations[0].case, name);
+      if (i >= 8) {
+        assert.equal(data.observations[0].firstError, "evidence");
+        assert.equal(data.observations[0].observations.expiry, "incorrect");
+        assert.equal(data.observations[0].observations.withdrawal, "missing");
+      }
       assert.equal(data.language, lang);
       assert.doesNotMatch(raw, /Mira|Jules|run\/|file:|https?:/);
       files.push(raw);
@@ -2283,16 +2311,18 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
       buffer: Buffer.from(raw), name: i + ".json", mimeType: "application/json",
     })));
     await observer.locator(".totals").waitFor();
-    assert.deepEqual(await observer.locator(".totals b").allTextContents(), ["8", "8", "8", "36"]);
+    assert.deepEqual(await observer.locator(".totals b").allTextContents(), ["10", "10", "12", "44"]);
     assert.match(await observer.innerText("#summary"), /0 unrecorded|0 题无记录/);
     const first = observer.locator(".firstReading");
-    assert.equal(await first.count(), 8);
-    assert.match(await first.nth(4).innerText(), /may already have signed locally|可能已在本机签名/);
-    assert.match(await first.nth(5).innerText(), /fresh permission|重新授权/);
-    assert.match(await first.nth(7).innerText(), /original receipt|原回执/);
-    assert.match(await first.nth(0).innerText(), /The requester paused|请求人选择暂停/);
-    assert.match(await first.nth(1).innerText(), /unknown|无法判断/);
-    assert.match(await first.nth(2).innerText(), /Four model decisions|四次模型决策/);
+    assert.equal(await first.count(), 10);
+    assert.match(await first.filter({ hasText: /Two saves · Mira tests|两份记录 · Mira 检查/ }).innerText(), /Both saves|两份记录和质疑/);
+    assert.match(await first.filter({ hasText: /Two saves · Jules tests|两份记录 · Jules 检查/ }).innerText(), /Hint given|有提示/);
+    assert.match(await first.filter({ hasText: /Awaiting a signed reply|等待签名回复/ }).innerText(), /may already have signed locally|可能已在本机签名/);
+    assert.match(await first.filter({ hasText: /Stop after Mira’s claim|Mira 认领后停止/ }).innerText(), /fresh permission|重新授权/);
+    assert.match(await first.filter({ hasText: /Result unresolved|结果未明/ }).innerText(), /original receipt|原回执/);
+    assert.match(await first.filter({ hasText: /Before the invitation|邀请复测前/ }).innerText(), /The requester paused|请求人选择暂停/);
+    assert.match(await first.filter({ hasText: /Approved retest|已批准复测/ }).innerText(), /unknown|无法判断/);
+    assert.match(await first.filter({ hasText: /Unclaimed first check|首次检查无人认领/ }).innerText(), /Four model decisions|四次模型决策/);
     assert.equal(await links.count(), 0);
     await fit(observer);
     assert.deepEqual(unexpected, []);

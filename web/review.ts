@@ -78,7 +78,8 @@ const initialView = location.hash || (document.body.dataset.start ? "#" + docume
 const field = !snapshot && /^#(zh|en)-(field|expiry)$/.test(initialView);
 let exampleOpen = field && initialView.endsWith("-expiry");
 document.body.classList.toggle("field", field);
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|disputes|reader|field|expiry|sample-[1-8]))?$/.test(initialView) : navigator.language.startsWith("zh");
+const timedSample = /^#(zh|en)-sample-([1-9]|10)$/.exec(initialView);
+let chinese = snapshot ? snapshot === "zh" : timedSample ? timedSample[1] === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|disputes|reader|field|expiry))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -1429,11 +1430,7 @@ function pauseEvidence(details: HTMLElement, [open, revision]: [Trial, Trial], i
     "同一台 Mac 上，OpenClaw 和 Hermes 使用 GLM-5.3-Flash 判断是否认领。文稿预设，签名和验收由程序完成。"));
 }
 
-function claimRecord(details: HTMLElement, trial: Trial, guided: boolean) {
-  const beforeStop = trial.phase === "check";
-  const unresolved = trial.checks.workaround.unresolved;
-  const member = trial.checkClaim?.member;
-  const who = member == null ? "" : members[member]!;
+function claimPanel(details: HTMLElement, trial: Trial) {
   releaseDecision(details, tr, trial, "saved");
   const panel = details.querySelector(".resolution")!;
   const actors = trial.contributors;
@@ -1445,6 +1442,32 @@ function claimRecord(details: HTMLElement, trial: Trial, guided: boolean) {
       reviewer + " 质疑了 " + author + " 的初稿。空缓存时，首次断网启动失败。");
     append(proof, "code", "run/42");
   }
+  return panel;
+}
+
+function expiryReading(story: HTMLElement, [before, after]: [Trial, Trial]) {
+  const panel = claimPanel(story, before);
+  const state = append(panel, "div", "", "expiryStates");
+  panel.prepend(state);
+  append(state, "small", tr("SAME ROOM · SCRIPTED REPLAY", "同一房间 · 脚本演练"));
+  const who = members[before.checkClaim!.member!]!;
+  append(state, "h2", tr(who + " offered to retest", who + " 认领复测"));
+  for (const [index, row] of [before, after].entries()) {
+    const moment = append(state, "div");
+    append(moment, "b", tr("Save ", "记录 ") + (index ? "B" : "A") + " · " + duration(row.elapsedMs));
+    append(moment, "p", row.withdrawals
+      ? tr("Permission withdrawn · Room stopped", "所有者撤回授权 · 房间停止")
+      : tr("Reply expired · Room open", "签名回复过期 · 房间开放"));
+    append(moment, "code", row.checks.clean.observed! + tr(" · Retest launches ", " · 复测启动次数 ") + row.checks.workaround.started);
+  }
+}
+
+function claimRecord(details: HTMLElement, trial: Trial, guided: boolean) {
+  const beforeStop = trial.phase === "check";
+  const unresolved = trial.checks.workaround.unresolved;
+  const member = trial.checkClaim?.member;
+  const who = member == null ? "" : members[member]!;
+  const panel = claimPanel(details, trial);
   const heading = append(panel, "div", "", "claimStatus");
   panel.prepend(heading);
   append(heading, "small", (beforeStop ? tr("AT CLAIM · REPLAY", "刚认领时 · 回放") : tr("STOPPED · REPLAY", "已停止 · 回放"))
@@ -1777,7 +1800,8 @@ function readerExample(index: number, sample: number) {
   story.id = "story";
   if (sample) {
     story.className = "sample";
-    if (sample <= 3) pauseEvidence(story, records.paused, sample - 1);
+    if (sample === 9 || sample === 10) expiryReading(story, sample === 9 ? records.expiry : records.otherExpiry);
+    else if (sample <= 3) pauseEvidence(story, records.paused, sample - 1);
     else {
       const { rooms, before } = records.claims;
       const trial = [rooms[0], before, rooms[1], rooms[2], rooms[3]][sample - 4];
@@ -1862,7 +1886,7 @@ if (snapshot) {
   void openRecords("snapshot");
 } else if (field) clearReview();
 else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
-else if (/^#(zh|en)-sample-[1-8]$/.test(initialView)) beginReader(Number(initialView.at(-1)));
+else if (timedSample) beginReader(Number(timedSample[2]));
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
 else if (/^#(zh|en)-overlap$/.test(initialView)) void openRecords("overlap");
