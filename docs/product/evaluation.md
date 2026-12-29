@@ -254,6 +254,15 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+At 1c7c940 a changed contributor raises only a generic warning.
+In two simulated stopped retests, change one contributor per report
+read for the draft, first launch, challenge and retest. Reverse both
+names and language. In the signer exercise omit the first checker.
+Require the affected step and the original name without displaying
+replacement text. Multiple changes must not single out one actor.
+Keep the five-second read deadline, one read per comparison, no new
+decisions, no launches and no paid requests. Compare both downloads.
+
 Use the same stopped task in two orders. Before the change both
 unresolved checks share one heading. Require the heading alone to
 name the unknown check. Use a lost first observation, an unexpected

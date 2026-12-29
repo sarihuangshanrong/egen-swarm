@@ -964,6 +964,11 @@ On the requester page choose **Compare with room record**. This
 reads the public steps from the room once. It does not rerun a check,
 upload a file or certify an offline copy. If a report is missing or
 disagrees, keep the original review and check the private receipt.
+If a single attribution differs, the warning names the step and
+the contributor shown on the original page. It cannot decide who
+was right. If several fields differ, review the full record with
+both owners before relying on any of it.
+
 Compare the requester, both owners and the offline copy. Keep
 `run/42`, the challenge and the member who started the retest. Expect
 no `run/43`, revision or delivery. Read the outcome heading alone.

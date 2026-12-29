@@ -989,7 +989,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
           assert.equal(route.request().postDataJSON()[0], "report");
           return route.fulfill({ json: { ...original, contributors: { ...original.contributors, clean: null } } });
         }, { times: 1 });
-        await compare("different", /Records differ/);
+        await compare("different", /Records differ.*First launch.*Jules.*original receipt/);
         await compare("same", /Records match/);
         await loseResponse();
         await compare("unavailable", /Could not read/);

@@ -196,8 +196,24 @@ function roomRequest(action: string, value: unknown, signal?: AbortSignal) {
 function compareStoppedRoom(note: HTMLElement, history: State["history"], withdrawals: number) {
   const row = add(note, "div", "", "stoppedComparison");
   const result = add(row, "span", say("Reads the room record without repeating a check.", "只读取房间记录，不会重新检查。"), "stoppedResult");
-  const steps = ({ phase, checks, draft, contributors, checkClaim, evidenceRequests, retestOnRequest }: State["history"]) =>
-    JSON.stringify({ phase, checks, draft, contributors, checkClaim, evidenceRequests, retestOnRequest });
+  const steps = ({ phase, checks, draft, checkClaim, evidenceRequests, retestOnRequest }: State["history"]) =>
+    JSON.stringify({ phase, checks, draft, checkClaim, evidenceRequests, retestOnRequest });
+  function discrepancy(current: State["history"]["contributors"]) {
+    const original = history.contributors;
+    const labels = { draft: say("Draft", "起草"), clean: say("First launch", "首次启动"),
+      challenge: say("Challenge", "质疑"), workaround: say("Retest", "设置后复测") };
+    if (original && current) {
+      const keys = Object.keys(labels) as (keyof typeof labels)[];
+      const changed = keys.filter(key => current[key] !== original[key]);
+      const step = changed.length === 1 && changed[0];
+      if (step && original[step] != null) {
+        const member = ["Mira", "Jules"][original[step]];
+        return say("Records differ. " + labels[step] + " was credited to " + member + " here. Check the original receipt.",
+          labels[step] + "的参与者记录不一致。本页记录为 " + member + "，请核对原回执。");
+      }
+    }
+    return say("Records differ. Keep this review and check the original receipt.", "记录有差异，请保留本页并核对原回执。");
+  }
   button(row, "checkStopped", say("Compare with room record", "核对房间记录"), async () => {
     result.dataset.status = "checking";
     result.textContent = say("Reading the room record…", "正在读取房间记录…");
@@ -209,7 +225,10 @@ function compareStoppedRoom(note: HTMLElement, history: State["history"], withdr
       result.textContent = say("Could not read the room. This review is unchanged.", "无法读取房间记录，已保留原记录。");
     } else if (report.withdrawals !== withdrawals || report.verifiedDeliveries !== 0 || steps(report) !== steps(history)) {
       result.dataset.status = "different";
-      result.textContent = say("Records differ. Keep this review and check the original receipt.", "记录有差异，请保留本页并核对原回执。");
+      result.textContent = discrepancy(undefined);
+    } else if (JSON.stringify(report.contributors) !== JSON.stringify(history.contributors)) {
+      result.dataset.status = "different";
+      result.textContent = discrepancy(report.contributors);
     } else {
       result.dataset.status = "same";
       result.textContent = time(Date.now()) + (history.checks.workaround.unresolved

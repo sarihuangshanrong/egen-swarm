@@ -1759,7 +1759,15 @@ Retest [Four interruptions](evidence/README.md#which-result-is-missing) distingu
 
 Gap These checks cover displayed text. They do not measure a reader’s interpretation or compare independent operators.
 
-Next Check whether a requester can identify the specific step that disagrees when a room report changes one contributor. Preserve the original attribution and never display untrusted response text. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At 1c7c940 the same generic warning covered a changed draft author and a missing checker. It gave no indication which action to verify.
+
+Decision If one attribution differs, name the action and its original contributor. If several fields disagree, retain a general warning. Never render replacement values from the report.
+
+Retest [Changed contributor reports](evidence/README.md#which-contribution-needs-verification) covered each of four roles in both languages. A conflicting delivery count or two changed contributors kept the general warning. The original downloads remained unchanged.
+
+Gap The comparison used simulated clients and controlled report changes. It cannot judge which record is correct. One reverse-order attempt timed out before the second approval appeared. Both isolated retries passed. The cause is unknown.
+
+Next Measure the first dispatch, browser completion and second approval display under concurrent load without changing the deadline. Interrupt a comparison by clearing the stopped room or switching language. Check whether a delayed response can appear under a new review or leave the next action disabled. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

@@ -948,6 +948,29 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
         assert.match(await match.innerText(), reverse ? /复测结果仍未确认/ : /retest still has no confirmed result/);
         compareMs = Math.ceil(performance.now() - start);
         assert.deepEqual(actions.slice(before), ["report"]);
+        if (!installed) {
+          const labels = { draft: ["Draft", "起草"], clean: ["First launch", "首次启动"],
+            challenge: ["Challenge", "质疑"], workaround: ["Retest", "设置后复测"] } as const;
+          for (const step of [...Object.keys(labels), "multiple", "mixed"]) {
+            const count = actions.length;
+            const changed = step === "multiple" ? { clean: null, workaround: null }
+              : step === "mixed" ? { workaround: null } : { [step]: "untrusted-replacement" };
+            await host.route("**/room", route => route.fulfill({ json: { ...original,
+              ...(step === "mixed" && { verifiedDeliveries: 1 }),
+              contributors: { ...original.contributors, ...changed } } }), { times: 1 });
+            await host.click("#checkStopped");
+            const warning = host.locator('#stoppedResult[data-status="different"]');
+            const text = await warning.innerText();
+            if (step === "multiple" || step === "mixed") assert.doesNotMatch(text, /Mira|Jules/);
+            else {
+              assert.ok(text.includes(labels[step as keyof typeof labels][Number(reverse)]!));
+              assert.ok(text.includes(step === "draft" ? writer : checker));
+            }
+            assert.doesNotMatch(await host.innerText("#main"), /untrusted-replacement/);
+            assert.deepEqual(actions.slice(count), ["report"]);
+            assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          }
+        }
         assert.deepEqual(await outcome(host), original);
         assert.equal(await host.locator("#allow,#accept,#request").count(), 0);
       });

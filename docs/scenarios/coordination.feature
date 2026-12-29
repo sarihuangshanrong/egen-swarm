@@ -281,6 +281,14 @@ Feature: Finding work and keeping commitments without a lead
     And they show the first failure and a retest with no confirmed result
     And no revised draft, acceptance or additional dispatch appears
 
+  @ES-09 @ES-19
+  Scenario: A stopped room report disagrees about who launched a retest
+    Given the saved public steps credit Jules with starting the retest
+    When the requester reads a report that names a different contributor
+    Then the comparison identifies the retest and shows Jules from the original review
+    And the replacement text stays out of the page
+    And no check or decision starts
+
   @ES-09
   Scenario: A reader scans the heading after a check was interrupted
     Given a first launch failed offline and a retest started after setup

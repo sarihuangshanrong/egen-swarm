@@ -2659,6 +2659,37 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Which contribution needs verification?
+
+At 1c7c940 a changed contributor produced a generic warning. In
+[simulated device rooms](../../test/e2e/owner-device.test.ts),
+alter only the downloaded report response seen by the comparison.
+Keep the original attribution visible for each of the draft, first
+launch, challenge and retest. Changing two at once must not single
+out either person. A separate browser signer case removes the first
+checker. Compare the reports downloaded before and after the test.
+
+| Run | Mira writes, ms | Jules writes, ms | First launch signer case, ms |
+| --- | ---: | ---: | ---: |
+| Four individual changes and two contributors together | 13,700 | 11,690 | 2,617 |
+| Also change a contributor and the delivery count together | 16,756 | 22,149 interrupted | 2,534 |
+| Simulated devices alone | 11,781 | 12,116 | Not run |
+| Both browser tests together again | 12,860 | 12,513 | 2,402 |
+
+The interrupted attempt hit the eight-second wait for the second
+approval control before withdrawal or comparison. Its missing check
+count is unknown. The offline suite was running concurrently. No
+cause was established and no deadline changed.
+
+Seven of eight device attempts reached comparison. Each retained
+four choices, two launches and one missing check. The three signer
+cases each kept one launch and two missing checks. Across these ten
+completed rooms 31 single changes named the original contributor and
+step, seven double changes and five mixed changes kept the general
+warning. No replacement string appeared on screen. Original reports
+were unchanged. No attempt produced a verified delivery or used paid
+inference. Cost per verified delivery was undefined.
+
 ## Which result is missing?
 
 The first check of an offline copy from 149f970 failed the new
