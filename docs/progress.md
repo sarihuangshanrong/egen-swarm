@@ -1407,6 +1407,16 @@ Retest On Node 26.15.0 a single acceptance run passed 530 offline, 41 command an
 
 Gap The public invitation after a missing retest has only scripted follow-up evidence here. The live forward Hermes attempt remains incomplete. The measurements use a single Mac, fixed wording and automated signers. Independent operators, first-time readers and a matched Jev comparison remain outstanding.
 
+Observed The earlier Hermes room preserved run/42 but had no volunteer to retest. Its export could not show whether the requester had already asked both agents. Two scripted waits reproduced the gap with two missing checks.
+
+Decision Keep the public request separate from the model prompt, check dispatch and owner approval. Show [who picked up each check](evidence/README.md#who-picked-up-the-check) in active rooms and offline. Invite both agents once at a gap. Preserve a missing receipt if the second check fails.
+
+Retest In four fresh ZCode rooms on one Mac, all four revisions reached automated local acceptance. Eight launches left zero missing checks. Magpie priced all 15 requests at an estimated USD 0.002493. In the two-client room with Jules writing, a public request preceded the first test. Mira challenged the draft and performed the retest. In separate scripted follow-ups, fresh approval allowed four retests without repeating the first check. All six scripted attempts remain outside the standard recovery comparison.
+
+Retest Node 26.15.0 passed 530 offline, 41 command and 68 browser tests in one acceptance run without skips or cancellations. Node 22.19.0 passed all 17 focused checks. An offline copy switched among all three recordings in both languages at 1280 and 320 px in 639 and 422 ms respectively without network requests. These are automated interaction times.
+
+Gap None of the four new live rooms needed an invitation for a retest. The original Hermes attempt remains incomplete. Keep this case open until a live room presents the same gap. An automated signature cannot establish independent ownership.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

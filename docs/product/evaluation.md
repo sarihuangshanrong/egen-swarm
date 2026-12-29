@@ -4830,3 +4830,39 @@ zero deliveries, and no standard recovery credit. Always reject the
 deliberate wait control in live mode before opening a room. A live
 recovery that ends this way must still exit unsuccessfully and name
 the missing retest.
+
+### Can a public invitation finish an open retest?
+
+At a78a0c7 the Hermes recovery stopped with run/42 and a challenge.
+The scripted single-client control stops at the same point. In both
+orders discard the first reply, read status once and keep the result.
+In a separate follow-up allow one public request for the retest only
+when it has no volunteer. The earlier decision must not run again.
+Preserve the outcome if the retest already has a volunteer or if the
+invitation goes unanswered. Never count a read while idle as a read
+during a second approval. Do not replace the earlier stopped room.
+
+Use the same offline release exercise, 120 seconds per single-client
+room and 180 seconds with two clients. First repeat the scripted
+unclaimed control in each order at USD 0.001 per simulated request
+and inspect the stopped export. Repeat with the invitation enabled.
+Check a second refusal and a denial separately. Fail on repeated
+launch, missing run/42, premature acceptance, unauthorized retest,
+an invitation that assigns a member, or counting an idle read as
+standard recovery. Report missing checks, all attempts, timing and
+cost per verified result. Keep fixture and live estimates separate.
+
+Use the authorized Magpie ZCode gateway once per order with the second
+member connected, then once per order with both clients connected.
+Keep the opening prompt and the rule for offering the invitation
+fixed. Use no Jev calls. A run without an open retest cannot establish
+an effect of the invitation. Retain declined work, unmatched prices,
+and any timeouts. Stop on an incomplete model response. No replay of
+model decisions to obtain a preferred outcome.
+
+Verify the active room and exported review in English and Chinese.
+At 320 and 1280 px allow 30 seconds per offline layout. From the
+public history distinguish an invitation, a check and acceptance.
+Fail if a historical file gains a made-up request, if the reviewer
+advises sending a second invitation for the same opening, or if a
+saved view transmits any request. Preserve the original review basis.

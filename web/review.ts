@@ -37,7 +37,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -126,7 +126,7 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
     append(item, "p", [duration(r.elapsedMs), r.usd === null ? tr("Unknown cost", "未知费用") : amount(r.usd),
       tr("Missing checks ", "缺少检查 ") + r.missingChecks, tr("Disputes ", "争议 ") + r.disputed].join(" · "));
     const trial = rows[r.position - 1]!;
-    if (rows.length > 1 && (trial.draft.version || trial.checks.clean.started)) {
+    if (rows.length > 1 && (trial.draft.version || trial.checks.clean.started || trial.evidenceRequests)) {
       const history = append(item, "details", "", "attemptHistory");
       append(history, "summary", tr("Who did what?", "查看协作过程"));
       history.ontoggle = () => {
@@ -157,7 +157,7 @@ function retestHelp() {
 }
 
 function explain(parent: HTMLElement, trial: Trial) {
-  const hasWork = !!trial.draft.version || !!trial.checks.clean.started;
+  const hasWork = !!trial.draft.version || !!trial.checks.clean.started || !!trial.evidenceRequests;
   if (hasWork) {
     releaseDecision(parent, tr, trial, "saved", trial.reviews?.disputed);
     if (trial.verifiedDeliveries || trial.phase === "review") {
@@ -184,7 +184,9 @@ function explain(parent: HTMLElement, trial: Trial) {
   append(blocked, "strong", reason);
   if (trial.phase === "idle" && trial.draft.challenged && trial.checks.clean.observed
     && !trial.checks.workaround.started && !trial.decisions.failed && !trial.decisions.cancelled) {
-    append(blocked, "p", retestHelp());
+    append(blocked, "p", trial.evidenceRequests === "workaround" || trial.evidenceRequests === "both"
+      ? tr("Both agents were already invited. The retest is still open. Keep the draft on hold.",
+        "已邀请双方，复测仍无人认领。请暂缓验收。") : retestHelp());
   }
   decisionGaps(blocked, trial);
   if (hasWork) return;
@@ -716,7 +718,56 @@ function showAttention(data: ReturnType<typeof attentionReview>, timedStory?: HT
     "耗时和 Magpie 模型费用估算包含未答复的尝试。结果仅适用于这组结构化示例。"));
 }
 
-let walkthrough: "writing" | "attention" | undefined;
+function showInvitations(trials: Trial[]) {
+  const parent = get("story");
+  parent.hidden = false;
+  const tabs = append(parent, "div", "", "inviteTabs");
+  const details = append(parent, "div");
+  details.setAttribute("aria-live", "polite");
+  const labels = [
+    tr("First test picked up", "首次检查有人补位"),
+    tr("Retest still open", "复测无人认领"),
+    tr("Writer picks up retest", "主笔接手复测"),
+  ];
+  const takeaways = [
+    tr("Jules volunteered for the first check after a public request. Mira challenged the draft and ran the retest.",
+      "公开邀请后，主笔 Jules 接手首次检查。Mira 质疑初稿，随后负责复测。"),
+    tr("Mira challenged the draft. Nobody volunteered for the retest. A status read preserved the first result.",
+      "Mira 质疑了初稿，复测无人认领。同步房间状态后，首次检查结果仍在。"),
+    tr("The requester shared run/42 with both agents. Jules took the retest after a fresh approval. The first test ran only once.",
+      "请求人向双方分享了 run/42。Jules 认领复测并获得单独批准，首次检查只执行了一次。"),
+  ];
+  const buttons = labels.map((label, i) => {
+    const button = append(tabs, "button");
+    append(button, "small", i ? tr("Scripted control", "脚本演练") : tr("Two ZCode clients", "双端 ZCode 实测"));
+    append(button, "b", label);
+    button.onclick = () => { selected = i; update(); };
+    return button;
+  });
+  function update() {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(selected === i)));
+    const trial = trials[selected]!;
+    details.replaceChildren();
+    const note = append(details, "div", "", "routeResult");
+    note.classList.toggle("open", !trial.verifiedDeliveries);
+    append(note, "strong", tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2");
+    append(note, "p", takeaways[selected]!);
+    releaseDecision(details, tr, trial, "saved");
+    const live = trial.origin === "automated-gateway";
+    const metrics = append(details, "div", "", "insight");
+    append(metrics, "p", [live ? tr("Magpie estimate", "Magpie 估算") : tr("Fixture cost", "演练设定费用"),
+      amount(trial.inference.usd), duration(trial.elapsedMs), usageLine(usageEvidence(trial))].join(" · "));
+    append(metrics, "p", live
+      ? tr("OpenClaw and Hermes used GLM-5.3-Flash for volunteering. The invitation concerned first use only.",
+        "OpenClaw 和 Hermes 通过 GLM-5.3-Flash 判断是否认领。实测中只有首次检查需要补位。")
+      : tr("A separate room with scripted OpenClaw decisions and Jules on rules. No paid requests.",
+        "独立的演练房间。OpenClaw 使用脚本回答，Jules 按规则行动，未发起付费请求。"));
+  }
+  update();
+}
+
+type Walkthrough = "writing" | "attention" | "invites";
+let walkthrough: Walkthrough | undefined;
 let selected = 0;
 let current: Review | undefined;
 let revision = 0;
@@ -728,11 +779,12 @@ function paint() {
   const single = current?.kind === "rooms" && current.count === 1;
   const writing = walkthrough === "writing";
   const attention = walkthrough === "attention";
+  const invites = walkthrough === "invites";
   const routes = current?.kind === "routes";
   const recorded = !!walkthrough || current?.kind === "zcode" || routes || single;
   document.body.classList.toggle("recorded", recorded);
   document.querySelector(".art")!.classList.toggle("solo", attention);
-  get("eyebrow").textContent = single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
+  get("eyebrow").textContent = invites ? tr("PUBLIC INVITATIONS · FIXED EXERCISE", "公开邀请补位 · 固定文稿演练") : single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
     ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
   const tools = document.querySelector(".actions")!;
   get("groups").before(get("source").parentElement!);
@@ -740,10 +792,13 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = routes
+  get("guide").textContent = invites
+    ? tr("Jules wrote and Mira challenged in three separate rooms. Each check required its own approval. Signing and review were automated.",
+      "三个房间都由 Jules 主笔、Mira 质疑。看谁接下了检查。邀请后仍需单独批准，签名与验收由程序完成。")
+    : routes
     ? tr("Choose a writer and a scenario. Compare model requests, Magpie estimates and elapsed room time.",
       "选主笔和场景，切换接入方。对比请求数、Magpie 预估费用和房间耗时。")
     : attention
@@ -773,6 +828,8 @@ function paint() {
   get("zcode").hidden = current?.kind === "zcode";
   get("routes").textContent = tr("Compare one model client", "对比单侧接入");
   get("routes").hidden = routes;
+  get("invites").textContent = tr("Who picked up the check?", "看谁接手了检查");
+  get("invites").hidden = invites;
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
   get("example").hidden = current?.kind === "example";
   get("interruptions").textContent = tr("Explore interruptions", "查看中断示例");
@@ -794,6 +851,7 @@ function paint() {
   get("source").parentElement!.hidden = !!walkthrough;
   get("groups").replaceChildren();
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
+  if (invites) return showInvitations(JSON.parse(get("fixtures").textContent!).invites);
   if (attention) return showAttention(JSON.parse(get("fixtures").textContent!).attention);
   if (writing) return showWriting(JSON.parse(get("fixtures").textContent!).writing);
   if (!current) return;
@@ -921,7 +979,7 @@ get("reader").onclick = () => {
 };
 get("language").onclick = () => { chinese = !chinese; paint(); };
 get("choose").onclick = () => input.click();
-function openWalkthrough(kind: "writing" | "attention") {
+function openWalkthrough(kind: Walkthrough) {
   revision++;
   current = undefined;
   walkthrough = kind;
@@ -930,6 +988,7 @@ function openWalkthrough(kind: "writing" | "attention") {
   paint();
 }
 get("writing").onclick = () => openWalkthrough("writing");
+get("invites").onclick = () => openWalkthrough("invites");
 get("attention").onclick = () => openWalkthrough("attention");
 get("zcode").onclick = () => void openRecords("zcode");
 get("routes").onclick = () => void openRecords("routes");
@@ -958,5 +1017,6 @@ if (snapshot) {
 } else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
+else if (/^#(zh|en)-invites$/.test(initialView)) openWalkthrough("invites");
 else if (/^#(zh|en)-zcode$/.test(initialView)) void openRecords("zcode");
 else openWalkthrough(/^#(zh|en)-attention$/.test(initialView) ? "attention" : "writing");

@@ -250,6 +250,8 @@ for (const scenario of ["control", "offer", "reverse", "two gaps", "wait again",
     const [result, duplicate] = await Promise.all([posted, room.requestEvidence(after)]);
     assert.deepEqual(room.snapshot(), result);
     assert.equal(duplicate, undefined);
+    assert.equal(result!.history.evidenceRequests, "clean");
+    assert.equal(room.report()!.evidenceRequests, "clean");
     const notice = result!.view.events.find(e => e.type === "goal.evidence")!;
     assert.equal(notice.actor, "Ada");
     assert.equal(notice.mention, undefined);
@@ -282,6 +284,7 @@ for (const scenario of ["control", "offer", "reverse", "two gaps", "wait again",
       assert.equal(await room.requestEvidence(after), undefined);
       const more = await room.requestEvidence(next.clarification!.after);
       assert.deepEqual(more!.view.events.findLast(e => e.type === "goal.evidence")?.sources, ["run/42"]);
+      assert.equal(more!.history.evidenceRequests, "both");
     }
     const second = room.state().pending!, last = scenario === "two gaps" ? writer : peer;
     assert.equal(second.name, last.name);
@@ -333,9 +336,17 @@ for (const reverse of [false, true]) {
       assert.equal(before.exercise?.otherStatusReads, 1);
       assert.equal(before.exercise?.statusAfterClean, false);
       assert.equal(room.accept(1), undefined);
+      assert.equal(before.evidenceRequests, undefined);
+      assert.equal(ownerField([before]).trials[0]!.evidenceRequests, undefined);
+      for (const invalid of ["both", "workaround"]) {
+        assert.throws(() => ownerField([{ ...before, evidenceRequests: invalid, draft: { ...before.draft, challenged: false },
+          contributors: { ...before.contributors!, challenge: null } }]));
+      }
       const after = status.clarification!.after;
       const offer = await room.requestEvidence(after);
       assert.equal(await room.requestEvidence(after), undefined);
+      assert.equal(offer!.history.evidenceRequests, "workaround");
+      assert.equal(room.report()!.evidenceRequests, "workaround");
       const notice = offer!.view.events.findLast(event => event.type === "goal.evidence")!;
       assert.deepEqual(notice.sources, ["run/42"]);
       assert.equal(notice.mention, undefined);
@@ -350,6 +361,11 @@ for (const reverse of [false, true]) {
       assert.equal(room.report()!.verifiedDeliveries, 0);
       assert.ok(room.accept(2));
       const result = ownerField([room.report()!]);
+      assert.equal(result.trials[0]!.evidenceRequests, "workaround");
+      assert.equal(before.evidenceRequests, undefined);
+      for (const invalid of [null, "retest", "Mira", ["clean"], { member: "Jules" }]) {
+        assert.throws(() => ownerField([{ ...result.trials[0], evidenceRequests: invalid }]));
+      }
       assert.equal(result.summary.verified, 1);
       assert.equal(result.summary.invalid, 1);
       assert.ok(result.summary.missing.includes((reverse ? "reverse" : "forward") + "/recovered"));

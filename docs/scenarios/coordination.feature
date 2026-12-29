@@ -1249,6 +1249,16 @@ Feature: Finding work and keeping commitments without a lead
     And replay sends no private choices or new requests
 
   @ES-06 @ES-07 @ES-09 @ES-19 @ES-21
+  Scenario: The requester can see why a new volunteer stepped in
+    Given an open check has no volunteer
+    When the requester shares the missing evidence with both members
+    Then the live room and the saved review show the public question before the check
+    And a waiting, denied or interrupted retest retains the invitation without acceptance
+    And a completed retest credits the member who ran it after a separate approval
+    And a historical export without an invitation never implies one from the writer or checker
+    And scripted choices remain distinct from live model decisions
+
+  @ES-06 @ES-07 @ES-09 @ES-19 @ES-21
   Scenario: A first result survives while the retest has no volunteer
     Given the first browser check disproved a draft and its reply was lost
     When the requester checks status while the retest is open

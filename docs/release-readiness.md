@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- The [invitation review](acceptance.md#who-picked-up-the-check)
+  shows when the requester asked both agents for evidence, who ran
+  the check and whether a result arrived. Older exports have no
+  recorded invitation scope. Older readers may reject new exports
+  with the optional `evidenceRequests` field.
+
 - Generate a [local reader kit](acceptance.md#running-the-30-second-review)
   with `npm run prepare:readers`. The separate observer page compares
   cumulative exports by language and viewport, retains interruptions and

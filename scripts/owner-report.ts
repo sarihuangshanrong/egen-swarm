@@ -112,8 +112,22 @@ export function releaseHistory(view: View, phase: Phase) {
     && [clean, workaround].every(c => c.started <= 1)
     && (!clean.started || contributors.clean !== null)
     && (!workaround.started || (challenged && contributors.workaround !== null));
+  // A public invitation is separate from an agent's private decision, the
+  // holder of a check, and any permission to start it. Keep the scope only.
+  function invited(scope: Check, source: string) {
+    const at = events.findIndex(e => e.type === "goal.evidence" && e.actor === "Ada"
+      && e.scope === scope && e.mention === undefined && e.sources?.length === 1 && e.sources[0] === source);
+    if (at < 0) return false;
+    if (scope === "clean") return !first || at < events.indexOf(first);
+    const launched = events.findIndex(e => e.type === "sandbox.dispatched" && e.scope === scope);
+    return challenged && at > events.indexOf(challenge!) && (launched < 0 || at < launched);
+  }
+  const askedFirst = invited("clean", "run/41"), askedAgain = invited("workaround", "run/42");
+  const evidenceRequests: Check | "both" | undefined = askedFirst
+    ? askedAgain ? "both" : "clean" : askedAgain ? "workaround" : undefined;
   return {
     phase, checks: { clean, workaround, missing },
+    ...(evidenceRequests && { evidenceRequests }),
     draft: { version: draft?.version ?? null, challenged, supported, accepted },
     ...(attributed && { contributors }),
   };

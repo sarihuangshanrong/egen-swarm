@@ -38,6 +38,7 @@ const exported = fields({
     { usageStatus: one("unchecked", "refreshing", "unavailable", "checked") }),
 }, {
   invitation: one("specific"), hostedMember: one(0, 1),
+  evidenceRequests: one("clean", "workaround", "both"),
   contributors: fields({ draft: one(0, 1), clean: slot, challenge: slot, workaround: slot }),
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
@@ -51,6 +52,8 @@ function valid(value: unknown): value is Outcome {
   const r = value as Outcome;
   const { clean, workaround, missing } = r.checks;
   const d = r.decisions, i = r.inference;
+  if (r.evidenceRequests && (r.enrolled !== 2 || !d.configuredClients
+    || (r.evidenceRequests !== "clean" && (!clean.observed || !r.draft.challenged || !r.draft.version)))) return false;
   if (r.hostedMember !== undefined && (r.devices || d.configuredClients !== 1)) return false;
   if (r.invitation && (r.origin === "local" || r.devices || d.configuredClients !== 2)) return false;
   if (i.usageStatus && (r.devices || !i.attempts

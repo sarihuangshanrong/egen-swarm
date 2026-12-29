@@ -308,8 +308,9 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
     }
     function failure() {
       if (outcome && now() < until) {
-        const { phase, checks, draft, contributors } = outcome;
-        return { failure: outcome.failure!, until, history: structuredClone({ phase, checks, draft, contributors }) };
+        const { phase, checks, draft, contributors, evidenceRequests } = outcome;
+        return { failure: outcome.failure!, until, history: structuredClone({ phase, checks, draft, contributors,
+          ...(evidenceRequests && { evidenceRequests }) }) };
       }
     }
     const updating = () => busy && !withdrawal.signal.aborted;

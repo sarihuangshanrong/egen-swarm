@@ -48,6 +48,23 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
   const heading = document.createElement("small");
   heading.textContent = tr("OFFLINE RELEASE NOTE · FIXED EXERCISE", "离线使用说明 · 固定文稿演练");
   path.append(heading);
+  function request(scope: "clean" | "workaround") {
+    if (record.evidenceRequests !== scope && record.evidenceRequests !== "both") return;
+    const item = document.createElement("div");
+    item.dataset.invitation = scope;
+    const label = document.createElement("strong");
+    const ref = scope === "clean" ? "run/41" : "run/42";
+    label.textContent = tr("Requester invited both agents", "请求人向双方公开邀请补位") + " · " + ref;
+    const question = document.createElement("p");
+    question.textContent = scope === "clean"
+      ? tr("The earlier launch used cached files. Can anyone test first use with an empty cache?",
+        "之前启动时已有缓存。谁愿意清空缓存，验证首次启动？")
+      : tr("Only first use was tested. Can anyone check offline use after online setup?",
+        "目前只验证了首次启动。谁愿意先联网设置，再断网复测？");
+    item.append(label, question);
+    path.append(item);
+  }
+  request("clean");
   if (proposal.version) {
     const draft = step(path, "draft", tr("First draft · v1", "提出初稿 · v1"), "run/41");
     draft.textContent = tr("“The app works offline.” The earlier test used cached files.",
@@ -58,6 +75,7 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
   if (proposal.challenged && checks.clean.observed) step(path, "challenge", tr("Challenged v1", "质疑初稿"), "run/42").textContent =
     tr("The first draft could lead new users to expect it to work before setup.",
       "初稿会让新用户以为，第一次打开应用也能断网使用。");
+  request("workaround");
   if (checks.workaround.observed) step(path, "workaround", tr("Tested after setup", "换条件复测"), "run/43").textContent =
     tr("After one online setup, the app started offline.", "先联网完成一次设置，再断网启动，成功了。");
   // The snapshot predates dispatch. Keep earlier evidence visible,

@@ -182,6 +182,70 @@ reached acceptance. Both remained outside the standard recovery
 comparison because the status read preceded a volunteer's offer.
 This follow-up does not complete the live Hermes attempt.
 
+## Who picked up the check?
+
+Open the [invitation review](../acceptance.md#who-picked-up-the-check)
+at `/review#en-invites`. In the live recording, Jules wrote the
+draft and took the first test after a public request about run/41.
+A fresh installation failed offline. Mira challenged the sentence
+and checked that one online setup made offline use possible.
+The public request concerned **first use**. Nobody needed to ask
+again for the retest in any of the four new live rooms. The earlier
+[unclaimed Hermes retest](#what-survived-the-lost-reply) remains open.
+
+### Live decisions on a fixed task
+
+On December 29, 2026, installed OpenClaw (Mira) and Hermes (Jules)
+used Magpie ZCode GLM-5.3-Flash on one Mac. The first member wrote.
+In the single-client rooms only the second member used the model.
+The writer followed rules. The second member ran both tests and
+challenged the draft in both single-client rooms and in the pair
+with Mira writing. Each room lost the first reply. One status read
+found a pending retest approval. Each check ran exactly once.
+
+| Recording | Writer | Public request | Requests priced | Room / harness ms | Estimated USD |
+| --- | --- | --- | ---: | ---: | ---: |
+| [Hermes](2026-12-29-invites-single.json) | Mira | None | 3/3 | 25,529 / 26,791 | 0.000441 |
+| [OpenClaw](2026-12-29-invites-single.json) | Jules | None | 3/3 | 25,412 / 26,734 | 0.000345 |
+| [Both](2026-12-29-invites-pair.json) | Mira | None | 4/4 | 29,537 / 30,784 | 0.000458 |
+| [Both](2026-12-29-invites-pair.json) | Jules | First test | 5/5 | 64,504 / 65,935 | 0.001249 |
+
+All four revisions reached local acceptance with eight launches,
+zero missing checks, eight automated signed confirmations and no
+disputes. No decision failed or was cancelled. Magpie matched all
+15 requests for an estimated USD 0.002493 excluding infrastructure.
+Estimated USD per verified result was 0.000393 with one model client,
+0.0008535 with two and 0.00062325 overall. Each combination was
+observed once. These data cannot establish a cost advantage or the
+effect of inviting volunteers to an unclaimed retest.
+
+### Scripted controls with installed clients
+
+Each row covers two separate rooms in writer order Mira then Jules.
+The single-client controls scripted a wait on the retest. The pair
+scripted a wait on each check. A public invitation gave both agents
+the same opportunity. The writer picked up each invited check
+under fresh approval. The first test never ran twice.
+
+| Control | Verified | Launches / missing | Simulated submissions | Room ms | Harness ms | Fixture USD total / verified |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| [Stop at the gap](2026-12-29-invites-before.json) | 0/2 | 2 / 2 | 6 | 5,257 and 7,330 | 6,336 and 8,257 | 0.006 / undefined |
+| [Invite for retest](2026-12-29-invites-after.json) | 2/2 | 4 / 0 | 6 | 5,779 and 7,973 | 7,086 and 9,001 | 0.006 / 0.003 |
+| [Invite for each check](2026-12-29-invites-fixture.json) | 2/2 | 4 / 0 | 12 | 13,778 and 11,988 | 16,203 and 13,216 | 0.012 / 0.006 |
+
+The loopback provider used USD 0.001 per simulated submission.
+There were no provider charges. All six status reads occurred
+while idle. Even the four accepted revisions remain outside the
+standard recovery comparison. The two stopped rooms retained the
+challenge and run/42. Separate browser controls cover an unanswered
+invitation, denial and a missing result after dispatch.
+
+All ten rooms met the 120 s single-client or 180 s two-client limit.
+Room timing runs through acceptance or export. Harness timing
+includes automated signing and excludes final usage lookup.
+The disposable signers and requester do not establish independent
+ownership or a first-time reader's understanding.
+
 ## Does a late dispute create another run?
 
 At ef507ea the requester saved the same accepted v2 three times.

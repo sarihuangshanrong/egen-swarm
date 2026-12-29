@@ -271,3 +271,14 @@ body[data-snapshot] .actions{display:none}
  .routeCards b{grid-column:1/-1;font-size:12px}
  .routeCards svg{grid-row:span 2}
 }
+.inviteTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.inviteTabs button{text-align:left;padding:13px 18px;background:linear-gradient(115deg,#222442,#111d32)}
+.inviteTabs button:first-child{background:linear-gradient(115deg,#14343e,#13253f)}
+.inviteTabs [aria-pressed=true]{border-color:var(--mint);box-shadow:0 0 18px #39ffcf19;color:var(--mint)}
+.inviteTabs small{color:#cfbcff;letter-spacing:.05em;margin-bottom:4px}
+.inviteTabs button:first-child small{color:var(--mint)}
+@media(max-width:620px){
+ .inviteTabs{grid-template-columns:1fr;gap:6px}
+ .inviteTabs button{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px;font-size:13px}
+ .inviteTabs small{margin:0;letter-spacing:0}
+}

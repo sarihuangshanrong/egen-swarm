@@ -1016,7 +1016,7 @@ function requester() {
     }[failure.failure];
     add(main, "h2", say("Collaboration interrupted", "协作已中断"), "interrupted");
     add(main, "p", message + say(" No retry. Save the outcome before ", " 不会重试。请在以下时间之前保存记录 ") + time(failure.until));
-    if (failure.history.draft.version || failure.history.checks.clean.started) releaseDecision(main, say, failure.history, "live");
+    if (failure.history.draft.version || failure.history.checks.clean.started || failure.history.evidenceRequests) releaseDecision(main, say, failure.history, "live");
     outcomeControls();
     add(details, "h2", say("No delivery", "未完成交付"));
     add(details, "p", say("Both agents have stopped. A check without a confirmed result remains unresolved. Earlier requests may still be billed.",
@@ -1154,7 +1154,7 @@ function requester() {
     const notice = add(main, "section", "", "awaitingRoom");
     notice.setAttribute("role", "status");
     showSubmission(notice);
-    if (state.history.draft.version) releaseDecision(main, say, state.history, "pending");
+    if (state.history.draft.version || state.history.evidenceRequests) releaseDecision(main, say, state.history, "pending");
     add(details, "p", say("Room expires at ", "房间到期时间 ") + time(until));
     return;
   }
@@ -1210,7 +1210,7 @@ function requester() {
     if (manualCheck === pending.request) add(main, "p", say("Automatic pickup paused for this check. If a reply is hidden, privately return the original request above to the same owner.",
       "仅暂停本次检查的自动收取。若签名回复被隐藏，请将上方原请求码私下发回给同一位所有者。"), "manualNotice");
   }
-  if (state.history.draft.version || state.history.checks.clean.started) {
+  if (state.history.draft.version || state.history.checks.clean.started || state.history.evidenceRequests) {
     releaseDecision(main, say, state.history, "live", state.outcomes.filter(o => o.verdict === "disputed").length);
   }
   if (phase === "review") {

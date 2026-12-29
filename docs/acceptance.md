@@ -1461,6 +1461,47 @@ wait is a negative control available only with the second member
 connected. The same stopping point in a regular recovery still
 returns a nonzero exit.
 
+#### Who picked up the check?
+
+Select **Who picked up the check?** or open `/review#en-invites`
+or `/review#zh-invites`. The [three recordings](evidence/README.md#who-picked-up-the-check)
+come from separate rooms. Ask the reader to identify the missing
+evidence, the requester, the volunteer and the result.
+
+1. In the two-client recording, find the question about run/41.
+   Jules checked a fresh installation. Mira challenged the claim
+   and tested after setup. Which check needed the invitation?
+2. In **Retest still open**, find run/42. Only first use was tested.
+   No one took the retest. The requester cannot accept the draft.
+3. In **Writer picks up retest**, the requester shared run/42.
+   Jules needed fresh permission for the second check. Find run/43
+   and the revised sentence. The first check ran once.
+4. Switch language. The same room should remain selected. A saved
+   recording cannot issue a request or authorize a check. In an
+   active room, **Invite volunteers** addresses both members. If
+   neither volunteers, keep the draft on hold. If the owner declines
+   or execution fails, retain the first result and the missing check.
+
+To repeat the scripted follow-up in both orders, run
+
+```sh
+npm run verify:owner-models -- --review --only=Jules --case=followup
+npm run verify:owner-models -- --review --reverse --only=Mira --case=followup
+```
+
+Omit `--only` for two scripted clients. Each check then needs
+a public request. Only use `--live-review` with separate authorization
+for up to three model decisions per client. The model may volunteer
+immediately. A status read while idle never fills the standard
+recovery slot, even if a later invitation leads to acceptance.
+
+New exports may include `evidenceRequests` with the value `clean`,
+`workaround` or `both`. This records the scope of a public request.
+It grants no authority. The separate `invitation` field describes
+the model prompt. Leave missing history unknown in older records.
+Older reviewers may reject the extra field. Use the current reviewer
+and keep the original review basis intact.
+
 #### Inspecting the comparison
 
 **Compare ten cases** opens the [scripted comparison](evidence/README.md#same-ten-cases-with-real-deadlines).

@@ -125,6 +125,13 @@ to Mira and see which evidence let the team finish. You can also
 [inspect the stopped rooms](docs/evidence/README.md#what-survived-the-lost-reply)
 and see why a room with no browser launches still incurred model costs.
 
+**Who picked up the check?** Open `/review#en-invites`. In a
+[two-client ZCode recording](docs/evidence/README.md#who-picked-up-the-check),
+Jules volunteered to test a fresh install after the requester asked
+both agents. Mira challenged the claim and checked what changed after
+setup. Switch to the two scripted rooms to see where work stopped
+and how the writer could take the retest with fresh approval.
+
 ## Five agents, one sentence
 
 The offline prototype starts with five simulated agents running the same policy. Any

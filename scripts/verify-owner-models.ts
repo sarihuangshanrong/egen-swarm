@@ -18,19 +18,22 @@ const args = process.argv.slice(2);
 const reverse = args[1] === "--reverse";
 const extra = args.slice(reverse ? 2 : 1);
 const only = extra[0] === "--only=Mira" ? "Mira" : extra[0] === "--only=Jules" ? "Jules" : undefined;
-const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed)$/)?.[1];
+const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed|followup)$/)?.[1];
+const followup = scenario === "followup";
+if (followup && only) assert.equal(only, reverse ? "Mira" : "Jules",
+  "For a single-client follow-up connect the second member");
 const unclaimed = scenario === "unclaimed";
 if (unclaimed) assert.ok(args[0] === "--review" && only === (reverse ? "Mira" : "Jules"),
   "The unclaimed retest requires a scripted review with only the second member connected");
 const specific = !only && scenario === "recovered" && extra[1] === "--specific";
-const halt = !!scenario && scenario !== "recovered" && !unclaimed;
+const halt = !!scenario && scenario !== "recovered" && !unclaimed && !followup;
 const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!only) + Number(!!scenario) + Number(specific);
 const live = (args.length === 1 && args[0] === "--live") || (review && args[0] === "--live-review");
 const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
 const withdraw = args.length === 1 && args[0] === "--withdraw";
 assert.ok(!args.length || live || review || control || clarify || withdraw,
-  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired. Only two-client recovery accepts --specific");
+  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup. The unclaimed control requires --review. Only two-client recovery accepts --specific");
 let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
@@ -47,8 +50,9 @@ const gateway = createServer(async (req, res) => {
   assert.equal(messages[0].role, "user");
   const prompt = messages[0].content;
   assert.doesNotMatch(prompt, /run\/4|[a-f0-9-]{36}|Mira|Jules|user|owner|key|session|failed|succeeded/i);
-  const wait = (unclaimed || (!only && (control || clarify || review))) && prompts.length === 2;
-  if (wait) assert.match(prompt, unclaimed ? /after online setup/ : /fresh installation/);
+  const waitForRetest = (unclaimed || followup) && prompts.length === (only ? 2 : 4);
+  const wait = waitForRetest || (!only && (control || clarify || review) && prompts.length === 2);
+  if (wait) assert.match(prompt, waitForRetest ? /after online setup/ : /fresh installation/);
   assert.equal(prompt.includes("separate approval"), specific && prompts.length >= 2);
   prompts.push(prompt);
   if (withdraw) {
@@ -159,7 +163,14 @@ try {
       const { phase, clarification } = room.state();
       if (phase === "idle" && clarification?.scope === check && !clarification.requested) {
         gaps.push(check);
-        await room.requestEvidence(clarification.after);
+        const invited = await room.requestEvidence(clarification.after);
+        if (followup && check === "workaround") {
+          assert.ok(invited);
+          assert.equal(invited.history.checks.clean.observed, "run/42");
+          assert.deepEqual(checks, ["clean"]);
+          assert.equal(invited.view.events.filter(e => e.type === "goal.evidence" && e.scope === "workaround").length, 1);
+          assert.equal(invited.clarification, undefined);
+        }
       }
     }
     const pending: ReturnType<typeof room.state>["pending"] = room.state().pending;
@@ -193,7 +204,7 @@ try {
       break;
     }
     await page.click("#allow");
-    if (check === "clean" && (scenario === "recovered" || unclaimed)) {
+    if (check === "clean" && (scenario === "recovered" || unclaimed || followup)) {
       await room.respond(await page.inputValue("#output")); // discard the reply
       const status = room.snapshot();
       assert.deepEqual(checks, ["clean"]);
@@ -204,6 +215,7 @@ try {
         assert.ok(status.history.draft.challenged);
         assert.equal(status.pending, undefined);
         console.log("First result preserved. Retest unclaimed. No recovery credit.");
+        if (followup) continue;
         break;
       }
       assert.ok(status?.statusAfterClean);
@@ -290,10 +302,10 @@ try {
       const first = reverse ? "Jules" : "Mira";
       assert.equal(prompts.length, only === first ? 1 : halt ? 2 : 3);
       assert.equal(models!.turns, prompts.length);
-      assert.deepEqual(gaps, []);
+      assert.deepEqual(gaps, followup ? ["workaround"] : []);
     } else {
-      assert.equal(prompts.length, control ? 3 : halt ? 4 : clarify || review ? 5 : 4);
-      if (review) assert.deepEqual(gaps, ["clean"]);
+      assert.equal(prompts.length, followup ? 6 : control ? 3 : halt ? 4 : clarify || review ? 5 : 4);
+      if (review) assert.deepEqual(gaps, followup ? ["clean", "workaround"] : ["clean"]);
     }
     assert.equal(models!.failed, 0);
     assert.equal(reachedReview, !control && !halt && !unclaimed);
@@ -317,12 +329,13 @@ try {
       assert.equal(report.inference.attempts, totals.attempts);
       if (review) {
         ownerField([JSON.parse(JSON.stringify(report))]);
-        if (unclaimed) {
-          assert.equal(report.phase, "idle");
+        if (unclaimed || (followup && gaps.includes("workaround"))) {
+          if (unclaimed) assert.equal(report.phase, "idle");
+          else assert.equal(report.evidenceRequests, gaps.includes("clean") ? "both" : "workaround");
           assert.equal(report.exercise?.otherStatusReads, 1);
           assert.equal(report.exercise?.statusAfterClean, false);
           assert.equal(caseId(report), undefined);
-        } else assert.equal(caseId(report), (reverse ? "reverse/" : "forward/") + (scenario ?? "accepted"));
+        } else assert.equal(caseId(report), (reverse ? "reverse/" : "forward/") + (followup ? "recovered" : scenario ?? "accepted"));
       }
       if (review && reachedReview) {
         assert.ok(report.contributors);

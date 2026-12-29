@@ -1,6 +1,7 @@
 import { deviceProtocol } from "../src/owner-device.ts";
 import { ownerAgent, type Device } from "./device-runtime.ts";
 import { summarizeOutcomes } from "./owner-observations.ts";
+import { reviewedField, type ownerField } from "./owner-field.ts";
 import { attentionReview } from "./attention-review.ts";
 import { reviewWriting } from "./writing.ts";
 import { portraits } from "../web/portraits.ts";
@@ -30,6 +31,21 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   const examples = snapshot ? { snapshot: summarizeOutcomes([snapshot.report]).trials } : {
     rooms: summarizeOutcomes(JSON.parse(read("web/reader-rooms.json").toString())).trials,
     attention: attentionReview(read),
+    invites: ["pair", "before", "after"].map((name, i) => {
+      const packet = JSON.parse(read("docs/evidence/2026-12-29-invites-" + name + ".json").toString());
+      reviewedField(packet);
+      const trial = (packet.trials as ReturnType<typeof ownerField>["trials"]).find(r => r.exercise?.order === "reverse");
+      const credits = trial?.contributors;
+      if (!trial || credits?.draft !== 1 || credits.challenge !== 0 || credits.clean !== (i ? 0 : 1)
+        || credits.workaround !== [0, null, 1][i] || trial.evidenceRequests !== ["clean", undefined, "workaround"][i]
+        || trial.origin !== (i ? "scripted" : "automated-gateway") || trial.phase !== (i === 1 ? "idle" : "accepted")
+        || trial.decisions.configuredClients !== (i ? 1 : 2) || trial.hostedMember !== (i ? 0 : undefined)
+        || trial.inference.usd === null || trial.inference.attempts !== (i ? 3 : 5)
+        || trial.inference.matched !== trial.inference.attempts || trial.decisions.failed || trial.decisions.cancelled) {
+        throw new Error("Recording no longer matches the invitation example");
+      }
+      return trial;
+    }),
     writing: ["forward", "reverse", "verdict-stop", "review-stop", "initial"].map((name, i) => {
       const record = reviewWriting(JSON.parse(read("docs/evidence/2026-12-29-writing-" + name + ".json").toString()));
       if (record.inference !== "live" || record.trials.length !== 1) throw new Error("Expected one live exercise");

@@ -1,3 +1,4 @@
+import { owner } from "../fixtures/owner-field.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -13,6 +14,128 @@ import { startOwners } from "../../scripts/owners.ts";
 import { readerKit } from "../../scripts/prepare-readers.ts";
 import { compareOwners, ownerField } from "../../scripts/owner-field.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
+
+for (const outcome of ["accept", "deny", "wait", "interrupted"] as const) {
+  test("Requester invites a volunteer after a lost reply / " + outcome,
+    { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
+      const reverse = outcome === "deny", width = reverse ? 320 : 1280;
+      const a = owner("Mira"), b = owner("Jules");
+      const [writer, peer] = reverse ? [b, a] as const : [a, b] as const;
+      const checks: string[] = [], decisions: string[] = [];
+      const app = await startOwners(0, async scope => {
+        checks.push(scope);
+        if (scope === "workaround" && outcome === "interrupted") throw new Error("Private failure");
+        return scope === "clean" ? "empty-offline" : "cached-offline";
+      }, {
+        async confirm() { return true; },
+        engine() {
+          return { remoteModel: zcodeModel, usage: deskUsage(async () => ""), async choose(runtime, input, _signal, count) {
+            count();
+            decisions.push(runtime + "/" + input.scope);
+            return { turn: input.turn, choice: input.scope === "workaround" ? "wait" : "offer" };
+          } };
+        },
+      });
+      t.after(app.close);
+      const browser = await testBrowser(t);
+      const host = await browser.newPage({ locale: "en-US", viewport: { width, height: 844 } });
+      host.setDefaultTimeout(5000);
+      const actions: string[] = [];
+      host.on("request", r => { if (r.method() === "POST") actions.push(r.postDataJSON()[0]); });
+      await host.goto(app.url);
+      await host.fill("#a", a.pin);
+      await host.fill("#b", b.pin);
+      await host.check("#use" + peer.name);
+      if (outcome === "wait") await host.check("#use" + writer.name);
+      await host.click("#start");
+      const submit = async (text: string) => {
+        await host.fill("#reply", text);
+        await host.click("#submit");
+      };
+      for (const person of [writer, peer]) {
+        const selector = "#invite" + person.name;
+        await submit(person.enroll(await host.inputValue(selector)));
+        await host.locator(selector).waitFor({ state: "detached" });
+      }
+      const signed = peer.allow(await host.inputValue("#request"));
+      await host.evaluate(() => {
+        const original = window.fetch;
+        window.fetch = async (...args) => {
+          const response = await original(...args);
+          if (JSON.parse(String(args[1]?.body))[0] !== "reply" || !response.ok) return response;
+          window.fetch = original;
+          await response.arrayBuffer();
+          throw new TypeError("Lost response");
+        };
+      });
+      await submit(signed);
+      await host.click("#recover");
+      await host.locator("#clarify").waitFor();
+      assert.deepEqual(checks, ["clean"]);
+      assert.equal(await host.locator("[data-invitation]").count(), 0);
+      assert.match(await host.innerText("#main .decision"), /run\/42.*Challenged v1/s);
+      await host.click("#language");
+      await host.click("#clarify");
+      const invite = host.locator('#main [data-invitation="workaround"]');
+      await invite.waitFor();
+      assert.match(await invite.innerText(), /请求人.*run\/42.*联网设置/s);
+      assert.equal(await host.locator("#clarify,#accept").count(), 0);
+      assert.deepEqual(checks, ["clean"]);
+      assert.equal(actions.filter(action => action === "evidence").length, 1);
+      assert.equal(actions.filter(action => action === "state").length, 1);
+      assert.equal(decisions.length, outcome === "wait" ? 5 : 3);
+      assert.equal(new Set(decisions).size, decisions.length);
+      if (outcome !== "wait") {
+        const request = await host.inputValue("#request");
+        assert.equal(JSON.parse(request)[3], "workaround");
+        await submit(writer.allow(request, outcome === "deny" ? "deny" : "allow-once"));
+        if (outcome === "accept") {
+          await host.click("#accept");
+          await host.locator("#outcomeMira").waitFor();
+        } else if (outcome === "interrupted") {
+          await host.locator("#interrupted").waitFor();
+          assert.match(await invite.innerText(), /run\/42/);
+          assert.match(await host.innerText("#main"), /尚未确认结果/);
+        } else await host.locator("#request").waitFor({ state: "detached" });
+      } else assert.equal(await host.locator("#request").count(), 0);
+      assert.deepEqual(checks, outcome === "accept" || outcome === "interrupted" ? ["clean", "workaround"] : ["clean"]);
+      const download = host.waitForEvent("download");
+      await host.click("#playback");
+      const file = await download;
+      const dir = mkdtempSync(join(tmpdir(), "egen-retest-"));
+      t.after(() => rmSync(dir, { recursive: true, force: true }));
+      const path = join(dir, "review.html");
+      await file.saveAs(path);
+      const saved = await browser.newPage({ viewport: { width, height: 844 } });
+      saved.setDefaultTimeout(5000);
+      await saved.context().setOffline(true);
+      const requests: string[] = [];
+      saved.on("request", req => requests.push(req.url()));
+      const url = pathToFileURL(path).href;
+      await saved.goto(url);
+      const work = saved.locator(".savedWork");
+      assert.match(await work.innerText(), /质疑初稿.*请求人向双方公开邀请补位/s);
+      await saved.click("#language");
+      const text = await work.innerText();
+      assert.match(text, /Challenged v1.*Requester invited both agents.*run\/42/s);
+      if (outcome === "accept") assert.match(text, /invited both agents.*Tested after setup.*Accepted locally/s);
+      else assert.doesNotMatch(text, /run\/43|v2/);
+      if (outcome === "wait") {
+        assert.match(text, /already invited/);
+        assert.doesNotMatch(text, /If Invite volunteers/);
+      }
+      if (outcome === "deny") assert.match(text, /declined/);
+      if (outcome === "interrupted") {
+        assert.match(text, /No confirmed result/);
+        assert.doesNotMatch(text, /Private failure/);
+      }
+      assert.equal(await work.locator("[data-invitation]").count(), 1);
+      assert.equal(await saved.locator("button:visible").count(), 1);
+      assert.ok(await saved.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.deepEqual(requests, [url]);
+      assert.equal(decisions.length, outcome === "wait" ? 5 : 3);
+    });
+}
 
 test("Two browser signers control an isolated release task", { timeout: 90_000, skip: process.platform !== "darwin" }, async t => {
   const calls: string[] = [], errors: string[] = [];
@@ -406,6 +529,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       await recover();
       await host.locator("#request").waitFor();
       assert.equal(await host.innerText("#leftFaceState"), "待批准检查");
+      assert.match(await host.innerText('#main [data-invitation="clean"]'), /run\/41.*缓存/s);
       assert.equal(await host.locator("#clarify").count(), 0);
       assert.equal(choices.length, 4);
       assert.deepEqual(calls, []);
@@ -1003,6 +1127,31 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.equal(await page.locator("td button.stop").count(), 12);
     assert.match(await content(), /10\/10/);
     assert.match(await content(), /Operator review is missing|尚缺人工评审/);
+    await page.locator("#invites").press("Enter");
+    const invites = page.locator(".inviteTabs button");
+    assert.equal(await invites.count(), 3);
+    const invitationStory = page.locator("#story");
+    for (const [i, steps] of [
+      ["clean", "draft", "clean", "challenge", "workaround"],
+      ["draft", "clean", "challenge"],
+      ["draft", "clean", "challenge", "workaround", "workaround"],
+    ].entries()) {
+      await invites.nth(i).press("Enter");
+      assert.deepEqual(await invitationStory.locator(".reasoning > div").evaluateAll(list =>
+        list.map(item => item.getAttribute("data-invitation") ?? item.getAttribute("data-step"))), steps);
+      const note = await invitationStory.locator(".insight").innerText();
+      assert.match(note, i ? /Fixture cost|演练设定费用/ : /Magpie/);
+      assert.match(note, i ? /3\/3/ : /5\/5/);
+      assert.equal(await invitationStory.locator("[data-invitation]").count(), Number(i !== 1));
+      if (i !== 1) assert.match(await invitationStory.locator("[data-invitation]").innerText(), i ? /run\/42/ : /run\/41/);
+      const resolution = await invitationStory.locator(".resolution").innerText();
+      assert.match(resolution, i === 1 ? /Not accepted|未验收/ : /Accepted locally|已在本机验收/);
+      assert.ok(await fits());
+    }
+    await page.locator("#language").press("Enter");
+    assert.equal(await invites.last().getAttribute("aria-pressed"), "true");
+    assert.match(await invitationStory.locator("[data-invitation]").innerText(), /run\/42/);
+    await page.locator("#language").press("Enter");
     await page.locator("#routes").press("Enter");
     const writers = page.locator(".routeWriter button"), clients = page.locator(".routeCards button");
     const evidence = page.locator("#story");
