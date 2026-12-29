@@ -1574,3 +1574,24 @@ Feature: Finding work and keeping commitments without a lead
     And a lost approval reply does not prompt another launch or another model choice
     And the saved outcome retains one failure and one missing check without an agent diagnosis
     And the offline reader says the report does not identify the affected task
+
+  @ES-03 @ES-09 @ES-19 @ES-20 @ES-21
+  Scenario: Owners withdraw after decisions failed while the room remains open
+    Given a draft decision failed and the peer offered a draft
+    And the first check challenged it but the retest choice was unusable
+    When an owner withdraws through a private folder or the requester submits the signed stop
+    Then the room stops and the signer can verify a private receipt
+    And the first result, objection and two decision failures remain recorded
+    And a lost response can be recovered without signing or launching again
+    And the other owner can obtain a separate receipt
+    And releasing the draft cannot invite new work in the stopped room
+    And any further collaboration requires fresh consent from both owners
+    And a disposed worker or an accepted room cannot issue this receipt
+
+  @ES-03 @ES-19 @ES-20
+  Scenario: A device stop notice crosses another signed withdrawal
+    Given a launcher failed and both owners sign a withdrawal through separate private folders
+    When the first signature stops work and the other device receives a stop notice
+    Then the requester can still collect the second signed withdrawal
+    And each original signing tab verifies its own receipt
+    And neither signature starts a decision or a browser check

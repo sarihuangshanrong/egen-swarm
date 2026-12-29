@@ -962,6 +962,35 @@ or unexpected observation can end work. A missing response can still
 be read once work has stopped. This read cannot renew consent, resume
 the exercise, issue a withdrawal receipt or refresh missing prices.
 
+### Withdrawing after a decision failure
+
+An unavailable decision can leave a room open. Before the room
+expires, either owner can still use **Sign withdrawal**. Keep the
+original signing tabs open. With a private folder connected, wait
+for the signed receipt in that tab. With manual codes the requester
+uses **Submit an owner’s withdrawal**. If the response disappears,
+choose **Check room status** before doing anything else.
+
+After **Room stopped**, read the evidence and send any outstanding
+private receipts before clearing the room. If both owners already
+signed, each should verify a separate receipt. A device stop notice
+alone proves only that work stopped. A task released in the activity
+log cannot be claimed again in this room.
+
+- A recorded first launch still counts. A retest that never started has no result.
+- For an unresolved check, find the original receipt before repeating the operation.
+- Two confirmed checks can support a revision without a requester accepting it.
+- Continuing requires a new room and fresh consent from both owners.
+
+A disposed worker only leaves **Collaboration interrupted** and a
+read-only report. Acceptance, denial and expiry cannot be changed
+into a new withdrawal. To rehearse [crossing withdrawals](evidence/README.md#can-owners-still-withdraw-after-a-decision-failure)
+without a model account, run the following on a test Mac.
+
+```sh
+node --test --test-name-pattern='withdrawal after a failed|Requester invites.*double|Owner devices / lost-' test/owner-room.test.ts test/e2e/owners-web.test.ts test/e2e/owner-device.test.ts
+```
+
 ### Optional private folder exchange
 
 Chrome can carry signed messages through folders that the participants

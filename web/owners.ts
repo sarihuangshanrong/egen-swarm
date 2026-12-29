@@ -1,4 +1,4 @@
-import { releaseDecision } from "./decision.ts";
+import { releaseDecision, withdrawalSummary } from "./decision.ts";
 import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";
 import { chooseFolder, folderPicker } from "./owner-folder.ts";
 import { answerStatement, deviceProtocol, DeviceVersionError, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";
@@ -249,7 +249,7 @@ withdraw.onclick = () => {
 };
 function withdrawalControl() {
   const another = state?.phase === "stopped" && state.receipts.length === 1;
-  interrupt.hidden = !state || (!another && !["enroll", "check", "review", "idle"].includes(state.phase));
+  interrupt.hidden = !state?.canWithdraw;
   if (interrupt.hidden) {
     withdrawal.value = "";
     interrupt.open = false;
@@ -973,8 +973,9 @@ async function exchange(link: Link) {
     state?.until === before.until && before.until > Date.now()
     && state.receipts.some(r => r.name === link.member && r.code === receipt.code));
   const halt = before.halts.find(r => r.name === link.member);
-  if (halt) return link.send("halt", halt.code, () => state?.until === before.until && state.phase === "stopped");
-  if (before.phase === "failed") return;
+  // A stop notice ends device work. The owner may already have signed
+  // a withdrawal in the other direction and still needs a receipt.
+  if (halt) await link.send("halt", halt.code, () => state?.until === before.until && state.phase === "stopped");
   if (before.phase === "accepted") {
     const result = before.outcomes.find(o => o.name === link.member);
     if (!result || result.verdict) return;
@@ -988,12 +989,12 @@ async function exchange(link: Link) {
     return;
   }
   await link.check();
-  const canStop = () => state === before && !stopping && !withdraw.disabled
-    && (before.phase !== "stopped" || before.receipts.length === 1);
+  const canStop = () => state === before && before.canWithdraw && !stopping && !withdraw.disabled;
   if (canStop()) {
     const raw = await link.take("stop", canStop);
     if (raw) return deliver(link, raw, "stop");
   }
+  if (before.phase === "failed" || before.phase === "stopped") return;
   const ready = () => current() && !busy && !delivering && !stopping && !withdraw.disabled;
   if (!ready()) return;
   const invite = before.invitations.find(i => i.name === link.member);
@@ -1246,8 +1247,16 @@ function requester() {
     idle: paused ? say("Review the first result", "先核对首次检查结果") : say("No further offers", "暂无人继续认领"),
     failed: earlierOnly ? say("No further offers", "暂无人继续认领") : say("Decision unavailable", "未获得有效决策"),
   }[phase]);
-  add(main, "p", say("Room expires at ", "房间到期时间 ") + time(until));
+  add(main, "p", (state.receipts.length
+    ? say("Return private receipts before ", "请在 ") + time(until) + say("", " 前私下发回回执")
+    : say("Room expires at ", "房间到期时间 ") + time(until)));
   folderStatus();
+  if (state.receipts.length) {
+    const note = add(main, "section", "", "withdrawalSummary");
+    note.setAttribute("role", "status");
+    add(note, "strong", say("Permission withdrawn", "授权已撤回"));
+    add(note, "p", withdrawalSummary(state.history, say));
+  }
   if (paused) add(main, "p", say("You paused here. Neither agent has been asked to retest.", "已按你的设置暂停。尚未询问两位智能体是否愿意复测。"), "gap");
   else if (phase === "idle" || phase === "failed") {
     const gap = opening === "draft" ? say("Draft the release note", "起草发布说明") : describe(opening);
@@ -1483,6 +1492,10 @@ function activity(view: State["view"]) {
 }
 
 function activityText(event: State["view"]["events"][number]) {
+  if (event.type === "work.open" && state?.phase === "stopped") {
+    const task = event.scope === "draft" ? say("Draft", "起草") : describe(event.scope!);
+    return task + say(" · Task released. The room is stopped.", " · 已释放任务，房间已停止。");
+  }
   if (!zh) return event.message;
   const scope = event.scope === "draft" ? "起草发布说明" : describe(event.scope!);
   switch (event.type) {

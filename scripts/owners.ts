@@ -117,7 +117,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   const review = read("web/review.ts").toString()
     .replace('import { readerSession } from "./reader.ts";', () => snapshot ? "" : read("web/reader.ts").toString()
       .replace('import { readerCases, readerCriteria } from "./reader-criteria.ts";', () => read("web/reader-criteria.ts").toString()))
-    .replace('import { releaseDecision } from "./decision.ts";', () => decision)
+    .replace('import { releaseDecision, withdrawalSummary } from "./decision.ts";', () => decision)
     .replace('import { caseId, compareObservations, conditions, groupOutcomes, operatorChecks, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";',
       () => read("scripts/owner-observations.ts").toString());
   const code = ts.transpileModule(review, {
@@ -162,7 +162,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
   const style = read("web/desk.css").toString() + decisionStyle;
   // Keep the downloadable signing page self-contained under its script hash.
   const source = read("web/owners.ts").toString()
-    .replace('import { releaseDecision } from "./decision.ts";', () => decision).replace(
+    .replace('import { releaseDecision, withdrawalSummary } from "./decision.ts";', () => decision).replace(
     'import { chooseFolder, folderPicker } from "./owner-folder.ts";',
     () => read("web/owner-folder.ts").toString().replace(
       'import { deviceProtocol, DeviceVersionError } from "../src/owner-device.ts";', "")).replace(

@@ -1,5 +1,27 @@
 import type { releaseHistory } from "../scripts/owner-report.ts";
 
+// Only confirmed public observations survive as evidence. A withdrawal
+// does not tell us whether a pending operation reached the browser.
+export function withdrawalSummary(record: Pick<ReturnType<typeof releaseHistory>, "checks" | "contributors">,
+  tr: (en: string, zh: string) => string) {
+  const { clean, workaround } = record.checks;
+  const slot = record.contributors?.clean;
+  const checker = slot == null ? undefined : ["Mira", "Jules"][slot];
+  const first = checker
+    ? tr(checker + " confirmed that first launch failed offline (run/42).", checker + " 已确认首次离线启动失败，见 run/42。")
+    : tr("First launch failed offline (run/42).", "首次离线启动失败，见 run/42。");
+  const evidence = workaround.observed
+    ? tr("Both results stand (run/42 and run/43). The draft was never accepted.", "两次检查结果仍有效（run/42、run/43），草稿未验收。")
+    : clean.unresolved ? tr("First launch started. Its result is unknown.", "首次启动检查已开始，结果未确认。")
+    : !clean.observed ? tr("No browser check started.", "浏览器检查尚未启动。")
+    : first + (workaround.unresolved ? tr(" The retest started without a confirmed result.", "复测已开始，结果未确认。")
+      : tr(" The retest never started.", "复测没有启动。"));
+  return evidence + (clean.unresolved || workaround.unresolved
+    ? tr(" Find the original receipt before repeating a check.", "再次检查前，请先核对原回执。") : "")
+    + tr(" To continue, open a new room and get fresh consent from both owners.",
+      "如需继续，请新建房间，由两位所有者重新授权。");
+}
+
 // Captions describe the fixed exercise. Never infer a contribution from
 // enrollment order, a current holder, a pending request or a signed grant.
 type HistoryStep = "draft" | "clean" | "challenge" | "workaround";

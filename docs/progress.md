@@ -1563,7 +1563,21 @@ Retest Both languages showed the limitation with the earlier lost-reply packet. 
 
 Retest A second failure at the retest produced two distinct local counts in both orders. The narrow requester page retained both after a lost reply. Only the total was exported.
 
-Next Check the same failure sequence across withdrawal. Confirm that the requester can tell which results survived, what stopped and whether a new invitation would need fresh consent. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At `dffeaac` an unavailable decision prevented either owner from withdrawing in a still-open room. Both orders rejected both signed stops. An initial harness error also lost the invitation after signing.
+
+Decision Keep [withdrawal available](acceptance.md#withdrawing-after-a-decision-failure) until expiry or closure when a decision fails. Preserve confirmed results, unconfirmed launches, and the need for fresh consent. Keep destroyed workers read-only. Retain the journal release without inviting new work.
+
+Retest [Both orders](evidence/README.md#can-owners-still-withdraw-after-a-decision-failure) returned both receipts, retained run/42 and launched no retest. The requester recovered a lost reply and a lost withdrawal response. Four installed-client checks and the twelve-room suite used a scripted gateway.
+
+Observed Two simultaneous device withdrawals left one signer without proof in each order. The host sent a stop notice but no longer collected the other signature.
+
+Decision Send the notice promptly and keep reading the other owner's signed withdrawal. Return each private receipt only to its own signer.
+
+Retest Both synthetic device pairs verified both receipts in under two seconds with no additional decision or launch.
+
+Gap These controls used one Mac. Independent first-time readers, two independent operators, permitted Jev access and matched priced paired and mixed comparisons are outstanding. No replay explains the earlier live model failure.
+
+Next Rehearse the independent owner handoff from a fresh archive. Check whether each owner can tell a device stop notice from proof of their own withdrawal and recover a missing receipt before the host clears the room. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

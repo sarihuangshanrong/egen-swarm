@@ -5278,3 +5278,26 @@ of the wait in each order. Require two distinct local counts for
 four decisions and only the total in the report. Preserve one
 missing check and no delivery within the same deadlines. Keep this
 simulation separate from installed-client measurements.
+
+### Can an owner still withdraw after a failed decision?
+
+Start at dffeaac. In two simulated signing orders, fail one draft
+exchange, open the first check and return an unusable retest choice.
+After a lost first reply let the checker or writer sign a withdrawal
+while the room is still open. Require a verifiable private receipt,
+one preserved first result and objection, an unstarted retest, both
+decision failures and no acceptance. A second owner may withdraw
+independently. Fail on any repeated choice or launch, stale approval,
+reused consent, leaked signature, or missing explanation of what
+survived and how to start again. Also check a withdrawal before
+a decision completes, after both checks, after a worker was destroyed
+and after acceptance. Do not reopen a closed room or a failed worker.
+Use 60 seconds per decision, 30 per check and 10 minutes per room.
+Measure attempts, latency, misses and deliveries. No paid calls.
+
+While the owner-device room is open after a simulated launcher loss,
+let both owners sign a withdrawal at the same time. Repeat in both
+orders. Within five seconds of signing, each original tab should
+verify its own receipt. A generic stop notice alone cannot confirm
+the other owner's signature. Keep the two choices, two missing
+checks and zero launches unchanged. No installed model or provider.

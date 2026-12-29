@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Owners can [withdraw after a failed decision](acceptance.md#withdrawing-after-a-decision-failure)
+  while the room remains open. Two owners who sign at the same time
+  can each verify their own private receipt. The requester and the
+  saved review explain which checks survived and when new consent
+  is needed. No report format change.
+
 - The requester can see [where a hosted decision stopped](acceptance.md#explaining-who-runs-the-check).
   Errors refer to drafting, the first check or the retest. The requester
   can see who actually checked first launch even when a later decision

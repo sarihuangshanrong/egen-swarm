@@ -8,10 +8,11 @@ import { ownerRoom } from "../scripts/owner-room.ts";
 import { deskUsage } from "../scripts/desk-usage.ts";
 import { volunteerPrompt } from "../scripts/local-runtime.ts";
 import { parseInvitation } from "../src/owner-device.ts";
-import { zcodeEngine } from "../scripts/desk-model.ts";
+import { DecisionFailure, zcodeEngine } from "../scripts/desk-model.ts";
 import { zcodeModel } from "../src/magpie.ts";
 import { startOwners } from "../scripts/owners.ts";
 import { owner } from "./fixtures/owner-field.ts";
+import { withdrawalSummary } from "../web/decision.ts";
 
 test("Retest by invitation needs two hosted clients before account confirmation", async t => {
   let prompts = 0;
@@ -264,6 +265,8 @@ for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "handof
       assert.equal(report.draft.supported, true);
       assert.equal(report.draft.accepted, false);
       assert.equal(room.accept(2)?.phase, "accepted");
+      assert.equal(room.state().canWithdraw, false);
+      assert.equal(await room.respond(a.stop(invitations[0]!.request), true), undefined);
       const accepted = room.report()!;
       assert.equal(accepted.verifiedDeliveries, 1);
       assert.equal(accepted.inference.usdPerVerifiedDelivery, calls.length * 0.001);
@@ -620,6 +623,74 @@ function confirmed(invite: string, withdrawal: string, code: string) {
   const key = createPublicKey({ key: Buffer.from(JSON.parse(invite)[5], "base64"), format: "der", type: "spki" });
   const statement = JSON.stringify(["Egen Swarm withdrawal receipt v1", invite, withdrawal, "stopped"]);
   return verify(null, Buffer.from(statement), key, Buffer.from(code, "hex"));
+}
+
+for (const reverse of [false, true]) {
+  test("ES-03, ES-19: withdrawal after a failed retest choice / " + reverse,
+    { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const a = owner("Mira"), b = owner("Jules");
+      const [writer, checker] = reverse ? [b, a] as const : [a, b] as const;
+      const launches: string[] = [];
+      let turns = 0;
+      const room = await ownerRoom([a.pin, b.pin], async scope => {
+        launches.push(scope);
+        return "empty-offline";
+      }, Date.now, { members: ["Mira", "Jules"], engine: {
+        remoteModel: zcodeModel, usage: deskUsage(async () => ""),
+        async choose(runtime, input, _, count) {
+          count();
+          turns++;
+          if (input.scope === "draft" && runtime === (reverse ? "openclaw" : "hermes")) throw new DecisionFailure("exchange");
+          if (input.scope === "workaround") throw new DecisionFailure("choice");
+          return { turn: input.turn, choice: "offer" };
+        },
+      } });
+      t.after(room.close);
+      const invites = room.state().invitations;
+      const invite = (o: typeof a) => invites.find(i => i.name === o.name)!.request;
+      for (const signer of [writer, checker]) await room.respond(signer.enroll(invite(signer)));
+      const approval = checker.allow(room.state().pending!.request);
+      await room.respond(approval);
+      const before = room.snapshot()!;
+      assert.equal(before.phase, "failed");
+      assert.ok(before.canWithdraw);
+      assert.equal(before.history.checks.clean.observed, "run/42");
+      assert.ok(before.history.draft.challenged);
+      assert.equal(await room.respond(approval), undefined);
+      assert.equal(await room.respond(a.enroll(invite(a))), undefined);
+      assert.equal(await room.respond(b.stop(invite(a)), true), undefined);
+      assert.deepEqual(room.snapshot(), before);
+      for (const [i, signer] of [a, b].entries()) {
+        const stop = signer.stop(invite(signer));
+        await room.respond(stop, true);
+        const state = room.snapshot()!;
+        assert.equal(state.phase, "stopped");
+        assert.equal(state.canWithdraw, i === 0);
+        assert.deepEqual(state.view.events.slice(0, before.view.events.length), before.view.events);
+        const released = signer === writer || i === 1;
+        const extra = state.view.events.slice(before.view.events.length).map(e => [e.type, e.scope]);
+        assert.deepEqual(extra, released ? [["work.open", "draft"]] : []);
+        assert.equal(state.view.work.draft.holder, released ? undefined : writer.name);
+        assert.deepEqual(state.history.checks, before.history.checks);
+        assert.deepEqual(state.history.contributors, before.history.contributors);
+        assert.deepEqual(state.history.draft, before.history.draft);
+        assert.deepEqual(state.models, before.models);
+        assert.equal(state.receipts.length, i + 1);
+        assert.ok(confirmed(invite(signer), stop, state.receipts[i]!.code));
+        assert.equal(await room.respond(stop, true), undefined);
+        assert.equal(await room.respond(approval), undefined);
+        assert.equal(room.accept(2), undefined);
+        assert.equal(await room.requestEvidence("e1"), undefined);
+        const report = room.report()!;
+        assert.equal(report.withdrawals, i + 1);
+        assert.equal(report.decisions.failed, 2);
+        assert.equal(report.checks.missing, 1);
+        assert.equal(ownerField([report]).summary.verified, 0);
+        assert.doesNotMatch(JSON.stringify(report), /issues|receipt|signature|[a-f0-9]{64}/i);
+      }
+      assert.deepEqual(launches, ["clean"]);
+      assert.equal(turns, 4);
+    });
 }
 
 test("A signed stop cannot confirm another room with the same owner keys",
@@ -1070,6 +1141,7 @@ for (const reverse of [false, true]) {
         assert.equal(room.report()!.phase, "review");
         await room.respond(people[writer]!.stop(invitations[writer]!.request));
         assert.equal(room.state().view.work.draft.holder, undefined);
+        assert.match(withdrawalSummary(room.state().history, en => en), /Both results stand.*never accepted.*fresh consent/);
         assert.equal(room.accept(2), undefined);
       }
       const last = room.report()!;

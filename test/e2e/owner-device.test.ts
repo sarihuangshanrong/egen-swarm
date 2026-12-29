@@ -311,6 +311,19 @@ for (const trial of deviceCases) {
         assert.equal(await first.getAttribute("#step-draft", "data-status"), "failed");
         assert.equal(await second.getAttribute("#step-draft", "data-status"), "wait");
         assert.doesNotMatch(JSON.stringify(report), /private-installation-error|launcher|installation/i);
+        const stopStart = performance.now();
+        await Promise.all([first.click("#stop"), second.click("#stop")]);
+        await Promise.all([first, second].map(page => page.locator("#verified").waitFor({ timeout: 5000 })));
+        const stopped = await outcome(requester);
+        const stopMs = Math.ceil(performance.now() - stopStart);
+        t.diagnostic(JSON.stringify({ trial, stopMs, withdrawals: stopped.withdrawals }));
+        assert.ok(stopMs < 5000);
+        assert.equal(stopped.phase, "stopped");
+        assert.equal(stopped.withdrawals, 2);
+        assert.deepEqual(stopped.decisions, report.decisions);
+        assert.equal(calls.length, 2);
+        assert.deepEqual(launches, []);
+        assert.ok(await requester.isHidden("#interrupt"));
         for (const remote of [requester, second]) {
           assert.ok(await remote.isHidden("#clientLoss"));
           assert.doesNotMatch(await remote.innerText("body"), /private-installation-error|launcher/i);

@@ -1877,6 +1877,78 @@ trials yielded no unit price. All figures here concern the synthetic
 offline exercise. Downloaded JSON can be edited. Neither independent
 human operation nor a gateway charge follows from this evidence.
 
+## Can owners still withdraw after a decision failure?
+
+**Both signatures can now be confirmed.** At `dffeaac` the host
+hid the manual control and stopped checking private folders after
+an unusable decision. The room also rejected signed stops. Two
+synthetic rooms, one per signing order, each rejected both owners.
+An earlier setup attempt tried to read the invitation after enrollment
+and stopped before testing withdrawal. Its latency was unrecorded.
+The corrected harness kept the original invitations.
+
+| Simulated sequence | Forward ms | Reverse ms | Receipts per room |
+| --- | ---: | ---: | ---: |
+| Original room after two decision failures | 113 | 91 | 0 of 2 |
+| Same room conditions after repair | 132 | 103 | 2 of 2 |
+
+Every room above made four scripted choices. The writer offered a
+draft while a peer decision failed. First launch contradicted the
+draft. The retest decision failed. Each room launched one check,
+missed one and delivered nothing. The setup attempt reached the same
+two failures. No model requests or measured costs. The browser
+dropped the first approval reply and the first withdrawal reply.
+Reading status recovered both without another launch.
+
+Two initial assertions incorrectly expected an identical journal
+after the writer withdrew (98 and 124 ms). Revocation releases the
+draft and records a work opening. The stopped room cannot take an
+offer. We kept that event and labelled the release in both languages.
+The retest checked the original event prefix, release, evidence,
+signature binding and unchanged decision counts (114 and 192 ms).
+Each of these four rooms also missed one retest and delivered nothing.
+
+**Two signers at once.** When a simulated device launcher disappeared,
+the other device waited. Two signed withdrawals crossed in private
+folders. The first stop notice prevented the host from reading the
+second signature. One signer in each order lacked proof after five
+seconds (5,077 and 5,178 ms). Continuing to read signed stops after
+sending the notice gave both owners verified receipts in 1,857 and
+1,897 ms. Each room made two simulated choices, missed both checks,
+launched nothing and delivered nothing. No real inference.
+
+**Installed clients, simulated gateway.** One disposable installed
+client and a scripted peer exchanged signed messages through separate
+browser profiles on one Mac. The first four trials stopped after a
+catalog or completion error. The full 12-room run repeated these and
+included interruption and partial pricing. Times are milliseconds
+from startup to the last measured step. For stops after a decision
+error the second number measures from clicking withdrawal until both
+tabs confirmed the stop. No live accounts were used.
+
+| Case | OpenClaw total / stop | Hermes total / stop | Submissions per room |
+| --- | ---: | ---: | ---: |
+| Initial catalog failure | 8,826 / 1,326 | 7,010 / 1,330 | 0 |
+| Initial completion rejection | 7,955 / 1,303 | 6,935 / 1,304 | 1 |
+| Catalog failure | 10,471 / 976 | 8,604 / 1,318 | 0 |
+| Completion rejection | 11,224 / 1,309 | 9,386 / 1,821 | 1 |
+| Withdrawal during submission | 7,818 | 6,609 | 1 |
+| Withdrawal during discovery | 7,837 | 7,039 | 0 |
+| Partial price, first decision failed | 13,061 | 10,244 | 1 |
+| Partial price, second decision failed | 9,737 | 8,226 | 1 |
+
+Each room missed both checks, with zero launches and zero deliveries.
+The synthetic ledger returned one USD 0.00037 match on the second
+lookup of the partial pricing cases and a duplicate on the third.
+Room totals stayed unknown. No condition here has a cost per
+verified delivery. These data establish neither independent operation
+nor a user comprehension rate.
+
+An offline installation of the staged source ZIP on Node 22.19
+passed 32 targeted tests. The two simulated device pairs again
+verified both withdrawals (1,831 and 1,876 ms). They retained two
+missing checks each, no launches and zero deliveries.
+
 ## Can the owner check a withdrawal offline?
 
 **2026-12-28 · Synthetic owners on one Mac.** Both original signer

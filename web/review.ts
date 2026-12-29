@@ -1,7 +1,7 @@
 import { readerSession } from "./reader.ts";
 import type { attentionReview } from "../scripts/attention-review.ts";
 import type { WritingTrial } from "../scripts/writing.ts";
-import { releaseDecision } from "./decision.ts";
+import { releaseDecision, withdrawalSummary } from "./decision.ts";
 import { caseId, compareObservations, conditions, groupOutcomes, operatorChecks, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
 
 type Report = ReturnType<typeof summarizeOutcomes>;
@@ -446,6 +446,7 @@ function explain(parent: HTMLElement, trial: Trial) {
     : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
+  if (trial.phase === "stopped" && trial.withdrawals) append(blocked, "p", withdrawalSummary(trial, tr));
   if (trial.phase === "idle" && trial.draft.challenged && trial.checks.clean.observed
     && !trial.checks.workaround.started && !trial.decisions.failed && !trial.decisions.cancelled) {
     append(blocked, "p", trial.evidenceRequests === "workaround" || trial.evidenceRequests === "both"

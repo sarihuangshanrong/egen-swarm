@@ -112,9 +112,11 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
         await host.fill("#reply", text);
         await host.click("#submit");
       };
+      const stops = new Map<string, string>();
       for (const person of [writer, peer]) {
         const selector = "#invite" + person.name;
         const invitation = await host.inputValue(selector);
+        if (double) stops.set(person.name, person.stop(invitation));
         assert.equal(JSON.parse(invitation)[4]?.[4], specific && (!solo || person === peer) ? "specific" : undefined);
         await submit(person.enroll(invitation));
         await host.locator(selector).waitFor({ state: "detached" });
@@ -138,16 +140,17 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
         return;
       }
       const signed = peer.allow(await host.inputValue("#request"));
-      await host.evaluate(() => {
+      const lose = (action: string) => host.evaluate(expected => {
         const original = window.fetch;
         window.fetch = async (...args) => {
           const response = await original(...args);
-          if (JSON.parse(String(args[1]?.body))[0] !== "reply" || !response.ok) return response;
+          if (JSON.parse(String(args[1]?.body))[0] !== expected || !response.ok) return response;
           window.fetch = original;
           await response.arrayBuffer();
           throw new TypeError("Lost response");
         };
-      });
+      }, action);
+      await lose("reply");
       await submit(signed);
       await host.click("#recover");
       if (earlier) {
@@ -165,6 +168,40 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
           assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
           const report = await savedOutcome(host);
           assert.equal(report.decisions.failed, 2);
+          assert.equal(report.phase, "failed");
+          await host.click("#withdrawLabel");
+          await host.fill("#withdrawCode", stops.get(peer.name)!);
+          await lose("withdraw");
+          await host.click("#withdrawNow");
+          await host.click("#recover");
+          await host.locator("#withdrawalSummary").waitFor();
+          assert.match(await host.innerText("#main"), /前私下发回回执/);
+          assert.match(await host.innerText("#withdrawalSummary"), /Mira.*run\/42.*复测没有启动.*两位所有者重新授权/s);
+          assert.equal(await host.locator("#decisionIssue p").count(), 2);
+          assert.equal(await host.locator("#accept,#submit,#request,#clarify").count(), 0);
+          assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          const first = await host.inputValue("#receipt" + peer.name);
+          await host.click("#language");
+          assert.match(await host.innerText("#withdrawalSummary"), /Mira.*run\/42.*retest never started.*fresh consent from both owners/s);
+          await host.click("#withdrawLabel");
+          await host.fill("#withdrawCode", stops.get(writer.name)!);
+          await host.click("#withdrawNow");
+          await host.locator("#receipt" + writer.name).waitFor();
+          assert.equal(await host.inputValue("#receipt" + peer.name), first);
+          assert.ok(await host.isHidden("#interrupt"));
+          assert.match(await host.innerText("#recent"), /Draft · Task released. The room is stopped/);
+          assert.doesNotMatch(await host.innerText("#recent"), /Open to volunteers/);
+          await host.click("#language");
+          assert.match(await host.innerText("#recent"), /起草 · 已释放任务，房间已停止/);
+          const stopped = await savedOutcome(host);
+          assert.equal(stopped.phase, "stopped");
+          assert.equal(stopped.withdrawals, 2);
+          assert.deepEqual(stopped.decisions, report.decisions);
+          assert.deepEqual(stopped.checks, report.checks);
+          assert.deepEqual(stopped.draft, report.draft);
+          assert.equal(stopped.verifiedDeliveries, 0);
+          assert.equal(actions.filter(a => a === "withdraw").length, 2);
+          assert.doesNotMatch(JSON.stringify(stopped), /"issues"|exchange|choice|receipt|[a-f0-9]{64}/i);
           assert.doesNotMatch(JSON.stringify(report), /"issues"|exchange|choice/);
           assert.equal(report.checks.missing, 1);
           assert.equal(report.verifiedDeliveries, 0);
@@ -867,7 +904,8 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await confirmReceipt(a, "second withdrawal");
       }
       const saved = await save("stopped", 2);
-      if (outcome === "revoke") await (await snapshot("stopped", /Mira.*Not accepted.*withdrew/s)).close();
+      if (outcome === "revoke") await (await snapshot("stopped", /Mira.*Not accepted.*withdrew.*No browser check started.*fresh consent/s)).close();
+      else assert.equal(await host.locator("#withdrawalSummary").count(), 0);
       assert.equal(saved.withdrawals, outcome === "deny" ? 0 : 2);
       assert.equal(saved.deniedCheck, outcome === "deny" ? "clean" : undefined);
       assert.deepEqual(calls, []);
@@ -931,6 +969,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await confirmReceipt(a, outcome);
         assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);
         assert.match(await host.innerText("#unresolved"), /unknown/);
+        assert.match(await host.innerText("#withdrawalSummary"), /First launch started.*unknown.*original receipt.*fresh consent/s);
         deliver();
         await releaseReply();
         assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);

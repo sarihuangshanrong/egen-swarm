@@ -227,7 +227,28 @@ for (const condition of ["discovery", "rejected", "withdraw", "withdraw-discover
         }
       }, name);
       assert.equal(vote, stopping ? "none" : "failure");
-      if (stopping) {
+      if (!stopping) {
+        // The failure ends this choice, not the owner's right to stop.
+        // Exercise both a local withdrawal and the other device's stop.
+        const [signer, other] = beforePost ? [local, peer] : [peer, local];
+        const stopStart = performance.now();
+        await signer.click("#stop");
+        await signer.locator("#verified").waitFor();
+        await other.locator("#deviceStopped").waitFor();
+        const stopMs = Math.ceil(performance.now() - stopStart);
+        assert.match(await requester.innerText("#withdrawalSummary"), /No browser check started.*fresh consent from both owners/);
+        const stopped = await outcome(requester);
+        assert.equal(stopped.phase, "stopped");
+        assert.equal(stopped.withdrawals, 1);
+        assert.deepEqual(stopped.decisions, report.decisions);
+        assert.deepEqual(stopped.checks, report.checks);
+        assert.equal(stopped.verifiedDeliveries, 0);
+        assert.equal(discoveries, 1);
+        assert.equal(posts, beforePost ? 0 : 1);
+        assert.equal(launches, 0);
+        t.diagnostic(JSON.stringify({ name, condition, stopMs, elapsedMs: Math.ceil(performance.now() - start) }));
+        assert.ok(stopMs < 5000);
+      } else {
         assert.ok(closed);
         assert.equal(report.withdrawals, 1);
         assert.equal(await local.getAttribute("#step-draft", "data-status"), "interrupted");

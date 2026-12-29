@@ -205,6 +205,9 @@ pre{color:#a8efdc;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 Menl
 #reviewLink{display:inline-block;margin-top:12px;color:var(--aqua);font-size:14px}
 .columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
 .owners .panel{background:#101a2bd9;padding:25px;border-radius:18px;border:1px solid #2b3e56;min-width:0}
+.owners #withdrawalSummary{border-left:2px solid var(--aqua);padding:12px 16px;background:linear-gradient(105deg,#70f3d110,transparent);margin:16px 0}
+.owners #withdrawalSummary strong{color:var(--aqua)}
+.owners #withdrawalSummary p{margin:5px 0 0;color:#dce6f6;line-height:1.65}
 .owners #confirmedCheck{color:#e4f8ff;line-height:1.6;margin-bottom:4px}
 .owners #confirmedCheck strong{color:var(--aqua)}
 .owners #confirmedCheck code{display:inline-block;margin-left:8px;font-size:12px;color:#b2cbe3}

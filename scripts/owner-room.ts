@@ -133,13 +133,19 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         throw new Error("Expired");
       }
     }
+    // A missing decision leaves a live admission. Only a signed stop
+    // can change it. Disposed workers expose a separate read-only report.
+    function canWithdraw() {
+      return !closed && phase !== "accepted"
+        && (phase !== "stopped" || (withdrawal.signal.aborted && receipts.length < peers.length));
+    }
     function state() {
       current();
       const view = room.view();
       const gap = phase === "idle" ? evidenceGap(view) : undefined;
       const halts = queue && phase === "stopped" ? peers.filter(p => devices?.[p.name] && p.session)
         .map(p => ({ name: p.name, code: sign(null, Buffer.from(stoppedStatement(p.invite)), host.privateKey).toString("hex") })) : [];
-      return { phase, until, view, history: releaseHistory(view, phase, models?.retestOnRequest), halts, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
+      return { phase, until, view, canWithdraw: canWithdraw(), history: releaseHistory(view, phase, models?.retestOnRequest), halts, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
         clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(), devices: queue?.state(),
         invitations: peers.filter(p => phase === "enroll" && !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
@@ -216,9 +222,8 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       throw new Error("No progress");
     }
     async function respond(raw: string, withdrawalOnly = false) {
-      if (closed || typeof raw !== "string" || raw.length > 600) return;
+      if (!canWithdraw() || typeof raw !== "string" || raw.length > 600) return;
       const stopped = phase === "stopped" && withdrawal.signal.aborted;
-      if (!stopped && !["enroll", "check", "review", "idle"].includes(phase)) return;
       let message;
       try { message = JSON.parse(raw); } catch { return; }
       if (!Array.isArray(message) || message.length !== 3) return;
@@ -245,7 +250,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
         receipts.push({ name: peer.name, code: sign(null, Buffer.from(statement), host.privateKey).toString("hex") });
         return state();
       }
-      if (stopped || withdrawalOnly || busy) return;
+      if (stopped || phase === "failed" || withdrawalOnly || busy) return;
       busy = true;
       try {
         current(pending?.deadline);
