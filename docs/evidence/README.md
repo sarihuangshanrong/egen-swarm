@@ -2679,6 +2679,50 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Can the same approval launch two retests?
+
+[Protocol](../product/evaluation.md#can-a-delayed-folder-copy-duplicate-a-manually-recovered-retest) ·
+[Device steps](../acceptance.md#optional-private-folder-exchange)
+
+At 6862fd0 the ordinary path delivered twice in two simulated
+rooms. The first two manual trials stopped after 7,572 and 6,772 ms.
+The test looked for a disconnect button that is hidden during a
+pending device check. Each had four decisions and one launch.
+Neither reached submission or acceptance. The replacement assertion
+checks the connected folder and manual transfer notice on both
+devices. This correction changed the test only.
+
+The requester entered the checker's existing signed reply. The test
+compared it with the committed file inside the signer's page. The
+folder copy reached the requester after dispatch, while the test
+held the browser callback before starting Chrome. After focus and
+a 600 ms wait the owner could still withdraw. The requester still
+saw the objection and could not accept. Once Chrome returned, the
+same checker appeared beside run/42, the objection and run/43.
+
+| Scripted clients | Path | Room ms | Submit to running ms | Verified | Missing |
+| --- | --- | --- | --- | --- | --- |
+| Simulated | Ordinary | 8,936 / 7,225 | Unmeasured | 2/2 | 0 |
+| Simulated | Manual after local save | 9,796 / 8,749 | 320 / 207 | 2/2 | 0 |
+| Installed | Ordinary | 15,941 / 17,532 | Unmeasured | 2/2 | 0 |
+| Installed | Manual after local save | 15,509 / 17,472 | 113 / 114 | 2/2 | 0 |
+
+Mira wrote first, then Jules. The two manually recovered rooms in
+each group had one retest signature, one corresponding submission
+and one retest per room. All eight completed rooms had four scripted
+choices and required local acceptance. Across all ten attempts there
+were eight scripted deliveries, zero independent deliveries and no
+model requests. Model spend and cost per verified scripted delivery
+were USD 0 by construction. Cost per independent delivery is undefined.
+
+Reproduce with OpenClaw and Hermes on the same test Mac. Omit
+`EGEN_TEST_INSTALLED_DEVICES=1` for simulated clients.
+
+```sh
+EGEN_IGNORE_DOTENV=1 EGEN_TEST_INSTALLED_DEVICES=1 \
+  node --test --test-name-pattern='Owner devices / (forward|reverse|saved)' test/e2e/owner-device.test.ts
+```
+
 ## What was missing when the checker stopped?
 
 [Protocol](../product/evaluation.md#can-the-owner-stop-while-a-result-or-signed-reply-is-missing) ·

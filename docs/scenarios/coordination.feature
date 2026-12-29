@@ -290,6 +290,16 @@ Feature: Finding work and keeping commitments without a lead
     And the checker can withdraw without signing the approval again
     And a late delivery cannot start a retest after the stop
 
+  @ES-07 @ES-09 @ES-19
+  Scenario: A saved retest reply arrives through two channels
+    Given the checker challenged the draft after the first offline failure
+    And the checker saved a signed reply for the retest
+    When the requester submits that reply manually without disconnecting the folder
+    And the folder copy arrives while the retest runs
+    Then the owner can still withdraw without signing the retest twice
+    And exactly one retest follows the original objection
+    And local acceptance still requires the requester to act
+
   @ES-07 @ES-09
   Scenario: A checker withdraws while the first result is missing
     Given a first launch started and no browser result reached the room

@@ -1,5 +1,5 @@
 // The verifier may release only labels constructed from these fixed lists.
-export const deviceCases = ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
+export const deviceCases = ["forward", "reverse", "saved", "saved-reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
   "receipt-writer", "receipt-checker", "receipt-writer-reverse", "receipt-checker-reverse",
   "lost-Mira", "lost-Jules", "draft-Mira", "draft-Jules", "draft-Mira-reverse", "draft-Jules-reverse"] as const;
 const steps = ["connect", "launch Chrome", "requester tab", "requester load",

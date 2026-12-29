@@ -6,7 +6,7 @@ import { consentChanges, consentInterruption, deviceCases, deviceInterruption, t
   versionInterruption, type VersionStep } from "./fixtures/device-exchanges.ts";
 import { checkProgress } from "./fixtures/check-progress.ts";
 import { delayedOutcome, outcome, select } from "./fixtures/device-pages.ts";
-import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
+import { holdApproval, resumeWrite, savedRetest, withdrawManually } from "./fixtures/held-approval.ts";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Page } from "playwright-core";
 import { testBrowser } from "./fixtures/test-browser.ts";
@@ -96,6 +96,8 @@ for (const trial of deviceCases) {
     t.after(() => { if (step) t.diagnostic(deviceInterruption(trial, step)); });
     const progress = trial.startsWith("receipt-writer") ? checkProgress(reverse) : undefined;
     if (progress) t.after(progress.release);
+    const saved = trial.startsWith("saved") ? savedRetest(reverse) : undefined;
+    if (saved) t.after(saved.resume);
     let readsOfState = 0;
     let release!: () => void;
     const gate = new Promise<void>(done => { release = done; });
@@ -113,6 +115,7 @@ for (const trial of deviceCases) {
     const host = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
       await progress?.dispatched(scope);
+      if (saved && scope === "workaround") await saved.running;
       const item: CheckTiming = { scope, startMs: elapsed() };
       timings.push(item);
       try {
@@ -198,7 +201,7 @@ for (const trial of deviceCases) {
       await page.click(reverse ? "#jump" + name : "#" + name);
       assert.equal(reads, 0);
       step = `${name} folder write`;
-      await select(page, name, requester);
+      await select(page, name, requester, saved);
       await page.locator("#folderKey").waitFor({ state: "attached" });
       step = `${name} folder read`;
       await select(requester, name, page, receipt?.delivery(name));
@@ -440,7 +443,8 @@ for (const trial of deviceCases) {
             await progress?.first(requester);
           }
           step = "second approval";
-          await second.click("#allow");
+          if (saved) t.diagnostic(JSON.stringify({ trial, ...await saved.recover(requester, second) }));
+          else await second.click("#allow");
           step = "second check";
           await progress?.second(requester);
           const typing = trial === "forward" || trial === "reverse";
@@ -517,7 +521,8 @@ for (const trial of deviceCases) {
       }
       if (pair) assert.deepEqual(report, stopped);
       const summary = ownerField([report]).summary;
-      const success = !!receipt || trial === "forward" || trial === "reverse" || trial === "handoff";
+      if (saved) await saved.confirm(second);
+      const success = !!receipt || !!saved || trial === "forward" || trial === "reverse" || trial === "handoff";
       if (trial === "handoff-stop") assert.equal(report.withdrawals, 1);
       if (receipt || trial === "handoff") assert.deepEqual(report.reviews, { confirmed: 1, disputed: 1 });
       assert.equal(report.origin, "scripted");
@@ -539,6 +544,7 @@ for (const trial of deviceCases) {
       step = undefined;
     } catch (error) {
       progress?.release();
+      saved?.resume();
       const visible = await Promise.all([requester, ...owners.values()].map(p => p.evaluate(() =>
         ["error", "allow", "accept", "gap", "deviceStopped", "verified", "deviceTurns"].filter(id =>
           document.getElementById(id)?.getClientRects().length)).catch(() => [])));

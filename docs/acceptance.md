@@ -1266,6 +1266,10 @@ separate operations. A later write or sync conflict can still occur.
   can restore the existing reply without signing again. Future offers
   need the original folder. A disconnected device cannot make new
   choices through a manual approval code.
+  If the folder catches up while the retest runs, leave the link
+  in place. Check for one objection tied to run/42 and one retest
+  tied to run/43 before accepting the revised wording. See the
+  [delayed copy exercise](evidence/README.md#can-the-same-approval-launch-two-retests).
 - To withdraw while a reply is being written, select **Sign withdrawal**.
   If the withdrawal also stalls, switch to manual transfer. Send only
   the withdrawal code. The requester uses **Submit an owner’s withdrawal**,

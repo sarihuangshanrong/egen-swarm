@@ -1026,6 +1026,17 @@ the running state. Count all attempts, latency, missing checks and
 costs separately for simulated and installed clients on one Mac.
 No paid inference or independent operator claims.
 
+### Does a language switch disturb a reply in progress?
+
+Move the same folder delivery to before manual submission. Select
+part of the original reply backwards. After pickup has been paused,
+wait 600 ms after delivery, switch languages and compare the text,
+selection and original request including its deadline. An early
+launch, lost edit, unavailable withdrawal or second signature
+fails the trial. Keep the preceding timing and cost controls.
+Repeat both orders on simulated and installed clients. Report
+failed attempts before any correction separately.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft
