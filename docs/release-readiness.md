@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- The [offline comparison](acceptance.md#seven-deliveries-or-eleven)
+  flags observations that recur in a larger packet. Use the earlier
+  packet number and row to check costs and owner feedback. No rows
+  are removed. The reproduction matrix below predates this change.
+
 - The [invitation review](acceptance.md#who-picked-up-the-check)
   shows when the requester asked both agents for evidence, who ran
   the check and whether a result arrived. Older exports have no

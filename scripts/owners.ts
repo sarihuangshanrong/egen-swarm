@@ -62,6 +62,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
     example: ["rules", "devices"].map(name =>
       JSON.parse(read("docs/evidence/2026-12-28-coverage-" + name + ".json").toString())),
     interruptions: [JSON.parse(read("docs/evidence/2026-12-29-device-interruptions.json").toString())],
+    direct: JSON.parse(read("docs/evidence/2026-12-29-single-client.json").toString()),
     routes: ["openclaw", "hermes"].map(name =>
       JSON.parse(read("docs/evidence/2026-12-29-single-" + name + "-live.json").toString())),
     zcode: [JSON.parse(read("docs/evidence/2026-12-29-zcode-rooms.json").toString())],

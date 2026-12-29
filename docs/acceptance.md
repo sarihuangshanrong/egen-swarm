@@ -1556,6 +1556,37 @@ sets, missing read counts and review checks. A browser can inspect
 a single incomplete set. A comparison requires two distinct
 configurations. Neither verifies that different people held the keys.
 
+### Seven deliveries or eleven?
+
+Open `/review#en-overlap` or `/review#zh-overlap`. The same view
+opens from **Compare one model client** using the question
+**Were four rooms counted twice?** For offline use open
+`reader-en.html#en-overlap` or `reader-zh.html#zh-overlap` in a
+new tab from the [local reader kit](#running-the-30-second-review).
+The [recorded example](evidence/README.md#seven-deliveries-or-eleven)
+uses three public packets in a known order. The two later packets
+appear first on screen.
+
+1. Open a marked **Accepted** case in packet 2. Note the writer,
+   who challenged the sentence and who tested it. Find the earlier
+   packet number and row in the details.
+2. Find the same client, enrollment order and case in packet 1.
+   Compare the row number, elapsed time, two observations, model
+   requests and feedback. Repeat with packet 3.
+3. Use packets 2 and 3 for the twenty-room totals. The four rooms in
+   packet 1 are included in those totals. Keep the unclaimed retest
+   in the count of missing checks.
+
+To check the same evidence from the command line, run
+
+```sh
+npm run --silent compare:owners -- docs/evidence/2026-12-29-single-client.json docs/evidence/2026-12-29-single-openclaw-live.json docs/evidence/2026-12-29-single-hermes-live.json
+```
+
+Expect four matches across two groups and a nonzero exit. Only
+two cases occur once in all four groups. Compare the later two
+packets alone to recover nine shared cases and zero matches.
+
 ### Comparing owner cases
 
 Start with the [two automated packets](evidence/README.md#do-the-same-cases-appear-on-both-sides)
@@ -1605,6 +1636,20 @@ packet. Either kind of repetition prevents complete coverage. The
 browser flags the later copy. Check the original records before
 counting separate runs. No packet or cost is dropped. A different
 elapsed time makes a distinct record, which still needs review.
+If a different-sized or changed group reuses some observations,
+`matchingTrials` lists the one-based `position` in that configuration,
+the `earlierPacket` and the `earlierPosition` in its corresponding
+configuration. The second copy in one group can only match an earlier
+group with at least two copies. Whole group repetitions use the
+existing group warning. Select **Also seen** or open the section
+outside the comparison to inspect a match.
+
+A later lookup or owner reply can change a record's price or feedback.
+Compare both before adding costs or counting another delivery. A match
+between redacted records alone cannot prove shared identity. This
+warning leaves per-group case coverage, exit status and totals intact.
+An exit status of zero cannot certify separate runs.
+
 `recordedReviews` lists one-based packet numbers with a consistent
 maintainer review. The review still requires the exact original
 basis. Neither list verifies identity, quality or real charges.

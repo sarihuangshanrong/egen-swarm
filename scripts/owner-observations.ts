@@ -271,6 +271,28 @@ function observationSet(trials: Outcome[], include?: "usage" | "reviews") {
   return JSON.stringify(rows.sort());
 }
 
+// Compare the nth copy of the same observation with the first earlier
+// packet that also contained at least n copies. A single earlier room
+// cannot account for several rows in a later group. A matching redacted
+// record does not identify a room or prove that two charges are the same.
+function matchObservations() {
+  const previous = new Map<string, { earlierPacket: number; earlierPosition: number }[]>();
+  return (trials: Outcome[], packet: number) => {
+    const counts = new Map<string, number>();
+    return trials.flatMap((trial, index) => {
+      const key = observationSet([trial]);
+      const copy = counts.get(key) ?? 0;
+      counts.set(key, copy + 1);
+      const seen = previous.get(key) ?? [];
+      const earlier = seen[copy];
+      if (earlier) return [{ position: index + 1, ...earlier }];
+      seen.push({ earlierPacket: packet, earlierPosition: index + 1 });
+      previous.set(key, seen);
+      return [];
+    });
+  };
+}
+
 // Never splice complementary fragments into a new operator packet.
 // A common case is observed once per group, regardless of its price.
 export function compareObservations(validated: { reviewed: boolean; result: ReturnType<typeof summarizeOutcomes> }[]) {
@@ -279,15 +301,18 @@ export function compareObservations(validated: { reviewed: boolean; result: Retu
   const records = validated.map(({ result }) => result);
   // One export can include an earlier comparison alongside new runs.
   // Compare each whole configuration independently, preserving every row.
+  const match = matchObservations();
   const firstPacket = new Map<string, { packet: number; trials: Outcome[] }>();
   const groups = records.flatMap((result, index) => groupOutcomes(result).map(trials => {
     const packet = index + 1;
     const key = observationSet(trials);
+    const matches = match(trials, packet);
     const first = firstPacket.get(key);
     if (!first) firstPacket.set(key, { packet, trials });
     const changed = (part: "usage" | "reviews") => first
       && observationSet(first.trials, part) !== observationSet(trials, part);
     return { packet, ...groupCost(trials), ...(first && { sameTrialsAsPacket: first.packet }),
+      ...(!first && matches.length > 0 && { matchingTrials: matches }),
       ...(changed("usage") && { usageChanged: true }),
       ...(changed("reviews") && { ownerReviewsChanged: true }) };
   }));

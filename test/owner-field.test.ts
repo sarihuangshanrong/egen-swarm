@@ -275,7 +275,20 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
       packet([...priced, priced[1]]), packet([priced[0], ...reversed])]);
     assert.deepEqual(varied.repeatedPackets, [5]);
     assert.deepEqual(varied.groups.map(g => g.sameTrialsAsPacket), [undefined, undefined, undefined, undefined, 3]);
-    assert.ok(compareOwners([packet([...rows, ...later]), clients]).completeCoverage);
+    const partial = compareOwners([packet([...rows, ...later]), clients]);
+    assert.ok(partial.completeCoverage);
+    assert.equal(partial.groups[2]!.matchingTrials?.length, 9);
+    assert.deepEqual(partial.groups[2]!.matchingTrials?.map(hit => hit.position), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.equal(partial.groups[1]!.matchingTrials, undefined);
+    assert.equal(varied.groups[4]!.matchingTrials, undefined);
+    // The earlier packet has a single occurrence. A later packet has two.
+    // They cannot both point to the first packet, even across permutations.
+    const occurrences = compareOwners([packet([priced[0]]), packet([priced[0], priced[0]]),
+      packet([priced[3], priced[0], priced[0], priced[0]])]);
+    assert.deepEqual(occurrences.groups.map(g => g.matchingTrials), [undefined,
+      [{ position: 1, earlierPacket: 1, earlierPosition: 1 }],
+      [{ position: 2, earlierPacket: 1, earlierPosition: 1 }, { position: 3, earlierPacket: 2, earlierPosition: 2 }],
+    ]);
     const halves = compareOwners([packet(rows.slice(0, 5)), packet(priced.slice(5))]);
     assert.deepEqual(halves.groups.map(g => g.verified), [2, 2]);
     assert.deepEqual(halves.sharedOnce, []);
@@ -385,6 +398,17 @@ test("Owner comparisons expose unmatched conditions without trimming outcomes or
     assert.equal(ok.status, 0);
     assert.deepEqual(JSON.parse(ok.stdout), JSON.parse(JSON.stringify(both)));
     assert.equal(run(altered).status, 1);
+    assert.doesNotMatch(ok.stderr, /matchingTrials/);
+    const reduced = packet([changedBoth[3], changedBoth[0]]);
+    const partialRun = run(reduced, clients);
+    assert.equal(partialRun.status, 1);
+    assert.match(partialRun.stderr, /2 matching observations.*matchingTrials/);
+    assert.deepEqual(JSON.parse(partialRun.stdout).groups[1].matchingTrials, [
+      { position: 1, earlierPacket: 1, earlierPosition: 4 },
+      { position: 2, earlierPacket: 1, earlierPosition: 1 },
+    ]);
+    assert.equal(compareOwners([clients, packet([fewer[0]])]).groups[1]!.matchingTrials, undefined);
+    assert.equal(compareOwners([clients, packet([before[0]])]).groups[1]!.matchingTrials?.length, 1);
     const reviewBundle = packet([...rows, ...votes]);
     for (const pair of [[clients, reviewBundle], [reviewBundle, clients]] as const) {
       const result = run(pair[1], pair[0]);

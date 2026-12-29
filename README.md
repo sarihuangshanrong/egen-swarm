@@ -132,6 +132,11 @@ both agents. Mira challenged the claim and checked what changed after
 setup. Switch to the two scripted rooms to see where work stopped
 and how the writer could take the retest with fresh approval.
 
+**Seven deliveries or eleven?** Open `/review#en-overlap` and
+select a case marked **Also seen**. The same four drafts appear
+in two exports. [Trace the overlap](docs/evidence/README.md#seven-deliveries-or-eleven)
+before adding up deliveries and model costs.
+
 ## Five agents, one sentence
 
 The offline prototype starts with five simulated agents running the same policy. Any

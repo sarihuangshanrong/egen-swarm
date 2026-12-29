@@ -1419,6 +1419,16 @@ Retest Two [clean installations](evidence/README.md#can-a-clean-reader-kit-show-
 
 Gap None of the four new live rooms needed an invitation for a retest. The original Hermes attempt remains incomplete. Keep this case open until a live room presents the same gap. An automated signature cannot establish independent ownership.
 
+Observed Adding the first four ZCode rooms to the two ten-room packets produced eleven apparent deliveries. The earlier comparison flagged no repeated group. All four earlier rooms were included in the later packets.
+
+Decision Compare individual redacted observations across packets. Mark matches by configuration and position while preserving every contribution, price and review. Keep the case coverage calculation separate from run identity.
+
+Retest The [three recorded packets](evidence/README.md#seven-deliveries-or-eleven) showed four matches in either order. The two larger packets alone showed zero. Their seven deliveries, 25 missing checks and USD 0.005266 estimated cost include the incomplete Hermes room. The four matching rows accounted for eight requests and USD 0.001325. No new model call was required.
+
+Retest After moving the controls below the example, both first-use matches fit the initial 320 by 860 px view. Node 26.15.0 passed all 530 offline, 41 command and 68 browser tests with no skips or cancellations. Node 22.19.0 passed the focused comparison and both browser layouts. The earlier archive rehearsal covers the invitation review revision only.
+
+Gap Redacted observations cannot establish that two runs or charges are identical. The earlier open retest, independent operators, unaided readers and the priced Jev comparison remain outstanding.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

@@ -6,7 +6,7 @@ import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, 
 
 type Report = ReturnType<typeof summarizeOutcomes>;
 type Group = ReturnType<typeof compareObservations>["groups"][number];
-type Example = "example" | "interruptions" | "zcode" | "routes";
+type Example = "example" | "interruptions" | "zcode" | "routes" | "overlap";
 type Input = Example | "packets" | "rooms";
 type Review = ReturnType<typeof compareObservations> & { rows: Report["trials"][]; kind: Input; count: number };
 
@@ -37,7 +37,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|overlap|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -74,7 +74,15 @@ function usageLine({ turns, requests, matched, status }: ReturnType<typeof usage
   return parts.join(" · ");
 }
 
-function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unclassifiedAttempts"]>, rows: Trial[]) {
+type Match = NonNullable<Group["matchingTrials"]>[number];
+
+function matchingRecord(match: Match) {
+  return tr("Matches packet " + match.earlierPacket + ", row " + match.earlierPosition + " in the same configuration. Check feedback and cost in both.",
+    "与第 " + match.earlierPacket + " 份汇总中同配置的第 " + match.earlierPosition + " 条记录相符。请核对两份记录的反馈和费用。");
+}
+
+function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unclassifiedAttempts"]>, rows: Trial[],
+  matches: Map<number, Match>) {
   const panel = append(article, "details", "", "unclassified");
   append(panel, "summary", tr("Outside the comparison", "未纳入对照的尝试") + " · " + attempts.length);
   append(panel, "p", tr("Numbered within this group. Time, cost and verified drafts still count toward its totals.",
@@ -102,6 +110,11 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
     append(heading, "strong", "#" + r.position + " · " + order);
     append(heading, "b", r.verified ? tr("Verified draft", "文稿已核验") : phases[r.phase]);
     const facts: string[] = [];
+    const match = matches.get(r.position);
+    if (match) {
+      panel.open = true;
+      facts.push(matchingRecord(match));
+    }
     if (r.phase === "idle" && r.missingChecks === 2) facts.push(tr("First use remains unverified", "首次启动仍未验证"));
     if (r.failure) facts.push(failures[r.failure]);
     if (r.turnMismatch) {
@@ -368,6 +381,8 @@ function showRouteExample(rows: Trial[]) {
     });
   }
   update();
+  append(parent, "button", tr("Were four rooms counted twice?", "有四个房间重复计算了吗？"), "checkOverlap")
+    .onclick = () => void openRecords("overlap");
 }
 
 function ownerFeedback(trial: Trial) {
@@ -400,6 +415,7 @@ function showRoutes(parent: HTMLElement, group: Group) {
 }
 
 function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], review: Review) {
+  const matches = new Map(group.matchingTrials?.map(m => [m.position, m]));
   const skip = group.coverage;
   const article = append(parent, "article");
   const single = review.kind === "rooms" && review.count === 1;
@@ -424,7 +440,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
       : usageLine(usageEvidence(trial)) + " · " + titles[group.pricing];
     append(facts, "p", price + " · " + amount(group.usd));
     if (group.verified) append(facts, "p", ownerFeedback(trial));
-    if (group.unclassifiedAttempts && !snapshot) showUnclassified(article, group.unclassifiedAttempts, rows);
+    if (group.unclassifiedAttempts && !snapshot) showUnclassified(article, group.unclassifiedAttempts, rows, matches);
     return;
   }
   const label = append(article, "div", "", "groupTitle");
@@ -443,7 +459,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     metric.append(name);
   }
   if (group.unclassifiedAttempts) {
-    showUnclassified(article, group.unclassifiedAttempts, rows);
+    showUnclassified(article, group.unclassifiedAttempts, rows, matches);
     if (review.kind === "interruptions") article.querySelector("details")!.open = true;
   }
   const table = append(article, "table");
@@ -462,7 +478,9 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     append(row, "th", cases[i]).scope = "row";
     orders.forEach((order, j) => {
       const id = order + "/" + condition;
-      const matched = rows.filter(r => caseId(r) === id);
+      const positions = rows.flatMap((r, i) => caseId(r) === id ? [i + 1] : []);
+      const matched = positions.map(n => rows[n - 1]!);
+      const overlap = positions.some(n => matches.has(n));
       const disputed = matched.some(r => r.reviews?.disputed);
       const stop = condition !== "accepted" && condition !== "recovered";
       const state = !matched.length ? tr("Missing", "缺记录")
@@ -472,8 +490,10 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
       if (stop) cell.classList.add("stop");
       if (matched.length === 1) append(cell, "span", duration(matched[0]!.elapsedMs));
       cell.dataset.case = id;
-      cell.dataset.issue = String(disputed || coverage.has(id));
-      cell.ariaLabel = members[j] + " · " + cases[i] + " · " + state;
+      cell.dataset.issue = String(disputed || coverage.has(id) || overlap);
+      const warning = tr("Also seen", "记录重合");
+      if (overlap) append(cell, "span", warning, "overlap");
+      cell.ariaLabel = members[j] + " · " + cases[i] + " · " + state + (overlap ? " · " + warning : "");
       cell.setAttribute("aria-pressed", "false");
       cell.onclick = () => {
         const open = cell.getAttribute("aria-pressed") !== "true";
@@ -485,9 +505,12 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
         const lines = [cell.ariaLabel!];
         if (!matched.length) lines.push(tr("Look for a saved outcome for this case and order before requesting another run.",
           "先查找对应加入顺序与场景的已保存记录，再考虑是否需要重跑。"));
-        for (const trial of matched) {
+        for (const position of positions) {
+          const trial = rows[position - 1]!;
+          const earlier = matches.get(position);
+          if (earlier) lines.push(matchingRecord(earlier));
           lines.push([duration(trial.elapsedMs), amount(trial.inference.usd),
-            tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2"].join(" · "));
+            tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2", tr("Row ", "组内序号 ") + position].join(" · "));
           if (trial.verifiedDeliveries) lines.push(ownerFeedback(trial));
           lines.push(usageLine(usageEvidence(trial)));
           if (trial.checks.clean.observed && trial.checks.workaround.observed) {
@@ -509,6 +532,9 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   else if (group.sameTrialsAsPacket) note(tr(
     "This group repeats the trials in packet " + group.sameTrialsAsPacket + ". Check the original records.",
     "本组与第 " + group.sameTrialsAsPacket + " 份汇总中的同配置记录重复。请核对原始记录。"), true);
+  if (matches.size) note(tr(
+    matches.size + " of " + rows.length + " observations match earlier packets. Check the marked records before adding deliveries or costs.",
+    "本组 " + rows.length + " 条记录中有 " + matches.size + " 条与此前的汇总相符。合计交付和费用前，请核对标记的记录。"), true);
   if (group.ownerReviewsChanged) note(tr(
     "Owner feedback differs from packet " + group.sameTrialsAsPacket + ". Check both copies with the owners before using the draft.",
     "所有者反馈与第 " + group.sameTrialsAsPacket + " 份汇总不同。使用文稿前，请和双方核对两份记录。"), true);
@@ -781,21 +807,26 @@ function paint() {
   const attention = walkthrough === "attention";
   const invites = walkthrough === "invites";
   const routes = current?.kind === "routes";
-  const recorded = !!walkthrough || current?.kind === "zcode" || routes || single;
+  const overlap = current?.kind === "overlap";
+  const recorded = !!walkthrough || current?.kind === "zcode" || routes || overlap || single;
   document.body.classList.toggle("recorded", recorded);
   document.querySelector(".art")!.classList.toggle("solo", attention);
   get("eyebrow").textContent = invites ? tr("PUBLIC INVITATIONS · FIXED EXERCISE", "公开邀请补位 · 固定文稿演练") : single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
     ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
   const tools = document.querySelector(".actions")!;
   get("groups").before(get("source").parentElement!);
-  if (recorded) get("story").after(tools, get("privacy"));
+  if (overlap) get("groups").after(tools, get("privacy"));
+  else if (recorded) get("story").after(tools, get("privacy"));
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = invites
+  get("guide").textContent = overlap
+    ? tr("Mira and Jules delivered seven revisions. The first four also appear in packet 1. Select a marked case to see who checked it.",
+      "Mira 和 Jules 完成了 7 次交付。最早 4 次也收录在第 1 份汇总中。点开重合记录，查看谁做了检查。")
+    : invites
     ? tr("Jules wrote and Mira challenged in three separate rooms. Each check required its own approval. Signing and review were automated.",
       "三个房间都由 Jules 主笔、Mira 质疑。看谁接下了检查。邀请后仍需单独批准，签名与验收由程序完成。")
     : routes
@@ -863,16 +894,19 @@ function paint() {
     : data.count + (data.kind === "rooms" ? tr(" ROOM FILES / ONE SET", " 份房间记录 · 合并为一组") : tr(" REVIEW PACKETS", " 份汇总记录"));
   const count = data.sharedOnce.length;
   const repeatedGroup = data.groups.some(g => g.sameTrialsAsPacket);
+  const overlaps = data.groups.reduce((n, g) => n + (g.matchingTrials?.length ?? 0), 0);
   const unknownRoute = data.groups.some(g => g.hostedMember === null);
   get("headline").textContent = data.repeatedPackets.length ? tr("Repeated sets found", "发现等同的记录组")
     : repeatedGroup ? tr("Repeated group found", "发现配置组重复")
     : unknownRoute ? tr("Hosted client unknown", "主机客户端归属未知")
     : count + (data.groups.length === 1 ? tr("/10 cases recorded once", "/10 个场景有唯一记录")
       : tr("/10 cases recorded once in every group", "/10 个场景在每组各有一份记录"));
+  if (overlaps) get("headline").append(tr(" · " + overlaps + " matching observations", " · " + overlaps + " 条记录重合"));
   const extra = data.groups.reduce((n, g) => n + g.coverage.unclassified, 0);
   if (extra) get("headline").append(tr(" · " + extra + " outside the comparison", " · 另有 " + extra + " 次未纳入对照"));
   const actions: string[] = [];
   if (unknownRoute) actions.push(tr("Check the original client settings before attributing costs.", "请先核对原始客户端配置，再判断费用归属。"));
+  if (overlaps) actions.push(tr("Open the marked cases before adding deliveries or costs.", "合计交付和费用前请展开标记的场景。"));
   if (repeatedGroup) actions.push(tr("Check repeated exports before counting runs.", "先核对重复导出，避免重复计数。"));
   if (data.groups.some(g => g.disputed)) actions.push(tr("Check disputed receipts with both owners.", "请双方核对有争议的回执。"));
   if (extra) actions.push(tr("Review the attempts outside the comparison in each group.", "请逐组核对未纳入对照的尝试。"));
@@ -890,6 +924,11 @@ function paint() {
     get("next").textContent = tr("Verify this unsigned record with the owners. Check the original room for later decisions.",
       "这份记录未签名，请与所有者核对。后续决定以原房间为准。");
     get("groups").after(get("source").parentElement!, tools, get("privacy"));
+  } else if (overlap) {
+    get("headline").textContent = tr("24 rows · 4 matches · 20 rooms", "24 条 · 重合 4 条 · 20 个房间");
+    get("next").textContent = tr(
+      "Packets 2 and 3 include all four deliveries in packet 1. Counting them once gives a Magpie estimate of USD 0.005266 for 34 requests. One retest is still open. Signing and acceptance were automated.",
+      "第 2、3 份汇总已含全部交付。34 次模型请求，Magpie 估算 0.005266 美元。签名和验收由程序完成。一次复测仍无人认领。");
   } else if (routes) {
     showRouteExample(data.rows.flat());
     get("headline").textContent = tr("20 rooms · 7 accepted · 12 planned stops · 1 open retest", "20 个房间 · 7 次验收 · 12 次按计划停止 · 1 次复测待认领");
@@ -909,7 +948,8 @@ function paint() {
       "In each order, one decision was cancelled, one check lost its result and one draft passed after an extra status read. Both accepted drafts have an open dispute.",
       "两种加入顺序下，都出现过决策取消、检查结果丢失，以及额外读取状态后通过验收。两份已验收文稿仍有异议。");
   }
-  data.groups.forEach((group, i) => showGroup(get("groups"), group, data.rows[i]!, data));
+  const order = overlap ? [2, 3, 0, 1] : data.groups.map((_, i) => i);
+  for (const i of order) showGroup(get("groups"), data.groups[i]!, data.rows[i]!, data);
 }
 
 async function openRecords(source: File[] | Example | "snapshot", startRecovery = false) {
@@ -921,10 +961,21 @@ async function openRecords(source: File[] | Example | "snapshot", startRecovery 
   try {
     if (Array.isArray(source) && (source.length > 100 || source.some(f => !/\.json$/i.test(f.name))
       || source.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024)) throw new Error();
+    const fixtures = Array.isArray(source) ? undefined : JSON.parse(get("fixtures").textContent!);
     const records = Array.isArray(source) ? await Promise.all(source.map(async f => JSON.parse(await f.text())))
-      : JSON.parse(get("fixtures").textContent!)[source];
+      : source === "overlap" ? [fixtures.direct, ...fixtures.routes] : fixtures[source];
     const result = await inspectRecords(records, typeof source === "string" && source !== "snapshot" ? source : undefined);
     if (revision !== request) return;
+    if (source === "overlap") {
+      // Only this recorded exercise has known provenance across the three exports.
+      const recent = result.groups.slice(2);
+      if (result.groups.length !== 4 || !matchesRouteExample({ ...result, groups: recent, rows: result.rows.slice(2) })
+        || result.rows.slice(0, 2).flat().length !== 4
+        || !recent.every(g => g.matchingTrials?.length === 2 && g.matchingTrials.every(m => m.earlierPacket === 1))
+        || !result.rows.slice(0, 2).flat().every(r => caseId(r)?.endsWith("/accepted"))
+        || recent.reduce((n, g) => n + g.verified, 0) !== 7
+        || recent.reduce((n, g) => n + g.usd!, 0).toFixed(6) !== "0.005266") throw new Error("Unexpected comparison");
+    }
     if (source === "routes") {
       if (!matchesRouteExample(result)) throw new Error("Incomplete route comparison");
       routeWriter = 0;
@@ -938,6 +989,7 @@ async function openRecords(source: File[] | Example | "snapshot", startRecovery 
     state = "invalid";
   }
   paint();
+  if (source === "overlap") window.scrollTo(0, 0);
 }
 function readerExample(index: number) {
   const records = JSON.parse(get("fixtures").textContent!);
@@ -1017,6 +1069,7 @@ if (snapshot) {
 } else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
+else if (/^#(zh|en)-overlap$/.test(initialView)) void openRecords("overlap");
 else if (/^#(zh|en)-invites$/.test(initialView)) openWalkthrough("invites");
 else if (/^#(zh|en)-zcode$/.test(initialView)) void openRecords("zcode");
 else openWalkthrough(/^#(zh|en)-attention$/.test(initialView) ? "attention" : "writing");

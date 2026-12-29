@@ -1218,6 +1218,14 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.equal(await clients.last().getAttribute("aria-pressed"), "true");
     assert.equal(await writers.last().getAttribute("aria-pressed"), "true");
     await page.locator("#language").press("Enter");
+    await page.locator(".checkOverlap").press("Enter");
+    await page.locator(".overlap").first().waitFor();
+    assert.match(await page.innerText("#headline"), /24.*4.*20/);
+    assert.match(await page.innerText("#next"), /0\.005266/);
+    assert.equal(await page.locator(".overlap").count(), 4);
+    await page.locator(".overlap").first().click();
+    assert.match(await page.locator("article").first().innerText(), /run\/42.*run\/43/s);
+    assert.ok(await fits());
     await page.locator("#zcode").press("Enter");
     await page.locator(".recordings button").first().waitFor();
     assert.equal(await clients.count(), 0);
@@ -1283,7 +1291,35 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     };
     const hostedControls = ["openclaw", "hermes"].map(name => JSON.parse(readFileSync(join(import.meta.dirname,
       "../../docs/evidence/2026-12-29-single-" + name + "-control.json"), "utf8")));
+    const live = ["client", "openclaw-live", "hermes-live"].map(name => JSON.parse(readFileSync(join(import.meta.dirname,
+      "../../docs/evidence/2026-12-29-single-" + name + ".json"), "utf8")) as Packet);
+    for (const packets of [live, live.slice().reverse()]) {
+      await pick(...packets);
+      assert.match(await page.innerText("#headline"), /4 matching observations|4 条记录重合/);
+      assert.match(await page.innerText("#next"), /before adding deliveries|合计交付/);
+      const marked = page.locator("td button:has(.overlap)");
+      assert.equal(await marked.count(), 4);
+      const groups = page.locator("article");
+      assert.equal(await groups.count(), 4);
+      assert.equal(await page.locator(".notes p").getByText(/observations match earlier|条与此前/).count(), 2);
+      for (let i = 0; i < 4; i++) {
+        const button = marked.nth(i);
+        assert.match((await button.getAttribute("data-case"))!, /\/accepted$/);
+        assert.equal(await button.getAttribute("data-issue"), "true");
+        await button.press("Enter");
+        assert.match(await groups.nth(2 + Math.floor(i / 2)).locator(".insight").innerText(),
+          /Matches packet [12], row [126]|与第 [12] 份汇总中同配置的第 [126] 条/);
+      }
+      await groups.first().locator('[data-case="forward/accepted"]').press("Enter");
+      assert.match(await groups.first().locator(".insight").innerText(), /Row 1|组内序号 1/);
+      assert.ok(await fits());
+    }
+    const stalled = live[2]!.trials.find(r => r.phase === "idle")!;
+    await pick(live[2], { started: live[2]!.started, ...ownerField([stalled]) });
+    assert.match(await page.locator("article").last().locator(".unclassified[open]").innerText(),
+      /Matches packet 1|与第 1 份汇总/);
     await pick(...hostedControls);
+    assert.equal(await page.locator(".overlap").count(), 0);
     assert.match(await page.innerText("#headline"), /10\/10/);
     const hostedNotes = await page.locator("article .notes").allInnerTexts();
     assert.equal(hostedNotes.length, 2);

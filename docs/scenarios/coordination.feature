@@ -1122,6 +1122,16 @@ Feature: Finding work and keeping commitments without a lead
     And a review for the original order cannot be transferred to the new packet
     And an extra attempt or a changed elapsed time remains visible
 
+  @ES-07 @ES-09 @ES-21
+  Scenario: A requester includes the first four rooms in a larger comparison
+    Given two agents covered both opening orders in four saved rooms
+    When the requester compares them with twenty rooms including those four
+    Then four observations point back to an earlier packet in either file order
+    And the requester sees which checks match before adding deliveries or costs
+    And a later dispute or price does not remove a match
+    And a single occurrence cannot explain two copies in the same group
+    And all twenty-four rows and the missing retest remain visible
+
   @ES-01 @ES-07 @ES-09 @ES-19 @ES-20
   Scenario: A requester checks an incomplete exercise without another room
     Given the requester opened a separate local review tab

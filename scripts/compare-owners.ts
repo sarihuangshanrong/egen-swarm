@@ -12,6 +12,10 @@ try {
   console.error("Case coverage only. Verify owner independence, problem quality and pricing separately.");
   if (comparison.distinctConfigurations < 2) console.error("Supply at least two distinct configurations.");
   if (comparison.repeatedPackets.length) console.error("Repeated trial sets found. Check the original records before counting separate runs.");
+  for (const group of comparison.groups) {
+    if (group.matchingTrials) console.error("Packet " + group.packet + " has " + group.matchingTrials.length
+      + " matching observations in earlier packets. Check matchingTrials before adding deliveries or charges.");
+  }
   if (comparison.groups.some(g => g.ownerReviewsChanged)) {
     console.error("Owner feedback differs for the same observations. Check both exports with the owners before relying on the result.");
   }

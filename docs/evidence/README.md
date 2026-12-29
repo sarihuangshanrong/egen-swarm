@@ -103,6 +103,56 @@ two simulated submissions cost USD 0.002 in the fixture. With zero
 verified deliveries, the unit cost is undefined. This separate repeat
 does not replace the miss or enter the ten-case groups.
 
+## Seven deliveries or eleven?
+
+The [first four rooms](2026-12-29-single-client.json) also appear
+in the ten-room [OpenClaw](2026-12-29-single-openclaw-live.json)
+and [Hermes](2026-12-29-single-hermes-live.json) packets. The
+original experiment reused these observations. A requester adding
+all three sets would count four deliveries and eight requests twice.
+The earlier comparison only warned when an entire group repeated.
+
+The [offline comparison](../acceptance.md#seven-deliveries-or-eleven)
+now marks matching observations in both file orders. In each
+ten-room configuration, rows 1 and 6 match rows 1 and 2 in the
+corresponding earlier group. Open a marked case to check the
+contributions, elapsed time, price and confirmations. File order
+changes which packet shows the warning.
+
+| Inputs | Exported rows | Verified in those rows | Missing checks | Requests | Magpie estimate in rows, USD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Two ten-room packets | 20 | 7 | 25 | 34 | 0.005266 |
+| Four rooms already included | 4 | 4 | 0 | 8 | 0.001325 |
+| All three added without checking | 24 | 11 | 25 | 42 | 0.006591 |
+
+Use the two ten-room packets for the cost of this experiment.
+The estimate remains USD 0.00075229 per verified delivery, including
+the planned stops and the open retest. The four matching rooms have
+a known origin in this example. The reader preserves every submitted
+row and never automatically merges charges or feedback.
+
+| CLI input order | Baseline ms | Retest ms | Result |
+| --- | ---: | ---: | --- |
+| OpenClaw, Hermes | 86 | 93 | No matches |
+| First four, OpenClaw, Hermes | 77 | 74 | Four matches |
+| Hermes, OpenClaw, first four | 71 | 82 | Four matches |
+| OpenClaw, Hermes, OpenClaw | 74 | 93 | Whole packet repeated |
+
+All eight commands returned the expected incomplete coverage status.
+The earlier code missed both partial overlaps. The two full packets
+still have nine shared cases. Including the earlier short groups
+leaves two cases common to all groups. Offline checks varied the
+duration, client, occurrence count, price and dispute. The original
+operator review basis stayed intact. No new deliveries, launches,
+model charges or participant judgments came from this comparison.
+
+The first 320 px preview placed all four marked cases below the
+fold. Moving the navigation after the groups put the first two
+markers within the initial 860 px high screen. The standalone
+page opened all four marked cases in both languages at 1280 and
+320 px in 341 and 211 ms respectively. There were no network
+requests. Timing measures automated interaction on one Mac.
+
 ## What survived the lost reply?
 
 **Mira drafted, Jules challenged, and nobody claimed the retest.**
