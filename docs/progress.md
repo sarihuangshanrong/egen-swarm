@@ -1239,6 +1239,8 @@ Decision Keep the record order stable. Show one example at a time and ask for an
 
 Retest The [offline browser sessions](evidence/README.md#could-the-observer-identify-the-first-misunderstanding) retained all nine observations per session with no model use. The observer form did not award a pass.
 
+Retest Both [source archives](evidence/README.md#could-both-archives-reproduce-the-observer-screen) reproduced the offline viewer. Node 22 passed on the second attempt after an unexplained device version failure. Both local file sessions retained all nine scripted observations. The first Chinese example closed after 30,002 ms.
+
 Gap No first-time reader has yet given an unaided explanation. The fixed sequence tests transfer after the first recording. Independent ownership and matched Jev trials remain open.
 
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.

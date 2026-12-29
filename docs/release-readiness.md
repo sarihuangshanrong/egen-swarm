@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- The [30-second review](acceptance.md#running-the-30-second-review)
+  lets an observer record an unaided explanation of one example at a
+  time. The local export keeps mistakes, omissions, prompts and
+  interruptions separate. The nine examples have browser coverage.
+  Independent comprehension testing remains open.
+
 - The requester can [follow active browser checks](acceptance.md#following-a-check-between-approvals)
   on the owner-device relay. The member and test appear only after
   dispatch. A missing response clears the indicator until a new
@@ -133,18 +139,23 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [active check review](evidence/README.md#could-the-final-archives-keep-the-objection-visible)
-at `0eac3ab` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [reader review](evidence/README.md#could-both-archives-reproduce-the-observer-screen)
+at `5c94097` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 457 files and matched byte for
+dependencies. The archives contained 459 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 500/500 | 41/41 | 52/52 | 4/4 |
-| 26.15.0 | 11.21.3 | 500/500 | 41/41 | 52/52 | 4/4 |
+| 22.19.0 | 10.9.3 | 500/500 | 41/41 | 54/54 | 4/4 |
+| 26.15.0 | 11.21.3 | 500/500 | 41/41 | 54/54 | 4/4 |
+
+At `5c94097` the first Node 22 export failed in a device version
+browser test. Three isolated runs passed for both members. The
+second complete archive passed unchanged. The precise failing step
+and cause remain unknown.
 
 At `073aef5` the first three Node 22 archive attempts failed in
 the device or folder browser tests. A fourth complete run passed
@@ -186,7 +197,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 52,523 ms to spare.
+The successful minimum runtime check finished with 48,416 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

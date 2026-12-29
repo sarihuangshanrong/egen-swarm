@@ -7222,3 +7222,35 @@ model spending. Cost per new verified delivery is undefined. The
 reader exercises use the existing [three saved states](../../web/reader-rooms.json),
 the recorded writing and volunteering trials and Ren's existing
 decisions. Replaying them adds no evidence about human understanding.
+
+### Could both archives reproduce the observer screen?
+
+The Node 22 archive first failed at the shared device version test
+declaration in `test/e2e/owner-device.test.ts:571`. The diagnostic
+did not identify which member or step. Three isolated runs passed
+both cases in 6,219, 5,794 and 5,323 ms. The full second attempt
+passed unchanged. Node 26 passed on its first attempt.
+
+| Runtime | Install ms | Acceptance ms | Rollback ms |
+| --- | ---: | ---: | ---: |
+| Node 22.19.0 with npm 10.9.3 | 1,692 | 251,584 | 423 |
+| Node 26.15.0 with npm 11.21.3 | 2,189 | 247,782 | 372 |
+
+Both successful archives matched all 459 paths at `5c94097` and the
+independent Git export with SHA-256
+`afcc59bde07367f509bd7278f528d88750231afc258315cd46f8a185e7f69289`.
+Each passed 500 unit and integration, 41 CLI, 54 browser and four
+rollback tests. Both unpacked copies reproduced the two local
+observer pages byte for byte. All three fixture downloads matched
+the original redacted Chrome saves. The writing, transfer, partial
+room and direct Pi controls remained intact. Both copies rejected
+a Stage 6 promotion and passed all 114 diagnostic probes.
+
+Two additional offline file sessions in Chrome recorded nine
+scripted omissions per language across eight widths from 320 to
+1280 pixels. The Chinese first example closed after 30,002 ms on
+the real browser clock. The remaining cases used early completion.
+The sessions finished in 31,377 and 1,070 ms respectively, with
+320 total width checks, zero overflows and no unexpected requests.
+These file checks add zero model calls, model costs or deliveries.
+No independent answers were collected.
