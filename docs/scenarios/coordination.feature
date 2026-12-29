@@ -1616,3 +1616,20 @@ Feature: Finding work and keeping commitments without a lead
     And the connected folder can return the matching receipt
     And a late file cannot trigger another withdrawal, decision or check
     And the signature disappears after verification
+
+  @ES-07 @ES-09 @ES-14 @ES-19 @ES-20 @ES-21
+  Scenario: Both devices can explain an interrupted revision
+    Given the first browser observation contradicted the first draft
+    And the other agent challenged it before the retest
+    When an owner withdraws or denies the retest
+    Then each connected device can verify the host's public record for its own invitation
+    And the saved review and both devices agree on authors, evidence and the missing retest
+    And no one can use that record as proof of a personal withdrawal or approval
+    And no new check, decision or acceptance starts
+
+  @ES-07 @ES-09 @ES-19
+  Scenario: A missing or invalid collaboration record cannot change a stop
+    Given the device verified the stop without a collaboration record
+    When a changed record or one for the other invitation arrives
+    Then no claim from it appears on the device
+    And the verified stop stands

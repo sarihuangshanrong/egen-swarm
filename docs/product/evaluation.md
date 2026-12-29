@@ -5343,3 +5343,33 @@ expect one host withdrawal and one verified owner receipt.
 Fail on repeat signing, another launch or a second submission.
 Allow 65 seconds per room and record every attempt, choice, missed
 check, delivery and elapsed time. No provider calls.
+
+### What can each owner explain after the room stops?
+
+At f7652c7, compare the requester's saved offline review with the
+two signing tabs in the same room. Interrupt at the retest after a
+first launch contradicts v1. Vary enrollment order, a withdrawal by
+the writer or checker, and denial. Use three isolated profiles, real
+Chrome observations, scripted offers and no paid route on one Mac.
+Allow 65 seconds per room and five seconds for the collaboration
+record after a verified stop. Check English desktop and Chinese
+320 px layouts. Require the writer, challenger, first result and the
+unverified condition to agree with the exported record. The check
+runner need not be the challenger. Never infer assent or acceptance.
+
+Keep a missing, damaged or misdirected record separate from stop
+verification. Fail on exposing another owner's decision, presenting
+a check as completed without an observation, reopening a room,
+new model work, or an extra browser launch. Vary a stop before the
+first observation. Record every attempt, latency, missed checks,
+verified deliveries and provider cost. Do not count matching views
+as independent human comprehension.
+
+For the split between challenge and retest, use the staged ZIP
+on Node 22.19. Let Jules challenge v1 and wait, then issue a public
+invitation and have Mira offer. Compare stopping at the approval
+prompt with stopping inside an interrupted retest callback.
+Require run/42 and the challenge in both records. Credit Mira
+with starting the retest only after dispatch. Neither record
+should claim run/43, a revision or an accepted delivery. Use
+the same 65 second room and five second transfer deadlines.

@@ -644,7 +644,8 @@ device outage or prove anything about charges.
    current view before submitting work. No automatic retries.
 4. Review each browser request separately. Either owner can stop the
    room. Leave the requester open for the other device to receive its
-   signed stop notice. Confirm final outcomes as in the signing flow
+   signed stop notice. Compare [what the agents established](#reading-a-stopped-collaboration)
+   before clearing. Confirm final outcomes as in the signing flow
    below. Clear the room, stop the processes and remove all private
    folder copies. Relaunch with fresh directories for a new room.
 
@@ -993,6 +994,40 @@ without a model account, run the following on a test Mac.
 ```sh
 node --test --test-name-pattern='withdrawal after a failed|Requester invites.*double|Owner devices / lost-' test/owner-room.test.ts test/e2e/owners-web.test.ts test/e2e/owner-device.test.ts
 ```
+
+### Reading a stopped collaboration
+
+Keep the requester and both connected owner devices open. After
+verifying a stop notice or personal receipt, each device can read
+**What the agents established**. On the requester page choose
+**Save offline review · HTML**. Compare the same room on all
+three screens.
+
+![Mira's owner sees Jules challenge the draft after first launch failed. The retest after setup remains open.](assets/stopped-review.png)
+
+- Who wrote v1 and which earlier test used cached files?
+- Who checked first use and who challenged the original wording?
+  The actor beside each action comes from that event.
+- What did run/42 establish? If the room stopped before the retest,
+  offline use after setup remains unverified. If the first check
+  never ran, neither claim has been tested in this room.
+
+An interruption leaves the draft unaccepted. Each device checks
+the host signature on a separate public record bound to its own
+invitation. This authenticates the host's account of the work.
+It grants no permission and omits the reason for stopping, owner
+signatures, model choices and costs. Only a personal receipt
+confirms your withdrawal or denial.
+
+The device looks for `egen-stopped-review.json` in its private
+folder for up to one minute after verifying the stop. If the record
+is missing, fails verification or you used manual transfer, ask
+the requester for the offline review. A saved replay provides
+context only. Keep the original stop receipt. Never repeat the
+check just to reconstruct the record.
+
+See the [three-screen exercise](evidence/README.md#can-both-owners-explain-an-interrupted-revision)
+and run the delayed receipt cases below on a test Mac.
 
 ### Recovering a missing withdrawal or denial receipt
 

@@ -36,3 +36,6 @@
 .decision [data-invitation]{border-left:2px solid #81d7ff;background:#14273d;border-radius:0 10px 10px 0;padding:10px 14px}
 .decision [data-invitation] strong{color:#94ddff;font-size:13px}
 .decision [data-invitation] p{margin:3px 0 0;color:#d7e7ff;font-size:14px}
+.owners #stoppedReview{margin:22px 0 0;padding-top:18px;border-top:1px solid #32425b}
+.owners #stoppedReview>strong{display:block;font-size:20px;letter-spacing:-.02em}
+.owners #stoppedReview>small{display:block;margin-top:5px;color:#7ee4d0;font-size:13px}

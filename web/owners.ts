@@ -1,5 +1,5 @@
 import { releaseDecision, withdrawalSummary } from "./decision.ts";
-import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";
+import { acceptedStatement, reviewStatement, stoppedReviewStatement, type Verdict } from "../src/owner-outcome.ts";
 import { chooseFolder, folderPicker } from "./owner-folder.ts";
 import { answerStatement, deviceProtocol, DeviceVersionError, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";
 import type { ownerRoom } from "../scripts/owner-room.ts";
@@ -953,9 +953,52 @@ function deliver(link: Link, raw: string, expected: "join" | "check" | "stop" | 
   }).finally(() => { if (stop) stopping = false; else delivering = false; });
 }
 
+// An optional public review must never delay a stop or a second withdrawal.
+const sentReviews = new WeakSet<Link>();
+function sendStoppedReview(link: Link, snapshot: State) {
+  const review = snapshot.stoppedReviews.find(item => item.name === link.member);
+  if (!review || sentReviews.has(link)) return;
+  sentReviews.add(link);
+  void link.send("stopped-review", review.code, () => state?.until === snapshot.until && snapshot.until > Date.now()
+    && state.phase === "stopped" && links.get(link.member) === link).catch(() => {
+    // The requester can still share the saved offline review.
+  });
+}
+
+let stoppedReview: State["history"] | "invalid" | "missing" | undefined;
+let reviewUntil = 0;
+async function receiveStoppedReview(link: Link) {
+  const consent = admission;
+  if (!deviceMode || !consent || stoppedReview) return;
+  const current = () => consent === admission && links.get(name) === link && (verified || halted);
+  reviewUntil ||= performance.now() + 60_000;
+  try {
+    if (performance.now() >= reviewUntil) stoppedReview = "missing";
+    else {
+      const raw = await link.take("stopped-review", current);
+      if (!raw) return;
+      const pair = JSON.parse(raw);
+      if (!Array.isArray(pair) || pair.length !== 2) throw new Error();
+      const [history, proof] = pair;
+      if (typeof proof !== "string" || !/^[a-f0-9]{128}$/.test(proof)) throw new Error();
+      const signature = Uint8Array.from(proof.match(/../g)!, byte => Number.parseInt(byte, 16));
+      const statement = stoppedReviewStatement(consent.invite, JSON.stringify(history));
+      if (!await crypto.subtle.verify("Ed25519", consent.host, signature, new TextEncoder().encode(statement))
+        || history?.phase !== "stopped" || history.draft?.accepted !== false || !history.checks?.clean || !history.checks.workaround) throw new Error();
+      if (!current()) return;
+      stoppedReview = history;
+    }
+  } catch {
+    if (!current()) return;
+    stoppedReview = "invalid";
+  }
+  renderStoppedReview();
+}
+
 async function exchange(link: Link) {
   if (signer) {
-    if (verified || accepted || halted) return;
+    if (verified || halted) return receiveStoppedReview(link);
+    if (accepted) return;
     await link.check();
     return receiveOwner(link);
   }
@@ -963,19 +1006,26 @@ async function exchange(link: Link) {
   if (!before || before.until <= Date.now()) return;
   const current = () => state === before && !uncertain && before.until > Date.now();
   const denial = before.denial;
-  if (denial?.name === link.member) return link.send("denial", denial.code, () =>
-    state?.until === before.until && before.until > Date.now()
-    && state.denial?.name === link.member && state.denial.code === denial.code);
+  if (denial?.name === link.member) {
+    await link.send("denial", denial.code, () => state?.until === before.until && before.until > Date.now()
+      && state.denial?.name === link.member && state.denial.code === denial.code);
+    return sendStoppedReview(link, before);
+  }
   const receipt = before.receipts.find(r => r.name === link.member);
   // Another withdrawal or a status read can replace the snapshot
   // while this immutable receipt is still being written.
-  if (receipt) return link.send("receipt", receipt.code, () =>
-    state?.until === before.until && before.until > Date.now()
-    && state.receipts.some(r => r.name === link.member && r.code === receipt.code));
+  if (receipt) {
+    await link.send("receipt", receipt.code, () => state?.until === before.until && before.until > Date.now()
+      && state.receipts.some(r => r.name === link.member && r.code === receipt.code));
+    return sendStoppedReview(link, before);
+  }
   const halt = before.halts.find(r => r.name === link.member);
   // A stop notice ends device work. The owner may already have signed
   // a withdrawal in the other direction and still needs a receipt.
-  if (halt) await link.send("halt", halt.code, () => state?.until === before.until && state.phase === "stopped");
+  if (halt) {
+    await link.send("halt", halt.code, () => state?.until === before.until && state.phase === "stopped");
+    sendStoppedReview(link, before);
+  }
   if (before.phase === "accepted") {
     const result = before.outcomes.find(o => o.name === link.member);
     if (!result || result.verdict) return;
@@ -1841,9 +1891,34 @@ function showOutcome(result: NonNullable<typeof accepted>, linked: boolean) {
 }
 const keyAction = (member: string) => say("Create " + member + "’s public key", "为 " + member + " 生成公钥");
 
+function renderStoppedReview() {
+  const box = byId("stoppedReview");
+  if (!box) return;
+  box.replaceChildren();
+  if (!stoppedReview || typeof stoppedReview === "string") {
+    const notice = !stoppedReview ? say("Waiting for the collaboration record.", "正在等待协作记录。")
+      : stoppedReview === "invalid" ? say("Could not verify the collaboration record.", "未能核验协作记录。")
+      : say("The collaboration record has not arrived.", "尚未收到协作记录。");
+    add(box, "p", notice + say(" The stop stands. You can ask the requester for the offline review.",
+      " 停止仍然有效。可向请求人索取离线回放。"));
+    return;
+  }
+  add(box, "strong", say("What the agents established", "智能体确认了什么"));
+  add(box, "small", say("Host record verified", "已核验主机记录"));
+  if (!stoppedReview.draft.version && !stoppedReview.checks.clean.started && !stoppedReview.evidenceRequests) {
+    add(box, "p", say("No draft or browser check was recorded before the stop.", "停止前没有提交初稿，也没有启动浏览器检查。"));
+    return;
+  }
+  releaseDecision(box, say, stoppedReview, "saved");
+}
+
 function stopCostNote() {
   add(main, "p", deviceMode === "rehearsal" ? say("Scripted rehearsal. No paid calls.", "本次为脚本演练，没有付费调用。")
     : say("Earlier requests may still be billed.", "此前已发出的请求仍可能收费。"), "stopCost");
+  if (deviceMode && admission && links.has(name)) {
+    add(main, "section", "", "stoppedReview").setAttribute("aria-live", "polite");
+    renderStoppedReview();
+  }
 }
 
 function owner() {

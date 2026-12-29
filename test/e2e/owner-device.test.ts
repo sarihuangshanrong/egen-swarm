@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { consentChanges, consentInterruption, deviceCases, deviceInterruption, type DeviceStep,
   versionInterruption, type VersionStep } from "./fixtures/device-exchanges.ts";
+import { stoppedReview } from "./fixtures/stopped-review.ts";
 import { checkProgress } from "./fixtures/check-progress.ts";
 import { delayedOutcome, outcome, select } from "./fixtures/device-pages.ts";
 import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
@@ -495,6 +496,19 @@ for (const trial of deviceCases) {
         }
       }
       step = "outcome";
+      if (trial === "deny" || trial === "withdraw") {
+        const reviewStart = performance.now();
+        for (const page of owners.values()) {
+          const box = page.locator("#stoppedReview");
+          await box.getByText("Host record verified", { exact: true }).waitFor({ timeout: 5000 });
+          assert.doesNotMatch(await box.innerText(), /run\/42|run\/43|Challenged v1|v2/);
+          if (trial === "deny") assert.match(await box.innerText(), /First use is untested/);
+          else assert.match(await box.innerText(), /No draft or browser check/);
+        }
+        const reviewMs = Math.ceil(performance.now() - reviewStart);
+        t.diagnostic(JSON.stringify({ trial, reviewMs }));
+        assert.ok(reviewMs < 5000);
+      }
       const report = await outcome(requester);
       if (progress) {
         assert.equal(readsOfState, 0);
@@ -864,6 +878,7 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     };
     const host = await open(app.url);
     const pages = new Map<Member, Page>();
+    const review = stoppedReview();
     let saved = "", late: (() => Promise<void>) | undefined;
     for (const name of [writer, checker] as const) {
       const service = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name)
@@ -879,7 +894,8 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
       const hold = (proof: string, deliver: () => Promise<void>) => { saved = proof; late = deliver; };
       await select(page, name, host, name === member && outgoing ? { holdWithdrawal: hold } : {});
       await page.locator("#folderKey").waitFor({ state: "attached" });
-      await select(host, name, page, name === member && !outgoing ? { stopReceipt: hold } : {});
+      await select(host, name, page, { stoppedReview: review.hold(name),
+        ...(name === member && !outgoing && { stopReceipt: hold }) });
       await host.locator("#unlink" + name).waitFor();
     }
     const signer = pages.get(member)!, other = pages.get(member === writer ? checker : writer)!;
@@ -983,8 +999,11 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     assert.equal(report.verifiedDeliveries, 0);
     assert.doesNotMatch(JSON.stringify(report), /receipt|[a-f0-9]{64}/i);
     assert.equal(report.decisions.turns, calls);
+    const comparison = await review.compare(browser, host, pages, writer, checker, reverse, scenario === "outgoing-writer");
+    assert.deepEqual(actions, [...counts, "report", ...(comparison.matched ? ["playback"] : [])]);
+    assert.deepEqual(localActions, localCounts);
     assert.deepEqual(launches, ["clean"]);
     assert.deepEqual(errors, []);
-    t.diagnostic(JSON.stringify({ scenario, member, installed, calls, verifyMs, elapsedMs: Math.ceil(performance.now() - started) }));
+    t.diagnostic(JSON.stringify({ scenario, member, installed, calls, verifyMs, comparison, elapsedMs: Math.ceil(performance.now() - started) }));
   });
 }

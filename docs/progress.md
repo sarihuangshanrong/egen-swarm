@@ -1597,7 +1597,17 @@ Retest [The writer and checker](evidence/README.md#what-if-the-withdrawal-itself
 
 Gap The exercise held a local file. Independent operators, network delays and human comprehension remain unmeasured.
 
-Next Compare the requester's saved review and the owner's view of the same interrupted collaboration. Check whether each can identify who raised the objection, which finding survived the stop and what remains unverified without reading a technical log. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At `f7652c7` three saved reviews showed the challenge, first observation and missing retest. All six owner views lacked this account of the work.
+
+Decision Deliver [the stopped collaboration](acceptance.md#reading-a-stopped-collaboration) to both connected devices after the stop. Use the same public record and display as the offline review. Bind the host signature to the recipient's invitation, separate from any owner decision.
+
+Retest [Both signing orders and a denial](evidence/README.md#can-both-owners-explain-an-interrupted-revision) matched the saved review on all six device screens with installed clients. Earlier stops added no findings. An altered record and one sent to the wrong owner were rejected. A test that selected two headings was corrected and repeated.
+
+Gap One Mac, scripted choices and automated reading cannot establish independent ownership, human comprehension or savings. Jev access and matched pricing remain outstanding.
+
+Observed [Two additional rooms](evidence/README.md#did-the-challenger-run-the-retest) credited Jules with challenging v1 and only credited Mira with launching the retest after dispatch. No one had a confirmed result after setup. A public invitation alone did not say whether a volunteer was awaiting approval.
+
+Next Compare a stop with no volunteer against one with a public claim but no launch. Can both devices show the last public commitment without exposing an owner's private response or implying execution? Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

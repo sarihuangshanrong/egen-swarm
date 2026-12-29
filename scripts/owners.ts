@@ -166,7 +166,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     'import { chooseFolder, folderPicker } from "./owner-folder.ts";',
     () => read("web/owner-folder.ts").toString().replace(
       'import { deviceProtocol, DeviceVersionError } from "../src/owner-device.ts";', "")).replace(
-    'import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";',
+    'import { acceptedStatement, reviewStatement, stoppedReviewStatement, type Verdict } from "../src/owner-outcome.ts";',
     () => read("src/owner-outcome.ts").toString()).replace(
     'import { answerStatement, deviceProtocol, DeviceVersionError, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";',
     () => read("src/owner-device.ts").toString());

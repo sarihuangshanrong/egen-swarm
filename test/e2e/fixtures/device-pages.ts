@@ -9,6 +9,7 @@ type Delivery = {
   directory?: string;
   holdDraftVote?: () => void;
   holdWithdrawal?: (signature: string, deliver: () => Promise<void>) => void;
+  stoppedReview?: (raw: string, deliver: (text: string) => Promise<void>) => void;
   stopReceipt?: (proof: string, deliver: () => Promise<void>) => void;
   beforeClean?: (request: string) => Promise<void>;
   outcome?: (receipt: string, deliver: () => Promise<void>) => Promise<void>;
@@ -30,6 +31,11 @@ export async function select(page: Page, member: Member, target: Page, options: 
       await writable.close();
     }, { id: directory, key, text });
     // A committed local file may still be absent at the other end.
+    if (options.stoppedReview && envelope[3] === "stopped-review") return options.stoppedReview(envelope[4], raw => {
+      envelope[4] = raw;
+      text = JSON.stringify(envelope);
+      return copy();
+    });
     if (options.holdWithdrawal && envelope[3] === "stop") return options.holdWithdrawal(envelope[4], copy);
     if (options.stopReceipt && ["receipt", "denial"].includes(envelope[3])) return options.stopReceipt(envelope[4], copy);
     if (options.holdDraftVote && envelope[3] === "vote-draft") return options.holdDraftVote();

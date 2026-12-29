@@ -1,6 +1,12 @@
-// Shared with the offline signing page. The host signs this fixed release
-// exercise only after verifying the ordered observations and acceptance.
+// Shared with the offline signing page.
+// A stopped review authenticates public observations for one admission.
+// It cannot serve as a withdrawal, denial, acceptance or device command.
+export function stoppedReviewStatement(invite: string, history: string) {
+  return JSON.stringify(["Egen Swarm stopped review v1", invite, history]);
+}
+
 export type Verdict = "confirmed" | "disputed";
+// This signature requires both ordered observations and acceptance.
 export function acceptedStatement(invite: string, writer: string, text: string) {
   return JSON.stringify(["Egen Swarm accepted outcome v1", invite, writer,
     writer === "Mira" ? "Jules" : "Mira", "run/42", "empty-offline", "run/43", "cached-offline", 2, text, "accepted"]);

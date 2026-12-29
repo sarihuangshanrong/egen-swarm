@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Check } from "../src/sandbox.ts";
-import { acceptedStatement, reviewStatement, type Verdict } from "../src/owner-outcome.ts";
+import { acceptedStatement, reviewStatement, stoppedReviewStatement, type Verdict } from "../src/owner-outcome.ts";
 import { evidenceGap } from "../src/space.ts";
 import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
@@ -143,9 +143,18 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       current();
       const view = room.view();
       const gap = phase === "idle" ? evidenceGap(view) : undefined;
-      const halts = queue && phase === "stopped" ? peers.filter(p => devices?.[p.name] && p.session)
-        .map(p => ({ name: p.name, code: sign(null, Buffer.from(stoppedStatement(p.invite)), host.privateKey).toString("hex") })) : [];
-      return { phase, until, view, canWithdraw: canWithdraw(), history: releaseHistory(view, phase, models?.retestOnRequest), halts, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
+      const history = releaseHistory(view, phase, models?.retestOnRequest);
+      const stoppedDevices = queue && phase === "stopped" ? peers.filter(p => devices?.[p.name] && p.session) : [];
+      const halts = stoppedDevices.map(p => ({ name: p.name,
+        code: sign(null, Buffer.from(stoppedStatement(p.invite)), host.privateKey).toString("hex") }));
+      // Both owners get the same public history. Never relay the room view,
+      // the other owner's receipt, private decisions or the reason for stopping.
+      const stoppedReviews = stoppedDevices.map(p => {
+        const statement = stoppedReviewStatement(p.invite, JSON.stringify(history));
+        const proof = sign(null, Buffer.from(statement), host.privateKey).toString("hex");
+        return { name: p.name, code: JSON.stringify([history, proof]) };
+      });
+      return { phase, until, view, canWithdraw: canWithdraw(), history, halts, stoppedReviews, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
         clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(), devices: queue?.state(),
         invitations: peers.filter(p => phase === "enroll" && !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };

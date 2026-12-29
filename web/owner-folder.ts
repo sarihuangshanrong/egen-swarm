@@ -3,7 +3,7 @@ import { deviceProtocol, DeviceVersionError } from "../src/owner-device.ts";
 // Each directory is private to one signer and the trusted requester.
 // No paths, directory handles or filesystem access go to the server.
 type Opening = "draft" | "clean" | "workaround";
-type Topic = `ask-${Opening}` | `vote-${Opening}` | "invitation" | "join" | "clean" | "workaround" | "clean-answer" | "workaround-answer" | "stop" | "halt" | "receipt" | "denial" | "outcome" | "review";
+type Topic = `ask-${Opening}` | `vote-${Opening}` | "invitation" | "join" | "clean" | "workaround" | "clean-answer" | "workaround-answer" | "stop" | "halt" | "stopped-review" | "receipt" | "denial" | "outcome" | "review";
 type Picker = (options: { mode: "readwrite" }) => Promise<FileSystemDirectoryHandle>;
 export function folderPicker() {
   return (window as Window & { showDirectoryPicker?: Picker }).showDirectoryPicker;

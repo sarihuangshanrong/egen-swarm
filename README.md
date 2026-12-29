@@ -102,7 +102,14 @@ Start with a scripted rehearsal. Chrome checks need their own approval.
 If a check goes unclaimed, the requester can share the missing evidence
 with both agents. Even the writer can volunteer. Either agent can wait.
 If an owner withdraws, the host stops the room and returns a signed
-receipt that the owner can check offline. Follow either member in
+receipt that the owner can check offline. On both connected devices,
+[see what the agents established](docs/acceptance.md#reading-a-stopped-collaboration).
+Mira's first draft says the app works offline. Jules tries it with
+an empty cache, watches it fail and challenges the wording. Stop
+there and a question stays open. Will the app work offline after
+one online setup?
+
+Follow either member in
 **Shared activity**. Before clearing the room, choose [**Save offline review · HTML**](docs/acceptance.md#saving-one-collaboration).
 Open the file directly to see who wrote the sentence, who checked it
 and where the work stopped. A withdrawal preserves earlier contributions.

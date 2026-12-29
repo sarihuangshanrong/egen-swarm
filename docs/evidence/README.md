@@ -1877,6 +1877,80 @@ trials yielded no unit price. All figures here concern the synthetic
 offline exercise. Downloaded JSON can be edited. Neither independent
 human operation nor a gateway charge follows from this evidence.
 
+## Can both owners explain an interrupted revision?
+
+**Both connected devices now show the same work as the offline
+review.** On the [stopped collaboration screen](../acceptance.md#reading-a-stopped-collaboration)
+a first-time reader can follow the original wording, the failed
+first launch, the challenge and the missing retest. We compared
+rendered content and named contributors. No independent reader
+has yet explained it back.
+
+At `f7652c7`, all three offline reviews showed the challenge,
+run/42 and the gap after setup. None of the six signing tabs
+showed those three facts. The writer withdrawal, checker withdrawal
+and retest denial took 12,740, 10,508 and 12,621 ms respectively.
+Each used four scripted choices, one actual Chrome check and one
+missing retest. We [repeated the comparison](../product/evaluation.md#what-can-each-owner-explain-after-the-room-stops)
+with the two installed clients running in separate processes on
+one Mac. Their decisions still came from a scripted provider.
+
+| Installed client exercise | Choices | Missing checks | Total ms | Record ms | Result on both devices |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Deny first check | 3 | 2 | 14,867 | 799 | First use untested |
+| Withdraw during initial decisions | 2 | 2 | 6,704 | 198 | No draft or check |
+| Writer withdraws | 4 | 1 | 18,204 | 798 | Matched offline review |
+| Checker withdraws, reversed order | 4 | 1 | 20,974 | 797 | Matched in Chinese at 320 px |
+| Checker denies retest | 4 | 1 | 18,854 | 798 | Matched offline review |
+| Wrong recipient and changed attribution | 4 | 1 | 19,119 | 820 | Both rejected |
+
+Total time includes setup. The first two rows time the record
+after both stops were visible. In the other rows the fixture held
+both records until each tab showed a verified stop without any
+work history. Record time starts at the comparison step and
+ends when both devices display the record or reject it. It
+excludes saving and opening the offline review. Both devices
+received identical public facts, each signed for its own
+invitation. No owner decision, private receipt or charge crossed
+to the peer.
+
+Four earlier simulated comparisons took 12,899, 12,307, 13,073
+and 12,365 ms in the order of the last four rows. During layout
+inspection the writer and checker cases took 11,734 and 12,897 ms.
+The first denial probe matched two headings and failed after
+8,609 ms. It had three choices and no launch. The withdrawal
+control took 6,477 ms and two choices. Targeting the verification
+label fixed the probe. All stopped rooms had zero verified
+deliveries. No paid calls. Cost per delivery is undefined.
+
+The full Node 26 suite repeated both early stops (8,227 and
+5,862 ms) and six delayed handoffs (11,380–12,650 ms). Ten
+valid device views matched the saved reviews. Both invalid
+records were rejected. The same choice and missing check counts
+held for each kind of stop. A fresh offline ZIP install on Node
+22.19 repeated the early stops (8,585 and 5,084 ms), both
+withdrawal roles (11,612 and 14,089 ms) and both invalid records
+in one room (10,804 ms). All five passed with the same counts.
+
+### Did the challenger run the retest?
+
+In two additional Node 22.19 runs from the staged ZIP, Jules
+challenged Mira's claim and waited. The requester invited both
+agents. Mira volunteered. The first check ran in Chrome. The
+retest used a controlled callback that never returned a result.
+The two device views agreed in each room.
+
+| When Jules withdrew | What the record showed | Total ms | Stop to both views in ms |
+| --- | --- | ---: | ---: |
+| Before approval | Public invitation and no retest launch | 11,569 | 1,596 |
+| After dispatch | Mira started the retest, result unknown | 13,467 | 2,027 |
+
+Each used five scripted choices, missed one check and confirmed
+zero deliveries. Neither showed run/43 or a revision. No paid
+calls. Cost per delivery is undefined. A pending record cannot
+distinguish an unanswered invitation from a volunteer awaiting
+approval. It records neither private decisions nor pending grants.
+
 ## What if the withdrawal itself is late?
 
 **Ask the requester which signature they received first.** If
