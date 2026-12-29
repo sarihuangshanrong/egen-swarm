@@ -11,7 +11,9 @@ measurement and local continuity scenarios. It establishes no learning advantage
 - The requester can [follow active browser checks](acceptance.md#following-a-check-between-approvals)
   on the owner-device relay. The member and test appear only after
   dispatch. A missing response clears the indicator until a new
-  observation arrives. No further signature is needed to read it.
+  observation arrives. The initial draft and any confirmed first test
+  and objection remain visible during the retest. No further signature
+  is needed to read them.
 
 - Compare [Ren's lookup decisions](evidence/README.md#when-did-ren-need-another-check)
   in four pairs of examples. The repeat recovered three answers and
@@ -131,18 +133,18 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [lookup review](evidence/README.md#can-a-clean-archive-reproduce-rens-review)
-at `073aef5` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [active check review](evidence/README.md#could-the-final-archives-keep-the-objection-visible)
+at `0eac3ab` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 455 files and matched byte for
+dependencies. The archives contained 457 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 499/499 | 41/41 | 52/52 | 4/4 |
-| 26.15.0 | 11.21.3 | 499/499 | 41/41 | 52/52 | 4/4 |
+| 22.19.0 | 10.9.3 | 500/500 | 41/41 | 52/52 | 4/4 |
+| 26.15.0 | 11.21.3 | 500/500 | 41/41 | 52/52 | 4/4 |
 
 At `073aef5` the first three Node 22 archive attempts failed in
 the device or folder browser tests. A fourth complete run passed
@@ -184,7 +186,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 80,813 ms to spare.
+The successful minimum runtime check finished with 52,523 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

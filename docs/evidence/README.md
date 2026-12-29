@@ -7168,3 +7168,31 @@ missing checks. The scripted provider incurred USD 0 in model costs
 per delivery. The phone capture used fixed exercise sentences and
 automated owner actions. The images are local and contain no private
 exchange fields. They do not measure reader understanding.
+
+### Could the final archives keep the objection visible?
+
+Both clean installations passed on the first attempt at `0eac3ab`
+on macOS arm64. Both matched all 457 paths and the independent Git
+export with SHA-256
+`7a0f38bcbbc675daf714b62828bf986e5b4ff1fad115acf521b43a10623bcfde`.
+
+| Node | npm | Install ms | Acceptance ms | Rollback ms |
+| --- | --- | ---: | ---: | ---: |
+| 22.19.0 | 10.9.3 | 1,606 | 247,477 | 407 |
+| 26.15.0 | 11.21.3 | 1,649 | 231,934 | 383 |
+
+Each completed 500 unit and integration tests, 41 CLI tests, 52
+browser tests and four rollback checks. This includes both held
+device orders and their attribution checks. Both unpacked copies
+preserved the previous CLI outputs, writing, continuity, direct Pi
+and incomplete room records. Each passed the 114 fixed diagnostic
+probes again. Both still refused a Stage 6 promotion. The prior
+intermittent browser failures have no established cause.
+
+A separate local read-only viewer showed five unmodified Chinese
+Chrome captures from the same scripted trial. It withheld the
+explanations until opened. At 320, 390 and 1280 pixels all five
+screens loaded offline, with no other requests, and both keyboard
+and button navigation worked. No images or personal responses are
+included in the source export. This check does not establish
+whether a first-time reader can explain the collaboration.

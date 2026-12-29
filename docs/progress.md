@@ -1223,6 +1223,16 @@ Retest Both [clean source archives](evidence/README.md#can-a-clean-archive-repro
 
 Gap A successful lookup can reveal a failed product test. An unanswered question can hide a passing result. Independent readers still need to demonstrate that they understand this difference. The separate owner and Jev dependencies remain open.
 
+Observed The first owner-device check was already active but the requester still saw only that a reply had been submitted. The first repair showed the running check, then hid the draft and earlier objection while waiting for the retest.
+
+Decision Show the active member and test using the authenticated relay. Clear that indication on read loss. Keep the last verified contributions visible, without inferring an answer or publishing the revision.
+
+Retest The [held checks](evidence/README.md#what-happened-between-approvals) and [retained work](evidence/README.md#was-the-earlier-work-visible-during-the-retest) passed in both orders with scripted devices and with installed OpenClaw and Hermes under a scripted provider. Both installed retests delivered locally with no missing checks and zero extra status reads. The new [device diagnostic](evidence/README.md#did-the-archive-identify-a-failed-device-step-safely) keeps a fixed exercise name and step without raw failure output.
+
+Retest Both [final archives](evidence/README.md#could-the-final-archives-keep-the-objection-visible) passed on the first attempt. The optional five-frame offline review showed the same Chinese requester session at three widths. A browser can verify the transitions but cannot attest to comprehension.
+
+Gap Both clients ran on one Mac with automated signing. No unaided reader or independent owner results are available. The earlier archive failures remain unexplained. Jev access, pricing and a separately authorized complete comparison are outstanding.
+
 Next Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
