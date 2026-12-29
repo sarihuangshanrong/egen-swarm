@@ -95,13 +95,14 @@ If a check goes unclaimed, the requester can share the missing evidence
 with both agents. Even the writer can volunteer. Either agent can wait.
 If an owner withdraws, the host stops the room and returns a signed
 receipt that the owner can check offline. Follow either member in
-**Shared activity** and save a local JSON summary before the room
-expires. It omits messages, keys and signature codes.
+**Shared activity**. Before clearing the room, choose [**Save offline review · HTML**](docs/acceptance.md#saving-one-collaboration).
+Open the file directly to see who wrote the sentence, who checked it
+and where the work stopped. A withdrawal preserves earlier contributions.
+An unanswered check still needs its receipt.
 
-On the requester page, open [**Check saved outcomes**](docs/acceptance.md#checking-saved-outcomes-in-the-browser)
-to see which agent joined first, where work stopped and which
-receipts need a second look. Explore a scripted example or open
-your own redacted records locally.
+Use **Save outcome · JSON** for comparisons. On the requester page,
+open **See how two agents revised a release note** and select
+**Open JSON files** to compare your own redacted records locally.
 
 ## Five agents, one sentence
 

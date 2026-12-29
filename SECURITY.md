@@ -231,8 +231,12 @@ disconnection and room clearing. Remove them and any synced copies.
 The signer itself makes no network request to replicate a folder.
 Sync providers can transfer the files and retain their own copies.
 
-Only the requester session can download a room outcome. The JSON
-contains fixed exercise labels, observation references, elapsed time,
-counts and cost estimates. Keep the file private if even usage and
-timing are sensitive. A saved file survives room deletion, is unsigned
-and cannot establish identity, independent control or actual charges.
+Only the requester session can download a room outcome. The HTML
+and JSON exports include public exercise roles, observation references,
+elapsed time, counts and cost estimates. The HTML embeds one snapshot
+and a local viewer. Only open HTML from a trusted source. A modified
+copy could replace both the data and the viewer. The file contains no
+room credential and cannot submit a decision. Keep both formats private
+if roles, usage or timing are sensitive. A saved file survives room
+deletion, is unsigned and cannot establish identity, independent
+control or actual charges.

@@ -781,7 +781,8 @@ verifies independent owners. For the [second recovery experiment](evidence/READM
    verified the receipt can also switch to manual review to return
    its signed verdict. Switching alone records
    no verdict. Check the [interruption exercise](evidence/README.md#can-a-disconnected-signer-review-an-accepted-draft).
-7. For model routes use **Check usage** before **Save outcome · JSON**.
+7. For model routes use **Check usage** before [saving a review](#saving-one-collaboration)
+   or choosing **Save outcome · JSON**.
    Save before clearing or expiry. The [local snapshot](evidence/README.md#can-a-requester-follow-each-agent-and-keep-the-result)
    shows the elapsed time, missing evidence, acceptance and inference
    estimates. It counts a result only after acceptance. A null unit
@@ -995,6 +996,34 @@ review, the redacted copy can be evaluated in `docs/evidence` by
 `npm run progress`. The digest detects mismatched records. It
 does not authenticate authors or certify their statements.
 
+### Saving one collaboration
+
+Choose **Save offline review · HTML** in the requester tab. Open the
+download in a fresh browser window with the network disconnected.
+The current language should appear first. Change language and inspect
+the recorded work. This file contains exactly one unsigned snapshot.
+It remains on disk after room deletion and cannot authorize a check,
+record a decision, contact the host or retrieve a later change.
+Only open files from a trusted source. For machine-readable comparisons,
+save JSON separately. Both downloads are read-only operations.
+
+Compare the following checkpoints with the original public history.
+
+| Saved point | What a reader should see |
+| --- | --- |
+| Before an initial result | Show a draft only if submitted. A granted or pending check is insufficient evidence of execution. |
+| After first use fails | The original wording, the initiating agent, the failed launch and any actual peer objection. |
+| During a missing receipt | The dispatch and who started it. Leave the result open. Check the original receipt before repeating an operation. |
+| After a revision | Both observations and the updated sentence. An unaccepted draft stays pending in that file even if later accepted. |
+| After withdrawal | Preserve the earlier contributions and recorded checks. A stopped room cannot accept the draft. |
+| After local acceptance | Distinguish requester acceptance, any owner dispute and the absence of publication. |
+
+An automated test of these cases is in the [requester browser suite](../test/e2e/owners-web.test.ts).
+See [the offline results](evidence/README.md#does-the-saved-room-show-unfinished-work).
+The fixed exercise captions describe public events. The [separate
+writing example](#checking-saved-outcomes-in-the-browser) contains
+model-written proposals and peer replies.
+
 ### Checking saved outcomes in the browser
 
 Open **See how two agents revised a release note** on the requester
@@ -1078,6 +1107,19 @@ model usage, the comparison grid or the underlying client software.
 | What if nobody takes the check? | The claim is unverified. Identify the missing test. A missing receipt calls for reconciliation before a repeat. |
 | Which decisions came from the model? | In the writing sample the agents generated both drafts and both opinions with the same model. In the signed recording the model chose whether to volunteer and the wording was fixed. |
 
+For a blind comparison, present the pending revision and a stopped
+copy of the same room in separate files. Also include an interrupted
+retest and an accepted example from another room. Give the files
+neutral names. Ask which pieces of evidence changed. Watch for three
+specific errors. A new approval request can look like a completed
+check. An earlier version can look accepted because a later one was.
+An author leaving the room can look like a retraction of the test
+results. Record each error independently and keep any failed attempt.
+For each reader record only a local anonymous slot, language, viewport,
+case, elapsed seconds, unaided observations, missing evidence and
+incorrect assumptions. Keep names and private discussion out of the
+repository.
+
 A pass requires accurate explanations, including the stopped example,
 without a hint or a mistaken belief that the draft was published.
 Record time, missing answers and misunderstandings separately for each
@@ -1085,9 +1127,13 @@ language and device size. Automated browser assertions check access and
 content. A comprehension result requires an independent reader.
 For older downloads without public actor slots, the correct answer about
 individual contributions is that the file does not identify them.
-Only successful new outcomes include the four fixed public slots for
-draft, clean dispatch, challenge and second dispatch. Zero denotes Mira
-and one denotes Jules. These unsigned fields cannot authenticate anyone.
+New downloads can identify a submitted draft, first dispatch,
+challenge and second dispatch even when no delivery is recorded.
+Zero denotes Mira and one denotes Jules. A null slot has no attributed
+action. A released claim does not erase an earlier submission. A
+request for approval has no dispatch slot until execution starts.
+An observed reference requires a confirmed result. The slots are
+unsigned and cannot authenticate anyone.
 
 #### Inspecting the comparison
 

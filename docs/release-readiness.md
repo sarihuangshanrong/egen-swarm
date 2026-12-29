@@ -22,8 +22,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
   shows the initial and revised wording, public contributors, both
   observations and the publication boundary. The offline reader
   also [identifies changed prices](evidence/README.md#can-a-second-export-look-like-a-second-collaboration).
-  Use a current reader for exports with contribution slots. Earlier
-  downloads lack attribution. No private messages are included.
+  Requesters can [save a single offline review](acceptance.md#saving-one-collaboration)
+  before acceptance. The file preserves a pending or interrupted
+  state across withdrawal. A later decision requires a new export.
+  Use a current reader for partial contribution slots in JSON. Older
+  readers may reject null slots. Earlier downloads may lack attribution.
+  No private messages are included.
 - A host can provision two owner public keys, admit signed local clients,
   refuse a substituted signer and cancel a candidate after replacement.
   The v2 [enrollment statement](acceptance.md#checking-the-grant-before-signing)
@@ -116,8 +120,8 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [writing review](evidence/README.md#can-both-archives-distinguish-a-review-from-acceptance)
-at `98fbf5a` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [offline room review](evidence/README.md#can-each-clean-archive-reconstruct-an-unfinished-room)
+at `e31f3fc` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
 dependencies. The archives contained 450 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
@@ -126,8 +130,8 @@ and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 495/495 | 41/41 | 52/52 | 4/4 |
-| 26.15.0 | 11.21.3 | 495/495 | 41/41 | 52/52 | 4/4 |
+| 22.19.0 | 10.9.3 | 497/497 | 41/41 | 52/52 | 4/4 |
+| 26.15.0 | 11.21.3 | 497/497 | 41/41 | 52/52 | 4/4 |
 
 At `3a24d59` the first Node 22 archive failed during acceptance without identifying
 the failing case. A separate clean acceptance run and a fresh archive

@@ -6822,3 +6822,119 @@ zero verified writing deliveries and the earlier transfer checks.
 The two previous CLI comparison outputs remained byte-identical.
 The rehearsals used offline fixtures, with no new live submissions.
 They do not measure reader comprehension or authorize a release.
+
+## Does the saved room show unfinished work?
+
+**2026-12-29 · Automated two-signer exercise on one Mac.** At
+`d6db107` the requester export dropped all four actor slots before
+delivery. Withdrawing the writer after v2 also changed the reported
+challenge and support to false, even though the public events still
+contained the same draft, challenge and revision. A checker withdrawal
+kept both flags. The writer and checker controls took 102 and 108 ms.
+The corresponding reversed interruptions took 94 and 101 ms. These
+four rule-based probes used scripted browser results. Each stopped
+without acceptance. Both reverse attempts lacked one confirmed check.
+There were no model calls, no inference cost and no unit delivery price.
+
+Two assertions failed at the initial submission in 725 ms, before
+either approval. The [report](../../scripts/owner-report.ts) now reads
+authorship from the public submission while separately requiring the
+current holder for a delivery. A pending approval produces no dispatch
+slot. A dispatch can have an initiator even if its result is missing.
+The two corrected probes took 99 and 90 ms with two launches each.
+Only the reversed attempt lacked the setup result. Four focused tests
+passed in 1,313 ms. Neither a stopped revision nor a lost result
+counted as a delivery. The [import checks](../../scripts/owner-observations.ts)
+reject inconsistent roles, an invented launch and an unverified
+acceptance. An older record with no attribution stays anonymous.
+
+**Reader controls.** A new expandable history made the browser test's
+panel selector ambiguous. The initial and first corrected runs failed
+in both languages. Selecting each panel's own summary fixed the other
+affected paths. Offline reads then passed at 1280 px in English in
+1,883 ms and 320 px in Chinese in 1,652 ms. Both recorded zero
+unexpected requests. Three further checks covered a revision awaiting
+review, a withdrawal and a peer objection before a missing receipt.
+
+The first HTML export returned HTTP 400 and its browser download
+timed out. The in-memory report included an undefined failure field
+that JSON had previously omitted. Omitting that field when absent
+allowed the same validator to check both formats. Requests without
+a current requester credential and attempts to supply a custom
+record were rejected. No change to the signed approval path was
+needed.
+
+| Saved browser state | Save and reopen ms | Confirmed checks | Missing checks | Verified deliveries |
+| --- | ---: | ---: | ---: | ---: |
+| Awaiting requester review | 186 | 2 | 0 | 0 |
+| Accepted in the same room | 179 | 2 | 0 | 1 |
+| Stopped before launch | 169 | 0 | 2 | 0 |
+| Unexpected browser result | 177 | 0 | 2 | 0 |
+
+These four downloads describe three independent fixture rooms within
+the [browser suite](../../test/e2e/owners-web.test.ts). Two snapshots
+of the same room still describe one delivery. All three rooms used
+rules, USD 0 for inference and USD 0 per verified delivery across the
+three. The earlier file stayed pending after acceptance. Each download
+used one authenticated read with no extra decisions or checks. The
+new file tab had no network traffic and switched from English to
+Chinese offline. No room credentials, original messages or other
+examples were embedded.
+
+**Chrome interruption control.** In two further disposable rooms the
+host actually ran the demo app in Chrome. In the first, both launches
+completed. Mira's v2 was awaiting review at 1,163 room ms. After Mira
+withdrew it remained attributed, supported and unaccepted at 1,219 ms.
+In reverse order Jules wrote v1 and Mira requested both checks. The
+host interrupted the second result after Chrome returned but before
+recording it. At 815 room ms the second dispatch was visible with no
+result, successful citation or revision. Across these two rooms there
+were four launches, one missing result, zero verified deliveries,
+2,097 wall ms including exports, USD 0 inference and no unit price.
+The three files passed both languages at 18 widths from 320 to 1360 px
+in 1,832 ms with no external requests. The original five writing
+examples also passed all 170 offline layout checks. All snapshots
+remained local. No independent person participated.
+
+**Reader materials.** Four numbered cases were opened in each
+language with the browser locale set to the other language. The
+reader pack uses the three local Chrome snapshots above, plus the
+previously measured [reverse recovery](2026-12-29-specific-recovery.json)
+with real ZCode volunteering and automated approvals. All eight
+disconnected files matched their source records and each had one
+visible control for language selection. The check took 2,067 ms.
+Packaging did not create any new room, model call or delivery. No
+file was sent to another person.
+
+**Release dependencies.** A read-only repository check returned
+enabled for private vulnerability reporting. Both no-inference
+ZCode plans saw the route and the configured Jev key. No positive
+flat rate was configured. The seven unused integration requests
+fell short by one for the mixed comparison and seventeen for the
+paired comparison. They do not authorize those experiments. The last
+upstream Jev observation is still HTTP 451. No provider submission
+or tariff verification took place during these checks.
+
+## Can each clean archive reconstruct an unfinished room?
+
+**2026-12-29 · Offline macOS arm64 rehearsal.** Two fresh exports
+of `e31f3fc` matched all 450 tracked paths and the independent
+Git archive. The SHA-256 for both was
+`516e1bcc3792f1e31693d9c8e27d3bfb5a96c10240380c7e5012fa652d141fdb`.
+Compared with the [previous writing archive](#can-both-archives-distinguish-a-review-from-acceptance),
+both passed two additional regression cases for unfinished work.
+
+| Node | npm | Install ms | Acceptance ms | Rollback ms |
+| --- | --- | ---: | ---: | ---: |
+| 22.19.0 | 10.9.3 | 1,449 | 223,722 | 394 |
+| 26.15.0 | 11.21.3 | 1,495 | 213,908 | 358 |
+
+Every command finished within five minutes. Each installation passed
+497 unit and integration tests, 41 CLI tests, 52 browser tests and
+four previous-host checks. Both unpacked copies reconstructed the
+same three Chrome snapshots with zero deliveries and rejected
+self-challenges. Both retained the five writing trials, two recovery
+configurations, older CLI comparison bytes and all 35 indexed
+continuity scenarios. These checks used local fixtures. The results
+cannot verify independent ownership, comprehension or live pricing.
+The source revision predates this documentation update.

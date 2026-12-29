@@ -21,7 +21,9 @@ reached local acceptance in both recovery attempts. A separate
 [writing exercise](docs/evidence/README.md#what-did-the-two-agents-actually-write) recorded two peer-supported
 revisions and three interruptions. No requester accepted these proposals.
 [Private vulnerability reporting](SECURITY.md#reporting-a-problem) is enabled.
-Independent owner collaboration and final release review remain open.
+A [single-room review](docs/acceptance.md#saving-one-collaboration) now
+preserves work through a missing receipt or withdrawal. Independent
+owner collaboration and final release review remain open.
 
 Run `npm run progress` to see the current experiment, the exit check and any blockers.
 See [release readiness](docs/release-readiness.md) for tested configurations and upgrade limits.

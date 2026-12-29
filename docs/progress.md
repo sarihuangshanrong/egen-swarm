@@ -1205,9 +1205,15 @@ Decision Explain the browser action before volunteering and retain separate appr
 
 Retest The [specific invitation](evidence/README.md#did-the-specific-invitation-restore-the-missing-check) reached two automated deliveries at USD 0.000716 each across both orders. [Five writing trials](evidence/README.md#what-did-the-two-agents-actually-write) preserved three incomplete reviews. Both direct-answer trials reached a peer-supported revision. No requester accepted either proposal. Both language checks matched the public records offline.
 
+Observed A writer withdrawal erased historical credit and the reported objection before acceptance. An unresolved launch had no visible initiator in a saved room. The first HTML download failed on an optional field that had disappeared during JSON serialization.
+
+Decision Keep the historical actor separate from the current claim and the observation separate from the dispatch. Render the same public evidence in the requester tab and a self-contained read-only file. Require the authenticated requester for each export.
+
+Retest The [offline room checks](evidence/README.md#does-the-saved-room-show-unfinished-work) preserved the pending, accepted, withdrawn and interrupted states. Two further Chrome rooms retained a stopped revision and a lost result without counting either as delivered. The last two no-inference plans confirmed shortfalls of one and seventeen Jev requests.
+
 Gap Human comprehension, two independent operators, working Jev access, verified rates and an authorized matched comparison remain outstanding. Signed automatic approvals and gateway estimates cannot establish these results.
 
-Next Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Record the first incorrect inference and repeat after correcting the display.
+Next Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -1406,6 +1412,12 @@ Observed The earlier clean archives could only replay the fixed release sentence
 Decision Reconstruct public writing events separately from verified room deliveries. Compare the unrounded mean with a tolerance below the reported price precision and retain exact checks for counts and archive contents.
 
 Retest The [writing review archives](evidence/README.md#can-both-archives-distinguish-a-review-from-acceptance) at `98fbf5a` matched all 450 files and passed 588 acceptance tests plus four prior-host checks per runtime. Both reconstructed two supported drafts with zero requester decisions and kept the new invitation variant separate.
+
+Observed A previous clean installation replayed the bundled writing exercise. It could not save a standalone view of a single real room's incomplete work.
+
+Decision Test the authenticated download separately from the public examples. Verify the same three room snapshots against both clean installations.
+
+Retest The [offline room review archives](evidence/README.md#can-each-clean-archive-reconstruct-an-unfinished-room) at `e31f3fc` matched all 450 paths and passed 590 acceptance and four rollback tests per runtime. Both kept the unfinished rooms out of verified deliveries. The private reporting setting still returned enabled.
 
 Gap The independently operated collaboration review and matched Jev comparison remain incomplete. A development rehearsal cannot establish release approval.
 
