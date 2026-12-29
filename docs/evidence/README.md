@@ -5927,3 +5927,30 @@ in English at 1280 px (433 ms) and Chinese at 320 px (325 ms). After
 each rejection the previous results were gone. Neither page made
 a post-load request. No owner account, live inference or independent
 delivery was involved.
+
+## Can the agent viewer be reproduced offline?
+
+The first Node 26 archive on `d31249d` stopped in the private folder
+browser test (`test/e2e/owner-folder.test.ts:10:1`). The diagnostic
+identifies the case but cannot isolate the failing exchange. All seven
+tests in the file passed separately in 78,506 ms. The nine scenarios
+in the named case took 47,515 ms. No test, deadline or source change
+preceded the next attempt. Its initial failure remains unexplained.
+
+| Node | Install ms | Acceptance ms | Rollback ms | Acceptance counts | Rollback |
+| --- | ---: | ---: | ---: | --- | --- |
+| 26.15.0 | 1959 | 206924 | 350 | 486 + 41 + 45 | 4 |
+| 22.19.0 | 1636 | 205880 | 445 | 486 + 41 + 45 | 4 |
+
+Both successful exports on one Mac matched Git across 432 files, with
+no skipped checks. Each matched a fresh archive of `d31249d` with
+SHA-256 `1a944147f68d80edc5bdc78c5fd1c5174fc9c0ea097b445622b1a0e374e529be`.
+The extracted rules and scripted-device comparisons both reproduced
+`64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
+Ten shared cases, no repeated sets and no recorded owner review
+matched the previous comparison. Existing simulated observations do
+not count as new deliveries. No live inference or billing was tested.
+
+On the local Chinese preview, both 1440 and 390 px layouts opened
+the replay, reached Mira's challenge and returned to the separate
+rehearsal and client setup dialogs without changing room state.

@@ -1099,7 +1099,15 @@ Retest After the final disconnect both widths passed the focused test. No classi
 
 Gap Separate owner provisioning, distinct live charges and the unexplained earlier Node 22 failure remain open.
 
-Next Reproduce the agent viewer and safe failure reporting on both offline runtimes. Check the matched owner comparison again with the retained archives.
+Observed The first Node 26 archive on the revised test stopped in the private folder scenario. Its cause remains unknown.
+
+Decision Preserve the failure and repeat the isolated file and unchanged archives with the same timeouts.
+
+Retest The [viewer archives](evidence/README.md#can-the-agent-viewer-be-reproduced-offline) matched Git and reproduced all ten shared cases. All seven folder tests passed separately.
+
+Gap Two authenticated owners, independent billing evidence, Jev access and the live quality comparison remain outstanding. The two intermittent archive failures remain unexplained.
+
+Next Isolate the folder failure by tracking which of the nine simulated exchanges last completed under browser concurrency. Report only fixed scenario labels. Retain the timeouts and verify both directions without a live account.
 
 ## Stage 7 · Continuity
 
@@ -1258,5 +1266,7 @@ Retest The [approval archives](evidence/README.md#do-the-interrupted-approval-ar
 Gap A development checkpoint cannot establish independent operator results or replace final release review. Both live reviews and a verified private contact route remain open.
 
 Retest The discovery revision passed the offline matrix on both versions. The read-only repository check still returned disabled for private vulnerability reporting.
+
+Retest The [agent viewer revision](evidence/README.md#can-the-agent-viewer-be-reproduced-offline) passed 572 acceptance and four rollback checks on each runtime after an unexplained Node 26 folder failure. This is a development checkpoint on one Mac.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

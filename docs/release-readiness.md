@@ -44,7 +44,9 @@ and continuity evidence before a release decision.
   desk and owner estimates could include them as attempts. A submitted
   request can still incur a charge after cancellation. A matched
   request is insufficient to price a room with additional unsubmitted
-  decisions. The requester has no evidence of distinct device charges. The [two-meter control](evidence/README.md#can-two-local-estimates-prove-two-charges) showed how the same charge could match on both devices. The [installed
+  decisions. The requester has no evidence of distinct device charges.
+  The [two-meter control](evidence/README.md#can-two-local-estimates-prove-two-charges)
+  showed how the same charge could match on both devices. The [installed
   rehearsal](acceptance.md#rehearsing-the-ten-owner-cases) uses automated
   approvals and includes real expiry deadlines. A signer can withdraw
   during a stalled write. A device can switch one reply to a manual
@@ -91,22 +93,24 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [browser review checkpoint](evidence/README.md#can-the-review-tab-be-reproduced-offline)
-at `3a24d59` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [agent viewer checkpoint](evidence/README.md#can-the-agent-viewer-be-reproduced-offline)
+at `d31249d` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 431 files and matched byte for
+dependencies. The archives contained 432 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 484/484 | 41/41 | 43/43 | 4/4 |
-| 26.15.0 | 11.21.3 | 484/484 | 41/41 | 43/43 | 4/4 |
+| 22.19.0 | 10.9.3 | 486/486 | 41/41 | 45/45 | 4/4 |
+| 26.15.0 | 11.21.3 | 486/486 | 41/41 | 45/45 | 4/4 |
 
-The first Node 22 archive failed during acceptance without identifying
+At `3a24d59` the first Node 22 archive failed during acceptance without identifying
 the failing case. A separate clean acceptance run and a fresh archive
-passed on the same revision. The initial cause remains unknown.
+passed on the same revision. On `d31249d` the first Node 26 archive
+failed in the owner folder browser test. The separate file and a new
+archive passed unchanged. Both initial causes remain unknown.
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git
@@ -129,7 +133,7 @@ leave the case unknown. Keep the failed attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 102,715 ms to spare.
+The successful minimum runtime check finished with 94,120 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed
