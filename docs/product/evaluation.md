@@ -4866,3 +4866,14 @@ public history distinguish an invitation, a check and acceptance.
 Fail if a historical file gains a made-up request, if the reviewer
 advises sending a second invitation for the same opening, or if a
 saved view transmits any request. Preserve the original review basis.
+
+### Can a clean reader kit open the invitation review from disk?
+
+The standalone invitation replay was generated separately. On two
+fresh exports of aca8954, build the ordinary reader kit offline with
+Node 22.19.0 and 26.15.0. Open the English and Chinese reader files
+with the invitation fragment, then without it. Allow 30 seconds per
+language. Fail on a missing tab, a different first check, a timed
+assessment starting from the invitation link, a changed default
+assessment, a page error or an external request. Preserve any failed
+attempt. No provider calls or participant scores are involved.

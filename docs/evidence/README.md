@@ -246,6 +246,31 @@ includes automated signing and excludes final usage lookup.
 The disposable signers and requester do not establish independent
 ownership or a first-time reader's understanding.
 
+### Can a clean reader kit show the same invitation?
+
+Two independent exports of `aca8954` contained 486 tracked files each.
+Each ran `npm ci --offline` with scripts disabled and a fresh home
+on the same Mac. Both produced the same standalone Chinese invitation
+page as the working copy, byte for byte. Both passed all six focused
+browser checks covering four outcomes and two saved layouts.
+
+We also [opened the ordinary reader kit from disk](../acceptance.md#who-picked-up-the-check).
+The first Node 22 harness stopped before opening Chrome because
+JavaScript input contained a TypeScript annotation. Removing that
+annotation from the local harness left both source exports unchanged.
+
+| Node.js | Focused checks | English at 1280 px | Chinese at 320 px | Network requests |
+| --- | ---: | ---: | ---: | ---: |
+| 22.19.0 | 6/6 | 455 ms | 286 ms | 0 |
+| 26.15.0 | 6/6 | 471 ms | 267 ms | 0 |
+
+Each time covers opening a reader file with the invitation fragment,
+selecting all three recordings, then opening the same file without
+the fragment in a fresh tab. The first view showed the question
+about run/41. The second offered the timed assessment. There were
+no page errors and no model calls. These focused checks leave full
+release rehearsal and participant comprehension unverified.
+
 ## Does a late dispute create another run?
 
 At ef507ea the requester saved the same accepted v2 three times.

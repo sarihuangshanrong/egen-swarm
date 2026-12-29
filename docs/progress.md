@@ -1415,6 +1415,8 @@ Retest In four fresh ZCode rooms on one Mac, all four revisions reached automate
 
 Retest Node 26.15.0 passed 530 offline, 41 command and 68 browser tests in one acceptance run without skips or cancellations. Node 22.19.0 passed all 17 focused checks. An offline copy switched among all three recordings in both languages at 1280 and 320 px in 639 and 422 ms respectively without network requests. These are automated interaction times.
 
+Retest Two [clean installations](evidence/README.md#can-a-clean-reader-kit-show-the-same-invitation) at aca8954 each passed six browser checks and produced identical standalone pages. After a local harness syntax error, both ordinary reader kits opened the three recordings offline in each language and retained the timed assessment at the original address.
+
 Gap None of the four new live rooms needed an invitation for a retest. The original Hermes attempt remains incomplete. Keep this case open until a live room presents the same gap. An automated signature cannot establish independent ownership.
 
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
