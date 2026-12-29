@@ -8,3 +8,18 @@ export type DeviceStep = typeof steps[number];
 export const deviceInterruption = (trial: typeof deviceCases[number], step: DeviceStep) =>
   "device exercise " + trial + " · interrupted at " + step;
 export const deviceInterruptions = new Set(deviceCases.flatMap(trial => steps.map(step => deviceInterruption(trial, step))));
+
+export const consentChanges = ["before", "installation", "signing", "confirmation"] as const;
+const versionSteps = ["setup", "legacy requester", "folder warning", "language switch",
+  "reconnect", "submit check", "owner link", "invitation", "owner warning"] as const;
+export type VersionStep = typeof versionSteps[number];
+export function versionInterruption(name: "Mira" | "Jules", step: VersionStep) {
+  return "device exercise version-" + name + " · interrupted at " + step;
+}
+export function consentInterruption(name: "Mira" | "Jules", change: typeof consentChanges[number]) {
+  return "device exercise consent-" + name + " · interrupted at " + change;
+}
+for (const name of ["Mira", "Jules"] as const) {
+  for (const step of versionSteps) deviceInterruptions.add(versionInterruption(name, step));
+  for (const change of consentChanges) deviceInterruptions.add(consentInterruption(name, change));
+}

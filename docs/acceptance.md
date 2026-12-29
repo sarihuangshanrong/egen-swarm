@@ -536,6 +536,20 @@ returns to that owner's folder button. The requester rereads the key
 file before starting the room. Each owner must still verify the terms
 independently.
 
+The [owner page](../web/owners.ts) also rereads its original device
+record before each enrollment signature, before asking the local
+service to enable the client and on return from that request.
+If the record no longer matches or is unavailable at these points,
+the owner sees a restart instruction. A change detected on return
+discards the local authorization and requests a stop. No enrollment
+reply is offered for manual delivery. Check with the requester and
+restart both services and pages with a fresh key and empty folder.
+These checks cannot make an external sync atomic with approval.
+
+Run `node --test --test-name-pattern='Device consent|Device version|Client repair' test/e2e/owner-device.test.ts`
+on macOS for both owner names. The [folder change cases](evidence/README.md#what-if-the-folder-changes-while-the-invitation-is-open)
+use an in-process confirmation fixture without any model account.
+
 The welcome page checks only this owner's client. **Installation files
 found** means the launcher, required directories or interpreter and
 macOS sandbox launcher passed file checks. It establishes neither a

@@ -7254,3 +7254,42 @@ The sessions finished in 31,377 and 1,070 ms respectively, with
 320 total width checks, zero overflows and no unexpected requests.
 These file checks add zero model calls, model costs or deliveries.
 No independent answers were collected.
+
+### What if the folder changes while the invitation is open?
+
+We kept the [requester check](#can-the-requester-detect-older-device-accounting)
+and varied the owner copy after a valid invitation. In the original
+eight Node 26 runs both members produced all three signatures every
+time. Six cases reached simulated account confirmation. All eight
+requested a stop after activation. The first six failed their
+signature or confirmation expectation. The other two also lacked the
+specific version warning. The test observed no client choices or
+browser launches. This counterexample does not establish the cause of
+the earlier intermittent version test failure.
+
+The [browser cases](../../test/e2e/owner-device.test.ts) now require
+a current manifest before each signature, before enabling the local
+device and again on return. The times below are milliseconds through
+the first visible interruption for Mira and Jules respectively.
+The Node 22 retest also waits for an acknowledged stop where needed.
+
+| Change on owner's device | Before, Node 26 | After, Node 26 | After, Node 22 | Signatures after repair per member |
+| --- | --- | --- | --- | ---: |
+| Protocol changed before click | 3450 / 1650 | 2964 / 3357 | 1792 / 1842 | 0 |
+| Key changed during installation check | 1935 / 1684 | 4265 / 2145 | 1877 / 2708 | 0 |
+| Record removed during first signature | 1685 / 1596 | 2611 / 1857 | 1741 / 3459 | 1 |
+| Protocol changed on return from confirmation | 1663 / 1717 | 2127 / 2732 | 1877 / 1935 | 3 |
+
+All 16 retests showed the localized warning and no enrollment
+output. Only the last case reached confirmation. Node 22 also
+verified the local stop responses and the absence of enrollment
+files in both mirrored directories. Each runtime passed its four
+compatibility and client repair controls. The historical version
+failure now has fixed checkpoint names for future occurrences.
+Raw values and private paths stay outside the diagnostic.
+
+All 24 change attempts stopped before both checks. That is 48
+missing checks, zero deliveries, zero model requests, USD 0 in
+additional inference cost and no unit price. These were local
+Chrome tests with synthetic keys and no external account. Each
+case used a separate profile and a fixture service on the same Mac.

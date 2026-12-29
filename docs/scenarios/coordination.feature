@@ -849,6 +849,15 @@ Feature: Finding work and keeping commitments without a lead
     And a matching owner can connect with a fresh private folder
 
   @ES-01 @ES-19
+  Scenario: The owner folder changes while an invitation is open
+    Given a compatible invitation and a private folder on the owner's Mac
+    When the original device record changes before or during local consent
+    Then the next enrollment signature or activation requires a fresh matching record
+    And a change detected on return from confirmation stops the newly enabled client
+    And neither side receives an enrollment reply for the changed folder
+    And the owner sees how to reconnect without revealing the replacement value
+
+  @ES-01 @ES-19
   Scenario: The device agreement changes between linking and signing
     Given an owner has connected a compatible device folder
     When the invitation uses a different device agreement

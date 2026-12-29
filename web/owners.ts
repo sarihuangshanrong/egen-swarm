@@ -903,11 +903,8 @@ function pollFolders() {
     reading.add(link);
     void exchange(link).catch(cause => {
       if (links.get(link.member) !== link) return;
-      if (cause instanceof DeviceVersionError && deviceMode && !admission) {
-        unlink(link.member);
-        incompatible.add(link.member);
-        render();
-        return;
+      if (deviceMode && !admission && (proposal || cause instanceof DeviceVersionError)) {
+        return cancelEnrollment(link, cause);
       }
       manual(link.member);
     }).finally(() => reading.delete(link));
@@ -1382,23 +1379,56 @@ async function sign(value: string) {
   const signature = await crypto.subtle.sign("Ed25519", key, new TextEncoder().encode(value));
   return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
 }
+let enrollmentLost = false;
+function cancelEnrollment(link: Link, cause: unknown) {
+  disableDevice();
+  if (links.get(name) !== link) return;
+  unlink(name);
+  proposal = undefined;
+  output = "";
+  if (cause instanceof DeviceVersionError) incompatible.add(name);
+  else enrollmentLost = true;
+  render();
+}
+
+// A poll may be two seconds old. The folder can also change while
+// checking the installation, signing or waiting for local consent.
+async function enrollmentCurrent(link: Link) {
+  try {
+    await link.check(true);
+    if (links.get(name) === link && proposal && !admission && !halted) return true;
+    disableDevice();
+  } catch (cause) {
+    cancelEnrollment(link, cause);
+  }
+  return false;
+}
+
 async function answer(action: "join" | "stop" | "deny" | "allow-once") {
   if (halted) return;
   const request = proposal;
+  const enrollment = action === "join" && deviceMode ? links.get(name) : undefined;
+  if (action === "join" && deviceMode && !enrollment) return;
   if (action === "join" && checkClient && !await checkInstallation()) { render(); return; }
   if (action !== "stop") {
     if (!validWindow()) return;
     fresh(request!.deadline, request!.scope ? 120_000 : 600_000);
   }
   const subject = action === "stop" ? admission?.invite ?? request!.raw : request!.raw;
-  const proof = action === "join" ? [
-    await sign(request!.statement!),
-    await sign("Egen Swarm local approval v1/" + request!.ticket),
-    await sign(JSON.stringify(["Egen Swarm invitation consent v1", request!.raw])),
-  ] : await sign(JSON.stringify(["Egen Swarm owner reply v1", subject, action]));
+  let proof: string | string[];
+  if (action === "join") {
+    proof = [];
+    for (const statement of [request!.statement!, "Egen Swarm local approval v1/" + request!.ticket,
+      JSON.stringify(["Egen Swarm invitation consent v1", request!.raw])]) {
+      if (enrollment && !await enrollmentCurrent(enrollment)) return;
+      fresh(request!.deadline, 600_000);
+      proof.push(await sign(statement));
+    }
+  } else proof = await sign(JSON.stringify(["Egen Swarm owner reply v1", subject, action]));
   if (halted) return;
-  if (deviceMode && action === "join") {
-    if (!links.has(name)) throw new Error();
+  if (enrollment) {
+    if (!await enrollmentCurrent(enrollment)) return;
+    fresh(request!.deadline, 600_000);
     let result;
     try { result = await localCall("enable", [subject, pin, proof[2], zh]); }
     catch (cause) {
@@ -1407,6 +1437,7 @@ async function answer(action: "join" | "stop" | "deny" | "allow-once") {
     }
     if (!result.token) throw new Error();
     capability = result.token;
+    if (!await enrollmentCurrent(enrollment)) return;
     readToken = result.readToken ?? "";
   }
   if (action === "stop" || action === "deny") disableDevice();
@@ -1584,6 +1615,13 @@ function owner() {
   if (deviceMode) {
     add(welcome ? start : main, "strong", (welcome ? "" : (localOwner === "Mira" ? "OpenClaw" : "Hermes")
       + " · ") + deviceLabel(deviceMode), "deviceLabel");
+  }
+  if (enrollmentLost) {
+    const message = add(main, "p", say("The private folder changed or is unavailable. Enrollment cancelled. Restart both pages and services with a new key and empty folder.",
+      "私密文件夹已变更或无法访问。接入已取消。请重启双方服务和页面，使用新公钥和空文件夹重新接入。"), "enrollmentIssue");
+    message.className = "versionIssue";
+    message.setAttribute("role", "alert");
+    return;
   }
   if (checkClient && !admission && !ended) {
     clientStatus(welcome ? start : main);
@@ -1803,6 +1841,7 @@ function memberStatus(member: string) {
     if (accepted) return accepted.writer === member ? say("Wrote v2", "已修订 v2") : say("Challenged v1", "已质疑 v1");
     if (member !== name) return "";
     if (incompatible.has(member)) return say("Update device", "需更新设备端");
+    if (enrollmentLost) return say("Reconnect", "需重新接入");
     if (verified && denied) return say("Check denied", "检查被拒绝");
     if (verified || halted) return say("Stopped", "已停止");
     if (ended) return say("Awaiting receipt", "等待回执");

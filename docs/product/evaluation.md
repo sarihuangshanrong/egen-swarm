@@ -4406,3 +4406,27 @@ session using a controlled browser clock. Count any failed checks.
 The offline reader adds zero model calls or deliveries. No cost per
 new delivery can be inferred. An independent reader is required to
 test actual comprehension.
+
+### Does the owner still have the same device folder at consent?
+
+The requester already rereads each manifest at room creation. The
+owner can leave an invitation open while the local folder changes.
+Use a valid invitation as the control. Keep the current 15 s deadline
+for each compatibility check. Reproduce a change after the invitation
+appears, while the installation check is returning, while signing
+and while local confirmation is outstanding. Use fresh Chrome profiles
+and mirrored synthetic folders for each member. Include both a different
+protocol and an unavailable or replaced owner record. The test service
+has no model account. Its confirmation is a local fixture.
+
+Record attempted signatures, enable and stop requests, forwarded
+enrollments and choices. Reject any signature after observing a
+pre-signing change, any activation after observing a change during
+signing and any enrollment output or decision if confirmation returns
+to a changed folder. Require a localized explanation that survives
+a language change. Keep the other member's permissions unchanged.
+Do not assume file reads are atomic with local approval. Every
+interrupted exercise must end before checks and delivery, with zero
+model spending and no per-delivery estimate. Preserve both original
+compatibility tests and record only fixed diagnostic labels in the
+archive if a test fails.

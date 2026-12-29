@@ -2,7 +2,8 @@ import { owner } from "../fixtures/owner-field.ts";
 import type { Installation } from "../../scripts/client-installation.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { deviceCases, deviceInterruption, type DeviceStep } from "./fixtures/device-exchanges.ts";
+import { consentChanges, consentInterruption, deviceCases, deviceInterruption, type DeviceStep,
+  versionInterruption, type VersionStep } from "./fixtures/device-exchanges.ts";
 import { checkProgress } from "./fixtures/check-progress.ts";
 import { delayedOutcome, outcome, select } from "./fixtures/device-pages.ts";
 import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
@@ -569,6 +570,8 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
 
 if (!installed) for (const name of ["Mira", "Jules"] as const) {
   test("Device version / " + name, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+    let step: VersionStep | undefined = "setup";
+    t.after(() => { if (step) t.diagnostic(versionInterruption(name, step)); });
     const unexpected = async () => { throw new Error("Unexpected work"); };
     const host = await startOwners(0, unexpected, { confirm: unexpected, engine: () => { throw new Error(); } });
     t.after(host.close);
@@ -586,6 +589,7 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
       page.setDefaultTimeout(4000);
       page.on("request", r => { if (r.method() === "POST") posts.push(r.postDataJSON()[0]); });
     }
+    step = "legacy requester";
     await h.goto(host.url);
     const self = name === "Mira" ? "#a" : "#b", other = self === "#a" ? "#b" : "#a";
     const pin = owner(name).pin, peer = owner(name === "Mira" ? "Jules" : "Mira").pin;
@@ -604,6 +608,7 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
       await stream.write(JSON.stringify([protocol, name, pin, mode]));
       await stream.close();
     }, { protocol, name, pin, mode });
+    step = "folder warning";
     const issue = "#versionIssue" + name;
     await write(name === "Mira" ? "egen.owner.device.v1" : "egen.owner.device.private-version");
     await h.click("#folder" + name);
@@ -611,22 +616,26 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
     assert.ok(!await h.isChecked("#use" + name));
     assert.equal(await h.inputValue(self), "");
     assert.doesNotMatch(await h.innerText("body"), /private-version/);
+    step = "language switch";
     await h.click("#language");
     assert.match(await h.innerText(issue), /协议不一致.*v2/);
     assert.equal(await h.innerText(name === "Mira" ? "#leftFaceState" : "#rightFaceState"), "需更新设备端");
     await h.click("#jump" + name);
     assert.equal(await h.evaluate(() => document.activeElement?.id), "folder" + name);
     await h.click("#start");
+    step = "reconnect";
     await write("egen.owner.device.v2");
     await h.click("#folder" + name);
     await h.waitForSelector("#unlink" + name);
     assert.ok(await h.isHidden(issue));
+    step = "submit check";
     await write("egen.owner.device.v1");
     await h.click("#start");
     await h.waitForSelector(issue);
     assert.equal(await h.inputValue(other), peer);
     assert.equal(await h.inputValue(self), "");
     assert.deepEqual(posts, []);
+    step = "owner link";
     await p.goto(app.url);
     await p.click("#" + name);
     await select(p, name, h);
@@ -635,6 +644,7 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
     await h.waitForSelector("#unlink" + name);
     assert.match(await h.innerText("#mode" + name), /v2/);
     assert.ok(await h.isHidden(issue));
+    step = "invitation";
     // Simulate an older invitation in transit. Keep Chrome's same-origin
     // request and leave the actual room's expected invitation intact.
     await h.evaluate(member => {
@@ -651,6 +661,7 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
       };
     }, name);
     await h.click("#start");
+    step = "owner warning";
     await p.waitForSelector(issue);
     assert.match(await p.innerText(issue), /versions differ/);
     await p.click("#language");
@@ -658,5 +669,102 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
     assert.ok(await p.isHidden("#join"));
     assert.deepEqual(posts.filter(action => action !== "questions"), ["installation", "devices"]);
     for (const page of [h, p]) assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    step = undefined;
   });
+}
+
+if (!installed) for (const name of ["Mira", "Jules"] as const) {
+  for (const change of consentChanges) {
+    test("Device consent / " + name + " / " + change, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const started = performance.now();
+      const posts: string[] = [];
+      let checked = false;
+      t.after(() => { if (!checked) t.diagnostic(consentInterruption(name, change)); });
+      let launches = 0, choices = 0, confirmations = 0;
+      const host = await startOwners(0, async () => { launches++; throw new Error(); });
+      t.after(host.close);
+      const app = await startOwners(0, undefined, undefined, "scripted", {
+        name, mode: change === "before" ? "rehearsal" : "zcode", installation: () => "found",
+        confirm: async () => { confirmations++; return true; },
+        choose: async () => { choices++; throw new Error(); },
+      });
+      t.after(app.close);
+      const browser = await launchChrome();
+      t.after(() => browser.close());
+      const options = { locale: "en-US", viewport: { width: 320, height: 780 } };
+      const page = await browser.newPage(options), requester = await browser.newPage(options);
+      for (const p of [page, requester]) {
+        p.setDefaultTimeout(4000);
+        p.on("request", req => { if (req.method() === "POST") posts.push(req.postDataJSON()[0]); });
+      }
+      await page.goto(app.url);
+      await page.click("#" + name);
+      await requester.goto(host.url);
+      await select(page, name, requester);
+      await page.locator("#folderKey").waitFor({ state: "attached" });
+      await select(requester, name, page);
+      await requester.locator("#unlink" + name).waitFor();
+      await requester.fill(name === "Mira" ? "#b" : "#a", owner(name === "Mira" ? "Jules" : "Mira").pin);
+      await requester.click("#start");
+      await page.locator("#join").waitFor();
+      posts.length = 0;
+      const stopped = change === "confirmation" ? page.waitForResponse(r => r.request().method() === "POST"
+        && r.request().postDataJSON()[0] === "stop").catch(() => undefined) : undefined;
+      await page.evaluate(async ({ member, at }) => {
+        const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
+        async function replace() {
+          const file = await dir.getFileHandle("egen-owner.json");
+          const data = JSON.parse(await (await file.getFile()).text());
+          if (at === "signing") return dir.removeEntry("egen-owner.json");
+          if (at === "installation") data[2] = "changed-pin";
+          else data[0] = "egen.owner.device.private-version";
+          const stream = await file.createWritable();
+          await stream.write(JSON.stringify(data));
+          await stream.close();
+        }
+        const send = window.fetch;
+        window.fetch = async (...args) => {
+          const response = await send(...args);
+          const action = JSON.parse(String(args[1]?.body))[0];
+          if ((at === "installation" && action === "installation") || (at === "confirmation" && action === "enable")) {
+            await replace();
+          }
+          return response;
+        };
+        const sign = crypto.subtle.sign.bind(crypto.subtle);
+        let signatures = 0;
+        crypto.subtle.sign = async (...args) => {
+          document.body.dataset.signatures = String(++signatures);
+          if (at === "signing" && signatures === 1) await replace();
+          return sign(...args);
+        };
+        if (at === "before") await replace();
+        document.getElementById("join")!.click();
+      }, { member: name, at: change });
+      const mismatch = change === "before" || change === "confirmation";
+      const issue = mismatch ? "#versionIssue" + name : "#enrollmentIssue";
+      await page.locator(issue + ", #output, #error").filter({ visible: true }).first().waitFor();
+      if (stopped) assert.deepEqual(await (await stopped)?.json(), { stopped: true });
+      const signatures = Number(await page.getAttribute("body", "data-signatures"));
+      t.diagnostic(JSON.stringify({ name, change, signatures, confirmations, choices, launches,
+        stops: posts.filter(p => p === "stop").length, elapsedMs: Math.ceil(performance.now() - started) }));
+      assert.equal(signatures, change === "confirmation" ? 3 : change === "signing" ? 1 : 0);
+      assert.equal(confirmations, change === "confirmation" ? 1 : 0);
+      assert.equal(choices + launches, 0);
+      assert.match(await page.innerText(issue), mismatch ? /versions differ/ : /folder changed/);
+      assert.deepEqual(posts.filter(p => p !== "questions"), change === "confirmation"
+        ? ["installation", "enable", "stop"] : ["installation"]);
+      await page.click("#language");
+      assert.match(await page.innerText(issue), mismatch ? /协议不一致/ : /文件夹已变更/);
+      assert.doesNotMatch(await page.innerText("body"), /private-version|changed-pin/);
+      assert.equal(await page.locator("#join, #output, #relayNotice").count(), 0);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      for (const p of [page, requester]) assert.ok(await p.evaluate(async member => {
+        const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
+        for await (const file of dir.keys()) if (file === "egen-join.json") return false;
+        return true;
+      }, name));
+      checked = true;
+    });
+  }
 }

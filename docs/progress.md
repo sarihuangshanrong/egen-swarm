@@ -1243,6 +1243,14 @@ Retest Both [source archives](evidence/README.md#could-both-archives-reproduce-t
 
 Gap No first-time reader has yet given an unaided explanation. The fixed sequence tests transfer after the first recording. Independent ownership and matched Jev trials remain open.
 
+Observed A compatible invitation outlived its owner folder. In eight local cases the page created all three enrollment signatures before it detected the change. The archive also lacked a step label for device version failures.
+
+Decision Reread the device record before each enrollment signature and on both sides of activation. Discard the reply on a mismatch and stop the local client when confirmation returned a token. Add fixed device version checkpoints to release diagnostics.
+
+Retest The [changed-folder tests](evidence/README.md#what-if-the-folder-changes-while-the-invitation-is-open) passed for both members on Node 22 and 26. Neither side of the Node 22 fixture received an enrollment file. Both late activations acknowledged a stop.
+
+Gap These cases use a synthetic folder mirror on one Mac. External synchronization is not atomic. The original archive failure remains unexplained. Independent ownership, first-time readers and the matched Jev comparison remain outstanding.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
