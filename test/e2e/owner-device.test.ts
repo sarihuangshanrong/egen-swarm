@@ -102,9 +102,11 @@ for (const trial of deviceCases) {
       return checkBrowser(scope, signal);
     }, undefined, paired ? "scripted" : "local");
     t.after(host.close);
+    step = "launch Chrome";
     const browser = await launchChrome();
     t.after(() => browser.close());
-    const open = async (url: string) => {
+    const open = async (url: string, role: "requester" | Member) => {
+      step = `${role} tab`;
       const page = await browser.newPage({ locale: "en-US", viewport: { width: 390, height: 844 } });
       page.setDefaultTimeout(16_000);
       page.on("pageerror", e => errors.push(e.name));
@@ -112,10 +114,11 @@ for (const trial of deviceCases) {
         if (new URL(r.url()).origin !== url) errors.push("external request");
         if (r.method() === "POST" && r.postDataJSON()[0] === "choose") calls.push(url);
       });
+      step = `${role} load`;
       await page.goto(url);
       return page;
     };
-    const requester = await open(host.url);
+    const requester = await open(host.url, "requester");
     if (responder) await requester.setViewportSize({ width: responder === "Mira" ? 1280 : 320, height: 860 });
     const owners = new Map<Member, Page>();
     const receipt = trial.startsWith("receipt-") ? delayedOutcome(trial.startsWith("receipt-writer"), reverse) : undefined;
@@ -125,6 +128,7 @@ for (const trial of deviceCases) {
       if (r.method() === "POST" && r.postDataJSON()[0] === "state") readsOfState++;
     });
     for (const name of ["Mira", "Jules"] as const) {
+      step = `${name} service`;
       const usage = pair?.reader(name) ?? (trial === "meter" && name === "Jules" ? delayedUsage : undefined);
       const metered = !!usage;
       const app = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name)
@@ -157,7 +161,8 @@ for (const trial of deviceCases) {
           },
         });
       t.after(app.close);
-      const page = await open(app.url);
+      const page = await open(app.url, name);
+      step = `${name} key`;
       if (installed || loss) {
         await page.locator('#clientStatus[data-state="found"]').waitFor();
         assert.equal(await page.locator("#clientIssue").count(), 0);
@@ -170,8 +175,10 @@ for (const trial of deviceCases) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.click(reverse ? "#jump" + name : "#" + name);
       assert.equal(reads, 0);
+      step = `${name} folder write`;
       await select(page, name, requester);
       await page.locator("#folderKey").waitFor({ state: "attached" });
+      step = `${name} folder read`;
       await select(requester, name, page, receipt?.delivery(name));
       await requester.locator("#unlink" + name).waitFor();
       assert.match(await requester.innerText("#mode" + name), metered ? /paid ZCode/ : /scripted rehearsal/);

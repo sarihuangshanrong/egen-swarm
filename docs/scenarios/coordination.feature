@@ -866,6 +866,16 @@ Feature: Finding work and keeping commitments without a lead
     And a matching owner can connect with a fresh private folder
 
   @ES-01 @ES-19
+  Scenario: A slow key exchange returns after someone stops waiting
+    Given a requester and two owners are connecting private folders
+    When the requester edits a key or stops waiting for a folder read
+    Then the delayed key cannot overwrite a manual entry or a later connection
+    And the peer's key stays unchanged
+    And stopping a fresh check before room creation leaves the room unopened
+    And an owner who stops before the staged write commits can use a fresh empty folder
+    And neither a signature nor a model request is made
+
+  @ES-01 @ES-19
   Scenario: The owner folder changes while an invitation is open
     Given a compatible invitation and a private folder on the owner's Mac
     When the original device record changes before or during local consent

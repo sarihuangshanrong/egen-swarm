@@ -1297,6 +1297,14 @@ Retest All 62 browser tests passed on repeat, including forward enrollment. The 
 
 Gap There are still no independent readers or separate operators. The local rule applies only to structured records. Jev access and matched pricing remain open after HTTP 451. This repeat required no new inference.
 
+Observed A delayed folder read replaced a newer manual key and attached the old folder in both member positions. A separate local Chrome probe stalled while opening the requester tab. The earlier forward timeout still has no confirmed cause.
+
+Decision Show the current key exchange step. Let either page stop waiting. Stop importing on manual edits and ignore late results. Distinguish browser, tab, service and key exchange interruptions with fixed diagnostic labels.
+
+Retest The [delayed exchange](evidence/README.md#can-a-late-folder-read-replace-a-manual-key) kept the replacement keys and produced no POST in eight interruptions. All 610 checks passed on Node 26. Both installed clients then completed the two checks in each order using scripted offers.
+
+Gap The two clients still share one Mac. No independent reader study, separate operator verification or matched Jev price evidence is available. Browser startup remains a timing risk. A file already committing may remain on disk.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

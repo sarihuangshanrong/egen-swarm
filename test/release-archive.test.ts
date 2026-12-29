@@ -165,7 +165,10 @@ test("Device failures share only one recognized exercise and checkpoint", t => {
     assert.equal(child.status, 1);
     const clean = "Acceptance failed · nonzero exit · browser · " + path + ":2:1";
     assert.throws(() => run(child.stdout), { message: clean + " · " + known });
-    for (const extra of ["device exercise version-Mira · interrupted at owner warning",
+    for (const extra of ["device exercise forward · interrupted at requester tab",
+      "device exercise reverse · interrupted at Jules folder read",
+      "device exercise forward · interrupted at Mira folder write",
+      "device exercise version-Mira · interrupted at owner warning",
       "device exercise consent-Jules · interrupted at signing"]) {
       assert.throws(() => run(child.stdout.replace(known, extra)), { message: clean + " · " + extra });
       assert.throws(() => run(child.stdout.replace(known, extra + " private-data")), { message: clean });

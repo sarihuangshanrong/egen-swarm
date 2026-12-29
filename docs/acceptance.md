@@ -891,6 +891,16 @@ Use a fresh empty folder per member per exercise. Egen Swarm provides
 no sync service or access controls on those folders. A local test
 can use two folders on one trusted Mac.
 
+If a key exchange stalls, check which member and step are shown.
+Dismiss an open Chrome picker first. **Stop waiting** releases the
+page during folder checks, key transfer or the last key check before
+room creation. Editing that member's public key while the folder is
+loading also stops the import. A late result cannot replace the new
+entry. Compare the keys again before starting. Stopping does not
+delete files or undo a write already committing. The owner should
+retry with a fresh empty directory. See the [delayed exchange
+test](evidence/README.md#can-a-late-folder-read-replace-a-manual-key).
+
 1. The owner chooses their member on the signing page and selects
    **Choose empty folder**. Grant access to just that member's folder.
    The signer writes a public key. Keep the page open.

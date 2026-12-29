@@ -2,7 +2,10 @@
 export const deviceCases = ["forward", "reverse", "deny", "withdraw", "meter", "pair", "pair-reverse", "handoff", "handoff-stop",
   "receipt-writer", "receipt-checker", "receipt-writer-reverse", "receipt-checker-reverse",
   "lost-Mira", "lost-Jules", "draft-Mira", "draft-Jules", "draft-Mira-reverse", "draft-Jules-reverse"] as const;
-const steps = ["connect", "enroll", "initial decisions", "first approval", "first check",
+const steps = ["connect", "launch Chrome", "requester tab", "requester load",
+  "Mira service", "Jules service", "Mira tab", "Jules tab", "Mira load", "Jules load",
+  "Mira key", "Jules key", "Mira folder write", "Jules folder write", "Mira folder read", "Jules folder read",
+  "enroll", "initial decisions", "first approval", "first check",
   "second approval", "second check", "acceptance", "receipt review", "outcome"] as const;
 export type DeviceStep = typeof steps[number];
 export const deviceInterruption = (trial: typeof deviceCases[number], step: DeviceStep) =>

@@ -312,6 +312,46 @@ function syncRoutes() {
       ? say("Up to 3 paid calls", "最多 3 次付费调用") : say("Rules · 0 model calls", "固定规则 · 0 次模型调用");
   }
 }
+// File System Access promises can outlive the page action. Release the UI
+// immediately on cancellation and never let a late result attach a folder.
+let openingFolder: AbortController | undefined;
+window.addEventListener("pagehide", () => openingFolder?.abort());
+async function waitForFolder<T>(wrap: HTMLElement, member: string, inputs: HTMLTextAreaElement[],
+  task: (signal: AbortSignal, status: (text: string) => void) => Promise<T>) {
+  const pending = new AbortController();
+  const { signal } = pending;
+  openingFolder = pending;
+  wrap.querySelector(".folderWait")?.remove();
+  const note = add(wrap, "p", "", "folderWait" + member);
+  note.className = "folderWait";
+  note.setAttribute("role", "status");
+  const status = (text: string) => { if (!signal.aborted) note.textContent = member + " · " + text; };
+  // The regular action buttons are locked while a task is pending.
+  const stop = add(wrap, "button", say("Stop waiting", "停止等待"), "cancelFolder" + member);
+  stop.className = "secondary";
+  stop.onclick = () => pending.abort();
+  const edited = () => pending.abort();
+  for (const field of inputs) field.addEventListener("input", edited);
+  const cancelled = new Promise<undefined>(resolve => signal.addEventListener("abort", () => resolve(undefined), { once: true }));
+  try {
+    const result = await Promise.race([task(signal, status), cancelled]);
+    if (!signal.aborted && wrap.isConnected) return result;
+  } finally {
+    if (openingFolder === pending) openingFolder = undefined;
+    for (const field of inputs) field.removeEventListener("input", edited);
+    const focused = document.activeElement === stop;
+    stop.remove();
+    if (signal.aborted) {
+      note.textContent = member + (signer
+        ? say(" · Stopped waiting. A key file may remain. Choose a new empty folder.",
+          " · 已停止等待。原文件夹可能留有公钥文件，请改选新的空文件夹。")
+        : say(" · Stopped waiting. Check the key before starting. No room was created.",
+          " · 已停止等待，未创建房间。开始前请核对公钥。"));
+      if (focused) { note.tabIndex = -1; note.focus(); }
+    } else note.remove();
+  }
+}
+
 function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextAreaElement) {
   if (!folderPicker()) return;
   const wrap = add(parent, "div", "", "link" + member);
@@ -359,7 +399,16 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
     button(wrap, "folder" + member, signer ? say("Choose empty folder", "选择空文件夹")
       : say("Read key from folder", "从文件夹接入"), async () => {
       try {
-        const linked = await chooseFolder(member, signer ? pin : undefined, deviceMode);
+        const before = input?.value;
+        const linked = await waitForFolder(wrap, member, input ? [input] : [], (signal, status) => {
+          status(say("Choose a private folder in Chrome.", "请在 Chrome 中选择私密文件夹。"));
+          return chooseFolder(member, signer ? pin : undefined, deviceMode, signal, step => {
+            status(step === "check" ? say("Checking folder contents…", "正在核对文件夹内容…")
+              : step === "write" ? say("Saving the public key…", "正在保存公钥…")
+              : say("Reading the public key…", "正在读取公钥…"));
+          });
+        });
+        if (!linked || input?.value !== before) return;
         if ([...links.values()].some(other => other.pin === linked.pin)) throw new Error();
         incompatible.delete(member);
         links.set(member, linked);
@@ -1024,8 +1073,14 @@ function requester() {
         const link = links.get(member);
         if (!link) continue;
         if (link.pin !== pins[i]) throw new Error();
-        try { await link.check(true); }
-        catch (cause) { return resetFolder(member, keys[i]!, cause); }
+        try {
+          const checked = await waitForFolder(byId("link" + member), member, keys, async (_, status) => {
+            status(say("Rechecking the key before creating the room…", "创建房间前正在重新核对公钥…"));
+            await link.check(true);
+            return true;
+          });
+          if (!checked || links.get(member) !== link) return;
+        } catch (cause) { return resetFolder(member, keys[i]!, cause); }
       }
       if (keys.some((key, i) => key.value.trim() !== pins[i])
         || choices.some(box => box.checked !== selected.includes(box.value))) throw new Error();
@@ -1892,6 +1947,7 @@ function approvalHero(scope: string) {
   face.append(svg);
 }
 function render() {
+  openingFolder?.abort();
   clearInterval(ticking);
   refreshClock = undefined;
   document.documentElement.lang = zh ? "zh" : "en";

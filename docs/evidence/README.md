@@ -7531,3 +7531,54 @@ Both runtimes reproduced the three timed review files byte for byte.
 Neither the numerical comparison nor the rule answer appears in the
 timed exercise. A standalone Chinese walkthrough also opened offline
 at 1,320 and 375 px, with no external requests. No reader participated.
+
+## Can a late folder read replace a manual key?
+
+**2026-12-29 · Local Chrome, disposable keys and synthetic signers.**
+The [plan](../product/evaluation.md#can-the-requester-leave-a-stalled-folder-operation)
+came from an earlier timeout at connection. At 504b70d a delayed
+read overwrote a newer manual key in both the Mira and Jules fields
+and switched each to a folder link. Neither attempt created a room.
+A separate first rerun stalled inside Playwright's `browser.newPage`
+before the test could load the requester page. A sample of the
+disposable Chrome process showed its main thread waiting inside
+RunningBoardServices while acquiring an App Nap assertion. The
+test browser was terminated after over 90 seconds. This observation
+does not establish the cause of the earlier forward timeout. A fresh
+rerun kept both manual keys with zero POSTs.
+
+The [browser test](../../test/e2e/owner-folder.test.ts) delayed one
+operation at a time using Chrome's isolated origin storage. It held
+a staged write until the signer chose a fresh folder. It also held
+the requester's key read during a manual edit and during a replacement
+connection, then held the last key check before room creation.
+All eight interruptions released the controls in 4–13 ms on Node 26.
+The staged streams aborted with empty placeholders. Neither late key
+replaced the selected key or changed the peer. No POST, grant, model
+call, launch or delivery occurred during these interruptions.
+This cannot retract an already committed file or measure sync delays
+between real computers.
+
+Two separate scripted exercises in opposite orders each used four
+local decisions and two browser checks for one verified delivery with
+zero missing checks. Elapsed room times were 12,475 and 12,158 ms.
+Model cost was zero. No independent operator or provider participated.
+Fixed failure labels now distinguish launching Chrome, opening each
+tab, loading the page, starting device services and exchanging keys.
+
+The full Node 26.15.0 run passed 506 unit, 41 CLI and 63 browser
+tests in 263,911 ms. Forward and reverse fixture rooms took 11,149
+and 10,901 ms with two verified deliveries in total and no missing
+checks. Stop-to-ready times were 4–7 ms. Node 22.19.0 repeated both
+device version tests, the interruption test (13–73 ms) and all six
+archive diagnostic tests. The browser tests substitute the picker.
+Time spent inside a native file picker is outside the page's control.
+
+With `EGEN_TEST_INSTALLED_DEVICES=1`, the forward and reverse cases
+of [the device test](../../test/e2e/owner-device.test.ts) then ran
+OpenClaw and Hermes in temporary profiles on the same Mac. Both
+delivered verified drafts. Each room used four scripted offers, two
+Chrome launches and zero paid inference, with no missing checks.
+Elapsed times were 21,605 and 22,228 ms, averaging 21,916.5 ms per
+verified delivery. Model cost per delivery was zero by construction.
+No separate operators or independent client decisions were observed.

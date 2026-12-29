@@ -495,6 +495,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .owners .folder{margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .owners .folder strong{color:var(--aqua);font-size:14px}
 .owners .folder button{margin:0;padding:8px 12px}
+.owners .folder .folderWait{flex-basis:100%;margin:0;color:var(--aqua);font-size:14px;overflow-wrap:anywhere}
 .owners #folderStatus{margin:16px 0;padding:1px 14px 14px;background:linear-gradient(125deg,#0c3438,#112039);border:1px solid #27505c;border-radius:13px}
 .owners #folderStatus .folder{justify-content:space-between}
 .owners #folderStatus p{font-size:13px}

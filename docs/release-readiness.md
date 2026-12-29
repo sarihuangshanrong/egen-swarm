@@ -79,8 +79,10 @@ measurement and local continuity scenarios. It establishes no learning advantage
   devices or recovery of a lost signing tab.
 - Owners can opt into [private folder exchange](acceptance.md#optional-private-folder-exchange)
   for the signed exercise. Separate private folders and independent key
-  verification are required. Manual exchange remains available. Chrome
-  test storage cannot establish cross-device delivery. Owners can run
+  verification are required. Manual exchange remains available.
+  [Stopping a delayed key exchange](evidence/README.md#can-a-late-folder-read-replace-a-manual-key)
+  releases the page without deleting files. Chrome test storage cannot
+  establish cross-device delivery. Owners can run
   [local client decisions](acceptance.md#running-a-client-on-the-owners-mac)
   on separate installations. The browser trials use scripted offers.
   Each owner can check a local estimate, including after a signed stop.

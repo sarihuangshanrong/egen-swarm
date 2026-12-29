@@ -9,12 +9,16 @@ export function folderPicker() {
   return (window as Window & { showDirectoryPicker?: Picker }).showDirectoryPicker;
 }
 
-export async function chooseFolder(member: string, ownerPin?: string, device?: "rehearsal" | "zcode") {
+export async function chooseFolder(member: string, ownerPin: string | undefined, device: "rehearsal" | "zcode" | undefined,
+  signal: AbortSignal, progress: (stage: "check" | "write" | "read") => void) {
   const pick = folderPicker();
   if (!pick) throw new Error("No picker");
   const dir = await pick.call(window, { mode: "readwrite" });
+  signal.throwIfAborted();
+  progress("check");
   const keyFile = "egen-owner.json";
   for await (const path of dir.keys()) {
+    signal.throwIfAborted();
     if (path !== ".DS_Store" && (ownerPin || path !== keyFile)) throw new Error("Directory in use");
   }
   async function read(path: string) {
@@ -39,6 +43,7 @@ export async function chooseFolder(member: string, ownerPin?: string, device?: "
     if ((await handle.getFile()).size || !current()) throw new Error("Occupied");
     const stream = await handle.createWritable();
     try {
+      if (!current()) throw new Error("Cancelled");
       await stream.write(text);
       // Another writer may have filled or replaced the placeholder
       // while this stream was staging its bytes. Never replace a
@@ -57,8 +62,15 @@ export async function chooseFolder(member: string, ownerPin?: string, device?: "
   }
   const manifest = (pin: string, mode?: string) => mode ? JSON.stringify([deviceProtocol, member, pin, mode])
     : JSON.stringify(["egen.owner.v1", member, pin]);
-  if (ownerPin) await create(keyFile, manifest(ownerPin, device), () => true);
+  signal.throwIfAborted();
+  if (ownerPin) {
+    progress("write");
+    await create(keyFile, manifest(ownerPin, device), () => !signal.aborted);
+    signal.throwIfAborted();
+  }
+  progress("read");
   const data = await read(keyFile);
+  signal.throwIfAborted();
   function parseManifest(text?: string) {
     const parsed = text && JSON.parse(text);
     if (Array.isArray(parsed) && parsed[1] === member && typeof parsed[0] === "string"

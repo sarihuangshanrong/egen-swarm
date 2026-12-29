@@ -4520,3 +4520,23 @@ as Ren's answer, if A lends a source to B, if an unanswered question
 appears as a failed test, or if the new comparison gives hints during
 the timed reader exercise. These are display and accounting checks.
 First-time understanding still requires independent participants.
+
+## Can the requester leave a stalled folder operation?
+
+The original forward test timed out in a step that included opening
+Chrome, starting both devices and exchanging both keys. Do not assume
+a cause. Use isolated Chrome storage and two independent synthetic
+keys. Hold the requester's read of a valid manifest, enter a different
+manual key, then let the original read finish. Also stop waiting from
+the owner page while the browser is staging the key, and from the
+requester page before the key arrives. Retry with a different folder
+before delivering the old response. Vary member and language.
+
+Fail if the interface cannot be used within two seconds after stopping,
+a late result changes the key or route, another member loses a key,
+an interrupted write still commits after cancellation was observed
+before close, or a room, signature, lookup or model call starts.
+Allow 30 seconds for the focused browser test. Keep the original
+65-second device limit and report a fixed interruption step only.
+A delayed file is a simulation. It cannot identify the cause of
+the earlier timeout. No user directory or account is needed.

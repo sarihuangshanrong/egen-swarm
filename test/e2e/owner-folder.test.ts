@@ -430,3 +430,131 @@ for (const name of ["Mira", "Jules"] as const) {
       });
   }
 }
+
+test("Stopping a folder operation preserves manual keys and ignores late reads and staged writes",
+  { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
+    const { owner } = await import("../fixtures/owner-field.ts");
+    const app = await startOwners(0);
+    t.after(app.close);
+    const browser = await launchChrome();
+    t.after(() => browser.close());
+    const posts: string[] = [];
+    for (const member of ["Mira", "Jules"] as const) {
+      const zh = member === "Jules";
+      const context = await browser.newContext({ locale: zh ? "zh-CN" : "en-US", viewport: { width: zh ? 320 : 1280, height: 840 } });
+      context.setDefaultTimeout(3000);
+      const host = await context.newPage(), signer = await context.newPage();
+      const errors: string[] = [];
+      context.on("request", req => {
+        if (req.method() === "POST") posts.push(req.method());
+        if (new URL(req.url()).origin !== app.url) errors.push("External request");
+      });
+      context.on("weberror", () => errors.push("Page error"));
+      await host.goto(app.url);
+      await signer.goto(app.url + "/sign");
+      await signer.click("#" + member);
+      const original = await signer.inputValue("#pin");
+      const next = owner(member).pin, manual = owner(member).pin, other = owner(zh ? "Mira" : "Jules").pin;
+      const field = zh ? "#b" : "#a", peer = zh ? "#a" : "#b";
+      const folder = "#folder" + member, stop = "#cancelFolder" + member, notice = "#folderWait" + member;
+      await host.fill(peer, other);
+      // Replace only the picker and delay one actual private Chrome storage operation.
+      async function pick(page: Page, id: string, hold: "read" | "write" | "recheck" | "none", key?: string) {
+        await page.evaluate(async ({ id, hold, key, member }) => {
+          const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(id, { create: true });
+          if (key) {
+            const stream = await (await dir.getFileHandle("egen-owner.json", { create: true })).createWritable();
+            await stream.write(JSON.stringify(["egen.owner.v1", member, key]));
+            await stream.close();
+          }
+          let reads = 0;
+          const pause = () => new Promise<void>(resolve => Reflect.set(window, "resumeFolder", resolve));
+          const get = dir.getFileHandle.bind(dir);
+          dir.getFileHandle = async (path, options) => {
+            const handle = await get(path, options);
+            if (hold === "write" && options?.create) {
+              const create = handle.createWritable.bind(handle);
+              handle.createWritable = async () => {
+                const stream = await create();
+                const write = stream.write.bind(stream);
+                stream.write = async data => { await write(data); await pause(); };
+                const abort = stream.abort.bind(stream);
+                stream.abort = async () => { await abort(); Reflect.set(window, "abortedWrite", true); };
+                return stream;
+              };
+            }
+            if (hold === "read" || (hold === "recheck" && ++reads === 2)) {
+              const file = handle.getFile.bind(handle);
+              handle.getFile = async () => { const saved = await file(); await pause(); return saved; };
+            }
+            return handle;
+          };
+          Object.defineProperty(window, "showDirectoryPicker", { configurable: true, value: async () => dir });
+        }, { id, hold, key, member });
+        await page.click(folder);
+      }
+      const held = async (page: Page) => {
+        await page.waitForFunction(() => !!Reflect.get(window, "resumeFolder"));
+        assert.ok(await page.isVisible(stop));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      };
+      const release = (page: Page) => page.evaluate(async () => {
+        Reflect.get(window, "resumeFolder")();
+        Reflect.deleteProperty(window, "resumeFolder");
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+      });
+      const waits: number[] = [];
+      const cancel = async (page: Page, editing = false) => {
+        const start = performance.now();
+        if (editing) await page.fill(field, manual);
+        else await page.locator(stop).press("Enter");
+        await page.locator(folder + ":enabled").waitFor();
+        assert.match(await page.innerText(notice), /Stopped waiting|已停止等待/);
+        waits.push(Math.ceil(performance.now() - start));
+      };
+      await pick(signer, "delayed", "write");
+      await held(signer);
+      assert.match(await signer.innerText(notice), /Saving the public key|正在保存公钥/);
+      await cancel(signer);
+      await pick(signer, "fresh", "none");
+      await signer.locator("#folderKey").waitFor({ state: "attached" });
+      await release(signer);
+      await signer.waitForFunction(() => !!Reflect.get(window, "abortedWrite"));
+      assert.equal(await signer.inputValue("#folderKey"), original);
+      assert.equal(await signer.evaluate(async () => {
+        const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("delayed");
+        return (await (await dir.getFileHandle("egen-owner.json")).getFile()).size;
+      }), 0);
+
+      await pick(host, "fresh", "read");
+      await held(host);
+      assert.match(await host.innerText(notice), /Reading the public key|正在读取公钥/);
+      await cancel(host, true);
+      await release(host);
+      assert.equal(await host.inputValue(field), manual);
+      assert.ok(await host.isEditable(field));
+      await pick(host, "fresh", "read");
+      await held(host);
+      await cancel(host);
+      await pick(host, "replacement", "recheck", next);
+      await host.locator("#unlink" + member).waitFor();
+      await release(host);
+      assert.equal(await host.inputValue(field), next);
+      await host.click("#start");
+      await held(host);
+      assert.match(await host.innerText(notice), /Rechecking the key|重新核对公钥/);
+      const before = performance.now();
+      await host.locator(stop).press("Enter");
+      await host.locator("#start:enabled").waitFor();
+      waits.push(Math.ceil(performance.now() - before));
+      await release(host);
+      assert.ok(await host.isVisible("#unlink" + member));
+      assert.equal(await host.inputValue(field), next);
+      assert.equal(await host.inputValue(peer), other);
+      assert.ok(waits.every(ms => ms < 2000));
+      assert.deepEqual(errors, []);
+      assert.deepEqual(posts, []);
+      t.diagnostic(JSON.stringify({ member, waits, posts: posts.length }));
+      await context.close();
+    }
+  });
