@@ -31,6 +31,29 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   const examples = snapshot ? { snapshot: summarizeOutcomes([snapshot.report]).trials } : {
     rooms: summarizeOutcomes(JSON.parse(read("web/reader-rooms.json").toString())).trials,
     attention: attentionReview(read),
+    claims: (() => {
+      const packet = JSON.parse(read("docs/evidence/2026-12-29-check-claims.json").toString());
+      reviewedField(packet);
+      const trials = packet.trials as ReturnType<typeof ownerField>["trials"];
+      // Replace the forward claim with a fresh capture of both moments in one room.
+      const pair = JSON.parse(read("web/claim-boundary.json").toString());
+      const [before, after] = summarizeOutcomes(pair).trials;
+      if (trials.length !== 4 || pair.length !== 2 || !before || !after || before.elapsedMs >= after.elapsedMs
+        || before.withdrawals || after.withdrawals !== 1
+        || [...trials, before, after].some((t, i) => {
+          const writer = i === 2 ? 1 : 0;
+          const launched = i === 3;
+          return t.origin !== "scripted" || t.phase !== (i === 4 ? "check" : "stopped")
+            || t.decisions.turns !== 5 || t.decisions.failed || t.decisions.cancelled || t.inference.attempts
+            || t.verifiedDeliveries || t.evidenceRequests !== "workaround" || t.checks.missing !== 1
+            || t.checks.clean.observed !== "run/42" || t.contributors?.draft !== writer
+            || t.contributors.challenge !== 1 - writer || t.contributors.clean !== 1 - writer
+            || t.contributors.workaround !== (launched ? writer : null)
+            || t.checks.workaround.started !== Number(launched) || t.checks.workaround.unresolved !== launched
+            || (launched ? !!t.checkClaim : t.checkClaim?.scope !== "workaround" || t.checkClaim.member !== (i ? writer : null));
+        })) throw new Error("Unexpected claim recording");
+      return { before, rooms: [trials[0], after, trials[2], trials[3]] };
+    })(),
     paused: (() => {
       const packet = JSON.parse(read("docs/evidence/2026-12-29-retest-live.json").toString());
       reviewedField(packet);

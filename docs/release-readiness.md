@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Open [**Where did the retest stop?**](acceptance.md#reading-a-stopped-collaboration)
+  from the desk or review page. Compare a public invitation, a claim
+  in either order and a launch without a result. The four scripted
+  examples include one room before and after a stop. Neither view
+  grants permission to act.
+
 - A [public check claim](evidence/README.md#who-took-the-retest-before-the-room-stopped)
   now distinguishes an open invitation from an agent taking
   responsibility. The requester, both connected devices and

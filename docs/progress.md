@@ -1619,7 +1619,15 @@ Observed Reviewing the four cases together required opening the section for atte
 
 Retest The [recorded stops](evidence/2026-12-29-check-claims.json) loaded offline at 390 px. All four histories were reachable. Three older-format controls showed no claim labels.
 
-Next Give a new reader a direct comparison of the recorded invitation outcomes from the review page. Check whether they can distinguish waiting for approval from a stopped claim and an unresolved launch without reading the operator metrics. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Both direct links at `e61dd19` opened the English writing example. The four stops alone did not show what waiting looked like.
+
+Decision Pair the approval checkpoint with its own stop. Count that room once and keep separate examples for the other three outcomes.
+
+Retest The [four-way replay](evidence/README.md#where-did-the-retest-stop) opened from both desks, worked offline and retained the moment across language changes. All four scripted rooms lack a confirmed retest.
+
+Gap These checks verify the display. Independent comprehension, two operators and the priced paired and mixed Jev comparisons remain unverified.
+
+Next Prepare a blind single-outcome exercise for the retest cases. Measure whether a reader can distinguish waiting for approval from a stopped claim and an unresolved launch without hints from the comparison. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

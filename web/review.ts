@@ -52,7 +52,7 @@ const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
 const field = !snapshot && /^#(zh|en)-field$/.test(initialView);
 document.body.classList.toggle("field", field);
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|pause|overlap|writing|attention|reader|field|sample-[123]))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|reader|field|sample-[123]))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -1189,7 +1189,67 @@ function pauseEvidence(details: HTMLElement, [open, revision]: [Trial, Trial], i
     "同一台 Mac 上，OpenClaw 和 Hermes 使用 GLM-5.3-Flash 判断是否认领。文稿预设，签名和验收由程序完成。"));
 }
 
-type Walkthrough = "writing" | "attention" | "invites" | "pause";
+let beforeStop = false;
+function showClaims({ before, rooms }: { before: Trial; rooms: Trial[] }) {
+  const parent = get("story");
+  parent.hidden = false;
+  const tabs = append(parent, "div", "", "inviteTabs claimTabs");
+  const moments = append(parent, "div", "", "claimMoments");
+  const details = append(parent, "div", "", "claimStory");
+  details.setAttribute("aria-live", "polite");
+  const buttons = rooms.map((room, i) => {
+    const button = append(tabs, "button");
+    button.dataset.claimRoom = String(i);
+    const member = room.checkClaim?.member ?? room.contributors?.workaround;
+    const name = member == null ? tr("Invitation", "公开邀请") : member ? "Jules" : "Mira";
+    append(button, "small", "0" + (i + 1) + "  /  " + name);
+    append(button, "b", room.checks.workaround.started ? tr("Result missing", "已启动，结果未明")
+      : member == null ? tr("No volunteer", "无人认领")
+      : i === 1 ? tr("Before & after", "对比停止前后") : tr("No launch", "已认领，未启动"));
+    button.onclick = () => { selected = i; beforeStop = false; update(); };
+    return button;
+  });
+  append(moments, "span", tr("Same room", "同一房间"));
+  const earlier = append(moments, "button", tr("At claim", "刚认领时"));
+  const later = append(moments, "button", tr("After stop", "停止后"));
+  earlier.onclick = () => { beforeStop = true; update(); };
+  later.onclick = () => { beforeStop = false; update(); };
+  function update() {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(selected === i)));
+    moments.hidden = selected !== 1;
+    earlier.setAttribute("aria-pressed", String(beforeStop));
+    later.setAttribute("aria-pressed", String(!beforeStop));
+    const trial = beforeStop ? before : rooms[selected]!;
+    const unresolved = trial.checks.workaround.unresolved;
+    const member = trial.checkClaim?.member;
+    const who = member ? "Jules" : "Mira";
+    details.replaceChildren();
+    releaseDecision(details, tr, trial, "saved");
+    const panel = details.querySelector(".resolution")!;
+    const heading = append(panel, "div", "", "claimStatus");
+    panel.prepend(heading);
+    append(heading, "small", (beforeStop ? tr("AT CLAIM · REPLAY", "刚认领时 · 回放") : tr("STOPPED · REPLAY", "已停止 · 回放"))
+      + "  /  " + (trial.elapsedMs / 1000).toFixed(2) + tr(" s", " 秒"));
+    append(heading, "h2", beforeStop ? tr("Mira was awaiting owner approval", "Mira 当时在等所有者批准")
+      : unresolved ? tr("Mira started the retest", "Mira 已发起复测")
+      : member == null ? tr("Nobody claimed the retest", "无人认领复测")
+      : tr(who + " volunteered but never started", who + " 已认领，复测未启动"));
+    append(heading, "p", beforeStop
+      ? tr("Only the owner could approve a launch. Select “After stop” to see what happened.",
+        "只有所有者能批准启动。选择「停止后」查看这次认领的后续。")
+      : unresolved ? tr("Look for the original receipt before retrying. A missing result does not mean the app failed.",
+        "先找原回执，再决定是否重试。缺少结果不能说明应用启动失败。")
+      : member == null ? tr("Keep offline support unconfirmed. The invitation tells us nothing about private choices.",
+        "暂时别承诺设置后能离线使用。无人公开认领，无法推断谁拒绝了邀请。")
+      : tr("There is no approval to wait for in a stopped room. A new test needs fresh permission.",
+        "房间已停止，无需继续等批准。如需重新检查，要另行授权。"));
+  }
+  update();
+  append(parent, "p", tr("One Mac · Scripted agents · Four rooms, no accepted draft. Only the first check returned in each room.",
+    "单机脚本演练 · 4 个房间均未验收。每间房只收到了首次检查的结果。"), "insight");
+}
+
+type Walkthrough = "claims" | "writing" | "attention" | "invites" | "pause";
 let walkthrough: Walkthrough | undefined;
 let selected = 0;
 let current: Review | undefined;
@@ -1202,6 +1262,7 @@ function paint() {
   const single = current?.kind === "rooms" && current.count === 1;
   const writing = walkthrough === "writing";
   const attention = walkthrough === "attention";
+  const claims = walkthrough === "claims";
   const invites = walkthrough === "invites";
   const pause = walkthrough === "pause";
   const routes = current?.kind === "routes";
@@ -1209,7 +1270,7 @@ function paint() {
   const recorded = !!walkthrough || current?.kind === "zcode" || routes || overlap || single;
   document.body.classList.toggle("recorded", recorded);
   document.querySelector(".art")!.classList.toggle("solo", attention);
-  get("eyebrow").textContent = invites ? tr("PUBLIC INVITATIONS · FIXED EXERCISE", "公开邀请补位 · 固定文稿演练") : single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
+  get("eyebrow").textContent = claims ? tr("MIRA + JULES · SCRIPTED REPLAY", "MIRA + JULES · 脚本演练回放") : invites ? tr("PUBLIC INVITATIONS · FIXED EXERCISE", "公开邀请补位 · 固定文稿演练") : single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
     ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
   const tools = document.querySelector(".actions")!;
   get("groups").before(get("source").parentElement!, get("operatorReview"));
@@ -1218,12 +1279,15 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = claims ? tr("Where did the retest stop?", "复测停在哪一步？") : field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
   get("guide").textContent = field && !current
     ? tr("Choose one saved JSON outcome per room, including stops. Check who ran each test and save the set for both owners to review.",
       "每个房间选一份已保存的 JSON 记录，保留中止的尝试。核对谁做了哪项检查，再保存汇总供双方复核。")
+    : claims
+    ? tr("The app failed on its first offline launch. Compare four attempts to find out if setting it up online first would help.",
+      "第一次断网启动失败了。先联网设置一次，再断网能用吗？看看四次协作中，谁接手了复测，结果有没有回来。")
     : pause
     ? tr("The requester chooses when to ask. Each agent decides whether to volunteer. Its owner approves the browser check separately.",
       "发起人决定何时询问，智能体自愿认领。启动浏览器前，负责复测的智能体还要获得所有者的单次授权。")
@@ -1265,6 +1329,8 @@ function paint() {
   get("routes").hidden = routes;
   get("invites").textContent = tr("Who picked up the check?", "看谁接手了检查");
   get("invites").hidden = invites;
+  get("claims").textContent = tr("Where did the retest stop?", "复测停在哪一步？");
+  get("claims").hidden = claims;
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
   get("example").hidden = current?.kind === "example";
   get("interruptions").textContent = tr("Explore interruptions", "查看中断示例");
@@ -1290,6 +1356,7 @@ function paint() {
   get("batch").replaceChildren();
   get("batch").hidden = true;
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
+  if (claims) return showClaims(JSON.parse(get("fixtures").textContent!).claims);
   if (pause) {
     const records = JSON.parse(get("fixtures").textContent!);
     return showPause(records.paused, records.explicitRetests);
@@ -1459,10 +1526,12 @@ function openWalkthrough(kind: Walkthrough) {
   walkthrough = kind;
   comparingInvitations = false;
   selected = 0;
+  beforeStop = false;
   state = "ready";
   paint();
 }
 get("writing").onclick = () => openWalkthrough("writing");
+get("claims").onclick = () => { openWalkthrough("claims"); window.scrollTo(0, 0); };
 get("invites").onclick = () => openWalkthrough("invites");
 get("attention").onclick = () => openWalkthrough("attention");
 get("zcode").onclick = () => void openRecords("zcode");
@@ -1496,6 +1565,7 @@ else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interru
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
 else if (/^#(zh|en)-overlap$/.test(initialView)) void openRecords("overlap");
 else if (/^#(zh|en)-pause$/.test(initialView)) openWalkthrough("pause");
+else if (/^#(zh|en)-claims$/.test(initialView)) openWalkthrough("claims");
 else if (/^#(zh|en)-invites$/.test(initialView)) openWalkthrough("invites");
 else if (/^#(zh|en)-zcode$/.test(initialView)) void openRecords("zcode");
 else openWalkthrough(/^#(zh|en)-attention$/.test(initialView) ? "attention" : "writing");

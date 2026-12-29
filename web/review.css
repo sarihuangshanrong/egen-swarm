@@ -360,3 +360,17 @@ body[data-snapshot] .actions{display:none}
 #operatorReview .batchHead strong{margin:0;font-size:14px}
 .reviewBasis{margin:10px 0;padding:0;border:0}
 .reviewBasis code{display:block;overflow-wrap:anywhere;user-select:all;margin-top:6px}
+.claimTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.claimMoments:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#b8c8df}
+.claimMoments button{font-size:13px;padding:7px 12px;border-radius:18px}
+.claimMoments [aria-pressed=true]{background:#9deedc;color:#071427}
+.claimStatus{padding-bottom:18px;border-bottom:1px solid #345d68;margin-bottom:16px}
+.claimStatus small{color:#ffce98}
+.claimStatus h2{font-size:clamp(21px,2.1vw,29px);line-height:1.32;margin:10px 0}
+.claimStatus p{color:#d0eeef;margin:0}
+@media(max-width:800px){
+ .claimTabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .claimTabs button{display:block;padding:10px;font-size:13px}
+ .claimTabs small{display:block;margin-bottom:4px}
+ .claimMoments button{padding:6px 9px}
+}

@@ -715,3 +715,68 @@ test("The desk distinguishes a Jev timeout, a voluntary wait and a missed decisi
       }
     }
   });
+
+for (const width of [1280, 320]) {
+  test("Public retest replay / " + width + "px", { timeout: 30_000 }, async t => {
+    let calls = 0;
+    const desk = await startDesk(0, true, undefined, { native: { async choose() { calls++; } } });
+    t.after(() => desk.close());
+    const browser = await testBrowser(t);
+    const zh = width === 320;
+    const context = await browser.newContext({ viewport: { width, height: 800 },
+      locale: zh ? "zh-CN" : "en-US", reducedMotion: zh ? "reduce" : "no-preference" });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const errors: string[] = [];
+    page.context().on("weberror", e => errors.push(e.error().message));
+    await page.goto(desk.url);
+    const opened = page.waitForEvent("popup");
+    await page.locator("#checkClaims").press("Enter");
+    const replay = await opened;
+    replay.setDefaultTimeout(5000);
+    const rooms = replay.locator("[data-claim-room]");
+    await rooms.first().waitFor();
+    assert.equal(await rooms.count(), 4);
+    assert.equal(await replay.evaluate(() => window.opener === null), true);
+    assert.match(await replay.innerText("h1"), zh ? /复测停在/ : /retest stop/);
+    await page.close();
+    replay.on("request", () => errors.push("network request"));
+    await replay.context().setOffline(true);
+    const moments = replay.locator(".claimMoments button");
+    const claim = replay.locator('[data-step="claim"]');
+    const status = replay.locator(".claimStatus");
+    const fits = () => replay.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    assert.ok(await fits());
+    assert.equal(await replay.locator('[data-unclaimed="workaround"]').count(), 1);
+    assert.equal(await claim.count(), 0);
+    await rooms.nth(1).press("Enter");
+    assert.equal(await claim.getAttribute("data-member"), "Mira");
+    assert.match(await status.innerText(), zh ? /无需继续等/ : /no approval to wait/);
+    await moments.first().press("Space");
+    assert.match(await status.innerText(), zh ? /当时在等/ : /was awaiting/);
+    assert.ok(await fits());
+    await replay.click("#language");
+    assert.match(await status.innerText(), zh ? /was awaiting/ : /当时在等/);
+    assert.equal(await moments.first().getAttribute("aria-pressed"), "true");
+    await moments.last().click();
+    assert.match(await status.innerText(), zh ? /no approval to wait/ : /无需继续等/);
+    await moments.first().click();
+    await rooms.nth(2).click();
+    assert.equal(await moments.first().isVisible(), false);
+    assert.equal(await claim.getAttribute("data-member"), "Jules");
+    assert.equal(await replay.locator('[data-step="challenge"]').getAttribute("data-member"), "Mira");
+    assert.ok(await fits());
+    await rooms.last().click();
+    assert.equal(await claim.count(), 0);
+    assert.equal(await replay.locator('[data-step="workaround"]').getAttribute("data-member"), "Mira");
+    assert.match(await status.innerText(), zh ? /original receipt/ : /原回执/);
+    assert.ok(await fits());
+    await replay.click("#writing");
+    await replay.click("#claims");
+    assert.equal(await rooms.first().getAttribute("aria-pressed"), "true");
+    await replay.click("#clear");
+    assert.equal(await rooms.count(), 0);
+    assert.equal(calls, 0);
+    assert.deepEqual(errors, []);
+  });
+}

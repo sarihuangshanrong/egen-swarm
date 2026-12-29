@@ -790,9 +790,10 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #stories{flex:none;margin:20px 18px 0;border-radius:18px;overflow:hidden;padding:20px 20px 10px;border:1px solid #3d4974;background:radial-gradient(ellipse at 88% 40%,#653f9066,transparent 70%),linear-gradient(135deg,#152c43,#101a31)}
 #stories h2{font-size:clamp(18px,1.5vw,22px);letter-spacing:-.02em}
 #ribbons{display:block;width:calc(100% + 40px);margin:3px -20px 0;height:78px;fill:none;stroke:url(#weave);stroke-width:.85;stroke-opacity:.66;filter:drop-shadow(0 2px 5px #609afe66)}
-#stories button{width:100%;font-size:14px;justify-content:space-between;color:#dceaff;border-radius:0;border-top:1px solid #92a9ff28;padding:10px 0}
-#stories button span+span{font-size:17px;color:#8fd7ff}
-#stories button:hover{color:var(--aqua);background:transparent}
+#checkClaims{display:flex;align-items:center;text-decoration:none;font-weight:600}
+#stories :is(button,a){width:100%;font-size:14px;justify-content:space-between;color:#dceaff;border-radius:0;border-top:1px solid #92a9ff28;padding:10px 0}
+#stories :is(button,a) span+span{font-size:17px;color:#8fd7ff}
+#stories :is(button,a):hover{color:var(--aqua);background:transparent}
 #theater{width:min(900px,96vw);max-width:96vw;max-height:96dvh;padding:0;overflow:auto;background:#0a1222;border-color:#3b5675}
 #theater>.row,.narration{padding:18px 26px}
 #theater>.row:first-child{background:linear-gradient(105deg,#122638,#10172c);border-bottom:1px solid #283752}

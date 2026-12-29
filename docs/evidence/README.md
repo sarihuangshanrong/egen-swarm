@@ -1877,6 +1877,32 @@ trials yielded no unit price. All figures here concern the synthetic
 offline exercise. Downloaded JSON can be edited. Neither independent
 human operation nor a gateway charge follows from this evidence.
 
+## Where did the retest stop?
+
+At `e61dd19`, neither desk had a link. Both proposed review URLs
+opened the English offline-use example (113 ms at 1280 px, 17 ms
+at 320 px). Adding only the links still left both readers there.
+The [direct comparison](../acceptance.md#reading-a-stopped-collaboration)
+now opens four cases in the requested language (139 and 17 ms).
+These single local navigations measure page load, not comprehension.
+
+We captured [two checkpoints](../../web/claim-boundary.json) in one
+additional scripted room on a Mac. Mira was waiting at 7,598 ms.
+The room had stopped by 8,163 ms. The five choices produced one
+Chrome observation, one missing retest, zero verified deliveries
+and no provider requests. The complete exercise took 11,795 ms,
+including 2,110 ms for the review. Cost per verified result is
+undefined. The page uses this room in place of the second
+[recorded stop](2026-12-29-check-claims.json). The other three
+are unchanged. The last launch used a controlled interruption.
+
+Both initial keyboard tests closed the entire browser context with
+the desk. With the context held independently, the English desktop
+and narrow Chinese tests passed in 1,554 and 1,019 ms. Both switched
+language and inspected all four rooms offline without further requests.
+Separate offline files fit 320 px in both languages and 1280 px in
+Chinese. No first-time reader participated.
+
 ## Who took the retest before the room stopped?
 
 **A public invitation does not identify a volunteer.** A recorded

@@ -1026,8 +1026,20 @@ invitation can lead to different outcomes.
 The names can change with the room. Silence alone says nothing about
 a member's reasons. Older files may have no claim status at all.
 
-For a comparison without model access, open **Review saved rooms
-together** and load the [four recorded stops](evidence/2026-12-29-check-claims.json).
+For a guided comparison choose **Where did the retest stop?** on
+the local desk or the review page. Direct links are `/review#en-claims`
+and `/review#zh-claims`. No files or provider access are needed.
+
+1. **No volunteer** shows a public invitation with no recorded claim.
+2. Choose **Before & after**. Switch between **At claim** and
+   **After stop**. These are two views of the same room. Only the
+   earlier one shows Mira waiting for approval. Neither can launch a test.
+3. **No launch** reverses the roles. Who challenged Jules's draft?
+4. **Result missing** shows a launch. What should you find before retrying?
+
+The second example uses a [fresh capture](../web/claim-boundary.json)
+to show the transition. To inspect the original set, open **Review saved
+rooms together** and load the [four recorded stops](evidence/2026-12-29-check-claims.json).
 Expand **Outside the comparison** and then **Who did what?**
 for each attempt. The first two have
 the same invitation and missing test. Only the second names a

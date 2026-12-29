@@ -1635,6 +1635,16 @@ Feature: Finding work and keeping commitments without a lead
     And the verified stop stands
 
   @ES-05 @ES-06 @ES-07 @ES-09 @ES-20
+  Scenario: A reader compares two moments without requesting another launch
+    Given a recorded invitation and a claim awaiting approval in Mira's room
+    When the reader opens the retest comparison from the desk and disconnects
+    Then the earlier view shows Mira waiting for her owner's approval
+    And the stopped view shows no launch and no pending approval
+    And the two moments count as one room
+    And a separate launched check with no result calls for the original receipt
+    And changing language preserves the selected room and moment
+
+  @ES-05 @ES-06 @ES-07 @ES-09 @ES-20
   Scenario: A public claim survives withdrawal without becoming a launch
     Given Jules challenged Mira's first draft after the failed first launch
     And the requester invited both agents to check offline use after setup

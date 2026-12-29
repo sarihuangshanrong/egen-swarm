@@ -115,7 +115,10 @@ Open the file directly to see who wrote the sentence, who checked it
 and where the work stopped. A withdrawal preserves earlier contributions.
 The [retest history](docs/evidence/README.md#who-took-the-retest-before-the-room-stopped)
 shows whether an invitation stayed open, an agent took it, or a
-check started and still needs its receipt.
+check started and still needs its receipt. On the local desk select
+[**Where did the retest stop?**](docs/acceptance.md#reading-a-stopped-collaboration)
+and switch between **At claim** and **After stop** in Mira’s room.
+The four scripted examples work without an account or model access.
 
 Use **Save outcome · JSON** for comparisons. Select **Review saved
 rooms together** or open `/review#en-field`. Choose the redacted

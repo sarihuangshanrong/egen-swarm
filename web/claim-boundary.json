@@ -1,0 +1,132 @@
+[
+  {
+    "format": "egen.owner-room.v1",
+    "task": "synthetic-offline-release",
+    "origin": "scripted",
+    "independentOwners": "unverified",
+    "phase": "check",
+    "checks": {
+      "clean": {
+        "started": 1,
+        "observed": "run/42",
+        "unresolved": false
+      },
+      "workaround": {
+        "started": 0,
+        "observed": null,
+        "unresolved": false
+      },
+      "missing": 1
+    },
+    "checkClaim": {
+      "scope": "workaround",
+      "member": 0
+    },
+    "evidenceRequests": "workaround",
+    "draft": {
+      "version": 1,
+      "challenged": true,
+      "supported": false,
+      "accepted": false
+    },
+    "contributors": {
+      "draft": 0,
+      "clean": 1,
+      "challenge": 1,
+      "workaround": null
+    },
+    "elapsedMs": 7598,
+    "enrolled": 2,
+    "withdrawals": 0,
+    "exercise": {
+      "order": "forward",
+      "statusAfterClean": false,
+      "otherStatusReads": 0,
+      "withdrawnCheck": null,
+      "expiredCheck": null
+    },
+    "verifiedDeliveries": 0,
+    "devices": {
+      "Mira": "rehearsal",
+      "Jules": "rehearsal"
+    },
+    "decisions": {
+      "configuredClients": 2,
+      "turns": 5,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "inference": {
+      "attempts": 0,
+      "matched": 0,
+      "pricing": "device-fixture",
+      "usd": 0,
+      "usdPerVerifiedDelivery": null
+    }
+  },
+  {
+    "format": "egen.owner-room.v1",
+    "task": "synthetic-offline-release",
+    "origin": "scripted",
+    "independentOwners": "unverified",
+    "phase": "stopped",
+    "checks": {
+      "clean": {
+        "started": 1,
+        "observed": "run/42",
+        "unresolved": false
+      },
+      "workaround": {
+        "started": 0,
+        "observed": null,
+        "unresolved": false
+      },
+      "missing": 1
+    },
+    "checkClaim": {
+      "scope": "workaround",
+      "member": 0
+    },
+    "evidenceRequests": "workaround",
+    "draft": {
+      "version": 1,
+      "challenged": true,
+      "supported": false,
+      "accepted": false
+    },
+    "contributors": {
+      "draft": 0,
+      "clean": 1,
+      "challenge": 1,
+      "workaround": null
+    },
+    "elapsedMs": 8163,
+    "enrolled": 2,
+    "withdrawals": 1,
+    "exercise": {
+      "order": "forward",
+      "statusAfterClean": false,
+      "otherStatusReads": 0,
+      "withdrawnCheck": null,
+      "expiredCheck": null
+    },
+    "verifiedDeliveries": 0,
+    "devices": {
+      "Mira": "rehearsal",
+      "Jules": "rehearsal"
+    },
+    "decisions": {
+      "configuredClients": 2,
+      "turns": 5,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "inference": {
+      "attempts": 0,
+      "matched": 0,
+      "pricing": "device-fixture",
+      "usd": 0,
+      "usdPerVerifiedDelivery": null
+    }
+  }
+]

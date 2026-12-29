@@ -5397,3 +5397,16 @@ Require the still-connected writer to verify the accepted result
 before enumerating files. Keep the 90 second exercise deadline and
 the same checks for disclosure and repeated work. In the two-loss
 control neither folder is available for that final transfer.
+
+### Can a reader tell where the retest stopped?
+
+Before changing the entry points, try both desk locales and direct
+review links. Require a single keyboard action from the desk or the
+review examples, with no file import or operator details. Compare no
+public claim, each owner order with a claim but no launch, and a launch
+without an observation. Capture a still-open checkpoint and the stop in
+the same scripted room. The earlier view must never imply permission to
+act on a saved file or count as another attempt. Check actors, next
+actions, missing results, language changes, narrow screens, offline
+navigation and zero provider calls. Keep independent comprehension and
+cost per accepted delivery unmeasured.
