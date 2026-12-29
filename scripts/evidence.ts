@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { compareHistory } from "./history-comparison.ts";
+import { compareHistory, directHistory } from "./history-comparison.ts";
 import { privateResults, retryResults } from "./retry-transfer-metrics.ts";
 import { concurrentResults, concurrentTradeoff } from "./concurrent-metrics.ts";
 import { interestResults, interestTradeoff } from "./interest-metrics.ts";
@@ -125,7 +125,7 @@ export function evidence(root: string, roadmap: string) {
         }
       }
     }
-    const calibrated = ["mixed", "mixed-pi", "paired", "baseline"].includes(data.experiment)
+    const calibrated = ["history", "history-pi", "mixed", "mixed-pi", "paired", "baseline"].includes(data.experiment)
       && (data.maxOutputTokens !== undefined || data.reasoningEffort !== undefined);
     if (data.evidencePolicy !== undefined) {
       assert.equal(data.evidencePolicy, evidencePolicy);
@@ -135,7 +135,7 @@ export function evidence(root: string, roadmap: string) {
       assert.deepEqual([data.model, data.maxOutputTokens, data.reasoningEffort], [routes.zcode.model, 1024, "none"]);
       if (comparisonRoute) comparisonRoute = JSON.stringify([comparisonRoute, data.maxOutputTokens, data.reasoningEffort]);
     }
-    if (data.experiment === "mixed-pi" || (calibrated && data.experiment === "baseline")) {
+    if (data.experiment === "history-pi" || data.experiment === "mixed-pi" || (calibrated && data.experiment === "baseline")) {
       assert.ok(data.meter && (metered || data.inference === "simulated"));
       assert.equal(rate, null);
       assert.equal(data.trials.some((r: Delivery) => r.jevCalls !== 0 || r.jevTokens !== 0 || r.jevInputs), false);
@@ -357,8 +357,8 @@ export function evidence(root: string, roadmap: string) {
         + (item.evidenceReads + item.rechecks) + " revalidations)").join(" · "), complete ? "" : "· incomplete");
       continue;
     }
-    if (data.experiment === "citation-history" || data.experiment === "history") {
-      const live = data.experiment === "history";
+    if (["citation-history", "history", "history-pi"].includes(data.experiment)) {
+      const live = data.experiment !== "citation-history";
       assert.equal(data.deadlineMs, live ? attentionDeadlineMs : findingDeadlineMs);
       if (live) assert.ok(metered || data.inference === "simulated", "Unrecognized live history model");
       else assert.equal(data.model, null);
@@ -369,7 +369,15 @@ export function evidence(root: string, roadmap: string) {
           if (row.incomplete || row.actual === "uncertain") assert.equal(row.result, null);
         }
       }
-      const scores = live ? compareHistory(data.trials, rate) : historyResults(data.trials);
+      const scores = !live ? historyResults(data.trials)
+        : data.experiment === "history-pi" ? directHistory(data.trials) : compareHistory(data.trials, rate);
+      if ("disputes" in scores) {
+        assert.deepEqual(data.disputes, scores.disputes);
+        if (data.experiment === "history-pi") assert.equal(data.comparison, undefined);
+        for (const { snapshot, reviewer, route, outcome, assessmentMs } of scores.disputes) {
+          console.log(file, snapshot, reviewer, route, outcome, assessmentMs + "ms");
+        }
+      }
       assert.deepEqual(data.summary, scores.summary);
       assert.equal(data.complete, scores.complete);
       if ("comparison" in scores) assert.deepEqual(data.comparison, scores.comparison);

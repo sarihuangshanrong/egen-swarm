@@ -254,6 +254,21 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+At 63761d6, check whether a finished stream containing an invalid choice
+can earn the same conflict credit as the word `uncertain`. Compare both
+member orders on snapshots 109 and 110. Expect four conflicts per route,
+no finding on a conflict and credit only for an explicit choice within
+15 seconds. Try missing, malformed, late and interrupted responses on
+direct Pi and an escalation fixture. Reject a replay that changes a
+control or turns a partial run into a full comparison.
+
+For a direct baseline retain the rules and Pi rows in their original
+order, excluding Jev. Expect 16 supported findings and 12 reads from
+rules. Record any lost conflict or additional read on Pi. Report the
+assessing member and route separately for each disagreement. Limit this
+run to 24 Pi requests, zero Jev requests and no savings verdict. Use
+synthetic histories only. A separate three-route trial is still required.
+
 For a separately authorized live run, compare selective local review,
 Pi alone and Jev with Pi on uncertainty. Use the same 24 histories per
 route, rotating order, with 15 seconds for private assessment and five

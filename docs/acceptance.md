@@ -2488,6 +2488,20 @@ Inspect the full 96 rows under `.local/`. Use
 to exercise stale grants, consent loss, stale readings, missing prices
 and the two always-wait routes. These checks need no live credentials.
 
+For the direct control, inspect the route without sending a judgment.
+
+```sh
+npm run measure -- --history-pi --zcode --max-output=1024 --effort=none --max-pi=24 --max-jev=0 --plan
+```
+
+Remove `--plan` only for an authorized run of up to 24 potentially
+billable Pi requests. This mode never calls Jev. Compare the two orders
+for snapshots 109 and 110 in `disputes`. Check the reviewer, route,
+assessment time and outcome against each trial. Only an explicit
+on-time `uncertain` recognizes a conflict. A missing or malformed answer
+stops collection. A late answer earns no decision credit. None supplies
+a finding. Use `npm run progress` to recheck the published rows offline.
+
 The [optional live comparison](product/evaluation.md#matched-history-judgments)
 uses `npm run measure -- --history` with authorized Magpie access,
 `TYPESAFE_API_KEY` and [input pricing](#typesafe-input-pricing) or a

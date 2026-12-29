@@ -199,17 +199,17 @@ test("The whole experiment must fit each supplied request allowance before eithe
   assert.deepEqual(JSON.parse(run("growth", ["--plan", "--max-jev=0", "--max-pi=24"], 0)).shortfall, {});
   assert.equal(JSON.parse(run("growth", ["--plan", "--max-output=1024"], 0)).maxOutputTokens, 1024);
   assert.equal(JSON.parse(run("growth", ["--max-pi=23", "--max-output=1024"], 1)).shortfall.pi, 1);
-  for (const mode of ["mixed-pi", "baseline", "paired", "mixed"]) {
+  for (const mode of ["mixed-pi", "baseline", "paired", "mixed", "history", "history-pi"]) {
     const out = JSON.parse(run(mode, ["--plan", "--max-output=1024", "--effort=none"], 0));
     assert.equal(out.reasoningEffort, "none");
     assert.equal(out.maxOutputTokens, 1024);
-    if (mode === "mixed-pi" || mode === "baseline") assert.equal(out.jev, null);
+    if (mode === "mixed-pi" || mode === "baseline" || mode === "history-pi") assert.equal(out.jev, null);
     assert.match(run(mode, ["--effort=none"], 1), /Choose/);
   }
   assert.match(run("paired", ["--max-output=1024"], 1), /Choose/);
   assert.match(run("paired", ["--effort=low"], 1), /Choose/);
   assert.match(run("growth", ["--max-output=4096"], 1), /Choose/);
-  for (const experiment of ["mixed", "mixed-pi", "paired", "history", "baseline", "growth"]) {
+  for (const experiment of ["mixed", "mixed-pi", "paired", "history", "history-pi", "baseline", "growth"]) {
     const out = JSON.parse(run(experiment, ["--max-jev=7", "--max-pi=0"], 1));
     assert.equal(out.inference, "none");
     assert.equal(out.shortfall.pi, out.maximumRequests.pi);
@@ -226,7 +226,7 @@ test("The whole experiment must fit each supplied request allowance before eithe
 test("Every advertised maximum covers all simultaneous waits and escalations", t => {
   for (const [mode, pi, jev, status] of [
     ["baseline", 24, 0, 1], ["mixed-pi", 8, 0, 1], ["paired", 48, 24, 1], ["mixed", 16, 8, 1],
-    ["history", 48, 24, 1], ["growth", 24, 0, 1],
+    ["history", 48, 24, 1], ["history-pi", 24, 0, 1], ["growth", 24, 0, 1],
   ] as const) {
     const { report, calls } = runExperiment(t, mode, "maximum", ["--max-pi=" + pi, "--max-jev=" + jev], status);
     const attempts = (kind: string) => calls.filter(backend => backend === kind).length;
@@ -269,12 +269,29 @@ const direct = ["--max-output=1024", "--effort=none"];
 test("ES-03: direct controls honor ZCode settings without a Jev request or a savings claim", t => {
   const dir = mkdtempSync(join(tmpdir(), "egen-direct-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  for (const mode of ["baseline", "mixed-pi"]) {
+  for (const mode of ["baseline", "mixed-pi", "history-pi"]) {
     const { report, calls } = runExperiment(t, mode, "none", [...direct, "--max-jev=0"], 0, "immediate");
-    assert.deepEqual(calls, Array(mode === "baseline" ? 16 : 8).fill("pi"));
+    assert.deepEqual(calls, Array(mode === "baseline" ? 16 : mode === "history-pi" ? 24 : 8).fill("pi"));
     assert.equal(report.meter.matched, calls.length);
     assert.equal(report.jevUsdPerRequest, null);
-    if (mode === "baseline") {
+    if (mode === "history-pi") {
+      assert.equal(report.complete, true);
+      assert.equal(report.comparison, undefined);
+      assert.equal(report.summary.jev, undefined);
+      assert.equal(report.summary.rules.verified, 16);
+      assert.equal(report.summary.magpie.lostConflicts, 4);
+      assert.equal(report.disputes.length, 8);
+      const path = join(dir, mode + ".json");
+      for (const change of ["reviewer", "control", "comparison", "experiment"]) {
+        const copy = structuredClone(report);
+        if (change === "reviewer") copy.disputes[0].reviewer = "other";
+        if (change === "control") copy.trials[0].actual = "wake";
+        if (change === "comparison") copy.comparison = { estimatedModelSavingsPct: 50 };
+        if (change === "experiment") copy.experiment = "history";
+        writeFileSync(path, JSON.stringify(copy));
+        assert.throws(() => evidence(dir, ""), assert.AssertionError);
+      }
+    } else if (mode === "baseline") {
       assert.equal(report.magpie.verified, 6);
       assert.equal(report.comparison.estimatedModelSavingsPct, null);
     } else {
@@ -293,6 +310,17 @@ test("ES-03: direct controls honor ZCode settings without a Jev request or a sav
     assert.throws(() => evidence(dir, ""), assert.AssertionError);
     rmSync(file);
   }
+});
+
+test("ES-09: a truncated history judgment keeps the assessor and stops on the first conflict", t => {
+  const { report, calls } = runExperiment(t, "history-pi", "direct-fifth", direct, 1, "immediate");
+  assert.deepEqual(calls, Array(5).fill("pi"));
+  assert.equal(report.complete, false);
+  assert.equal(report.summary.magpie.estimatedModelUsd, null);
+  assert.equal(report.summary.magpie.lostConflicts, 1);
+  assert.equal(report.trials.at(-1).result, null);
+  assert.deepEqual(report.disputes, [{ snapshot: "109", reviewer: "Ren", route: "Pi",
+    assessmentMs: report.trials.at(-1).assessmentMs, outcome: "incomplete" }]);
 });
 
 test("ES-09: a truncated direct decision retains its prefix and cannot price a full matrix", t => {

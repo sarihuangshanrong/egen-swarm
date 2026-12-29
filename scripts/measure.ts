@@ -2,7 +2,7 @@ import { priceSource, typesafe, validRate, type JevRate } from "./jev-pricing.ts
 import { jevConfig } from "../src/jev-config.ts";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { compareHistory, runHistory } from "./history-comparison.ts";
+import { compareHistory, directHistory, runDirectHistory, runHistory } from "./history-comparison.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { decisionFindings, deliverDecision } from "./decision-findings.ts";
 import { simulate, type SimulationReport } from "../src/simulation.ts";
@@ -24,6 +24,7 @@ const offline = option === "--mixed-rules" || localOwners;
 // Maximum attempts including Pi escalation. A plan grants no permission to spend.
 const limits = new Map([
   ["--baseline", { pi: 24, jev: 0 }], ["--growth", { pi: 24, jev: 0 }],
+  ["--history-pi", { pi: 24, jev: 0 }],
   ["--paired", { pi: 48, jev: 24 }], ["--history", { pi: 48, jev: 24 }],
   ["--mixed-pi", { pi: 8, jev: 0 }], ["--mixed", { pi: 16, jev: 8 }],
 ]);
@@ -35,7 +36,7 @@ if (!option || (offline && flags.length) || (!offline && !maximumRequests)
 }
 const requestLimits: { jev?: number; pi?: number } = {};
 const zcodeTransfer = option === "--growth" && flags.includes("--zcode");
-const calibrated = ["--baseline", "--paired", "--mixed", "--mixed-pi"].includes(option)
+const calibrated = ["--history", "--history-pi", "--baseline", "--paired", "--mixed", "--mixed-pi"].includes(option)
   && flags.includes("--zcode") && flags.includes("--max-output=1024") && flags.includes("--effort=none");
 for (const flag of flags) {
   if ((zcodeTransfer || calibrated) && ["--max-output=1024", "--effort=low", "--effort=none"].includes(flag)) continue;
@@ -43,7 +44,7 @@ for (const flag of flags) {
   if (flag === "--plan" || flag === "--zcode") continue;
   const match = /^--max-(jev|pi)=(0|[1-9][0-9]*)$/.exec(flag);
   if (!match || !Number.isSafeInteger(Number(match[2]))) {
-    console.error("Choose --plan, --zcode, --jev-pricing=typesafe, --max-jev=N or --max-pi=N. ZCode release and mixed trials accept --max-output=1024 and --effort=none together. Growth also allows low effort.");
+    console.error("Choose --plan, --zcode, --jev-pricing=typesafe, --max-jev=N or --max-pi=N. ZCode release, history and mixed trials accept --max-output=1024 and --effort=none together. Growth also allows low effort.");
     process.exit(1);
   }
   requestLimits[match[1] === "jev" ? "jev" : "pi"] = Number(match[2]);
@@ -172,15 +173,17 @@ async function attention() {
 }
 
 async function history() {
-  const rows = await runHistory(await engine(), jevClassifier(jevKey!));
+  const direct = option === "--history-pi";
+  const pi = await engine();
+  const rows = direct ? await runDirectHistory(pi) : await runHistory(pi, jevClassifier(jevKey!));
   const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   return { meter, deadlineMs: attentionDeadlineMs, lookupDeadlineMs: findingDeadlineMs, ...tariff,
-    ...compareHistory(trials, jevUsd), trials };
+    ...(direct ? directHistory(trials) : compareHistory(trials, jevUsd)), trials };
 }
 
 const result = localOwners ? await owners(ownerMode)
-  : option === "--history" ? await history()
+  : option === "--history" || option === "--history-pi" ? await history()
   : option === "--growth" ? await growth()
   : offline || option === "--mixed" || option === "--mixed-pi" ? await attention() : await delivery();
 const simulated = process.env.EGEN_SIMULATED_INFERENCE === "1";

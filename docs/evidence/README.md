@@ -2659,6 +2659,41 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Who recognized the disagreement?
+
+At 63761d6 a simulated Pi reply ending normally with `uncertain because`
+set the receipt to completed. The fallback choice matched a conflict.
+The parser now accepts only one exact final choice after trimming.
+Direct and escalated fixtures distinguish an explicit choice from
+extra words and whitespace. A truncated fifth Pi call stops on Ren's
+first dispute without a citation. A simulated Jev interruption, absent
+request and 15,001 ms escalation remain uncredited.
+
+The [live direct comparison](2026-12-29-history-pi-zcode.json) used
+24 synthetic histories on each route. Pi used ZCode GLM-5.3-Flash via
+local Magpie with reasoning effort none and a 1,024 token output limit.
+The [protocol](../product/evaluation.md#matched-history-judgments)
+swapped the two members. These are roles in a fixture with one model.
+
+| Snapshot | Reviewer | Rule assessment | Pi assessment | Both decisions |
+| --- | --- | ---: | ---: | --- |
+| 109 | Ren | 1 ms | 863 ms | Keep the conflict open |
+| 109 | Mira | 1 ms | 873 ms | Keep the conflict open |
+| 110 | Ren | 1 ms | 1,038 ms | Keep the conflict open |
+| 110 | Mira | 1 ms | 1,168 ms | Keep the conflict open |
+
+Both routes made 24/24 expected decisions and spent 12 archive reads.
+Each produced 16 supported findings with zero unsupported claims,
+late responses or lookup errors. Four conflicts and four attempts to
+reuse withdrawn sources stayed unresolved. Including unsuccessful
+attempts, the rule took 48.875 ms per supported finding at zero model
+cost. Pi took 1,679.4375 ms and an estimated USD 0.0000535 per finding.
+Magpie matched all 24 requests in one usage read taking 1,330 ms
+outside trial timing. Total reported usage was 5,778 tokens and USD
+0.000856 estimated, excluding infrastructure and labor. The model
+added no quality benefit on this set. No live Jev request, independent
+operator or savings comparison was involved.
+
 ## Did an absent answer earn dispute credit?
 
 A [history control](../product/evaluation.md#does-an-outage-look-like-a-correct-dispute-decision)

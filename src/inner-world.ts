@@ -160,8 +160,12 @@ async function consider(engine: PiEngine, prompt: string, permit: AttentionPermi
     if (last?.role !== "assistant" || last.stopReason !== "stop") return "uncertain";
     // Ignore private reasoning. A completed turn must have exactly one final text block.
     const [part, extra] = last.content.filter(block => block.type !== "thinking");
-    if (extra || part?.type !== "text") return "uncertain";
-    return decision(part.text.trim());
+    const choice = !extra && part?.type === "text" ? part.text.trim() : undefined;
+    if (choice !== "wake" && choice !== "wait" && choice !== "uncertain") {
+      if (receipt) receipt.completed = false;
+      return "uncertain";
+    }
+    return choice;
   } finally {
     signal.removeEventListener("abort", stop);
   }

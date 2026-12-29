@@ -1687,7 +1687,15 @@ Retest The [first disputed history case](evidence/README.md#did-an-absent-answer
 
 Gap A simulated interruption cannot replace live paired and mixed prices or observations by independent owners.
 
-Next Compare the disagreement cases across the local history control, Pi and the escalation route. Check if an incomplete or late response can appear as a valid conflict decision in the user-facing report. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At 63761d6 a normal Pi stream stop with extra words produced a completed receipt and the same fallback as an explicit conflict decision.
+
+Decision Require one valid final choice. Display reviewer, route, elapsed time and outcome for each disagreement. Keep the direct control separate from the priced three-route comparison.
+
+Retest [Direct history](evidence/README.md#who-recognized-the-disagreement) retained all four conflicts on both routes. Each returned 16 supported findings from 24 cases. Simulated malformed, interrupted and late responses earned no conflict credit.
+
+Gap Equal results on structured synthetic records give no reason to prefer paid inference. The escalation test remains simulated. Jev access, matched prices, independent owners and readers remain outstanding.
+
+Next Show readers how a correction and a disagreement with the same pair of statuses lead to different conclusions. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

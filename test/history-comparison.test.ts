@@ -100,6 +100,11 @@ test("ES-03: a failed or absent decision cannot resolve a dispute by matching un
     [false, { ...complete, jevFailureStatuses: undefined, assessmentMs: 15_001 }]] as const) {
     const result = compareHistory([...attempts.slice(0, -1), { ...last, ...patch }], 0.001);
     const group = result.summary.jev!;
+    const dispute = result.disputes.at(-1)!;
+    assert.equal(dispute.reviewer, "Ren");
+    assert.equal(dispute.route, "piCalls" in patch && patch.piCalls ? "Jev → Pi" : "Jev");
+    assert.equal(dispute.outcome, credit ? "conflict recognized" : "assessmentMs" in patch ? "late"
+      : "jevCalls" in patch ? "no response" : "incomplete");
     assert.equal(group.correct, before.correct + Number(credit));
     assert.equal(group.lostConflicts, before.lostConflicts + Number(!credit));
     assert.equal(group.verified, before.verified);

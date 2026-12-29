@@ -219,6 +219,15 @@ Feature: Finding work and keeping commitments without a lead
     And the partial comparison supports no cost saving
 
   @ES-03 @ES-09
+  Scenario: A reader can tell who recognized a disagreement
+    Given Mira and Ren report opposite results for the same check
+    When their roles reverse and each reviews the disagreement
+    Then the report names the assessor, route, elapsed time and outcome
+    And a normal stream stop with extra words cannot count as uncertainty
+    And a late answer remains distinct from a missing one
+    And a comparison of rules and Pi alone makes no claim about Jev savings
+
+  @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners
     When a Jev decision leaves one material gap unanswered

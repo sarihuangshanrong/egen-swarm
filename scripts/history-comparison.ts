@@ -30,16 +30,27 @@ type Attempt = typeof comparisonPlan[number] & {
 };
 export type PricedHistory = Attempt & ReturnType<typeof usage>;
 
-export async function runHistory(pi: PiEngine, jev: Classifier, query = queryArchive) {
+const directPlan = comparisonPlan.filter(row => row.mode !== "jev");
+
+export function runHistory(pi: PiEngine, jev: Classifier, query = queryArchive) {
+  return collect(comparisonPlan, pi, jev, query);
+}
+
+export function runDirectHistory(pi: PiEngine, query = queryArchive) {
+  return collect(directPlan, pi, undefined, query);
+}
+
+async function collect(planRows: typeof comparisonPlan, pi: PiEngine, jev: Classifier | undefined,
+  query: typeof queryArchive) {
   const rows: (Attempt & { receipts: Receipt[] })[] = [];
-  for (const plan of comparisonPlan) {
+  for (const plan of planRows) {
     const { mode, reverse } = plan;
     const peer = historyFixture(plan);
     const excerpt = historyExcerpt(peer.read()!);
     const agent = reverse ? "Mira" : "Ren", owner = reverse ? "Ada" : "Bo";
     const memory = new AgentMemory(":memory:", { agent, owner, space: "checks", membership: "m1" });
     const { member } = new Space(owner, new Sandbox()).join(agent,
-      { actions: [], modelCalls: 2, runs: 0, backends: ["remote", "jev"] });
+      { actions: [], modelCalls: 2, runs: 0, backends: mode === "jev" ? ["remote", "jev"] : ["remote"] });
     const receipts: Receipt[] = [];
     try {
       const inner = new InnerWorld(memory, { pi, jev: mode === "jev" ? jev : undefined, timeoutMs: attentionDeadlineMs });
@@ -73,11 +84,14 @@ export async function runHistory(pi: PiEngine, jev: Classifier, query = queryArc
   return rows;
 }
 
-export function compareHistory(rows: PricedHistory[], rate?: JevRate | null) {
-  assert.ok(rows.length > 0 && rows.length <= comparisonPlan.length);
+function scoreHistory(rows: PricedHistory[], plan: typeof comparisonPlan, rate?: JevRate | null) {
+  assert.ok(rows.length > 0 && rows.length <= plan.length);
   const checked = rows.map((r, i) => {
     const { snapshot, scenario, reverse, mode, actual, assessmentMs, deliveryMs, launches, error, result } = r;
-    assert.deepEqual({ snapshot, scenario, reverse, mode }, comparisonPlan[i]);
+    assert.deepEqual({ snapshot, scenario, reverse, mode }, plan[i]);
+    if (mode === "rules") {
+      assert.equal(actual, historyAttention(historyFixture(r).read()!), "History control mismatch");
+    }
     assert.ok(["wake", "wait", "uncertain"].includes(actual));
     for (const n of [assessmentMs, deliveryMs, launches, r.piCalls, r.jevCalls, r.incomplete]) {
       assert.ok(Number.isSafeInteger(n) && n >= 0);
@@ -98,9 +112,17 @@ export function compareHistory(rows: PricedHistory[], rate?: JevRate | null) {
       unsupported: result !== null && !supported, correct: covered && !decisionLate && actual === expected,
       missed, falseWake, wrongConflict, late, error };
   });
-  const complete = rows.length === comparisonPlan.length && checked.every(r => r.covered);
+  const complete = rows.length === plan.length && checked.every(r => r.covered);
   const groups = (mode: typeof routes[number]) => checked.filter(item => item.r.mode === mode);
-  const summary = Object.fromEntries(routes.map(mode => {
+  const disputes = checked.filter(({ r }) => r.scenario === "dispute").map(({ r, covered, wrongConflict }) => ({
+    snapshot: r.snapshot, reviewer: r.reverse ? "Mira" : "Ren",
+    route: r.mode === "rules" ? "rules" : r.mode === "magpie" ? "Pi" : r.piCalls ? "Jev → Pi" : "Jev",
+    assessmentMs: r.assessmentMs,
+    outcome: !covered ? r.incomplete ? "incomplete" : "no response"
+      : r.assessmentMs > attentionDeadlineMs ? "late" : wrongConflict ? r.actual : "conflict recognized",
+  }));
+  const modes = new Set(plan.map(r => r.mode));
+  const summary = Object.fromEntries([...modes].map(mode => {
     const group = groups(mode);
     const count = (field: Exclude<keyof typeof checked[number], "r">) =>
       group.reduce((n, item) => n + Number(item[field]), 0);
@@ -115,6 +137,16 @@ export function compareHistory(rows: PricedHistory[], rate?: JevRate | null) {
       piCalls: total("piCalls"), jevCalls: total("jevCalls"), estimatedModelUsd: cost,
       usdPerVerified: verified && cost !== null ? cost / verified : null, msPerVerified: verified ? elapsed / verified : null }];
   }));
+  return { complete, summary, disputes, checked, groups };
+}
+
+export function directHistory(rows: PricedHistory[]) {
+  const { complete, summary, disputes } = scoreHistory(rows, directPlan);
+  return { complete, summary, disputes };
+}
+
+export function compareHistory(rows: PricedHistory[], rate?: JevRate | null) {
+  const { complete, summary, disputes, checked, groups } = scoreHistory(rows, comparisonPlan, rate);
   const reasons: string[] = [];
   if (!complete) reasons.push("Incomplete history comparison");
   if (checked.some(item => !item.priced)) reasons.push("Missing or inconsistent estimates");
@@ -137,5 +169,5 @@ export function compareHistory(rows: PricedHistory[], rate?: JevRate | null) {
   const baseline = summary.magpie!.usdPerVerified, candidate = summary.jev!.usdPerVerified;
   if (!baseline || candidate === null) reasons.push("Unknown unit cost or no verified finding");
   const estimatedModelSavingsPct = reasons.length || !baseline || candidate === null ? null : 100 * (baseline - candidate) / baseline;
-  return { complete, summary, comparison: { reasons, estimatedModelSavingsPct } };
+  return { complete, summary, disputes, comparison: { reasons, estimatedModelSavingsPct } };
 }

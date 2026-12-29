@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createModels, fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-ai";
-import { InnerWorld, jevClassifier, type Backend, type PiEngine } from "../src/inner-world.ts";
+import { InnerWorld, jevClassifier, type Backend, type PiEngine, type Receipt } from "../src/inner-world.ts";
 import { AgentMemory, eventNoteId } from "../src/memory.ts";
 import { Sandbox } from "../src/sandbox.ts";
 import { Space } from "../src/space.ts";
@@ -36,6 +36,21 @@ test("Pi Agent receives only the local private snapshot and cannot act on model 
   assert.match(sent[0]!, /PRIVATE-XYZ/);
   assert.equal(space.view().events.length, 1);
   assert.equal(space.view().work.clean.phase, "open");
+});
+
+test("ES-03: an invalid Pi answer cannot impersonate explicit uncertainty after a normal stop", async t => {
+  for (const escalate of [false, true]) for (const text of ["uncertain", "uncertain because", "  "]) {
+    const { memory, member, pi } = fixture(["remote", "jev"], text);
+    t.after(() => memory.close());
+    const receipts: Receipt[] = [];
+    const inner = new InnerWorld(memory, { pi: { ...pi, location: "remote" },
+      jev: escalate ? async (_excerpt, _signal, receipt) => {
+        receipt!.completed = true;
+        return "uncertain";
+      } : undefined });
+    assert.equal(await inner.assess(input, member.permit(), receipts, "history"), "uncertain");
+    assert.deepEqual(receipts.map(r => r.completed), [...(escalate ? [true] : []), text === "uncertain"]);
+  }
 });
 
 test("ES-03: remote Pi receives an approved excerpt only, never the notebook or earlier turns", async t => {
