@@ -4276,3 +4276,54 @@ archives on Node 22 and 26 with the same five-minute stage deadlines,
 manifest and rollback checks as the previous writing review. Both
 unpacked copies must retain all earlier comparisons and accept the
 new redacted snapshots without promoting an unfinished collaboration.
+
+### Does waiting leave the requester with an unsupported answer?
+
+Before a live comparison, isolate direct Pi on the authorized ZCode
+route. The release baseline rejected the successful transfer settings
+and the mixed experiment required Jev even to observe Pi alone.
+Keep the old runs. Use 1024 output tokens and reasoning effort none
+together. Check both settings on a disposable gateway first. Reject
+partial settings, invented calls and simulated evidence at the live gate.
+Run six synthetic release cases per arm in both orders (rules and Pi).
+Require two executions, both citations, a challenge and a reviewed
+result within 30 seconds. Count missing checks, missed opportunities,
+failures, latency and estimated model USD per verified delivery.
+
+Use the same eight mixed packets, four requiring another lookup and
+four already supported, in alternating order. Compare waking every
+time, matching fields across records, matching one whole record and
+direct Pi. Count misses, unnecessary reads, late or uncertain answers
+and exact citations after one local replay. Allow 15 seconds per
+decision and the existing lookup deadline. A correct count can hide
+an unsupported answer or a wasted read. Show the exact requirement,
+available records, decision and resulting citation for a contrasting
+pair. Keep time and Magpie usage estimates secondary. Stop a matrix
+on incomplete inference, retain all attempts and never fill a missing
+arm from another run. These synthetic controls cannot establish
+independent owners, reader comprehension or savings against Jev.
+Retest the clean archives on Node 22 and 26 with the same five-minute
+stage deadlines, manifest and rollback checks used for the reader.
+
+### Will explicit evidence criteria prevent the missed lookup?
+
+The direct Pi control returned four correct decisions and five cited
+answers in eight mixed cases. Three judgments were uncertain. All
+six releases passed despite three missed opportunities. Pi listed
+the permitted answers without defining them. Jev had separate
+criteria. Before another run, use a single public definition for
+both evidence assessors. Require a single result covering all
+requested conditions. Do not expose the answer key, case names or
+archive. Keep history and handoff unchanged. Label this policy in
+both matrices and reject comparisons across policies. Repeat each
+direct matrix once under the same limits. Expect more than five
+verified answers without extra unnecessary reads or lost release
+checks. Preserve regressions and both sets of results. Repeated
+synthetic inputs cannot establish generalization or causality.
+
+Show both attempts in a bilingual read-only review. Ask a reader to
+identify the existing result, the additional work, any unsupported
+answer and what they would tell the requester. Distinguish model
+judgments, public synthetic records and local archive replay. Verify
+the display offline on desktop and phone, with no signed-room state
+and no network or inference after load.

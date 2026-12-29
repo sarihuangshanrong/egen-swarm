@@ -29,6 +29,8 @@ export interface Options {
   scenario: Scenario;
   jevKey?: string;
   provider?: MagpieProvider;
+  maxOutputTokens?: 128 | 1024;
+  reasoningEffort?: "none" | "low";
   mode?: "pi" | "rules" | "magpie" | "jev";
   receipts?: Receipt[];
   attention?: GapCounts;
@@ -39,7 +41,8 @@ export interface Options {
 }
 
 export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", "Jules", "Ren", "Sol"],
-  receipts, attention, scriptedWait, provider, jevKey = process.env.TYPESAFE_API_KEY }: Options) {
+  receipts, attention, scriptedWait, provider, maxOutputTokens, reasoningEffort,
+  jevKey = mode === "jev" ? process.env.TYPESAFE_API_KEY : undefined }: Options) {
   if (scriptedWait && mode !== "pi") throw new Error("Scripted waits require the offline Pi fixture");
   if (order.length !== 5 || new Set(order).size !== 5) throw new Error("Expected five peers");
   const twoOwners = scenario === "cancelled" || scenario === "completed" || scenario === "unknown";
@@ -51,7 +54,7 @@ export async function simulate({ scenario, mode = "pi", order = ["Kai", "Mira", 
   }
   const calls: Receipt[] = [];
   const jev = mode === "jev" ? jevClassifier(jevKey!) : undefined;
-  const live = mode === "magpie" || jev ? await magpieEngine(undefined, undefined, provider) : undefined;
+  const live = mode === "magpie" || jev ? await magpieEngine(undefined, undefined, provider, maxOutputTokens, reasoningEffort) : undefined;
   // Only the host experiment stops as a group. Keep every request already
   // started in this round. A pending sibling has no completion flag yet.
   const allowEscalation = () => !calls.some(r => r.completed === false);

@@ -5,7 +5,7 @@ import { finding, prepareInspection, type CheckResult } from "../src/check-evide
 import { findingDeadlineMs, findingKey, type FindingPlan } from "./finding-metrics.ts";
 import { packet, queryArchive } from "./finding-trial.ts";
 import { compare, modelPriceMatches, sum } from "./metrics.ts";
-import { attentionDeadlineMs, completeAttention, plan, type AttentionRow } from "./mixed.ts";
+import { attentionDeadlineMs, completeAttention, plan, type AttentionPlan, type AttentionRow } from "./mixed.ts";
 
 type Delivery = { caseId: string; mode: AttentionRow["mode"]; result: CheckResult | null;
   launches: number; error: boolean; wallUs: number };
@@ -33,9 +33,9 @@ export function deliverDecision(row: AttentionRow, lookup = queryArchive): Deliv
   return { caseId, mode, result, launches, error, wallUs: Math.ceil((performance.now() - start) * 1000) };
 }
 
-export function decisionFindings(rows: AttentionRow[], outcomes: Delivery[], live: boolean, rate?: JevRate | null) {
-  const expected = plan(live);
-  const complete = completeAttention(rows, live);
+export function decisionFindings(rows: AttentionRow[], outcomes: Delivery[], kind: AttentionPlan, rate?: JevRate | null) {
+  const expected = plan(kind);
+  const complete = completeAttention(rows, kind);
   assert.ok(outcomes.length === rows.length && rows.length <= expected.length);
   const checked = rows.map((row, i) => {
     const { caseId, mode, actual, wallMs } = row;
@@ -71,7 +71,7 @@ export function decisionFindings(rows: AttentionRow[], outcomes: Delivery[], liv
       readsPerVerified: verified ? reads / verified : null, msPerVerified: verified ? timeUs / verified / 1000 : null }];
   }));
   const report = { lookupDeadlineMs: findingDeadlineMs, summary, outcomes };
-  if (!live) return report;
+  if (kind !== "paired") return report;
 
   // Equal counts can hide different missing citations. Reuse the same
   // call estimates for the paired comparison without another assessment.

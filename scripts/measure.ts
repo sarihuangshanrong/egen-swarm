@@ -6,11 +6,11 @@ import { compareHistory, runHistory } from "./history-comparison.ts";
 import { findingDeadlineMs } from "./finding-metrics.ts";
 import { decisionFindings, deliverDecision } from "./decision-findings.ts";
 import { simulate, type SimulationReport } from "../src/simulation.ts";
-import { jevClassifier, type Receipt } from "../src/inner-world.ts";
+import { evidencePolicy, jevClassifier, type Receipt } from "../src/inner-world.ts";
 import { routes } from "../src/magpie-routes.ts";
 import { defaultCompletionLimit, inspectRoute, MagpieError, magpieEngine } from "../src/magpie.ts";
 import { compareRelease, modelPriceMatches, reconcilePrices, summarize, usage } from "./metrics.ts";
-import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, mixed } from "./mixed.ts";
+import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, directPrices, mixed } from "./mixed.ts";
 import { outcome, verifiedRelease, releaseDeadlineMs } from "./release-attention.ts";
 import { ownerExperiments, owners } from "./two-owners.ts";
 import { transfer } from "./transfer.ts";
@@ -25,7 +25,7 @@ const offline = option === "--mixed-rules" || localOwners;
 const limits = new Map([
   ["--baseline", { pi: 24, jev: 0 }], ["--growth", { pi: 24, jev: 0 }],
   ["--paired", { pi: 48, jev: 24 }], ["--history", { pi: 48, jev: 24 }],
-  ["--mixed", { pi: 16, jev: 8 }],
+  ["--mixed-pi", { pi: 8, jev: 0 }], ["--mixed", { pi: 16, jev: 8 }],
 ]);
 const maximumRequests = limits.get(option ?? "");
 if (!option || (offline && flags.length) || (!offline && !maximumRequests)
@@ -35,13 +35,15 @@ if (!option || (offline && flags.length) || (!offline && !maximumRequests)
 }
 const requestLimits: { jev?: number; pi?: number } = {};
 const zcodeTransfer = option === "--growth" && flags.includes("--zcode");
+const calibrated = ["--baseline", "--paired", "--mixed", "--mixed-pi"].includes(option)
+  && flags.includes("--zcode") && flags.includes("--max-output=1024") && flags.includes("--effort=none");
 for (const flag of flags) {
-  if (zcodeTransfer && ["--max-output=1024", "--effort=low", "--effort=none"].includes(flag)) continue;
+  if ((zcodeTransfer || calibrated) && ["--max-output=1024", "--effort=low", "--effort=none"].includes(flag)) continue;
   if (flag === "--jev-pricing=typesafe" && maximumRequests?.jev) continue;
   if (flag === "--plan" || flag === "--zcode") continue;
   const match = /^--max-(jev|pi)=(0|[1-9][0-9]*)$/.exec(flag);
   if (!match || !Number.isSafeInteger(Number(match[2]))) {
-    console.error("Choose --plan, --zcode, --jev-pricing=typesafe, --max-jev=N or --max-pi=N. Only --growth --zcode accepts --max-output=1024 or --effort=low|none.");
+    console.error("Choose --plan, --zcode, --jev-pricing=typesafe, --max-jev=N or --max-pi=N. ZCode release and mixed trials accept --max-output=1024 and --effort=none together. Growth also allows low effort.");
     process.exit(1);
   }
   requestLimits[match[1] === "jev" ? "jev" : "pi"] = Number(match[2]);
@@ -57,7 +59,7 @@ const fits = !Object.keys(shortfall).length;
 const maxOutputTokens = flags.includes("--max-output=1024") ? 1024 : defaultCompletionLimit;
 const reasoningEffort = flags.includes("--effort=low") ? "low" : flags.includes("--effort=none") ? "none" : undefined;
 const budget = { ...(Object.keys(requestLimits).length && { requestLimits, shortfall }),
-  ...(option === "--growth" && { maxOutputTokens, reasoningEffort }) };
+  ...((option === "--growth" || calibrated) && { maxOutputTokens, reasoningEffort }) };
 if (!fits && !flags.includes("--plan")) {
   console.error(JSON.stringify({ experiment: option.slice(2), maximumRequests, ...budget,
     inference: "none", error: "Insufficient request allowance for the full comparison" }));
@@ -121,7 +123,7 @@ async function delivery() {
         const start = performance.now();
         let result: SimulationReport;
         try {
-          result = await simulate({ scenario, mode, provider, jevKey, receipts, order, attention });
+          result = await simulate({ scenario, mode, provider, maxOutputTokens, reasoningEffort, jevKey, receipts, order, attention });
         } catch (error) {
           if (!(error instanceof MagpieError)) throw error;
           console.error(error.message);
@@ -160,16 +162,17 @@ async function growth() {
 }
 
 async function attention() {
+  const kind = offline ? "controls" : option === "--mixed-pi" ? "pi" : "paired";
   const rows = await mixed(offline ? undefined : {
-    jev: jevClassifier(jevKey!), pi: await engine(),
+    pi: await engine(), ...(kind === "paired" && { jev: jevClassifier(jevKey!) }),
   });
   const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   return {
     ...(!offline && { meter }), deadlineMs: attentionDeadlineMs, ...tariff,
-    complete: completeAttention(trials, !offline),
-    prices: offline ? undefined : attentionPrices(trials, jevUsd),
-    findings: decisionFindings(trials, trials.map(row => deliverDecision(row)), !offline, jevUsd),
+    complete: completeAttention(trials, kind),
+    prices: offline ? undefined : kind === "pi" ? directPrices(trials) : attentionPrices(trials, jevUsd),
+    findings: decisionFindings(trials, trials.map(row => deliverDecision(row)), kind, jevUsd),
     summary: attentionSummary(trials), trials,
   };
 }
@@ -185,9 +188,10 @@ async function history() {
 const result = localOwners ? await owners(ownerMode)
   : option === "--history" ? await history()
   : option === "--growth" ? await growth()
-  : offline || option === "--mixed" ? await attention() : await delivery();
+  : offline || option === "--mixed" || option === "--mixed-pi" ? await attention() : await delivery();
 const simulated = process.env.EGEN_SIMULATED_INFERENCE === "1";
-const report = { started, ...budget, experiment: option.slice(2), inference: offline ? "none" : simulated ? "simulated" : "live",
+const report = { started, ...budget,
+  ...(["--baseline", "--paired", "--mixed", "--mixed-pi"].includes(option) && { evidencePolicy }), experiment: option.slice(2), inference: offline ? "none" : simulated ? "simulated" : "live",
   model: offline ? null : routes[provider].model,
   scope: localOwners ? "Synthetic release trials on macOS. Local clients, simulated runs and no model calls."
     : offline ? "Synthetic attention controls and local archive readings. No inference."

@@ -11,28 +11,28 @@ const recorded = () => JSON.parse(readFileSync("docs/evidence/2026-12-27-decisio
 test("ES-09: equal accuracy can hide missing findings or unnecessary launches", () => {
   const { trials, findings } = recorded();
   const { summary, outcomes } = findings;
-  assert.deepEqual(decisionFindings(trials, outcomes, false), findings);
+  assert.deepEqual(decisionFindings(trials, outcomes, "controls"), findings);
   assert.deepEqual(["wake-all", "fields", "rules"].map(name => {
     const group = summary[name]!;
     return [group.verified, group.missed, group.unnecessary, group.reads];
   }), [[8, 0, 4, 8], [4, 4, 0, 0], [8, 0, 0, 4]]);
-  assert.throws(() => decisionFindings(trials, outcomes.slice(1), false));
+  assert.throws(() => decisionFindings(trials, outcomes.slice(1), "controls"));
   const index = trials.findIndex(r => r.caseId === "A2" && r.mode === "rules");
   const row = outcomes[index]!;
   row.result!.snapshot = "000";
-  assert.equal(decisionFindings(trials, outcomes, false).summary.rules!.verified, 7);
+  assert.equal(decisionFindings(trials, outcomes, "controls").summary.rules!.verified, 7);
   outcomes[index] = deliverDecision(trials[index]!, () => { throw new Error("Archive unavailable"); });
-  const lost = decisionFindings(trials, outcomes, false).summary.rules!;
+  const lost = decisionFindings(trials, outcomes, "controls").summary.rules!;
   assert.deepEqual([lost.verified, lost.errors, lost.readsPerVerified], [7, 1, 4 / 7]);
   outcomes[index]!.launches = 2;
-  assert.throws(() => decisionFindings(trials, outcomes, false));
+  assert.throws(() => decisionFindings(trials, outcomes, "controls"));
 });
 
 test("ES-09: failed, late and escalated attempts stay in the price per cited answer", () => {
   const { findings } = recorded();
   // Synthetic prices and decisions test only the scorer. Reuse the local
   // citations to separate accounting errors from another archive execution.
-  const rows: AttentionRow[] = plan(true).map(({ caseId, mode, expected }) => {
+  const rows: AttentionRow[] = plan("paired").map(({ caseId, mode, expected }) => {
     const pi = mode === "magpie" || mode === "jev", jev = mode === "jev";
     return { caseId, mode, expected, actual: expected, wallMs: 1, incomplete: 0,
       jevCalls: Number(jev), piCalls: Number(pi), piTokens: null, jevTokens: null,
@@ -47,23 +47,23 @@ test("ES-09: failed, late and escalated attempts stay in the price per cited ans
   rows[late]!.wallMs = attentionDeadlineMs + 1;
   outcomes[late] = deliverDecision(rows[late]!, () => { throw new Error("Unexpected call"); });
   assert.equal(outcomes[late]!.launches, 0);
-  const scores = decisionFindings(rows, outcomes, true, 0.002).summary;
+  const scores = decisionFindings(rows, outcomes, "paired", 0.002).summary;
   assert.equal(scores.magpie!.usdPerVerified, 0.003);
   assert.equal(scores.jev!.usdPerVerified, 0.04 / 6);
   assert.equal(scores.jev!.reads, 3);
   assert.equal(scores.jev!.missed, 1);
   assert.equal(scores.jev!.errors, 1);
-  assert.equal(decisionFindings(rows, outcomes, true).summary.jev!.usdPerVerified, null);
+  assert.equal(decisionFindings(rows, outcomes, "paired").summary.jev!.usdPerVerified, null);
   rows[hybrid]!.piEstimatesUsd = [];
-  assert.equal(decisionFindings(rows, outcomes, true, 0.002).summary.jev!.usdPerVerified, null);
-  assert.equal(decisionFindings(rows.slice(0, -1), outcomes.slice(0, -1), true, 0.002).summary.magpie!.usdPerVerified, null);
+  assert.equal(decisionFindings(rows, outcomes, "paired", 0.002).summary.jev!.usdPerVerified, null);
+  assert.equal(decisionFindings(rows.slice(0, -1), outcomes.slice(0, -1), "paired", 0.002).summary.magpie!.usdPerVerified, null);
 });
 
 test("ES-03, ES-09: lower spend on a different set of answers cannot establish savings", () => {
   const { findings } = recorded();
   // Fictional amounts deliberately make the classifier cheaper. The
   // citations and missed answers come from the existing offline controls.
-  const rows: AttentionRow[] = plan(true).map(({ caseId, mode, expected }) => {
+  const rows: AttentionRow[] = plan("paired").map(({ caseId, mode, expected }) => {
     const pi = mode === "magpie", jev = mode === "jev";
     const actual = (pi && caseId === "A2") || (jev && caseId === "B1") ? "wait" : expected;
     return { caseId, mode, expected, actual, wallMs: 1, incomplete: 0,
@@ -75,7 +75,7 @@ test("ES-03, ES-09: lower spend on a different set of answers cannot establish s
       const control = actual === expected ? "rules" : actual === "wake" ? "wake-all" : "fields";
       return { ...findings.outcomes.find(o => o.mode === control && o.caseId === caseId)!, mode };
     });
-    const result = decisionFindings(input, deliveries, true, rate);
+    const result = decisionFindings(input, deliveries, "paired", rate);
     assert.ok("comparison" in result);
     return result;
   }

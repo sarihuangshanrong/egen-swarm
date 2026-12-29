@@ -189,10 +189,13 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
   const model = "zcode/GLM-5.3-Flash";
   const requests: string[] = [];
   let jev = 0;
+  const questions: string[] = [];
   t.mock.method(globalThis, "fetch", async (url: URL | string, init?: RequestInit) => {
     if (String(url).endsWith("/models")) return Response.json({ data: [{ id: model }] });
     if (String(url).endsWith("/systemone")) {
       jev++;
+      const { instructions, criteria } = JSON.parse(String(init?.body)).questions.attention;
+      questions.push(JSON.stringify({ instructions, criteria }));
       return Response.json({ id: "fake-jev-" + jev, usage: { input_tokens: 12, output_tokens: 3 },
         answers: { attention: { type: "choice", choice: "uncertain",
           probabilities: { wake: 0, wait: 0, uncertain: 1 }, confidence: 1 } } });
@@ -227,10 +230,14 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
     missed: trials.reduce((sum, r) => sum + r.attention.missed, 0), wallMs: trials.map(r => r.wallMs) }));
   assert.equal(jev, 16);
   assert.equal(requests.length, 32);
+  assert.equal(new Set(questions).size, 1);
+  assert.match(questions[0]!, /Never combine conditions/);
+  assert.doesNotMatch(questions[0]!, /Atlas|offline|run-/);
   assert.equal(prices.size, 32);
   for (const request of requests) {
     const body = JSON.parse(request);
     assert.equal(body.model, model);
+    assert.ok(body.messages[0].content.includes(questions[0]));
     assert.equal(body.max_tokens, 128);
     assert.equal(body.stream, true);
     assert.equal(body.tools, undefined);
@@ -254,7 +261,7 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
   writeFileSync(join(dir, "paired.json"), JSON.stringify({ ...common, experiment: "paired",
     deadlineMs: 30_000, rules: summarize(group("rules")), magpie: summarize(group("magpie")),
     hybrid: summarize(group("jev")), comparison, trials }));
-  const decisions = plan(true).map(({ caseId, mode, expected }) => {
+  const decisions = plan("paired").map(({ caseId, mode, expected }) => {
     const pi: Receipt = { backend: "remote", completed: true };
     const classifier: Receipt = { backend: "jev", completed: true };
     const calls = mode === "magpie" ? [pi] : mode === "jev" ? [classifier] : [];
@@ -262,14 +269,16 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
   });
   const mixed = { ...common, experiment: "mixed", deadlineMs: 15_000, trials: decisions, complete: true,
     summary: attentionSummary(decisions), prices: attentionPrices(decisions, tariff),
-    findings: decisionFindings(decisions, decisions.map(row => deliverDecision(row)), true, tariff) };
-  const check = (route: string, inference: string) => {
-    writeFileSync(join(dir, "mixed.json"), JSON.stringify({ ...mixed, model: route, inference }));
+    findings: decisionFindings(decisions, decisions.map(row => deliverDecision(row)), "paired", tariff) };
+  const check = (route: string, inference: string, settings = {}) => {
+    writeFileSync(join(dir, "mixed.json"), JSON.stringify({ ...mixed, model: route, inference, ...settings }));
     evidence(dir, "| 6 · Live collaboration · M1 | Verified |");
   };
   t.mock.method(console, "log", () => {});
   assert.throws(() => check(model, "fixture"), /Missing complete priced/);
   assert.throws(() => check("zhipu/glm-5.3-flash", "live"), /same Magpie route/);
+  assert.throws(() => check(model, "live", { evidencePolicy: "whole-record-v1" }), /same Magpie route/);
+  assert.throws(() => check(model, "live", { maxOutputTokens: 1024, reasoningEffort: "none" }), /same Magpie route/);
   assert.throws(() => check(model, "live"), /independent owner/);
   const { copyFileSync } = await import("node:fs");
   copyFileSync(join(import.meta.dirname, "../docs/evidence/2026-12-28-owner-field.json"), join(dir, "operators.json"));

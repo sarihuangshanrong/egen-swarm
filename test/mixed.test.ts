@@ -17,11 +17,11 @@ test("Swapping targets changes scope without changing the vocabulary or receipt 
     assert.notEqual(cases[i]!.expected, cases[i + 1]!.expected);
   }
   const rows = summarizeAttempts(await mixed());
-  assert.ok(completeAttention(rows, false));
-  assert.ok(!completeAttention(rows, true));
-  assert.ok(!completeAttention([...rows.slice(1), rows[0]!], false));
-  assert.ok(!completeAttention(rows.slice(1), false));
-  assert.ok(!completeAttention(rows.map(r => ({ ...r, expected: "wait" })), false));
+  assert.ok(completeAttention(rows, "controls"));
+  assert.ok(!completeAttention(rows, "paired"));
+  assert.ok(!completeAttention([...rows.slice(1), rows[0]!], "controls"));
+  assert.ok(!completeAttention(rows.slice(1), "controls"));
+  assert.ok(!completeAttention(rows.map(r => ({ ...r, expected: "wait" })), "controls"));
   const summary = attentionSummary(rows);
   assert.ok(summary["wake-all"] && summary.fields && summary.rules);
   assert.equal(summary["wake-all"].unnecessary, 4);
@@ -57,7 +57,7 @@ test("Only the public excerpt reaches either provider and an escalation costs bo
       return classifierInputs.length % 2 ? "uncertain" : "wait";
     },
   }));
-  assert.ok(completeAttention(rows, true));
+  assert.ok(completeAttention(rows, "paired"));
   assert.deepEqual(classifierInputs, cases.map(c => c.excerpt));
   assert.equal(piInputs.length, 12);
   assert.doesNotMatch(piInputs.join(""), /caseId|expected|A1|D2/);
@@ -76,7 +76,7 @@ test("An unavailable classifier ends the live matrix and preserves failed attemp
   assert.equal(rows.length, 5);
   assert.equal(rows.at(-1)!.incomplete, 1);
   assert.equal(rows.at(-1)!.estimatedModelUsd, null);
-  assert.ok(!completeAttention(rows, true));
+  assert.ok(!completeAttention(rows, "paired"));
 });
 
 test("An explicit live run checks Jev credentials before contacting Magpie", () => {
@@ -89,13 +89,13 @@ test("An explicit live run checks Jev credentials before contacting Magpie", () 
 
 test("A complete matrix can omit escalation costs. Incorrect and late decisions still cost money", async () => {
   const { plan, attentionPrices } = await import("../scripts/mixed.ts");
-  const rows: AttentionRow[] = plan(true).map(({ caseId, mode, expected }) => ({
+  const rows: AttentionRow[] = plan("paired").map(({ caseId, mode, expected }) => ({
     caseId, mode, expected, actual: expected, wallMs: 1, incomplete: 0,
     jevCalls: Number(mode === "jev"), piCalls: Number(mode === "magpie" || mode === "jev"),
     piEstimatesUsd: mode === "rules" ? [] : [0.006],
     piTokens: null, jevTokens: null, estimatedModelUsd: mode === "jev" ? 0.003 : mode === "magpie" ? 0.006 : 0,
   }));
-  assert.ok(completeAttention(rows, true));
+  assert.ok(completeAttention(rows, "paired"));
   const omitted = attentionPrices(rows, 0.003);
   assert.equal(omitted.priced, false);
   assert.equal(omitted.jev.usdPerCorrect, null);

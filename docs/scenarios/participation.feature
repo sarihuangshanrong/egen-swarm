@@ -349,3 +349,13 @@ Feature: Joining a space and deciding when to participate
     And the Pi charge is counted once
     And missing usage or an unresolved model version leaves the comparison unpriced
     And the public activity contains no provider identifier or billing detail
+
+  @ES-03 @ES-09 @ES-21
+  Scenario: Tell a justified wait from a missed check
+    Given a requester needs offline launch on Atlas 8 for ARM
+    And one packet covers that combination while another only covers Atlas 8 for x86 and Atlas 7 for ARM
+    When the owner measures direct Pi with no Jev permission
+    Then waiting on the first packet can preserve an exact citation without another read
+    And waiting on the second packet leaves the answer unsupported
+    And the report keeps missed checks and unnecessary reads separate
+    And neither an interrupted run nor a direct control can prove savings against Jev

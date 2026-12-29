@@ -1,6 +1,7 @@
 import { deviceProtocol } from "../src/owner-device.ts";
 import { ownerAgent, type Device } from "./device-runtime.ts";
 import { summarizeOutcomes } from "./owner-observations.ts";
+import { attentionReview } from "./attention-review.ts";
 import { reviewWriting } from "./writing.ts";
 import { portraits } from "../web/portraits.ts";
 import { createHash, randomBytes } from "node:crypto";
@@ -27,6 +28,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   const decision = read("web/decision.ts").toString();
   const decisionStyle = read("web/decision.css").toString();
   const examples = snapshot ? { snapshot: summarizeOutcomes([snapshot.report]).trials } : {
+    attention: attentionReview(read),
     writing: ["forward", "reverse", "verdict-stop", "review-stop", "initial"].map((name, i) => {
       const record = reviewWriting(JSON.parse(read("docs/evidence/2026-12-29-writing-" + name + ".json").toString()));
       if (record.inference !== "live" || record.trials.length !== 1) throw new Error("Expected one live exercise");

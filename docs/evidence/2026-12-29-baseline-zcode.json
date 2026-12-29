@@ -1,0 +1,315 @@
+{
+  "started": "2026-12-29T04:59:45.775Z",
+  "requestLimits": {
+    "pi": 24,
+    "jev": 0
+  },
+  "shortfall": {},
+  "maxOutputTokens": 1024,
+  "reasoningEffort": "none",
+  "experiment": "baseline",
+  "inference": "live",
+  "model": "zcode/GLM-5.3-Flash",
+  "scope": "Synthetic tasks with live inference. Model estimates only. No invoice, labor or infrastructure costs.",
+  "meter": {
+    "attempts": 16,
+    "matched": 16,
+    "reads": 1,
+    "elapsedMs": 1131
+  },
+  "deadlineMs": 30000,
+  "jevUsdPerRequest": null,
+  "rules": {
+    "attempted": 6,
+    "verified": 6,
+    "failed": 0,
+    "piCalls": 0,
+    "jevCalls": 0,
+    "piTokens": 0,
+    "jevTokens": 0,
+    "incomplete": 0,
+    "estimatedModelUsd": 0,
+    "usdPerVerified": 0,
+    "msPerVerified": 4.166666666666667,
+    "attention": {
+      "assessed": 16,
+      "missed": 0,
+      "uncertain": 0
+    },
+    "meanMs": 4,
+    "p95Ms": 6
+  },
+  "magpie": {
+    "attempted": 6,
+    "verified": 6,
+    "failed": 0,
+    "piCalls": 16,
+    "jevCalls": 0,
+    "piTokens": 1657,
+    "jevTokens": 0,
+    "incomplete": 0,
+    "estimatedModelUsd": 0.000296,
+    "usdPerVerified": 0.00004933333333333333,
+    "msPerVerified": 1468.3333333333333,
+    "attention": {
+      "assessed": 16,
+      "missed": 3,
+      "uncertain": 1
+    },
+    "meanMs": 1468,
+    "p95Ms": 2419
+  },
+  "hybrid": null,
+  "comparison": {
+    "estimatedModelSavingsPct": null,
+    "reasons": [
+      "Jev was not measured"
+    ]
+  },
+  "trials": [
+    {
+      "caseId": "single-forward",
+      "mode": "rules",
+      "verified": true,
+      "wallMs": 4,
+      "executions": 2,
+      "attention": {
+        "assessed": 2,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "single-forward",
+      "mode": "magpie",
+      "verified": true,
+      "wallMs": 1147,
+      "executions": 2,
+      "attention": {
+        "assessed": 2,
+        "missed": 1,
+        "uncertain": 1
+      },
+      "piEstimatesUsd": [
+        0.000019,
+        0.000021
+      ],
+      "piCalls": 2,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 214,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.00004
+    },
+    {
+      "caseId": "single-reverse",
+      "mode": "magpie",
+      "verified": true,
+      "wallMs": 1087,
+      "executions": 2,
+      "attention": {
+        "assessed": 2,
+        "missed": 1,
+        "uncertain": 0
+      },
+      "piEstimatesUsd": [
+        0.000016,
+        0.000014
+      ],
+      "piCalls": 2,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 190,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.00003
+    },
+    {
+      "caseId": "single-reverse",
+      "mode": "rules",
+      "verified": true,
+      "wallMs": 4,
+      "executions": 2,
+      "attention": {
+        "assessed": 2,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "open-forward",
+      "mode": "rules",
+      "verified": true,
+      "wallMs": 4,
+      "executions": 2,
+      "attention": {
+        "assessed": 4,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "open-forward",
+      "mode": "magpie",
+      "verified": true,
+      "wallMs": 1754,
+      "executions": 2,
+      "attention": {
+        "assessed": 4,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piEstimatesUsd": [
+        0.000016,
+        0.000017,
+        0.000023,
+        0.000017
+      ],
+      "piCalls": 4,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 411,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000073
+    },
+    {
+      "caseId": "open-reverse",
+      "mode": "magpie",
+      "verified": true,
+      "wallMs": 2419,
+      "executions": 2,
+      "attention": {
+        "assessed": 4,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piEstimatesUsd": [
+        0.000019,
+        0.000023,
+        0.000018,
+        0.000023
+      ],
+      "piCalls": 4,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 436,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000083
+    },
+    {
+      "caseId": "open-reverse",
+      "mode": "rules",
+      "verified": true,
+      "wallMs": 3,
+      "executions": 2,
+      "attention": {
+        "assessed": 4,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "reminders-forward",
+      "mode": "rules",
+      "verified": true,
+      "wallMs": 4,
+      "executions": 2,
+      "attention": {
+        "assessed": 2,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    },
+    {
+      "caseId": "reminders-forward",
+      "mode": "magpie",
+      "verified": true,
+      "wallMs": 1098,
+      "executions": 2,
+      "attention": {
+        "assessed": 2,
+        "missed": 1,
+        "uncertain": 0
+      },
+      "piEstimatesUsd": [
+        0.000022,
+        0.000015
+      ],
+      "piCalls": 2,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 207,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000037
+    },
+    {
+      "caseId": "reminders-reverse",
+      "mode": "magpie",
+      "verified": true,
+      "wallMs": 1305,
+      "executions": 2,
+      "attention": {
+        "assessed": 2,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piEstimatesUsd": [
+        0.000017,
+        0.000016
+      ],
+      "piCalls": 2,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 199,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0.000033
+    },
+    {
+      "caseId": "reminders-reverse",
+      "mode": "rules",
+      "verified": true,
+      "wallMs": 6,
+      "executions": 2,
+      "attention": {
+        "assessed": 2,
+        "missed": 0,
+        "uncertain": 0
+      },
+      "piCalls": 0,
+      "jevCalls": 0,
+      "incomplete": 0,
+      "piTokens": 0,
+      "jevTokens": 0,
+      "estimatedModelUsd": 0
+    }
+  ]
+}

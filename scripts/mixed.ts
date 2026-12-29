@@ -29,9 +29,10 @@ export const cases = catalog.map(([caseId, expected, operation, revision, target
 const controls = ["wake-all", "fields", "rules"] as const;
 const routes = [...controls, "magpie", "jev"] as const;
 type Mode = typeof routes[number];
-export function plan(live: boolean) {
+export type AttentionPlan = "controls" | "pi" | "paired";
+export function plan(kind: AttentionPlan) {
   return cases.flatMap((item, i) => {
-    const modes: Mode[] = live ? [...routes] : [...controls];
+    const modes: Mode[] = kind === "paired" ? [...routes] : kind === "pi" ? [...controls, "magpie"] : [...controls];
     return (i % 2 ? modes.reverse() : modes).map(mode => ({ ...item, mode }));
   });
 }
@@ -47,14 +48,14 @@ export function controlDecision(excerpt: string, mode: typeof controls[number]):
     ? "wait" : "wake";
 }
 
-export async function mixed(live?: { pi: PiEngine; jev: Classifier }) {
+export async function mixed(live?: { pi: PiEngine; jev?: Classifier }) {
   const rows = [];
-  for (const { caseId, mode, expected, excerpt } of plan(!!live)) {
+  for (const { caseId, mode, expected, excerpt } of plan(live?.jev ? "paired" : live ? "pi" : "controls")) {
     const receipts: Receipt[] = [];
     const memory = new AgentMemory(":memory:", { owner: "Ada", agent: "Ren", space: "release", membership: "m1" });
     try {
       const { member } = new Space("Ada", new Sandbox()).join("Ren", {
-        actions: [], runs: 0, modelCalls: 2, backends: ["remote", "jev"],
+        actions: [], runs: 0, modelCalls: live?.jev ? 2 : 1, backends: live?.jev ? ["remote", "jev"] : ["remote"],
       });
       const inner = new InnerWorld(memory, {
         pi: live?.pi, jev: mode === "jev" ? live?.jev : undefined, timeoutMs: attentionDeadlineMs,
@@ -93,8 +94,8 @@ export function attentionSummary(trials: AttentionRow[]) {
   }));
 }
 
-export function completeAttention(rows: AttentionRow[], live: boolean) {
-  const expected = plan(live);
+export function completeAttention(rows: AttentionRow[], kind: AttentionPlan) {
+  const expected = plan(kind);
   return rows.length === expected.length && rows.every((r, i) => {
     const target = expected[i]!;
     if (target.mode !== r.mode || target.caseId !== r.caseId || target.expected !== r.expected || r.incomplete !== 0) return false;
@@ -104,15 +105,25 @@ export function completeAttention(rows: AttentionRow[], live: boolean) {
 }
 
 // Response coverage, cost attribution and decision quality are separate questions.
-export function attentionPrices(rows: AttentionRow[], jevUsd?: JevRate | null) {
-  const complete = completeAttention(rows, true);
-  function price(mode: "magpie" | "jev" | "rules") {
+function priceFor(rows: AttentionRow[], kind: AttentionPlan, jevUsd?: JevRate | null) {
+  const complete = completeAttention(rows, kind);
+  return function price(mode: "magpie" | "jev" | "rules") {
     const group = rows.filter(r => r.mode === mode);
     const known = complete && group.every(r => modelPriceMatches(r, jevUsd));
     const cost = known ? sum(group.map(r => r.estimatedModelUsd)) : null;
     const correct = group.filter(r => r.actual === r.expected && r.wallMs <= attentionDeadlineMs).length;
     return { priced: cost !== null, usdPerCorrect: cost !== null && correct ? cost / correct : null };
-  }
+  };
+}
+
+export function directPrices(rows: AttentionRow[]) {
+  const price = priceFor(rows, "pi");
+  const rules = price("rules"), magpie = price("magpie");
+  return { priced: rules.priced && magpie.priced, rules, magpie };
+}
+
+export function attentionPrices(rows: AttentionRow[], jevUsd?: JevRate | null) {
+  const price = priceFor(rows, "paired", jevUsd);
   const rules = price("rules"), magpie = price("magpie"), jev = price("jev");
   return { priced: rules.priced && magpie.priced && jev.priced, rules, magpie, jev };
 }

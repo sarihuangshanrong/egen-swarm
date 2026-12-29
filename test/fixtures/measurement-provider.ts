@@ -27,7 +27,7 @@ globalThis.fetch = async (input, init) => {
   }
   if (url === "http://127.0.0.1:1/v1/chat/completions") {
     calls.push("pi");
-    const effort = fault === "low" || fault === "none" ? fault : undefined;
+    const effort = fault === "direct-fifth" ? "none" : fault === "low" || fault === "none" ? fault : undefined;
     const limitTest = fault === "needs-129" || fault === "short-fifth" || !!effort;
     if (fault === "meter" || limitTest) writeFileSync("sent.json", JSON.stringify(calls));
     const body = limitTest && JSON.parse(String(init?.body));
@@ -36,7 +36,7 @@ globalThis.fetch = async (input, init) => {
       throw new Error("Unexpected transfer options");
     }
     const limit = body.max_tokens;
-    const capped = limitTest && (limit < 129 || (fault === "short-fifth" && calls.length === 5));
+    const capped = limitTest && (limit < 129 || ((fault === "short-fifth" || fault === "direct-fifth") && calls.length === 5));
     const truncated = capped || fault === "truncated" || fault === "truncate-at-" + calls.length
       || (fault === "escalation" && calls.includes("jev"));
     const choices = [{ index: 0, delta: { role: "assistant", content: fault === "maximum" ? "wait" : "wake" }, finish_reason: truncated ? "length" : "stop" }];

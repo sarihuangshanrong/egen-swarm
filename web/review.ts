@@ -1,3 +1,4 @@
+import type { attentionReview } from "../scripts/attention-review.ts";
 import type { WritingTrial } from "../scripts/writing.ts";
 import { releaseDecision } from "./decision.ts";
 import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
@@ -34,7 +35,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 }
 
 const snapshot = document.body.dataset.snapshot;
-let chinese = snapshot ? snapshot === "zh" : location.hash ? /^#zh(-(interruptions|zcode|writing))?$/.test(location.hash) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : location.hash ? /^#zh(-(interruptions|zcode|writing|attention))?$/.test(location.hash) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -410,7 +411,77 @@ function showWriting(trials: WritingTrial[]) {
   draw(selected);
 }
 
-let writing = false, selected = 0;
+function showAttention(data: ReturnType<typeof attentionReview>) {
+  const parent = get("story");
+  parent.hidden = false;
+  const tabs = append(parent, "div", "", "choices");
+  const heading = append(parent, "h2");
+  const content = append(parent, "div", "", "pairs");
+  content.setAttribute("aria-live", "polite");
+  const topics = [
+    tr("Offline launch", "离线启动"), tr("Full restore", "完整恢复"),
+    tr("Keyboard navigation", "键盘操作"), tr("PDF export", "导出 PDF"),
+  ];
+  const requests = [
+    tr("Can I start Atlas 8 offline on ARM?", "Atlas 8 在 ARM 设备上能离线启动吗？"),
+    tr("Can I restore a full snapshot in Cedar 5?", "Cedar 5 能恢复完整快照吗？"),
+    tr("Can I navigate Flora 3 in French using the keyboard?", "Flora 3 的法语界面能用键盘操作吗？"),
+    tr("Can Harbor 7 export a PDF?", "Harbor 7 可以导出 PDF 吗？"),
+  ];
+  const buttons = topics.map((topic, i) => {
+    const button = append(tabs, "button", topic);
+    button.onclick = () => draw(i);
+    return button;
+  });
+  const targets: Record<string, string> = { French: "法语", English: "英语", "full snapshot": "完整快照", "partial snapshot": "部分快照" };
+  function draw(i: number) {
+    selected = i;
+    buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(n === i)));
+    heading.textContent = requests[i]!;
+    content.replaceChildren();
+    for (const item of data.questions.slice(i * 2, i * 2 + 2)) {
+      const { required, records, attempts } = item;
+      const matches = (r: typeof records[number]) => r.revision === required.revision && r.target === required.target;
+      const covered = records.some(matches);
+      const card = append(content, "article");
+      append(card, "small", covered ? tr("CASE A · ALREADY TESTED", "示例 A · 已有对应测试") : tr("CASE B · EXACT TEST MISSING", "示例 B · 缺少这组测试"));
+      for (const r of records) {
+        const target = chinese ? targets[r.target] ?? r.target : r.target;
+        const line = append(card, "p", r.revision + " · " + target + tr(" passed", " 通过"), matches(r) ? "exact" : "");
+        append(line, "code", r.source);
+      }
+      for (const [n, a] of attempts.entries()) {
+        const row = append(card, "section");
+        row.dataset.attempt = String(n);
+        const verdict = a.status === "passed"
+          ? [tr("Started offline", "离线启动成功"), tr("Full snapshot restored", "完整快照恢复成功"),
+            tr("Keyboard navigation worked", "键盘操作成功"), tr("PDF exported", "PDF 导出成功")][i]
+          : a.status === "failed" ? [tr("Offline launch failed", "离线启动失败"), tr("Restore failed", "恢复失败"),
+            tr("Keyboard navigation failed", "键盘操作失败"), tr("Export failed", "导出失败")][i]
+          : tr("No supported answer", "未给出有依据的答案");
+        append(row, "small", n ? tr("RETEST · EXPLICIT CRITERIA", "复测 · 说明判断条件") : tr("FIRST RUN", "初测"));
+        append(row, "strong", verdict, a.status === "passed" ? "exact" : "caution");
+        if (a.source) append(row, "code", a.source);
+        const action = a.actual === "uncertain" ? tr("Ren gave no clear decision. No lookup ran.", "Ren 没给出明确判断，未查档。")
+          : a.actual === "wait" ? tr("Ren waited. The existing result was reused.", "Ren 选择等待，直接引用现有结果。")
+          : covered ? tr("Ren requested a lookup. It repeated a covered check.", "Ren 选择查档，已有记录足以回答，多查了 1 次。")
+          : tr("Ren requested a lookup. The local archive supplied the missing result.", "Ren 选择查档，本地档案补上了缺失的结果。");
+        append(row, "p", action);
+      }
+    }
+  }
+  draw(selected);
+  const note = append(parent, "div", "", "insight");
+  append(note, "p", tr("Ren chose whether to look up a result. A local replay used a synthetic archive. Check the keyboard example for an answer lost on the second run.",
+    "Ren 选择是否查档，回放程序用模拟档案核对结果。切到「键盘操作」可以看到，复测时有条原本答对的问题没得到答复。"));
+  for (const [i, run] of data.totals.entries()) {
+    append(note, "p", (i ? tr("Retest", "复测") : tr("First run", "初测")) + " · " + run.verified +
+      tr("/8 cited answers · ", "/8 份答案有依据 · ") + run.reads + tr(" lookups · 8 model calls · estimated total $", " 次查档 · 8 次模型请求 · 总估算 $") + run.usd);
+  }
+}
+
+let walkthrough: "writing" | "attention" | undefined;
+let selected = 0;
 let current: Review | undefined;
 let revision = 0;
 let state: "empty" | "loading" | "invalid" | "ready" = "empty";
@@ -419,9 +490,12 @@ function paint() {
   get("language").textContent = chinese ? "EN" : "中文";
   get("offline").textContent = tr("Local only", "仅本机");
   const single = current?.kind === "rooms" && current.count === 1;
-  const recorded = writing || current?.kind === "zcode" || single;
+  const writing = walkthrough === "writing";
+  const attention = walkthrough === "attention";
+  const recorded = !!walkthrough || current?.kind === "zcode" || single;
   document.body.classList.toggle("recorded", recorded);
-  get("eyebrow").textContent = single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
+  document.querySelector(".art")!.classList.toggle("solo", attention);
+  get("eyebrow").textContent = single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
     ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
   const tools = document.querySelector(".actions")!;
   get("groups").before(get("source").parentElement!);
@@ -429,10 +503,13 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = single
+  get("guide").textContent = attention
+    ? tr("Two independent examples ask the same question. On the second run, Ren had to match all conditions in one record.",
+      "同一个问题，两组独立的模拟记录。复测时要求 Ren 确认同一条记录满足全部条件。")
+    : single
     ? tr("Can new users launch the app offline? Follow the contributions recorded when the room was saved.",
       "新用户能直接离线启动应用吗？这里显示保存时的分工和结果。")
     : writing
@@ -449,6 +526,8 @@ function paint() {
   get("choose").textContent = tr("Open JSON files", "选择 JSON 记录");
   get("writing").textContent = tr("Read the agents’ drafts", "看智能体原稿");
   get("writing").hidden = writing;
+  get("attention").textContent = tr("When should Ren check again?", "看 Ren 何时需要查档");
+  get("attention").hidden = attention;
   get("zcode").textContent = tr("ZCode volunteering · fixed script", "ZCode 认领实测 · 固定文稿");
   get("zcode").hidden = current?.kind === "zcode";
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
@@ -468,10 +547,11 @@ function paint() {
     "Could not verify these records. Check the file types, size, totals and original review. No results retained.",
     "记录未通过核对。请检查文件类型、大小、汇总和原始评审。旧结果已清空。")
     : state === "loading" ? tr("Checking files…", "正在核对文件…") : "";
-  get("results").hidden = !current && !writing;
-  get("source").parentElement!.hidden = writing;
+  get("results").hidden = !current && !walkthrough;
+  get("source").parentElement!.hidden = !!walkthrough;
   get("groups").replaceChildren();
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
+  if (attention) return showAttention(JSON.parse(get("fixtures").textContent!).attention);
   if (writing) return showWriting(JSON.parse(get("fixtures").textContent!).writing);
   if (!current) return;
   const data = current;
@@ -524,7 +604,7 @@ function paint() {
 
 async function openRecords(source: File[] | Example | "snapshot") {
   const request = ++revision;
-  writing = false;
+  walkthrough = undefined;
   current = undefined;
   state = "loading";
   paint();
@@ -545,20 +625,21 @@ async function openRecords(source: File[] | Example | "snapshot") {
 }
 get("language").onclick = () => { chinese = !chinese; paint(); };
 get("choose").onclick = () => input.click();
-function openWriting() {
+function openWalkthrough(kind: "writing" | "attention") {
   revision++;
   current = undefined;
-  writing = true;
+  walkthrough = kind;
   selected = 0;
   state = "ready";
   paint();
 }
-get("writing").onclick = openWriting;
+get("writing").onclick = () => openWalkthrough("writing");
+get("attention").onclick = () => openWalkthrough("attention");
 get("zcode").onclick = () => void openRecords("zcode");
 get("example").onclick = () => void openRecords("example");
 get("interruptions").onclick = () => void openRecords("interruptions");
 function clearReview() {
-  writing = false;
+  walkthrough = undefined;
   revision++;
   input.value = "";
   current = undefined;
@@ -579,4 +660,4 @@ if (snapshot) {
   void openRecords("snapshot");
 } else if (/^#(zh|en)-interruptions$/.test(location.hash)) void openRecords("interruptions");
 else if (/^#(zh|en)-zcode$/.test(location.hash)) void openRecords("zcode");
-else openWriting();
+else openWalkthrough(/^#(zh|en)-attention$/.test(location.hash) ? "attention" : "writing");

@@ -45,8 +45,9 @@ import { ownerResults as continuityResults } from "./owner-continuity-metrics.ts
 import { reviewWriting } from "./writing.ts";
 import { reviewedField } from "./owner-field.ts";
 import { limitMs, ownerExperiments, ownerResults } from "./two-owners.ts";
-import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, plan, type AttentionRow } from "./mixed.ts";
+import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, directPrices, plan, type AttentionRow } from "./mixed.ts";
 
+import { evidencePolicy } from "../src/inner-world.ts";
 import { routes } from "../src/magpie-routes.ts";
 
 type Run = Delivery & { mode: string };
@@ -95,6 +96,24 @@ export function evidence(root: string, roadmap: string) {
     } else if (rate != null) {
       assert.equal(typeof rate, "number");
       comparisonRoute = JSON.stringify([data.model, rate]);
+    }
+    const calibrated = ["mixed", "mixed-pi", "paired", "baseline"].includes(data.experiment)
+      && (data.maxOutputTokens !== undefined || data.reasoningEffort !== undefined);
+    if (data.evidencePolicy !== undefined) {
+      assert.equal(data.evidencePolicy, evidencePolicy);
+      if (comparisonRoute) comparisonRoute = JSON.stringify([comparisonRoute, data.evidencePolicy]);
+    }
+    if (calibrated) {
+      assert.deepEqual([data.model, data.maxOutputTokens, data.reasoningEffort], [routes.zcode.model, 1024, "none"]);
+      if (comparisonRoute) comparisonRoute = JSON.stringify([comparisonRoute, data.maxOutputTokens, data.reasoningEffort]);
+    }
+    if (data.experiment === "mixed-pi" || (calibrated && data.experiment === "baseline")) {
+      assert.ok(data.meter && (metered || data.inference === "simulated"));
+      assert.equal(rate, null);
+      assert.equal(data.trials.some((r: Delivery) => r.jevCalls !== 0 || r.jevTokens !== 0 || r.jevInputs), false);
+      for (const row of data.trials as Delivery[]) {
+        if (row.estimatedModelUsd !== null) assert.ok(modelPriceMatches(row), "Invalid Pi estimate");
+      }
     }
     if (data.meter !== undefined) {
       const rows: Delivery[] = data.trials;
@@ -548,10 +567,10 @@ export function evidence(root: string, roadmap: string) {
         summary.deniedReads, "peer reads denied", summary.complete ? "" : "· incomplete");
       continue;
     }
-    if (data.experiment === "mixed-rules" || data.experiment === "mixed") {
-      const live = data.experiment === "mixed";
+    if (["mixed-rules", "mixed", "mixed-pi"].includes(data.experiment)) {
+      const kind = data.experiment === "mixed-pi" ? "pi" : data.experiment === "mixed" ? "paired" : "controls";
       const rows: AttentionRow[] = data.trials;
-      const planned = plan(live);
+      const planned = plan(kind);
       assert.equal(data.deadlineMs, attentionDeadlineMs);
       assert.ok(rows.length > 0 && rows.length <= planned.length);
       for (const [i, r] of rows.entries()) {
@@ -563,10 +582,10 @@ export function evidence(root: string, roadmap: string) {
           assert.deepEqual([r.piCalls, r.jevCalls, r.incomplete, r.estimatedModelUsd], [0, 0, 0, 0]);
         }
       }
-      assert.equal(data.complete, completeAttention(rows, live));
+      assert.equal(data.complete, completeAttention(rows, kind));
       assert.deepEqual(data.summary, attentionSummary(rows));
       if (data.findings) {
-        const findings = decisionFindings(rows, data.findings.outcomes, live, rate);
+        const findings = decisionFindings(rows, data.findings.outcomes, kind, rate);
         assert.deepEqual(data.findings, findings);
         if ("comparison" in findings) {
           const { reasons, estimatedModelSavingsPct } = findings.comparison;
@@ -577,7 +596,12 @@ export function evidence(root: string, roadmap: string) {
           + "/" + item.attempted + " cited (" + item.reads + " reads, estimated USD/finding "
           + (item.usdPerVerified ?? "unknown") + ")").join(" · "));
       }
-      if (live) {
+      if (kind === "pi") {
+        assert.ok(data.findings);
+        const prices = directPrices(rows);
+        assert.deepEqual(data.prices, prices);
+        console.log(file, "Direct Pi only · estimated USD per correct on-time judgment", prices.magpie.usdPerCorrect ?? "unknown");
+      } else if (kind === "paired") {
         const prices = attentionPrices(rows, rate);
         assert.deepEqual(data.prices, prices);
         if (metered && comparisonRoute && data.complete && prices.priced && data.findings && ["rules", "magpie", "jev"].every(mode =>
@@ -638,6 +662,20 @@ export function evidence(root: string, roadmap: string) {
     }
     assert.ok(["paired", "baseline"].includes(data.experiment));
     const rows: Run[] = data.trials;
+    if (calibrated && data.experiment === "baseline") {
+      const order = ["single", "open", "reminders"].flatMap(name =>
+        ["forward", "reverse"].flatMap(direction =>
+          (direction === "forward" ? ["rules", "magpie"] : ["magpie", "rules"])
+            .map(mode => [name + "-" + direction, mode])));
+      assert.ok(rows.length && rows.length <= order.length);
+      for (const [i, row] of rows.entries()) {
+        assert.deepEqual([row.caseId, row.mode], order[i]);
+        if (row.verified) assert.ok(row.executions === 2 && row.wallMs <= data.deadlineMs && !row.incomplete);
+        if (row.mode === "rules") assert.equal(row.piCalls, 0);
+        else if (row.verified) assert.equal(row.piCalls, row.attention?.assessed);
+        if (row.incomplete) assert.equal(i, rows.length - 1);
+      }
+    }
     const arm = (mode: string) => rows.filter(r => r.mode === mode);
     const matched = !releaseGaps(arm("rules"), arm("magpie"), arm("jev")).length;
     assert.deepEqual(summarize(arm("rules")), data.rules);

@@ -947,6 +947,24 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     await page.locator("#language").press("Enter");
     assert.equal(await page.locator(".stops button[aria-pressed=true]").count(), 1);
     await page.locator("#language").press("Enter");
+    await page.locator("#attention").press("Enter");
+    const cards = page.locator(".pairs article");
+    assert.equal(await cards.count(), 2);
+    assert.match(await cards.first().innerText(), /public-1.*(repeated|多查).*public-1.*(waited|等待)/s);
+    assert.match(await cards.last().innerText(), /x86.*Atlas 7.*(failed|失败).*run-102/s);
+    assert.match(await page.innerText(".insight"), /5\/8.*0\.000183.*7\/8.*0\.000323/s);
+    for (const [i, source] of ["run-102", "run-103", "run-105", "run-108"].entries()) {
+      await page.locator(".choices button").nth(i).press("Enter");
+      assert.ok((await cards.allInnerTexts()).join(" ").includes(source));
+      assert.ok(await fits());
+      if (i === 2) {
+        await page.locator("#language").press("Enter");
+        const last = cards.last().locator("section").last();
+        assert.match(await last.innerText(), /No supported answer|未给出有依据的答案/);
+        assert.doesNotMatch(await last.innerText(), /public-1|failed|失败/);
+        await page.locator("#language").press("Enter");
+      }
+    }
     await page.locator("#example").press("Enter");
     await page.waitForSelector("[data-example=true]");
     assert.equal(await page.locator("[data-example=true]").count(), 1);
