@@ -1125,7 +1125,17 @@ Retest The [device return](evidence/README.md#can-a-disconnected-signer-review-a
 
 Gap One overlapping simulation timed out before acceptance. Its cause and the two earlier archive failures remain unknown. Scripted decisions cannot establish independent owner agreement or live cost.
 
-Next Verify both offline archives and the shared comparison after the device review change. Then test a missing receipt while the signer's own folder still looks connected.
+Retest The [device review archives](evidence/README.md#can-the-device-review-be-reproduced-offline) reproduced 575 acceptance checks, four rollback checks and the same ten-case comparisons on both runtimes.
+
+Observed Neither viewport linked a simulated challenge to the public draft it concerned. The direct entry started at the opening question.
+
+Decision Pause at the objection when entering from the disagreement link. Draw the connection and let the visitor rewind using the quoted statement. Keep the original full replay.
+
+Retest The [public reply checks](evidence/README.md#can-a-visitor-trace-a-public-reply-on-the-map) passed in both languages including inspection after revision and a silent member. A pairing still interrupted the viewer without granting access.
+
+Gap The viewer covers two public simulations. Live agreement, Jev access and measured pricing remain outstanding.
+
+Next Verify the public reply viewer on both runtimes. Test a missing receipt while the signer's own folder still looks connected.
 
 ## Stage 7 · Continuity
 

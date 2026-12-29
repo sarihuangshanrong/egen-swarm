@@ -773,7 +773,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #theater{width:min(900px,96vw);max-width:96vw;max-height:96dvh;padding:0;overflow:auto;background:#0a1222;border-color:#3b5675}
 #theater>.row,.narration{padding:18px 26px}
 #theater>.row:first-child{background:linear-gradient(105deg,#122638,#10172c);border-bottom:1px solid #283752}
-#stageMap{position:relative;height:clamp(300px,49dvh,560px);isolation:isolate;container-type:size}
+#stageMap{position:relative;height:clamp(260px,calc(49dvh - 54px),506px);isolation:isolate;container-type:size}
 #stageField{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 #cast button{position:absolute;transform:translate(-50%,-50%);flex-direction:column;gap:6px;line-height:1.1;padding:0;letter-spacing:.025em;color:#cdd9ef;background:none;text-shadow:0 2px 8px #080d17}
 #cast .avatar{width:clamp(49px,min(13cqw,18cqh),105px);height:auto;aspect-ratio:1;transition:box-shadow .2s,transform .2s;box-shadow:0 0 30px color-mix(in srgb,var(--tint) 14%,transparent)}
@@ -782,7 +782,15 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #cast button[aria-pressed=true] .avatar{outline:2px solid var(--tint);outline-offset:4px}
 #cast :is(.speaking,:hover,:focus-visible) .avatar{transform:translateY(-3px) scale(1.09);border-color:currentColor;box-shadow:0 0 42px color-mix(in srgb,currentColor 52%,transparent)}
 #cast .speaking .avatar:before{border:2px solid var(--tint);border-inline-color:transparent;transform:rotate(-35deg)}
-#inspectHint{position:absolute;bottom:4%;left:5%;width:90%;color:#aabcdf;font-size:12px;text-align:center}
+#exchange,#exchange svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#exchange{filter:drop-shadow(0 0 5px var(--source))}
+#replyArc{stroke-width:2.5}
+#exchange use{stroke-dasharray:1 6;stroke-linecap:round;stroke-width:1.3}
+#theater .context{min-height:54px;display:grid;place-items:center;padding:4px 14px 6px;background:#080e1a}
+#inspectHint{color:#aabcdf;font-size:12px;text-align:center}
+#priorAction{padding:7px 14px;min-height:42px;gap:10px;text-align:left;font-size:14px;color:#e1ecfc;background:color-mix(in srgb,var(--source) 8%,#091324);border-color:color-mix(in srgb,var(--source) 35%,transparent)}
+#priorAction strong,#priorAction .ico{color:var(--source)}
+#priorAction:hover{border-color:var(--source)}
 .narration{border-top:1px solid #2f415c;background:linear-gradient(110deg,#142337,#131b30)}
 .narration p{margin-top:6px;font-size:17px;color:#f4f7ff;min-height:3.04em}
 #verdict{font:12px ui-monospace,monospace;color:#a9c7ef}
@@ -805,8 +813,11 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
  #theater h2{font-size:19px}
  .narration p{font-size:15px;min-height:4.56em}
  #storyStep{margin:0 3px}
- #stageMap{height:clamp(290px,43dvh,420px)}
+ #stageMap{height:clamp(236px,calc(43dvh - 56px),364px)}
  #cast button{font-size:13px}
  #inspectHint{font-size:11px}
+ #theater .context{min-height:64px;padding-inline:10px}
+ #priorAction{font-size:12px;gap:6px;padding:5px 8px}
+ #priorAction .ico{width:16px}
  .switch-story button{font-size:12px}
 }

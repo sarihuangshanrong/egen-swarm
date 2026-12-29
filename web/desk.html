@@ -87,7 +87,7 @@
         <svg id="ribbons" aria-hidden="true" viewBox="0 0 380 94" preserveAspectRatio="none">
           <defs><linearGradient id="weave"><stop stop-color="#70ffe6"/><stop offset=".4" stop-color="#48cfff"/><stop offset=".7" stop-color="#aea2ff"/><stop offset="1" stop-color="#fd9ba2"/></linearGradient></defs>
         </svg>
-        <button id="challenge" aria-haspopup="dialog"><span data-zh="跟随 Mira 质疑初稿">Follow Mira’s challenge</span><span aria-hidden="true">↗</span></button>
+        <button id="challenge" aria-haspopup="dialog"><span data-zh="查看 Mira 的质疑">See Mira’s challenge</span><span aria-hidden="true">↗</span></button>
         <button id="missing" aria-haspopup="dialog"><span data-zh="看看回执消失后发生了什么">Explore a missing receipt</span><span aria-hidden="true">↗</span></button>
       </section>
       <section id="sample">
@@ -126,8 +126,25 @@
     </div>
     <div id="stageMap">
       <canvas id="stageField" aria-hidden="true"></canvas>
+      <div id="exchange" hidden aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="replyColors" gradientUnits="userSpaceOnUse">
+              <stop stop-color="var(--source)"/><stop offset="1" stop-color="var(--target)"/>
+            </linearGradient>
+          </defs>
+          <path id="replyArc" fill="none" stroke="url(#replyColors)" vector-effect="non-scaling-stroke"/>
+          <use href="#replyArc" stroke="white"/>
+        </svg>
+      </div>
       <div id="cast"></div>
-      <span id="inspectHint" data-zh="选择智能体，回看它最近的公开动作">Select an agent to see their last public action</span>
+    </div>
+    <div class="context">
+      <button id="priorAction" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5-6 6 6 6M3 11h11q7 0 7 8"/></svg>
+        <strong></strong><span></span>
+      </button>
+      <span id="inspectHint" data-zh="点选智能体，回看它最近的公开动作">Select an agent to see their last public action</span>
     </div>
     <div class="narration" aria-live="polite" aria-atomic="true">
       <div class="row"><strong id="speaker"></strong><span id="verdict"></span></div>

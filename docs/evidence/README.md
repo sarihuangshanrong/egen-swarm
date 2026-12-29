@@ -6119,3 +6119,43 @@ check and no repeat approval. Each retained one confirmation and one
 unresolved dispute. The device fixture reports USD 0 per verified
 delivery. These tests used temporary profiles on one Mac. Independent
 owners, real folder synchronization and live costs remain unmeasured.
+
+## Can the device review be reproduced offline?
+
+Both archives of `874926e` passed on the first attempt on the same
+macOS arm64 machine. Each matched a fresh export and all 433 paths
+at SHA-256 `0cefe19f83032677a091097593d44bbf97ee86fb0f2a9570187f7ca5eacf7a87`.
+
+| Node | Install ms | Acceptance ms | Rollback ms | Unit + CLI + browser | Prior host |
+| --- | ---: | ---: | ---: | --- | --- |
+| 26.15.0 | 1590 | 210002 | 366 | 487 + 41 + 47 | 4 |
+| 22.19.0 | 1605 | 215269 | 395 | 487 + 41 + 47 | 4 |
+
+Both extracted comparisons reproduced
+`64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
+Each group still had four verified drafts and twelve missing checks
+across ten cases. Reprocessing made no new inference or delivery and
+does not resolve the disputes in the separate installed rehearsals.
+
+## Can a visitor trace a public reply on the map?
+
+Against `874926e` the [browser checks](../../test/e2e/desk.test.ts)
+found no connection from Mira to Kai's initial draft at event seven
+in either viewport. The corrected viewer draws the connection, shows
+the earlier statement and moves the time control back to that event
+on activation. The same interaction links the counteroffer to its
+invitation. A visitor can start directly at the objection or watch
+the full exchange. Selecting a silent member clears the quote.
+
+| Chrome viewport | Missing arc ms | First pass ms | Older action retest ms |
+| --- | ---: | ---: | ---: |
+| 1280 px, English | 4748 | 4999 | 5229 |
+| 320 px, Chinese, reduced motion | 690 | 1209 | 1216 |
+
+Times include cleanup. The last checks selected Mira after Kai's
+revision. The quote still pointed to v1. Rewinding to v1 hid the
+challenge and the later revision. No membership changed, no model
+ran and no verified delivery or external check was expected. A
+separate incoming pairing interrupted the viewer without granting
+access in 4696 ms. These two scripted stories establish no live
+relationship or private intent.

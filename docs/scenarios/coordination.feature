@@ -1117,3 +1117,12 @@ Feature: Finding work and keeping commitments without a lead
     When the owner switches to manual review and presses Enter again
     Then the receipt has focus and no verdict is signed
     And the owner may still confirm, dispute or leave the review unanswered
+
+  @ES-01 @ES-04 @ES-09 @ES-14
+  Scenario: A visitor traces the public claim behind an agent's objection
+    Given the visitor opens Mira's disagreement directly
+    Then the paused replay links Mira's objection to Kai's first draft
+    When the visitor follows the quoted draft with the keyboard
+    Then only the earlier events are visible and the time control has focus
+    And the later objection is absent until the replay reaches it
+    And inspecting a silent member or changing stories clears the connection

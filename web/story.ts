@@ -68,11 +68,53 @@ export function setupStories(tr: (english: string, chinese: string) => string, d
     el("cast").append(b);
     return { b, name, tint, x, y };
   });
+  // These two fixed simulations each contain one public invitation
+  // and response or one draft, objection and revision. Only look back
+  // from the displayed action, including when inspecting an older turn.
+  function showContext(visible: Beat[], beat: Beat | undefined) {
+    const quote = button("priorAction");
+    const arc = el("exchange");
+    const kind = beat?.type === "draft.challenged" ? "draft.submitted"
+      : beat?.type === "draft.submitted" ? "draft.challenged"
+        : beat?.type === "work.countered" ? "work.invited" : undefined;
+    const index = beat && kind ? visible.slice(0, visible.indexOf(beat)).findLastIndex(e => e.type === kind) : -1;
+    const previous = visible[index];
+    const from = faces.find(f => f.name === previous?.actor);
+    const to = faces.find(f => f.name === beat?.actor);
+    const label = quote.querySelector("strong")!;
+    const text = quote.querySelector("span")!;
+    label.textContent = text.textContent = "";
+    quote.onclick = null;
+    quote.removeAttribute("aria-label");
+    quote.hidden = arc.hidden = true;
+    el("inspectHint").hidden = false;
+    if (!previous || !from || !to || from === to) return;
+    el("inspectHint").hidden = true;
+    quote.hidden = arc.hidden = false;
+    label.textContent = from.name;
+    text.textContent = caption(previous, tr);
+    quote.ariaLabel = tr("Rewind to ", "回到") + from.name + " · " + text.textContent;
+    quote.style.setProperty("--source", from.tint);
+    quote.onclick = () => {
+      pause();
+      seek(index + 1);
+      step.focus();
+    };
+    arc.style.setProperty("--source", from.tint);
+    arc.style.setProperty("--target", to.tint);
+    const x1 = from.x * 100, y1 = from.y * 100 - 2;
+    const x2 = to.x * 100, y2 = to.y * 100 - 2;
+    for (const [attr, value] of Object.entries({ x1, y1, x2, y2 })) {
+      el("replyColors").setAttribute(attr, String(value));
+    }
+    el("replyArc").setAttribute("d", `M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 9} ${x2} ${y2}`);
+  }
   function render() {
     const events = stories[scene];
     const pos = step.valueAsNumber;
     const visible = events.slice(0, pos);
     const beat = selected ? visible.findLast(e => e.actor === selected) : visible.at(-1);
+    showContext(visible, beat);
     const name = selected || beat!.actor;
     const face = faces.find(f => f.name === name);
     field.update(faces.map(f => {
@@ -127,7 +169,14 @@ export function setupStories(tr: (english: string, chinese: string) => string, d
     seek(1);
     if (autoplay && resume) start();
   }
-  button("watch").onclick = button("challenge").onclick = () => open("open", true);
+  // Keep the quote available while a keyboard user decides to rewind.
+  button("priorAction").onfocus = pause;
+  button("watch").onclick = () => open("open", true);
+  button("challenge").onclick = () => {
+    open("open");
+    const at = stories.open.findIndex(e => e.type === "draft.challenged");
+    if (at >= 0) seek(at + 1);
+  };
   button("missing").onclick = () => open("unknown", true);
   button("alternate").onclick = () => open(scene === "open" ? "unknown" : "open");
   button("exitStory").onclick = () => theater.close();

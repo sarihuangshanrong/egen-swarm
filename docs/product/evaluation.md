@@ -3871,3 +3871,18 @@ selection of a review and keep the original two checks, peer
 confirmation and single acceptance. Use the existing 60-second test
 limit and no real model. Rehearse the changed UI on the two Node
 versions with the same archive limits and counts as the folder fix.
+
+### Can a visitor trace an agent's public reply?
+
+At `874926e`, following Mira's challenge opens the beginning of the
+simulation. The reply at event seven has no link to Kai's first draft.
+Compare the same two public simulations with a direct jump to the
+challenge, a visible connection between speakers and a keyboard route
+to the earlier line. In Chrome at 1280 and 320 px, allow 30 seconds
+per case. Check both directions of the exchange, a counteroffer, a
+silent member, rewind and switching stories. Fail for any later line
+revealed by rewinding, a stale connection, a hidden focus target,
+horizontal overflow, a changed membership or a request outside the
+read-only desk. Count attempts, failures, elapsed time and model
+calls. No verified deliveries, external checks or paid calls are
+expected in either simulation.
