@@ -103,10 +103,10 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [delayed receipt and comparison changes](evidence/README.md#do-the-delayed-receipt-and-comparison-archives-match)
-at `33522bd` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [interruption viewer](evidence/README.md#can-both-archives-replay-the-interruptions)
+at `2586120` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 433 files and matched byte for
+dependencies. The archives contained 434 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
@@ -121,6 +121,11 @@ the failing case. A separate clean acceptance run and a fresh archive
 passed on the same revision. On `d31249d` the first Node 26 archive
 failed in the owner folder browser test. The separate file and a new
 archive passed unchanged. Both initial causes remain unknown.
+
+At `2586120` the first Node 26 archive failed in the mobile desk
+cache test. Three isolated runs passed. The second archive timed out
+in browser acceptance. Both causes remain unknown. Node 22 passed
+on the first attempt and Node 26 passed on the third.
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git
@@ -145,7 +150,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 67,456 ms to spare.
+The successful minimum runtime check finished with 8,926 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

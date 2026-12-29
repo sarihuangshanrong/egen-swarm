@@ -1167,7 +1167,11 @@ Retest The [six interruptions](evidence/README.md#what-falls-outside-the-ten-cas
 
 Gap All choices used scripted providers on one Mac. Independent owners, upstream Jev access, matched prices and authorization for a full live comparison remain open.
 
-Next Rehearse both source archives and compare the ordinary ten cases and six unmatched attempts against the original CLI outputs.
+Retest Both [source exports](evidence/README.md#can-both-archives-replay-the-interruptions) reproduced the original CLI results. Combining either recording with the ten installed cases kept all 16 rooms in either order. Six remained outside the comparison.
+
+Gap Two early Node 26 archive failures remain unexplained. The interruption reader preserves costs but does not show how many model attempts have matching usage records. Live evaluation still requires two independent owners and priced routes.
+
+Next Compare cancelled rooms with zero, partially matched and unavailable inference records. Check that the requester can distinguish these cases without attributing a charge to a device or exposing account data.
 
 ## Stage 7 · Continuity
 
@@ -1332,5 +1336,13 @@ Retest The [agent viewer revision](evidence/README.md#can-the-agent-viewer-be-re
 Retest The [public reply viewer](evidence/README.md#can-the-public-reply-viewer-be-reproduced-offline) at `c4a7ec8` passed 575 acceptance and four previous-host checks per runtime. The smaller acceptance margin was 81,970 ms. This revision remains a local development checkpoint.
 
 Retest The [delayed receipt archives](evidence/README.md#do-the-delayed-receipt-and-comparison-archives-match) at `33522bd` matched all 433 paths. Both runtimes passed 579 acceptance tests and four previous-host checks. The smaller margin was 67,456 ms. The live reviews and verified private contact remain outstanding.
+
+Observed The first Node 26 archive failed in the mobile desk cache check. The second timed out in browser acceptance.
+
+Decision Keep the deadline and retain both failures. Run the failing test alone and repeat the matrix sequentially.
+
+Retest The [interruption archives](evidence/README.md#can-both-archives-replay-the-interruptions) at `2586120` matched all 434 paths. Three isolated desk checks passed. Both runtimes passed 579 acceptance and four rollback checks.
+
+Gap The minimum runtime had 8,926 ms to spare. The two failures are unexplained. Both live reviews and private reporting remain open.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

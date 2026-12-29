@@ -6401,3 +6401,40 @@ A planning check listed GLM-5.3-Flash through Magpie. Jev still
 lacked a matched positive rate. Seven remaining integration calls
 could not cover the minimum eight Jev calls in the mixed plan.
 The plan did not make an inference request.
+
+## Can both archives replay the interruptions?
+
+At `2586120` the first Node 26 acceptance failed in the
+[mobile desk cache test](../../test/e2e/desk.test.ts). The diagnostic
+identified the test only. Three isolated runs in a fresh export
+passed in 8,954, 8,838 and 9,244 ms of test time. The second archive
+attempt reached the 300,000 ms limit in the browser suite. Neither
+attempt reached rollback. We could not establish either cause.
+Node 22 then passed on its first attempt and Node 26 passed on its
+third, without changing code, deadlines or browser concurrency.
+
+| Node | Install ms | Acceptance ms | Rollback ms | Unit + CLI + browser | Prior host |
+| --- | ---: | ---: | ---: | --- | --- |
+| 22.19.0 | 1572 | 291074 | 422 | 487 + 41 + 51 | 4 |
+| 26.15.0 | 2190 | 225037 | 363 | 487 + 41 + 51 | 4 |
+
+Both archives matched all 434 Git paths and a fresh export with
+SHA-256 `b3ec8edb1a0a75724587a3f1078b655d8b598dacf9b2d5bc1834f08538545ece`.
+The same Mac ran both checks. The smaller margin was 8,926 ms.
+
+In each extraction the CLI reproduced the ten-case comparison
+`64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
+Comparing the six interruptions alone with the rules set returned
+exit code 1, no shared cases and the same report on both runtimes
+(`13acecdcd47dd6df8b11e9b2d71dbb381640bbfb50351a8542d91449dd9c8fa9`).
+
+For a separate in-memory check we placed each complete six-room
+recording before and after the ten installed device cases. All four
+combinations per runtime kept ten shared slots and flagged incomplete
+coverage. The six extra rows occupied positions 1–6 or 11–16.
+Each combined device group retained 16 rooms, six verified drafts,
+two disputes, 18 missing checks, 16 launches and USD 0 per delivery
+at fixture prices. Total recorded room time was 455,442 ms with
+the Node 26 recording and 465,003 ms with the Node 22 recording.
+These are replays of existing observations. No new room, human
+review or provider charge resulted.
