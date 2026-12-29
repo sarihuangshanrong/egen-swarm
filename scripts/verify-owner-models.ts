@@ -18,24 +18,26 @@ const args = process.argv.slice(2);
 const reverse = args[1] === "--reverse";
 const extra = args.slice(reverse ? 2 : 1);
 const only = extra[0] === "--only=Mira" ? "Mira" : extra[0] === "--only=Jules" ? "Jules" : undefined;
-const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed|followup|requested)$/)?.[1];
+const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed|incomplete|followup|requested)$/)?.[1];
 const requested = scenario === "requested";
 if (requested) assert.ok(!only, "The retest pause requires both hosted clients");
 const followup = scenario === "followup" || requested;
 if (followup && only) assert.equal(only, reverse ? "Mira" : "Jules",
   "For a single-client follow-up connect the second member");
 const unclaimed = scenario === "unclaimed";
-if (unclaimed) assert.ok(args[0] === "--review" && only === (reverse ? "Mira" : "Jules"),
-  "The unclaimed retest requires a scripted review with only the second member connected");
-const specific = !only && (scenario === "recovered" || requested) && extra[1] === "--specific";
-const halt = !!scenario && scenario !== "recovered" && !unclaimed && !followup;
+const incomplete = scenario === "incomplete";
+const negative = unclaimed || incomplete;
+if (negative) assert.ok(args[0] === "--review" && only === (reverse ? "Mira" : "Jules"),
+  "A simulated retest gap requires a scripted review with only the second member connected");
+const specific = (scenario === "recovered" || requested || negative) && extra.at(-1) === "--specific";
+const halt = !!scenario && scenario !== "recovered" && !negative && !followup;
 const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!only) + Number(!!scenario) + Number(specific);
 const live = (args.length === 1 && args[0] === "--live") || (review && args[0] === "--live-review");
 const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
 const withdraw = args.length === 1 && args[0] === "--withdraw";
 assert.ok(!args.length || live || review || control || clarify || withdraw,
-  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup|requested. The unclaimed control requires --review. Only two-client recovered and requested cases accept --specific");
+  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup|requested. The unclaimed and incomplete controls require --review. Use --specific for recovered, requested or the two retest controls");
 let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
@@ -55,7 +57,7 @@ const gateway = createServer(async (req, res) => {
   const waitForRetest = (unclaimed || followup) && prompts.length === (only ? 2 : 4);
   const wait = waitForRetest || (!only && (control || clarify || review) && prompts.length === 2);
   if (wait) assert.match(prompt, waitForRetest ? /after online setup/ : /fresh installation/);
-  assert.equal(prompt.includes("separate approval"), specific && prompts.length >= 2);
+  assert.equal(prompt.includes("separate approval"), specific && prompts.length >= (only ? 1 : 2));
   prompts.push(prompt);
   if (withdraw) {
     res.once("close", () => {
@@ -65,7 +67,7 @@ const gateway = createServer(async (req, res) => {
     return;
   }
   res.end(JSON.stringify({ id: "fixture-" + prompts.length, model: zcodeModel,
-    choices: [{ finish_reason: "stop", message: { content: wait ? "wait" : "offer" } }] }));
+    choices: [{ finish_reason: incomplete && prompts.length === 3 ? "length" : "stop", message: { content: wait ? "wait" : "offer" } }] }));
 });
 if (!live) {
   gateway.listen(0, "127.0.0.1");
@@ -116,7 +118,7 @@ try {
     const grant = await page.innerText("#grant");
     if (only && only !== name) assert.doesNotMatch(grant, /zcode/i);
     else assert.match(grant, /zcode\/GLM-5.3-Flash/);
-    assert.equal(await page.locator("#specificGrant").count(), Number(specific));
+    assert.equal(await page.locator("#specificGrant").count(), Number(specific && (!only || only === name)));
     await page.click("#join");
     assert.equal(usage.state().attempts, 0);
     const signed = await page.inputValue("#output");
@@ -218,10 +220,17 @@ try {
       break;
     }
     await page.click("#allow");
-    if (check === "clean" && (scenario === "recovered" || unclaimed || followup)) {
+    if (check === "clean" && (scenario === "recovered" || negative || followup)) {
       await room.respond(await page.inputValue("#output")); // discard the reply
       const status = room.snapshot();
       assert.deepEqual(checks, ["clean"]);
+      if (status?.phase === "failed" && status.models?.failed) {
+        assert.equal(status.history.checks.clean.observed, "run/42");
+        assert.ok(status.history.draft.challenged);
+        assert.equal(status.history.checks.workaround.started, 0);
+        console.log("Decision unavailable. First result preserved. Retest never started. No recovery credit.");
+        break;
+      }
       // The read may find a challenge before anyone has claimed the retest.
       // Preserve this attempt. Another invitation would change the experiment.
       if (status?.phase === "idle" && status.clarification?.scope === "workaround") {
@@ -322,9 +331,9 @@ try {
       assert.equal(prompts.length, followup ? 6 : control ? 3 : halt ? 4 : clarify || review ? 5 : 4);
       if (review) assert.deepEqual(gaps, followup ? ["clean", "workaround"] : ["clean"]);
     }
-    assert.equal(models!.failed, 0);
-    assert.equal(reachedReview, !control && !halt && !unclaimed);
-    assert.deepEqual(checks, control || halt ? [] : unclaimed ? ["clean"] : ["clean", "workaround"]);
+    assert.equal(models!.failed, Number(incomplete));
+    assert.equal(reachedReview, !control && !halt && !negative);
+    assert.deepEqual(checks, control || halt ? [] : negative ? ["clean"] : ["clean", "workaround"]);
   }
 } catch {
   process.exitCode = 1;
@@ -345,7 +354,18 @@ try {
       assert.equal(report.inference.attempts, totals.attempts);
       if (review) {
         ownerField([JSON.parse(JSON.stringify(report))]);
-        if (unclaimed || (followup && gaps.includes("workaround"))) {
+        if (incomplete || (report.phase === "failed" && report.decisions.failed)) {
+          assert.equal(report.phase, "failed");
+          assert.equal(report.verifiedDeliveries, 0);
+          assert.equal(caseId(report), undefined);
+          if (!incomplete) process.exitCode = 1;
+          else {
+            assert.equal(report.checks.clean.observed, "run/42");
+            assert.equal(report.checks.workaround.started, 0);
+            assert.equal(report.decisions.failed, 1);
+            assert.equal(report.exercise?.statusAfterClean, false);
+          }
+        } else if (unclaimed || (followup && gaps.includes("workaround"))) {
           if (unclaimed) assert.equal(report.phase, "idle");
           else assert.equal(report.evidenceRequests, gaps.includes("clean") ? "both" : "workaround");
           assert.equal(report.exercise?.otherStatusReads, 1);
@@ -375,7 +395,7 @@ try {
   console.log({ live, control, clarify, withdraw, review, reverse, reachedReview, checks, firstApprovalMs, wallMs, usage: totals });
   const accounted = withdraw ? totals.attempts === 2 && totals.matched === 0 && totals.usd === null
     : totals.matched === totals.attempts && totals.usd !== null;
-  if (reachedReview !== (!control && !withdraw && !halt && !unclaimed) || !accounted) process.exitCode = 1;
+  if (reachedReview !== (!control && !withdraw && !halt && !negative) || !accounted) process.exitCode = 1;
   await room?.close();
   await browser?.close();
   await app.close();

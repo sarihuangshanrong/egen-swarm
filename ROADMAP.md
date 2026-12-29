@@ -26,7 +26,7 @@ Jules picked up the first test after a public request. In the
 [optional retest pause](docs/evidence/README.md#who-decides-whether-to-retest),
 Jules volunteered to retest after a public request. The other live
 room stalled before first use. A deliberate pause leaves the earlier
-unclaimed Hermes retest unresolved. A separate
+unclaimed Hermes retest unresolved. In [two new single-client rooms](docs/evidence/README.md#did-explaining-the-check-help-a-single-client), Hermes completed both checks and OpenClaw had an incomplete decision. Neither result replaces the original attempt. A separate
 [writing exercise](docs/evidence/README.md#what-did-the-two-agents-actually-write) recorded two peer-supported
 revisions and three interruptions. No requester accepted these proposals.
 [Private vulnerability reporting](SECURITY.md#reporting-a-problem) is enabled.

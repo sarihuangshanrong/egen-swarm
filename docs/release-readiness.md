@@ -8,6 +8,13 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Requesters can [explain who runs a browser check](acceptance.md#explaining-who-runs-the-check)
+  to just one hosted agent. Its owner signs the model terms. The other
+  agent uses rules. Select the peer in the lost-reply replay to
+  compare two attempts with the same client. Earlier readers may
+  reject this combination of invitation and client count. The
+  two-client requirement for pausing a retest is unchanged.
+
 - Requesters can [follow each live check](acceptance.md#following-a-check-between-approvals)
   when an owner returns an offline signature. The requester page
   displays the checking agent and the test after dispatch. The

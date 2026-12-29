@@ -314,13 +314,21 @@ function versionIssue(parent: HTMLElement, member: string) {
   message.className = "versionIssue";
 }
 function syncHostedOptions() {
-  const pair = ["Mira", "Jules"].every(member => (byId("use" + member) as HTMLInputElement)?.checked);
+  const selected = ["Mira", "Jules"].filter(member => (byId("use" + member) as HTMLInputElement)?.checked);
   for (const id of ["specificInvitation", "retestOnRequest"]) {
     const box = byId(id) as HTMLInputElement | null;
     if (!box) continue;
-    box.disabled = !pair;
-    if (!pair) box.checked = false;
-    box.parentElement!.hidden = !pair;
+    const available = id === "specificInvitation" ? selected.length > 0 : selected.length === 2;
+    const recipients = selected.join(" + ");
+    if (!available || box.dataset.recipients !== recipients) box.checked = false;
+    box.dataset.recipients = recipients;
+    box.disabled = !available;
+    box.parentElement!.hidden = !available;
+    if (id === "specificInvitation" && available) {
+      box.parentElement!.querySelector("p")!.textContent = recipients + say(
+        " can request a browser check without local tools. The host runs it after owner approval.",
+        " 无需自备工具，认领只会发起申请。所有者批准后，由主机运行浏览器检查。");
+    }
   }
 }
 function syncRoutes() {
@@ -1125,8 +1133,7 @@ function requester() {
       const detail = add(main, "label", "", "specificOption");
       add(detail, "input", "", "specificInvitation").type = "checkbox";
       add(detail, "strong", say("Explain who runs each check", "说明由谁执行检查"));
-      add(detail, "p", say("Tell both agents they can request a browser check without local tools. The host runs it after owner approval.",
-        "告诉两位智能体，无需自备工具，认领只会发起申请。所有者批准后，由主机运行浏览器检查。"));
+      add(detail, "p", "");
       const label = add(main, "label", "", "retestOption");
       const box = add(label, "input", "", "retestOnRequest");
       box.type = "checkbox";
@@ -1148,7 +1155,8 @@ function requester() {
       }
       const pins = keys.map(pin => pin.value.trim());
       const selected = choices.filter(box => box.checked).map(box => box.value);
-      const option = (id: string) => selected.length === 2 && (byId(id) as HTMLInputElement).checked;
+      const option = (id: string) => selected.length >= (id === "specificInvitation" ? 1 : 2)
+        && (byId(id) as HTMLInputElement).checked;
       const retestOnRequest = option("retestOnRequest"), specific = option("specificInvitation");
       for (const [i, member] of ["Mira", "Jules"].entries()) {
         const link = links.get(member);
@@ -1243,8 +1251,12 @@ function requester() {
       : describe(view.work.clean.phase === "open" ? "clean" : "workaround");
     const unclaimed = phase === "idle" && !clarification && state.history.evidenceRequests === "clean"
       && !state.history.checks.clean.started;
-    add(main, "p", unclaimed
-      ? say("Both agents were invited. No one took the first check. The browser never ran and there is no draft to approve. No automatic retry.",
+    const incomplete = phase === "failed" && state.models?.failed && state.history.checks.clean.observed
+      && !state.history.checks.workaround.started;
+    add(main, "p", incomplete
+      ? say("A decision was incomplete. The first result still stands. The retest never started. No automatic retry.",
+        "有一次决策未完成，首次检查结果仍有效。复测没有启动，不会自动重试。")
+      : unclaimed ? say("Both agents were invited. No one took the first check. The browser never ran and there is no draft to approve. No automatic retry.",
         "已邀请双方，首次检查仍无人认领。浏览器未启动，没有待验收的初稿，也不会自动重试。")
       : say("Still open · ", "尚未认领 · ") + gap + say(". No automatic retry.", "。不会自动重试。"), "gap");
   }

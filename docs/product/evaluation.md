@@ -5208,3 +5208,36 @@ controlled room and the original nine-second portable review wait.
 Use generated signatures and local demo checks, with no paid model.
 Treat a controlled delay as a display test only. Retain the earlier
 unexplained timeout even if the portable path passes again.
+
+### Can one hosted checker understand who runs the test? (ES-05, ES-09, ES-19, ES-20)
+
+At `9784d06` try the explicit check explanation with one hosted
+client. Compare the lost-reply cases in the original single-client
+packets with two fresh rooms. Keep the writer on rules and connect
+only the second member. Use Jules with Hermes after Mira and Mira
+with OpenClaw after Jules. Keep the original invitation as default
+and the optional pause restricted to two hosted clients.
+
+First test both orders with scripted responses, including a voluntary
+wait, tampered consent and an invalid mixed configuration. Then use
+one live room per order with disposable clients, automated consent,
+Magpie ZCode GLM-5.3-Flash, fixed public tasks and three decisions
+maximum per connected client. Explain host execution and separate
+approval only in check prompts. Drop the first approval response,
+read status once and do not invite again after an unclaimed retest.
+Stop on a failed or unpriced request before another live room.
+Keep the 30-second model and browser deadlines, ten-minute rooms
+and one launch per approved scope. A recovery needs a pending
+retest at the read, both receipts and local acceptance of v2.
+Keep failed attempts and report latency, missed checks, deliveries
+and Magpie estimates. One observation per condition cannot identify
+why an agent waited or establish a cost advantage. No Jev calls.
+
+The second live room recorded one failed decision and no retest
+launch. No cause was recorded. Do not infer refusal or repeat the
+live call. Add a scripted truncation on the third completion in each
+order. The verifier, requester and saved report should distinguish
+a missing valid decision from a completed wait and a failed browser
+launch. Preserve the objection, one missing check, no acceptance,
+three simulated estimates and no repeat. Require an unsuccessful
+live exit even when an interrupted decision has a matched price.

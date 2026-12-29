@@ -430,6 +430,9 @@ function explain(parent: HTMLElement, trial: Trial) {
     : trial.withdrawals ? tr("An owner withdrew permission.", "所有者撤回了授权。")
     : trial.exercise?.expiredCheck ? tr("The approval window closed.", "授权已过期。")
     : trial.phase === "check" ? tr("Awaiting separate approval at export.", "保存时仍在等待单次授权。")
+    : trial.phase === "failed" && !failure && trial.decisions.failed && trial.checks.clean.observed && !trial.checks.workaround.started
+      ? tr("A decision was incomplete. The retest never started. There is no record of a refusal.",
+        "有决策未完成，复测没有启动。记录中没有拒绝复测的证据。")
     : trial.phase === "failed" ? failure ?? tr("The collaboration was interrupted.", "本次协作中断。")
     : trial.phase === "idle" && trial.retestOnRequest && trial.draft.challenged
       && trial.evidenceRequests !== "both" && trial.evidenceRequests !== "workaround"
@@ -552,7 +555,8 @@ function routeTitle() {
 }
 let routeWriter = 0, routeClient = 0;
 let routeCase: ReplayCase = "accepted";
-function showRouteExample(rows: Trial[]) {
+let comparingChecker = false;
+function showRouteExample(rows: Trial[], explained: Trial[]) {
   const parent = get("story");
   parent.hidden = false;
   const top = append(parent, "div", "", "routeBar");
@@ -560,7 +564,7 @@ function showRouteExample(rows: Trial[]) {
   append(authors, "strong", tr("Who drafted v1?", "谁写了初稿？"));
   const writers = members.map((name, index) => {
     const button = append(authors, "button", name);
-    button.onclick = () => { routeWriter = index; update(); };
+    button.onclick = () => { routeWriter = index; comparingChecker = false; update(); };
     return button;
   });
   const choices = append(top, "div", "", "routeCases");
@@ -573,7 +577,7 @@ function showRouteExample(rows: Trial[]) {
   const cases = replayCases.map(key => {
     const button = append(choices, "button", labels[key]);
     button.dataset.scenario = key;
-    button.onclick = () => { routeCase = key; update(); };
+    button.onclick = () => { routeCase = key; comparingChecker = false; update(); };
     return button;
   });
   const cards = append(parent, "div", "", "routeCards");
@@ -583,7 +587,7 @@ function showRouteExample(rows: Trial[]) {
     append(button, "strong", members[index] + " · " + client);
     const role = append(button, "span");
     const usage = append(button, "b");
-    button.onclick = () => { routeClient = index; update(); };
+    button.onclick = () => { routeClient = index; comparingChecker = false; update(); };
     return { button, role, usage };
   });
   const body = append(parent, "div");
@@ -601,13 +605,29 @@ function showRouteExample(rows: Trial[]) {
       const state = row.verifiedDeliveries ? tr("Accepted", "已验收")
         : paused ? tr("Retest open", "复测待认领") : tr("Stopped", "已停止");
       button.setAttribute("aria-pressed", String(chosen));
-      role.textContent = (i === routeWriter ? tr("ZCode for the writer", "主笔接入 ZCode")
+      role.textContent = (comparingChecker ? tr("Original · ", "原房间 · ") : "")
+        + (i === routeWriter ? tr("ZCode for the writer", "主笔接入 ZCode")
         : tr("ZCode for the peer", "搭档接入 ZCode")) + " · " + state;
       role.classList.toggle("attention", !row.verifiedDeliveries);
       const n = row.inference.attempts!;
       usage.textContent = tr(n + (n === 1 ? " request" : " requests"), n + " 次请求") + " · " + amount(row.inference.usd)
         + " · " + duration(row.elapsedMs);
       if (!chosen) return;
+      if (routeCase === "recovered" && i !== routeWriter) {
+        const compare = append(body, "button", comparingChecker
+          ? tr("← Return to the original room", "← 返回原房间记录")
+          : tr("Compare a new room with the same client →", "对比新房间 · 同一客户端 →"), "compareInvitation");
+        compare.setAttribute("aria-expanded", String(comparingChecker));
+        compare.onclick = () => {
+          comparingChecker = !comparingChecker;
+          update();
+          body.querySelector("button")!.focus();
+        };
+        if (comparingChecker) {
+          showInvitationPair(body, row, explained[routeWriter]!);
+          return;
+        }
+      }
       const signal = append(body, "div", "", "routeResult");
       signal.classList.toggle("open", !row.verifiedDeliveries);
       append(signal, "strong", tr("Checks ", "检查 ") + (2 - row.checks.missing) + "/2");
@@ -1094,15 +1114,31 @@ function showInvitationPair(parent: HTMLElement, earlier: Trial, next: Trial) {
     const box = append(pair, "section");
     append(box, "small", trial === earlier ? tr("Original room", "原房间") : tr("New room · Same order", "新房间 · 相同接入顺序"));
     const writer = trial.contributors?.draft === 0 ? "Mira" : "Jules";
-    append(box, "strong", trial.verifiedDeliveries
+    append(box, "strong", tr("Checks ", "检查 ") + (trial.verifiedDeliveries
       ? "2/2 · " + writer + tr(" revised the draft", " 修订文稿")
-      : tr("0/2 · No one took the first check", "0/2 · 首次检查无人认领"));
+      : trial.decisions.failed ? tr("1/2 · Decision incomplete", "1/2 · 决策未完成")
+      : trial.checks.clean.observed ? tr("1/2 · Retest open", "1/2 · 复测待认领")
+      : tr("0/2 · No one took the first check", "0/2 · 首次检查无人认领")));
     append(box, "p", duration(trial.elapsedMs) + " · " + tr("Magpie estimate ", "Magpie 估算 ")
       + amount(trial.inference.usd).replace(" ", "\u00a0"));
   }
   const writer = next.contributors!.draft === 0 ? "Mira" : "Jules";
   const peer = writer === "Mira" ? "Jules" : "Mira";
   const note = append(parent, "div", "", "insight");
+  if (next.hostedMember !== undefined) {
+    append(note, "p", peer + tr(" made three ZCode requests in each room. Only the new invitation explained that the host runs the test after separate approval.",
+      " 在每个房间都发起了 3 次 ZCode 请求。新邀请增加了说明，所有者另行批准后由主机执行检查。"));
+    append(note, "p", next.verifiedDeliveries
+      ? tr("Jules took the retest in the new room. The earlier objection remains unresolved in the original.",
+        "Jules 在新房间认领了复测。原房间的质疑仍未解决。")
+      : tr("Jules tested first use in the original room. Mira tested it in the new one. Neither fresh installation worked offline.",
+        "原房间由 Jules 执行首测，新房间由 Mira 执行。两次都发现了首次启动的离线问题。"));
+    append(parent, "h2", tr("Inside the new room", "新房间里的协作"));
+    explain(parent, next);
+    append(parent, "p", writer + tr(" used rules. Fixed text and automated signatures. These separate trials cannot establish the effect of wording.",
+      " 按规则行动。文稿预设，签署自动完成。两次独立尝试无法证明邀请措辞的影响。"), "insight");
+    return;
+  }
   append(note, "p", tr("The new room told both agents that offering only requests a check. The host runs it after owner approval. Each agent could wait.",
     "新房间向两位智能体说明，认领只会发起申请，由主机在所有者批准后执行检查。双方都可以等待。"));
   append(note, "p", peer + tr(" challenged the claim. After the invitation, ", " 提出质疑。发出复测邀请后，") + writer
@@ -1307,7 +1343,7 @@ function paint() {
       "Packets 2 and 3 include all four deliveries in packet 1. Counting them once gives a Magpie estimate of USD 0.005266 for 34 requests. One retest is still open. Signing and acceptance were automated.",
       "第 2、3 份汇总已含全部交付。34 次模型请求，Magpie 估算 0.005266 美元。签名和验收由程序完成。一次复测仍无人认领。");
   } else if (routes) {
-    showRouteExample(data.rows.flat());
+    showRouteExample(data.rows.flat(), JSON.parse(get("fixtures").textContent!).explainedCheckers);
     get("headline").textContent = tr("20 rooms · 7 accepted · 12 planned stops · 1 open retest", "20 个房间 · 7 次验收 · 12 次按计划停止 · 1 次复测待认领");
     get("next").textContent = tr(
       "One Mac automated signing and acceptance. Chrome ran the checks. The unclaimed retest still counts toward cost. Each combination ran once. Independent owners and actual charges remain unverified.",
@@ -1358,6 +1394,7 @@ async function openRecords(source: File[] | Example | "snapshot", startRecovery 
     if (source === "routes") {
       if (!matchesRouteExample(result)) throw new Error("Incomplete route comparison");
       routeWriter = 0;
+      comparingChecker = false;
       routeClient = startRecovery ? 1 : 0;
       routeCase = startRecovery ? "recovered" : "accepted";
     }

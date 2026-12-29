@@ -19,14 +19,16 @@ import { compareOwners, ownerField, reviewedField } from "../../scripts/owner-fi
 import { caseId } from "../../scripts/owner-observations.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
-for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specific", "both", "no-check"] as const) {
+for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specific", "both", "no-check", "solo", "solo-reverse", "incomplete"] as const) {
   test("Requester invites a volunteer after a lost reply / " + outcome,
     { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
       const pause = outcome === "pause" || outcome === "both";
-      const specific = outcome === "specific" || outcome === "both" || outcome === "no-check";
-      const accepts = outcome === "accept" || pause || outcome === "specific";
-      const two = outcome === "wait" || pause || specific;
-      const reverse = outcome === "deny" || pause, width = reverse ? 320 : 1280;
+      const incomplete = outcome === "incomplete";
+      const solo = outcome === "solo" || outcome === "solo-reverse" || incomplete;
+      const specific = outcome === "specific" || outcome === "both" || outcome === "no-check" || solo;
+      const accepts = outcome === "accept" || pause || outcome === "specific" || solo;
+      const two = outcome === "wait" || pause || (specific && !solo);
+      const reverse = outcome === "deny" || pause || outcome === "solo-reverse" || incomplete, width = reverse ? 320 : 1280;
       let confirmation = "";
       const a = owner("Mira"), b = owner("Jules");
       const [writer, peer] = reverse ? [b, a] as const : [a, b] as const;
@@ -42,6 +44,7 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
           return { remoteModel: zcodeModel, ...(invitation === "specific" && { invitation }), usage: deskUsage(async () => ""), async choose(runtime, input, _signal, count) {
             count();
             decisions.push(runtime + "/" + input.scope);
+            if (incomplete && input.scope === "workaround") throw Error("Private failure");
             const wait = outcome === "no-check" ? input.scope === "clean"
               : !pause && input.scope === "workaround" && (outcome !== "specific" || runtime === "hermes");
             return { turn: input.turn, choice: wait ? "wait" : "offer" };
@@ -59,7 +62,9 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
       await host.fill("#b", b.pin);
       await host.check("#use" + peer.name);
       assert.ok(await host.isHidden("#retestOption"));
-      assert.ok(await host.isHidden("#specificOption"));
+      assert.ok(await host.isVisible("#specificOption"));
+      assert.match(await host.innerText("#specificOption"), new RegExp(peer.name));
+      assert.doesNotMatch(await host.innerText("#specificOption"), new RegExp(writer.name));
       if (two) {
         await host.check("#use" + writer.name);
         assert.ok(await host.isVisible("#retestOption"));
@@ -69,9 +74,9 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
         assert.ok(await host.isVisible("#specificOption"));
         assert.equal(await host.isChecked("#specificInvitation"), false);
         await host.check("#specificInvitation");
-        await host.uncheck("#useJules");
-        assert.ok(await host.isHidden("#specificOption"));
-        await host.check("#useJules");
+        await host.uncheck("#use" + peer.name);
+        assert.equal(await host.isHidden("#specificOption"), solo);
+        await host.check("#use" + peer.name);
         assert.equal(await host.isChecked("#specificInvitation"), false);
         await host.check("#specificInvitation");
         await host.click("#language");
@@ -101,9 +106,13 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
       for (const person of [writer, peer]) {
         const selector = "#invite" + person.name;
         const invitation = await host.inputValue(selector);
-        assert.equal(JSON.parse(invitation)[4]?.[4], specific ? "specific" : undefined);
+        assert.equal(JSON.parse(invitation)[4]?.[4], specific && (!solo || person === peer) ? "specific" : undefined);
         await submit(person.enroll(invitation));
         await host.locator(selector).waitFor({ state: "detached" });
+      }
+      if (solo) {
+        assert.ok(confirmation.includes(peer.name) && !confirmation.includes(writer.name));
+        assert.ok(decisions.every(turn => turn.startsWith(peer === a ? "openclaw/" : "hermes/")));
       }
       assert.equal(confirmation.includes("Both retest decisions"), pause);
       assert.equal(confirmation.includes("separate owner approval"), specific);
@@ -132,6 +141,20 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
       });
       await submit(signed);
       await host.click("#recover");
+      if (incomplete) {
+        await host.locator("#gap").waitFor();
+        assert.match(await host.innerText("#gap"), /decision was incomplete.*never started/i);
+        assert.deepEqual(checks, ["clean"]);
+        assert.equal(decisions.length, 3);
+        assert.equal(await host.locator("#accept,#request,#clarify").count(), 0);
+        await host.click("#language");
+        assert.match(await host.innerText("#gap"), /决策未完成.*复测没有启动/);
+        const failed = await savedOutcome(host);
+        assert.equal(failed.decisions.failed, 1);
+        assert.equal(failed.checks.missing, 1);
+        assert.equal(failed.verifiedDeliveries, 0);
+        return;
+      }
       await host.locator("#clarify").waitFor();
       assert.deepEqual(checks, ["clean"]);
       assert.equal(await host.locator("[data-invitation]").count(), 0);
@@ -1346,6 +1369,27 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
             const item = evidence.locator('[data-step="' + step + '"]');
             if (slot === null) assert.equal(await item.count(), 0);
             else assert.equal(await item.getAttribute("data-member"), slot === 0 ? "Mira" : "Jules");
+          }
+          const compare = evidence.locator(".compareInvitation");
+          const available = scenario === "recovered" && client !== writer;
+          assert.equal(await compare.count(), Number(available));
+          if (available) {
+            await compare.press("Enter");
+            assert.match(await clients.nth(client).innerText(), /Original|原房间/);
+            const panel = evidence.locator(".invitationPair");
+            const costs = await panel.innerText();
+            assert.match(costs, writer ? /2\/2.*0\.000372.*1\/2.*0\.001463/s : /1\/2.*0\.000729.*2\/2.*0\.000663/s);
+            assert.equal(await evidence.locator('[data-step="clean"]').getAttribute("data-member"), writer ? "Mira" : "Jules");
+            if (writer) {
+              assert.match(await evidence.innerText(), /retest never started|复测没有启动/);
+              assert.doesNotMatch(await evidence.innerText(), /run\/43|v2/);
+            } else assert.match(await evidence.innerText(), /run\/43/);
+            assert.ok(await fits());
+            await page.click("#language");
+            assert.equal(await compare.getAttribute("aria-expanded"), "true");
+            await page.click("#language");
+            await compare.press("Enter");
+            assert.equal(await panel.count(), 0);
           }
           const advice = await result.innerText();
           if (trial.phase === "idle") {

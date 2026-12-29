@@ -98,6 +98,12 @@ test("Owner field review keeps automated observations separate from the human as
     for (const row of [trials[0], local[0]]) assert.throws(() => ownerField([{ ...row, hostedMember: 0 }]));
     assert.throws(() => ownerField([{ ...mira[0], devices: { Mira: "zcode" },
       inference: { pricing: "owner-unknown", attempts: null, matched: 0, usd: null, usdPerVerifiedDelivery: null } }]));
+    const explained = { ...mira[0], invitation: "specific" };
+    assert.throws(() => ownerField([{ ...one[0], invitation: "specific" }]));
+    assert.throws(() => ownerField([{ ...explained, retestOnRequest: true }]));
+    assert.throws(() => ownerField([{ ...trials[0], invitation: "specific" }]));
+    assert.equal(ownerField([explained]).summary.twoClientDeliveries, 0);
+    assert.deepEqual(ownerCosts(ownerField([mira[0], explained])).map(g => g.rooms), [1, 1]);
     const mixedMira = local.with(1, mira[1]!);
     const mixedJules = local.with(1, jules[1]!);
     assert.ok(assess(mixedMira).reviewed);

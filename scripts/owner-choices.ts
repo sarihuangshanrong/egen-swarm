@@ -12,10 +12,11 @@ export type OwnerModels = { members: Member[]; engine: ReturnType<typeof zcodeEn
 // Restrict the host to one exchange per opening. A waiting peer watches
 // for new work without paying to reconsider the same question each round.
 export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined, current: () => void) {
-  if ((models?.retestOnRequest || models?.engine.invitation) &&
-    (!models.members.includes("Mira") || !models.members.includes("Jules"))) {
-    throw new Error("These options require both hosted clients");
+  if (models?.retestOnRequest && (!models.members.includes("Mira") || !models.members.includes("Jules"))) {
+    throw new Error("A retest pause requires both hosted clients");
   }
+  if (models?.engine.invitation && (!models.members.length || new Set(models.members).size !== models.members.length
+    || models.members.some(member => !Object.hasOwn(runtimes, member)))) throw new Error("Expected distinct hosted clients");
   const asked = new Set<string>();
   const failed = new Set<string>();
   let cancelled = 0, elapsedMs = 0;

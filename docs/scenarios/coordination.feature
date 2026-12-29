@@ -1540,3 +1540,15 @@ Feature: Finding work and keeping commitments without a lead
     And a duplicate charge removes that estimate and the total
     And a failed read clears both estimates
     And no lookup starts a model request or changes the peer view or requester report
+
+  @ES-05 @ES-09 @ES-19 @ES-20
+  Scenario: A single hosted peer considers a check with a clearer invitation
+    Given one agent uses rules and the peer has a signed three-decision model grant
+    And only the peer's invitation explains that a separate approval lets the host run Chrome
+    When the requester changes the hosted member before signing
+    Then the explanation must be selected again for the new recipient
+    And the rules-only owner signs no model terms
+    When the first reply is lost and a decision is incomplete
+    Then the first result and the objection remain visible
+    And a matched price cannot establish a refusal, a second launch or a successful recovery
+    And the saved comparison keeps earlier attempts and their prices separate

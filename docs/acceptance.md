@@ -1596,7 +1596,18 @@ member, grant permission or launch a test.
    money and leaves a comparison slot open. Importing the idle
    record alone must never claim its status read proves a lost reply.
 
-To check the two live packets together, run
+For a [separate pair of live rooms](evidence/README.md#did-explaining-the-check-help-a-single-client),
+keep **Lost reply** selected and use the model for the peer.
+Choose **Compare a new room with the same client**. First read the
+two results with Jules on Hermes. Then switch to Jules as writer
+and Mira on OpenClaw and open the comparison again. In this second
+new room, a decision was incomplete. The first test found a real
+problem with the demo app. The second test never started. Avoid
+attributing the missing decision to a refusal. Look for the separate
+execution times and prices. The original twenty rooms and their
+totals stay unchanged.
+
+To check the two original live packets together, run
 
 ```sh
 npm run compare:owners -- docs/evidence/2026-12-29-single-openclaw-live.json docs/evidence/2026-12-29-single-hermes-live.json
@@ -1634,18 +1645,37 @@ It should still have zero checks. Compare **Room A · After** as well.
 Both of those attempts already reached acceptance. Review the cost
 of each room separately. The blind reading has no comparison button.
 
-For a new room, select both hosted clients and optionally enable
+For a new room, select one or both hosted clients and optionally enable
 **Explain who runs each check**. It starts off. Each check invitation
 now explains that the host runs Chrome with separate owner approval.
 The agent needs no local browser tools. Read the confirmation on the
 Mac and the grant for each owner. A previous signature cannot be
 reused. The maximum remains three decisions per agent. Deactivating
 either hosted client clears this choice and the optional retest pause.
+Changing the recipients also clears the explanation. With a single
+client, check the displayed name before confirming. Only that agent
+gets the additional text. The other member has a rules-only grant
+and cannot use the model. A retest pause still needs two clients.
 If nobody takes the first check after both have been invited, keep
 the result open. A new room requires fresh consent.
 
-To rehearse both signing orders with disposable profiles and
-scripted model answers, run these commands on the supported Mac.
+To rehearse a single hosted checker with a scripted provider on a Mac
+with both clients installed, run the following commands.
+
+```sh
+npm run verify:owner-models -- --review --only=Jules --case=recovered --specific
+npm run verify:owner-models -- --review --reverse --only=Mira --case=recovered --specific
+```
+
+Repeat with `--case=unclaimed` for a complete wait and
+`--case=incomplete` for a truncated model answer. Both stop after
+the first check and retain the objection. Only the second records a
+failed decision. These two controls cannot be run in live mode. Any
+unexpected failed decision still makes a normal recovery unsuccessful.
+Use the updated reader to import single-client explicit invitations.
+
+To rehearse both signing orders with two hosted clients and a retest
+pause, use the following scripted runs.
 
 ```sh
 npm run verify:owner-models -- --review --case=requested --specific

@@ -50,6 +50,20 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
       }
       return trials;
     })(),
+    explainedCheckers: (() => {
+      const packet = JSON.parse(read("docs/evidence/2026-12-29-single-explained-live.json").toString());
+      reviewedField(packet);
+      const trials = packet.trials as ReturnType<typeof ownerField>["trials"];
+      if (trials.length !== 2 || trials.some((t, i) => t.origin !== "automated-gateway" || !t.invitation
+        || t.hostedMember !== 1 - i || t.exercise?.order !== (i ? "reverse" : "forward")
+        || t.retestOnRequest || t.evidenceRequests || t.decisions.failed !== i || t.decisions.cancelled
+        || t.decisions.turns !== 3 || t.inference.matched !== 3 || t.inference.usd === null
+        || t.contributors?.draft !== i || t.contributors.challenge !== 1 - i || t.contributors.clean !== 1 - i
+        || t.checks.clean.observed !== "run/42" || t.checks.missing !== i
+        || t.phase !== (i ? "failed" : "accepted") || t.exercise.statusAfterClean !== !i
+        || t.contributors.workaround !== (i ? null : 1))) throw new Error("Unexpected single-client recording");
+      return trials;
+    })(),
     explicitRetests: (() => {
       const packet = JSON.parse(read("docs/evidence/2026-12-29-explicit-retest-live.json").toString());
       reviewedField(packet);
@@ -230,7 +244,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
         const pause = paid && value.retestOnRequest === true;
         const specific = paid && value.invitation === "specific";
         if (paid && (!native || Object.keys(value).length !== 3 + Number(pause) + Number(specific) || typeof value.zh !== "boolean"
-          || ((pause || specific) && members?.length !== 2)
+          || (pause && members?.length !== 2)
           || !Array.isArray(members) || !members.length || members.length > 2 || new Set(members).size !== members.length
           || members.some(name => typeof name !== "string" || !Object.hasOwn(runtimes, name)))) return fail(400);
         const previous = active;

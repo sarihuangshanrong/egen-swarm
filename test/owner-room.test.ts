@@ -37,7 +37,7 @@ test("The two hosted signers consent to the specific invitation before any decis
   const engine = { ...zcodeEngine("specific", deskUsage(async () => "")),
     async choose(): Promise<never> { throw new Error("Unexpected choice"); } };
   const check = async (): Promise<never> => { throw new Error("Unexpected launch"); };
-  await assert.rejects(ownerRoom(pins, check, Date.now, { members: ["Mira"], engine }), /both hosted/);
+  await assert.rejects(ownerRoom(pins, check, Date.now, { members: ["Mira"], engine, retestOnRequest: true }), /both hosted/);
   const room = await ownerRoom(pins, check, Date.now, { members: ["Mira", "Jules"], engine,
     retestOnRequest: true }, "local");
   t.after(room.close);
@@ -57,6 +57,33 @@ test("The two hosted signers consent to the specific invitation before any decis
   assert.equal(saved.retestOnRequest, true);
   assert.equal(ownerField([saved]).summary.verified, 0);
 });
+
+for (const member of ["Mira", "Jules"] as const) {
+  test("Only the hosted checker signs the explicit model invitation / " + member, async t => {
+    const people = [owner("Mira"), owner("Jules")];
+    const engine = { ...zcodeEngine("specific", deskUsage(async () => "")),
+      async choose(): Promise<never> { throw new Error("Unexpected choice"); } };
+    const room = await ownerRoom(people.map(p => p.pin), async () => { throw Error("Unexpected launch"); },
+      Date.now, { members: [member], engine }, "local");
+    t.after(room.close);
+    for (const person of people) {
+      const { request } = room.state().invitations.find(i => i.name === person.name)!;
+      const grant = parseInvitation(request, person.name, person.pin);
+      assert.equal(!!grant.specific, person.name === member);
+      assert.equal(!!grant.runtime, person.name === member);
+      const copy = JSON.parse(request);
+      if (person.name === member) copy[4].pop();
+      else copy[4] = ["openclaw", zcodeModel, "public-scope-generation", 3, "specific"];
+      assert.equal(await room.respond(person.enroll(JSON.stringify(copy))), undefined);
+    }
+    const saved = JSON.parse(JSON.stringify(room.report()));
+    assert.equal(saved.hostedMember, people.findIndex(p => p.name === member));
+    assert.equal(saved.invitation, "specific");
+    assert.equal(saved.enrolled, 0);
+    assert.equal(engine.usage.state().attempts, 0);
+    assert.equal(ownerField([saved]).summary.twoClientDeliveries, 0);
+  });
+}
 
 test("The private owner room requires a local requester session", async t => {
   const app = await startOwners(0);

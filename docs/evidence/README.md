@@ -353,6 +353,74 @@ reached acceptance. Both remained outside the standard recovery
 comparison because the status read preceded a volunteer's offer.
 This follow-up does not complete the live Hermes attempt.
 
+## Did explaining the check help a single client?
+
+**One of two deliveries in each pair.** In the new Hermes room
+Jules ran both tests after separate approvals. In the new OpenClaw
+room Mira challenged the draft after first use failed. One decision
+was incomplete and no retest started. Both estimates include all
+three requests, including the incomplete one. Keep the option off
+by default. The two new rooms do not demonstrate a gain.
+
+At `9784d06` the single-client verifier rejected `--specific` before
+opening a room. The [new packet](2026-12-29-single-explained-live.json)
+and the earlier [Hermes](2026-12-29-single-hermes-live.json) and
+[OpenClaw](2026-12-29-single-openclaw-live.json) rows use fresh
+sessions on one Mac. Each writer followed rules. The second member
+used the installed client and Magpie ZCode GLM-5.3-Flash to choose
+whether to volunteer. The new check prompts explained that the host
+runs Chrome after separate approval. The task, three-decision ceiling,
+preset draft and objection stayed the same. Two disposable signers
+and the requester acted automatically. No one approved publication.
+
+| Writer / hosted peer | Instructions | First test / retest | Launches / missing | Verified | Room / harness ms | Magpie USD |
+| --- | --- | --- | --- | ---: | --- | ---: |
+| Mira / Jules (Hermes) | Original | Jules / open | 1 / 1 | 0 | 53,230 / 52,945 | 0.000729 |
+| Mira / Jules (Hermes) | Explained | Jules / Jules | 2 / 0 | 1 | 27,289 / 29,045 | 0.000663 |
+| Jules / Mira (OpenClaw) | Original | Jules / Mira | 2 / 0 | 1 | 25,831 / 27,516 | 0.000372 |
+| Jules / Mira (OpenClaw) | Explained | Mira / unavailable | 1 / 1 | 0 | 52,574 / 52,472 | 0.001463 |
+
+The harness discarded the first reply, read the room once and
+never repeated the first approval. Only a pending retest approval
+at that read counts as recovery. The failed room retained run/42
+and the objection. Its terminal read earned no recovery credit.
+The verifier returned nonzero. We stopped live trials and preserved
+the original record. The export lacks a cause for the failure or
+evidence of refusal. It cannot establish that a model truncated its
+answer. A room still timing at export can include the usage lookup,
+which the harness timer excludes.
+
+All six new requests matched estimates. Including unfinished rooms,
+the earlier two cost an estimated USD 0.001101 per verified delivery
+and the new two USD 0.002126. Each pair missed one check. These are
+model estimates only. Independent operation, actual payments and a
+causal effect of the prompt remain unverified. The new rooms are
+separate from the twenty original attempts. [Compare the recordings](../acceptance.md#what-survived-the-lost-reply)
+without sending a request to the model.
+
+### What if all three requests were priced?
+
+These controls used the installed client and a scripted loopback
+provider. Each room matched three fictional USD 0.001 charges.
+Times include startup and automated signing in milliseconds.
+
+| Third reply | Hermes | OpenClaw | Launches / missing per room | Verified per room |
+| --- | ---: | ---: | --- | ---: |
+| Offer | 10,746 | 9,311 | 2 / 0 | 1 |
+| Wait | 6,091 | 8,554 | 1 / 1 | 0 |
+| Truncated | 6,141 | 7,839 | 1 / 1 | 0 |
+
+Both rooms with a complete wait stayed idle. The truncation
+controls showed one failed decision, a preserved objection and
+an unstarted retest. Neither outcome counted as a recovery. Only
+offers reached an estimated USD 0.003 per verified delivery. Across
+all six controls the simulated figure was USD 0.009 per delivery.
+Cost per delivery within either negative condition was undefined.
+From an offline installation of the staged ZIP on Node 22.19, the
+two additional truncation controls took 10,570 and 19,245 ms. Both
+stopped after a single launch with one missing check and no delivery.
+Each matched three fixture charges for USD 0.003.
+
 ## Who decides whether to retest?
 
 **Jules took the retest after the requester asked both agents.**

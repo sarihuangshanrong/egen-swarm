@@ -63,7 +63,9 @@ function valid(value: unknown): value is Outcome {
   if (r.evidenceRequests && (r.enrolled !== 2 || !d.configuredClients
     || (r.evidenceRequests !== "clean" && (!clean.observed || !r.draft.challenged || !r.draft.version)))) return false;
   if (r.hostedMember !== undefined && (r.devices || d.configuredClients !== 1)) return false;
-  if (r.invitation && (r.devices || d.configuredClients !== 2)) return false;
+  // A single explicit invitation must name its hosted slot. Earlier
+  // anonymous single-client exports can only use the original wording.
+  if (r.invitation && (r.devices || (d.configuredClients !== 2 && r.hostedMember === undefined))) return false;
   if (i.usageStatus && (r.devices || !i.attempts
     || (i.usageStatus !== "checked" && (i.matched !== 0 || i.usd !== null)))) return false;
   if (missing !== Number(!clean.observed) + Number(!workaround.observed)
