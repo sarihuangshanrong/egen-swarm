@@ -5833,3 +5833,32 @@ reproduced the [previous CLI output](#can-the-discovery-revision-be-reproduced-o
 SHA-256 `64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
 No archive was published. Neither the example sets nor the browser
 checks demonstrate verified independent owners or live savings.
+
+## Which check failed during release rehearsal?
+
+The [first minimum-runtime failure](#can-the-review-tab-be-reproduced-offline)
+at `3a24d59` remains unexplained. At `ca48665` the verifier named only
+the step. Its own stack could include a local path. We induced failures
+with synthetic private markers in test names, errors and output.
+
+Across Node 22.19 and 26.15, both TAP and spec identified the tracked
+source coordinates for unit, CLI, browser and previous-host tests
+(16/16, 81–114 ms each). Untracked paths and private markers stayed
+out of diagnostics. Incomplete and skipped summaries still failed.
+We then ran the archive command in a disposable Git project.
+
+| Verifier | Node | Browser failure ms | Rollback failure ms | Locations | Private or local path markers |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Baseline | 26 | 1043 | 961 | 0/2 | 2/2 |
+| Baseline | 22 | 1079 | 948 | 0/2 | 2/2 |
+| Initial change | 26 | 850 | 948 | 2/2 | 0/2 |
+| Initial change | 22 | 867 | 969 | 0/2 | 0/2 |
+| Canonical temporary directory | 26 | 1049 | 949 | 2/2 | 0/2 |
+| Canonical temporary directory | 22 | 1065 | 945 | 2/2 | 0/2 |
+
+Node 22 reported the resolved macOS temporary path. Canonicalizing
+the root before launching the tests restored both locations while
+retaining exact path checks. All 12 runs exited one within 15 seconds
+and produced no candidate. These were offline failure controls with
+no live requests or verified user deliveries. Cost per delivery is
+undefined.

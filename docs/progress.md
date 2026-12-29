@@ -1069,7 +1069,15 @@ Observed The first minimum-runtime archive failed during acceptance. The verifie
 
 Retest [Both offline archives](evidence/README.md#can-the-review-tab-be-reproduced-offline) matched after a clean Node 22 diagnostic pass and an unchanged retry. Each passed 568 acceptance and four rollback checks. CLI output matched the earlier revision byte for byte.
 
-Next Exercise failed release checks with synthetic output containing private fields. Identify the failing suite and case without copying raw output or private data into the archive. Keep the initial failed run visible, the 300-second limit unchanged and both live reviews outstanding.
+Observed The first release diagnostic only named the suite on Node 22 when the temporary path had an alias.
+
+Decision Resolve the exact temporary root and allow only tracked test coordinates and fixed labels.
+
+Retest The [failure controls](evidence/README.md#which-check-failed-during-release-rehearsal) identified both cases on both runtimes. No failed run produced an archive.
+
+Gap The original acceptance failure remains unexplained. The live evidence and private reporting gaps remain open.
+
+Next Test whether a first-time visitor can follow a challenge and a missing receipt from the agent map without connecting a client. Repeat both archive checks on the same source revision.
 
 ## Stage 7 · Continuity
 

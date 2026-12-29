@@ -3722,3 +3722,25 @@ the other through acceptance. Load each actual download in its own
 reader and check the recorded order, price, checks and disputed
 receipt against the room. Fail on any new external request, extra
 launch or leakage of a key, code or room credential to that tab.
+
+### Identifying a failed rehearsal
+
+At `ca48665` use the Node 22 first-attempt archive failure as the
+baseline. Preserve it as unexplained. Induce a failure with a
+synthetic private title, error and output under the unit, CLI,
+browser and previous-host commands. Try both supported Node
+versions with a five-second limit per small fixture. Require a
+fixed suite label and a location from the exported test tree when
+available. Refuse any title, error body, private path, untracked
+file, source text, control sequence or credentials in diagnostics.
+Check an incomplete run and an invalid summary as well as nonzero
+exits. Never turn a skipped, cancelled, failed or incomplete run
+into a release candidate. The archive deadline stays 300 seconds.
+No owner data or live model requests are needed.
+
+Run the actual archive command on a disposable minimal Git project
+with a failing tracked test under each runtime. Exercise both a browser
+failure and a rollback failure after three passing test summaries.
+Allow 15 seconds per fixture. Require exit status one, the tracked
+file and line, zero private markers and no release directory. Use
+the original verifier as a counterexample and repeat after correction.

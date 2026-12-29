@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkSourcePath, checkSourceText, passedSuites } from "../scripts/verify-archive.ts";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { checkReleaseStep, checkSourcePath, checkSourceText, passedSuites } from "../scripts/verify-archive.ts";
 
 test("Source rehearsals refuse local state, symlinks, user paths and credential-shaped text", () => {
   for (const path of [".local/receipt.json", ".env", "test/../room.db", "owner.sqlite", "profiles/test.json",
@@ -24,4 +28,72 @@ test("A successful shell exit cannot replace skipped, cancelled or missing suite
     assert.throws(() => passedSuites(tap.replace(field + " 0", field + " 1"), 1));
   }
   assert.throws(() => passedSuites(spec.replace("pass 4", "pass 3"), 1));
+});
+
+const header = (command: string) => "> egen-swarm@0.1.0-dev " + command + "\n";
+test("Real TAP and spec failures expose only the suite and exported test position", t => {
+  const tree = realpathSync(mkdtempSync(join(tmpdir(), "egen-diagnostic-")));
+  t.after(() => rmSync(tree, { recursive: true, force: true }));
+  mkdirSync(join(tree, "test/e2e"), { recursive: true });
+  const files = new Set(["test/unit.test.ts", "test/e2e/cli.test.ts", "test/e2e/browser.test.ts", "test/upgrade-room.test.ts"]);
+  for (const [path, prefix, suite] of [
+    ["test/unit.test.ts", header("test"), "unit"],
+    ["test/e2e/cli.test.ts", header("test:e2e"), "CLI"],
+    ["test/e2e/browser.test.ts", header("test:browser") + header("replay"), "browser"],
+    ["test/upgrade-room.test.ts", "", "rollback"],
+  ] as const) {
+    writeFileSync(join(tree, path), [
+      'import test from "node:test";',
+      'test("control", () => {});',
+      'test("private-title", () => {',
+      '  console.log("private-body");',
+      '  throw new Error("private-error");',
+      '});',
+    ].join("\n"));
+    const stage = prefix ? "Acceptance" : "Prior-version rollback";
+    for (const reporter of ["tap", "spec"]) {
+      const start = performance.now();
+      const result = spawnSync(process.execPath, ["--test", "--test-reporter=" + reporter, path], {
+        cwd: tree, encoding: "utf8", timeout: 5000, env: { HOME: tree, PATH: process.env.PATH, LC_ALL: "C" },
+      });
+      assert.equal(result.status, 1);
+      assert.ok(["private-title", "private-body", "private-error"].every(marker => result.stdout.includes(marker)));
+      const child = { ...result, stdout: prefix + result.stdout };
+      assert.throws(() => checkReleaseStep(stage, child, tree, files), {
+        message: stage + " failed · nonzero exit · " + suite + " · " + path + ":3:1",
+      });
+      t.diagnostic([suite, reporter, Math.ceil(performance.now() - start) + " ms"].join(" / "));
+    }
+  }
+});
+
+test("Partial and malformed runs never emit private text or gain a passing status", () => {
+  const tree = "/private/fixture";
+  const file = "test/e2e/owners-web.test.ts";
+  const files = new Set([file]);
+  const secret = "synthetic-private-title";
+  const stdout = header("test:browser") + [
+    "✖ failing tests:", "test at " + file + ":12:1", "test at " + file + ":12:1",
+    "test at /outside/" + file + ":25:3", "test at test/private.test.ts:2:3",
+    "test at " + file + ":1:2\x1b[2J" + secret, "test at " + file + ":999999999999:3",
+    "test at " + file + ":11:3 " + secret, "test at " + tree + "/" + file + ":29:2",
+    "test at test/../" + file + ":22:2", secret,
+  ].join("\n");
+  const child = { stdout, status: 1, stderr: secret };
+  const run = (result: Parameters<typeof checkReleaseStep>[1]) => checkReleaseStep("Acceptance", result, tree, files);
+  assert.throws(() => run(child), { message: "Acceptance failed · nonzero exit · browser · " + file + ":12:1 · " + file + ":29:2" });
+  for (const [code, reason] of [["ETIMEDOUT", "timeout"], ["ENOBUFS", "output limit"], ["OTHER", "interrupted"]]) {
+    const error = Object.assign(new Error(secret), { code });
+    assert.throws(() => run({ stdout: header("typecheck") + secret, status: null, error }),
+      { message: "Acceptance failed · " + reason + " · types" });
+  }
+  const ok = "# tests 2\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n";
+  const accept = header("test") + ok + header("test:e2e") + ok + header("test:browser") + ok;
+  assert.deepEqual(run({ status: 0, stdout: accept }), [2, 2, 2]);
+  assert.throws(() => run({ status: 0, stdout: accept.replace("skipped 0", "skipped 1") }),
+    { message: "Acceptance failed · incomplete or unsuccessful test summary · unit" });
+  assert.throws(() => run({ status: 0, stdout: accept.slice(0, -4) }), /incomplete or unsuccessful test summary · browser/);
+  assert.throws(() => checkReleaseStep("Offline install", child, tree, files), { message: "Offline install failed · nonzero exit" });
+  assert.throws(() => checkReleaseStep("Prior-version rollback", { stdout: secret, status: 0 }, tree, files),
+    { message: "Prior-version rollback failed · incomplete or unsuccessful test summary · rollback" });
 });

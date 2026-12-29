@@ -1,6 +1,6 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { createHash } from "node:crypto";
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -43,6 +43,63 @@ export function passedSuites(output: string, expected: number) {
   return counts;
 }
 
+type Stage = "Offline install" | "Acceptance" | "Prior-version rollback";
+class ReleaseFailure extends Error {}
+const commands = new Map([
+  ["accept", "acceptance"], ["check", "checks"], ["progress", "progress"],
+  ["typecheck", "types"], ["test", "unit"], ["docs:check", "documentation"],
+  ["test:e2e", "CLI"], ["test:browser", "browser"], ["replay", "browser replay"],
+]);
+
+// Only release static labels and manifest-backed source coordinates.
+// Test titles, stacks, errors, child stderr and temporary roots stay local.
+function identifyFailure(stage: Stage, output: string, tree: string, files: ReadonlySet<string>) {
+  if (stage === "Offline install") return "";
+  let suite = stage === "Acceptance" ? "acceptance" : "rollback";
+  let failedSuite: string | undefined;
+  let tapFailure = false, specFailures = false;
+  const places = new Set<string>();
+  for (const line of output.split(/\r?\n/)) {
+    const command = /^> egen-swarm@\S+ (\S+)$/.exec(line);
+    if (command && stage === "Acceptance") {
+      suite = commands.get(command[1]!) ?? "acceptance";
+      tapFailure = specFailures = false;
+      continue;
+    }
+    if (suite === "browser replay" && /^(TAP version 13|[✔✖﹣] )/.test(line)) suite = "browser";
+    if (/^(?:ℹ|#) (fail|cancelled|skipped|todo) [1-9]\d*$/.test(line)) failedSuite ??= suite;
+    if (/^not ok \d+ - /.test(line)) tapFailure = true;
+    if (line === "✖ failing tests:") specFailures = true;
+    if (tapFailure && line === "  ...") tapFailure = false;
+    const location = tapFailure ? /^  location: '(.+)'$/.exec(line)
+      : specFailures ? /^test at (.+)$/.exec(line) : null;
+    if (!location) continue;
+    tapFailure = false;
+    const raw = location[1]!;
+    const relative = raw.startsWith(tree + "/") ? raw.slice(tree.length + 1) : raw;
+    const match = /^(test\/(?:e2e\/)?[A-Za-z0-9_-]+\.test\.ts):([1-9]\d{0,5}):([1-9]\d{0,4})$/.exec(relative);
+    if (match && files.has(match[1]!)) {
+      places.add(match[1] + ":" + match[2] + ":" + match[3]);
+      if (places.size === 5) break;
+    }
+  }
+  return " · " + [failedSuite ?? suite, ...places].join(" · ");
+}
+
+export function checkReleaseStep(stage: Stage, result: Pick<SpawnSyncReturns<string>, "stdout" | "status" | "error">,
+  tree: string, files: ReadonlySet<string>) {
+  const output = result.stdout ?? "";
+  const code = (result.error as NodeJS.ErrnoException | undefined)?.code;
+  let reason = code === "ETIMEDOUT" ? "timeout" : code === "ENOBUFS" ? "output limit"
+    : result.error || result.status === null ? "interrupted" : "nonzero exit";
+  if (!result.error && result.status === 0) {
+    if (stage === "Offline install") return [];
+    try { return passedSuites(output, stage === "Acceptance" ? 3 : 1); }
+    catch { reason = "incomplete or unsuccessful test summary"; }
+  }
+  throw new ReleaseFailure(stage + " failed · " + reason + identifyFailure(stage, output, tree, files));
+}
+
 function verify() {
   const root = resolve(import.meta.dirname, "..");
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root, maxBuffer: 64 * 1024 * 1024 });
@@ -59,7 +116,9 @@ function verify() {
   if (!required.every(name => files.includes(name))) throw new Error("Incomplete source tree");
   const archive = git("archive", "--format=tar.gz", "--prefix=egen-swarm/", revision);
   const digest = createHash("sha256").update(archive).digest("hex");
-  const temp = mkdtempSync(join(tmpdir(), "egen-source-"));
+  // TAP resolves the launch directory, including the macOS temporary
+  // directory alias. Match its exact root without accepting suffixes.
+  const temp = realpathSync(mkdtempSync(join(tmpdir(), "egen-source-")));
   try {
     const tree = join(temp, "egen-swarm"), home = join(temp, "home");
     mkdirSync(home, { mode: 0o700 });
@@ -87,27 +146,22 @@ function verify() {
     const env = { HOME: home, PATH: dirname(process.execPath) + ":/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
       LC_ALL: "C", npm_config_cache: process.env.npm_config_cache ?? join(homedir(), ".npm"),
       EGEN_CHROME_PATH: process.env.EGEN_CHROME_PATH };
-    function run(label: string, args: string[], extra: Record<string, string> = {}) {
+    function run(label: Stage, args: string[], extra: Record<string, string> = {}) {
       const start = performance.now();
       const result = spawnSync(process.execPath, args, {
         cwd: tree, env: { ...env, ...extra }, encoding: "utf8", timeout: 300_000, maxBuffer: 16 * 1024 * 1024,
       });
-      if (result.error || result.status !== 0) {
-        // Never copy raw test output or paths into the archive or manifest.
-        throw new Error(label + " failed. Run the documented check directly for diagnostics.");
-      }
-      return { output: result.stdout, elapsedMs: Math.ceil(performance.now() - start) };
+      const elapsedMs = Math.ceil(performance.now() - start);
+      return { counts: checkReleaseStep(label, result, tree, expected), elapsedMs };
     }
     const install = run("Offline install", [cli, "ci", "--offline", "--no-audit", "--no-fund", "--ignore-scripts"]);
     const tests = run("Acceptance", [cli, "run", "accept"]);
-    const counts = passedSuites(tests.output, 3);
     const upgrade = run("Prior-version rollback", ["--test", "test/upgrade-room.test.ts"], {
       EGEN_TEST_PRIOR_ROOM: "1", GIT_DIR: git("rev-parse", "--absolute-git-dir").toString().trim(),
     });
-    const prior = passedSuites(upgrade.output, 1);
     const report = { revision, digest, version: manifest.version, files: files.length, node: process.version,
       platform: process.platform, architecture: process.arch, installMs: install.elapsedMs,
-      acceptanceMs: tests.elapsedMs, counts, upgradeMs: upgrade.elapsedMs, prior };
+      acceptanceMs: tests.elapsedMs, counts: tests.counts, upgradeMs: upgrade.elapsedMs, prior: upgrade.counts };
     mkdirSync(join(root, ".local"), { recursive: true });
     const dir = mkdtempSync(join(root, ".local", "rehearsal-"));
     writeFileSync(join(dir, "source.tar.gz"), archive, { flag: "wx" });
@@ -116,4 +170,11 @@ function verify() {
   } finally { rmSync(temp, { recursive: true, force: true }); }
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) verify();
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try { verify(); }
+  catch (error) {
+    if (!(error instanceof ReleaseFailure)) throw error;
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

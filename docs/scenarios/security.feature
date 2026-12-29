@@ -337,3 +337,11 @@ Feature: A member's authority stays with its owner
     Then the old answer is unavailable for copying and carries no confirmation
     And a previously copied answer arriving late cannot start a check
     And the separate withdrawal remains available for the live room
+
+  @ES-09 @ES-19 @ES-21
+  Scenario: A release test fails with sensitive output
+    Given a tracked test prints private data in its title and error
+    When the offline acceptance or prior-host check fails
+    Then the verifier reports a fixed stage and failure category
+    And only recognized test locations in the exported tree may accompany them
+    And no raw child output, local paths or release candidate are returned

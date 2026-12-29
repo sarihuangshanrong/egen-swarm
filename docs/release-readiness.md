@@ -121,6 +121,11 @@ A skipped platform test leaves that configuration unverified.
 
 ## Source archive rehearsal
 
+On failure, use the [diagnostic](evidence/README.md#which-check-failed-during-release-rehearsal)
+to identify the stage and up to five tracked test locations. Inspect the
+tested revision privately. A timeout or an unrecognized reporter can
+leave the case unknown. Keep the failed attempt in the record.
+
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
