@@ -16,6 +16,10 @@ owner provisioning, working Jev access, verified rates and authorization for the
 Fifteen of 24 decisions matched the key. Keep the earlier incomplete attempts visible.
 The [recorded collaboration](docs/evidence/README.md#did-the-installed-agents-change-the-sentence)
 shows two locally accepted drafts, six intentional stops and two unfilled openings.
+A [more specific invitation](docs/evidence/README.md#did-the-specific-invitation-restore-the-missing-check)
+reached local acceptance in both recovery attempts. A separate
+[writing exercise](docs/evidence/README.md#what-did-the-two-agents-actually-write) recorded two peer-supported
+revisions and three interruptions. No requester accepted these proposals.
 [Private vulnerability reporting](SECURITY.md#reporting-a-problem) is enabled.
 Independent owner collaboration and final release review remain open.
 

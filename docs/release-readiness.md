@@ -8,6 +8,8 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Read [the original proposals and peer reviews](evidence/README.md#what-did-the-two-agents-actually-write) in English or Chinese. A requester can compare a challenge, an endorsement and three missing replies offline. Both clients used the same model on one Mac. A separate [invitation change](evidence/README.md#did-the-specific-invitation-restore-the-missing-check) preserved both earlier stalls and the two automated recoveries.
+
 - The release-note demo lets volunteers compete for the same check,
   challenge a misleading draft, and recover a missing receipt. The
   [replay](acceptance.md#reproduce-the-offline-checks) includes desktop
@@ -114,18 +116,18 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [revision review](evidence/README.md#can-a-clean-installation-reproduce-the-revision-review)
-at `1197d40` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [writing review](evidence/README.md#can-both-archives-distinguish-a-review-from-acceptance)
+at `98fbf5a` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 441 files and matched byte for
+dependencies. The archives contained 450 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 492/492 | 41/41 | 52/52 | 4/4 |
-| 26.15.0 | 11.21.3 | 492/492 | 41/41 | 52/52 | 4/4 |
+| 22.19.0 | 10.9.3 | 495/495 | 41/41 | 52/52 | 4/4 |
+| 26.15.0 | 11.21.3 | 495/495 | 41/41 | 52/52 | 4/4 |
 
 At `3a24d59` the first Node 22 archive failed during acceptance without identifying
 the failing case. A separate clean acceptance run and a fresh archive

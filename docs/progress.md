@@ -1199,9 +1199,15 @@ Observed The [client prompt](../scripts/local-runtime.ts) includes the public ta
 
 Decision Describe only the visible gap and next required check. Never invent a reason for waiting or imply that a missing volunteer denied approval.
 
-Gap Human comprehension is untested. Two independent operators, successful recovery under real choices, working Jev access, verified rates and an authorized matched comparison remain outstanding. Signed automatic approvals and gateway estimates cannot establish these results.
+Observed Both original recovery invitations stalled. A different public sentence with valid references also failed the fixed acceptance rule. An interrupted final review left an actual revision without endorsement.
 
-Next Ask an independent first-time reader to explain each agent's contribution, the changed condition, the stopped case and who can publish under the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain). Keep the two unattended checks visible. Compare a specific public invitation with the original open request under the same consent limits before further recovery trials.
+Decision Explain the browser action before volunteering and retain separate approvals. Keep new writing outside the signed fixture. Show the task, original contributions, tests, change in advice, missing reviews and publication status before technical comparisons.
+
+Retest The [specific invitation](evidence/README.md#did-the-specific-invitation-restore-the-missing-check) reached two automated deliveries at USD 0.000716 each across both orders. [Five writing trials](evidence/README.md#what-did-the-two-agents-actually-write) preserved three incomplete reviews. Both direct-answer trials reached a peer-supported revision. No requester accepted either proposal. Both language checks matched the public records offline.
+
+Gap Human comprehension, two independent operators, working Jev access, verified rates and an authorized matched comparison remain outstanding. Signed automatic approvals and gateway estimates cannot establish these results.
+
+Next Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -1394,6 +1400,12 @@ Retest The [repository and public page](evidence/README.md#is-there-a-private-re
 Retest Both [cancelled usage archives](evidence/README.md#can-both-archives-account-for-cancelled-usage) at `2573b2b` passed 584 acceptance tests and four rollback checks. Both exports matched all 434 paths and left at least 80,813 ms to spare.
 
 Retest The [revision review archives](evidence/README.md#can-a-clean-installation-reproduce-the-revision-review) at `1197d40` matched all 441 paths and passed 585 acceptance and four prior-host checks per runtime. The original two CLI comparisons remained identical. Both archives rejected full coverage for the ten ZCode attempts.
+
+Observed The earlier clean archives could only replay the fixed release sentence. A separate local assertion on the new recovery mean compared floating point values exactly and failed at the final binary digit.
+
+Decision Reconstruct public writing events separately from verified room deliveries. Compare the unrounded mean with a tolerance below the reported price precision and retain exact checks for counts and archive contents.
+
+Retest The [writing review archives](evidence/README.md#can-both-archives-distinguish-a-review-from-acceptance) at `98fbf5a` matched all 450 files and passed 588 acceptance tests plus four prior-host checks per runtime. Both reconstructed two supported drafts with zero requester decisions and kept the new invitation variant separate.
 
 Gap The independently operated collaboration review and matched Jev comparison remain incomplete. A development rehearsal cannot establish release approval.
 

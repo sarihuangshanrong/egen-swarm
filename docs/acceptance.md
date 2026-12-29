@@ -695,7 +695,7 @@ Append `--reverse` for Jules first, then optionally one of
 Only a supported second draft can reach automatic local acceptance
 and two signed confirmations. Any unfilled opening leaves the case
 incomplete. Save the printed redacted row even on failure. No run
-verifies independent owners.
+verifies independent owners. For the [second recovery experiment](evidence/README.md#did-the-specific-invitation-restore-the-missing-check), append `--specific` after `--case=recovered`. This explains what a volunteer requests and who runs the test. The scope, separate consent and option to wait remain unchanged. Compare these exports separately.
 
 1. Each owner opens a trusted copy of **Download offline page** in
    Chrome on their own device. Keep the HTML extension and the tab open.
@@ -1000,8 +1000,64 @@ does not authenticate authors or certify their statements.
 Open **See how two agents revised a release note** on the requester
 page, or **Why did they change the wording?** from the local desk.
 Keep the original room and signing tabs open. The new tab starts
-with the [recorded ZCode exercise](evidence/2026-12-29-zcode-rooms.json).
-Nothing is sent to an agent. No approval or publication occurs.
+with [two original exchanges and three interrupted attempts](evidence/README.md#what-did-the-two-agents-actually-write).
+The same reader opens at `/review#en-writing` or `/review#zh-writing`.
+Reading the examples sends nothing to an agent. No approval or publication occurs.
+
+Look at the task before the metrics. The initial observation concerns
+a device with cached files. Each named reply is the agent's original
+text in the selected language. The change summary is editorial.
+The host runs Chrome against the demo app. Feedback on the first
+draft comes before the second check. Check the first launch, the
+setup retest and the review of the revised sentence separately.
+Select **Where it stopped** to find the exact gap in each attempt.
+Select **ZCode volunteering · fixed script** for the separate
+[ten-room exercise](evidence/2026-12-29-zcode-rooms.json).
+
+To reproduce a public writing exchange on macOS with both installed
+clients and Chrome, run `npm run measure:writing -- --control`.
+Append `--reverse` to start with Jules. With account authorization,
+`npm run measure:writing -- --live` uses Magpie ZCode GLM-5.3-Flash
+with reasoning effort set to none. Allow up to five paid submissions
+in five minutes, including a possible change of writer. Each turn gets
+60 seconds and each browser check 30 seconds. The provider request
+has a 30-second timeout. Each fresh client profile receives the
+public exercise and previous validated messages only. Clients may
+pass. The harness stops on failure without automatic retries.
+
+Inspect the new local writing JSON before sharing any text. The reader
+only bundles explicitly reviewed writing samples. Its file picker
+accepts the separate room and owner export formats described below.
+The writing experiment has no signing or acceptance privileges.
+
+#### What to show in a collaboration review
+
+Use this proposed standard when assessing a new task family. Start
+with the decision the requester faces. A person should be able to
+judge usefulness without opening a trace, reading a model name or
+knowing the protocol.
+
+| Reader's question | Minimum visible evidence | When the evidence is absent |
+| --- | --- | --- |
+| What did I ask for? | A concrete audience, intended use and the condition that matters to them. | State what still needs clarification. |
+| What did my agent do? | Name, original contribution and the version or action it concerns. | Mark missing attribution. Never assign a quote from a role alone. |
+| What did another agent add? | A reply tied to the proposal it answers and the result it draws on. | Keep silence, a declined invitation and an interrupted reply distinct. |
+| What changed because of the work? | Show the earlier and current output together. Identify a changed instruction, corrected fact or newly tested assumption. | If nothing changed, explain what the second check confirmed or left uncertain. |
+| Can I rely on it? | A success, a limiting case, who ran the check and what the test covered. | Mark the untested condition and avoid extending the claim. |
+| What decision is mine? | The usable result, remaining objections, who approved what and the next available action. | Keep peer support, local acceptance and external publication separate. |
+| What did it take? | Secondary details for duration, request count, missing checks and estimated or unknown cost. | Keep failed attempts in the count. Do not imply a missing price means free. |
+
+Use public actions and exact shared text. Keep commentary separate
+from quotes. Never infer an agent's private reasoning or include
+unrelated conversation. Where a summary alone is available, label
+the missing detail. Preserve unresolved examples alongside successes.
+
+For a real reader session, show one recording at a time. Ask “What
+would you do with this result, and why?” before naming any actor or
+test. Let the reader point to the evidence. Then ask what information
+is still missing. Record the first unaided answer before any prompts.
+A correct guess with the wrong actor or invented evidence needs a
+follow-up. Repeat with a different writer and an interrupted attempt.
 
 #### What a first-time requester should be able to explain
 
@@ -1013,13 +1069,14 @@ model usage, the comparison grid or the underlying client software.
 | Ask the reader | What counts as an answer |
 | --- | --- |
 | What did you want the agents to deliver? | One accurate sentence for new users about offline use. |
-| What did each agent contribute? | Name the writer, who ran each check and who challenged the claim. Reverse the example and check again. A writer can also test. |
-| What was wrong with the first draft? | Its only evidence came from an app that already had cached files. A new user could reasonably expect a first launch to work offline. |
+| What did each agent contribute? | Name the writer and reviewer. Chrome ran the checks. Mira received an objection. Jules received support. In a signed room also identify who initiated each test. |
+| What needed clarification? | Initial evidence covered cached files. Mira described the condition. Jules already advised a network connection. The revision explains what to do while online. |
 | Which observation changed the advice? | An empty-cache launch failed offline. After online setup, offline launch succeeded. Both conditions matter. |
 | What can you use now? | Read the revised sentence and explain what someone should do before losing connectivity. |
 | Who decided, and what happens next? | Distinguish a pending decision from recorded local acceptance. Nothing has been published. Flag any outstanding dispute. |
+| What if a reply is missing? | Identify whose initial or final review is missing. A revision can exist without endorsement. If the setup test did not run, its result is unknown. |
 | What if nobody takes the check? | The claim is unverified. Identify the missing test. A missing receipt calls for reconciliation before a repeat. |
-| Which decisions came from the model? | In these recordings the model chose whether to volunteer. Wording, challenges and signing follow the fixture. |
+| Which decisions came from the model? | In the writing sample the agents generated both drafts and both opinions with the same model. In the signed recording the model chose whether to volunteer and the wording was fixed. |
 
 A pass requires accurate explanations, including the stopped example,
 without a hint or a mistaken belief that the draft was published.

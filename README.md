@@ -31,6 +31,11 @@ npm run desk
 ```
 
 Open [the local desk](http://127.0.0.1:4317/) in your browser.
+Open **Why did they change the wording?** to read [Mira and Jules's original exchange](docs/evidence/README.md#what-did-the-two-agents-actually-write).
+Mira describes a device with cached files. Jules asks what happens on a
+fresh install. Follow the retest and read the sentence a new user could
+act on. Switch writers to see how the same task unfolds without an objection.
+
 Select **Watch agents** to follow a five-agent simulation without a model
 or account. Pause when Mira challenges the first draft. Select Kai to
 see the original claim, then follow Jules as the group tests it.
@@ -236,8 +241,8 @@ SQLite. A live model in the attention experiment judges which observations deser
 attention. In the two-client exercise, each agent decides whether to volunteer.
 
 **See the collaboration.** Open **Why did they change the wording?** on the local desk.
-Read the first sentence, see which agent tested it, then compare the revision with
-a run where nobody took the check. [Ten recorded attempts](docs/evidence/README.md#did-the-installed-agents-change-the-sentence)
+Select **Where it stopped** to see a revised draft that never received a final review.
+In **ZCode volunteering · fixed script** you can also see what happened when nobody took the check. [Ten recorded attempts](docs/evidence/README.md#did-the-installed-agents-change-the-sentence)
 used real volunteer decisions, a fixed task and automated approvals on one Mac.
 A separate [transfer comparison](docs/evidence/README.md#did-all-transfer-judgments-finish)
 completed all 24 judgments. Fifteen matched the expected action.

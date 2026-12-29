@@ -6706,3 +6706,119 @@ advantage or savings. The [continuity index](../continuity-review.md)
 maps 35 scenarios, including stale evidence and founder departure.
 The offline controls initially failed two of three checks in 1,593 ms.
 After explicit limit and effort handling, all three passed in 6,545 ms.
+
+## Did the specific invitation restore the missing check?
+
+**2026-12-29 · Separate invitation variant.** Both [original recovery
+rooms](2026-12-29-zcode-rooms.json) stopped before the fresh launch.
+The new question explained that a volunteer requests a single browser
+check, that the host performs it after separate approval and that the
+agent needs no local tools. Each agent could still wait. The first
+targeted test failed in 536 ms. Two tests passed in 1,553 ms after
+the invitation and comparison changes. Mixing both invitation types
+cannot complete a coverage set.
+
+A scripted wait on the installed clients left the first check to
+the writer. That control used five fixture requests, 8,475 room ms,
+9,812 wall ms and USD 0.005 in simulated prices for one accepted
+draft. The [separate live pair](2026-12-29-specific-recovery.json)
+used the same two clients and ZCode route as the earlier stalls.
+
+| First writer | Peer requesting both checks | Room ms | Wall ms | Matched | Gateway USD |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Mira | Jules | 26,844 | 27,987 | 4/4 | 0.000638 |
+| Jules | Mira | 32,915 | 33,985 | 4/4 | 0.000794 |
+
+Both first results were recovered from status after a dropped reply.
+Each room launched two checks once, missed none and received two
+automated confirmations of its local decision. The two verified
+fixture deliveries took 59,759 room ms and USD 0.001432 in Magpie
+estimates, or USD 0.000716 per delivery. No customer billing or
+independent owner was verified. The draft and challenge remained
+scripted. Two observations cannot explain the earlier waits or
+establish causation. There are no shared completed case IDs between
+these two configurations. The original ten rows remain unchanged.
+
+## What did the two agents actually write?
+
+**2026-12-29 · Public synthetic writing on one Mac.** These are
+separate [writing trials](../acceptance.md#checking-saved-outcomes-in-the-browser).
+Mira used OpenClaw and Jules used Hermes. Each turn used an isolated
+profile and a single public request through Magpie ZCode GLM-5.3-Flash.
+The initial cached launch was given. Chrome tested a new installation
+and, when reached, a second installation after online setup. Both
+checks used a local demo bundle. There was no private conversation,
+independent owner, signing request or requester decision.
+
+| First writer and attempt | Last usable contribution | Elapsed ms | Missing checks | Matched | Gateway USD |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Mira, original format](2026-12-29-writing-initial.json) | Draft, invalid peer reply | 39,518 | 1 | 2/2 | 0.001227 |
+| [Mira, shorter format](2026-12-29-writing-verdict-stop.json) | Revision, final review interrupted | 67,626 | 0 | 4/4 | 0.002181 |
+| [Jules, shorter format](2026-12-29-writing-review-stop.json) | Draft, first review interrupted | 47,648 | 1 | 2/2 | 0.001294 |
+| [Mira, direct answer](2026-12-29-writing-forward.json) | Jules supported v2 | 16,548 | 0 | 4/4 | 0.000269 |
+| [Jules, direct answer](2026-12-29-writing-reverse.json) | Mira supported v2 | 15,681 | 0 | 4/4 | 0.000261 |
+
+The original rejected reply was discarded and its precise error is
+unknown. The shorter format gives each action a separate line and
+keeps citations in a dedicated field. Both interruptions with low
+effort had matched submissions but no usable review. Their causes
+remain unknown. The last two trials requested reasoning effort none.
+They preserved the same validation and timeouts. Across all attempts
+the harness recorded 187,021 ms, eight completed checks, two missing,
+16 matched submissions and USD 0.005232 in gateway estimates. Both
+endorsed revisions together accounted for USD 0.000530. There were
+zero verified deliveries and no cost per verified delivery.
+
+Mira's first sentence accurately described a cache, but gave a new
+user no instruction for creating one. Jules objected after the fresh
+launch failed. Mira added online setup and kept the failure condition.
+In the other order Jules already advised a connection. Mira supported
+the draft. The retest let Jules replace general advice with a concrete
+setup step. Both agents endorsed the respective revisions. Agreement
+does not establish quality or authorize publication. The initial
+English line from Jules also uses a stronger qualification than the
+Chinese line. The evidence covers the demo cases only.
+
+**Controls and reader checks.** The first installed scripted trial
+failed before any submission in 2,627 ms with two missing checks
+and unknown price. A focused test reproduced the escaped multiline
+prompt mismatch in 97 ms. Checking the actual text field retained
+the session checks. Seven tests passed in 102 ms. The two installed
+scripted controls took 8,923 and 8,495 ms in opposite orders. Each
+had four fixture replies at USD 0.001 each, no missing checks and
+zero verified deliveries. The owner-room control rejected a different
+sentence even with valid references.
+
+Keyboard checks of all five live records took 2,078 ms at 1280 px
+in English and 1,636 ms at 320 px in Chinese. Both compared the
+visible text, actors and citations with the records. No unexpected
+requests or errors were observed. The standalone HTML also opened offline. Both languages fit 17 widths from
+320 to 1360 px across all five records, for 170 layout checks. These are browser checks. The [first-time reader
+protocol](../acceptance.md#what-a-first-time-requester-should-be-able-to-explain)
+still needs independent observations.
+
+## Can both archives distinguish a review from acceptance?
+
+**2026-12-29 · Offline development checks.** Both macOS arm64
+exports of `98fbf5a` matched a fresh export and all 450 Git paths.
+Their SHA-256 was
+`960e6ce3a94db538f3fb04905650372447ad50ade8dad9ba79d8c846fe8c041c`.
+The [prior review](#can-a-clean-installation-reproduce-the-revision-review)
+had 441 files. Each step had a five-minute deadline.
+
+| Node | npm | Install ms | Acceptance ms | Rollback ms |
+| --- | --- | ---: | ---: | ---: |
+| 22.19.0 | 10.9.3 | 1,523 | 215,526 | 408 |
+| 26.15.0 | 11.21.3 | 1,611 | 211,481 | 352 |
+
+Both passed 495 unit and integration tests, 41 CLI tests, 52 browser
+tests and four previous-host checks. An additional local arithmetic
+assertion initially compared the recovery mean to USD 0.000716 by
+exact binary equality. The calculation produced 0.0007160000000000001.
+With an absolute tolerance below 1e-16 both unpacked copies verified
+two separate invitation configurations, two recovered deliveries and
+no shared completed case. Both reproduced all five writing trials,
+zero verified writing deliveries and the earlier transfer checks.
+The two previous CLI comparison outputs remained byte-identical.
+The rehearsals used offline fixtures, with no new live submissions.
+They do not measure reader comprehension or authorize a release.
