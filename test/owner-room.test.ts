@@ -180,7 +180,7 @@ test("Draft openings never imply that either check has already happened", () => 
   }
 });
 
-for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "both-offer", "withdraw"] as const) {
+for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "handoff", "both-offer", "withdraw"] as const) {
   test("Signed model route / " + condition, { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
     const a = owner("Mira"), b = owner("Jules");
     const calls: string[] = [], checks: string[] = [];
@@ -197,7 +197,8 @@ for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "both-o
         const id = "private-id-" + calls.length;
         usage.begin()(id);
         csv += id + ",zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.001\n";
-        if (condition === "invalid") throw new Error("Truncated answer");
+        if (condition === "invalid") throw new Error("Private diagnostic");
+        if (condition === "handoff") return { turn: "private-stale-turn", choice: "offer" };
         return { turn: input.turn, choice: condition === "both-wait" ? "wait" : "offer" };
       } },
     });
@@ -221,11 +222,17 @@ for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "both-o
       }
       assert.ok(await room.respond(signed));
     }
-    if (condition === "both-wait" || condition === "invalid") {
+    if (condition === "both-wait" || condition === "invalid" || condition === "handoff") {
+      const failed = condition !== "both-wait";
+      const issues = room.state().models!.issues;
+      if (failed) {
+        assert.equal(issues?.[condition === "handoff" ? "handoff" : "unknown"], 2);
+        assert.equal(Object.values(issues!).reduce((a, b) => a + b), 2);
+      } else assert.equal(issues, undefined);
       assert.equal(room.state().clarification, undefined);
-      assert.equal(room.state().phase, condition === "invalid" ? "failed" : "idle");
-      assert.equal(room.state().models!.failed, condition === "invalid" ? 2 : 0);
-      assert.equal(room.report()!.decisions.failed, condition === "invalid" ? 2 : 0);
+      assert.equal(room.state().phase, failed ? "failed" : "idle");
+      assert.equal(room.state().models!.failed, failed ? 2 : 0);
+      assert.equal(room.report()!.decisions.failed, failed ? 2 : 0);
       assert.equal(room.report()!.checks.missing, 2);
       assert.equal(calls.length, 2);
       assert.deepEqual(checks, []);
@@ -249,7 +256,7 @@ for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "both-o
     assert.equal(summary!.models!.usage.usd, calls.length * 0.001);
     const report = room.report()!;
     assert.equal(report.hostedMember, condition === "mixed" ? 1 : condition === "writer-only" ? 0 : undefined);
-    assert.doesNotMatch(JSON.stringify(report), /Mira|Jules|private-id|hermes|openclaw/i);
+    assert.doesNotMatch(JSON.stringify(report), /Mira|Jules|private-|hermes|openclaw|"issues"/i);
     assert.equal(report.inference.pricing, "fixture");
     assert.equal(report.inference.usd, calls.length * 0.001);
     assert.equal(report.inference.usdPerVerifiedDelivery, null);
@@ -264,8 +271,8 @@ for (const condition of ["mixed", "writer-only", "both-wait", "invalid", "both-o
       assert.equal(accepted.independentOwners, "unverified");
       assert.deepEqual(room.report(), accepted);
     }
-    assert.doesNotMatch(JSON.stringify(summary), /private-id/);
-    assert.doesNotMatch(JSON.stringify(summary!.view), /[0-9a-f]{64}|zcode|hermes|openclaw/i);
+    assert.doesNotMatch(JSON.stringify(summary), /private-|private diagnostic/i);
+    assert.doesNotMatch(JSON.stringify(summary!.view), /[0-9a-f]{64}|zcode|hermes|openclaw|"issues"/i);
   });
 }
 
@@ -527,6 +534,7 @@ for (const during of ["draft", "clarification", "browser", "workaround"] as cons
       const final = (await room.usage())!;
       assert.equal(final.models!.turns, expected);
       assert.equal(final.models!.failed, 0);
+      assert.equal(final.models!.issues, undefined);
       assert.equal(final.models!.cancelled, stopped.models!.cancelled);
       assert.equal(final.models!.usage.attempts, expected);
       assert.equal(final.models!.usage.usd, null);
@@ -1145,6 +1153,8 @@ for (const reverse of [false, true]) {
       assert.equal(state.view.work.draft.holder, peer.name);
       assert.equal(refusals, Number(reverse));
       assert.equal(state.models!.failed, 1);
+      assert.equal(state.models!.issues?.timeout, 1);
+      assert.equal(state.models!.issues?.handoff, 0);
       assert.equal(state.pending!.name, slow.name);
       for (const scope of ["clean", "workaround"]) {
         const pending = room.state().pending!;

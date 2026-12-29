@@ -1260,6 +1260,20 @@ function requester() {
         "已邀请双方，首次检查仍无人认领。浏览器未启动，没有待验收的初稿，也不会自动重试。")
       : say("Still open · ", "尚未认领 · ") + gap + say(". No automatic retry.", "。不会自动重试。"), "gap");
   }
+  const issues = state.models?.issues;
+  if (issues) {
+    const lines: string[] = [];
+    function issue(count: number, en: string, cn: string) {
+      if (count) lines.push(say(en, cn) + " × " + count);
+    }
+    issue(issues.setup, "Stopped before sending the model request", "发送模型请求前已停止");
+    issue(issues.exchange, "No complete, valid model reply", "未收到完整有效的模型回复");
+    issue(issues.choice, "Model replied, but the client returned no valid offer or wait", "模型已回复，但客户端未返回有效的认领或等待选择");
+    issue(issues.handoff, "The room could not accept the client reply", "房间未能接收客户端的选择");
+    issue(issues.timeout, "The decision deadline passed", "决策已超时");
+    issue(issues.unknown, "Decision failed at an unknown step", "决策失败，环节未知");
+    add(main, "p", lines.join(" · "), "decisionIssue");
+  }
   if (clarification) {
     const note = add(main, "section", "", "evidence");
     add(note, "strong", clarification.scope === "clean"

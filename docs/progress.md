@@ -1539,7 +1539,17 @@ Retest Six scripted installed-client controls distinguished a wait, an incomplet
 
 Gap The new failure leaves both its own cause and the earlier unclaimed retest unexplained. The exercise used automated signers, one model client and one rules-only peer per room. Independent owners, first-time readers, a spontaneous live retest follow-up and matched Jev costs remain outstanding.
 
-Next Distinguish a failed model exchange from an unusable client answer with synthetic controls before another live trial. Keep prompt text, provider messages and owner credentials out of the evidence. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At `036f8c7` a truncated completion and an unusable complete reply both left the same three matched estimates, one decision failure and an open retest.
+
+Decision Show the requester [where the hosted decision stopped](acceptance.md#explaining-who-runs-the-check) from observed boundaries. Keep counts local. Do not infer refusal, store raw responses or assign a cause to earlier outcomes.
+
+Retest [Ten scripted rooms](evidence/README.md#where-did-the-retest-decision-stop) distinguished a missing route, truncated completion, unusable reply, valid wait and approved offer in both signing orders. Only the two offers delivered. A deadline plus a rejected fallback counted once. Cancellation stayed separate.
+
+Gap These controls used disposable signers and a scripted gateway. The previous live failure, independent reading and operation, and the paired and mixed priced Pi and Jev comparisons remain open.
+
+Observed In a [mixed sequence](evidence/README.md#where-did-the-retest-decision-stop) an earlier draft failure followed by a valid retest wait still left the summary ambiguous in both signing orders.
+
+Next Identify the affected public task on the requester page without exposing a member's private answer. Keep the original room outcome and grant limits. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

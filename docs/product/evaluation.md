@@ -5241,3 +5241,34 @@ a missing valid decision from a completed wait and a failed browser
 launch. Preserve the objection, one missing check, no acceptance,
 three simulated estimates and no repeat. Require an unsuccessful
 live exit even when an interrupted decision has a matched price.
+
+### Can the host tell where a decision stopped?
+
+At 036f8c7 compare two third replies on the same disputed release,
+a truncated offer and a complete answer outside the allowed choices.
+Use isolated installed clients with a scripted loopback gateway,
+Jules second and Mira second in separate rooms. Repeat with an
+explicit wait and a valid offer. Allow 60 seconds per decision and
+30 seconds for each browser check. Count all rooms, submissions,
+checks, deliveries, wall time and simulated ledger amounts. No live
+calls. Fail if the host cannot distinguish an incomplete exchange
+from a complete reply without a usable choice, a valid wait counts
+as failure, a failed retest decision launches a check or repeats,
+or private details reach peers or saved reports. Check malformed
+handoffs and interruption independently. A matched price alone
+cannot establish a usable answer or explain earlier failures.
+
+Use the same deadline and two signing orders for an extra control.
+Remove the model from the loopback catalog before the third decision.
+Require one stop before submission, two matched fixture charges,
+an unknown room total, one outstanding check and zero deliveries.
+Refuse any attempt to label this a truncated reply. Keep the cost of
+the two requests separate from the missing price for the room.
+
+Check whether a draft failure can be mistaken for a failed retest.
+Use two simulated clients in both signing orders. One draft choice
+fails while the other offers. The peer offers the first check and
+then waits on the retest. Use the same decision and check deadlines.
+Require one failed decision, a preserved objection, one open check,
+no delivery, no implicit extra decision and a clear distinction
+between the earlier error and the current opening. No model calls.

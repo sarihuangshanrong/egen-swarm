@@ -1667,12 +1667,30 @@ npm run verify:owner-models -- --review --only=Jules --case=recovered --specific
 npm run verify:owner-models -- --review --reverse --only=Mira --case=recovered --specific
 ```
 
-Repeat with `--case=unclaimed` for a complete wait and
-`--case=incomplete` for a truncated model answer. Both stop after
-the first check and retain the objection. Only the second records a
-failed decision. These two controls cannot be run in live mode. Any
-unexpected failed decision still makes a normal recovery unsuccessful.
-Use the updated reader to import single-client explicit invitations.
+To see why a retest is still open, replace `--case=recovered` in
+each command with one of these scripted controls. They work only
+with `--review` and the second member hosted. Each retains the
+objection and the first result without starting a second check.
+
+| Case | What the requester can tell | Matched simulated requests |
+| --- | --- | ---: |
+| `--case=unclaimed` | The agent chose to wait. The retest is open. | 3 |
+| `--case=unavailable` | The third decision stopped before sending a request. | 2 |
+| `--case=incomplete` | The third request started. A complete model reply never arrived. | 3 |
+| `--case=unusable` | The model replied. The client supplied no valid offer or wait. | 3 |
+
+For a hosted room, read the failure counts on the requester page
+before closing it. They show where progress stopped. A stop before
+submission could also mean the client failed to start. A missing
+choice after a reply cannot establish who caused it. A deadline or
+a rejected handoff has its own count. Cancellation is separate.
+No check ran just because the gateway matched a charge.
+
+Only the requester and the local verifier see this breakdown.
+Saved reports retain the failure total. Reopening an older report
+cannot recover the reason. An unexpected failed decision still makes
+a normal recovery unsuccessful. Use the updated reader to import
+single-client explicit invitations.
 
 To rehearse both signing orders with two hosted clients and a retest
 pause, use the following scripted runs.

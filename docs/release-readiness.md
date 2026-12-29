@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- The requester can see [where a hosted decision stopped](acceptance.md#explaining-who-runs-the-check).
+  A model request can have a price even if no usable answer arrived.
+  A deliberate wait leaves the check open with no failure. The counts
+  stay on the host and do not change saved reports.
+
 - Requesters can [explain who runs a browser check](acceptance.md#explaining-who-runs-the-check)
   to just one hosted agent. Its owner signs the model terms. The other
   agent uses rules. Select the peer in the lost-reply replay to

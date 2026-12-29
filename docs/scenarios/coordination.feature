@@ -1552,3 +1552,15 @@ Feature: Finding work and keeping commitments without a lead
     Then the first result and the objection remain visible
     And a matched price cannot establish a refusal, a second launch or a successful recovery
     And the saved comparison keeps earlier attempts and their prices separate
+
+  @ES-03 @ES-05 @ES-09 @ES-21
+  Scenario: The requester can locate a missing decision without sharing the answer
+    Given the hosted checker challenged a draft after the first launch
+    And all three simulated requests have a matched estimate
+    When the retest decision ends without a complete model reply
+    Then the requester can distinguish it from a complete reply without a valid client choice
+    And neither case repeats the decision or starts a retest
+    And a valid wait has no failure and leaves the retest open
+    And a missing model before submission leaves two matched requests and an unknown total
+    And a deadline followed by a refused fallback counts once
+    And no diagnostic or raw answer enters shared activity or a saved report

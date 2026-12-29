@@ -18,15 +18,17 @@ const args = process.argv.slice(2);
 const reverse = args[1] === "--reverse";
 const extra = args.slice(reverse ? 2 : 1);
 const only = extra[0] === "--only=Mira" ? "Mira" : extra[0] === "--only=Jules" ? "Jules" : undefined;
-const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed|incomplete|followup|requested)$/)?.[1];
+const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed|incomplete|unusable|unavailable|followup|requested)$/)?.[1];
 const requested = scenario === "requested";
 if (requested) assert.ok(!only, "The retest pause requires both hosted clients");
 const followup = scenario === "followup" || requested;
 if (followup && only) assert.equal(only, reverse ? "Mira" : "Jules",
   "For a single-client follow-up connect the second member");
 const unclaimed = scenario === "unclaimed";
-const incomplete = scenario === "incomplete";
-const negative = unclaimed || incomplete;
+const unavailable = scenario === "unavailable";
+const expectedIssue = unavailable ? "setup" : scenario === "unusable" ? "choice"
+  : scenario === "incomplete" ? "exchange" : undefined;
+const negative = unclaimed || !!expectedIssue;
 if (negative) assert.ok(args[0] === "--review" && only === (reverse ? "Mira" : "Jules"),
   "A simulated retest gap requires a scripted review with only the second member connected");
 const specific = (scenario === "recovered" || requested || negative) && extra.at(-1) === "--specific";
@@ -37,13 +39,16 @@ const control = args.length === 1 && args[0] === "--control";
 const clarify = args.length === 1 && args[0] === "--clarify";
 const withdraw = args.length === 1 && args[0] === "--withdraw";
 assert.ok(!args.length || live || review || control || clarify || withdraw,
-  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup|requested. The unclaimed and incomplete controls require --review. Use --specific for recovered, requested or the two retest controls");
+  "Use --control, --clarify, --withdraw or --live separately, or --review or --live-review with optional --reverse, --only=Mira|Jules and --case=recovered|withdrawn|denied|expired|followup|requested. The unclaimed, incomplete, unusable and unavailable controls require --review. Use --specific for recovered, requested or the retest controls");
 let disconnected = 0;
 assert.ok(clientsAvailable(), "Install both clients first");
 const prompts: string[] = [];
 const checks: string[] = [];
 const gateway = createServer(async (req, res) => {
-  if (req.url === "/v1/models") return res.end(JSON.stringify({ data: [{ id: zcodeModel }] }));
+  if (req.url === "/v1/models") {
+    const data = unavailable && prompts.length === 2 ? [] : [{ id: zcodeModel }];
+    return res.end(JSON.stringify({ data }));
+  }
   if (req.url !== "/v1/chat/completions" || req.method !== "POST" || req.headers.authorization) {
     return res.writeHead(403).end();
   }
@@ -67,7 +72,8 @@ const gateway = createServer(async (req, res) => {
     return;
   }
   res.end(JSON.stringify({ id: "fixture-" + prompts.length, model: zcodeModel,
-    choices: [{ finish_reason: incomplete && prompts.length === 3 ? "length" : "stop", message: { content: wait ? "wait" : "offer" } }] }));
+    choices: [{ finish_reason: scenario === "incomplete" && prompts.length === 3 ? "length" : "stop",
+      message: { content: scenario === "unusable" && prompts.length === 3 ? "maybe" : wait ? "wait" : "offer" } }] }));
 });
 if (!live) {
   gateway.listen(0, "127.0.0.1");
@@ -252,7 +258,7 @@ try {
   assert.equal(view.accepted, undefined);
   assert.doesNotMatch(JSON.stringify(view), /owner-|[a-f0-9]{64}|ticket|signature|private-id|zcode/i);
   console.log({ phase, gaps, claims: view.events.filter(e => e.type === "work.claimed").map(e => [e.actor, e.scope]),
-    decisions: models!.turns, cancelled: models!.cancelled, failed: models!.failed, elapsedDecisionMs: models!.elapsedMs,
+    decisions: models!.turns, cancelled: models!.cancelled, failed: models!.failed, issues: models!.issues, elapsedDecisionMs: models!.elapsedMs,
     draft: view.draft?.version ?? null, citations: view.draft?.sources, accepted: false });
   if (review && reachedReview) {
     assert.deepEqual(checks, ["clean", "workaround"]);
@@ -324,14 +330,19 @@ try {
   } else if (!live) {
     if (only) {
       const first = reverse ? "Jules" : "Mira";
-      assert.equal(prompts.length, only === first ? 1 : halt ? 2 : 3);
-      assert.equal(models!.turns, prompts.length);
+      assert.equal(models!.turns, only === first ? 1 : halt ? 2 : 3);
+      assert.equal(prompts.length, models!.turns - Number(unavailable));
       assert.deepEqual(gaps, followup ? ["workaround"] : []);
     } else {
       assert.equal(prompts.length, followup ? 6 : control ? 3 : halt ? 4 : clarify || review ? 5 : 4);
       if (review) assert.deepEqual(gaps, followup ? ["clean", "workaround"] : ["clean"]);
     }
-    assert.equal(models!.failed, Number(incomplete));
+    assert.equal(models!.failed, Number(!!expectedIssue));
+    if (expectedIssue) {
+      assert.equal(models!.issues?.[expectedIssue], 1);
+      assert.equal(Object.values(models!.issues!).reduce((a, b) => a + b), 1);
+      assert.doesNotMatch(JSON.stringify(room.report()), /"issues"|maybe/);
+    } else assert.equal(models!.issues, undefined);
     assert.equal(reachedReview, !control && !halt && !negative);
     assert.deepEqual(checks, control || halt ? [] : negative ? ["clean"] : ["clean", "workaround"]);
   }
@@ -354,15 +365,17 @@ try {
       assert.equal(report.inference.attempts, totals.attempts);
       if (review) {
         ownerField([JSON.parse(JSON.stringify(report))]);
-        if (incomplete || (report.phase === "failed" && report.decisions.failed)) {
+        if (expectedIssue || (report.phase === "failed" && report.decisions.failed)) {
           assert.equal(report.phase, "failed");
           assert.equal(report.verifiedDeliveries, 0);
           assert.equal(caseId(report), undefined);
-          if (!incomplete) process.exitCode = 1;
+          if (!expectedIssue) process.exitCode = 1;
           else {
             assert.equal(report.checks.clean.observed, "run/42");
             assert.equal(report.checks.workaround.started, 0);
             assert.equal(report.decisions.failed, 1);
+            assert.equal(report.inference.matched, unavailable ? 2 : 3);
+            assert.equal(report.inference.usd, unavailable ? null : 0.003);
             assert.equal(report.exercise?.statusAfterClean, false);
           }
         } else if (unclaimed || (followup && gaps.includes("workaround"))) {

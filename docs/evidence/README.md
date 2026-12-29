@@ -421,6 +421,60 @@ two additional truncation controls took 10,570 and 19,245 ms. Both
 stopped after a single launch with one missing check and no delivery.
 Each matched three fixture charges for USD 0.003.
 
+## Where did the retest decision stop?
+
+**A matched price could hide either failure.** At `036f8c7` a
+complete answer outside the allowed choices produced the same
+one-failure summary as the [truncated answer](#what-if-all-three-requests-were-priced).
+The two new baseline rooms took 6,134 ms with Hermes and 7,872 ms
+with OpenClaw. Both matched three fictional charges, missed one
+check and delivered nothing. The earlier two truncation rooms above
+are reused as the comparison.
+
+We repeated the [single-checker exercise](../acceptance.md#explaining-who-runs-the-check)
+with a scripted gateway and disposable signers on one Mac. Jules
+used Hermes after Mira joined first. In the other order Mira used
+OpenClaw. The writer used rules. Each room ran the first check in
+Chrome. We discarded the approval response and read the room once.
+Times are harness milliseconds. Counts are per room.
+
+| Third decision | Hermes | OpenClaw | Matched | Checks missing | Verified | What the host learned |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Route disappeared | 8,199 | 10,633 | 2 | 1 | 0 | Stopped before submission |
+| Truncated reply | 5,882 | 7,837 | 3 | 1 | 0 | No complete model reply |
+| Complete but unusable | 5,699 | 7,582 | 3 | 1 | 0 | Model replied, no valid client choice |
+| Wait | 5,599 | 7,946 | 3 | 1 | 0 | Retest open, zero failures |
+| Offer | 8,367 | 10,460 | 3 | 0 | 1 | Retest approved separately |
+
+Each submitted request matched a fictional USD 0.001 in the fixture
+ledger. The eight fully priced rooms cost a simulated USD 0.012 per
+verified delivery including the six unsuccessful attempts. Each
+offer room alone cost USD 0.003. The catalog controls removed the
+route before submission three. Both matched USD 0.002 for the two
+submissions but left the room total unknown. No delivery means no
+unit cost for that condition. The combined ten-room rate is unknown.
+
+Only the authenticated requester and the local verifier get counts.
+The first objection survived every failed decision. None triggered
+another request or a second launch. The counters identify the last
+observed step. They do not explain the earlier live failure. No live
+model, independent owner or first-time reader participated here.
+
+An offline install of the staged source ZIP on Node 22.19 passed
+11 targeted tests. Repeating the three failures with Hermes and
+OpenClaw took 8,267 / 15,576 ms before submission, 11,175 / 18,305 ms
+for truncation and 8,677 / 16,778 ms for an unusable choice. Each
+matched the same request count and pricing condition as above. Six
+rooms missed six retests with zero deliveries and no retries.
+
+**Counterexample.** With two scripted members, a draft exchange
+failed while the peer offered. The first check ran and the retest
+choice was a valid wait. In both orders the room retained one failure
+but the counts did not identify which opening it affected. Four
+decisions, one missing check and zero deliveries per room took 208
+and 157 ms. No model requests or measured charges. The requester
+could mistake an earlier error for a failed retest.
+
 ## Who decides whether to retest?
 
 **Jules took the retest after the requester asked both agents.**

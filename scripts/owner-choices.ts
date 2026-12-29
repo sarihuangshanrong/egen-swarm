@@ -3,7 +3,7 @@ import { evidenceGap } from "../src/space.ts";
 import type { DurableRoom } from "../src/durable-room.ts";
 import type { RuntimeChoice } from "./two-owners.ts";
 import { untilAbort } from "./until-abort.ts";
-import type { zcodeEngine } from "./desk-model.ts";
+import { DecisionFailure, type zcodeEngine } from "./desk-model.ts";
 
 export const runtimes = { Mira: "openclaw", Jules: "hermes" } as const;
 export type Member = keyof typeof runtimes;
@@ -19,6 +19,12 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
     || models.members.some(member => !Object.hasOwn(runtimes, member)))) throw new Error("Expected distinct hosted clients");
   const asked = new Set<string>();
   const failed = new Set<string>();
+  const issues = { setup: 0, exchange: 0, choice: 0, handoff: 0, timeout: 0, unknown: 0 };
+  function record(id: string, stage: keyof typeof issues) {
+    if (failed.has(id)) return;
+    failed.add(id);
+    issues[Object.hasOwn(issues, stage) ? stage : "unknown"]++;
+  }
   let cancelled = 0, elapsedMs = 0;
   function route(name: Member) {
     if (models?.members.includes(name)) return [runtimes[name], zcodeModel, "public-scope-generation", 3,
@@ -56,10 +62,14 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
         current();
         if (requests !== 1 || typeof reply !== "object" || !reply || Object.keys(reply).length !== 2
           || !("turn" in reply) || reply.turn !== question.turn || !("choice" in reply)
-          || (reply.choice !== "wait" && reply.choice !== "offer")) throw new Error("Invalid candidate");
+          || (reply.choice !== "wait" && reply.choice !== "offer")) {
+          record(id, "handoff");
+          return wait;
+        }
         return reply;
-      } catch {
-        if (!signal.aborted) failed.add(id);
+      } catch (error) {
+        if (!signal.aborted) record(id, limit.aborted ? "timeout"
+          : error instanceof DecisionFailure ? error.stage : "unknown");
         return wait;
       } finally {
         signal.removeEventListener("abort", cancel);
@@ -67,7 +77,7 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
       }
     };
     // A host timeout and a client refusal can describe the same turn.
-    choose.onRefused = question => { failed.add(name + "/" + question.scope); };
+    choose.onRefused = question => { record(name + "/" + question.scope, "handoff"); };
     return choose;
   }
   return {
@@ -77,7 +87,8 @@ export function ownerChoices(room: DurableRoom, models: OwnerModels | undefined,
       const usage = models.engine.usage.state();
       // A complete request ledger can still cover only part of the room.
       return { members: models.members, ...(models.engine.invitation && { invitation: models.engine.invitation }),
-        ...(models.retestOnRequest && { retestOnRequest: true as const }), turns: asked.size, failed: failed.size, cancelled, elapsedMs,
+        ...(models.retestOnRequest && { retestOnRequest: true as const }), turns: asked.size, failed: failed.size,
+        ...(failed.size > 0 && { issues: { ...issues } }), cancelled, elapsedMs,
         usage: { ...usage, usd: usage.attempts === asked.size ? usage.usd : null } };
     },
     refresh: () => models?.engine.usage.refresh(),

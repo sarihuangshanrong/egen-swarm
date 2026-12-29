@@ -11,6 +11,7 @@ import { launchChrome } from "../../scripts/chrome.ts";
 import { checkProgress } from "./fixtures/check-progress.ts";
 import { outcome as savedOutcome } from "./fixtures/device-pages.ts";
 import { testBrowser } from "./fixtures/test-browser.ts";
+import { DecisionFailure } from "../../scripts/desk-model.ts";
 import { deskUsage } from "../../scripts/desk-usage.ts";
 import { zcodeModel } from "../../src/magpie.ts";
 import { startOwners } from "../../scripts/owners.ts";
@@ -19,11 +20,11 @@ import { compareOwners, ownerField, reviewedField } from "../../scripts/owner-fi
 import { caseId } from "../../scripts/owner-observations.ts";
 import { checkBrowser } from "../../scripts/desk-browser.ts";
 
-for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specific", "both", "no-check", "solo", "solo-reverse", "incomplete"] as const) {
+for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specific", "both", "no-check", "solo", "solo-reverse", "incomplete", "unusable"] as const) {
   test("Requester invites a volunteer after a lost reply / " + outcome,
     { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
       const pause = outcome === "pause" || outcome === "both";
-      const incomplete = outcome === "incomplete";
+      const incomplete = outcome === "incomplete" || outcome === "unusable";
       const solo = outcome === "solo" || outcome === "solo-reverse" || incomplete;
       const specific = outcome === "specific" || outcome === "both" || outcome === "no-check" || solo;
       const accepts = outcome === "accept" || pause || outcome === "specific" || solo;
@@ -44,7 +45,9 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
           return { remoteModel: zcodeModel, ...(invitation === "specific" && { invitation }), usage: deskUsage(async () => ""), async choose(runtime, input, _signal, count) {
             count();
             decisions.push(runtime + "/" + input.scope);
-            if (incomplete && input.scope === "workaround") throw Error("Private failure");
+            if (incomplete && input.scope === "workaround") {
+              throw new DecisionFailure(outcome === "unusable" ? "choice" : "exchange");
+            }
             const wait = outcome === "no-check" ? input.scope === "clean"
               : !pause && input.scope === "workaround" && (outcome !== "specific" || runtime === "hermes");
             return { turn: input.turn, choice: wait ? "wait" : "offer" };
@@ -144,18 +147,25 @@ for (const outcome of ["accept", "deny", "wait", "interrupted", "pause", "specif
       if (incomplete) {
         await host.locator("#gap").waitFor();
         assert.match(await host.innerText("#gap"), /decision was incomplete.*never started/i);
+        assert.match(await host.innerText("#decisionIssue"), outcome === "unusable"
+          ? /Model replied.*no valid offer or wait × 1/ : /No complete, valid model reply × 1/);
+        assert.equal(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         assert.deepEqual(checks, ["clean"]);
         assert.equal(decisions.length, 3);
         assert.equal(await host.locator("#accept,#request,#clarify").count(), 0);
         await host.click("#language");
         assert.match(await host.innerText("#gap"), /决策未完成.*复测没有启动/);
+        assert.match(await host.innerText("#decisionIssue"), outcome === "unusable"
+          ? /模型已回复.*有效的认领或等待选择 × 1/ : /未收到完整有效的模型回复 × 1/);
         const failed = await savedOutcome(host);
+        assert.doesNotMatch(JSON.stringify(failed), /"issues"|exchange|choice/);
         assert.equal(failed.decisions.failed, 1);
         assert.equal(failed.checks.missing, 1);
         assert.equal(failed.verifiedDeliveries, 0);
         return;
       }
       await host.locator("#clarify").waitFor();
+      assert.equal(await host.locator("#decisionIssue").count(), 0);
       assert.deepEqual(checks, ["clean"]);
       assert.equal(await host.locator("[data-invitation]").count(), 0);
       assert.match(await host.innerText("#main .decision"), /run\/42.*Challenged v1/s);
