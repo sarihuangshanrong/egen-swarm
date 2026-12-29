@@ -57,10 +57,18 @@ function paint() {
     const { g, point } = firstMistakes[0]!;
     const i = readerCases.indexOf(g.case);
     const note = add(summary, "div", "", "firstFact");
-    add(note, "small", tr("A FACT MISUNDERSTOOD FIRST", "首次被误解的事实"));
+    add(note, "small", tr("FIRST MISUNDERSTANDING · ALL RECORDS", "首次被误解的事实 · 全部记录"));
     add(note, "strong", new Map(criteria(i)).get(point.id));
     add(note, "p", [names[i], g.language === "zh" ? tr("Chinese", "中文") : tr("English", "英文"),
       g.width + " × " + g.height, point.firstInSession + tr(" session(s)", " 轮")].join(" · "));
+  }
+  function showPoint(parent: HTMLElement, text: string, point: { correct: number; missing: number; incorrect: number }) {
+    const item = add(parent, "div", text, "point");
+    const line = add(item, "p");
+    add(line, "span", tr("Explained ", "说清 ") + point.correct);
+    add(line, "span", tr("Omitted ", "遗漏 ") + point.missing, point.missing ? "risk" : "");
+    add(line, "span", tr("Mistaken ", "误解 ") + point.incorrect, point.incorrect ? "risk" : "");
+    return line;
   }
   let previous = "";
   for (const g of report.groups) {
@@ -69,6 +77,19 @@ function paint() {
     previous = size;
     const i = readerCases.indexOf(g.case);
     const facts = new Map(criteria(i));
+    const first = g.firstReading;
+    if (first) {
+      const box = add(sessions, "section", "", "firstReading");
+      add(box, "strong", tr("First example without hints", "无提示初读"));
+      add(box, "p", tr("Included " + first.attempts + " of " + g.attempts
+        + " first readings. Each took at most 30 seconds without interruption. All observations remain below.",
+        "共 " + g.attempts + " 份首题记录，纳入 " + first.attempts + " 份。只看阅读未中断且用时不超过 30 秒的记录。下方保留全部记录。"));
+      if (first.attempts) {
+        for (const point of first.points) showPoint(box, facts.get(point.id)!, point);
+      } else {
+        add(box, "p", tr("No matching readings. Understanding is unknown.", "没有符合条件的记录，暂时无法判断读者是否看懂。"), "risk");
+      }
+    }
     const panel = add(sessions, "details");
     const title = add(panel, "summary", (i + 1) + " · " + names[i]);
     const errors = g.points.reduce((sum, p) => sum + p.incorrect, 0);
@@ -82,11 +103,7 @@ function paint() {
       g.interrupted + tr(" interrupted", " 次中断"), g.timeouts + tr(" timer ended", " 次倒计时结束"),
       g.over30s + tr(" over 30 s", " 次超过 30 秒"), g.allOmitted + tr(" all omitted", " 次全部遗漏")].join(" · "));
     for (const point of g.points) {
-      const item = add(panel, "div", facts.get(point.id), "point");
-      const line = add(item, "p");
-      add(line, "span", tr("Explained ", "说清 ") + point.correct);
-      add(line, "span", tr("Omitted ", "遗漏 ") + point.missing, point.missing ? "risk" : "");
-      add(line, "span", tr("Mistaken ", "误解 ") + point.incorrect, point.incorrect ? "risk" : "");
+      const line = showPoint(panel, facts.get(point.id)!, point);
       if (point.firstInExample) add(line, "span", tr("First error on this example ", "本题首个误解 ") + point.firstInExample, "risk");
     }
   }

@@ -64,6 +64,29 @@ test("Reader reports keep different viewports, hints, silence and later misconce
   assert.deepEqual(point, { id: "publication", correct: 1, incorrect: 1, firstInExample: 1, firstInSession: 0, missing: 0 });
 });
 
+test("Only first examples without hints or interruptions within 30 seconds contribute to first reading", () => {
+  const first = packet(2);
+  Object.assign(first.observations[0]!, { elapsedMs: 30000, end: "timeout", firstError: "review" });
+  Object.assign(first.observations[0]!.observations, { review: "incorrect", task: "missing" });
+  const others = [{ prompted: true }, { end: "hidden" }, { elapsedMs: 30001, end: "timeout" }].map((flags, i) => {
+    const item = packet(1);
+    item.slot = (i + 5) + item.slot.slice(1);
+    Object.assign(item.observations[0]!, flags);
+    return item;
+  });
+  const early = { ...first, observations: first.observations.slice(0, 1) };
+  const { groups } = summarizeReaders([early, ...others, first]);
+  const [one, two] = groups;
+  assert.equal(one!.attempts, 4);
+  assert.equal(one!.points.find(p => p.id === "review")!.correct, 3);
+  assert.equal(one!.firstReading!.attempts, 1);
+  assert.deepEqual(one!.firstReading!.points.find(p => p.id === "review"),
+    { id: "review", correct: 0, missing: 0, incorrect: 1 });
+  assert.equal(one!.firstReading!.points.find(p => p.id === "task")!.missing, 1);
+  assert.equal(two!.firstReading, undefined);
+  assert.equal(summarizeReaders(others).groups[0]!.firstReading!.attempts, 0);
+});
+
 test("Contradictory histories cannot be replaced by the longest or latest export", () => {
   const full = packet(9);
   const early = packet(1);

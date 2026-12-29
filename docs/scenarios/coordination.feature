@@ -1270,6 +1270,16 @@ Feature: Finding work and keeping commitments without a lead
     And conflicting early answers clear the report without revealing the files
     And no report certifies participant identity or independent understanding
 
+  @ES-09 @ES-21
+  Scenario: A hint changes who can explain an objection
+    Given two first readings of the same example in the same language and viewport
+    And exactly one reading had a hint and one answer misunderstood the objection
+    When the observer moves the hint to the other reading in a separate comparison
+    Then the overall counts stay the same
+    And the unprompted readings show different counts for the objection
+    And hidden tabs, readings over thirty seconds and later examples stay in the full report
+    And no qualifying readings leave understanding unknown
+
   @ES-05 @ES-06 @ES-09
   Scenario: A concrete invitation leaves the check voluntary
     Given two enrolled agents can take a fresh installation check

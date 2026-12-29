@@ -11,6 +11,42 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Could the reader explain the objection without a hint?
+
+Two synthetic sessions each included the first Mira recording.
+One answer explained why cached use could not prove first use.
+The other misunderstood Jules's objection. Moving the hint from
+one answer to the other left the old report identical in both
+languages. The combined counts alone could not answer the question.
+
+The new first-reading section shows one eligible observation in
+each pair. It reports the objection as explained when the mistaken
+answer had the hint and mistaken when the accurate answer had it.
+Overall counts still show both. The section gives no verdict on a
+person. A separate control with a hidden tab showed no eligible
+readings and no fact counts.
+
+| Language and viewport | Old JSON distinguished pairs | New JSON distinguished pairs | First Chrome display, ms | Revised display, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Chinese, 390 × 810 | 0/1 | 1/1 | 64, 13 | 42, 6 |
+| English, 1280 × 810 | 0/1 | 1/1 | 41, 8 | 56, 7 |
+
+Times run from choosing files through finding the expected review
+count, first with the hint on the mistake, then on the accurate
+answer. Both comparisons completed twice with no missing facts.
+The revised label spells out how many records were included to
+avoid suggesting a score. Generating both JSON summaries took
+1.499 and 0.077 ms before the change, then 3.597 and 0.239 ms,
+in table order. These are single local timings. Provider cost was
+USD 0 per verified comparison because all inputs were synthetic
+and Chrome ran offline. No human comprehension was measured.
+
+Node 26 passed 524 offline tests, 41 command-line tests and both
+reader browser tests. Each nine-example walkthrough included the
+observer. English and Chinese took 1,736 and 1,105 ms before the
+label change, then 2,724 and 1,574 ms. Node 22.19 passed all six
+observer tests and both browser walkthroughs after the change.
+
 ## Does a pasted approval survive a second folder loss?
 
 The requester had already pasted a signed answer when the writer's

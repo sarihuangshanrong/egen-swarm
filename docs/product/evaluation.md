@@ -4668,3 +4668,17 @@ the two checks, both receipts and explicit acceptance of v2. Record
 elapsed time, missed checks and any recovery separately for each room.
 No model or provider participates. This test cannot diagnose an earlier
 intermittent timeout without observing the same failure.
+
+### Can a report locate a misunderstanding without hints?
+
+Compare two pairs of fresh synthetic observer sessions per language.
+All rows use the first writing example. One has a hint and one has
+none. Move the sole review mistake between them without changing any
+other value. Use Chinese at 390 and English at 1280. The baseline
+fails if the two reports are identical. Require the distinction in
+the browser and JSON by language, viewport and fact within 3500 ms
+of selection. Include a repeated partial download, a hidden tab,
+a later example, exactly 30,000 ms and a 30,001 ms timeout. Exclude
+hints, hidden tabs, later examples and over-time readings from the
+first unprompted breakdown only. Never infer a person or a pass.
+Count attempts and latency. No private files or provider calls.

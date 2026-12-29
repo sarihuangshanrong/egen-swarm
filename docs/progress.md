@@ -1345,6 +1345,14 @@ Retest The [two-folder exercise](evidence/README.md#does-a-pasted-approval-survi
 
 Gap The earlier single disconnect timeout did not involve a second folder loss. Its cause remains unknown. These scripted Chrome rooms cannot establish independent owner behavior, reader comprehension or live Jev costs.
 
+Observed Moving the only hint between an accurate and an inaccurate explanation of Jules's objection produced identical reports in both languages.
+
+Decision Break down the first example by fact for visible, unprompted readings of at most 30 seconds. Preserve every attempt in the full counts. Show an explicit unknown when none qualify.
+
+Retest Both [hint comparisons](evidence/README.md#could-the-reader-explain-the-objection-without-a-hint) now distinguish which scripted answer received a hint. Duplicate saves, interruptions, the 30-second boundary and later examples are covered separately.
+
+Gap An observation slot cannot prove that a participant was new, that the observer marked every hint or that two owners worked independently. Live Jev quality and pricing remain unresolved.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

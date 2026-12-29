@@ -1449,6 +1449,28 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       assert.deepEqual(await offline.locator(".totals b").allTextContents(), ["1", "9", "2", "12"]);
       assert.match(await offline.innerText(".firstFact"), /Jules/);
     };
+    // Keep the overall counts identical while swapping which reading received a hint.
+    const misread = JSON.parse(saves[0]!);
+    const explained = structuredClone(misread);
+    explained.slot = crypto.randomUUID();
+    const wrong = misread.observations[0], right = explained.observations[0];
+    wrong.elapsedMs = right.elapsedMs = 30000;
+    right.firstError = null;
+    for (const key of Object.keys(right.observations)) right.observations[key] = "correct";
+    const firstReading = offline.locator(".firstReading");
+    for (const hinted of [true, false]) {
+      wrong.prompted = hinted;
+      right.prompted = !hinted;
+      await choose(JSON.stringify(misread), JSON.stringify(explained));
+      const review = firstReading.locator(".point").filter({ hasText: "Jules" }).first();
+      await review.filter({ hasText: hinted ? /Mistaken 0|误解 0/ : /Mistaken 1|误解 1/ }).waitFor();
+      assert.match(await firstReading.innerText(), /Included 1 of 2|共 2 份首题记录，纳入 1 份/);
+      assert.ok(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    wrong.end = "hidden";
+    await choose(JSON.stringify(misread));
+    await firstReading.filter({ hasText: /unknown|无法判断/ }).waitFor();
+    assert.equal(await firstReading.locator(".point").count(), 0);
     await good();
     await offline.locator("summary").first().press("Enter");
     assert.match(await offline.innerText(".focus"), /Jules/);
@@ -1460,15 +1482,15 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     conflict.observations[0].firstError = "author";
     await choose(raw, JSON.stringify(conflict));
     await offline.locator("#message").filter({ hasText: /disagree|冲突/ }).waitFor();
-    assert.equal(await offline.locator(".totals, #sessions details").count(), 0);
+    assert.equal(await offline.locator(".totals, #sessions details, .firstReading").count(), 0);
     await good();
     await choose(JSON.stringify({ ...data, note: "private-note" }));
     await offline.locator("#message").filter({ hasText: /Invalid|未通过/ }).waitFor();
     assert.doesNotMatch(await offline.innerText("main"), /private-note/);
-    assert.equal(await offline.locator(".totals, #sessions details").count(), 0);
+    assert.equal(await offline.locator(".totals, #sessions details, .firstReading").count(), 0);
     await good();
     await offline.click("#clear");
-    assert.equal(await offline.locator(".totals, #sessions details").count(), 0);
+    assert.equal(await offline.locator(".totals, #sessions details, .firstReading").count(), 0);
     assert.deepEqual(unexpected, []);
     t.diagnostic("Nine scripted observations and offline review in " + Math.round(performance.now() - start) + " ms");
   });

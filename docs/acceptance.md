@@ -1290,6 +1290,16 @@ language, viewport and hints agree. A conflict rejects the batch.
 Investigate the originals privately before using any aggregate.
 A new slot after a reload does not establish a new participant.
 
+Start with **First example without hints** for each language and
+viewport. It counts the first example once per session when the
+observer marked no hint, the tab stayed visible and measured reading
+time was at most 30,000 ms. The number included is a count of records.
+Look at the specific facts. Could the reader explain why Jules
+challenged Mira's draft and what changed after the empty-cache test?
+Zero included observations leave that question open. The JSON report
+has the same breakdown under `firstReading` for the first example.
+See the [hint comparison](evidence/README.md#could-the-reader-explain-the-objection-without-a-hint).
+
 Compare recorded examples, omitted facts and specific errors separately.
 An unfinished session leaves unrecorded cases. An unanswered question
 can leave every fact omitted. Each example keeps its own first error.

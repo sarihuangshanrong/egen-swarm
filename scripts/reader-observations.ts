@@ -44,6 +44,8 @@ function emptyGroup(p: Packet, r: Row, index: number) {
   return { language: p.language, width: r.width, height: r.height, case: r.case,
     attempts: 0, elapsedMs: 0, timeouts: 0, over30s: 0, interrupted: 0, prompted: 0,
     allOmitted: 0, earlierHint: 0,
+    firstReading: index === 0 ? { attempts: 0,
+      points: fields[0]!.map(id => ({ id, correct: 0, missing: 0, incorrect: 0 })) } : undefined,
     points: fields[index]!.map(id => ({ id, correct: 0, missing: 0, incorrect: 0, firstInExample: 0, firstInSession: 0 })) };
 }
 
@@ -76,6 +78,12 @@ export function summarizeReaders(inputs: unknown[]) {
       if (row.end === "timeout") group.timeouts++;
       if (row.elapsedMs > 30000) group.over30s++;
       if (row.end === "hidden") { group.interrupted++; interrupted++; }
+      // Keep the full counts, including late, interrupted and prompted answers.
+      const first = group.firstReading;
+      if (first && !row.prompted && row.end !== "hidden" && row.elapsedMs <= 30000) {
+        first.attempts++;
+        for (const point of first.points) point[row.observations[point.id]!]++;
+      }
       if (earlierHint) group.earlierHint++;
       if (row.prompted) { group.prompted++; prompted++; earlierHint = true; }
       if (group.points.every(point => row.observations[point.id] === "missing")) group.allOmitted++;
