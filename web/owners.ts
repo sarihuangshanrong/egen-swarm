@@ -1509,8 +1509,9 @@ function requester() {
   }
   if (phase === "stopped" && [view.work.clean, view.work.workaround].some(
     item => item.phase === "unknown" || item.phase === "in-flight")) {
-    add(main, "p", say("A check had already started. Its outcome is unknown. No retry.",
-      "检查已启动，结果尚未确认，不会重试。"), "unresolved");
+    add(main, "p", state.history.checks.workaround.unresolved
+      ? say("Retest result unknown. No automatic retry.", "设置后复测结果未确认，不会自动重试。")
+      : say("First launch result unknown. No automatic retry.", "首次启动结果未确认，不会自动重试。"), "unresolved");
   }
   if (state.devices) {
     const { routes, turns, failed, cancelled, timeouts } = state.devices;

@@ -254,6 +254,15 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+Use the same stopped task in two orders. Before the change both
+unresolved checks share one heading. Require the heading alone to
+name the unknown check. Use a lost first observation, an unexpected
+first observation and a late cached retest. Test English and Chinese
+at 1,280 and 320 pixels. Fail if an unresolved launch looks unstarted,
+a first failure disappears or a new observation or action appears.
+Keep the existing 65-second device and 90-second browser signer
+limits, five seconds for the stopped reviews and no paid inference.
+
 At d363eeb the runner rejects on cancellation. Keep the 65-second
 room and five-second owner review limits. Allow five seconds for a
 fresh read. Use an isolated local provider with scripted choices. The

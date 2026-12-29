@@ -160,6 +160,8 @@ export async function compareStoppedCheck(browser: Browser, host: Page, pages: M
       assert.equal(await view.locator('[data-step="workaround"]').count(), Number(launched));
       if (open) assert.match(expected!, /No one claimed the retest/);
       else if (launched) {
+        assert.equal(await view.locator(".resolution > b").innerText(),
+          reverse ? "设置后复测结果未确认" : "Retest result unknown");
         const step = view.locator('[data-step="workaround"]');
         assert.equal(await step.getAttribute("data-member"), state === "writer" ? writer : checker);
         assert.match(await step.innerText(), reverse ? /发起设置后复测.*尚未确认结果/s : /Started the retest.*No confirmed result/s);

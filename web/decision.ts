@@ -140,7 +140,8 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
           "尚未确认结果。请先核对原回执，避免重复检查。");
     }
     const title = document.createElement("b");
-    title.textContent = missing ? tr("Result unresolved", "检查结果未明")
+    title.textContent = missing === "clean" ? tr("First launch result unknown", "首次启动结果未确认")
+      : missing === "workaround" ? tr("Retest result unknown", "设置后复测结果未确认")
       : !checks.clean.observed ? tr("First use is untested", "还没验证首次使用")
       : !checks.workaround.observed ? tr("After setup is still untested", "还没验证设置后能否启动")
       : tr("Revision unverified", "修订稿尚未核实");

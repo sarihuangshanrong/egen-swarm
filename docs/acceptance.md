@@ -966,7 +966,12 @@ upload a file or certify an offline copy. If a report is missing or
 disagrees, keep the original review and check the private receipt.
 Compare the requester, both owners and the offline copy. Keep
 `run/42`, the challenge and the member who started the retest. Expect
-no `run/43`, revision or delivery. The optional save flag keeps each
+no `run/43`, revision or delivery. Read the outcome heading alone.
+It should identify the retest as unresolved. If the first launch
+was interrupted instead, the heading should name the first launch.
+A test nobody started should still appear as untested.
+
+The optional save flag keeps each
 standalone rehearsal in a new private directory under `.local/`.
 After both processes exit, open the printed files offline and switch
 languages. Neither the original room nor a model is needed.

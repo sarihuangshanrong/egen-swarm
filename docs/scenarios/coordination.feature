@@ -281,6 +281,14 @@ Feature: Finding work and keeping commitments without a lead
     And they show the first failure and a retest with no confirmed result
     And no revised draft, acceptance or additional dispatch appears
 
+  @ES-09
+  Scenario: A reader scans the heading after a check was interrupted
+    Given a first launch failed offline and a retest started after setup
+    When the room stops without a confirmed retest result
+    Then the heading identifies the retest as unresolved
+    And the first failure remains visible
+    And an interruption during first launch instead names first launch in the heading
+
   @ES-07 @ES-09
   Scenario: A browser returns a retest after the writer withdraws
     Given the checker started a retest and the room has only the first observation

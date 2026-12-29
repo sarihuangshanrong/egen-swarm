@@ -1751,7 +1751,15 @@ Retest [Both installed orders](evidence/README.md#does-a-late-browser-result-cha
 
 Gap A matching report cannot authenticate an offline file. In a narrow review the heading alone leaves which check is unresolved ambiguous. These rehearsals used scripted decisions on one Mac.
 
-Next Distinguish an unresolved first launch from a late retest in the heading alone. Check both languages on the requester, owner and offline views. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The saved retest at 149f970 said “Result unresolved” in its heading. The same heading appeared when there was no first result at all.
+
+Decision Name the missing result in the heading and the requester’s stop notice. Keep an unstarted check distinct from an interrupted one.
+
+Retest [Four interruptions](evidence/README.md#which-result-is-missing) distinguished two first-launch cases and two late retests. Both installed role orders retained run/42 on all four views. Reopened copies named the retest in both languages.
+
+Gap These checks cover displayed text. They do not measure a reader’s interpretation or compare independent operators.
+
+Next Check whether a requester can identify the specific step that disagrees when a room report changes one contributor. Preserve the original attribution and never display untrusted response text. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

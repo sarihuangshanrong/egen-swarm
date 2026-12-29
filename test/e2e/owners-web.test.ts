@@ -940,8 +940,10 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         const report = await save("failed", 2);
         const history = host.locator("#main .decision");
         assert.match(await history.innerText(), /Mira.*Jules.*No confirmed result/s);
+        assert.equal(await history.locator(".resolution > b").innerText(), "First launch result unknown");
         assert.doesNotMatch(await history.innerText(), /run\/42|run\/43|v2/);
         const copy = await snapshot("failed", /Jules.*No confirmed result.*Chrome returned an unexpected result/s);
+        assert.equal(await copy.innerText(".savedWork .resolution > b"), "首次启动结果未确认");
         assert.match(await copy.innerText(".savedWork .blocked"), /与预期不符/);
         await copy.close();
         assert.equal(report.failure, "unexpected-observation");
@@ -968,12 +970,16 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await host.getByText("Room stopped", { exact: true }).waitFor();
         await confirmReceipt(a, outcome);
         assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);
-        assert.match(await host.innerText("#unresolved"), /unknown/);
+        assert.match(await host.innerText("#unresolved"), /First launch result unknown/);
         assert.match(await host.innerText("#withdrawalSummary"), /First launch started.*unknown.*original receipt.*fresh consent/s);
         deliver();
         await releaseReply();
         const original = await save("stopped", 2);
         assert.equal(original.checks.clean.unresolved, true);
+        assert.equal(await host.innerText("#main .resolution > b"), "First launch result unknown");
+        const saved = await snapshot("stopped", /First launch result unknown/);
+        assert.equal(await saved.innerText(".savedWork .resolution > b"), "首次启动结果未确认");
+        await saved.close();
         const compare = async (status: string, message: RegExp) => {
           await host.click("#checkStopped");
           assert.match(await host.locator('#stoppedResult[data-status="' + status + '"]').innerText(), message);

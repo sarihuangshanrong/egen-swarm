@@ -2659,6 +2659,31 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Which result is missing?
+
+The first check of an offline copy from 149f970 failed the new
+heading test. “Result unresolved” could describe either launch.
+The corrected heading names the first launch or the retest. The
+following are four new attempts with a fixed offline release task.
+
+| Interruption | Setup | Elapsed ms | Missing checks | Verified deliveries |
+| --- | --- | ---: | ---: | ---: |
+| Unexpected first result | Browser signers | 2,345 | 2 | 0 |
+| Withdrawal during first launch | Browser signers | 2,685 | 2 | 0 |
+| Late retest by Jules | Installed clients | 21,745 | 1 | 0 |
+| Late retest by Mira | Installed clients | 19,707 | 1 | 0 |
+
+The first two [browser cases](../../test/e2e/owners-web.test.ts)
+named first launch on the English requester page and in the Chinese
+offline copy. Each launched once. The two installed rehearsals had
+four scripted choices and two launches each. Both owners saw the
+stop within 2,108 and 1,342 ms respectively. A comparison took
+59 ms in each. All four views named the retest and retained run/42.
+After shutdown both files reopened offline with the correct heading
+in both languages. Including capture, this took 374 and 300 ms with
+no network requests. No paid models ran. Cost per verified delivery
+was undefined. No independent readers participated.
+
 ## Does a late browser result change the stopped review?
 
 At d363eeb cancellation rejected the callback. That left open what
