@@ -69,6 +69,9 @@ and continuity evidence before a release decision.
   clocks and pricing sources before comparing latency or costs.
   Operator independence requires
   separate review even when every recorded opinion is positive.
+- A [competing write](evidence/README.md#can-a-second-writer-replace-a-pending-approval)
+  detected at the destination check also aborts a staged message.
+  Folder checks do not guarantee atomic updates across devices.
 - Participating goals can share a founding purpose, cited practices
   and reservations. A Gathering keeps discussion separate from jointly
   confirmed outcomes. The prototype supports [retirement and restoration](acceptance.md#reviewing-a-disputed-practice)
@@ -127,8 +130,10 @@ A skipped platform test leaves that configuration unverified.
 
 On failure, use the [diagnostic](evidence/README.md#which-check-failed-during-release-rehearsal)
 to identify the stage and up to five tracked test locations. Inspect the
-tested revision privately. A timeout or an unrecognized reporter can
-leave the case unknown. Keep the failed attempt in the record.
+tested revision privately. A failed folder transport case can also
+name the interrupted and last completed exchanges. A timeout or an
+unrecognized reporter can leave the case unknown. Keep the failed
+attempt in the record.
 
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.

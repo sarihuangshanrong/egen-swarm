@@ -3784,3 +3784,51 @@ at English desktop and Chinese phone widths, with 30 seconds per
 layout. Try the same 20 altered records and a review claim. Check
 that clearing the old result precedes each rejection. Require zero
 post-load network requests. Keep all fixtures in memory.
+
+### When a folder read overlaps a commit
+
+At `fb8ea96` the previous Node 26 folder failure identifies a test
+covering nine exchanges. It cannot identify the last completed
+exchange or establish why it failed. Retain the existing 90-second
+group limit, nine-second action limit and 300-second release step
+limit. Run the folder file alongside another browser file with
+concurrency two. Check both enrollment orders and the interrupted
+exchange variants. Report only known scenario labels in archive
+errors. Exercise malformed and unrelated labels and both Node
+reporters with an induced failure. Require no raw child output,
+owner data, credentials, paths outside the archive or test titles.
+
+In isolated Chrome storage capture a new empty relay file, commit
+a message, then read the old snapshot. Repeat with an existing
+nonempty file. Test whether an overlapping read can disable transfer
+or consume an empty message. Reproduce at the application boundary
+with both signers, one request and its reply. No launch may occur
+before signed consent. Require exactly one launch per check and both
+verified receipts before acceptance. A changed owner or malformed
+nonempty envelope must still fail closed. Allow 30 seconds per
+synthetic room. Use rules and no actual user directories, private
+sessions, live inference or billing. Keep the original archive failure
+unexplained unless independently traced.
+
+### A conflicting file appears during a write
+
+At `fb8ea96` stage an approval with a writable stream still open.
+Use a separate handle to insert unrelated, nonempty synthetic content
+at the target before final commit. Allow 30 seconds per room. Try
+Mira and Jules as the signing owner in separate runs. If Chrome
+permits the conflict, require the unrelated content to survive,
+zero automatic launches and no further signature for that request.
+Recover using the original signed reply over manual exchange. Confirm
+that both browser checks run exactly once, the revised draft reaches
+acceptance and the other owner's folder remains connected. Count a
+failed transfer separately from delivery and retain every baseline
+attempt. A real syncing service and changes after the final check
+are outside this local test.
+
+Repeat the Git-backed source check sequentially under Node 26.15
+and 22.19 with the same 300-second acceptance deadline. Expect
+487 unit and integration, 41 CLI, 47 browser and four rollback
+tests on each runtime. Verify the released file list against the
+tested tree, compare archive bytes and reproduce the earlier rules
+and scripted-device comparison. Any skipped or mismatched case
+invalidates that attempt. Keep both previous archive failures open.

@@ -1107,7 +1107,15 @@ Retest The [viewer archives](evidence/README.md#can-the-agent-viewer-be-reproduc
 
 Gap Two authenticated owners, independent billing evidence, Jev access and the live quality comparison remain outstanding. The two intermittent archive failures remain unexplained.
 
-Next Isolate the folder failure by tracking which of the nine simulated exchanges last completed under browser concurrency. Report only fixed scenario labels. Retain the timeouts and verify both directions without a live account.
+Observed Both signers could overwrite unrelated content written to the destination while an approval was staged. Concurrent runs of the original nine exchanges did not reproduce the earlier failure.
+
+Decision Check the destination again before closing the stream. Keep an intact signed reply available for manual transfer. Identify the interrupted exchange from a fixed label when the folder group fails.
+
+Retest The [competing writes](evidence/README.md#can-a-second-writer-replace-a-pending-approval) survived in four corrected rooms. Both enrollment orders reached acceptance without duplicate checks. All [18 injected failures](evidence/README.md#which-folder-exchange-stopped) reported the expected exchange and predecessor. The 22 rehearsal checks passed.
+
+Gap Changes after the final check are still possible. Neither the empty-read experiment nor the conflicting write establishes the original failure's cause. Live owner independence, pricing and equal quality are open. The no-inference ZCode plan still lacks one Jev request and a positive rate.
+
+Next Rehearse both offline archives with the staged transfer controls. Check every test count, the exported tree and both owner comparisons before reconsidering release readiness.
 
 ## Stage 7 · Continuity
 

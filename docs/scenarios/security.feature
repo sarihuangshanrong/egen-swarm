@@ -345,3 +345,10 @@ Feature: A member's authority stays with its owner
     Then the verifier reports a fixed stage and failure category
     And only recognized test locations in the exported tree may accompany them
     And no raw child output, local paths or release candidate are returned
+
+  @ES-09 @ES-21
+  Scenario: An interrupted folder rehearsal identifies the exchange
+    Given several private folder exchanges run in one browser test
+    When a single recognized interruption accompanies that test's failure
+    Then the diagnostic names the current and last completed exchanges
+    And it omits unrecognized messages and ambiguous progress

@@ -40,6 +40,11 @@ export async function chooseFolder(member: string, ownerPin?: string, device?: "
     const stream = await handle.createWritable();
     try {
       await stream.write(text);
+      // Another writer may have filled or replaced the placeholder
+      // while this stream was staging its bytes. Never replace a
+      // detected conflict. The last check and close are not atomic.
+      const destination = await dir.getFileHandle(path);
+      if (!await handle.isSameEntry(destination) || (await destination.getFile()).size) throw new Error("Occupied");
       // The owner file can change while Chrome stages a write. Check again
       // just before close, then recheck cancellation after the async read.
       if (expectedOwner !== undefined && await read(keyFile) !== expectedOwner) throw new Error("Folder changed");

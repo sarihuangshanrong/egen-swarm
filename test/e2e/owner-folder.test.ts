@@ -1,4 +1,5 @@
 import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
+import { folderExchanges, folderInterruptions } from "./fixtures/folder-exchanges.ts";
 import { outcome, select } from "./fixtures/device-pages.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -26,7 +27,10 @@ test("Private folder transport keeps decisions with the two signers",
       }, folder);
       await page.click("#folder" + member);
     }
-    for (const trial of ["forward", "reverse", "deny", "withdraw", "overlap", "conflict", "disconnect", "cutover", "clear"] as const) {
+    let interrupted: string | undefined;
+    t.after(() => { if (interrupted) t.diagnostic(interrupted); });
+    for (const [index, trial] of folderExchanges.entries()) {
+      interrupted = folderInterruptions[index];
       const start = performance.now();
       checks.length = actions.length = 0;
       const context = await browser.newContext({ locale: "en-US" });
@@ -296,10 +300,11 @@ test("Private folder transport keeps decisions with the two signers",
       t.diagnostic(JSON.stringify({ trial, checks, actions, elapsedMs: Math.ceil(performance.now() - start) }));
       await context.close();
     }
+    interrupted = undefined;
   });
 
 for (const name of ["Mira", "Jules"] as const) {
-  for (const action of ["switch", "failure", "withdraw"] as const) {
+  for (const action of ["switch", "failure", "withdraw", "occupied"] as const) {
     test("Uncommitted approval / " + name + " / " + action,
       { skip: process.platform !== "darwin", timeout: 35_000 }, async t => {
         const start = performance.now();
@@ -312,7 +317,8 @@ for (const name of ["Mira", "Jules"] as const) {
         let actionMs = 0;
         try {
           const open = async (path: string) => {
-            const page = await browser.newPage({ locale: "en-US", viewport: { width: 390, height: 844 } });
+            const context = await browser.newContext({ locale: "en-US", viewport: { width: 390, height: 844 } });
+            const page = await context.newPage();
             page.setDefaultTimeout(6000);
             page.on("pageerror", e => problems.push(e.name));
             page.on("request", r => {
@@ -352,7 +358,30 @@ for (const name of ["Mira", "Jules"] as const) {
           } else {
             const at = performance.now();
             if (action === "switch") await second.click("#unlink" + name);
-            else await second.locator("#error").waitFor();
+            else if (action === "occupied") {
+              // A second handle writes to the same destination after the
+              // approval was staged. It does not use the signer's mirror.
+              const writer = await second.context().newPage();
+              await writer.goto(app.url + "/sign");
+              await writer.evaluate(async member => {
+                const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
+                const handle = await dir.getFileHandle("egen-clean-answer.json");
+                const stream = await handle.createWritable();
+                await stream.write("Existing file");
+                await stream.close();
+              }, name);
+              await writer.close();
+              await second.evaluate(() => document.dispatchEvent(new Event("resumeWrite")));
+              await second.locator("#error, #relayNotice[data-transfer=saved]").filter({ visible: true }).first().waitFor();
+              const preserved = await second.evaluate(async member => {
+                const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(member);
+                const file = await (await dir.getFileHandle("egen-clean-answer.json")).getFile();
+                return await file.text() === "Existing file";
+              }, name);
+              assert.ok(preserved, "The competing write must survive");
+              assert.equal(await second.getAttribute("body", "data-aborted"), "yes");
+              assert.ok(await host.isVisible("#unlink" + (name === "Mira" ? "Jules" : "Mira")));
+            } else await second.locator("#error").waitFor();
             await second.locator("#output").waitFor({ timeout: 3000 });
             actionMs = Math.ceil(performance.now() - at);
             assert.ok(actionMs < 3000);
@@ -362,7 +391,10 @@ for (const name of ["Mira", "Jules"] as const) {
             await second.fill("#code", original);
             await second.click("#inspect");
             assert.equal(await second.locator("#allow,#deny").count(), 0);
-            await resumeWrite(second, name, false);
+            if (action === "occupied") {
+              await second.evaluate(() => document.dispatchEvent(new Event("compareReply")));
+              assert.equal(await second.getAttribute("body", "data-same"), "true");
+            } else await resumeWrite(second, name, false);
             assert.ok(await second.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
             assert.deepEqual(checks, []);
             await host.fill("#reply", await second.inputValue("#output"));

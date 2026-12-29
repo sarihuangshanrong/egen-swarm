@@ -579,6 +579,15 @@ Feature: Finding work and keeping commitments without a lead
     And no choice, authorization or tool action follows from that conflict
 
   @ES-07 @ES-19 @ES-20
+  Scenario: Another writer fills the approval file during a staged transfer
+    Given an owner has signed a single check and the reply is still being written
+    When the destination contains unrelated data at the final check
+    Then the signer preserves the conflicting file and stops automatic transfer
+    And the other owner's folder stays connected
+    And the requester can verify the original reply manually before its deadline
+    And each approved check starts once without another signature for that check
+
+  @ES-07 @ES-19 @ES-20
   Scenario: A private receipt is in transit while the other owner withdraws
     Given both members have signed and the first owner has withdrawn
     When the other owner withdraws during the first receipt write

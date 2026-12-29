@@ -5954,3 +5954,86 @@ not count as new deliveries. No live inference or billing was tested.
 On the local Chinese preview, both 1440 and 390 px layouts opened
 the replay, reached Mira's challenge and returned to the separate
 rehearsal and client setup dialogs without changing room state.
+
+## Can a second writer replace a pending approval?
+
+At `fb8ea96` the [signer](../../web/owner-folder.ts) checked for an
+occupied destination before opening a stream. Another Chrome tab in
+the same disposable profile could fill the placeholder while the
+approval was staged. Both signers then overwrote the competing data.
+This is a separate reproducible failure. Its relation to the earlier
+archive failure is unknown.
+
+The first two setup attempts failed before creating the second tab.
+The test runner's single-page contexts did not support another tab.
+Explicit contexts retained separate storage per participant and
+allowed a competing writer in just the signer's context.
+
+| [Isolated check](../../test/e2e/owner-folder.test.ts) | Owner | Wall ms | Existing data preserved | Manual reply ms | Checks observed | Verified drafts |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| Original | Mira | 4222 | No | Unknown | 0 | 0 |
+| Original | Jules | 4255 | No | Unknown | 0 | 0 |
+| Destination rechecked | Mira | 6418 | Yes | 88 | 2 | 1 |
+| Destination rechecked | Jules | 5779 | Yes | 99 | 2 | 1 |
+| Rechecked under browser concurrency | Mira | 5987 | Yes | 106 | 2 | 1 |
+| Rechecked under browser concurrency | Jules | 5516 | Yes | 95 | 2 | 1 |
+
+The two baseline rooms stopped at the failed preservation assertion
+with two checks missing each. No later delivery was measured. In the
+four corrected rooms the stream aborted. The other folder remained
+connected. Manual time includes introducing the competing write.
+The original signature and deadline survived. No test launched
+before manual submission. All eight approved browser checks ran once,
+with zero missing checks. Each final report used rules, no inference
+and USD 0 in model charges per fixture delivery. The two setup
+failures have no delivery denominator.
+
+These are isolated Chrome profiles on one Mac. An operator still
+needs a trusted pair of private folders. Entry identity, size and
+owner checks are separate from commit. A change after the relevant
+check, a sync provider's conflict handling and physical separation
+of owner devices remain unverified.
+
+## Which folder exchange stopped?
+
+The [concurrent control](../product/evaluation.md#when-a-folder-read-overlaps-a-commit)
+ran the desk and folder tests with two browser files active. The
+baseline passed 17 tests in 78,495 ms. The nine-exchange group
+completed in 46,826 ms. With destination checks the expanded run
+passed 19 tests in 91,405 ms and the group in 48,358 ms. Both runs
+kept the 90-second group deadline. Each group accepted three drafts
+with six launches. The two full-folder cases in each group each
+received one confirmation and one dispute. The six interrupted cases
+in each group started no checks. These were rule fixtures with zero
+model charges, twelve expected missing checks per group and no live
+operator review.
+
+A test failure can now report one of nine [fixed labels](../../test/e2e/fixtures/folder-exchanges.ts).
+We stopped a disposable Git project at each position with private
+markers in the output. Nine Node 26 runs (964–1581 ms each) and nine
+Node 22 runs (955–1546 ms each) identified the interrupted exchange
+and its predecessor. All 18 exited one, withheld the private markers
+and produced no candidate. Both TAP and spec tests rejected malformed
+labels, duplicates and labels accompanying an unrelated test. These
+controls cannot recover missing details of the original failure.
+
+An empty Chrome file read through an old snapshot still returned
+empty after a commit. An old nonempty snapshot raised a read error
+after replacement. We held the empty request and answer reads across
+both commits. The first Jules room verified both checks and received
+both outcomes in 7680 ms. Closing the browser context left that room
+active, so the next setup timed out waiting for enrollment before any
+new check. Explicitly ending the room between trials let Jules (8700 ms)
+and Mira (7544 ms) each verify both checks and receive both outcomes
+without a duplicate request. The three successful simulations used
+rules, no paid model calls and no missing checks. No empty-read failure
+was reproduced.
+
+A malformed answer for Jules (4623 ms) and an envelope addressed to
+Jules in Mira's folder (3182 ms) left the original request available
+for manual exchange. Each requester retained the other folder and
+showed no file contents. Both rooms stopped the probe with two
+missing checks, zero deliveries, no inference and undefined cost per
+delivery. The 22 separate rehearsal checks passed in 88,235 ms.
+All four staged outcome tests with a changed owner committed and
+mirrored zero bytes, keeping the peer's dispute intact.

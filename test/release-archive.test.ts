@@ -97,3 +97,44 @@ test("Partial and malformed runs never emit private text or gain a passing statu
   assert.throws(() => checkReleaseStep("Prior-version rollback", { stdout: secret, status: 0 }, tree, files),
     { message: "Prior-version rollback failed · incomplete or unsuccessful test summary · rollback" });
 });
+
+test("Folder failures identify the interrupted exchange without forwarding diagnostic text", t => {
+  const tree = realpathSync(mkdtempSync(join(tmpdir(), "egen-folder-diagnostic-")));
+  t.after(() => rmSync(tree, { recursive: true, force: true }));
+  mkdirSync(join(tree, "test/e2e"), { recursive: true });
+  const path = "test/e2e/owner-folder.test.ts";
+  const known = "folder exchange overlap · last completed withdraw";
+  const files = new Set([path, "test/e2e/desk.test.ts"]);
+  writeFileSync(join(tree, path), [
+    'import test from "node:test";',
+    'test("private-title", t => {',
+    '  t.after(() => t.diagnostic("' + known + '"));',
+    '  t.diagnostic("folder exchange unrelated · last completed private-data");',
+    '  throw new Error("private-error");',
+    '});',
+  ].join("\n"));
+  const run = (text: string) => checkReleaseStep("Acceptance", {
+    status: 1, stdout: header("test:browser") + header("replay") + text,
+  }, tree, files);
+  for (const reporter of ["tap", "spec"]) {
+    const child = spawnSync(process.execPath, ["--test", "--test-reporter=" + reporter, path], {
+      cwd: tree, encoding: "utf8", timeout: 5000, env: { HOME: tree, PATH: process.env.PATH, LC_ALL: "C" },
+    });
+    assert.equal(child.status, 1);
+    assert.ok(child.stdout.includes(known));
+    const clean = "Acceptance failed · nonzero exit · browser · " + path + ":2:1";
+    assert.throws(() => run(child.stdout), { message: clean + " · " + known });
+    for (const altered of [known + " private-data", known.replace("withdraw", "forward"), known + "\x1b[2J",
+      "folder exchange private-data · last completed withdraw"]) {
+      assert.throws(() => run(child.stdout.replace(known, altered)), { message: clean });
+    }
+    assert.throws(() => run(child.stdout + "\n# " + known), { message: clean });
+    if (reporter === "spec") {
+      const more = [3, 4, 5, 6, 7].map(line => "\ntest at " + path + ":" + line + ":1").join("");
+      const five = [3, 4, 5, 6].map(line => " · " + path + ":" + line + ":1").join("");
+      assert.throws(() => run(child.stdout + more + "\nℹ " + known), { message: clean + five });
+    }
+    const other = "test/e2e/desk.test.ts";
+    assert.throws(() => run(child.stdout.replaceAll(path, other)), { message: clean.replace(path, other) });
+  }
+});

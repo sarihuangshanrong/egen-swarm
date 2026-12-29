@@ -4,6 +4,7 @@ import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathS
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { folderInterruptions } from "../test/e2e/fixtures/folder-exchanges.ts";
 
 const required = ["README.md", "LICENSE", "ROADMAP.md", "SECURITY.md", "docs/release-readiness.md",
   "docs/acceptance.md", "scripts/verify-archive.ts", "test/release-archive.test.ts", "package.json", "package-lock.json", "scripts/upgrade-room.ts", "test/upgrade-room.test.ts"];
@@ -59,6 +60,7 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
   let failedSuite: string | undefined;
   let tapFailure = false, specFailures = false;
   const places = new Set<string>();
+  const folders: string[] = [];
   for (const line of output.split(/\r?\n/)) {
     const command = /^> egen-swarm@\S+ (\S+)$/.exec(line);
     if (command && stage === "Acceptance") {
@@ -67,6 +69,10 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
       continue;
     }
     if (suite === "browser replay" && /^(TAP version 13|[✔✖﹣] )/.test(line)) suite = "browser";
+    if (suite === "browser" && /^(?:ℹ|#) folder exchange /.test(line)) {
+      const known = folderInterruptions.find(label => label === line.slice(2));
+      if (known) folders.push(known);
+    }
     if (/^(?:ℹ|#) (fail|cancelled|skipped|todo) [1-9]\d*$/.test(line)) failedSuite ??= suite;
     if (/^not ok \d+ - /.test(line)) tapFailure = true;
     if (line === "✖ failing tests:") specFailures = true;
@@ -78,12 +84,14 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
     const raw = location[1]!;
     const relative = raw.startsWith(tree + "/") ? raw.slice(tree.length + 1) : raw;
     const match = /^(test\/(?:e2e\/)?[A-Za-z0-9_-]+\.test\.ts):([1-9]\d{0,5}):([1-9]\d{0,4})$/.exec(relative);
-    if (match && files.has(match[1]!)) {
+    if (places.size < 5 && match && files.has(match[1]!)) {
       places.add(match[1] + ":" + match[2] + ":" + match[3]);
-      if (places.size === 5) break;
     }
   }
-  return " · " + [failedSuite ?? suite, ...places].join(" · ");
+  const hints = [failedSuite ?? suite, ...places];
+  if (hints[0] === "browser" && folders.length === 1
+    && [...places].some(place => place.startsWith("test/e2e/owner-folder.test.ts:"))) hints.push(folders[0]!);
+  return " · " + hints.join(" · ");
 }
 
 export function checkReleaseStep(stage: Stage, result: Pick<SpawnSyncReturns<string>, "stdout" | "status" | "error">,

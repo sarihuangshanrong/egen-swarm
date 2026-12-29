@@ -820,6 +820,13 @@ confirm that the requester accepted the reply. Keep the original tabs
 open and verify the current member, check and deadline before sharing
 anything. An expired grant cannot be restored.
 
+If another writer fills the destination during transfer, the signer
+checks the target again before committing the message. A detected
+conflict aborts that write and leaves the existing content in place.
+Check the room and use the original reply as described below. Leave
+the other owner's connection in place. The check and commit are
+separate operations. A later write or sync conflict can still occur.
+
 - With ordinary signers, select **Switch to manual** for the affected
   member on both pages. Return the existing signed reply privately
   if the requester is still waiting for it. The signature and deadline
