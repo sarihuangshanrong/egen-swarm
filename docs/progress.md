@@ -1695,7 +1695,15 @@ Retest [Direct history](evidence/README.md#who-recognized-the-disagreement) reta
 
 Gap Equal results on structured synthetic records give no reason to prefer paid inference. The escalation test remains simulated. Jev access, matched prices, independent owners and readers remain outstanding.
 
-Next Show readers how a correction and a disagreement with the same pair of statuses lead to different conclusions. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At aedf5d4 the reader lacked both histories. A list of final statuses alone cannot distinguish a correction from an independent observation.
+
+Decision Pair the same two statuses by author and explicit correction. Show the reviewer, usable citation or open conflict and measured time for each route.
+
+Retest [Offline replay](evidence/README.md#can-a-second-report-replace-the-first) displayed four pairs in both languages. Swapping the reviewers kept all four conflicts open. No new inference was needed.
+
+Gap Browser automation cannot establish that a new reader understands the difference. A single model playing both roles gives no independent owner evidence.
+
+Next Check whether retracting an explicit correction makes a reader think the original report is usable again. Compare the last remaining citation with a withdrawn source that appears in a new lookup. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

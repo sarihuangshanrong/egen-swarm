@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { comparisonPlan, compareHistory, runHistory } from "../scripts/history-comparison.ts";
+import { readFileSync } from "node:fs";
+import { historyReview } from "../scripts/history-review.ts";
+import { comparisonPlan, compareHistory, runHistory, type PricedHistory } from "../scripts/history-comparison.ts";
 import { usage } from "../scripts/metrics.ts";
 import type { CheckTarget } from "../src/check-evidence.ts";
 import { offlineEngine } from "../src/simulation.ts";
@@ -129,4 +131,29 @@ test("ES-03: incomplete classification stops the matrix and missing pricing stop
   });
   assert.equal(run.status, 1);
   assert.match(run.stderr, /requires JEV_USD_PER_REQUEST/);
+});
+
+test("ES-09: the reader separates a correction from a conflict and rejects a damaged live example", () => {
+  const bytes = readFileSync("docs/evidence/2026-12-29-history-pi-zcode.json");
+  const stories = historyReview(() => bytes);
+  assert.deepEqual(stories.map(s => [s.snapshot, s.reviewer]), [
+    ["109", "Ren"], ["109", "Mira"], ["110", "Ren"], ["110", "Mira"],
+  ]);
+  for (const { cases, reviewer } of stories) {
+    const [correction, dispute] = cases;
+    assert.deepEqual(correction!.records.map(r => r.status), dispute!.records.map(r => r.status));
+    assert.equal(correction!.records[0]!.author, correction!.records[1]!.author);
+    assert.notEqual(correction!.records[1]!.author, reviewer);
+    assert.equal(dispute!.records[1]!.author, reviewer);
+  }
+  for (const damage of ["late", "incomplete", "result", "simulation", "reviewer"]) {
+    const copy = JSON.parse(bytes.toString());
+    const dispute = copy.trials.find((r: PricedHistory) => r.scenario === "dispute" && r.mode === "magpie");
+    if (damage === "late") dispute.assessmentMs = 15_001;
+    if (damage === "incomplete") dispute.incomplete = 1;
+    if (damage === "result") dispute.result = copy.trials[0].result;
+    if (damage === "simulation") copy.inference = "simulated";
+    if (damage === "reviewer") copy.disputes[0].reviewer = "Mira";
+    assert.throws(() => historyReview(() => Buffer.from(JSON.stringify(copy))), assert.AssertionError);
+  }
 });

@@ -206,7 +206,8 @@ body[data-snapshot] .actions{display:none}
  .choices button{padding:8px 2px;font-size:13px}
 }
 .art .ren,.art.solo span{display:none}
-.art.solo span.ren{display:block;color:#54daca;filter:drop-shadow(0 0 20px #54daca55)}
+.art.reviewPair span+span{display:none}
+.art.reviewPair span.ren,.art.solo span.ren{display:block;color:#54daca;filter:drop-shadow(0 0 20px #54daca55)}
 .reader{padding-top:clamp(20px,6vh,68px);max-width:1080px}
 .reader>p{margin:14px 0;max-width:56ch}
 .reader>button{margin:12px 10px 10px 0}
@@ -382,3 +383,14 @@ body[data-snapshot] .actions{display:none}
  .claimTabs small{display:block;margin-bottom:4px}
  .claimMoments button{padding:6px 9px}
 }
+
+.disputes .failed{color:#ffa697}
+.disputes .observation{display:flex;gap:12px;align-items:center}
+.disputes .observation span{width:40px;color:#54daca}
+.disputes .observation svg{display:block;width:100%}
+.disputes .observation strong{margin-left:auto;font-size:15px}
+.disputes .observation code{display:block;margin:0}
+.disputes .relation{margin:6px 0 6px 19px;padding:2px 12px;border-left:1px solid #65ecdb77;color:#95d9cf;font-size:13px}
+.disputes .timing{margin-top:12px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.disputes .openConflict{background:linear-gradient(130deg,#221e2e,#0e1726);border-color:#5b463c}
+.disputes .openConflict>small,.disputes .openConflict .relation{color:var(--amber);border-color:#ffaa6166}

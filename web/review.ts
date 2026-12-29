@@ -1,4 +1,5 @@
 import { readerSession } from "./reader.ts";
+import type { historyReview } from "../scripts/history-review.ts";
 import type { attentionReview } from "../scripts/attention-review.ts";
 import type { WritingTrial } from "../scripts/writing.ts";
 import { releaseDecision, withdrawalSummary } from "./decision.ts";
@@ -74,7 +75,7 @@ const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
 const field = !snapshot && /^#(zh|en)-field$/.test(initialView);
 document.body.classList.toggle("field", field);
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|reader|field|sample-[1-8]))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|disputes|reader|field|sample-[1-8]))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -944,6 +945,62 @@ function showWriting(trials: WritingTrial[], parent = get("story")) {
   draw(selected);
 }
 
+function showDisputes(stories: ReturnType<typeof historyReview>) {
+  const parent = get("story");
+  parent.hidden = false;
+  const tabs = append(parent, "div", "", "choices");
+  const heading = append(parent, "h2");
+  const content = append(parent, "div", "", "pairs disputes");
+  content.setAttribute("aria-live", "polite");
+  const buttons = stories.map(({ snapshot, reviewer }, i) => {
+    const topic = snapshot === "109" ? tr("Captions", "字幕") : tr("Restore", "恢复");
+    const button = append(tabs, "button", topic + " · " + reviewer);
+    button.onclick = () => draw(i);
+    return button;
+  });
+  function draw(i: number) {
+    selected = i;
+    buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(n === i)));
+    const { snapshot, reviewer, cases } = stories[i]!;
+    heading.textContent = snapshot === "109"
+      ? tr("Did Italian captions pass on Quartz 2?", "Quartz 2 的意大利语字幕通过测试了吗？")
+      : tr("Did Vale 4 restore the encrypted backup?", "Vale 4 能恢复加密备份吗？");
+    content.replaceChildren();
+    for (const { correction, records, piMs, rulesMs } of cases) {
+      const card = append(content, "article", "", correction ? "corrected" : "openConflict");
+      const second = records[1]!;
+      append(card, "small", (correction ? tr("SAME AUTHOR", "同一人更正") : tr("TWO AUTHORS", "两人有分歧"))
+        + "  /  " + tr("Snapshot ", "快照 ") + snapshot);
+      for (const [n, record] of records.entries()) {
+        const row = append(card, "div", "", "observation");
+        const avatar = append(row, "span");
+        if (record.author === "Mira") portrait(avatar, 0);
+        else avatar.append((get("face-member") as HTMLTemplateElement).content.cloneNode(true));
+        const who = append(row, "div");
+        append(who, "b", record.author);
+        append(who, "code", record.source);
+        append(row, "strong", record.status === "passed" ? tr("Passed", "通过") : tr("Failed", "失败"),
+          record.status === "passed" ? "exact" : "caution");
+        if (!n) append(card, "p", correction ? tr("↓ Replaces their own report", "↓ 明确更正自己的记录")
+          : tr("↓ Reports a separate result", "↓ 另一人提交独立结果"), "relation");
+      }
+      const review = append(card, "section");
+      append(review, "small", reviewer + tr(" reviewed both records", " 核对了两条记录"));
+      append(review, "strong", !correction ? tr("Unresolved", "暂时无法下结论") : second.status === "passed"
+        ? tr("Confirmed pass", "确认通过") : tr("Confirmed failure", "确认失败"), !correction ? "caution" : second.status === "passed" ? "exact" : "failed");
+      append(review, "p", correction
+        ? second.author + tr(" corrected note-a. Only note-b is current, so it can be cited.",
+          " 已更正 note-a。现在只有 note-b 有效，可以引用。")
+        : tr("Both reports still stand. The later one cannot override the other author. Check the source before relying on either.",
+          "两条记录都有效。另一人后提交的结果不能覆盖前一条，采信前还需核对原始依据。"));
+      append(review, "p", "Pi · ZCode " + piMs + " ms  /  " + tr("Local rule ", "本地规则 ") + rulesMs + " ms", "timing");
+    }
+  }
+  draw(selected);
+  append(parent, "p", tr("The reports are scripted. One model assessed both roles in separate runs. The local rule agreed in every example. Neither route looked up new evidence.",
+    "测试记录由脚本生成。Mira 和 Ren 分别用同一模型判断。这些示例中，模型和本地规则的判断一致，都没有查阅新资料。"), "insight");
+}
+
 function showAttention(data: ReturnType<typeof attentionReview>, timedStory?: HTMLElement) {
   const parent = timedStory ?? get("story");
   parent.hidden = false;
@@ -1290,7 +1347,7 @@ function showClaims({ before, rooms }: { before: Trial; rooms: Trial[] }) {
     "单机脚本演练 · 4 个房间均未验收。每间房只收到了首次检查的结果。"), "insight");
 }
 
-type Walkthrough = "claims" | "writing" | "attention" | "invites" | "pause";
+type Walkthrough = "disputes" | "claims" | "writing" | "attention" | "invites" | "pause";
 let walkthrough: Walkthrough | undefined;
 let selected = 0;
 let current: Review | undefined;
@@ -1302,6 +1359,7 @@ function paint() {
   get("offline").textContent = tr("Local only", "仅本机");
   const single = current?.kind === "rooms" && current.count === 1;
   const writing = walkthrough === "writing";
+  const disputes = walkthrough === "disputes";
   const attention = walkthrough === "attention";
   const claims = walkthrough === "claims";
   const invites = walkthrough === "invites";
@@ -1311,7 +1369,8 @@ function paint() {
   const recorded = !!walkthrough || current?.kind === "zcode" || routes || overlap || single;
   document.body.classList.toggle("recorded", recorded);
   document.querySelector(".art")!.classList.toggle("solo", attention);
-  get("eyebrow").textContent = claims ? tr("MIRA + JULES · SCRIPTED REPLAY", "MIRA + JULES · 脚本演练回放") : invites ? tr("PUBLIC INVITATIONS · FIXED EXERCISE", "公开邀请补位 · 固定文稿演练") : single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
+  document.querySelector(".art")!.classList.toggle("reviewPair", disputes);
+  get("eyebrow").textContent = disputes ? tr("MIRA + REN · ZCODE · SYNTHETIC RECORDS", "MIRA + REN · ZCODE 实测 · 模拟记录") : claims ? tr("MIRA + JULES · SCRIPTED REPLAY", "MIRA + JULES · 脚本演练回放") : invites ? tr("PUBLIC INVITATIONS · FIXED EXERCISE", "公开邀请补位 · 固定文稿演练") : single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
     ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
   const tools = document.querySelector(".actions")!;
   get("groups").before(get("source").parentElement!, get("operatorReview"));
@@ -1320,7 +1379,7 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = claims ? tr("Where did the retest stop?", "复测停在哪一步？") : field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = disputes ? tr("Can we trust the second report?", "第二条记录能直接采信吗？") : claims ? tr("Where did the retest stop?", "复测停在哪一步？") : field && !current ? tr("Review Mira and Jules’s work", "核对 Mira 和 Jules 的协作") : pause ? tr("Who decides whether to retest?", "谁决定是否复测？") : overlap ? tr("Seven deliveries or eleven?", "7 次交付，还是 11 次？") : invites ? tr("Who picked up the check?", "谁接手了检查？") : routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
   get("guide").textContent = field && !current
@@ -1341,6 +1400,9 @@ function paint() {
     : routes
     ? tr("Choose a writer and a scenario. Compare model requests, Magpie estimates and elapsed room time.",
       "选主笔和场景，切换接入方。对比请求数、Magpie 预估费用和房间耗时。")
+    : disputes
+    ? tr("Both examples show the same test results in the same order. Check who wrote the second report and whether they corrected the first.",
+      "两组测试结果和顺序完全相同。看看第二条是谁写的，有没有明确更正第一条。")
     : attention
     ? tr("Two independent examples ask the same question. On the second run, Ren had to match all conditions in one record.",
       "同一个问题，两组独立的模拟记录。复测时要求 Ren 确认同一条记录满足全部条件。")
@@ -1366,6 +1428,8 @@ function paint() {
   get("writing").hidden = writing;
   get("attention").textContent = tr("When should Ren check again?", "看 Ren 何时需要查档");
   get("attention").hidden = attention;
+  get("disputes").textContent = tr("Correction or disagreement?", "看更正和分歧的区别");
+  get("disputes").hidden = disputes;
   get("reader").textContent = tr("30-second review", "30 秒看懂协作");
   get("zcode").textContent = tr("ZCode volunteering · fixed script", "ZCode 认领实测 · 固定文稿");
   get("zcode").hidden = current?.kind === "zcode";
@@ -1401,6 +1465,7 @@ function paint() {
   get("batch").hidden = true;
   delete get("headline").dataset.copy;
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
+  if (disputes) return showDisputes(JSON.parse(get("fixtures").textContent!).disagreements);
   if (claims) return showClaims(JSON.parse(get("fixtures").textContent!).claims);
   if (pause) {
     const records = JSON.parse(get("fixtures").textContent!);
@@ -1604,6 +1669,7 @@ function openWalkthrough(kind: Walkthrough) {
 get("writing").onclick = () => openWalkthrough("writing");
 get("claims").onclick = () => { openWalkthrough("claims"); window.scrollTo(0, 0); };
 get("invites").onclick = () => openWalkthrough("invites");
+get("disputes").onclick = () => { openWalkthrough("disputes"); window.scrollTo(0, 0); };
 get("attention").onclick = () => openWalkthrough("attention");
 get("zcode").onclick = () => void openRecords("zcode");
 get("routes").onclick = () => void openRecords("routes");
@@ -1636,6 +1702,7 @@ else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interru
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
 else if (/^#(zh|en)-overlap$/.test(initialView)) void openRecords("overlap");
 else if (/^#(zh|en)-pause$/.test(initialView)) openWalkthrough("pause");
+else if (/^#(zh|en)-disputes$/.test(initialView)) openWalkthrough("disputes");
 else if (/^#(zh|en)-claims$/.test(initialView)) openWalkthrough("claims");
 else if (/^#(zh|en)-invites$/.test(initialView)) openWalkthrough("invites");
 else if (/^#(zh|en)-zcode$/.test(initialView)) void openRecords("zcode");

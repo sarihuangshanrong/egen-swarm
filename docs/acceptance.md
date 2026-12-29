@@ -1503,6 +1503,25 @@ only bundles explicitly reviewed writing samples. Its file picker
 accepts the separate room and owner export formats described below.
 The writing experiment has no signing or acceptance privileges.
 
+#### Reading two opposite reports
+
+Open `/review#en-disputes` or `/review#zh-disputes`. For an offline copy
+run `npm run prepare:readers` and open `disputes-en.html` or
+`disputes-zh.html`. Keep this walkthrough for after any timed review.
+
+Select **Captions · Ren**. On one side Mira corrects her earlier pass
+to a failure. Ren can cite the correction. On the other side Ren reports
+the same failure without replacing Mira's pass. Both reports stand.
+Ask which result can be cited and why. Swap reviewers, then check
+**Restore**. Here the second record reports a pass. The disagreement
+still has no supported answer.
+
+The [recording](evidence/README.md#who-recognized-the-disagreement)
+uses scripted reports. One live model decided when to wait and when
+to flag conflicting evidence. Local rules made the same decisions.
+The displayed times cover assessment only. No lookup, new inference
+or change to a live room is needed to replay these cases.
+
 #### When does the requester need another check?
 
 Select **When should Ren check again?** or open `/review#en-attention`

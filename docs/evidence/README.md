@@ -2659,6 +2659,23 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Can a second report replace the first?
+
+At aedf5d4 the offline reader had neither snapshot 109 nor 110.
+The [walkthrough](../acceptance.md#reading-two-opposite-reports) now
+uses eight of the 24 matched histories below. Changing only the author
+and the correction link turns four supported answers into four open
+conflicts. Rebuilding the reader rejects altered assessments including
+a late or incomplete reply, an invented result, a changed reviewer
+and a run labeled simulated.
+
+Chrome opened the standalone files offline in English at 1,280 pixels
+and Chinese at 320. The two tests took 1,321 and 684 ms including setup.
+All four pairs showed the original authors, reviewer and disagreement
+timing. Switching languages kept the selection. Neither test made a
+network request or a model call. This is a rendering check. No reader
+comprehension time was measured.
+
 ## Who recognized the disagreement?
 
 At 63761d6 a simulated Pi reply ending normally with `uncertain because`

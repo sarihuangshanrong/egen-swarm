@@ -2,6 +2,7 @@ import { deviceProtocol } from "../src/owner-device.ts";
 import { ownerAgent, type Device } from "./device-runtime.ts";
 import { summarizeOutcomes } from "./owner-observations.ts";
 import { reviewedField, type ownerField } from "./owner-field.ts";
+import { historyReview } from "./history-review.ts";
 import { attentionReview } from "./attention-review.ts";
 import { reviewWriting } from "./writing.ts";
 import { portraits } from "../web/portraits.ts";
@@ -31,6 +32,7 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   const examples = snapshot ? { snapshot: summarizeOutcomes([snapshot.report]).trials } : {
     rooms: summarizeOutcomes(JSON.parse(read("web/reader-rooms.json").toString())).trials,
     attention: attentionReview(read),
+    disagreements: historyReview(read),
     claims: (() => {
       const packet = JSON.parse(read("docs/evidence/2026-12-29-check-claims.json").toString());
       reviewedField(packet);

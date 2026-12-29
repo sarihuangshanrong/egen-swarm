@@ -254,6 +254,15 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+At aedf5d4 try to tell which report remains usable from the offline
+reader. Hold the task and both statuses fixed. Vary only authorship
+and the explicit correction link. Show both reviewers on both tasks.
+Fail if the second author can silently replace the first, a documented
+failure appears unresolved, or either conflict is called a success.
+Check the English desktop and Chinese narrow view without a network.
+Reject a changed, late, incomplete or simulated dispute in the live
+replay. Keep the timed reader exercise separate.
+
 At 63761d6, check whether a finished stream containing an invalid choice
 can earn the same conflict credit as the word `uncertain`. Compare both
 member orders on snapshots 109 and 110. Expect four conflicts per route,

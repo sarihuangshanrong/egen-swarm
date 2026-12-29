@@ -131,6 +131,13 @@ to see whether the review preserved the original evidence.
 For an offline check run `npm run prepare:readers` and open
 `owner-review-en.html` or `owner-review-zh.html`.
 
+**Can the second report settle a disagreement?** Open
+[**Correction or disagreement?**](docs/acceptance.md#reading-two-opposite-reports)
+at `/review#en-disputes`. Mira reports a pass and then corrects it to
+a failure. Switch to the example where Ren reports the failure.
+The same two results leave a different question open. Swap the reviewers
+to see how each handled the conflicting evidence.
+
 **Which agent used the model?** Select **Compare one model client**
 or open `/review#en-routes`. Keep Mira as the writer and switch the
 model to Jules. The advice stays the same. The model now considers

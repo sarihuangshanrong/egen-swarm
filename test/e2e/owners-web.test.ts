@@ -2326,6 +2326,41 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
 }
 
 for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
+  test("ES-09: offline reader compares authors and corrections / " + lang, { timeout: 20_000 }, async t => {
+    const dir = mkdtempSync(join(tmpdir(), "egen-disputes-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const filename = lang === "zh" ? "disputes-zh.html" : "disputes-en.html";
+    const file = join(dir, filename);
+    writeFileSync(file, readerKit()[filename]);
+    const browser = await testBrowser(t);
+    const page = await browser.newPage({ viewport: { width, height: 860 } });
+    await page.context().setOffline(true);
+    const unexpected: string[] = [];
+    page.on("request", r => { if (r.url() !== pathToFileURL(file).href) unexpected.push(r.method()); });
+    page.on("pageerror", e => unexpected.push(e.name));
+    page.setDefaultTimeout(4000);
+    await page.goto(pathToFileURL(file).href);
+    assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
+    for (const [i, ms] of [863, 873, 1038, 1168].entries()) {
+      await page.locator(".choices button").nth(i).press("Enter");
+      const initial = i % 2 ? "Ren" : "Mira", reviewer = i % 2 ? "Mira" : "Ren";
+      assert.deepEqual(await page.locator(".disputes b").allTextContents(), [initial, initial, initial, reviewer]);
+      const decision = page.locator(".corrected section strong");
+      assert.match(await decision.innerText(), i < 2 ? /Confirmed failure|确认失败/ : /Confirmed pass|确认通过/);
+      assert.match(await page.innerText(".openConflict section strong"), /Unresolved|暂时无法下结论/);
+      assert.ok((await page.innerText(".openConflict section small")).includes(reviewer));
+      assert.ok((await page.innerText(".openConflict .timing")).includes(ms + " ms"));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.locator("#language").press("Enter");
+      assert.equal(await page.locator(".choices button").nth(i).getAttribute("aria-pressed"), "true");
+    }
+    await page.locator("#attention").press("Enter");
+    assert.equal(await page.locator(".disputes").count(), 0);
+    await page.locator("#disputes").press("Enter");
+    assert.match(await page.innerText(".openConflict"), /863 ms/);
+    assert.deepEqual(unexpected, []);
+  });
+
   test("Maintainer checks one original set offline / " + lang, { timeout: 30_000 }, async t => {
     const dir = mkdtempSync(join(tmpdir(), "egen-assessment-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));

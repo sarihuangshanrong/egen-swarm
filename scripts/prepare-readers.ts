@@ -11,7 +11,7 @@ const meta = (policy: string) => '<meta charset="utf-8"><meta http-equiv="Conten
 
 export function readerKit() {
   const { body, policy } = reviewPage();
-  const session = (language: "en" | "zh", view: "field" | "reader" = "reader") => body
+  const session = (language: "en" | "zh", view: "field" | "reader" | "disputes" = "reader") => body
     .replace('<meta charset="utf-8">', meta(policy.split("; frame-ancestors")[0]!))
     .replace("<body>", '<body data-start="' + language + "-" + view + '">');
   const source = read("web/observer.ts")
@@ -27,6 +27,7 @@ export function readerKit() {
   const observer = read("web/observer.html").replace('<meta charset="utf-8">', meta(csp))
     .replace("/* style */", () => style).replace("/* script */", () => script);
   return { "reader-zh.html": session("zh"), "reader-en.html": session("en"), "observer.html": observer,
+    "disputes-zh.html": session("zh", "disputes"), "disputes-en.html": session("en", "disputes"),
     "owner-review-zh.html": session("zh", "field"), "owner-review-en.html": session("en", "field") };
 }
 
