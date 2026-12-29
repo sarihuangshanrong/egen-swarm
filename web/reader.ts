@@ -97,7 +97,8 @@ export function readerSession(zh: boolean, show: (index: number) => HTMLElement,
     const id = cases[rows.length]!;
     const i = readerCases.indexOf(id);
     const width = innerWidth, height = innerHeight;
-    screen(sample ? tr("Can new users start offline?", "新用户能断网启动吗？")
+    screen(sample >= 4 ? tr("What did the agents establish?", "智能体确认了什么？")
+      : sample ? tr("Can new users start offline?", "新用户能断网启动吗？")
       : i < 7 ? tr("Write one accurate sentence for new users about offline use.", "给新用户写一句离线使用说明。")
       : tr("What would you tell each user?", "你会怎样分别回复两位用户？"));
     const bar = element(main, "div");

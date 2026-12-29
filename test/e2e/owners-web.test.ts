@@ -2099,8 +2099,8 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
   });
 }
 
-for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
-  test("Single first reading from the offline observer / " + lang, { timeout: 30_000 }, async t => {
+for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
+  test("Single first reading from the offline observer / " + lang + " / " + width, { timeout: 30_000 }, async t => {
     const dir = mkdtempSync(join(tmpdir(), "egen-single-reader-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     for (const [file, text] of Object.entries(readerKit())) writeFileSync(join(dir, file), text);
@@ -2117,11 +2117,12 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     await observer.goto(pathToFileURL(join(dir, "observer.html")).href + "#" + lang);
     const links = observer.locator("#openings a");
     await links.first().waitFor();
-    assert.equal(await links.count(), 3);
+    assert.equal(await links.count(), 8);
     assert.ok(await links.last().evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
     await fit(observer);
     const files: string[] = [];
-    for (const [i, name] of ["paused", "retested", "unclaimed"].entries()) {
+    for (const [i, name] of ["paused", "retested", "unclaimed", "no-retest-claim",
+      "awaiting-approval", "claim-stopped", "reverse-stopped", "launch-unresolved"].entries()) {
       const tab = context.waitForEvent("page");
       await links.nth(i).press("Enter");
       const page = await tab;
@@ -2140,8 +2141,8 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       await story.waitFor();
       assert.equal(await page.locator("#story button,.pauseTabs,fieldset,details").count(), 0);
       const text = await story.innerText();
-      assert.ok(text.includes(["1/2", "2/2", "0/2"][i]!));
-      for (const area of [".routeResult", ".resolution"]) {
+      if (i < 3) assert.ok(text.includes(["1/2", "2/2", "0/2"][i]!));
+      for (const area of [i < 3 ? ".routeResult" : ".claimStatus", ".resolution"]) {
         assert.ok(await story.locator(area).evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
       }
       if (i < 2) {
@@ -2157,19 +2158,29 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
         assert.match(text, /separate approval|单次批准/);
         assert.equal(await story.locator("[data-step=workaround]").getAttribute("data-member"), "Jules");
         assert.equal(await story.locator("[data-invitation=workaround]").count(), 1);
-      } else {
+      } else if (i === 2) {
         assert.equal(await story.locator("[data-step]").count(), 0);
         assert.equal(await story.locator("[data-invitation=clean]").count(), 1);
         assert.match(text, /Four decisions|4 次模型决策/);
+      } else {
+        assert.equal(await story.locator(".claimTabs,.claimMoments,.actions").count(), 0);
+        assert.doesNotMatch(text, /Select “After stop”|选择「停止后」/);
+        assert.equal(await story.locator("[data-step=challenge]").getAttribute("data-member"), i === 6 ? "Mira" : "Jules");
+        assert.equal(await story.locator("[data-unclaimed]").count(), Number(i === 3));
+        assert.equal(await story.locator("[data-step=workaround]").count(), Number(i === 7));
+        assert.equal(await story.locator("[data-step=claim]").count(), Number(i >= 4 && i <= 6));
+        assert.equal(/was awaiting|当时在等/.test(text), i === 4);
+        if (i === 7) assert.match(text, /original receipt|原回执/);
+        if (i === 5 || i === 6) assert.match(text, /fresh permission|另行授权/);
       }
       await fit(page);
       await page.locator(".readerBar button").press("Enter");
       assert.equal(await page.locator("#story,fieldset").count(), 0);
       await page.locator(".reader>button").press("Enter");
       const questions = page.locator("fieldset");
-      assert.equal(await questions.count(), [7, 9, 6][i]);
+      assert.equal(await questions.count(), [7, 9, 6][i] ?? 6);
       await questions.first().locator(i === 1 ? "[data-value=yes]" : "[data-value=no]").press("Enter");
-      await questions.nth(i === 0 ? 4 : 1).locator("[data-value=incorrect]").press("Enter");
+      await questions.nth(i === 1 || i === 2 ? 1 : 4).locator("[data-value=incorrect]").press("Enter");
       await page.locator(".reader>button:not(.primary)").press("Enter");
       await fit(page);
       await next.press("Enter");
@@ -2190,10 +2201,13 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       buffer: Buffer.from(raw), name: i + ".json", mimeType: "application/json",
     })));
     await observer.locator(".totals").waitFor();
-    assert.deepEqual(await observer.locator(".totals b").allTextContents(), ["3", "3", "3", "16"]);
+    assert.deepEqual(await observer.locator(".totals b").allTextContents(), ["8", "8", "8", "36"]);
     assert.match(await observer.innerText("#summary"), /0 unrecorded|0 题无记录/);
     const first = observer.locator(".firstReading");
-    assert.equal(await first.count(), 3);
+    assert.equal(await first.count(), 8);
+    assert.match(await first.nth(4).innerText(), /owner still needed|还在等所有者/);
+    assert.match(await first.nth(5).innerText(), /fresh permission|重新授权/);
+    assert.match(await first.nth(7).innerText(), /original receipt|原回执/);
     assert.match(await first.nth(0).innerText(), /The requester paused|请求人选择暂停/);
     assert.match(await first.nth(1).innerText(), /unknown|无法判断/);
     assert.match(await first.nth(2).innerText(), /Four model decisions|四次模型决策/);

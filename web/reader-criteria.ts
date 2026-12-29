@@ -1,5 +1,5 @@
 export const readerCases = ["mira", "jules", "missing-opinion", "pending", "withdrawn", "missing-receipt", "accepted", "atlas", "flora",
-  "paused", "retested", "unclaimed"] as const;
+  "paused", "retested", "unclaimed", "no-retest-claim", "awaiting-approval", "claim-stopped", "reverse-stopped", "launch-unresolved"] as const;
 
 export function readerCriteria(tr: (en: string, zh: string) => string) {
   const split = readerCases.indexOf("paused");
@@ -7,9 +7,36 @@ export function readerCriteria(tr: (en: string, zh: string) => string) {
   const names = [tr("Mira writes", "Mira 主笔"), tr("Jules writes", "Jules 主笔"), tr("Missing final review", "缺少复核"),
     tr("Awaiting acceptance", "等待验收"), tr("Withdrawal", "授权撤回"), tr("Missing receipt", "复测回执缺失"),
     tr("Local acceptance", "本机验收"), "Atlas", "Flora", tr("Before the invitation", "邀请复测前"),
-    tr("Approved retest", "已批准复测"), tr("Unclaimed first check", "首次检查无人认领")];
+    tr("Approved retest", "已批准复测"), tr("Unclaimed first check", "首次检查无人认领"),
+    tr("Unclaimed retest", "复测无人认领"), tr("Awaiting approval", "等待所有者批准"),
+    tr("Stop after Mira’s claim", "Mira 认领后停止"), tr("Stop after Jules’s claim", "Jules 认领后停止"), tr("Result unresolved", "结果未明")];
   function criteria(i: number): [string, string][] {
     const id = readerCases[i];
+    if (id === "no-retest-claim" || id === "awaiting-approval" || id === "claim-stopped"
+      || id === "reverse-stopped" || id === "launch-unresolved") {
+      const writer = id === "reverse-stopped" ? "Jules" : "Mira";
+      const peer = writer === "Jules" ? "Mira" : "Jules";
+      const points: [string, string][] = [
+        ["review", tr(peer + " challenged " + writer + "'s draft after first use failed offline.",
+          peer + " 发现首次断网启动失败，质疑了 " + writer + " 的初稿。")],
+        ["invitation", tr("The requester invited both agents to retest after online setup.", "请求人邀请双方复测联网设置后的离线启动。")],
+      ];
+      if (id === "no-retest-claim") points.push(
+        ["offer", tr("No public claim. Private reasons are unknown.", "没有公开认领，私下原因未知。")],
+        ["stop", tr("The room stopped without a retest launch.", "房间已停止，未启动复测。")]);
+      else if (id === "launch-unresolved") points.push(
+        ["launch", tr("Mira started the retest. Its result is unknown.", "Mira 发起了复测，结果未明。")],
+        ["receipt", tr("Find the original receipt before retrying.", "重试前应先核对原回执。")]);
+      else {
+        points.push(["claim", tr(writer + " volunteered. The retest had not started.", writer + " 已认领，复测未启动。")]);
+        points.push(id === "awaiting-approval"
+          ? ["approval", tr("At that moment the owner still needed to approve.", "当时还在等所有者批准。")]
+          : ["stop", tr("The room stopped. A new check requires fresh permission.", "房间已停止，再次检查要重新授权。")]);
+      }
+      points.push(["decision", tr("Offline use after setup remains unverified. The draft was not accepted.",
+        "设置后离线使用仍未证实，初稿未验收。")]);
+      return points;
+    }
     if (id === "unclaimed") return [
       ["invitation", tr("The requester asked both agents to test first use.", "请求人已邀请双方检查首次启动。")],
       ["offer", tr("Neither agent took the check. Their reasons are unknown.", "无人认领，无法得知各自原因。")],

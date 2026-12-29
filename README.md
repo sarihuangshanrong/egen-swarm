@@ -305,7 +305,7 @@ For a session without a server run `npm run prepare:readers`. Open the
 English or Chinese reader page and keep the observer page separate.
 The observer can compare omitted evidence and mistaken conclusions across
 sessions without uploading answers. To test a [single decision](docs/acceptance.md#reviewing-one-invitation-outcome),
-open `observer.html` privately. Choose one of three examples and
+open `observer.html` privately. Choose one of eight examples and
 show only the new tab. Can a first-time reader tell whether the
 agents have been asked, who volunteered and what remains untested?
 In **ZCode volunteering · fixed script** you can also see what happened when nobody took the check. [Ten recorded attempts](docs/evidence/README.md#did-the-installed-agents-change-the-sentence)

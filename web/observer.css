@@ -3,8 +3,6 @@
  main.observer{padding-top:22px}
  .observer h1{font-size:25px}
  .observer #openings h2{margin-top:16px}
- .observer #openings>div{gap:9px}
- .observer #openings a{grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:14px}
 }
 .observer>p{max-width:68ch}
 .observer h1{text-wrap:balance}
@@ -13,6 +11,11 @@
 #openings a{display:grid;gap:8px;padding:16px;color:var(--text);text-decoration:none;border:1px solid #365071;border-radius:14px;background:linear-gradient(125deg,#122e40,#10192f)}
 #openings a:hover,#openings a:focus-visible{border-color:var(--mint)}
 #openings small{color:var(--mint)}
+@media(max-width:540px){
+ #openings>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #openings a{padding:9px;gap:4px;font-size:13px}
+ #openings small{font-size:10px}
+}
 #openings b:after{content:"↗";float:right;color:var(--mint)}
 .observer #summary{margin:24px 0}
 .observer .totals{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #30496a;border-radius:16px;background:linear-gradient(120deg,#13283e,#121934);margin-bottom:16px}

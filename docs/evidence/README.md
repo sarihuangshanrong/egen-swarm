@@ -646,6 +646,32 @@ reported no page errors or horizontal overflow. The first view
 kept the revision hidden on return. These focused checks do not
 measure human comprehension or cover the full release rehearsal.
 
+## Can the reader tell approval from a stop without seeing the alternatives?
+
+At `20c7493` the observer offered three single examples and none
+showed the retest boundary. The guided comparison named the alternatives.
+We [kept those three and added five](../acceptance.md#reviewing-one-invitation-outcome)
+using four scripted rooms. Two openings show different moments in
+one room. Each new reader gets one moment. No model ran, no additional
+check was launched and no new delivery or price was measured.
+
+The first offline keyboard passes took 2,008 ms at 1280 px in
+English and 1,721 ms at 320 px in Chinese. A separate English
+320 px probe found the final choice ended at 963 px on an 840 px
+screen. Moving selection before import instructions brought it to
+708 px. All five retest summaries ended within 625 px on both
+narrow screens. The reader saw one record without comparison
+controls. No page error or network request was observed.
+
+The repeat took 1,824 ms in desktop English, 1,651 ms in narrow
+Chinese and 1,853 ms in narrow English. Each run exercised all
+eight openings, switched language twice and imported two copies
+of every synthetic export. The observer counted eight sessions,
+eight mistaken facts and 36 omissions per run. One prompted case
+remained outside the unassisted count. A stopped record with the
+waiting checklist was rejected. These are [test inputs](../product/evaluation.md#can-a-first-time-reader-judge-a-single-retest),
+not reader scores. Independent comprehension remains unmeasured.
+
 ## Can a reader see only one invitation outcome?
 
 **Each of the three decisions can now be the first example.**

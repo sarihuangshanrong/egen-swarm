@@ -140,11 +140,12 @@ test("The reader CLI exposes no raw paths or observations after a rejected impor
 test("Single timed examples stay independent from each other and the original nine", () => {
   const { standard, samples } = readerCriteria(en => en);
   assert.equal(standard.length, 9);
-  assert.deepEqual(samples, ["paused", "retested", "unclaimed"]);
+  assert.deepEqual(samples, ["paused", "retested", "unclaimed", "no-retest-claim", "awaiting-approval",
+    "claim-stopped", "reverse-stopped", "launch-unresolved"]);
   const singles = samples.map((name, i) => {
     const item = packet(1);
     item.format = "egen.reader-sample.v1";
-    item.slot = (i + 3) + item.slot.slice(1);
+    item.slot = (i + 3).toString(16) + item.slot.slice(1);
     const row = item.observations[0]!;
     row.case = name;
     row.observations = Object.fromEntries(criteria(readerCases.indexOf(name)).map(([id]) => [id, "correct"]));
@@ -158,12 +159,15 @@ test("Single timed examples stay independent from each other and the original ni
   const list = [packet(1), packet(9), ...singles, ...singles];
   const report = summarizeReaders(list);
   assert.deepEqual(report, summarizeReaders(list.reverse()));
-  assert.deepEqual([report.slots, report.partial, report.attempts, report.unrecorded], [4, 0, 12, 0]);
+  assert.deepEqual([report.slots, report.partial, report.attempts, report.unrecorded], [9, 0, 17, 0]);
   const groups = report.groups.slice(9);
-  assert.deepEqual(groups.map(g => g.firstReading!.attempts), [1, 0, 0]);
+  assert.deepEqual(groups.map(g => g.firstReading!.attempts), [1, 0, 0, 1, 1, 1, 1, 1]);
   assert.equal(groups[0]!.firstReading!.points.find(p => p.id === "pause")!.incorrect, 1);
   assert.equal(groups[0]!.points.find(p => p.id === "pause")!.firstInSession, 1);
   assert.equal(summarizeReaders([packet(2), ...singles]).unrecorded, 7);
+  const waiting = singles[4]!;
+  const stale = { ...waiting.observations[0], case: "claim-stopped" };
+  assert.throws(() => summarizeReaders([{ ...waiting, observations: [stale] }]), /Invalid/);
   const one = singles[0]!;
   for (const bad of [[pause, open], [packet(1).observations[0]], [{ ...pause, case: "unclaimed" }],
     [{ ...pause, observations: { ...pause!.observations, note: "private" } }]]) {

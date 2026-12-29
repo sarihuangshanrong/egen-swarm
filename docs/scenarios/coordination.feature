@@ -1487,6 +1487,17 @@ Feature: Finding work and keeping commitments without a lead
     And the saved room records the explanation and pause separately
     And the reader can compare a new attempt with the same joining order without replacing the stalled room
 
+  @ES-05 @ES-06 @ES-07 @ES-09 @ES-14 @ES-20
+  Scenario: One reader sees only one moment in the retest
+    Given an observer chose the pending claim privately
+    When a first-time reader opens the timed example
+    Then the reader sees the claimant and the pending owner decision without a later stop
+    And no adjacent outcomes or scoring prompts appear
+    When another reader sees the stop from the same room
+    Then the observer can record a mistaken belief that approval is still pending
+    And duplicate exports do not add attempts
+    And neither record counts as a completed delivery
+
   @ES-05 @ES-09 @ES-14
   Scenario: A first-time reader sees one invitation outcome before explaining it
     Given a requester paused before asking both members about a retest

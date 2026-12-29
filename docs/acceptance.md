@@ -1638,6 +1638,17 @@ Chinese replace `en` with `zh`. The number stays the same.
 | `/review#en-sample-1` | Mira challenged Jules's claim after an offline first launch failed. The result survived a lost reply. The requester paused before asking either agent about a retest. The retest has used no model requests. |
 | `/review#en-sample-2` | The requester invited both agents. Jules volunteered and received separate approval. Only the new check ran. Setup required a connection. The revision was accepted locally and remains unpublished. |
 | `/review#en-sample-3` | Both were invited to test first use. Neither took it. No draft or browser result exists. Four model requests still have an estimated cost. |
+| `/review#en-sample-4` | Jules challenged Mira’s draft. Neither agent publicly claimed the retest. The room stopped before launch. Private reasons are unknown. |
+| `/review#en-sample-5` | Mira volunteered and was waiting for owner approval. The recorded invitation alone cannot authorize a launch. |
+| `/review#en-sample-6` | The same room stopped before Mira launched the retest. A new test needs fresh permission. |
+| `/review#en-sample-7` | Mira challenged Jules’s draft. Jules claimed the retest. Again the room stopped before launch. |
+| `/review#en-sample-8` | Mira started the retest. Find the original receipt before retrying. No result confirms whether offline use worked after setup. |
+
+Examples 4–8 show one moment apiece from the [scripted retest
+comparison](#reading-a-stopped-collaboration). The original check
+failed offline in each room. No revised claim was verified. Keep the
+comparison closed until the reader has explained their decision.
+Use the updated observer and CLI for these five examples.
 
 The first two openings show different moments in the same recording.
 The third uses a different room. Use a different first-time reader for

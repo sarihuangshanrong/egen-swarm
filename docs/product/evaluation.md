@@ -5410,3 +5410,15 @@ act on a saved file or count as another attempt. Check actors, next
 actions, missing results, language changes, narrow screens, offline
 navigation and zero provider calls. Keep independent comprehension and
 cost per accepted delivery unmeasured.
+
+### Can a first-time reader judge a single retest?
+
+The guided comparison names the alternatives. Before changing the
+observer, count the single-case links and the cases that cover the
+retest boundary. Keep the first three exercises and the standard nine.
+Test one open claim, both stopped claims, no volunteer and the lost
+result separately. Use a 30-second window with a different first-time
+reader per example. Reject cross-case hints, combined exports, private
+notes or credit for a missing launch. Test anonymous offline collection
+at 1280 and 320 px with synthetic marks, including a mistaken inference.
+An automated mark cannot establish comprehension.

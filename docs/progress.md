@@ -1627,7 +1627,15 @@ Retest The [four-way replay](evidence/README.md#where-did-the-retest-stop) opene
 
 Gap These checks verify the display. Independent comprehension, two operators and the priced paired and mixed Jev comparisons remain unverified.
 
-Next Prepare a blind single-outcome exercise for the retest cases. Measure whether a reader can distinguish waiting for approval from a stopped claim and an unresolved launch without hints from the comparison. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The guided comparison named the alternatives. The offline observer had no single example for these retest decisions.
+
+Decision Add one timed opening per moment. Keep the scoring guide private and keep the two checkpoints separate.
+
+Retest [Eight offline examples](evidence/README.md#can-the-reader-tell-approval-from-a-stop-without-seeing-the-alternatives) worked in both languages. Moving selection above import instructions fixed the narrow English layout. Duplicate exports counted once and an incompatible checklist was rejected.
+
+Gap No first-time reader has tried these cases. Independent operation and the priced Jev comparisons remain outstanding.
+
+Next Check what a reader can see above the fold on a small phone. Test whether the agent who challenged the draft and the relevant evidence remain visible together before the timer ends. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

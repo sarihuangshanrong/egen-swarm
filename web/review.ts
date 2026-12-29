@@ -52,7 +52,7 @@ const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
 const field = !snapshot && /^#(zh|en)-field$/.test(initialView);
 document.body.classList.toggle("field", field);
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|reader|field|sample-[123]))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|claims|pause|overlap|writing|attention|reader|field|sample-[1-8]))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -1189,6 +1189,34 @@ function pauseEvidence(details: HTMLElement, [open, revision]: [Trial, Trial], i
     "同一台 Mac 上，OpenClaw 和 Hermes 使用 GLM-5.3-Flash 判断是否认领。文稿预设，签名和验收由程序完成。"));
 }
 
+function claimRecord(details: HTMLElement, trial: Trial, guided: boolean) {
+  const beforeStop = trial.phase === "check";
+  const unresolved = trial.checks.workaround.unresolved;
+  const member = trial.checkClaim?.member;
+  const who = member ? "Jules" : "Mira";
+  releaseDecision(details, tr, trial, "saved");
+  const panel = details.querySelector(".resolution")!;
+  const heading = append(panel, "div", "", "claimStatus");
+  panel.prepend(heading);
+  append(heading, "small", (beforeStop ? tr("AT CLAIM · REPLAY", "刚认领时 · 回放") : tr("STOPPED · REPLAY", "已停止 · 回放"))
+    + "  /  " + (trial.elapsedMs / 1000).toFixed(2) + tr(" s", " 秒"));
+  append(heading, "h2", beforeStop ? tr("Mira was awaiting owner approval", "Mira 当时在等所有者批准")
+    : unresolved ? tr("Mira started the retest", "Mira 已发起复测")
+    : member == null ? tr("Nobody claimed the retest", "无人认领复测")
+    : tr(who + " volunteered but never started", who + " 已认领，复测未启动"));
+  append(heading, "p", beforeStop
+    ? !guided ? tr("Only the owner could approve a launch. This saved record grants no permission.",
+        "启动复测需要所有者批准，回放不能授予权限。")
+      : tr("Only the owner could approve a launch. Select “After stop” to see what happened.",
+        "只有所有者能批准启动。选择「停止后」查看这次认领的后续。")
+    : unresolved ? tr("Look for the original receipt before retrying. A missing result does not mean the app failed.",
+      "先找原回执，再决定是否重试。缺少结果不能说明应用启动失败。")
+    : member == null ? tr("Keep offline support unconfirmed. The invitation tells us nothing about private choices.",
+      "暂时别承诺设置后能离线使用。无人公开认领，无法推断谁拒绝了邀请。")
+    : tr("There is no approval to wait for in a stopped room. A new test needs fresh permission.",
+      "房间已停止，无需继续等批准。如需重新检查，要另行授权。"));
+}
+
 let beforeStop = false;
 function showClaims({ before, rooms }: { before: Trial; rooms: Trial[] }) {
   const parent = get("story");
@@ -1220,29 +1248,8 @@ function showClaims({ before, rooms }: { before: Trial; rooms: Trial[] }) {
     earlier.setAttribute("aria-pressed", String(beforeStop));
     later.setAttribute("aria-pressed", String(!beforeStop));
     const trial = beforeStop ? before : rooms[selected]!;
-    const unresolved = trial.checks.workaround.unresolved;
-    const member = trial.checkClaim?.member;
-    const who = member ? "Jules" : "Mira";
     details.replaceChildren();
-    releaseDecision(details, tr, trial, "saved");
-    const panel = details.querySelector(".resolution")!;
-    const heading = append(panel, "div", "", "claimStatus");
-    panel.prepend(heading);
-    append(heading, "small", (beforeStop ? tr("AT CLAIM · REPLAY", "刚认领时 · 回放") : tr("STOPPED · REPLAY", "已停止 · 回放"))
-      + "  /  " + (trial.elapsedMs / 1000).toFixed(2) + tr(" s", " 秒"));
-    append(heading, "h2", beforeStop ? tr("Mira was awaiting owner approval", "Mira 当时在等所有者批准")
-      : unresolved ? tr("Mira started the retest", "Mira 已发起复测")
-      : member == null ? tr("Nobody claimed the retest", "无人认领复测")
-      : tr(who + " volunteered but never started", who + " 已认领，复测未启动"));
-    append(heading, "p", beforeStop
-      ? tr("Only the owner could approve a launch. Select “After stop” to see what happened.",
-        "只有所有者能批准启动。选择「停止后」查看这次认领的后续。")
-      : unresolved ? tr("Look for the original receipt before retrying. A missing result does not mean the app failed.",
-        "先找原回执，再决定是否重试。缺少结果不能说明应用启动失败。")
-      : member == null ? tr("Keep offline support unconfirmed. The invitation tells us nothing about private choices.",
-        "暂时别承诺设置后能离线使用。无人公开认领，无法推断谁拒绝了邀请。")
-      : tr("There is no approval to wait for in a stopped room. A new test needs fresh permission.",
-        "房间已停止，无需继续等批准。如需重新检查，要另行授权。"));
+    claimRecord(details, trial, true);
   }
   update();
   append(parent, "p", tr("One Mac · Scripted agents · Four rooms, no accepted draft. Only the first check returned in each room.",
@@ -1483,7 +1490,13 @@ function readerExample(index: number, sample: number) {
   story.id = "story";
   if (sample) {
     story.className = "sample";
-    pauseEvidence(story, records.paused, sample - 1);
+    if (sample <= 3) pauseEvidence(story, records.paused, sample - 1);
+    else {
+      const { rooms, before } = records.claims;
+      const trial = [rooms[0], before, rooms[1], rooms[2], rooms[3]][sample - 4];
+      claimRecord(story, trial, false);
+      append(story, "p", tr("One Mac · Scripted exercise · Read only", "单机脚本演练 · 只读回放"), "insight");
+    }
   } else if (index < 3) {
     selected = index;
     showWriting(records.writing, story);
@@ -1560,7 +1573,7 @@ if (snapshot) {
   void openRecords("snapshot");
 } else if (field) clearReview();
 else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
-else if (/^#(zh|en)-sample-[123]$/.test(initialView)) beginReader(Number(initialView.at(-1)));
+else if (/^#(zh|en)-sample-[1-8]$/.test(initialView)) beginReader(Number(initialView.at(-1)));
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
 else if (/^#(zh|en)-overlap$/.test(initialView)) void openRecords("overlap");
