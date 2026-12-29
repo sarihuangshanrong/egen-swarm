@@ -239,10 +239,11 @@ export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyO
   const refused = { type: "refused" } as const;
   let attempted: number | undefined;
   let pending: { head: HistoryHead; result: CheckResult } | undefined;
+  let generation = 0;
   const adapter = connection(() => {
     if (!port.head()) throw new Error("Inactive reader");
-    pending = undefined;
   }, message => {
+    const started = generation;
     if (!message || typeof message !== "object" || Object.getPrototypeOf(message) !== Object.prototype) return refused;
     const request = message as Record<string, unknown>;
     const keys = Object.keys(request);
@@ -257,14 +258,18 @@ export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyO
     }
     if (keys.length !== 3 || !keys.includes("history") || !keys.includes("sequence")) return refused;
     const head = port.head();
-    if (!head || request.history !== head.history || request.sequence !== head.sequence) return refused;
+    if (!head || started !== generation || request.history !== head.history || request.sequence !== head.sequence) return refused;
     if (request.type === "inspect" && attempted !== head.sequence && (!head.sequence || port.evidence(source)?.retired === false)) {
       const run = port.prepareLookup(inspect, false, head);
-      if (!run) return refused;
+      if (!run || started !== generation) return refused;
       attempted = head.sequence;
       pending = undefined;
-      const result = run();
-      if (!result || result.source !== source) return refused;
+      // The host reader can disconnect or replace this client before
+      // returning. Keep the spend but never transfer the pending result.
+      let result: CheckResult | undefined;
+      try { result = run(); }
+      catch { return refused; }
+      if (started !== generation || !result || result.source !== source) return refused;
       pending = { head, result };
       return { type: "private", result: { ...result } } as const;
     }
@@ -274,6 +279,9 @@ export function historyAdapter(port: ReturnType<CheckHistory["bind"]>, key: KeyO
       if (port.report(saved.result, undefined, saved.head)) return { type: "posted" } as const;
     }
     return refused;
+  }, () => {
+    generation++;
+    pending = undefined;
   });
   return requireProof(adapter, key, "history");
 }

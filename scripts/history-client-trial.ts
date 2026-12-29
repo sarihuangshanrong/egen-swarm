@@ -11,7 +11,7 @@ import { queryArchive } from "./finding-trial.ts";
 import { blankClientRow, type ClientPlan } from "./history-client-metrics.ts";
 import { privatePipe, restrictedClient } from "./restricted-client.ts";
 
-export async function historyClientTrial(plan: ClientPlan) {
+export async function historyClientTrial(plan: ClientPlan, query = queryArchive) {
   const start = performance.now();
   const signal = AbortSignal.timeout(findingDeadlineMs);
   const row = blankClientRow(plan);
@@ -57,7 +57,7 @@ export async function historyClientTrial(plan: ClientPlan) {
         assert.ok(!spent && remaining > 0);
         spent = true;
         row.launches++;
-        return queryArchive(target, remaining);
+        return query(target, remaining);
       });
       const signature = await pipe.ask({ type: "history-connect", ticket: adapter.ticket });
       const session = adapter.connect(adapter.ticket, signature);
@@ -69,7 +69,7 @@ export async function historyClientTrial(plan: ClientPlan) {
       async function send(message: object) {
         const count = (value: unknown) => {
           const json = JSON.stringify(value);
-          assert.doesNotMatch(json, /account-|unanswered|answered|ticket|proof|notebook|grant/);
+          assert.doesNotMatch(json, /account-|unanswered|answered|ticket|proof|notebook|grant|private-canary/);
           row.messages++;
           row.bytes += Buffer.byteLength(json);
         };
@@ -112,6 +112,7 @@ export async function historyClientTrial(plan: ClientPlan) {
       assert.equal(session.request(action).type, "refused");
       row.replays++;
       if (response.type === "private") {
+        assert.deepEqual(response.result, result);
         const command = await send(response);
         assert.equal(command.type, "share");
         row.shares++;

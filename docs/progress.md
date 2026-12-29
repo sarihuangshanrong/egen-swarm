@@ -1727,7 +1727,15 @@ Retest [Source substitution](evidence/README.md#what-did-the-archive-return) ret
 
 Gap These local trials do not demonstrate independent operation or a live cost advantage.
 
-Next Check whether history lookups over the installed client adapters retain the same observation boundaries as the local controls. Vary the source and who withdrew it. Verify both the result and the messages visible to the other member. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed At 8745726 a successor connection could share its predecessor's unfinished private read. A throwing reader also interrupted a separate client's voluntary attempt.
+
+Decision Drop the pending result on close or replacement. Preserve the spent read on that binding. Translate private reader exceptions into refusals.
+
+Retest [Two restricted clients](evidence/README.md#can-another-client-continue-after-a-failed-read) recovered four of eight fault cases and withheld four. Both orders kept private text out of the pipes. The 96 ordinary rooms reproduced their prior results.
+
+Gap The history route uses restricted local test clients. Their authenticated bindings do not prove independent operators. The installed-agent path still needs separate checks for interruption during work.
+
+Next Check what an installed agent's owner and the requester see if a device leaves during an active check. Verify the saved outcome against the last observed contribution, start and receipt without restoring an earlier permission. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

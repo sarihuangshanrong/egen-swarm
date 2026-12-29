@@ -259,6 +259,20 @@ Feature: Finding work and keeping commitments without a lead
     Then the report counts one read and one unexpected reply
     And the identifier remains outside the report and earns no citation or refusal
 
+  @ES-07 @ES-19 @ES-21
+  Scenario: A private lookup finishes after its client reconnects
+    Given the original client spent one permitted archive read
+    When that client disconnects before the result returns
+    Then neither connection receives or shares the unfinished result
+    And the replacement cannot repeat the spent read for that revision
+
+  @ES-04 @ES-09
+  Scenario: A private lookup failure leaves a peer's voluntary choice intact
+    Given two members have independently chosen to check the same gap
+    When the first reader raises a private error
+    Then the first client receives a refusal without the error text
+    And the second member can still check and share one supported finding
+
   @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners

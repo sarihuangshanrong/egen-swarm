@@ -2659,6 +2659,43 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Can another client continue after a failed read?
+
+At 8745726, replacing a connection during a synchronous lookup
+let its successor share a result it had never received. Closing
+instead still returned a private result to the closed connection.
+A throwing reader propagated a synthetic private error. In a room
+with two restricted processes that exception stopped both clients
+after four messages and one read. No finding was posted.
+
+After binding the pending result to the current connection, closing
+or reconnecting during a read leaves no share. An exception returns
+a refusal. All three cases retain the single spent attempt. Either
+author's prior withdrawal blocks a read before launch.
+
+Across eight further macOS rooms, each process proved its own key.
+In both orders the second client's original choice delivered one
+exact finding after either a wrong source or a first-reader exception.
+Two exceptions left the case open. A withdrawn run took no reads.
+Totals were four verified findings, four unresolved cases, 12
+launches, 72 application messages and 32 denied cross-client reads.
+The eight rooms took 889.476 ms, or 222.369 ms and three simulated
+launch units per verified finding. Neither client pipe received the
+synthetic private marker. There was no inference or paid work.
+
+The [96-room retest](2026-12-29-history-clients-retest.json) retained
+the earlier outcomes with zero late, interrupted or unsupported
+results. One local archive launch counts as one simulated unit.
+
+| Policy | Verified | Misses | Messages | Units per finding | ms per finding |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 12/32 | 12 | 328 | 1 | 283.15 |
+| Header | 12/32 | 12 | 264 | 1 | 288.39 |
+| Refresh | 20/32 | 4 | 368 | 1 | 192.41 |
+
+These are restricted local test processes with a common host.
+They cannot establish independent ownership or installed-agent behavior.
+
 ## What did the archive return?
 
 At 86473c4 an empty archive reply substituted for the withdrawn run

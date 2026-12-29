@@ -254,6 +254,18 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+At 8745726, test a private history lookup that fails, closes or changes
+connection before the synchronous host reader returns. Spend the read
+once. Expect no private result, exception text or pending share on the
+replacement connection. Alternate which member withdraws a source.
+On macOS, use two restricted clients in both orders. Return a wrong
+identifier or throw on the first read, then let the second client use
+its original choice. Try two failures and a prior withdrawal as well.
+Expect one post only on recovery, no private fields in either pipe,
+four denied cross-client reads, and no repeated spend on the same
+binding and revision. Allow five seconds per room and count one
+simulated unit per launch. Use no inference.
+
 Vary the archive source alone while keeping a correct status and
 task. Use a private canary as an otherwise valid identifier in both
 orders. Check direct and selective local policies, the two negative

@@ -2566,6 +2566,11 @@ and all-silent cases. Expect 12, 12 and 20 verified findings out of 32
 each. Check archive launches, refusals, refreshes and application messages
 alongside elapsed time. Run `node --test test/history-client.test.ts`
 for replay, cross-purpose proof, delayed sharing and rescoring checks.
+The [fault cases](evidence/README.md#can-another-client-continue-after-a-failed-read)
+also replace or close the connection during a private lookup. Expect
+no surviving share, no second read by that binding and no exception
+text. When only one lookup fails, the second client can still act on
+its own earlier choice. No owner account or provider key is needed.
 
 ## Public offers and explicit sharing
 

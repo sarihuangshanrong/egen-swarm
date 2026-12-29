@@ -8,13 +8,14 @@ import { InspectionJournal } from "../src/inspection-journal.ts";
 import { queryArchive } from "../scripts/finding-trial.ts";
 import { findingDeadlineMs } from "../scripts/finding-metrics.ts";
 import { historyAdapter } from "../src/local-adapter.ts";
+import { historyClientTrial } from "../scripts/history-client-trial.ts";
 import { clientResults, type ClientRow } from "../scripts/history-client-metrics.ts";
 
 const target = { snapshot: "109", operation: "Captions", revision: "Quartz 2", target: "Italian" };
 const result = { ...target, source: "run-109", status: "failed" as const };
 const temporary = { ...target, source: "draft", status: "passed" as const };
 
-function setup() {
+function setup(read = () => ({ ...result, note: "private" })) {
   const grants = new Map(["Mira", "Ren"].map(name => [name, {
     version: name + "-private", mayInspect: true, mayCite: (): boolean => true, mayWithdraw: true,
   }]));
@@ -24,7 +25,7 @@ function setup() {
   let launches = 0;
   const adapter = historyAdapter(member, key.publicKey, result.source, () => {
     launches++;
-    return { ...result, note: "private" };
+    return read();
   });
   function connect(ticket: string) {
     const proof = (purpose: string, pair = key) =>
@@ -180,3 +181,66 @@ test("ES-06, ES-09: one public citation can hide a second private read before sh
     t.diagnostic(JSON.stringify({ reverse, exclusive, launches, posts, elapsedMs: Math.ceil(elapsed) }));
   }
 });
+
+test("ES-09: either author's prior withdrawal prevents the proposed private lookup", () => {
+  for (const own of [false, true]) {
+    const { member, peer, session, launches } = setup();
+    const author = own ? member : peer;
+    assert.ok(author.report(result) && author.withdraw(result.source));
+    const fresh = session.request({ type: "head" });
+    assert.equal(fresh.type, "request");
+    const response = session.request(historyDecision(fresh.request, true, true,
+      { ...member.evidence(result.source)!, retired: false }));
+    assert.deepEqual(response, { type: "refused" });
+    assert.equal(launches(), 0);
+    assert.deepEqual(member.read(), peer.read());
+    assert.equal(member.evidence(result.source)!.retired, true);
+  }
+});
+
+for (const action of ["replace", "close", "throw"]) {
+  test("ES-07, ES-19: a disconnected private lookup cannot leave a share for its successor / " + action, () => {
+    let during = () => {};
+    const { session, connect, inspect, share, peer, launches } = setup(() => {
+      during();
+      return { ...result, note: "private" };
+    });
+    let current = session;
+    during = () => {
+      if (action === "throw") throw new Error("private-canary");
+      if (action === "replace") current = connect(session.ticket);
+      if (action === "close") session.close();
+    };
+    const response = session.request(inspect);
+    if (action !== "replace") current = connect(session.ticket);
+    const next = current.request(share);
+    assert.deepEqual([response.type, next.type, current.request(inspect).type, launches(), peer.read()?.events.length],
+      ["refused", "refused", "refused", 1, 0], action);
+  });
+}
+
+test("ES-09, ES-21: isolated history clients can recover after one private lookup fails",
+  { skip: process.platform !== "darwin" }, async t => {
+    for (const reverse of [false, true]) for (const fault of ["source", "error", "both", "retired"]) {
+      const plan = { snapshot: "109", scenario: fault === "retired" ? "retired" : "empty", policy: "header", reverse } as const;
+      let calls = 0;
+      const row = await historyClientTrial(plan, (scope, remaining) => {
+        calls++;
+        if (fault === "both" || (calls === 1 && fault === "error")) throw new Error("private-canary");
+        if (calls === 1) return { ...result, source: "private-canary" };
+        return queryArchive(scope, remaining);
+      });
+      const recovered = fault === "source" || fault === "error";
+      t.diagnostic(JSON.stringify({ reverse, fault, launches: row.launches, messages: row.messages,
+        posted: row.posted, interrupted: row.interrupted, wallUs: row.wallUs }));
+      assert.ok(!row.interrupted && row.wallUs <= findingDeadlineMs * 1000);
+      assert.deepEqual([row.proofs, row.denied, row.launches, calls], [2, 4, fault === "retired" ? 0 : 2, row.launches]);
+      assert.equal(row.shares, Number(recovered));
+      assert.equal(row.posted, Number(recovered));
+      assert.equal(row.messages, recovered ? 10 : 8);
+      assert.equal(row.events, fault === "retired" ? 2 : Number(recovered));
+      assert.equal(row.refused, row.launches - row.posted);
+      assert.deepEqual(row.result, recovered ? result : null);
+      assert.doesNotMatch(JSON.stringify(row), /private-canary/);
+    }
+  });
