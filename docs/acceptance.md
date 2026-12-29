@@ -1648,6 +1648,9 @@ Examples 4–8 show one moment apiece from the [scripted retest
 comparison](#reading-a-stopped-collaboration). The original check
 failed offline in each room. No revised claim was verified. Keep the
 comparison closed until the reader has explained their decision.
+On a small phone, look for the challenge and run/42 beside the
+retest state. The full timeline follows. The reference describes
+the first launch only.
 Use the updated observer and CLI for these five examples.
 
 The first two openings show different moments in the same recording.

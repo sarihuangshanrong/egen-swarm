@@ -646,6 +646,47 @@ reported no page errors or horizontal overflow. The first view
 kept the revision hidden on return. These focused checks do not
 measure human comprehension or cover the full release rehearsal.
 
+## Which evidence fits on a small phone?
+
+At `b39796d`, the status appeared immediately but the challenge
+ended at 816–843 px in Chinese and 928–955 px in English on a
+320 × 680 screen. All ten small-phone views required scrolling
+to connect the failed first launch to the objection. The same
+five examples fit in both languages at 390 × 844 and in English
+on desktop. The [first-screen check](../product/evaluation.md#does-the-first-screen-identify-the-reviewer-and-the-evidence)
+ran offline on the same four scripted rooms.
+
+The summary now names the challenger and author beside the first
+empty-cache failure and run/42. Both roles reversed in the Jules
+draft. The original sequence remains available below. No view
+added a result for run/43.
+
+| Chrome viewport | Complete evidence before | Complete evidence after | Five opens before / after, ms |
+| --- | ---: | ---: | ---: |
+| Chinese 320 × 680 | 0/5 | 5/5 | 486 / 374 |
+| English 320 × 680 | 0/5 | 5/5 | 447 / 384 |
+| Chinese 390 × 844 | 5/5 | 5/5 | 381 / 367 |
+| English 390 × 844 | 5/5 | 5/5 | 480 / 381 |
+| English 1280 × 844 | 5/5 | 5/5 | 499 / 393 |
+
+At 320 px the entire outcome card ended by 523 px in Chinese
+and 598 px in English. These are layout checks in emulated
+viewports. Timing includes automation and cannot establish a
+speed improvement. No independent reader, provider request,
+new browser check of the demo app or verified delivery was added.
+Each recorded room still lacks a confirmed retest. Cost per
+verified delivery remains undefined.
+
+A keyboard probe at 320 × 680 requested a 22 px browser minimum
+but still measured 14 px. Those first ten opens only tested normal
+text (1,361 ms in Chinese and 1,312 ms in English). Setting the
+rendered elements to at least 22 px in the test tab and verifying
+the computed size gave five more opens per language (1,345 and
+1,341 ms). End scrolled to the final record. The timer stayed at
+the top, Tab reached the finish button, the evidence stayed unchanged
+and document width remained 320 px throughout. This emulates larger
+text and does not verify a device accessibility preference.
+
 ## Can the reader tell approval from a stop without seeing the alternatives?
 
 At `20c7493` the observer offered three single examples and none

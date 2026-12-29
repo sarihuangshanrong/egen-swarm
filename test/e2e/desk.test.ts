@@ -764,6 +764,7 @@ for (const width of [1280, 320]) {
     await rooms.nth(2).click();
     assert.equal(await moments.first().isVisible(), false);
     assert.equal(await claim.getAttribute("data-member"), "Jules");
+    assert.match(await replay.innerText(".claimProof"), /Mira.*Jules.*run\/42/);
     assert.equal(await replay.locator('[data-step="challenge"]').getAttribute("data-member"), "Mira");
     assert.ok(await fits());
     await rooms.last().click();

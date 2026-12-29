@@ -2164,6 +2164,10 @@ for (const [lang, width] of [["en", 1280], ["zh", 320], ["en", 320]] as const) {
         assert.match(text, /Four decisions|4 次模型决策/);
       } else {
         assert.equal(await story.locator(".claimTabs,.claimMoments,.actions").count(), 0);
+        const proof = story.locator(".claimProof");
+        assert.match(await proof.innerText(), i === 6 ? /Mira.*Jules.*run\/42/ : /Jules.*Mira.*run\/42/);
+        assert.match(await proof.innerText(), /empty cache|空缓存/);
+        if (width === 320) assert.ok(await proof.evaluate(e => e.getBoundingClientRect().bottom <= 680));
         assert.doesNotMatch(text, /Select “After stop”|选择「停止后」/);
         assert.equal(await story.locator("[data-step=challenge]").getAttribute("data-member"), i === 6 ? "Mira" : "Jules");
         assert.equal(await story.locator("[data-unclaimed]").count(), Number(i === 3));

@@ -366,6 +366,11 @@ body[data-snapshot] .actions{display:none}
 .claimMoments [aria-pressed=true]{background:#9deedc;color:#071427}
 .claimStatus{padding-bottom:18px;border-bottom:1px solid #345d68;margin-bottom:16px}
 .claimStatus small{color:#ffce98}
+.claimProof code{display:inline-block;color:#a5c5ef;font-size:12px;margin-left:6px}
+@media(max-width:480px){
+ .reader .claimStatus{padding-bottom:10px;margin-bottom:10px}
+ .reader .claimStatus h2{font-size:19px;margin:6px 0}
+}
 .claimStatus h2{font-size:clamp(21px,2.1vw,29px);line-height:1.32;margin:10px 0}
 .claimStatus p{color:#d0eeef;margin:0}
 @media(max-width:800px){

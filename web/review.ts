@@ -1193,14 +1193,23 @@ function claimRecord(details: HTMLElement, trial: Trial, guided: boolean) {
   const beforeStop = trial.phase === "check";
   const unresolved = trial.checks.workaround.unresolved;
   const member = trial.checkClaim?.member;
-  const who = member ? "Jules" : "Mira";
+  const who = member == null ? "" : members[member]!;
   releaseDecision(details, tr, trial, "saved");
   const panel = details.querySelector(".resolution")!;
+  const actors = trial.contributors;
+  if (actors?.draft != null && actors.challenge != null && trial.checks.clean.observed === "run/42") {
+    const proof = panel.querySelector(":scope > p")!;
+    proof.className = "claimProof";
+    const author = members[actors.draft]!, reviewer = members[actors.challenge]!;
+    proof.textContent = tr(reviewer + " challenged " + author + "’s draft. First use failed offline with an empty cache.",
+      reviewer + " 质疑了 " + author + " 的初稿。空缓存时，首次断网启动失败。");
+    append(proof, "code", "run/42");
+  }
   const heading = append(panel, "div", "", "claimStatus");
   panel.prepend(heading);
   append(heading, "small", (beforeStop ? tr("AT CLAIM · REPLAY", "刚认领时 · 回放") : tr("STOPPED · REPLAY", "已停止 · 回放"))
     + "  /  " + (trial.elapsedMs / 1000).toFixed(2) + tr(" s", " 秒"));
-  append(heading, "h2", beforeStop ? tr("Mira was awaiting owner approval", "Mira 当时在等所有者批准")
+  append(heading, "h2", beforeStop ? tr(who + " was awaiting owner approval", who + " 当时在等所有者批准")
     : unresolved ? tr("Mira started the retest", "Mira 已发起复测")
     : member == null ? tr("Nobody claimed the retest", "无人认领复测")
     : tr(who + " volunteered but never started", who + " 已认领，复测未启动"));

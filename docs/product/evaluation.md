@@ -5422,3 +5422,13 @@ reader per example. Reject cross-case hints, combined exports, private
 notes or credit for a missing launch. Test anonymous offline collection
 at 1280 and 320 px with synthetic marks, including a mistaken inference.
 An automated mark cannot establish comprehension.
+
+### Does the first screen identify the reviewer and the evidence?
+
+At 320 × 680 and 390 × 844 in both languages, plus 1280 × 844
+in English, open each of the five scripted retest examples offline.
+Require the full retest state, the person challenging the draft,
+the author, the empty-cache failure and run/42 in the initial
+viewport. Reverse the roles and check that an unresolved retest
+still has no run/43. Keep the full timeline below. Measure layout
+without scrolling separately from the reader's 30-second task.

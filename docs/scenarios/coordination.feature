@@ -1488,6 +1488,14 @@ Feature: Finding work and keeping commitments without a lead
     And the reader can compare a new attempt with the same joining order without replacing the stalled room
 
   @ES-05 @ES-06 @ES-07 @ES-09 @ES-14 @ES-20
+  Scenario: A reader on a small phone sees what prompted a retest
+    Given a timed retest review on a 320 by 680 screen
+    When Mira challenges Jules's draft after first use fails offline
+    Then the first screen names Mira and Jules in their recorded roles
+    And the empty-cache observation and its reference appear with the retest state
+    And the timeline still contains the earlier draft and invitation
+
+  @ES-05 @ES-06 @ES-07 @ES-09 @ES-14 @ES-20
   Scenario: One reader sees only one moment in the retest
     Given an observer chose the pending claim privately
     When a first-time reader opens the timed example
