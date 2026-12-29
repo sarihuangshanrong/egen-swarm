@@ -4,7 +4,7 @@ import { readerCases, readerCriteria } from "./reader-criteria.ts";
 // receives a transcript, identifies the reader or certifies comprehension.
 export function readerSession(zh: boolean, show: (index: number) => HTMLElement, switchLanguage: () => void, sample = 0) {
   const tr = (en: string, cn: string) => zh ? cn : en;
-  const { names, criteria, standard, samples } = readerCriteria(tr);
+  const { names, criteria, standard, samples, exclusions, explainExclusions } = readerCriteria(tr);
   const cases = sample ? [samples[sample - 1]!] : standard;
   const main = document.querySelector("main")!;
   const language = document.getElementById("language") as HTMLButtonElement;
@@ -66,15 +66,18 @@ export function readerSession(zh: boolean, show: (index: number) => HTMLElement,
         "请与一位观察者一起使用。无需录音、打字或上传。你说完后，由观察者单独记录。"));
     }
     if (done) {
-      for (const row of rows) {
+      for (const [index, row] of rows.entries()) {
         const i = readerCases.indexOf(row.case);
         const card = element(main, "details");
         const facts = criteria(i);
         const issues = facts.filter(([key]) => row.observations[key] !== "correct");
-        const line = [names[i], (row.elapsedMs / 1000).toFixed(1) + " s",
+        const line = [names[i], (row.elapsedMs / 1000).toFixed(3) + tr(" s", " 秒"),
           issues.length + tr(" to revisit", " 项待复盘")];
-        if (row.prompted) line.push(tr("Hint given", "有提示"));
-        if (row.end === "hidden") line.push(tr("Interrupted", "已中断"));
+        if (row.end === "timeout") line.push(tr("Timer ended", "倒计时结束"));
+        const reasons = exclusions(row);
+        if (index === 0) line.push(reasons.length ? tr("Excluded from first reading", "未计入无提示初读")
+          : tr("Included in first reading", "已计入无提示初读"));
+        if (reasons.length) line.push(explainExclusions(reasons));
         element(card, "summary", line.join(" · "));
         for (const [key, text] of facts) {
           const status = row.observations[key];

@@ -177,3 +177,28 @@ test("Single timed examples stay independent from each other and the original ni
   assert.throws(() => summarizeReaders([packet(1), { ...one, slot: packet(1).slot }]), /Conflicting/);
   assert.throws(() => summarizeReaders([one, { ...one, observations: [open] }]), /Conflicting/);
 });
+
+test("First readings retain each combination of interruptions, hints and excess time once", () => {
+  const records = Array.from({ length: 8 }, (_, i) => {
+    const input = packet(1);
+    input.slot = i + input.slot.slice(1);
+    const row = input.observations[0]!;
+    row.prompted = !!(i & 1);
+    row.end = i & 2 ? "hidden" : "timeout";
+    row.elapsedMs = i & 4 ? 30_001 : 30_000;
+    return input;
+  });
+  const extra = structuredClone(records.at(-1)!);
+  extra.slot = crypto.randomUUID();
+  const copies = [...records, ...records, extra];
+  const report = summarizeReaders(copies);
+  assert.deepEqual(report, summarizeReaders(copies.reverse()));
+  const group = report.groups[0]!;
+  const first = group.firstReading!;
+  assert.deepEqual([group.attempts, group.interrupted, group.prompted, group.over30s], [9, 5, 5, 5]);
+  assert.equal(first.attempts, 1);
+  assert.equal(first.excluded.length, 7);
+  assert.equal(first.excluded.reduce((n, entry) => n + entry.attempts, first.attempts), 9);
+  assert.deepEqual(first.excluded.find(entry => entry.reasons.length === 3),
+    { reasons: ["interrupted", "prompted", "over30s"], attempts: 2 });
+});

@@ -45,6 +45,10 @@
 .observer .firstReading{margin:12px 0 20px;padding:16px;border:1px solid #285965;border-radius:14px;background:linear-gradient(135deg,#102832,#0c1625)}
 .observer .firstReading strong{color:var(--mint);font-size:18px}
 .observer .firstReading>p{margin-top:6px;font-size:14px}
+.observer .excluded{margin-top:12px;padding:12px;border-radius:10px;background:#080f1e8a;font-size:14px}
+.observer .excluded b{color:var(--amber)}
+.observer .excluded p{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:14px}
+.observer .excluded span{color:var(--text);font-variant-numeric:tabular-nums}
 .observer .firstReading .point{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
 .observer .firstReading .point p{margin:0;font-size:14px}
 @media(max-width:620px){

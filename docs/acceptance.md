@@ -1596,7 +1596,15 @@ Look at the specific facts. Could the reader explain why Jules
 challenged Mira's draft and what changed after the empty-cache test?
 Zero included observations leave that question open. The JSON report
 has the same breakdown under `firstReading` for the first example.
-See the [hint comparison](evidence/README.md#could-the-reader-explain-the-objection-without-a-hint).
+The completed reader shows seconds to the millisecond. A timer
+ending at 30.000 seconds can count. A measured 30.001 seconds cannot.
+The first example names any conditions that kept it outside the count.
+In **Outside first reading**, each excluded attempt appears once with
+all its reasons together. For example, an interrupted reading with
+a hint is one excluded attempt. The CLI lists the same groups in
+`firstReading.excluded`. Separate totals below still count every
+applicable condition. See the [timing check](evidence/README.md#which-first-readings-count)
+and the [hint comparison](evidence/README.md#could-the-reader-explain-the-objection-without-a-hint).
 
 Compare recorded examples, omitted facts and specific errors separately.
 An unfinished session leaves unrecorded cases. An unanswered question

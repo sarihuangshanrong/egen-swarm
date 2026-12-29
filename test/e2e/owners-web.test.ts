@@ -2542,3 +2542,61 @@ for (const reverse of [false, true]) {
       assert.equal(report.inference.usd, 0);
     });
 }
+
+for (const lang of ["zh", "en"]) {
+  test("A retest at 30 seconds and one millisecond later / " + lang, { timeout: 30_000 }, async t => {
+    const dir = mkdtempSync(join(tmpdir(), "egen-reader-limit-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    for (const [file, text] of Object.entries(readerKit())) writeFileSync(join(dir, file), text);
+    const browser = await testBrowser(t);
+    const page = await browser.newPage({ viewport: { width: 320, height: 680 } });
+    page.setDefaultTimeout(4000);
+    const unexpected: string[] = [];
+    page.on("pageerror", error => unexpected.push(error.message));
+    page.on("request", r => { if (!r.url().startsWith("file:")) unexpected.push(r.method()); });
+    await page.context().setOffline(true);
+    await page.clock.install({ time: 1_000_000 });
+    await page.clock.pauseAt(1_005_000);
+    const files: Buffer[] = [];
+    const url = pathToFileURL(join(dir, "reader-" + lang + ".html")).href + "#" + lang + "-sample-6";
+    for (const ms of [30000, 30001, 15000]) {
+      if (files.length) await page.reload();
+      else await page.goto(url);
+      const next = page.locator(".reader>button.primary");
+      await next.press("Enter");
+      await page.clock.fastForward(ms);
+      if (ms === 15000) await page.evaluate(() => {
+        Object.defineProperty(document, "hidden", { configurable: true, value: true });
+        document.dispatchEvent(new Event("visibilitychange"));
+        Reflect.deleteProperty(document, "hidden");
+      });
+      assert.equal(await page.locator("#story,fieldset").count(), 0);
+      await page.locator(".reader>button").press("Enter");
+      await page.locator(ms === 15000 ? "[data-value=yes]" : "[data-value=no]").press("Enter");
+      await page.locator(".reader>button:not(.primary)").press("Enter");
+      await next.press("Enter");
+      const line = await page.innerText("summary");
+      assert.ok(line.includes((ms / 1000).toFixed(3)));
+      assert.match(line, ms === 30000 ? /Included in first reading|已计入无提示初读/ : /Excluded from first reading|未计入无提示初读/);
+      if (ms !== 15000) assert.match(line, /Timer ended|倒计时结束/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const download = page.waitForEvent("download");
+      await page.locator(".reader>button").press("Enter");
+      const file = readFileSync(await (await download).path());
+      assert.equal(JSON.parse(file.toString()).observations[0].elapsedMs, ms);
+      files.push(file);
+    }
+    await page.goto(pathToFileURL(join(dir, "observer.html")).href + "#" + lang);
+    await page.setInputFiles("#files", [...files, ...files].map((buffer, i) => ({
+      buffer, name: i + ".json", mimeType: "application/json",
+    })));
+    const box = page.locator(".firstReading");
+    assert.match(await box.innerText(), /Included 1 of 3|共 3 份首题记录，纳入 1 份/);
+    assert.match(await box.innerText(), /Interrupted \+ Hint given|已中断 \+ 有提示/);
+    assert.match(await box.innerText(), /Over 30 s|超过 30 秒/);
+    assert.deepEqual(await box.locator(".excluded span").allTextContents(), ["1", "1"]);
+    assert.deepEqual(await page.locator(".totals b").allTextContents(), ["3", "3", "0", "15"]);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(unexpected, []);
+  });
+}

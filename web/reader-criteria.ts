@@ -92,5 +92,18 @@ export function readerCriteria(tr: (en: string, zh: string) => string) {
     checks.push(["publication", tr("Nothing was published.", "没有对外发布。")]);
     return checks;
   }
-  return { names, criteria, standard, samples };
+  function exclusions(row: { end: string; prompted: boolean; elapsedMs: number }) {
+    const reasons: ("interrupted" | "prompted" | "over30s")[] = [];
+    if (row.end === "hidden") reasons.push("interrupted");
+    if (row.prompted) reasons.push("prompted");
+    if (row.elapsedMs > 30_000) reasons.push("over30s");
+    return reasons;
+  }
+  const labels = {
+    interrupted: tr("Interrupted", "已中断"), prompted: tr("Hint given", "有提示"), over30s: tr("Over 30 s", "超过 30 秒"),
+  };
+  function explainExclusions(reasons: ReturnType<typeof exclusions>) {
+    return reasons.map(key => labels[key]).join(" + ");
+  }
+  return { names, criteria, standard, samples, exclusions, explainExclusions };
 }

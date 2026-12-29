@@ -37,7 +37,7 @@ function paint() {
   el("guide").hidden = el("privacy").hidden = !!report;
   summary.replaceChildren();
   sessions.replaceChildren();
-  const { names, criteria, standard, samples } = readerCriteria(tr);
+  const { names, criteria, standard, samples, explainExclusions } = readerCriteria(tr);
   const openings = el("openings");
   openings.replaceChildren();
   if (!report) {
@@ -104,6 +104,14 @@ function paint() {
       add(box, "p", tr("Included " + first.attempts + " of " + g.attempts
         + " first readings. Each took at most 30 seconds without interruption. All observations remain below.",
         "共 " + g.attempts + " 份首题记录，纳入 " + first.attempts + " 份。只看阅读未中断且用时不超过 30 秒的记录。下方保留全部记录。"));
+      if (first.excluded.length) {
+        const skipped = add(box, "div", "", "excluded");
+        add(skipped, "b", tr("Outside first reading", "未计入无提示初读") + " · " + (g.attempts - first.attempts));
+        for (const { reasons, attempts } of first.excluded) {
+          const line = add(skipped, "p", explainExclusions(reasons));
+          add(line, "span", String(attempts));
+        }
+      }
       if (first.attempts) {
         for (const point of first.points) showPoint(box, facts.get(point.id)!, point);
       } else {

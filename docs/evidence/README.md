@@ -646,6 +646,32 @@ reported no page errors or horizontal overflow. The first view
 kept the revision hidden on return. These focused checks do not
 measure human comprehension or cover the full release rehearsal.
 
+## Which first readings count?
+
+At `c6d14a6`, two offline readings of the stopped Mira claim both
+showed 30.0 s after the observer finished. The exported records
+measured 30,000 and 30,001 ms. Only the first counted. The aggregate
+showed how many readings qualified. Its separate totals for hints,
+interruptions and late readings could not explain the overlap.
+
+We [replayed six readings](../product/evaluation.md#which-readings-count-when-the-timer-expires)
+per language at 320 × 680 with a controlled browser clock. Both
+timer endings now show their measured time and inclusion. The
+unprompted 19-second finish and the exact deadline counted. The
+extra millisecond, a hint, a simulated tab change at 15 seconds and
+a tab change with a hint each accounted for one exclusion. Two copies
+of each download yielded six observations, two hints, two interruptions,
+one late finish and four excluded readings. All 30 deliberately omitted
+facts remained visible in each language. A separate test covered all
+eight combinations of the three conditions and repeated one combination
+under a new slot.
+
+Six opens and the combined import took 1,332 ms before and 1,274 ms
+after in Chinese, 1,157 and 1,197 ms in English. These wall times
+measure automation. No reader participated and no room ran. The
+scripted source still lacks one retest. There were no provider calls
+or new verified deliveries. Cost per delivery is undefined.
+
 ## Which evidence fits on a small phone?
 
 At `b39796d`, the status appeared immediately but the challenge

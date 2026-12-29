@@ -5432,3 +5432,17 @@ the author, the empty-cache failure and run/42 in the initial
 viewport. Reverse the roles and check that an unresolved retest
 still has no run/43. Keep the full timeline below. Measure layout
 without scrolling separately from the reader's 30-second task.
+
+### Which readings count when the timer expires?
+
+Use the same stopped claim in a fresh offline reader at 320 px in
+English and Chinese. First compare 30,000 and 30,001 ms with a
+controlled clock, then interrupt a reading at 15 seconds, mark a hint,
+combine both conditions and include a silent answer. The first reading
+requires no hint, no interruption and at most 30,000 measured ms. A
+timer event alone is insufficient to classify it. Require the local
+session and observer to explain exclusions without opening operator
+details. Repeated downloads must count once and overlapping reasons
+must not inflate counts. Preserve all marks. The scoring screen must
+stay hidden until the reader has spoken. No human scores, room actions
+or billable calls are part of this exercise.

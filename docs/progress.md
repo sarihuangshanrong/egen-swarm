@@ -1645,7 +1645,15 @@ Gap Emulated viewports cannot establish comprehension. First-time readers, two i
 
 Retest A requested browser minimum left text at 14 px. With 22 px verified in the test tab, all ten keyboard passes preserved the evidence and timer while scrolling.
 
-Next Verify what the observer can still record if a slow reader switches away halfway through a retest or reaches the time limit. Preserve incomplete and assisted observations separately from unassisted readings. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The completed reader showed 30.0 seconds for both a qualifying first reading and a late one. Hint and interruption totals could overlap.
+
+Decision Keep the existing limit. Show measured milliseconds and each combination of reasons once alongside the included count.
+
+Retest [Six synthetic readings per language](evidence/README.md#which-first-readings-count) preserved all omissions. Each set retained two eligible records and explained four exclusions, including one interrupted reading with a hint.
+
+Gap No independent reader or operator participated. The matched Jev work still needs permitted access and known rates.
+
+Next Check whether both operators can compare an original and reviewed copy offline without confusing equivalent records with independent approval. Preserve the original order, time and every disputed observation. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

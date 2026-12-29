@@ -7,7 +7,7 @@ type Row = {
 };
 type Packet = { format: "egen.reader-observations.v1" | "egen.reader-sample.v1"; slot: string; language: "zh" | "en"; observations: Row[] };
 
-const { criteria, standard, samples } = readerCriteria(en => en);
+const { criteria, standard, samples, exclusions } = readerCriteria(en => en);
 const fields = readerCases.map((_, i) => criteria(i).map(([id]) => id));
 const exact = (value: unknown, keys: string[]) => !!value && typeof value === "object"
   && Object.getPrototypeOf(value) === Object.prototype && Object.keys(value).length === keys.length
@@ -49,6 +49,7 @@ function emptyGroup(p: Packet, r: Row, first: boolean) {
     attempts: 0, elapsedMs: 0, timeouts: 0, over30s: 0, interrupted: 0, prompted: 0,
     allOmitted: 0, earlierHint: 0,
     firstReading: first ? { attempts: 0,
+      excluded: [] as { reasons: ReturnType<typeof exclusions>; attempts: number }[],
       points: fields[index]!.map(id => ({ id, correct: 0, missing: 0, incorrect: 0 })) } : undefined,
     points: fields[index]!.map(id => ({ id, correct: 0, missing: 0, incorrect: 0, firstInExample: 0, firstInSession: 0 })) };
 }
@@ -87,9 +88,20 @@ export function summarizeReaders(inputs: unknown[]) {
       if (row.end === "hidden") { group.interrupted++; interrupted++; }
       // Keep the full counts, including late, interrupted and prompted answers.
       const first = group.firstReading;
-      if (first && !row.prompted && row.end !== "hidden" && row.elapsedMs <= 30000) {
-        first.attempts++;
-        for (const point of first.points) point[row.observations[point.id]!]++;
+      if (first) {
+        const reasons = exclusions(row);
+        if (!reasons.length) {
+          first.attempts++;
+          for (const point of first.points) point[row.observations[point.id]!]++;
+        } else {
+          // One reading contributes to one combination, even when several conditions apply.
+          const match = first.excluded.find(group => group.reasons.join() === reasons.join());
+          if (match) match.attempts++;
+          else {
+            first.excluded.push({ reasons, attempts: 1 });
+            first.excluded.sort((a, b) => a.reasons.join().localeCompare(b.reasons.join(), "en"));
+          }
+        }
       }
       if (earlierHint) group.earlierHint++;
       if (row.prompted) { group.prompted++; prompted++; earlierHint = true; }

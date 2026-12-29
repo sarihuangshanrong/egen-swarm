@@ -1336,6 +1336,16 @@ Feature: Finding work and keeping commitments without a lead
     And no decision or owner attestation is made
 
   @ES-09 @ES-21
+  Scenario: The observer can account for each excluded first reading
+    Given two unassisted timer endings at 30000 and 30001 milliseconds
+    And a third reading that was interrupted and prompted
+    When the observer opens two copies of each export
+    Then only the first timer ending contributes to the unassisted count
+    And the other timer ending is shown as over 30 seconds
+    And the interrupted reading has both reasons on one line
+    And all three sets of observations remain available
+
+  @ES-09 @ES-21
   Scenario: An observer saves the same review more than once
     Given an early explanation with two errors and a later interrupted explanation
     When the observer selects matching cumulative downloads together
