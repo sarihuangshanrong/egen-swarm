@@ -1,10 +1,14 @@
 # What changed for a user?
 
-**2026-12-26 to 2026-12-28 · Preliminary observations.** The rules-only policy solved every instance of
+**2026-12-26 to 2026-12-29 · Preliminary observations.** The rules-only policy solved every instance of
 the current release exercise without inference. A model was useful for studying judgment
 on unfamiliar labels. No result here establishes that adding Jev saves money or that an
 agent has developed a new skill. The agents, tasks and tools are synthetic. The GLM calls,
 elapsed times and Magpie usage records are real.
+
+Start with the [requester view](#can-a-requester-explain-the-revision),
+[ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
+and [transfer results](#did-all-transfer-judgments-finish).
 
 ## Can a home installation start both clients?
 
@@ -6531,3 +6535,174 @@ started, leaving two missing checks and no delivery. The total and
 cost per delivery were unknown. No live provider or second operator
 participated. Passing this matrix does not resolve the earlier
 intermittent failures.
+
+## Can a clean installation reproduce the revision review?
+
+**2026-12-29 · Offline source rehearsal at `1197d40`.**
+Two fresh Git exports each contained 441 paths and matched a third
+export byte for byte. The SHA-256 digest was
+`87673df2e70cac04fa73487ef92d6c3995b2c42ca57b50041ad72aa4e208bb17`.
+The [reproduction matrix](../release-readiness.md#reproduction-matrix)
+covers one Mac. No model calls or live owner sessions were required.
+
+| Node.js | Offline install ms | Acceptance ms | Prior host ms | Passed |
+| --- | ---: | ---: | ---: | --- |
+| 22.19.0 | 1,483 | 219,702 | 395 | 492 unit and integration, 41 CLI, 52 browser, 4 rollback |
+| 26.15.0 | 1,539 | 214,855 | 343 | 492 unit and integration, 41 CLI, 52 browser, 4 rollback |
+
+Both extracted archives matched the earlier complete and interrupted
+CLI outputs byte for byte. Both counted two idle attempts and eight
+shared cases when comparing rules with the ZCode packet. Both
+verified all 35 scenario mappings, the full transfer run and the stale
+reference controls. Earlier interrupted runs remained ineligible.
+The maximum elapsed step left 80,298 ms of the five-minute deadline.
+The source rehearsal establishes no independent owner, human reading
+result or release approval.
+
+## Can a requester explain the revision?
+
+**2026-12-29 · Public fixture actions and local Chrome.**
+The first ZCode reader listed two challenges, check references and
+costs. It omitted the original claim and why the wording changed.
+Three browser checks failed in 16,218 ms. The new
+[decision view](../../web/decision.ts) puts the first draft, both
+tests, the peer challenge and the changed condition together. The
+local requester sees them before acceptance. The recording opens from
+the desk or requester tab. A reader can switch writers or inspect
+an attempt that never reached review.
+
+In a scripted control the peer waited, the writer tested first use,
+and the peer challenged the draft. Inferring every check from the
+writer or enrollment order would misattribute the first test.
+An initial attempt to read the final holder also failed. A completed
+operation removes the holder. That recovery room took 8,054 ms,
+made five scripted requests and completed both checks. Its export
+lacked the attribution. Reading the two public dispatch events
+preserved the different contributors on retest in 9,341 ms with
+the same five requests and both checks. Each scripted delivery
+cost USD 0.005 at the artificial rate. The reader leaves older
+exports anonymous and flags a disputed local decision.
+
+The first UI retest found two incorrect expectations about the
+position of a receipt label and capitalization. Checking the
+visible order and status passed all three exercises in 38,318 ms,
+including two off-network tabs. Two desk entry checks, a real
+browser cache check and the export validator passed in 16,056 ms.
+After including all ten attempts, both reader tests and the CLI
+comparison passed in 4,252 ms. Both languages fit 17 widths from
+320 to 1360 px with zero network requests after load. These tests
+do not measure comprehension. A separate offline HTML check with
+networking disabled before load displayed the changed condition within
+the first 401 px of a 390 px phone in both languages. At 1360 px the
+condition was within the first 487 px. Switching to the unfilled
+opening cleared the sentence in both cases.
+The [first-time reader exercise](../acceptance.md#what-a-first-time-requester-should-be-able-to-explain)
+remains open.
+
+## Did the installed agents change the sentence?
+
+**2026-12-29 · Real ZCode choices on one Mac.**
+[Ten automated rooms](2026-12-29-zcode-rooms.json) used installed
+OpenClaw and Hermes clients with Magpie GLM-5.3-Flash. Each client
+could offer or wait. The release claim, challenge, revision, signer
+actions and requester acceptance were scripted. Chrome performed
+the checks on a synthetic app. No personal conversation, outside
+publication, human vote or independent operator assessment was used.
+
+| Planned case | First to join | Outcome | Room ms | Requests matched | Gateway USD |
+| --- | --- | --- | ---: | ---: | ---: |
+| Direct | Mira | Jules tested twice and challenged Mira's first draft | 36,532 | 4/4 | 0.000693 |
+| Direct | Jules | Mira tested twice and challenged Jules's first draft | 25,712 | 4/4 | 0.000412 |
+| Recovery | Mira | No volunteer for first use | 27,336 | 4/4 | 0.000503 |
+| Recovery | Jules | No volunteer for first use | 38,008 | 4/4 | 0.000747 |
+| Withdrawal | Mira | Stopped before launch | 31,076 | 4/4 | 0.000654 |
+| Withdrawal | Jules | Stopped before launch | 25,114 | 3/3 | 0.000568 |
+| Denial | Mira | Stopped before launch | 13,361 | 3/3 | 0.000312 |
+| Denial | Jules | Stopped before launch | 30,825 | 4/4 | 0.000580 |
+| Expiry | Mira | Two-minute window closed | 146,781 | 4/4 | 0.000429 |
+| Expiry | Jules | Two-minute window closed | 138,553 | 3/3 | 0.000322 |
+
+The initial cached launch could not establish first use. The two
+direct rooms each produced a failed fresh launch, a successful
+launch after online setup, a qualified second sentence and two
+automated signed confirmations. Their mean estimate was USD 0.0005525
+per verified draft. The two recovery attempts stalled even after
+one public clarification and never had a response to discard.
+No replacement trial was substituted. The [earlier idle room](#did-the-installed-clients-fill-every-opening)
+also remains separate. The six intentional stops started no checks.
+Four withdrawal or denial receipts verified in 30 to 46 ms.
+Two real approval windows expired without a launch.
+
+All ten attempts together took 513,298 room ms. Eight cases matched
+their planned branch. Four checks ran and 16 were missing, including
+12 intentional omissions. All 37 submissions had gateway estimates,
+USD 0.005220 in total or USD 0.002610 per verified delivery when
+including the stops and incomplete attempts. These estimates exclude
+labor, installed clients and hardware. The two direct rows were
+enriched from the original public claim logs and the validated peer
+challenge. Subsequent exports read dispatch and challenge events.
+No identity or private message is in the packet.
+
+Two separate installed controls with a scripted wait reached review
+in 8,671 and 8,842 room ms. Each used five fixture requests, two
+checks and USD 0.005 per delivery. The recovered control is described
+above. Withdrawal, denial and expiry controls took 6,397, 5,609 and
+126,340 ms. Each had four fixture attempts at USD 0.001 each, two
+missing checks, zero launches and no delivery price.
+
+## Can a second export look like a second collaboration?
+
+At `42ffaff` the offline reader and CLI treated an unpriced snapshot
+and the same ten rooms after matching as separate evidence. Three
+checks failed in 4,376 ms. The comparison now disregards changes to
+lookup status, matches and estimates when identifying possible
+copies. It retains the price source, submissions, timings and all
+original rows. No review moves to a new digest. Changed request
+counts or durations still distinguish observations. A warning cannot
+authenticate the original files.
+
+All three retests passed in 3,866 ms without a provider request.
+The fixture contained four deliveries, twelve missing checks and 34
+submissions priced at USD 0.001 each. Its estimate was USD 0.0085
+per delivery. A corrected total of USD 0.068 and an unpriced snapshot
+both remained visible without completing a second independent group.
+
+## Did all transfer judgments finish?
+
+**2026-12-29 · Live Magpie ZCode GLM-5.3-Flash on synthetic claims.**
+Keep the [earlier matrix](2026-12-26-growth.json) with its incomplete
+Atlas judgment. Each new run used the original case order, reference
+key, one request per judgment and a 15-second deadline. No retry,
+fallback or Jev request was used.
+
+| Separate run | Requests | Matched | Sum of judgment ms | Known gateway USD | Last result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [128 tokens](2026-12-29-growth-zcode-interrupted.json) | 1 | 1 | 2,232 | 0.000065 | Atlas fresh hit the output limit |
+| [1024 tokens](2026-12-29-growth-zcode-timeout.json) | 7 | 6 | 49,936 | 0.000983 | Reed lookup timed out |
+| [Low effort](2026-12-29-growth-zcode-low.json) | 5 | 4 | 36,272 | 0.000614 | Reed retained timed out |
+| [Requested no reasoning](2026-12-29-growth-zcode.json) | 24 | 24 | 40,191 | 0.000870 | All judgments completed |
+
+The first response returned HTTP 200 with 128 output tokens and
+no usable judgment. Both deadlines ended at 15,004 ms with gateway
+status 499 and unknown cost. The 35 priced requests out of 37 sum
+to USD 0.002532. Two unpriced attempts leave the full total unknown.
+Counting cached input in addition to input and output reconciled the
+gateway token totals. The last run had 24 unique matches, no route
+swap, recorded effort of none and a longest judgment of 3,778 ms.
+The option is a request to the provider. It cannot verify internal
+reasoning behavior.
+
+| Condition | Correct | Missed | Unnecessary | Uncertain | Tokens | Sum ms | USD per correct |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 3/6 | 0 | 3 | 0 | 849 | 9,841 | 0.00006233 |
+| Retained | 6/6 | 0 | 0 | 0 | 897 | 8,697 | 0.00002933 |
+| Forgotten | 1/6 | 2 | 3 | 1 | 1,285 | 13,544 | 0.00037000 |
+| Direct lookup | 5/6 | 0 | 0 | 1 | 793 | 8,109 | 0.00002740 |
+
+Fifteen of 24 matched the key. Amber lookup was uncertain while the
+retained input matched. Fresh and forgotten also differed on identical
+inputs. Six tasks and these variations cannot establish a learning
+advantage or savings. The [continuity index](../continuity-review.md)
+maps 35 scenarios, including stale evidence and founder departure.
+The offline controls initially failed two of three checks in 1,593 ms.
+After explicit limit and effort handling, all three passed in 6,545 ms.

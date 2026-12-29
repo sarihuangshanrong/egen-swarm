@@ -1183,7 +1183,25 @@ Retest Both [cancelled usage archives](evidence/README.md#can-both-archives-acco
 
 Gap A saved outcome is an unsigned observation. Different exports of one room can have different prices after a usage lookup. Two independent owners, confirmed charges, working Jev access and the authorized live comparison are still required.
 
-Next Compare two exports of one completed configuration before and after matching charges. Check whether changed usage alone can make one set of rooms look like independent runs. Keep genuine repetitions visible without disclosing account identifiers.
+Observed Two exports of the same ten trials with different usage values passed as separate sets. Three independent checks failed.
+
+Decision Compare trial facts before applying usage estimates. Retain the original packet digests, all attempts, both prices and any missing values.
+
+Retest The [two snapshots](evidence/README.md#can-a-second-export-look-like-a-second-collaboration) now identify the earlier observations in the CLI and both browser languages. Changing elapsed time or the request count kept distinct trials separate.
+
+Observed A reader could see a challenge count and two receipt IDs but could not read the rejected wording. Inferring the first checker from the writer failed on a scripted voluntary wait.
+
+Decision Show the exact supported sentence, conditions, dispatches, peer objection and publication boundary before local acceptance. Start the desk recording with the same public explanation. Keep missing attribution explicit and show a real unfilled opening.
+
+Retest The [requester checks](evidence/README.md#can-a-requester-explain-the-revision) passed in both languages. [Ten ZCode rooms](evidence/README.md#did-the-installed-agents-change-the-sentence) yielded two direct deliveries and six intentional stops. Both planned recovery attempts stopped before the first launch. All 37 estimates matched. The cost across all ten was USD 0.002610 per verified delivery.
+
+Observed The [client prompt](../scripts/local-runtime.ts) includes the public task and generation. The offer-or-wait response does not establish why a member waited. The earlier scripted clarification check confirms that a different eligible member received identical wording.
+
+Decision Describe only the visible gap and next required check. Never invent a reason for waiting or imply that a missing volunteer denied approval.
+
+Gap Human comprehension is untested. Two independent operators, successful recovery under real choices, working Jev access, verified rates and an authorized matched comparison remain outstanding. Signed automatic approvals and gateway estimates cannot establish these results.
+
+Next Ask an independent first-time reader to explain each agent's contribution, the changed condition, the stopped case and who can publish under the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain). Keep the two unattended checks visible. Compare a specific public invitation with the original open request under the same consent limits before further recovery trials.
 
 ## Stage 7 · Continuity
 
@@ -1243,7 +1261,7 @@ Observed The [scenario audit](continuity-review.md) identified a missing direct 
 
 Decision Add the cross-space test and check live provenance, token totals and one matched price per request. Keep the previously incomplete attempt in the record and distinguish offline controls from measured transfer.
 
-Retest Both [repeated volunteers](evidence/README.md#can-past-work-or-an-offline-control-count-as-agreement) kept the fourth check unassigned. All 34 scenario titles have a test reference. The offline control and the incomplete historical report cannot qualify.
+Retest Both [repeated volunteers](evidence/README.md#can-past-work-or-an-offline-control-count-as-agreement) kept the fourth check unassigned. The original index mapped 34 scenario titles to test references. The offline control and the incomplete historical report cannot qualify.
 
 Gap The Atlas forgotten condition in the four-way live comparison was incomplete. Repeating that comparison requires authorized live inference and matched usage estimates. No claim of independent learning follows from the local exercises.
 
@@ -1255,7 +1273,17 @@ Retest [Truncated transfer controls](evidence/README.md#can-transfer-stop-at-a-f
 
 Gap The complete live matrix and matched prices still require separate authorization.
 
-Next When authorized, repeat all 24 predeclared live transfer judgments in a separate report. Check every attempt, charge and stale reference against the original key. Keep the incomplete run visible.
+Observed The authorized ZCode run hit the 128-token ceiling on Atlas. Raising it to 1024 and then selecting low effort left two independent timeouts on Reed. All three interruptions remain separate.
+
+Decision Record the output ceiling and optional effort, stop at the first incomplete response and retain the unchanged 15-second deadline. Review each attempt with the original key and include cached tokens when matching usage.
+
+Retest The [complete comparison](evidence/README.md#did-all-transfer-judgments-finish) matched 24 of 24 model estimates with no fallback. Fifteen judgments were correct. The historical failure and three interrupted rounds could not pass the gate. All 35 [continuity cases](continuity-review.md) have a matching test reference. The stale revision and full transfer checks passed.
+
+Retest The clean Node 22 archive at `1197d40` passed 492 unit and integration tests, 41 CLI tests, 52 browser tests and four prior-host checks. All 35 indexed titles and executable paths were checked. The verified scope is the measured four-way comparison and local continuity scenarios.
+
+Gap Six synthetic tasks do not establish autonomous learning. Identical retained and lookup inputs produced different decisions for Amber. Two earlier timeout prices remain unknown.
+
+Next Retain fresh and direct lookup as controls in future comparisons. Check any proposed new task family against the unchanged stale-evidence and private-memory boundaries.
 
 ## Stage 8 · Release
 
@@ -1365,6 +1393,8 @@ Retest The [repository and public page](evidence/README.md#is-there-a-private-re
 
 Retest Both [cancelled usage archives](evidence/README.md#can-both-archives-account-for-cancelled-usage) at `2573b2b` passed 584 acceptance tests and four rollback checks. Both exports matched all 434 paths and left at least 80,813 ms to spare.
 
-Gap The live owner and transfer reviews remain incomplete. A development rehearsal cannot establish release approval.
+Retest The [revision review archives](evidence/README.md#can-a-clean-installation-reproduce-the-revision-review) at `1197d40` matched all 441 paths and passed 585 acceptance and four prior-host checks per runtime. The original two CLI comparisons remained identical. Both archives rejected full coverage for the ten ZCode attempts.
 
-Next After the live reviews, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Gap The independently operated collaboration review and matched Jev comparison remain incomplete. A development rehearsal cannot establish release approval.
+
+Next After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

@@ -1,8 +1,10 @@
 # Egen Swarm release readiness
 
 **Unreleased · 0.1.0-dev**. The current deliverable is a local research
-prototype. The [roadmap](../ROADMAP.md) still requires live collaboration
-and continuity evidence before a release decision.
+prototype. The [roadmap](../ROADMAP.md) still requires independent
+collaboration and a priced live comparison before a release decision.
+The [continuity review](continuity-review.md) covers a complete transfer
+measurement and local continuity scenarios. It establishes no learning advantage.
 
 ## Draft release notes
 
@@ -14,6 +16,12 @@ and continuity evidence before a release decision.
   The [discovery view](evidence/README.md#who-is-actually-connected)
   distinguishes scripted previews, local installation files, pending
   pairing requests and admitted members.
+- The [requester decision](evidence/README.md#can-a-requester-explain-the-revision)
+  shows the initial and revised wording, public contributors, both
+  observations and the publication boundary. The offline reader
+  also [identifies changed prices](evidence/README.md#can-a-second-export-look-like-a-second-collaboration).
+  Use a current reader for exports with contribution slots. Earlier
+  downloads lack attribution. No private messages are included.
 - A host can provision two owner public keys, admit signed local clients,
   refuse a substituted signer and cancel a candidate after replacement.
   The v2 [enrollment statement](acceptance.md#checking-the-grant-before-signing)
@@ -106,18 +114,18 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [cancelled usage review](evidence/README.md#can-both-archives-account-for-cancelled-usage)
-at `2573b2b` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [revision review](evidence/README.md#can-a-clean-installation-reproduce-the-revision-review)
+at `1197d40` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 434 files and matched byte for
+dependencies. The archives contained 441 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 491/491 | 41/41 | 52/52 | 4/4 |
-| 26.15.0 | 11.21.3 | 491/491 | 41/41 | 52/52 | 4/4 |
+| 22.19.0 | 10.9.3 | 492/492 | 41/41 | 52/52 | 4/4 |
+| 26.15.0 | 11.21.3 | 492/492 | 41/41 | 52/52 | 4/4 |
 
 At `3a24d59` the first Node 22 archive failed during acceptance without identifying
 the failing case. A separate clean acceptance run and a fresh archive

@@ -230,15 +230,21 @@ We scripted those responses. To evaluate real collaboration, we also track misse
 checks, unnecessary interruptions, latency, and cost per verified delivery.
 Run `npm run measure:coverage` to reproduce the experiment.
 
-**Today** the TypeScript prototype simulates five members in one trusted local process.
-The tool results and review criteria are predefined. Separate tests cover recovery with
-SQLite. If you connect a live model to the release demo, its only job is to judge
-whether an observation deserves attention.
+**Today** the five-member simulation runs in one trusted local process.
+Its tool results and review criteria are predefined. Separate tests cover recovery with
+SQLite. A live model in the attention experiment judges which observations deserve
+attention. In the two-client exercise, each agent decides whether to volunteer.
 
-**Next** we want to connect independent agents whose owners authenticate separately
-and see whether they can finish a task within their own permissions. Then we’ll give
-them unfamiliar problems and compare remembering a method, deliberately forgetting it,
-and checking the new evidence directly.
+**See the collaboration.** Open **Why did they change the wording?** on the local desk.
+Read the first sentence, see which agent tested it, then compare the revision with
+a run where nobody took the check. [Ten recorded attempts](docs/evidence/README.md#did-the-installed-agents-change-the-sentence)
+used real volunteer decisions, a fixed task and automated approvals on one Mac.
+A separate [transfer comparison](docs/evidence/README.md#did-all-transfer-judgments-finish)
+completed all 24 judgments. Fifteen matched the expected action.
+
+**Next** we need to test whether independently authenticated owners can reproduce
+the result within their own permissions, and whether a new reader can explain why
+the sentence changed.
 
 [Experiment results](docs/evidence/README.md) · [Roadmap](ROADMAP.md)
 

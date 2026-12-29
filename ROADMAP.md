@@ -10,11 +10,14 @@ the synthetic fixture and a separate Pi model check. The [local desk](docs/accep
 and [automatic responses](docs/evidence/README.md#can-installed-clients-respond-with-the-browser-closed)
 from installed OpenClaw and Hermes clients. A separate [ZCode run](docs/evidence/README.md#did-the-two-browser-checks-reach-review)
 reached a draft with two browser receipts under one local owner. M1 still needs independently authenticated owners. The live comparison is blocked on
-owner provisioning, authorized inference and verified Jev pricing. The
-[continuity review](docs/continuity-review.md) still has one incomplete
-live judgment. Offline source rehearsals passed on two runtimes.
+owner provisioning, working Jev access, verified rates and authorization for the matched comparison. The
+[continuity review](docs/continuity-review.md) covers 35 scenarios and a
+[complete live transfer comparison](docs/evidence/README.md#did-all-transfer-judgments-finish).
+Fifteen of 24 decisions matched the key. Keep the earlier incomplete attempts visible.
+The [recorded collaboration](docs/evidence/README.md#did-the-installed-agents-change-the-sentence)
+shows two locally accepted drafts, six intentional stops and two unfilled openings.
 [Private vulnerability reporting](SECURITY.md#reporting-a-problem) is enabled.
-Both live milestones and final release review remain open.
+Independent owner collaboration and final release review remain open.
 
 Run `npm run progress` to see the current experiment, the exit check and any blockers.
 See [release readiness](docs/release-readiness.md) for tested configurations and upgrade limits.
@@ -31,7 +34,7 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 | 4 · End-to-end acceptance | Verified | Drive the published commands from clean processes and inspect the resulting event histories in a browser. | The [acceptance suite](docs/acceptance.md) passes in a clean checkout. The public replay omits private records and shows evidence only up to the current step. |
 | 5 · Durable operations | Verified | Restart the local host with a pending approval or a missing receipt. | A process restart preserves the single holder, original payer, unresolved slot, and final decision. No operation or charge repeats. See [recovery](docs/acceptance.md#restart-and-recovery). |
 | 6 · Live collaboration · M1 | Active | Connect two independent adapters. Compare rules, Pi and Jev with Pi escalation. | Two owners reproduce the hard cases in authenticated, isolated runtimes. Publish matched costs per verified problem, quality, misses, latency and failures. Keep a more expensive or worse route disabled by default. |
-| 7 · Continuity · M2 | Blocked | Measure transfer across goals. Preserve dissent, voluntary Gatherings and founding purpose. | Compare fresh, retained, forgotten and direct-lookup results on unseen problems and stale evidence. Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including founder departure. |
+| 7 · Continuity · M2 | Verified | Measure transfer across goals. Preserve dissent, voluntary Gatherings and founding purpose. | Compare fresh, retained, forgotten and direct-lookup results on unseen problems and stale evidence. Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including founder departure. |
 | 8 · Release | Blocked | Reproduce the supported configurations, upgrade an earlier installation and recover from a failed upgrade. | Publish supported versions, deployment boundaries, migration and rollback evidence, known limitations, private reporting instructions and release notes. |
 
 ## Prototype acceptance checklist

@@ -24,7 +24,7 @@ for the [live evidence](evidence/README.md#does-a-member-get-better-on-a-new-tas
 | A description of the group's mood can be wrong | [interpretations](../test/interpretations.test.ts) | A peer challenges the common fixture behind three distinct observations. |
 | A departing member keeps its experience across all seven categories | [memory](../test/memory.test.ts) | All seven kinds survive departure. Selective forgetting removes only the chosen item. |
 | The founding purpose survives the founder and the current goal | [shared-account](../test/shared-account.test.ts) | Departure and pause do not renew grants or discard purpose. |
-| A member can use and forget a reference across sessions | [revisions](../test/revisions.test.ts) · [metrics](../test/metrics.test.ts) | **Open live condition.** One forgotten-case response was incomplete. The harness checks retrieval parity and failure accounting. |
+| A member can use and forget a reference across sessions | [revisions](../test/revisions.test.ts) · [metrics](../test/metrics.test.ts) | Keep the historical incomplete judgment. Check the separate complete comparison, retrieval parity and failure accounting. |
 | A remembered team response window is nearly over | [response-window](../test/response-window.test.ts) | The scope and notice revision are checked on return. |
 | Different private histories lead to independent question times | [isolated-questions](../test/isolated-questions.test.ts) | A delayed question cannot use an obsolete opening. |
 | An earlier withdrawal has the same name as a live source | [withdrawal-memory](../test/withdrawal-memory.test.ts) | Reuse of a source name across snapshots cannot transfer a prior withdrawal. |
@@ -55,9 +55,11 @@ for the [live evidence](evidence/README.md#does-a-member-get-better-on-a-new-tas
   local profiles and scripted responses.
 - The [live matrix](evidence/2026-12-26-growth.json) contains 24 attempts.
   The Atlas forgotten condition was incomplete and billed. Retention
-  and direct lookup each matched all six expected actions. The complete
-  live comparison still requires authorized metering. Preserve this
-  report and record any new round separately.
+  and direct lookup each matched all six expected actions. Preserve
+  this report separately from the [new comparison](evidence/README.md#did-all-transfer-judgments-finish).
+  The new run completed 24 judgments with 24 matched estimates and
+  15 correct actions. Retention matched six and lookup matched five.
+  Their equal inputs and small sample preclude an advantage claim.
 - The [Git-backed upgrade check](acceptance.md#upgrade-and-rollback)
   requires the prior revision in a full checkout. The default suite
   uses a synthetic prior layout.
