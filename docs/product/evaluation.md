@@ -4974,3 +4974,52 @@ and Chinese at 320 px. Allow 30 s per language. Fail on network
 access, page errors, overflow, a revealed revision before the
 invitation, a missing objection or a missing timed assessment
 when reopened without the fragment. No model use or human trial.
+
+### Can a reader distinguish a pause from an unanswered invitation on first sight?
+
+At `1378bae` the timed session always opens with Mira writing.
+The public retest walkthrough lets a reader reveal the answer.
+Measure which of its three states can be a single timed example
+without access to another state. The first two are from the same
+room. Keep the original nine examples and all cumulative exports
+comparable. Never count an added example as missing from old files.
+
+Use three separate openings. Before the invitation a reader should
+say why the first result still matters and who can ask for a retest.
+After it they should distinguish volunteering from permission and
+local acceptance from publication. In the other room they should
+distinguish a missing test from a failed launch and account for
+the four decisions. Ask the same neutral question in both languages.
+Allow 30 seconds of reading. Exclude interrupted, late and prompted
+readings from the unaided subset but retain each in the totals.
+Use a different first-time reader per opening. No participant is
+available yet. Browser checks can establish only what is displayed.
+
+Before and after the change, exercise all three openings at 1280 px
+in English and 320 px in Chinese. Fail on another outcome, an early
+answer key, an unexpected network request, overflow, a lost point,
+a repeated count or a conflict silently accepted. Budget 30 s per
+language for the focused browser test. Check old and new reports
+in either order. No provider calls, personal sessions or new charges.
+
+In the first 320 by 840 px capture the reason for the objection
+ended below the fold in both first-use views. The third launch
+link was cut off. Recheck at the same size and at 1280 by 840 px.
+Require all three links on the observer's first screen and the
+summary, including the first failure and challenger where relevant,
+and decision card on the reader's first screen. Keep the detailed
+history and usage available below.
+
+Also open all three direct links in both languages on temporary
+desk and owner servers. Require only a local document request per
+opening. Switch the browser offline after loading and inspect the
+sole example. Keep each server under 30 seconds. These checks use
+fresh local state without installer or model access.
+
+Use the criteria and summarizer from `1378bae` to generate a
+synthetic older full session plus its first two answers. Compare
+the earlier summary to the current CLI with only those files,
+then add each single example twice. Require the older groups to
+stay identical and exactly 12 attempts across four sessions.
+A later conflicting answer must invalidate the entire input.
+Allow 10 seconds for the three CLI calls. Never use reader data.

@@ -136,3 +136,40 @@ test("The reader CLI exposes no raw paths or observations after a rejected impor
     rmSync(unwanted);
   }
 });
+
+test("Single timed examples stay independent from each other and the original nine", () => {
+  const { standard, samples } = readerCriteria(en => en);
+  assert.equal(standard.length, 9);
+  assert.deepEqual(samples, ["paused", "retested", "unclaimed"]);
+  const singles = samples.map((name, i) => {
+    const item = packet(1);
+    item.format = "egen.reader-sample.v1";
+    item.slot = (i + 3) + item.slot.slice(1);
+    const row = item.observations[0]!;
+    row.case = name;
+    row.observations = Object.fromEntries(criteria(readerCases.indexOf(name)).map(([id]) => [id, "correct"]));
+    return item;
+  });
+  const [pause, retest, open] = singles.map(item => item.observations[0]!);
+  pause!.observations.pause = "incorrect";
+  pause!.firstError = "pause";
+  retest!.prompted = true;
+  open!.end = "hidden";
+  const list = [packet(1), packet(9), ...singles, ...singles];
+  const report = summarizeReaders(list);
+  assert.deepEqual(report, summarizeReaders(list.reverse()));
+  assert.deepEqual([report.slots, report.partial, report.attempts, report.unrecorded], [4, 0, 12, 0]);
+  const groups = report.groups.slice(9);
+  assert.deepEqual(groups.map(g => g.firstReading!.attempts), [1, 0, 0]);
+  assert.equal(groups[0]!.firstReading!.points.find(p => p.id === "pause")!.incorrect, 1);
+  assert.equal(groups[0]!.points.find(p => p.id === "pause")!.firstInSession, 1);
+  assert.equal(summarizeReaders([packet(2), ...singles]).unrecorded, 7);
+  const one = singles[0]!;
+  for (const bad of [[pause, open], [packet(1).observations[0]], [{ ...pause, case: "unclaimed" }],
+    [{ ...pause, observations: { ...pause!.observations, note: "private" } }]]) {
+    assert.throws(() => summarizeReaders([{ ...one, observations: bad }]), /Invalid/);
+  }
+  assert.throws(() => summarizeReaders([{ ...one, format: packet(1).format }]), /Invalid/);
+  assert.throws(() => summarizeReaders([packet(1), { ...one, slot: packet(1).slot }]), /Conflicting/);
+  assert.throws(() => summarizeReaders([one, { ...one, observations: [open] }]), /Conflicting/);
+});

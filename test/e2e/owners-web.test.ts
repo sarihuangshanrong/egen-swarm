@@ -1869,3 +1869,108 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     t.diagnostic("Nine scripted observations and offline review in " + Math.round(performance.now() - start) + " ms");
   });
 }
+
+for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
+  test("Single first reading from the offline observer / " + lang, { timeout: 30_000 }, async t => {
+    const dir = mkdtempSync(join(tmpdir(), "egen-single-reader-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    for (const [file, text] of Object.entries(readerKit())) writeFileSync(join(dir, file), text);
+    const browser = await testBrowser(t);
+    const observer = await browser.newPage({ viewport: { width, height: 840 } });
+    const context = observer.context();
+    context.setDefaultTimeout(4000);
+    await context.setOffline(true);
+    const unexpected: string[] = [];
+    context.on("request", r => { if (!r.url().startsWith("file:")) unexpected.push(r.method()); });
+    context.on("weberror", () => unexpected.push("page error"));
+    const fit = async (p: Page) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const started = performance.now();
+    await observer.goto(pathToFileURL(join(dir, "observer.html")).href + "#" + lang);
+    const links = observer.locator("#openings a");
+    await links.first().waitFor();
+    assert.equal(await links.count(), 3);
+    assert.ok(await links.last().evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
+    await fit(observer);
+    const files: string[] = [];
+    for (const [i, name] of ["paused", "retested", "unclaimed"].entries()) {
+      const tab = context.waitForEvent("page");
+      await links.nth(i).press("Enter");
+      const page = await tab;
+      const next = page.locator(".reader>button.primary");
+      await next.waitFor();
+      assert.equal(await page.evaluate(() => !!window.opener), false);
+      for (const [step, choice] of [lang, lang === "zh" ? "en" : "zh", lang].entries()) {
+        if (step) await page.click("#language");
+        assert.equal(new URL(page.url()).hash, "#" + choice + "-sample-" + (i + 1));
+        assert.equal(await page.locator("html").getAttribute("lang"), choice === "zh" ? "zh-CN" : "en");
+        assert.match(await next.innerText(), /1 \/ 1/);
+        assert.doesNotMatch(await page.innerText("main"), /Jules|Mira|run\//);
+      }
+      await next.press("Enter");
+      const story = page.locator("#story");
+      await story.waitFor();
+      assert.equal(await page.locator("#story button,.pauseTabs,fieldset,details").count(), 0);
+      const text = await story.innerText();
+      assert.ok(text.includes(["1/2", "2/2", "0/2"][i]!));
+      for (const area of [".routeResult", ".resolution"]) {
+        assert.ok(await story.locator(area).evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
+      }
+      if (i < 2) {
+        const summary = await story.locator(".routeResult").innerText();
+        assert.match(summary, /Mira/);
+        assert.match(summary, /first use failed offline|首次断网启动失败/);
+      }
+      if (i !== 1) assert.doesNotMatch(text, /run\/43|v2|0\.000599/);
+      if (i === 0) {
+        assert.match(text, /Neither model|尚未收到/);
+        assert.equal(await story.locator("[data-invitation]").count(), 0);
+      } else if (i === 1) {
+        assert.match(text, /separate approval|单次批准/);
+        assert.equal(await story.locator("[data-step=workaround]").getAttribute("data-member"), "Jules");
+        assert.equal(await story.locator("[data-invitation=workaround]").count(), 1);
+      } else {
+        assert.equal(await story.locator("[data-step]").count(), 0);
+        assert.equal(await story.locator("[data-invitation=clean]").count(), 1);
+        assert.match(text, /Four decisions|4 次模型决策/);
+      }
+      await fit(page);
+      await page.locator(".readerBar button").press("Enter");
+      assert.equal(await page.locator("#story,fieldset").count(), 0);
+      await page.locator(".reader>button").press("Enter");
+      const questions = page.locator("fieldset");
+      assert.equal(await questions.count(), [7, 9, 6][i]);
+      await questions.first().locator(i === 1 ? "[data-value=yes]" : "[data-value=no]").press("Enter");
+      await questions.nth(i === 0 ? 4 : 1).locator("[data-value=incorrect]").press("Enter");
+      await page.locator(".reader>button:not(.primary)").press("Enter");
+      await fit(page);
+      await next.press("Enter");
+      assert.equal(await page.locator("details").count(), 1);
+      const download = page.waitForEvent("download");
+      await page.locator(".reader>button").press("Enter");
+      const raw = readFileSync(await (await download).path(), "utf8");
+      const data = JSON.parse(raw);
+      assert.equal(data.format, "egen.reader-sample.v1");
+      assert.equal(data.observations.length, 1);
+      assert.equal(data.observations[0].case, name);
+      assert.equal(data.language, lang);
+      assert.doesNotMatch(raw, /Mira|Jules|run\/|file:|https?:/);
+      files.push(raw);
+      await page.close();
+    }
+    await observer.setInputFiles("#files", [...files, ...files].map((raw, i) => ({
+      buffer: Buffer.from(raw), name: i + ".json", mimeType: "application/json",
+    })));
+    await observer.locator(".totals").waitFor();
+    assert.deepEqual(await observer.locator(".totals b").allTextContents(), ["3", "3", "3", "16"]);
+    assert.match(await observer.innerText("#summary"), /0 unrecorded|0 题无记录/);
+    const first = observer.locator(".firstReading");
+    assert.equal(await first.count(), 3);
+    assert.match(await first.nth(0).innerText(), /The requester paused|请求人选择暂停/);
+    assert.match(await first.nth(1).innerText(), /unknown|无法判断/);
+    assert.match(await first.nth(2).innerText(), /Four model decisions|四次模型决策/);
+    assert.equal(await links.count(), 0);
+    await fit(observer);
+    assert.deepEqual(unexpected, []);
+    t.diagnostic(JSON.stringify({ lang, width, elapsedMs: Math.ceil(performance.now() - started), unexpected }));
+  });
+}

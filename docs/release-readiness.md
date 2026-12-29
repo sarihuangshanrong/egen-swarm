@@ -8,6 +8,13 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- The [offline observer](acceptance.md#reviewing-one-invitation-outcome)
+  can open a single timed example with no controls to reveal the
+  other outcomes. Keep both reader pages beside the observer page.
+  The new observer and CLI accept `egen.reader-sample.v1` alongside
+  earlier nine-example sessions. The two recorded rooms used automated
+  approvals. First-time reader comprehension remains unmeasured.
+
 - With two clients on the host, requesters can [pause before asking
   about a retest](acceptance.md#pausing-before-a-retest). Both agents
   remain free to wait. The new optional `retestOnRequest` field can

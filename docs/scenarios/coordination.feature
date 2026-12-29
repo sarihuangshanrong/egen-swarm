@@ -1452,3 +1452,16 @@ Feature: Finding work and keeping commitments without a lead
     Then the direct request can proceed within its own grant
     And a late offer cannot take the task or change the recorded request count
     And disconnecting cancels the queue without granting any checks
+
+  @ES-05 @ES-09 @ES-14
+  Scenario: A first-time reader sees one invitation outcome before explaining it
+    Given a requester paused before asking both members about a retest
+    And a separate public invitation for first use had no volunteer
+    When the observer opens the paused example alone
+    Then the reader sees the first failure and the objection without a retest invitation or result
+    And the observer can record whether the reader mistook the pause for an unanswered invitation
+    When a different reader sees the completed revision alone
+    Then the reader can distinguish the invitation, volunteer, separate approval and local acceptance
+    When another reader sees only the unanswered first check
+    Then no browser result or draft is attributed to either member
+    And a saved single example contributes one observation without adding gaps to earlier sessions

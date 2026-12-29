@@ -5,9 +5,9 @@ type Row = {
   case: typeof readerCases[number]; width: number; height: number; elapsedMs: number;
   end: "hidden" | "timeout" | "done"; prompted: boolean; observations: Record<string, Mark>; firstError: string | null;
 };
-type Packet = { format: "egen.reader-observations.v1"; slot: string; language: "zh" | "en"; observations: Row[] };
+type Packet = { format: "egen.reader-observations.v1" | "egen.reader-sample.v1"; slot: string; language: "zh" | "en"; observations: Row[] };
 
-const { criteria } = readerCriteria(en => en);
+const { criteria, standard, samples } = readerCriteria(en => en);
 const fields = readerCases.map((_, i) => criteria(i).map(([id]) => id));
 const exact = (value: unknown, keys: string[]) => !!value && typeof value === "object"
   && Object.getPrototypeOf(value) === Object.prototype && Object.keys(value).length === keys.length
@@ -16,16 +16,19 @@ const pixels = (n: number) => Number.isSafeInteger(n) && n > 0 && n <= 65536;
 
 function valid(input: unknown): input is Packet {
   const p = input as Packet;
-  if (!exact(p, ["format", "slot", "language", "observations"]) || p.format !== "egen.reader-observations.v1"
+  if (!exact(p, ["format", "slot", "language", "observations"])) return false;
+  const single = p.format === "egen.reader-sample.v1";
+  if ((!single && p.format !== "egen.reader-observations.v1")
     || typeof p.slot !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(p.slot)
     || !["en", "zh"].includes(p.language) || !Array.isArray(p.observations)
-    || !p.observations.length || p.observations.length > readerCases.length) return false;
+    || !p.observations.length || p.observations.length > (single ? 1 : standard.length)) return false;
   return p.observations.every((r, i) => {
-    const points = fields[i]!;
     if (!exact(r, ["case", "width", "height", "elapsedMs", "end", "prompted", "observations", "firstError"])
-      || r.case !== readerCases[i] || !pixels(r.width) || !pixels(r.height) || typeof r.prompted !== "boolean"
+      || (single ? !samples.includes(r.case) : r.case !== standard[i]) || !pixels(r.width) || !pixels(r.height) || typeof r.prompted !== "boolean"
       || !Number.isSafeInteger(r.elapsedMs) || r.elapsedMs < 0 || !["hidden", "done", "timeout"].includes(r.end)
-      || (r.end === "timeout" && r.elapsedMs < 30000) || !exact(r.observations, points)
+      || (r.end === "timeout" && r.elapsedMs < 30000)) return false;
+    const points = fields[readerCases.indexOf(r.case)]!;
+    if (!exact(r.observations, points)
       || points.some(k => !["missing", "correct", "incorrect"].includes(r.observations[k]!))) return false;
     const wrong = points.filter(k => r.observations[k] === "incorrect");
     return wrong.length ? typeof r.firstError === "string" && wrong.includes(r.firstError) : r.firstError === null;
@@ -40,12 +43,13 @@ function sameRow(a: Row, b: Row) {
     && Object.keys(a.observations).every(key => a.observations[key] === b.observations[key]);
 }
 
-function emptyGroup(p: Packet, r: Row, index: number) {
+function emptyGroup(p: Packet, r: Row, first: boolean) {
+  const index = readerCases.indexOf(r.case);
   return { language: p.language, width: r.width, height: r.height, case: r.case,
     attempts: 0, elapsedMs: 0, timeouts: 0, over30s: 0, interrupted: 0, prompted: 0,
     allOmitted: 0, earlierHint: 0,
-    firstReading: index === 0 ? { attempts: 0,
-      points: fields[0]!.map(id => ({ id, correct: 0, missing: 0, incorrect: 0 })) } : undefined,
+    firstReading: first ? { attempts: 0,
+      points: fields[index]!.map(id => ({ id, correct: 0, missing: 0, incorrect: 0 })) } : undefined,
     points: fields[index]!.map(id => ({ id, correct: 0, missing: 0, incorrect: 0, firstInExample: 0, firstInSession: 0 })) };
 }
 
@@ -56,20 +60,23 @@ export function summarizeReaders(inputs: unknown[]) {
     if (!valid(input)) throw new Error("Invalid observer file");
     const prev = slots.get(input.slot);
     if (prev) {
-      if (prev.language !== input.language || input.observations.some((row, i) =>
+      if (prev.format !== input.format || prev.language !== input.language || input.observations.some((row, i) =>
         i < prev.observations.length && !sameRow(row, prev.observations[i]!))) throw new Error("Conflicting observer files");
       if (input.observations.length <= prev.observations.length) continue;
     }
     slots.set(input.slot, input);
   }
   const groups = new Map<string, ReturnType<typeof emptyGroup>>();
-  let attempts = 0, partial = 0, incorrect = 0, missing = 0, prompted = 0, interrupted = 0;
+  let attempts = 0, partial = 0, unrecorded = 0, incorrect = 0, missing = 0, prompted = 0, interrupted = 0;
   for (const packet of slots.values()) {
-    if (packet.observations.length < readerCases.length) partial++;
+    if (packet.format === "egen.reader-observations.v1" && packet.observations.length < standard.length) {
+      partial++;
+      unrecorded += standard.length - packet.observations.length;
+    }
     let earlierMistake = false, earlierHint = false;
     for (const [index, row] of packet.observations.entries()) {
-      const key = [packet.language, row.width, row.height, index].join("/");
-      const group = groups.get(key) ?? emptyGroup(packet, row, index);
+      const key = [packet.language, row.width, row.height, row.case].join("/");
+      const group = groups.get(key) ?? emptyGroup(packet, row, index === 0);
       groups.set(key, group);
       attempts++;
       group.attempts++;
@@ -100,7 +107,7 @@ export function summarizeReaders(inputs: unknown[]) {
       if (row.firstError !== null) earlierMistake = true;
     }
   }
-  return { files: inputs.length, slots: slots.size, partial, attempts, unrecorded: slots.size * readerCases.length - attempts,
+  return { files: inputs.length, slots: slots.size, partial, attempts, unrecorded,
     incorrect, missing, prompted, interrupted, groups: [...groups.values()].sort((a, b) =>
       a.language.localeCompare(b.language) || a.width - b.width || a.height - b.height
       || readerCases.indexOf(a.case) - readerCases.indexOf(b.case)) };

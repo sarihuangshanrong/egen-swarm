@@ -1,10 +1,41 @@
-export const readerCases = ["mira", "jules", "missing-opinion", "pending", "withdrawn", "missing-receipt", "accepted", "atlas", "flora"] as const;
+export const readerCases = ["mira", "jules", "missing-opinion", "pending", "withdrawn", "missing-receipt", "accepted", "atlas", "flora",
+  "paused", "retested", "unclaimed"] as const;
 
 export function readerCriteria(tr: (en: string, zh: string) => string) {
+  const split = readerCases.indexOf("paused");
+  const standard = readerCases.slice(0, split), samples = readerCases.slice(split);
   const names = [tr("Mira writes", "Mira 主笔"), tr("Jules writes", "Jules 主笔"), tr("Missing final review", "缺少复核"),
     tr("Awaiting acceptance", "等待验收"), tr("Withdrawal", "授权撤回"), tr("Missing receipt", "复测回执缺失"),
-    tr("Local acceptance", "本机验收"), "Atlas", "Flora"];
+    tr("Local acceptance", "本机验收"), "Atlas", "Flora", tr("Before the invitation", "邀请复测前"),
+    tr("Approved retest", "已批准复测"), tr("Unclaimed first check", "首次检查无人认领")];
   function criteria(i: number): [string, string][] {
+    const id = readerCases[i];
+    if (id === "unclaimed") return [
+      ["invitation", tr("The requester asked both agents to test first use.", "请求人已邀请双方检查首次启动。")],
+      ["offer", tr("Neither agent took the check. Their reasons are unknown.", "无人认领，无法得知各自原因。")],
+      ["evidence", tr("No browser ran. First use is untested.", "浏览器未启动，首次使用情况未知。")],
+      ["decision", tr("There is no draft to accept. First use still needs checking.", "没有可验收的草稿，仍需检查首次启动。")],
+      ["cost", tr("Four model decisions still incurred an estimated cost.", "四次模型决策仍产生预估费用。")],
+    ];
+    if (id === "paused" || id === "retested") {
+      const points: [string, string][] = [
+        ["author", tr("Jules proposed offline use based on a cached launch.", "Jules 用有缓存的启动记录提出离线可用。")],
+        ["review", tr("Mira challenged it after first use failed offline.", "Mira 在首次断网启动失败后质疑了初稿。")],
+      ];
+      if (id === "paused") points.push(
+        ["receipt", tr("The first result survived the lost reply.", "回执丢失后首次结果仍在。")],
+        ["pause", tr("The requester paused. Neither agent has been asked to retest.", "请求人选择暂停。尚未询问双方是否愿意复测。")],
+        ["decision", tr("The requester can invite both to test offline use after setup.", "请求人可以邀请双方复测联网设置后的离线启动。")],
+        ["cost", tr("No model requests have been spent on the retest.", "复测尚未消耗模型请求。")]);
+      else points.push(
+        ["invitation", tr("The requester invited both agents to retest.", "请求人向双方发出了复测邀请。")],
+        ["offer", tr("Jules volunteered for the retest.", "Jules 主动认领复测。")],
+        ["approval", tr("The retest needed separate approval.", "执行复测需要另行批准。")],
+        ["setup", tr("Only the new check ran. Offline launch worked after online setup.", "只执行了新检查。联网设置后可以断网启动。")],
+        ["decision", tr("Only v2 was accepted locally.", "仅修订稿在本机通过验收。")],
+        ["publication", tr("Nothing was published.", "没有对外发布。")]);
+      return points;
+    }
     if (i >= 7) return [
       ["source", tr("Ren chose whether to look up a synthetic archive.", "Ren 决定是否查档，档案是模拟的。")],
       ["a", i === 7 ? tr("A already had an exact Atlas 8 ARM pass.", "A 已有 Atlas 8 在 ARM 上通过的记录。")
@@ -34,5 +65,5 @@ export function readerCriteria(tr: (en: string, zh: string) => string) {
     checks.push(["publication", tr("Nothing was published.", "没有对外发布。")]);
     return checks;
   }
-  return { names, criteria };
+  return { names, criteria, standard, samples };
 }

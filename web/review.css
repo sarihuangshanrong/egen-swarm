@@ -218,6 +218,14 @@ body[data-snapshot] .actions{display:none}
 .reader fieldset button{margin:3px 6px 0 0}
 .reader select{display:block;width:100%;font:inherit;background:#0c192b;padding:12px;border:1px solid #466078;border-radius:8px}
 .reader #story{margin:18px 0}
+.reader:has(.sample){padding-top:20px}
+.reader #story.sample{margin-top:10px}
+.sample .routeResult{margin-top:0}
+@media(max-width:500px){
+ .reader #story.sample{padding:10px}
+ .reader:has(.sample) h1{margin:6px 0}
+ .reader #story.sample .decision{margin-top:10px}
+}
 .reader h1{font-size:clamp(24px,3vw,36px);max-width:31ch}
 .reader h1:focus{outline:0}
 .reader h1{text-wrap:balance}

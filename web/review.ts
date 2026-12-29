@@ -37,7 +37,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|pause|overlap|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|invites|pause|overlap|writing|attention|reader|sample-[123]))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -801,7 +801,7 @@ function showInvitations(trials: Trial[]) {
     .onclick = () => { openWalkthrough("pause"); window.scrollTo(0, 0); };
 }
 
-function showPause([open, revision]: [Trial, Trial]) {
+function showPause(rooms: [Trial, Trial]) {
   const parent = get("story");
   parent.hidden = false;
   const tabs = append(parent, "div", "", "inviteTabs pauseTabs");
@@ -821,42 +821,49 @@ function showPause([open, revision]: [Trial, Trial]) {
   function update() {
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(selected === i)));
     details.replaceChildren();
-    const before = selected === 0, other = selected === 2;
-    const trial = other ? open : revision;
-    const summary = append(details, "div", "", "routeResult");
-    summary.classList.toggle("open", before || other);
-    append(summary, "strong", tr("Checks ", "检查 ") + (other ? 0 : before ? 1 : 2) + "/2");
-    append(summary, "p", before
-      ? tr("Mira challenged Jules’s draft. The first result survived a lost reply. Neither model had been asked about a retest.",
-        "Mira 质疑了 Jules 的初稿。回执丢失后，首次检查结果仍在。按发起人的设置，双方尚未收到复测询问。")
-      : other ? tr("Both agents were invited to test first use. Neither took it. No browser ran and the retest pause was never reached.",
-        "发起人邀请双方检查首次启动，无人认领。浏览器没有启动，流程也没有走到复测暂停点。")
-      : tr("Both agents considered the retest. Jules volunteered and received separate approval. Only the new check ran.",
-        "双方都考虑了复测。Jules 认领并获得单次批准，只执行了新的检查。"));
-    releaseDecision(details, tr, trial, before ? "paused" : "saved");
-    if (before) {
-      const box = append(details.querySelector(".decision")!, "div", "", "resolution pausePoint");
-      append(box, "small", tr("OPEN QUESTION · RUN/42", "仍缺的证据 · RUN/42"));
-      append(box, "h2", tr("Will it start offline after setup?", "联网设置一次后，能断网启动吗？"));
-      append(box, "p", tr("The first check covered a fresh install. The requester can now ask both agents. Each may decline.",
-        "首次检查只测了全新安装。现在可以向双方发出邀请。每位智能体都可以拒绝。"));
-      const action = append(box, "button", tr("Replay the invitation and result →", "回放邀请和复测结果 →"), "revealRetest");
-      action.onclick = () => { buttons[1]!.click(); buttons[1]!.focus(); tabs.scrollIntoView({ block: "nearest" }); };
-    }
-    const metrics = append(details, "div", "", "insight");
-    if (before) append(metrics, "p", tr("3 model requests so far · 0 for the retest. Replay only. No calls or approvals here.",
-      "到这里共 3 次模型请求，复测 0 次。页面仅回放，不发起调用或授权。"));
-    else {
-      append(metrics, "p", [usageLine(usageEvidence(trial)), duration(trial.elapsedMs),
-        tr("Magpie estimate ", "Magpie 估算 ") + amount(trial.inference.usd)].join(" · "));
-      append(metrics, "p", other
-        ? tr("Four decisions incurred an estimated cost even though no check started.", "检查没有启动，4 次模型决策仍产生预估费用。")
-        : tr("Three decisions before the invitation and two after. The requester accepted v2 locally.", "邀请前 3 次判断，邀请后 2 次。请求人已在本机验收修订稿。"));
-    }
-    append(metrics, "p", tr("OpenClaw and Hermes used GLM-5.3-Flash to decide whether to volunteer. Fixed wording and automated signers on one Mac.",
-      "同一台 Mac 上，OpenClaw 和 Hermes 使用 GLM-5.3-Flash 判断是否认领。文稿预设，签名和验收由程序完成。"));
+    pauseEvidence(details, rooms, selected, () => {
+      buttons[1]!.click();
+      buttons[1]!.focus();
+      tabs.scrollIntoView({ block: "nearest" });
+    });
   }
   update();
+}
+
+function pauseEvidence(details: HTMLElement, [open, revision]: [Trial, Trial], index: number, reveal?: () => void) {
+  const before = index === 0, other = index === 2;
+  const trial = other ? open : revision;
+  const summary = append(details, "div", "", "routeResult");
+  summary.classList.toggle("open", before || other);
+  append(summary, "strong", tr("Checks ", "检查 ") + (other ? 0 : before ? 1 : 2) + "/2");
+  append(summary, "p", before
+    ? tr("Mira challenged Jules’s draft when first use failed offline. The result survived a lost reply. Neither model has been asked to retest.",
+      "首次断网启动失败，Mira 质疑了 Jules 的初稿。回执丢失，结果仍在。发起人选择暂停，双方尚未收到复测邀请。")
+    : other ? tr("Both agents were invited to test first use. Neither took it. No browser ran and no draft was submitted.",
+      "发起人邀请双方检查首次启动，无人认领。浏览器没有运行，也没有人提交初稿。")
+    : tr("Mira challenged the draft after first use failed offline. Both agents were invited. Jules volunteered and received separate approval. Only the new check ran.",
+      "首次断网启动失败，Mira 质疑了初稿。发起人邀请双方后，Jules 认领并获得单次批准，只执行了新的检查。"));
+  releaseDecision(details, tr, trial, before ? "paused" : "saved");
+  if (before) {
+    const box = append(details.querySelector(".decision")!, "div", "", "resolution pausePoint");
+    append(box, "small", tr("OPEN QUESTION · RUN/42", "仍缺的证据 · RUN/42"));
+    append(box, "h2", tr("Will it start offline after setup?", "联网设置一次后，能断网启动吗？"));
+    append(box, "p", tr("The first check covered a fresh install. The requester can now ask both agents. Each may decline.",
+      "首次检查只测了全新安装。现在可以向双方发出邀请。每位智能体都可以拒绝。"));
+    if (reveal) append(box, "button", tr("Replay the invitation and result →", "回放邀请和复测结果 →"), "revealRetest").onclick = reveal;
+  }
+  const metrics = append(details, "div", "", "insight");
+  if (before) append(metrics, "p", tr("3 model requests so far · 0 for the retest. Replay only. No calls or approvals here.",
+    "到这里共 3 次模型请求，复测 0 次。页面仅回放，不发起调用或授权。"));
+  else {
+    append(metrics, "p", [usageLine(usageEvidence(trial)), duration(trial.elapsedMs),
+      tr("Magpie estimate ", "Magpie 估算 ") + amount(trial.inference.usd)].join(" · "));
+    append(metrics, "p", other
+      ? tr("Four decisions incurred an estimated cost even though no check started.", "检查没有启动，4 次模型决策仍产生预估费用。")
+      : tr("Three decisions before the invitation and two after. The requester accepted v2 locally.", "邀请前 3 次判断，邀请后 2 次。请求人已在本机验收修订稿。"));
+  }
+  append(metrics, "p", tr("OpenClaw and Hermes used GLM-5.3-Flash to decide whether to volunteer. Fixed wording and automated signers on one Mac.",
+    "同一台 Mac 上，OpenClaw 和 Hermes 使用 GLM-5.3-Flash 判断是否认领。文稿预设，签名和验收由程序完成。"));
 }
 
 type Walkthrough = "writing" | "attention" | "invites" | "pause";
@@ -1063,11 +1070,14 @@ async function openRecords(source: File[] | Example | "snapshot", startRecovery 
   paint();
   if (source === "overlap") window.scrollTo(0, 0);
 }
-function readerExample(index: number) {
+function readerExample(index: number, sample: number) {
   const records = JSON.parse(get("fixtures").textContent!);
   const story = document.createElement("section");
   story.id = "story";
-  if (index < 3) {
+  if (sample) {
+    story.className = "sample";
+    pauseEvidence(story, records.paused, sample - 1);
+  } else if (index < 3) {
     selected = index;
     showWriting(records.writing, story);
     story.querySelectorAll(".recordings,.stops").forEach(el => el.remove());
@@ -1088,14 +1098,14 @@ function readerExample(index: number) {
   }
   return story;
 }
-function beginReader() {
+function beginReader(sample = 0) {
   window.removeEventListener("pagehide", clearReview);
   revision++;
   current = undefined;
-  readerSession(chinese, readerExample, () => {
+  readerSession(chinese, index => readerExample(index, sample), () => {
     chinese = !chinese;
-    beginReader();
-  });
+    beginReader(sample);
+  }, sample);
 }
 get("reader").onclick = () => {
   history.replaceState(null, "", chinese ? "#zh-reader" : "#en-reader");
@@ -1139,6 +1149,7 @@ if (snapshot) {
   get("help").hidden = get("privacy").hidden = true;
   void openRecords("snapshot");
 } else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
+else if (/^#(zh|en)-sample-[123]$/.test(initialView)) beginReader(Number(initialView.at(-1)));
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
 else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
 else if (/^#(zh|en)-overlap$/.test(initialView)) void openRecords("overlap");

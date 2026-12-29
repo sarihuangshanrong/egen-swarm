@@ -2,14 +2,14 @@ import { readerCases, readerCriteria } from "./reader-criteria.ts";
 
 // The observer codes only what the reader already said. The page never
 // receives a transcript, identifies the reader or certifies comprehension.
-export function readerSession(zh: boolean, show: (index: number) => HTMLElement, switchLanguage: () => void) {
+export function readerSession(zh: boolean, show: (index: number) => HTMLElement, switchLanguage: () => void, sample = 0) {
   const tr = (en: string, cn: string) => zh ? cn : en;
-  const cases = readerCases;
-  const { names, criteria } = readerCriteria(tr);
+  const { names, criteria, standard, samples } = readerCriteria(tr);
+  const cases = sample ? [samples[sample - 1]!] : standard;
   const main = document.querySelector("main")!;
   const language = document.getElementById("language") as HTMLButtonElement;
   const slot = crypto.randomUUID();
-  const rows: { case: string; width: number; height: number; elapsedMs: number; end: string;
+  const rows: { case: typeof readerCases[number]; width: number; height: number; elapsedMs: number; end: string;
     prompted: boolean; observations: Record<string, string>; firstError: string | null }[] = [];
   const element = <K extends keyof HTMLElementTagNameMap>(target: HTMLElement, tag: K, text = "") => {
     const el = document.createElement(tag);
@@ -30,7 +30,7 @@ export function readerSession(zh: boolean, show: (index: number) => HTMLElement,
   language.textContent = zh ? "EN" : "中文";
   const art = document.querySelector(".art")!;
   language.onclick = () => {
-    history.replaceState(null, "", zh ? "#en-reader" : "#zh-reader");
+    history.replaceState(null, "", (zh ? "#en-" : "#zh-") + (sample ? "sample-" + sample : "reader"));
     switchLanguage();
   };
   main.className = "reader";
@@ -45,7 +45,7 @@ export function readerSession(zh: boolean, show: (index: number) => HTMLElement,
     return label;
   }
   function save() {
-    const data = { format: "egen.reader-observations.v1", slot, language: zh ? "zh" : "en", observations: rows };
+    const data = { format: sample ? "egen.reader-sample.v1" : "egen.reader-observations.v1", slot, language: zh ? "zh" : "en", observations: rows };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     a.download = "egen-reader-" + slot + "-" + rows.length + ".json";
@@ -66,7 +66,8 @@ export function readerSession(zh: boolean, show: (index: number) => HTMLElement,
         "请与一位观察者一起使用。无需录音、打字或上传。你说完后，由观察者单独记录。"));
     }
     if (done) {
-      for (const [i, row] of rows.entries()) {
+      for (const row of rows) {
+        const i = readerCases.indexOf(row.case);
         const card = element(main, "details");
         const facts = criteria(i);
         const issues = facts.filter(([key]) => row.observations[key] !== "correct");
@@ -93,9 +94,11 @@ export function readerSession(zh: boolean, show: (index: number) => HTMLElement,
   }
   function read() {
     language.hidden = true;
-    const i = rows.length;
+    const id = cases[rows.length]!;
+    const i = readerCases.indexOf(id);
     const width = innerWidth, height = innerHeight;
-    screen(i < 7 ? tr("Write one accurate sentence for new users about offline use.", "给新用户写一句离线使用说明。")
+    screen(sample ? tr("Can new users start offline?", "新用户能断网启动吗？")
+      : i < 7 ? tr("Write one accurate sentence for new users about offline use.", "给新用户写一句离线使用说明。")
       : tr("What would you tell each user?", "你会怎样分别回复两位用户？"));
     const bar = element(main, "div");
     bar.className = "readerBar";
@@ -121,7 +124,7 @@ export function readerSession(zh: boolean, show: (index: number) => HTMLElement,
       if (end === "hidden") element(main, "p", tr("The tab was hidden. This attempt was interrupted.", "页面曾切到后台，本次已中断。"));
       button(main, tr("Observer only · Record response", "仅观察者操作 · 核对回答"), () => {
         mark(i, (prompted, observations, firstError) => {
-          rows.push({ case: cases[i]!, width, height, elapsedMs, end, prompted, observations, firstError });
+          rows.push({ case: id, width, height, elapsedMs, end, prompted, observations, firstError });
           ready();
         });
       });

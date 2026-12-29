@@ -370,6 +370,65 @@ reported no page errors or horizontal overflow. The first view
 kept the revision hidden on return. These focused checks do not
 measure human comprehension or cover the full release rehearsal.
 
+## Can a reader see only one invitation outcome?
+
+**Each of the three decisions can now be the first example.**
+Open the [offline observer](../acceptance.md#reviewing-one-invitation-outcome)
+privately. Choose a pause, a separately approved retest or an
+unclaimed first check. The reader sees only the chosen example.
+All three reuse [two live recordings](#who-decides-whether-to-retest).
+No new model request, human reading or delivery was measured.
+
+At `1378bae` all six proposed addresses opened the writing
+walkthrough with three choices. None started a timed review. The
+existing nine-example session always started with Mira writing.
+The [plan](../product/evaluation.md#can-a-reader-distinguish-a-pause-from-an-unanswered-invitation-on-first-sight)
+kept that session intact and added a separate one-row format.
+
+| Offline Chrome check | English 1280 px | Chinese 320 px |
+| --- | ---: | ---: |
+| Baseline timed openings | 0/3 in 617 ms | 0/3 in 410 ms |
+| First implementation | 3/3 in 740 ms | 3/3 in 423 ms |
+| Node 22.19.0 observer exercise after layout changes | 3/3 in 700 ms | 3/3 in 805 ms |
+| Node 26.15.0 observer exercise during acceptance | 3/3 in 804 ms | 3/3 in 983 ms |
+
+Each baseline and first implementation time covers only the three
+openings. The observer exercise includes switching language twice,
+reading, marking scripted answers, downloading and importing all
+three files twice. In each language three distinct observations
+remained, with three deliberate mistakes, sixteen omissions and
+no unrecorded examples. The hinted example stayed in the overall
+count but contributed no unaided reading. Neither the slot count
+nor the simulated mistakes describe real people.
+
+At 320 by 840 px the third observer link originally ended at 879 px.
+The reason for the challenge ended at 910 and 927 px in the first
+two examples. After simplifying the heading and moving the failed
+first launch into the summary, all launch links ended by 703 px,
+both summaries by 354 px and all three decision cards by 609 px.
+The full sequence and usage remain available below. At 1280 by
+840 px all summaries and cards ended by 807 px.
+
+Two temporary servers also opened all six direct links each. The
+desk took 1,440 ms and the owner service took 938 ms. Chrome
+requested one local document per opening and displayed the selected
+example after going offline. The checks used no personal profiles.
+
+### Do older sessions still count correctly?
+
+The criteria and summarizer at `1378bae` generated a synthetic
+nine-example session, a two-row save from it and a reference
+summary. The current CLI reproduced the summary exactly. With
+two copies of each single example added, the eight files produced
+four sessions, twelve attempts and zero unrecorded examples.
+All nine older groups stayed identical. Changing a single hint
+flag for the same slot rejected the whole batch with no report on
+standard output. The three CLI runs together took 247 ms.
+
+The three files from `npm run prepare:readers` also matched the
+exercised reader and observer pages byte for byte after a local
+ZIP round trip. No observation files were included.
+
 ## Who picked up the check?
 
 Open the [invitation review](../acceptance.md#who-picked-up-the-check)

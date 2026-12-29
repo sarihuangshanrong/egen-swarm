@@ -1339,6 +1339,41 @@ fixed wording. The first three examples use generated writing. The
 last two show Ren's choices and a synthetic archive. A and B follow
 the original record order regardless of which test was available.
 
+#### Reviewing one invitation outcome
+
+Use this instead of the nine-example session when the first thing
+you want to measure is a reader's understanding of an invitation.
+Each person sees one state. The [walkthrough](#pausing-before-a-retest)
+contains the other outcomes, so save it for the debrief.
+
+Run `npm run prepare:readers` and keep the three HTML files together.
+Open `observer.html` privately in Chrome. Set the language, then
+choose a link under **Start a single 30-second review**. Only show
+the reader the new tab. They should see **Open example 1 / 1**.
+Alternatively open a direct address on either local server. For
+Chinese replace `en` with `zh`. The number stays the same.
+
+| Address | Observer's guide |
+| --- | --- |
+| `/review#en-sample-1` | Mira challenged Jules's claim after an offline first launch failed. The result survived a lost reply. The requester paused before asking either agent about a retest. The retest has used no model requests. |
+| `/review#en-sample-2` | The requester invited both agents. Jules volunteered and received separate approval. Only the new check ran. Setup required a connection. The revision was accepted locally and remains unpublished. |
+| `/review#en-sample-3` | Both were invited to test first use. Neither took it. No draft or browser result exists. Four model requests still have an estimated cost. |
+
+The first two openings show different moments in the same recording.
+The third uses a different room. Use a different first-time reader for
+each opening. Keep the titles and guide private. Ask the [same neutral
+question](#running-the-30-second-review) after reading and record the
+first explanation before helping. Mark an omitted detail separately
+from an invented result or an unsupported claim about a private choice.
+
+A single observation uses `egen.reader-sample.v1`. Open single and
+nine-example exports together in the new observer or CLI. Earlier
+observers may reject the new format. A single observation is complete
+in one row. It leaves no outstanding examples. Repeated saves of it
+count once. The [same timing and hint checks](#running-the-30-second-review)
+apply to each opening independently. A slot cannot be reused for
+another opening or format. See [local verification](evidence/README.md#can-a-reader-see-only-one-invitation-outcome).
+
 #### What a first-time requester should be able to explain
 
 Give the reader 30 seconds on a phone or desktop, without a walkthrough.

@@ -1445,7 +1445,19 @@ Retest Two [clean source exports](evidence/README.md#can-a-clean-installation-re
 
 Gap A requested pause does not reproduce the earlier spontaneous wait. These rooms use one Mac and automated signers. Independent operators, unaided readers and the priced Jev comparison remain outstanding.
 
-Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed All six new addresses opened a walkthrough at 1378bae. The timed sequence started with the same writer every time. Seeing the other outcomes first could influence the reader's explanation.
+
+Decision Let the observer choose [one example](acceptance.md#reviewing-one-invitation-outcome) privately. Keep the pause, separately approved retest and unanswered first check in distinct sessions. Preserve the nine-example exports. Use a fresh reader per opening.
+
+Retest All three openings worked offline in both languages. At 320 px the third link and the reason for the objection were initially below the fold. The [revised summaries](evidence/README.md#can-a-reader-see-only-one-invitation-outcome) showed the first failure and challenger above the fold in both applicable cases. The two local services each served six direct links. Node 22.19.0 passed seven observer checks and six focused browser checks.
+
+Retest Mixing three single examples and their duplicates with a prior full session and its early save produced four sessions and twelve attempts. [Earlier groups](evidence/README.md#do-older-sessions-still-count-correctly) stayed identical. A changed hint for an existing slot invalidated the batch.
+
+Retest Full acceptance on Node 26.15.0 passed 538 offline, 41 command and 71 browser tests in 266,002 ms without skips or cancellations. The reverse-order device control also passed. The first timeout remains unexplained.
+
+Gap These reading observations were scripted. There are no independent reader results or independent owner runs. The earlier spontaneous wait and the priced Jev comparison remain open.
+
+Next Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

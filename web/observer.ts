@@ -37,7 +37,27 @@ function paint() {
   el("guide").hidden = el("privacy").hidden = !!report;
   summary.replaceChildren();
   sessions.replaceChildren();
-  if (!report) return;
+  const { names, criteria, standard, samples } = readerCriteria(tr);
+  const openings = el("openings");
+  openings.replaceChildren();
+  if (!report) {
+    if (state !== "idle") return;
+    add(openings, "h2", tr("Start a single 30-second review", "发起一次 30 秒单题验收"));
+    add(openings, "p", tr("Choose privately. Show only the new tab to a first-time reader. Use a different person for each example.",
+      "请观察者单独选题，只向首次参与者展示新标签页。每题请换一位读者。"));
+    const links = add(openings, "div");
+    samples.forEach((id, index) => {
+      const lang = zh ? "zh" : "en";
+      const link = document.createElement("a");
+      link.href = "reader-" + lang + ".html#" + lang + "-sample-" + (index + 1);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      add(link, "small", tr("Example ", "单题 ") + (index + 1));
+      add(link, "b", names[readerCases.indexOf(id)]);
+      links.append(link);
+    });
+    return;
+  }
   const totals = add(summary, "div", "", "totals");
   for (const [count, label] of [[report.slots, tr("Sessions", "记录轮次")], [report.attempts, tr("Examples recorded", "已记录题次")],
     [report.incorrect, tr("Mistaken points", "误解项")], [report.missing, tr("Omitted points", "遗漏项")]] as const) {
@@ -50,7 +70,7 @@ function paint() {
     report.interrupted + tr(" interrupted", " 题中断")].join(" · "));
   add(summary, "p", tr("Counts include hints and interruptions. Sessions cannot establish distinct readers or independent comprehension.",
     "统计保留提示和中断。记录轮次不能证明参与人数或独立理解程度。"));
-  const { names, criteria } = readerCriteria(tr);
+
   const firstMistakes = report.groups.flatMap(g => g.points.filter(point => point.firstInSession)
     .map(point => ({ g, point }))).sort((a, b) => b.point.firstInSession - a.point.firstInSession);
   if (firstMistakes.length) {
@@ -80,7 +100,7 @@ function paint() {
     const first = g.firstReading;
     if (first) {
       const box = add(sessions, "section", "", "firstReading");
-      add(box, "strong", tr("First example without hints", "无提示初读"));
+      add(box, "strong", names[i] + " · " + tr("First example without hints", "无提示初读"));
       add(box, "p", tr("Included " + first.attempts + " of " + g.attempts
         + " first readings. Each took at most 30 seconds without interruption. All observations remain below.",
         "共 " + g.attempts + " 份首题记录，纳入 " + first.attempts + " 份。只看阅读未中断且用时不超过 30 秒的记录。下方保留全部记录。"));
@@ -91,7 +111,8 @@ function paint() {
       }
     }
     const panel = add(sessions, "details");
-    const title = add(panel, "summary", (i + 1) + " · " + names[i]);
+    const label = i < standard.length ? String(i + 1) : tr("Single ", "单题 ") + (samples.indexOf(g.case) + 1);
+    const title = add(panel, "summary", label + " · " + names[i]);
     const errors = g.points.reduce((sum, p) => sum + p.incorrect, 0);
     const omissions = g.points.reduce((sum, p) => sum + p.missing, 0);
     add(title, "span", [g.attempts + tr(" recorded", " 次记录"), errors + tr(" mistaken", " 项误解"),
