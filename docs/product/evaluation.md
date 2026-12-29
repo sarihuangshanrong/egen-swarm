@@ -3712,3 +3712,13 @@ and integration tests, 41 CLI cases, 43 browser cases and four
 previous host controls. Compare the extracts with Git, the earlier
 two-packet CLI output and each other. Repeat the requester exercise
 separately and keep real and scripted observations distinct.
+
+Open the reader during a pending first check in each enrollment
+order. Keep the live approval window, use generated keys and fixed
+rules and do not start inference. Within 30 seconds per room,
+inspecting a separate example must leave the same request, no room
+command and zero launches. Then explicitly deny one room and approve
+the other through acceptance. Load each actual download in its own
+reader and check the recorded order, price, checks and disputed
+receipt against the room. Fail on any new external request, extra
+launch or leakage of a key, code or room credential to that tab.

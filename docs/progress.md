@@ -1063,7 +1063,13 @@ Retest [Offline browser checks](evidence/README.md#can-a-requester-check-the-rec
 
 Gap A recorded review is a claim by the reviewer. Independent provisioning, live pricing, equal quality, verified Jev access and the original requester's decision remain outstanding. The no-inference plan still reports a one-request shortfall for the smallest Jev comparison.
 
-Next Reproduce the browser review on both offline archives. Check that the earlier CLI result still matches and that the requester can use the reader without modifying an active room.
+Retest [Active-room inspection](evidence/README.md#inspecting-a-record-while-a-decision-is-pending) left both requests untouched. The actual downloads retained a denial and a disputed delivery in opposite enrollment orders.
+
+Observed The first minimum-runtime archive failed during acceptance. The verifier withheld the child output, leaving the case unidentified.
+
+Retest [Both offline archives](evidence/README.md#can-the-review-tab-be-reproduced-offline) matched after a clean Node 22 diagnostic pass and an unchanged retry. Each passed 568 acceptance and four rollback checks. CLI output matched the earlier revision byte for byte.
+
+Next Exercise failed release checks with synthetic output containing private fields. Identify the failing suite and case without copying raw output or private data into the archive. Keep the initial failed run visible, the 300-second limit unchanged and both live reviews outstanding.
 
 ## Stage 7 · Continuity
 

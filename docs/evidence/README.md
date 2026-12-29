@@ -5786,3 +5786,50 @@ layouts reported zero unexpected requests or script errors, no
 room action and no local or session storage entries. These probes
 executed no new checks, deliveries, model calls or operator reviews.
 The constructed review and charge are schema controls only.
+
+### Inspecting a record while a decision is pending
+
+**2026-12-29 · Local fixed rules and temporary signing keys.**
+Two generated pairs opened the reader while the first check was
+waiting. In both cases the exact request remained pending. Opening,
+inspecting and clearing the example added zero room commands or
+launches. The reader had no opener, received no keys or instructions
+from the room and sent no requests after loading. Separate HTTP checks
+returned 200 for the requester reader and 403 for that path on both
+device services.
+
+| First member | Explicit action after inspection | Room and review (ms) | Launches | Missing checks | Verified | Disputes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Mira | Deny first check | 1,099 | 0 | 2 | 0 | 0 |
+| Jules | Approve both, accept v2, dispute one receipt | 1,817 | 2 | 0 | 1 | 1 |
+
+The actual downloads reopened in their original tabs and showed
+the corresponding column, denial or dispute. Both reported USD 0
+under fixed rules, giving USD 0 model cost for the one verified
+delivery. This is a synthetic case on one Mac. A signed dispute
+does not demonstrate its resolution or an independent human review.
+
+## Can the review tab be reproduced offline?
+
+**2026-12-29 · macOS arm64, revision `3a24d59`.** The first
+Node 22 archive failed during acceptance. Its wrapper identified
+only the command and did not retain child output. A separate fresh
+export with a temporary home and offline install passed 484 unit
+and integration, 41 CLI and 43 browser cases. Its three test
+summaries took 36,754, 6,410 and 153,216 ms. An unchanged retry
+of the archive completed. The first failure remains unexplained.
+
+| Successful archive | Offline install (ms) | Acceptance (ms) | Prior host checks (ms) |
+| --- | ---: | ---: | ---: |
+| Node 26.15.0 | 1,651 | 204,654 | 423 |
+| Node 22.19.0 retry | 1,606 | 197,285 | 405 |
+
+Both successful runs passed 568 acceptance cases within 300 seconds
+and all four rollback controls. Neither skipped tests. Both matched
+Git across 431 files and a fresh export byte for byte, SHA-256
+`105114233e1c430734cf49f18758ba7da3e91b80ae273297cd4ab48b56dcf9bd`.
+Comparing the original rules and device sets from both extracts
+reproduced the [previous CLI output](#can-the-discovery-revision-be-reproduced-offline),
+SHA-256 `64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
+No archive was published. Neither the example sets nor the browser
+checks demonstrate verified independent owners or live savings.

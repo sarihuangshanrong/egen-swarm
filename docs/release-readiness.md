@@ -56,6 +56,10 @@ and continuity evidence before a release decision.
   exercise review](acceptance.md#reviewing-the-owner-exercise) checks
   the reported outcomes in both orders. Mixed sets show separate
   configuration costs alongside the overall total. The
+  [requester reader](acceptance.md#checking-saved-outcomes-in-the-browser)
+  inspects selected outcomes and review packets locally in a separate
+  tab. No new room, approval or network connection is required after
+  the reader loads. The
   [case comparison](acceptance.md#comparing-owner-cases) identifies missing
   and repeated cases by configuration and enrollment order. It flags
   [equivalent sets](evidence/README.md#can-reordered-records-count-as-another-exercise)
@@ -87,18 +91,22 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [discovery checkpoint](evidence/README.md#can-the-discovery-revision-be-reproduced-offline)
-at `c80f1df` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [browser review checkpoint](evidence/README.md#can-the-review-tab-be-reproduced-offline)
+at `3a24d59` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 427 files and matched byte for
+dependencies. The archives contained 431 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 484/484 | 41/41 | 41/41 | 4/4 |
-| 26.15.0 | 11.21.3 | 484/484 | 41/41 | 41/41 | 4/4 |
+| 22.19.0 | 10.9.3 | 484/484 | 41/41 | 43/43 | 4/4 |
+| 26.15.0 | 11.21.3 | 484/484 | 41/41 | 43/43 | 4/4 |
+
+The first Node 22 archive failed during acceptance without identifying
+the failing case. A separate clean acceptance run and a fresh archive
+passed on the same revision. The initial cause remains unknown.
 
 Run `npm ci --ignore-scripts` and `npm run accept` from a clean directory.
 The separate Git-backed upgrade test needs the earlier revision in Git
@@ -116,7 +124,7 @@ A skipped platform test leaves that configuration unverified.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The minimum runtime finished with 103,841 ms to spare.
+The successful minimum runtime check finished with 102,715 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed
