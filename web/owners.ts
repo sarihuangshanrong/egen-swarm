@@ -995,6 +995,7 @@ function requester() {
     const message = {
       "check-expired": say("The check approval expired.", "单次检查的授权已超时。"),
       "unexpected-observation": say("Chrome returned an unexpected result.", "Chrome 返回的检查结果与预期不符。"),
+      "check-timeout": say("The room waited 30 seconds without a confirmed browser result.", "房间等待了 30 秒，仍未收到可确认的浏览器结果。"),
       "check-interrupted": say("A browser check was interrupted.", "浏览器检查已中断。"),
       "member-interrupted": say("An agent could not complete its turn.", "有智能体未能完成本轮操作。"),
       "room-error": say("The room could not continue.", "房间无法继续运行。"),

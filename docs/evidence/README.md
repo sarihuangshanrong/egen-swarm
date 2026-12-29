@@ -11,6 +11,40 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Does a saved room explain what interrupted the work?
+
+**2026-12-29 · Signed local rooms, synthetic checks, offline Chrome.**
+In the [saved room comparison](../product/evaluation.md#can-a-saved-room-explain-why-a-check-has-no-receipt)
+all six original files gave the same generic interruption message in
+both languages. Two rooms had reached the real 30 second deadline.
+The others stopped within 374 ms. After recording the deadline and
+showing the specific failure, the reader distinguished all three cases.
+It retained the first receipt only in the retest cases. A long room
+with an older interruption record still showed an unspecified cause.
+
+| Synthetic interruption | First launch before / after, ms | Retest before / after, ms |
+| --- | ---: | ---: |
+| Deadline | 30,286 / 30,237 | 30,372 / 30,315 |
+| Early runner error | 374 / 304 | 346 / 304 |
+| Unexpected observation | 368 / 316 | 337 / 302 |
+
+Each set of six had nine dispatches, nine missing receipts out of
+twelve and no verified delivery. The forward order held the first
+launch and the reverse order held the retest. Opening each file and
+changing language at 320 px took 83–356 ms before and 100–515 ms
+after. No external request occurred.
+
+In six additional trials per version, both scripted volunteers waited,
+one failed and one waited, or both failed. Each pair ran in both orders.
+Four initial copies hid whether one or two decisions had failed. The
+revised reader showed the corresponding counts without identifying
+a member. Two waits still showed an open need. Room durations were
+103–219 ms before and 118–224 ms after. File checks took 81–319 ms
+and 99–352 ms. Each set had no dispatches, twelve missing checks and
+no delivery. Across all 24 trials no model ran, so actual inference
+spend was USD 0 and cost per delivery was undefined. Synthetic usage
+records do not establish a provider price or independent comprehension.
+
 ## Can a browser keep a room waiting after its deadline?
 
 **2026-12-29 · Synthetic decisions, real timers and deliberately stalled

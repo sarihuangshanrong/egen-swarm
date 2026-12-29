@@ -1097,6 +1097,18 @@ Compare the following checkpoints with the original public history.
 | After withdrawal | Preserve the earlier contributions and recorded checks. A stopped room cannot accept the draft. |
 | After local acceptance | Distinguish requester acceptance, any owner dispute and the absence of publication. |
 
+If the saved work shows an unresolved check, compare the reason below
+the draft with the check that actually started. A 30 second timeout
+applies after dispatch. An expired approval does not establish that a
+test started. Unexpected observations cannot justify a revision. Old
+files reporting only an interruption give no more specific cause, even
+when the entire room lasted several minutes. Older readers may reject
+the new `check-timeout` value in JSON. Use the current reader or the
+standalone HTML that accompanied the new report.
+
+When a decision did not complete, compare failed and cancelled attempts.
+The totals alone cannot tell you which participant chose to wait.
+
 An automated test of these cases is in the [requester browser suite](../test/e2e/owners-web.test.ts).
 See [the offline results](evidence/README.md#does-the-saved-room-show-unfinished-work).
 The fixed exercise captions describe public events. The [separate

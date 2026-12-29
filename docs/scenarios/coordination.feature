@@ -1323,3 +1323,20 @@ Feature: Finding work and keeping commitments without a lead
     Then the running row names the member and task from the approval
     When a disposable desk check times out without a receipt
     Then a new claim needs fresh approval even if the same member volunteers
+
+  @ES-07 @ES-09 @ES-20 @ES-21
+  Scenario: A requester opens an interrupted collaboration offline
+    Given the first check has a receipt and the second has started
+    When the saved room records that the second check timed out
+    Then both languages name the checker and the 30 second wait
+    And the first receipt remains visible without a result for the retest
+    And an expired approval cannot count as a dispatched timeout
+    And an unexplained interruption stays unexplained even in a long room
+    And an unexpected observation cannot support the draft
+
+  @ES-09 @ES-21
+  Scenario: A missing decision does not establish a preference
+    Given an incomplete room has only aggregate decision counts
+    When the requester views the saved explanation
+    Then failed and cancelled attempts appear separately
+    And the reader cannot infer a particular agent declined to help

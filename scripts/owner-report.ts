@@ -4,7 +4,7 @@ import { runs, type Check } from "../src/sandbox.ts";
 import type { ownerChoices } from "./owner-choices.ts";
 
 export type Phase = "enroll" | "check" | "review" | "accepted" | "stopped" | "idle" | "failed";
-export type Failure = "check-expired" | "unexpected-observation" | "check-interrupted" | "member-interrupted" | "room-error";
+export type Failure = "check-expired" | "check-timeout" | "unexpected-observation" | "check-interrupted" | "member-interrupted" | "room-error";
 export type Origin = "scripted" | "automated-gateway" | "local";
 export type Exercise = {
   order: "forward" | "reverse" | null;

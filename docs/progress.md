@@ -1313,6 +1313,14 @@ Retest The [deadline comparison](evidence/README.md#can-a-browser-keep-a-room-wa
 
 Gap The cause of the earlier Chrome stall remains unknown. A caller timeout cannot guarantee that a process has already exited. Independent operators, first-time readers and comparable Jev results remain outstanding.
 
+Observed All six saved failures in [the offline comparison](evidence/README.md#does-a-saved-room-explain-what-interrupted-the-work) looked identical. Four other files hid whether one or both decision attempts failed.
+
+Decision Record the room's check deadline separately from early browser failures. Show the recorded reason and distinguish failed and cancelled decisions without inferring individual preferences.
+
+Retest All twelve new files kept the expected distinctions in both languages with no external requests. The offline and command-line suites passed 556 tests. Both saved evidence browser tests and the signed withdrawal and snapshot flow passed.
+
+Gap Older records cannot reveal a missing reason. Use an updated reader for new timeout JSON. Scripted decisions and browser assertions cannot replace independent operators or first-time readers. The Jev comparison remains open.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

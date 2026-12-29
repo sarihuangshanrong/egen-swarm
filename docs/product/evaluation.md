@@ -4566,3 +4566,25 @@ Compare the member and task on the approval with the active row.
 Fail if the row loses the checker, suggests a result before Chrome
 returns or hides the first receipt during the second run. Both
 receipts must still lead to a reviewable draft. Use scripted offers.
+
+## Can a saved room explain why a check has no receipt?
+
+Use the previous saved HTML as baseline. In both enrollment orders
+interrupt the first check or the retest. Compare a runner held past
+the real 30 second timer with an immediate error and an unexpected
+observation. Give each room 40 seconds. Open each saved report in an
+offline browser in both languages within nine seconds per file. The
+reader should see the recorded cause, checker, missing result and any
+earlier receipt. Fail on an invented cause, identical explanations for
+different recorded failures, a new action, or a network request.
+Never infer timeout from elapsed room time. Keep old reports readable
+and distinguish expiry before approval. Count all attempts, missing
+receipts, elapsed time, deliveries and inference charges. Use temporary
+keys, simulated runners, real signed rooms and no model.
+
+For a second control, change only the scripted draft responses.
+Use two waits, one failure with a wait, and two failures. Reverse
+enrollment and keep the same offline checks, time and privacy bounds.
+Show the count of incomplete decisions without assigning a failure to
+a particular member from aggregate data. A missing response cannot
+establish a voluntary wait. No browser check should launch.

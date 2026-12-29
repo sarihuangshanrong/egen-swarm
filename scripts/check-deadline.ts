@@ -2,6 +2,7 @@ import type { Check } from "../src/sandbox.ts";
 import type { BrowserCheck, BrowserResult } from "./desk-browser.ts";
 
 export const checkDeadlineMs = 30_000;
+export class CheckDeadlineExceeded extends Error {}
 
 // The signal tells a runner to stop. It cannot force a pending browser
 // operation to settle, so the caller must also stop waiting independently.
@@ -19,7 +20,7 @@ export async function runBrowserCheck(run: BrowserCheck, scope: Check, signal: A
   try {
     const observation = await result;
     signal.throwIfAborted();
-    if (performance.now() - start >= checkDeadlineMs) throw new Error("Check deadline exceeded");
+    if (performance.now() - start >= checkDeadlineMs) throw new CheckDeadlineExceeded("Check deadline exceeded");
     return observation;
   } finally {
     signal.removeEventListener("abort", cancel!);

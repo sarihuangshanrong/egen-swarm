@@ -592,7 +592,9 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         const history = host.locator("#main .decision");
         assert.match(await history.innerText(), /Mira.*Jules.*No confirmed result/s);
         assert.doesNotMatch(await history.innerText(), /run\/42|run\/43|v2/);
-        await (await snapshot("failed", /Jules.*No confirmed result/s)).close();
+        const copy = await snapshot("failed", /Jules.*No confirmed result.*Chrome returned an unexpected result/s);
+        assert.match(await copy.innerText(".savedWork .blocked"), /与预期不符/);
+        await copy.close();
         assert.equal(report.failure, "unexpected-observation");
         assert.equal(report.withdrawals, 0);
         assert.equal(report.checks.clean.unresolved, true);
@@ -1176,6 +1178,18 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       contributors: { draft: 1, clean: 1, challenge: 0, workaround: 0 },
       verifiedDeliveries: 0, inference: { ...disputed.inference, usdPerVerifiedDelivery: null } };
     const work = first.locator(".savedWork");
+    await pick(sample(0, 0));
+    assert.match(await work.innerText(), /Cancelled 1|取消 1/);
+    for (const count of [0, 1, 2]) {
+      await pick({ ...sample(2 - count, 0), phase: count ? "failed" : "idle", withdrawals: 0,
+        draft: { version: null, accepted: false, challenged: false, supported: false },
+        decisions: { ...gateway.decisions, failed: count, cancelled: 0 } });
+      const note = await work.locator(".blocked").innerText();
+      if (count) {
+        assert.ok(note.includes("Failed " + count) || note.includes("失败 " + count));
+        assert.doesNotMatch(note, /No one volunteered|无人认领|Mira|Jules/);
+      } else assert.match(note, /No one volunteered|无人认领/);
+    }
     await pick(waiting);
     assert.match(await work.innerText(), /Awaiting requester review at export|保存时待请求人验收/);
     assert.deepEqual(await work.locator(".credit b").allTextContents(), ["Jules", "Jules", "Mira", "Mira", "Jules"]);
@@ -1191,6 +1205,18 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.doesNotMatch(await work.innerText(), /run\/43|v2|Accepted locally|已在本机验收/);
     assert.deepEqual(await work.locator(".credit b").allTextContents(), ["Jules", "Jules", "Mira", "Mira"]);
     assert.ok(await fits());
+    assert.match(await work.innerText(), /cause was not recorded|没有具体原因/);
+    const timeout = { ...interrupted, elapsedMs: 41_000, failure: "check-timeout" };
+    await pick(timeout);
+    assert.match(await work.innerText(), /run\/42.*Mira.*(30 seconds|30 秒)/s);
+    assert.doesNotMatch(await work.innerText(), /run\/43|v2|expired|过期/);
+    assert.ok(await fits());
+    await pick({ ...timeout, failure: "check-interrupted" });
+    assert.doesNotMatch(await work.innerText(), /30 seconds|30 秒/);
+    await pick({ ...timeout, failure: "unexpected-observation" });
+    assert.match(await work.innerText(), /unexpected result|与预期不符/);
+    await pick({ ...timeout, checks: disputed.checks });
+    assert.equal(await page.locator(".savedWork").count(), 0);
     await pick({ ...interrupted, contributors: { ...interrupted.contributors, challenge: 1 } });
     assert.ok(await page.isHidden("#results"));
     assert.equal(await page.locator(".savedWork").count(), 0);

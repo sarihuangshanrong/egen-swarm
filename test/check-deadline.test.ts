@@ -5,6 +5,7 @@ import test from "node:test";
 import { chromium } from "playwright-core";
 import { runBrowserCheck } from "../scripts/check-deadline.ts";
 import { checkBrowser, type BrowserResult } from "../scripts/desk-browser.ts";
+import { summarizeOutcomes } from "../scripts/owner-observations.ts";
 import { ownerRoom } from "../scripts/owner-room.ts";
 import { owner } from "./fixtures/owner-field.ts";
 
@@ -124,11 +125,20 @@ for (const reverse of [false, true]) {
       await assert.rejects(pending, { name: "AbortError" });
       const before = room.report()!;
       assert.equal(room.rehearsalStatus().phase, "failed");
-      assert.equal(before.failure, "check-interrupted");
+      assert.equal(before.failure, "check-timeout");
       assert.equal(before.checks[scope].unresolved, true);
       assert.equal(before.checks.clean.observed, reverse ? "run/42" : null);
       assert.equal(before.checks.missing, reverse ? 1 : 2);
       assert.equal(before.verifiedDeliveries, 0);
+      const { summary, complete } = summarizeOutcomes([before]);
+      assert.equal(complete, false);
+      assert.equal(summary.invalid, 1);
+      assert.equal(summary.missingChecks, before.checks.missing);
+      assert.equal(summary.usdPerVerifiedDelivery, null);
+      for (const conflict of [{ phase: "check" }, { deniedCheck: scope }, { withdrawals: 1 },
+        { exercise: { ...before.exercise, expiredCheck: scope } }]) {
+        assert.throws(() => summarizeOutcomes([{ ...before, ...conflict }]), /Invalid owner outcome set/);
+      }
       held.release();
       await setImmediate();
       assert.deepEqual(room.report(), before);

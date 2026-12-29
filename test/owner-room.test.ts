@@ -579,7 +579,7 @@ for (const fault of ["Mira", "Jules", "second check", "room deadline"] as const)
       let now = Date.now();
       const room = await ownerRoom([a.pin, b.pin], async scope => {
         checks.push(scope);
-        if (scope === "workaround") throw new Error("private browser error");
+        if (scope === "workaround") throw new DOMException("private browser error", "TimeoutError");
         return "empty-offline";
       }, () => now, undefined, "scripted", (...args) => {
         const client = ownerClient(...args);

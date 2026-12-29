@@ -82,6 +82,7 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
   const list = append(panel, "ol");
   const failures = {
     "check-expired": tr("Approval expired", "检查授权已过期"),
+    "check-timeout": tr("No confirmed result within 30 seconds", "30 秒内未确认检查结果"),
     "check-interrupted": tr("Check interrupted", "检查中断"),
     "unexpected-observation": tr("Unexpected check result", "检查结果与预期不符"),
     "member-interrupted": tr("Member interrupted", "成员操作中断"),
@@ -143,14 +144,31 @@ function explain(parent: HTMLElement, trial: Trial) {
     if (trial.verifiedDeliveries || trial.phase === "review") return;
   }
   const blocked = append(parent, "div", "", "blocked");
+  const failure = trial.failure && {
+    "check-expired": tr("The approval window closed.", "授权已过期。"),
+    "check-timeout": tr("The room waited 30 seconds without a confirmed browser result.", "房间等待了 30 秒，仍未收到可确认的浏览器结果。"),
+    "check-interrupted": tr("The browser check was interrupted. The cause was not recorded.", "浏览器检查中断，记录中没有具体原因。"),
+    "unexpected-observation": tr("Chrome returned an unexpected result. It could not support the draft.", "Chrome 返回的结果与预期不符，不能作为文稿依据。"),
+    "member-interrupted": tr("An agent could not finish its turn.", "有智能体未能完成本轮操作。"),
+    "room-error": tr("The room could not continue.", "房间无法继续运行。"),
+  }[trial.failure];
   const reason = trial.deniedCheck ? tr("The owner declined the check.", "所有者拒绝了检查。")
     : trial.withdrawals ? tr("An owner withdrew permission.", "所有者撤回了授权。")
     : trial.exercise?.expiredCheck ? tr("The approval window closed.", "授权已过期。")
     : trial.phase === "check" ? tr("Awaiting separate approval at export.", "保存时仍在等待单次授权。")
-    : trial.phase === "failed" ? tr("The collaboration was interrupted.", "本次协作中断。")
+    : trial.phase === "failed" ? failure ?? tr("The collaboration was interrupted.", "本次协作中断。")
     : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
+  const { turns, failed, cancelled } = trial.decisions;
+  if (failed || cancelled) {
+    const counts = [tr("Decision attempts ", "决策尝试 ") + turns];
+    if (failed) counts.push(tr("Failed ", "失败 ") + failed);
+    if (cancelled) counts.push(tr("Cancelled ", "取消 ") + cancelled);
+    append(blocked, "p", counts.join(" · "));
+    append(blocked, "p", tr("An incomplete decision tells us nothing about whether an agent wanted to help.",
+      "决策未完成，无法据此判断智能体是否愿意接手。"));
+  }
   if (hasWork) return;
   const { clean, workaround } = trial.checks;
   append(blocked, "p", clean.unresolved || workaround.unresolved

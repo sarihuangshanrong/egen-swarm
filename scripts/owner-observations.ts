@@ -41,7 +41,7 @@ const exported = fields({
   contributors: fields({ draft: one(0, 1), clean: slot, challenge: slot, workaround: slot }),
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
-  failure: one("check-expired", "unexpected-observation", "check-interrupted", "member-interrupted", "room-error"),
+  failure: one("check-expired", "check-timeout", "unexpected-observation", "check-interrupted", "member-interrupted", "room-error"),
 });
 export const conditions = ["accepted", "recovered", "expired", "withdrawn", "denied"];
 const expected = ["forward", "reverse"].flatMap(order => conditions.map(c => order + "/" + c));
@@ -59,6 +59,9 @@ function valid(value: unknown): value is Outcome {
     || (workaround.started && !clean.observed) || (r.exercise!.order !== null) !== (r.enrolled === 2)
     || (r.exercise!.statusAfterClean && !clean.observed)
     || (r.reviews && (r.reviews.confirmed + r.reviews.disputed > 2 || !r.verifiedDeliveries))) return false;
+  if (r.failure === "check-timeout" && (r.phase !== "failed" || r.enrolled !== 2
+    || r.deniedCheck || r.withdrawals || r.exercise?.expiredCheck || r.exercise?.withdrawnCheck
+    || clean.started > 1 || workaround.started > 1 || !(clean.unresolved || workaround.unresolved))) return false;
   const delivered = r.phase === "accepted" && r.enrolled === 2 && !r.withdrawals && !r.deniedCheck && !r.failure
     && !missing && r.draft.version === 2 && r.draft.accepted && r.draft.challenged && r.draft.supported;
   if (r.draft.accepted !== delivered || (r.phase === "accepted" && !delivered)) return false;
