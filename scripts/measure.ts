@@ -11,7 +11,7 @@ import { routes } from "../src/magpie-routes.ts";
 import { defaultCompletionLimit, inspectRoute, MagpieError, magpieEngine } from "../src/magpie.ts";
 import { compareRelease, modelPriceMatches, reconcilePrices, summarize, usage } from "./metrics.ts";
 import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, directPrices, mixed } from "./mixed.ts";
-import { outcome, verifiedRelease, releaseDeadlineMs } from "./release-attention.ts";
+import { outcome, verifiedRelease, releaseDeadlineMs, releasePlan, releaseProtocol } from "./release-attention.ts";
 import { ownerExperiments, owners } from "./two-owners.ts";
 import { transfer } from "./transfer.ts";
 import { reviewTransfer, transferDeadline } from "./transfer-metrics.ts";
@@ -111,42 +111,36 @@ const started = new Date().toISOString();
 const deadlineMs = releaseDeadlineMs;
 async function delivery() {
   const rows = [];
-  matrix: for (const scenario of ["single", "open", "reminders"] as const) {
-    for (const reverse of [false, true]) {
-      const routes = option === "--paired" ? (["magpie", "jev"] as const) : (["magpie"] as const);
-      const modes = ["rules", ...routes] as const;
-      for (const mode of reverse ? [...modes].reverse() : modes) {
-        const caseId = scenario + (reverse ? "-reverse" : "-forward");
-        const receipts: Receipt[] = [];
-        const attention = { assessed: 0, missed: 0, uncertain: 0 };
-        const order = reverse ? ["Sol", "Ren", "Jules", "Mira", "Kai"] : undefined;
-        const start = performance.now();
-        let result: SimulationReport;
-        try {
-          result = await simulate({ scenario, mode, provider, maxOutputTokens, reasoningEffort, jevKey, receipts, order, attention });
-        } catch (error) {
-          if (!(error instanceof MagpieError)) throw error;
-          console.error(error.message);
-          // Keep earlier trials and actual attempts if the gateway disappears mid-matrix.
-          rows.push({ caseId, mode, verified: false, wallMs: Math.ceil(performance.now() - start),
-            executions: 0, receipts, attention, interrupted: true });
-          break matrix;
-        }
-        const wallMs = Math.ceil(performance.now() - start);
-        const interrupted = !!result.incompleteCalls || (mode === "jev" && !result.jevCalls)
-          || (mode === "magpie" && !result.piCalls);
-        const verified = !interrupted && verifiedRelease(outcome(result), scenario === "reminders", wallMs);
-        rows.push({ caseId, mode, verified, wallMs, executions: result.executions, receipts, attention,
-          ...(interrupted && { interrupted: true }) });
-        if (interrupted) break matrix;
-      }
+  for (const { scenario, reverse, mode, caseId } of releasePlan(option === "--paired")) {
+    const receipts: Receipt[] = [];
+    const attention = { assessed: 0, missed: 0, uncertain: 0 };
+    const order = reverse ? ["Sol", "Ren", "Jules", "Mira", "Kai"] : undefined;
+    const start = performance.now();
+    let result: SimulationReport;
+    try {
+      result = await simulate({ scenario, mode, provider, maxOutputTokens, reasoningEffort, jevKey, receipts, order, attention });
+    } catch (error) {
+      if (!(error instanceof MagpieError)) throw error;
+      console.error(error.message);
+      // Keep earlier trials and actual attempts if the gateway disappears mid-matrix.
+      rows.push({ caseId, mode, verified: false, wallMs: Math.ceil(performance.now() - start),
+        executions: 0, outcome: null, receipts, attention, interrupted: true });
+      break;
     }
+    const wallMs = Math.ceil(performance.now() - start);
+    const interrupted = !!result.incompleteCalls || (mode === "jev" && !result.jevCalls)
+      || (mode === "magpie" && !result.piCalls);
+    const recorded = outcome(result);
+    const verified = !interrupted && verifiedRelease(recorded, scenario === "reminders", wallMs);
+    rows.push({ caseId, mode, verified, wallMs, executions: result.executions, outcome: recorded, receipts, attention,
+      ...(interrupted && { interrupted: true }) });
+    if (interrupted) break;
   }
   const { prices, meter } = await reconcile(rows.flatMap(r => r.receipts));
   const trials = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, prices, jevUsd) }));
   const group = (mode: string) => trials.filter(r => r.mode === mode);
   return {
-    meter, deadlineMs, ...tariff, rules: summarize(group("rules")),
+    releaseProtocol, meter, deadlineMs, ...tariff, rules: summarize(group("rules")),
     magpie: summarize(group("magpie")), hybrid: group("jev").length ? summarize(group("jev")) : null,
     comparison: compareRelease(group("rules"), group("magpie"), group("jev"), jevUsd), trials,
   };

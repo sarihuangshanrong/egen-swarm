@@ -183,6 +183,15 @@ Feature: Finding work and keeping commitments without a lead
     Then the original input must reproduce each local decision
     And an actual lookup failure still counts as an attempt with no verified answer
 
+  @ES-03 @ES-09 @ES-21
+  Scenario: A release price retains the evidence for each delivery
+    Given the first draft was challenged and the second cites both completed runs
+    When a reviewer checks the release comparison in its original order
+    Then each verified attempt records the challenge, both executions and final review
+    And a missing challenge or an extra route invalidates the comparison even at the same price
+    And the last interrupted attempt stays visible without credit for a delivery
+    And an older summary alone cannot qualify a route for Stage 6
+
   @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners

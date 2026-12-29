@@ -1467,6 +1467,22 @@ Retest Node 26.15.0 passed 538 offline, 41 command and 73 browser tests with no 
 
 Gap None of the packet checks establishes distinct operators, independently observed choices, actual charges or unaided reader comprehension. Device prices remain unknown to the requester. The spontaneous retest gap and priced Jev comparison still need separate evidence.
 
+Observed The old price reviewer accepted [four altered releases](evidence/README.md#can-a-reviewer-reproduce-a-release-verdict), including one where a draft lost its only objection.
+
+Decision Preserve each release outcome and validate the attempted sequence before grouping by route. Recompute the verdict even for failed deliveries. Keep historical summaries available without counting them toward the priced Stage 6 comparison.
+
+Retest The reviewer rejected all four changes and read all six simulated interruption cases. The first live ZCode report with outcomes reproduced all twelve verdicts. Rules and Pi each verified six deliveries with zero missed wakes. Magpie matched all 16 Pi requests at an estimated USD 0.000448 in total.
+
+Observed On Node 22.19.0 the first deadline test rejected an invalid success at 30,001 ms but reported a generic assertion before identifying the case.
+
+Decision Keep the old deadline check for historical records only. Use the case and route in verdict errors for new reports.
+
+Retest All 36 focused checks passed on Node 22.19.0, including acceptance at 30,000 ms, rejection of a claimed success one millisecond later and retention of an honest late failure.
+
+Retest All 84 individual changes to the recorded outcomes or deadline were rejected offline. Full acceptance on Node 26.15.0 passed 540 offline, 41 command and 73 browser tests in 267,568 ms with no skips or cancellations.
+
+Gap Automated acceptance cannot establish independent operation or unaided reader comprehension. The earlier spontaneous retest gap and the matched Jev release and mixed comparisons remain open.
+
 Next Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

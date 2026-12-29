@@ -967,6 +967,65 @@ wrapper processes on one Mac with disposable profiles. The harness
 still supplied both owner keys and decisions. No real operator,
 customer session or live model comparison is represented.
 
+## Can a reviewer reproduce a release verdict?
+
+**What changed for Ada?** In the offline example, Kai wrote
+“The app works offline.” Mira tried first use with an empty cache
+and saw it fail (`run/42`). Jules checked a different condition.
+Offline use worked after setup (`run/43`). Kai rewrote the claim
+as “After the initial online setup, you can use the app offline.”
+Ada accepted that narrower sentence. Nothing was published.
+
+Replay the example with `npm run demo -- single --rules`. Add
+`--reverse` and Sol writes while Ren challenges. Jules still
+checks the workaround. These two local replays illustrate the
+fixture. The price report stores outcomes without a transcript.
+
+**2026-12-29 · Synthetic release tasks with live ZCode inference.**
+ZCode decided when a member should intervene. Local logic supplied
+the actions and text, and a simulated sandbox supplied the checks.
+The [recorded attempts](2026-12-29-release-outcomes-zcode.json)
+cover three scenarios in both orders on each route. All twelve
+verdicts could be recalculated under the [declared protocol](../product/evaluation.md#can-a-reviewer-reproduce-a-verified-delivery-from-the-cost-report).
+In each, one challenge led to a revised draft. Two dispatches
+produced two executions. The automated requester accepted version
+two citing both runs. Only the four reminder attempts used a nudge.
+
+| Route | Verified by 30 s | Missed wakes | Mean / p95 ms | Estimated model USD per verified delivery |
+| --- | ---: | ---: | ---: | ---: |
+| Rules | 6/6 | 0/16 | 4 / 5 | 0 |
+| Magpie ZCode GLM-5.3-Flash | 6/6 | 0/16 | 1,485 / 2,121 | 0.00007467 |
+
+One Magpie usage export matched all 16 requests, totaling an
+estimated USD 0.000448. The [earlier retest](2026-12-29-baseline-zcode-retest.json)
+also recorded six successful Pi deliveries and zero missed wakes.
+Its report lacks the outcomes needed for this new check. This small
+sample establishes neither a model advantage nor an invoiced price.
+No Jev request or independent operator was involved.
+
+**Offline counterexamples.** At `46e4771`, an 18-attempt fixture
+with 48 simulated requests produced 18 verified deliveries in 67 ms
+of cumulative trial time. The reviewer still accepted each altered
+copy with a missing challenge, absent source review, reversed order
+or extra unknown route. After the change the same control took
+56 ms, verified all 18 intact rows, missed zero wakes and rejected
+all four alterations. The fixture uses USD 0.002 per simulated Pi
+call and USD 0.001 per simulated Jev call. With every Jev decision
+escalating, estimated cost per delivery was USD 0.005333 for Pi and
+USD 0.008 for the combined route. These are test inputs only.
+
+A second offline pass applied seven independent changes to each
+of the twelve recorded attempts. Replacing the accepted version,
+clearing the review flag, removing a challenge, changing either
+execution or dispatch count, flipping the reminder count and moving
+the finish to 30,001 ms each caused rejection. All 84 copies failed
+in 11 ms of review time. The original still passed all twelve checks.
+No provider requests were sent during this pass.
+
+The check detects inconsistent reports. It cannot authenticate
+the events behind a consistent set of numbers. All three historical
+baseline summaries remain readable without retroactive verification.
+
 ## Can matched prices establish independent operation?
 
 **2026-12-28 · Automated controls.** A temporary matched-price

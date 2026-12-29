@@ -179,7 +179,7 @@ test("ZCode prices require a unique unswapped response on the exact selected rou
 });
 
 test("The six release pairs keep ZCode on direct Pi and every uncertain Jev escalation", async t => {
-  const { outcome, verifiedRelease } = await import("../scripts/release-attention.ts");
+  const { outcome, verifiedRelease, releaseProtocol } = await import("../scripts/release-attention.ts");
   const base = process.env.MAGPIE_BASE_URL;
   process.env.MAGPIE_BASE_URL = "http://127.0.0.1:12345/v1";
   t.after(() => {
@@ -217,7 +217,7 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
       const result = await simulate({ scenario, mode, provider: "zcode", order, receipts, attention, jevKey: "fixture" });
       const wallMs = Math.ceil(performance.now() - start);
       rows.push({ mode, caseId: scenario + (reverse ? "-reverse" : "-forward"), attention, receipts, wallMs,
-        executions: result.executions, verified: verifiedRelease(outcome(result), scenario === "reminders", wallMs) });
+        executions: result.executions, outcome: outcome(result), verified: verifiedRelease(outcome(result), scenario === "reminders", wallMs) });
     }
   }
   const csv = "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
@@ -258,9 +258,10 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
   const dir = mkdtempSync(join(tmpdir(), "egen-provider-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const common = { started: "fixture", inference: "live", model, jevUsdPerRequest: tariff };
-  writeFileSync(join(dir, "paired.json"), JSON.stringify({ ...common, experiment: "paired",
+  const paired = { ...common, experiment: "paired", releaseProtocol,
     deadlineMs: 30_000, rules: summarize(group("rules")), magpie: summarize(group("magpie")),
-    hybrid: summarize(group("jev")), comparison, trials }));
+    hybrid: summarize(group("jev")), comparison, trials };
+  writeFileSync(join(dir, "paired.json"), JSON.stringify(paired));
   const decisions = plan("paired").map(({ caseId, mode, expected, excerpt }) => {
     const pi: Receipt = { backend: "remote", completed: true };
     const classifier: Receipt = { backend: "jev", completed: true };
@@ -284,6 +285,10 @@ test("The six release pairs keep ZCode on direct Pi and every uncertain Jev esca
   const { copyFileSync } = await import("node:fs");
   copyFileSync(join(import.meta.dirname, "../docs/evidence/2026-12-28-owner-field.json"), join(dir, "operators.json"));
   assert.throws(() => check(model, "live"), /independent owner/);
+  writeFileSync(join(dir, "paired.json"), JSON.stringify({ ...paired, releaseProtocol: undefined,
+    trials: trials.map(({ outcome, ...row }) => row) }));
+  assert.doesNotThrow(() => evidence(dir, ""));
+  assert.throws(() => check(model, "live"), /Missing priced, matched/);
 });
 
 test("Gateway rechecks keep one export and cannot extend the price deadline", async () => {

@@ -5077,3 +5077,35 @@ must not add a POST, send a referrer, copy the original room or
 grant access to the opener. Choose the ten public OpenClaw
 recordings from the local example kit. The new tab must export
 the original trial basis offline. Close each temporary room.
+
+### Can a reviewer reproduce a verified delivery from the cost report?
+
+Use the six release cases in the recorded member order, with rules,
+Pi and Jev on the paired route and rules and Pi on the baseline.
+Use simulated providers and prices. Measure attempts, calls, elapsed
+time and verdicts. Keep the original summaries and prices fixed.
+Change a challenge count, remove final source review, exchange two
+attempts and append an unknown route separately. The reviewer should
+reject each change, retain an honest interrupted prefix for diagnosis
+and withhold Stage 6 credit for any summary without outcome evidence.
+Keep the three archived baseline reports readable. No paid calls or
+owner sessions enter this control.
+
+After those offline checks pass, collect the first baseline with
+recorded outcomes on the authorized Magpie ZCode GLM-5.3-Flash route.
+Use the same six cases, whole-record policy, 1,024 output token limit
+and no reasoning effort as the December 29 retest. Allow 30 seconds
+per delivery, at most 24 Pi calls and zero Jev calls. Expect all
+twelve verdicts to be reproducible, including any failures. Keep
+missing wakes, late deliveries and unmatched estimates visible.
+Stop on an incomplete request. Compare with the prior six Pi
+deliveries and zero missed wakes. This tests the report with live
+inference on synthetic inputs. Independent ownership and comparative
+pricing require separate observations.
+
+For each of the twelve recorded attempts, separately remove its
+challenge, clear the source review, replace the accepted version,
+change one execution count, change one dispatch count, flip the
+reminder count and exceed the deadline by one millisecond. Leave
+costs and totals alone. Expect all 84 altered copies to fail offline
+and the untouched original to pass, with no model calls.

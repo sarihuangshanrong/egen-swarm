@@ -28,7 +28,7 @@ import { priceSource, typesafe, validRate } from "./jev-pricing.ts";
 import { accuracy, modelPriceMatches, compareRelease, releaseGaps, replacementLimits, summarize, type Delivery } from "./metrics.ts";
 import { overlapResults } from "./overlap-metrics.ts";
 import { inspectionResults } from "./inspection-metrics.ts";
-import { coverageResults, releaseDeadlineMs } from "./release-attention.ts";
+import { coverageResults, releaseDeadlineMs, reviewRelease } from "./release-attention.ts";
 import { snapshotResults } from "./snapshot-transfer.ts";
 import { findingDeadlineMs, findingResults } from "./finding-metrics.ts";
 import { receiptDeadline, receiptResults } from "./receipt-metrics.ts";
@@ -652,20 +652,8 @@ export function evidence(root: string, roadmap: string) {
     }
     assert.ok(["paired", "baseline"].includes(data.experiment));
     const rows: Run[] = data.trials;
-    if (calibrated && data.experiment === "baseline") {
-      const order = ["single", "open", "reminders"].flatMap(name =>
-        ["forward", "reverse"].flatMap(direction =>
-          (direction === "forward" ? ["rules", "magpie"] : ["magpie", "rules"])
-            .map(mode => [name + "-" + direction, mode])));
-      assert.ok(rows.length && rows.length <= order.length);
-      for (const [i, row] of rows.entries()) {
-        assert.deepEqual([row.caseId, row.mode], order[i]);
-        if (row.verified) assert.ok(row.executions === 2 && row.wallMs <= data.deadlineMs && !row.incomplete);
-        if (row.mode === "rules") assert.equal(row.piCalls, 0);
-        else if (row.verified) assert.equal(row.piCalls, row.attention?.assessed);
-        if (row.incomplete) assert.equal(i, rows.length - 1);
-      }
-    }
+    const review = reviewRelease(rows, data.experiment === "paired", data.releaseProtocol);
+    if (calibrated && data.experiment === "baseline") assert.ok(rows.every(r => r.attention));
     const arm = (mode: string) => rows.filter(r => r.mode === mode);
     const matched = !releaseGaps(arm("rules"), arm("magpie"), arm("jev")).length;
     assert.deepEqual(summarize(arm("rules")), data.rules);
@@ -673,14 +661,15 @@ export function evidence(root: string, roadmap: string) {
     assert.deepEqual(arm("jev").length ? summarize(arm("jev")) : null, data.hybrid);
     assert.equal(data.deadlineMs, 30_000);
     assert.deepEqual(compareRelease(arm("rules"), arm("magpie"), arm("jev"), rate), data.comparison);
-    if (metered && comparisonRoute && matched && data.experiment === "paired" && validRate(rate)
+    if (review.complete && metered && comparisonRoute && matched && data.experiment === "paired" && validRate(rate)
       && rows.every(r => !r.incomplete && r.estimatedModelUsd !== null)
       && data.magpie.usdPerVerified > 0 && data.hybrid?.usdPerVerified > 0
       && data.comparison.reasons.every((reason: string) =>
         reason === "Lost verified delivery" || reason === "Additional missed wakes")
       && arm("jev").every(r => r.jevCalls > 0) && arm("magpie").every(r => r.piCalls > 0)) paired.add(comparisonRoute);
     const savings = data.comparison.estimatedModelSavingsPct;
-    console.log(file, "Pi verified", data.magpie.verified + "/" + data.magpie.attempted,
+    console.log(file, review.legacy ? "historical summary only" : review.checked + "/" + rows.length + " outcomes checked",
+      "· Pi verified", data.magpie.verified + "/" + data.magpie.attempted,
       "· estimated model USD per verified delivery", data.magpie.usdPerVerified?.toPrecision(4) ?? "unknown",
       "· Pi missed wakes", data.magpie.attention?.missed ?? "unknown",
       "· Jev route missed wakes", data.hybrid?.attention?.missed ?? "unknown",

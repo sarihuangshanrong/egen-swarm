@@ -80,6 +80,10 @@ for (const [experiment, fault, length, expected] of cases) {
       assert.equal(last.executions, 0);
       assert.equal(last.interrupted, true);
       assert.equal(last.attention.missed, fault === "late" ? 1 : 2);
+      const dir = mkdtempSync(join(tmpdir(), "egen-stopped-"));
+      t.after(() => rmSync(dir, { recursive: true, force: true }));
+      writeFileSync(join(dir, "paired.json"), JSON.stringify(report));
+      assert.doesNotThrow(() => evidence(dir, ""));
     } else {
       assert.equal(report.complete, false);
       assert.equal(last.actual, "uncertain");
@@ -321,4 +325,42 @@ test("Recalculate TypeSafe input estimates across the release, mixed and history
     assert.throws(() => evidence(dir, ""), /Invalid token estimate/);
     rmSync(path);
   }
+});
+
+test("ES-09: paired verdicts require the recorded challenge, final review and original attempt order", t => {
+  const dir = mkdtempSync(join(tmpdir(), "egen-outcomes-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const { report, calls } = runExperiment(t, "paired", "meter", [], 0, "immediate");
+  const rows = report.trials;
+  assert.equal(report.releaseProtocol, "release-outcomes-v1");
+  assert.equal(rows.length, 18);
+  assert.equal(calls.length, 48);
+  assert.deepEqual(rows[1].outcome, { executions: 2, accepted: 2, reviewed: true, dispatches: 2, challenges: 1, reminders: 0 });
+  assert.equal(rows[12].outcome.reminders, 1);
+  const check = (copy: typeof report) => {
+    writeFileSync(join(dir, "report.json"), JSON.stringify(copy));
+    evidence(dir, "");
+  };
+  check(report);
+  const mutations = [
+    { challenges: 0 }, { reviewed: false }, { dispatches: 1 }, { executions: 1 },
+    { accepted: 1 }, { reminders: 1 }, { reviewed: "true" }, { extra: "unexpected" },
+  ];
+  for (const patch of mutations) {
+    const copy = structuredClone(report);
+    Object.assign(copy.trials[1].outcome, patch);
+    assert.throws(() => check(copy), assert.AssertionError);
+  }
+  assert.throws(() => check({ ...report, trials: rows.toReversed() }), /release order/);
+  assert.throws(() => check({ ...report, trials: [...rows, { ...rows[0], mode: "unexpected" }] }), /attempt count/);
+  assert.throws(() => check({ ...report, trials: rows.slice(0, -1) }), /prefix/);
+  assert.throws(() => check({ ...report, releaseProtocol: "unknown" }), assert.AssertionError);
+  for (const patch of [{ interrupted: true }, { outcome: undefined }, { outcome: null }, { wallMs: 30001 }]) {
+    const copy = structuredClone(report);
+    Object.assign(copy.trials[1], patch);
+    assert.throws(() => check(copy), assert.AssertionError);
+  }
+  t.diagnostic(JSON.stringify({ attempts: rows.length, calls: calls.length,
+    verified: rows.filter((r: { verified: boolean }) => r.verified).length,
+    ms: rows.reduce((n: number, r: { wallMs: number }) => n + r.wallMs, 0) }));
 });

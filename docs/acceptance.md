@@ -2057,6 +2057,19 @@ For a full comparison use `--paired` and `--mixed` under separate
 authorization with matching model settings, policy and pricing.
 Keep the controls separate even if all deliveries succeed.
 
+For [release outcomes](evidence/README.md#can-a-reviewer-reproduce-a-release-verdict),
+run `npm run progress` and find the number of outcomes checked.
+Open the report and follow one case in both orders. In each verified
+row two dispatches led to two executions, one objection preceded
+version two, and Ada's final acceptance cited both run records.
+The `reviewed` flag records the actor and source check. Only the
+reminder cases allow one automatic reminder. A late delivery still
+counts as an attempt. A null outcome means the simulation could
+not return a result. Keep its receipts and stop there. Use
+`node --test test/release-attention.test.ts test/measurement-stop.test.ts`
+to exercise the deadline, interrupted reports and altered rows offline.
+Older reports retain their original totals without per-attempt review.
+
 Run `npm run measure -- --mixed-rules` for [one finding per private assessment](evidence/README.md#what-did-each-judgment-deliver).
 Check the exact cited answers separately from the correct decisions. Use
 `node --test test/decision-findings.test.ts` for timeouts, failed reads and

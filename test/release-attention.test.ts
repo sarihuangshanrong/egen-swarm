@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { simulate } from "../src/simulation.ts";
-import { coverageResults, outcome, verifiedRelease, type CoverageRow } from "../scripts/release-attention.ts";
+import { coverageResults, outcome, reviewRelease, verifiedRelease, type CoverageRow } from "../scripts/release-attention.ts";
 
 test("ES-03, ES-04: successful delivery can hide a miss without disclosing the assessment", async () => {
   for (const scriptedWait of [undefined, "first", "all"] as const) {
@@ -31,4 +31,22 @@ test("The scorer rejects lost assessment counts, late releases and missing stops
     Object.assign(copy.find(r => r.route === "first")!, patch);
     assert.ok(!coverageResults(copy).complete);
   }
+});
+
+test("ES-09: late deliveries and interrupted requests retain their distinct outcomes", () => {
+  const { trials, releaseProtocol } = JSON.parse(readFileSync("docs/evidence/2026-12-29-release-outcomes-zcode.json", "utf8"));
+  const review = () => reviewRelease(trials, false, releaseProtocol);
+  const pi = trials[1];
+  pi.wallMs = 30_000;
+  assert.equal(review().complete, true);
+  pi.wallMs++;
+  assert.throws(review, /verdict/);
+  pi.verified = false;
+  assert.deepEqual(review(), { legacy: false, checked: 12, complete: true });
+  trials.length = 2;
+  assert.throws(review, /prefix/);
+  Object.assign(pi, { outcome: null, interrupted: true, executions: 0, incomplete: 1 });
+  assert.deepEqual(review(), { legacy: false, checked: 1, complete: false });
+  pi.verified = true;
+  assert.throws(review, assert.AssertionError);
 });
