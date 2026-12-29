@@ -11,6 +11,60 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Does a slow draft decision erase a peer's offer?
+
+**2026-12-29 · One Mac, scripted decisions.** The [paired test](../product/evaluation.md#does-one-slow-candidate-erase-a-peers-offer)
+delayed the first member's draft offer. The second member offered
+immediately. Before correction the host waited past its 60 second
+deadline. The isolated client had already closed its decision window
+and refused the fallback wait. The room discarded both answers.
+Reversing enrollment reproduced the loss.
+
+Each row has two signed local rooms with simulated checks. Times
+include setup and end at acceptance or failure. The control returned
+an immediate wait from the first member.
+
+| Condition | Mira first / Jules first, ms | Simulated requests | Verified | Missing checks |
+| --- | ---: | ---: | ---: | ---: |
+| Original control | 620 / 583 | 8 | 2 | 0 |
+| Original, delayed | 64,789 / 65,600 | 4 | 0 | 4 |
+| Corrected control | 1,309 / 1,222 | 8 | 2 | 0 |
+| Corrected, delayed | 65,148 / 65,107 | 8 | 2 | 0 |
+| Repeat control | 4,591 / 3,850 | 8 | 2 | 0 |
+| Repeat, delayed through acceptance | 64,971 / 65,008 | 8 | 2 | 0 |
+
+In the first corrected run neither room had reached approval one
+second after the timeout signal. Both eventually completed. In the
+repeat the first approval was ready after 400 and 236 ms respectively.
+The delayed answers were withheld through acceptance. Neither changed
+the report on return. A new check decision and separate approval were
+still required. This result establishes no one-second response guarantee.
+
+### Installed clients with a delayed draft
+
+The [two outcome records](2026-12-29-delayed-draft.json) used installed
+OpenClaw and Hermes in separate temporary profiles, scripted local
+responses and actual Chrome. Each trial withheld one draft answer at
+the adapter boundary until after acceptance.
+
+| Delayed client | Writer | First approval ready, ms | Room to acceptance, ms | Verified checks |
+| --- | --- | ---: | ---: | ---: |
+| OpenClaw / Mira | Jules | 71,001 | 82,847 | 2 |
+| Hermes / Jules | Mira | 81,294 | 110,925 | 2 |
+
+Both rooms completed with one failed decision in four, no repeated
+checks and no missing receipts. The delayed member later volunteered
+to run the checks. Both saved pages originally hid the failed decision.
+After correction both showed it alongside local acceptance in Chinese
+and English, offline at 320 px. Aggregate counts cannot identify the
+delayed member. The client order above comes from the test harness.
+
+All fourteen rooms used scripted responses with no provider requests.
+Actual inference cost per delivery was USD 0 for rows with deliveries
+and undefined otherwise. The exported fixture prices remain unknown.
+Neither installed trial qualifies as a clean comparison case. The
+study still needs independent operators and unscripted decisions.
+
 ## Does a saved room explain what interrupted the work?
 
 **2026-12-29 · Signed local rooms, synthetic checks, offline Chrome.**

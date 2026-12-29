@@ -1340,3 +1340,15 @@ Feature: Finding work and keeping commitments without a lead
     When the requester views the saved explanation
     Then failed and cancelled attempts appear separately
     And the reader cannot infer a particular agent declined to help
+
+  @ES-06 @ES-07 @ES-09 @ES-19 @ES-21
+  Scenario: A slow draft decision does not erase a peer offer
+    Given two signed members may each consider the same draft
+    And the second member volunteers within its own decision window
+    When the first member's adapter stops responding past the deadline
+    Then only the second member can claim the draft from this round
+    And the first can still volunteer separately for each browser check
+    And each check needs its own approval before dispatch
+    And the late answer cannot change the writer or repeat a check
+    And an accepted copy still shows the failed decision and both receipts
+    And this room stays outside the clean comparison cases

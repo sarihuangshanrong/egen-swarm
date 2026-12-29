@@ -1321,6 +1321,14 @@ Retest All twelve new files kept the expected distinctions in both languages wit
 
 Gap Older records cannot reveal a missing reason. Use an updated reader for new timeout JSON. Scripted decisions and browser assertions cannot replace independent operators or first-time readers. The Jev comparison remains open.
 
+Observed A stalled draft reply erased the peer's timely offer in both enrollment orders. The client rejected a late fallback and the room reported a member interruption. The saved view hid failed decisions whenever the room succeeded.
+
+Decision Stop waiting at the host deadline and let the isolated client reject a late answer without losing the other offer. Count a failed opening once. Keep failed decisions in the visible record even when both checks and local acceptance succeed.
+
+Retest The [delayed draft study](evidence/README.md#does-a-slow-draft-decision-erase-a-peers-offer) retained the peer's offer and both receipts in each order. Two installed client runs with scripted responses and real Chrome also passed. Node 26 passed 558 offline and command-line tests, Node 22.19 passed 60 focused tests and both language views passed offline.
+
+Gap The first corrected pair took over one second from timeout to approval. A new decision can take longer still. These are scripted answers on one Mac. Independent owners, first-time readers and the matched Jev comparison remain outstanding.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

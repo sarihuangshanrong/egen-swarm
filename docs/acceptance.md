@@ -828,6 +828,21 @@ verifies independent owners. For the [second recovery experiment](evidence/READM
    **End and clear room** discards the exercise. Reloading a page loses
    that tab's authority. An abandoned room expires after ten minutes.
 
+#### When one model decision misses its deadline
+
+In a signed room using the host's local clients, a draft decision
+has a 60 second limit. Another member's timely offer can still stand.
+The first member can consider a different opening with its own grant.
+A late answer cannot displace the writer. Each browser test still
+requires its own approval. The client starts its clock before the
+question reaches the host and has the final say on expiry.
+
+If the room completes, look for both receipts and check for failed
+decisions in the saved copy. The decision count alone cannot name the
+delayed member. A completed delivery with a failed decision contributes
+to totals but remains outside the ten clean comparison cases. Any
+model request already sent may have incurred a charge.
+
 #### Following a check between approvals
 
 When the requester submits a check reply, **Waiting for the room**

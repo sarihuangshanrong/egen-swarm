@@ -930,3 +930,87 @@ for (const reverse of [false, true]) {
       assert.deepEqual(calls, ["clean", "workaround"]);
     });
 }
+
+for (const reverse of [false, true]) {
+  test("ES-06, ES-21: an unanswered draft leaves the peer offer and both approvals intact / " + reverse,
+    { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const a = owner("Mira"), b = owner("Jules");
+      const [slow, peer] = reverse ? [b, a] as const : [a, b] as const;
+      const delayed = reverse ? "hermes" : "openclaw";
+      let refusals = 0;
+      const held = barrier(), started = barrier();
+      const checks: string[] = [], calls: string[] = [];
+      const usage = deskUsage(async () => "");
+      const room = await ownerRoom([a.pin, b.pin], async scope => {
+        checks.push(scope);
+        return scope === "clean" ? "empty-offline" : "cached-offline";
+      }, Date.now, {
+        members: ["Mira", "Jules"],
+        engine: { remoteModel: zcodeModel, usage, async choose(runtime, input, signal, count) {
+          calls.push(runtime + "/" + input.scope);
+          count();
+          usage.begin();
+          if (runtime === delayed && input.scope === "draft") {
+            started.resolve();
+            await held.promise;
+            if (reverse) throw new Error("Late private failure");
+          } else signal.throwIfAborted();
+          return { turn: input.turn, choice: "offer" };
+        } },
+      }, "scripted", (...args) => {
+        // Force the isolated client's refusal path without a minute-long
+        // sleep. The fallback wait cannot resolve an unrelated turn.
+        const choose = args[7];
+        if (reverse && args[2] === slow.name && choose) {
+          args[7] = Object.assign(async (...input: Parameters<typeof choose>) => {
+            const answer = await choose(...input);
+            return input[1].scope === "draft" ? { turn: "stale", choice: "wait" } : answer;
+          }, { onRefused(question: Parameters<typeof choose>[1]) {
+            refusals++;
+            choose.onRefused!(question);
+          } });
+        }
+        return ownerClient(...args);
+      });
+      t.after(async () => { held.resolve(); await room.close(); });
+      const invite = (person: typeof a) => room.state().invitations.find(i => i.name === person.name)!.request;
+      await room.respond(slow.enroll(invite(slow)));
+      const original = AbortSignal.timeout;
+      const deadlines: AbortController[] = [];
+      const mock = t.mock.method(AbortSignal, "timeout", (ms: number) => {
+        if (ms !== 60_000) return original(ms);
+        const controller = new AbortController();
+        deadlines.push(controller);
+        return controller.signal;
+      });
+      const joined = room.respond(peer.enroll(invite(peer)));
+      await started.promise;
+      const index = calls.indexOf(delayed + "/draft");
+      deadlines[index]!.abort();
+      mock.mock.restore();
+      const state = (await joined)!;
+      assert.equal(state.view.work.draft.holder, peer.name);
+      assert.equal(refusals, Number(reverse));
+      assert.equal(state.models!.failed, 1);
+      assert.equal(state.pending!.name, slow.name);
+      for (const scope of ["clean", "workaround"]) {
+        const pending = room.state().pending!;
+        assert.equal(JSON.parse(pending.request)[3], scope);
+        const answer = slow.allow(pending.request);
+        assert.ok(await room.respond(answer));
+        assert.equal(await room.respond(answer), undefined);
+      }
+      assert.equal(room.accept(2)!.phase, "accepted");
+      const before = room.report()!;
+      assert.equal(before.verifiedDeliveries, 1);
+      assert.equal(before.checks.missing, 0);
+      assert.equal(before.inference.attempts, 4);
+      assert.equal(before.inference.usd, null);
+      assert.deepEqual(before.decisions, { configuredClients: 2, turns: 4, failed: 1, cancelled: 0 });
+      held.resolve();
+      await new Promise<void>(resolve => setImmediate(resolve));
+      assert.deepEqual(room.report(), before);
+      assert.equal(new Set(calls).size, 4);
+      assert.deepEqual(checks, ["clean", "workaround"]);
+    });
+}

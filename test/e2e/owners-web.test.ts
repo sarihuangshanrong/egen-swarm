@@ -1178,6 +1178,15 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       contributors: { draft: 1, clean: 1, challenge: 0, workaround: 0 },
       verifiedDeliveries: 0, inference: { ...disputed.inference, usdPerVerifiedDelivery: null } };
     const work = first.locator(".savedWork");
+    const delayed = JSON.parse(readFileSync("docs/evidence/2026-12-29-delayed-draft.json", "utf8"));
+    for (const trial of delayed.trials) {
+      await pick(trial);
+      const saved = await work.innerText();
+      assert.match(saved, /run\/42.*run\/43.*(Accepted locally|已在本机验收).*(Failed 1|失败 1)/s);
+      assert.match(saved, /outside the comparison|不纳入对照/);
+      assert.equal(await work.locator(".blocked").count(), 0);
+      assert.ok(await fits());
+    }
     await pick(sample(0, 0));
     assert.match(await work.innerText(), /Cancelled 1|取消 1/);
     for (const count of [0, 1, 2]) {

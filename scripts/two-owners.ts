@@ -41,7 +41,10 @@ export function notebook(name: string, file: string) {
   return new AgentMemory(file, { owner: principal(name), agent: name, space: "release", membership: "m1" });
 }
 
-export type RuntimeChoice = (name: string, input: ClaimQuestion, signal: AbortSignal, connection: AbortSignal) => Promise<unknown>;
+export type RuntimeChoice = {
+  (name: string, input: ClaimQuestion, signal: AbortSignal, connection: AbortSignal): Promise<unknown>;
+  onRefused?(question: ClaimQuestion): void;
+};
 
 export function ownerClient(room: DurableRoom, root: string, name: string, other: string, signal: AbortSignal, journal = false, membership = false, choose?: RuntimeChoice, deadline: 20_000 | 60_000 = 20_000) {
   if (choose) assert.ok(membership);
@@ -131,7 +134,13 @@ export function ownerClient(room: DurableRoom, root: string, name: string, other
         return { type: "wait" } as const;
       }
       if (!answer || typeof answer !== "object") throw new Error("Missing runtime reply");
-      const result = await ask(answer) as Proposal;
+      const result = await ask(answer) as Proposal | { type: "refused" };
+      // The isolated client starts its own clock before the host receives
+      // the question. It can refuse even a correctly formed fallback wait.
+      if (result.type === "refused" && choose.onRefused) {
+        choose.onRefused(reply);
+        return { type: "wait" } as const;
+      }
       if (result.type !== "send" && result.type !== "wait") throw new Error("Rejected runtime reply");
       return result;
     },

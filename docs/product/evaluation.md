@@ -4588,3 +4588,34 @@ enrollment and keep the same offline checks, time and privacy bounds.
 Show the count of incomplete decisions without assigning a failure to
 a particular member from aggregate data. A missing response cannot
 establish a voluntary wait. No browser check should launch.
+
+## Does one slow candidate erase a peer's offer?
+
+In a signed local room give the first member a delayed draft decision
+and the second an immediate offer. Swap enrollment order. Compare
+an immediate wait with a valid offer held until one second after the
+60 second host signal. Use real timers, synthetic decisions and checks,
+and a 70 second limit per room. Before releasing the offer expect the
+second member to have claimed the draft and the first to have its own
+independent chance to check first use. A timeout counts as a failed
+decision. It must never become a claim or silence the other member.
+
+Approve each check once, accept only a supported revision and compare
+the stored result after releasing the late offer. Fail on a lost peer
+offer, new charge, repeated check, false evidence, early approval or
+a late change. Count all attempts, missing receipts, time, decisions,
+simulated requests and verified deliveries. Vary withdrawal and a
+rejected late answer separately. Never contact a provider.
+
+For an installed control repeat the delayed cases sequentially with
+OpenClaw, Hermes and the real Chrome fixture. Keep both clients in
+fresh profiles. Withhold the first client's scripted draft offer at
+the adapter boundary until after acceptance. Allow the same 60 seconds
+per decision, 30 per check and 150 seconds overall per room. Record
+every invocation, missing check and failure, including setup errors.
+Do not infer independent operators or model quality.
+
+For an accepted room with an incomplete decision, verify that the
+offline copy preserves the failure count next to the two confirmed
+observations. Do not attribute a failure to a particular member from
+an aggregate count or count the room as a clean comparison trial.

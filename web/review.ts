@@ -137,11 +137,28 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
 }
 
 type Trial = Report["trials"][number];
+function decisionGaps(parent: HTMLElement, trial: Trial) {
+  const { turns, failed, cancelled } = trial.decisions;
+  if (!failed && !cancelled) return;
+  const counts = [tr("Decision attempts ", "决策尝试 ") + turns];
+  if (failed) counts.push(tr("Failed ", "失败 ") + failed);
+  if (cancelled) counts.push(tr("Cancelled ", "取消 ") + cancelled);
+  append(parent, "p", counts.join(" · "), "attention");
+  append(parent, "p", trial.draft.supported
+    ? tr("Both browser checks returned. The incomplete decision still counts, so this room is outside the comparison.",
+      "两次浏览器检查都有回执。未完成的决策仍计入总数，本次协作不纳入对照。")
+    : tr("An incomplete decision tells us nothing about whether an agent wanted to help.",
+      "决策未完成，无法据此判断智能体是否愿意接手。"));
+}
+
 function explain(parent: HTMLElement, trial: Trial) {
   const hasWork = !!trial.draft.version || !!trial.checks.clean.started;
   if (hasWork) {
     releaseDecision(parent, tr, trial, "saved", trial.reviews?.disputed);
-    if (trial.verifiedDeliveries || trial.phase === "review") return;
+    if (trial.verifiedDeliveries || trial.phase === "review") {
+      decisionGaps(parent, trial);
+      return;
+    }
   }
   const blocked = append(parent, "div", "", "blocked");
   const failure = trial.failure && {
@@ -160,15 +177,7 @@ function explain(parent: HTMLElement, trial: Trial) {
     : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
-  const { turns, failed, cancelled } = trial.decisions;
-  if (failed || cancelled) {
-    const counts = [tr("Decision attempts ", "决策尝试 ") + turns];
-    if (failed) counts.push(tr("Failed ", "失败 ") + failed);
-    if (cancelled) counts.push(tr("Cancelled ", "取消 ") + cancelled);
-    append(blocked, "p", counts.join(" · "));
-    append(blocked, "p", tr("An incomplete decision tells us nothing about whether an agent wanted to help.",
-      "决策未完成，无法据此判断智能体是否愿意接手。"));
-  }
+  decisionGaps(blocked, trial);
   if (hasWork) return;
   const { clean, workaround } = trial.checks;
   append(blocked, "p", clean.unresolved || workaround.unresolved
