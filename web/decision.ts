@@ -4,7 +4,7 @@ import type { releaseHistory } from "../scripts/owner-report.ts";
 // enrollment order, a current holder, a pending request or a signed grant.
 type HistoryStep = "draft" | "clean" | "challenge" | "workaround";
 export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string) => string,
-  record: ReturnType<typeof releaseHistory>, saved: boolean, disputes = 0) {
+  record: ReturnType<typeof releaseHistory>, mode: "live" | "pending" | "saved", disputes = 0) {
   const { phase, checks, draft: proposal, contributors } = record;
   const revised = proposal.version === 2 && proposal.supported && proposal.challenged
     && !!checks.clean.observed && !!checks.workaround.observed;
@@ -60,6 +60,9 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
       "初稿会让新用户以为，第一次打开应用也能断网使用。");
   if (checks.workaround.observed) step(path, "workaround", tr("Tested after setup", "换条件复测"), "run/43").textContent =
     tr("After one online setup, the app started offline.", "先联网完成一次设置，再断网启动，成功了。");
+  // The snapshot predates dispatch. Keep earlier evidence visible,
+  // but let the live relay describe the current test and any delay.
+  if (mode === "pending") return;
   const result = document.createElement("div");
   result.className = "resolution";
   root.append(result);
@@ -101,7 +104,7 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
   status.textContent = accepted ? tr("Accepted locally · Unpublished", "已在本机验收 · 未发布")
     : phase === "stopped" ? tr("Stopped before acceptance · Unpublished", "验收前已停止 · 未发布")
     : phase !== "review" ? tr("Not accepted · Unpublished", "未验收 · 未发布")
-    : saved ? tr("Awaiting requester review at export · Unpublished", "保存时待请求人验收 · 未发布")
+    : mode === "saved" ? tr("Awaiting requester review at export · Unpublished", "保存时待请求人验收 · 未发布")
     : tr("Review v2 · Accepting won’t publish it", "请核对 v2 · 验收后仍未发布");
   result.append(why, status);
   if (disputes) {

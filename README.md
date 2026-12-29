@@ -81,7 +81,10 @@ considering the draft. Both agents can volunteer or wait. When a
 check needs approval, a clock appears on the requesting agent.
 Sign in the original agent tab.
 A saved reply may still be in transit. Look for **Running** on the
-agent once the check starts and review the result in the requester tab.
+agent once the check starts. The [requester tab](docs/acceptance.md#following-a-check-between-approvals)
+also shows who started the browser test while the result is outstanding.
+If the first launch fails, watch for a separate decision about checking
+again after setup. The first approval covers only the first test.
 After clearing the room, choose **Rehearse again** on the same map.
 Open fresh tabs, generate new keys and use two new empty folders.
 The installed clients use scripted choices. This one-person rehearsal

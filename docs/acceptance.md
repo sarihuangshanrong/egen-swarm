@@ -791,11 +791,43 @@ verifies independent owners. For the [second recovery experiment](evidence/READM
    **End and clear room** discards the exercise. Reloading a page loses
    that tab's authority. An abandoned room expires after ten minutes.
 
+#### Following a check between approvals
+
 When the requester submits a check reply, **Waiting for the room**
 replaces the approval prompt. The requester page has no confirmation
 of execution yet. The same owner can still withdraw and so can the
 other owner. Rejection restores the original request and deadline.
 Do not submit a second answer while waiting.
+
+With a connected owner device the existing relay checks for new
+decisions. If a browser check is still active when the room responds,
+the requester sees the member, the specific test and **No result yet**.
+A quick test can finish between reads. Losing a read clears the
+indicator until another response confirms the activity. No model
+runs to supply this status. A stored signature, submitted reply
+and running test have different meanings.
+
+Keep the original author's sentence in view during the first
+launch. During the retest look below the activity for the draft,
+the empty-cache result and the objection. Only the previous
+confirmed observations belong here. The second citation and the
+revision should appear after the second result is verified.
+
+When the first result is available and another offer is pending,
+look for the first observation and the member considering a check
+after online setup. The first failure is evidence about an empty
+cache. It cannot answer whether a configured device works offline.
+Only the second approval permits the new check. These indicators
+require the owner-device relay. A standalone offline signer cannot
+query room activity.
+
+On the test Mac run the [two-order delay checks](evidence/README.md#what-happened-between-approvals)
+with `node --test --test-name-pattern='Owner devices / receipt-writer' test/e2e/owner-device.test.ts`.
+Prefix the command with `EGEN_TEST_INSTALLED_DEVICES=1` for the
+separate local client processes and scripted loopback provider.
+The test withholds one reply, pauses each browser check, drops a
+read and delivers another after the draft is ready. Neither read
+should cause another approval or change the delivery classification.
 
 If a response disappears after the room opens, keep the requester
 tab open. Use **Check room status**. A highlighted portrait and

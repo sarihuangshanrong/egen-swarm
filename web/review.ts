@@ -128,7 +128,7 @@ type Trial = Report["trials"][number];
 function explain(parent: HTMLElement, trial: Trial) {
   const hasWork = !!trial.draft.version || !!trial.checks.clean.started;
   if (hasWork) {
-    releaseDecision(parent, tr, trial, true, trial.reviews?.disputed);
+    releaseDecision(parent, tr, trial, "saved", trial.reviews?.disputed);
     if (trial.verifiedDeliveries || trial.phase === "review") return;
   }
   const blocked = append(parent, "div", "", "blocked");

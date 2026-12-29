@@ -22,6 +22,18 @@ export function checkProgress(reverse: boolean) {
     assert.ok(await page.isVisible(face + ".checking"));
     const label = await pending(page).innerText();
     assert.ok(label.includes(member));
+    const work = page.locator("#main .decision");
+    assert.equal(await work.locator("[data-step=draft] b").innerText({ timeout: 1000 }), reverse ? "Jules" : "Mira");
+    assert.match(await work.innerText(), /run\/41/);
+    assert.doesNotMatch(await work.innerText(), /run\/43|v2/);
+    assert.equal(await work.locator(".resolution").count(), 0);
+    if (scope === "workaround") {
+      for (const step of ["clean", "challenge"]) {
+        const row = work.locator("[data-step=" + step + "]");
+        assert.equal(await row.locator("b").innerText(), member);
+        assert.match(await row.innerText(), /run\/42/);
+      }
+    } else assert.doesNotMatch(await work.innerText(), /run\/42/);
     assert.match(label, scope === "clean" ? /empty cache|空缓存/ : /after online setup|联网设置/);
     assert.match(label, reverse ? /结果未返回/ : /No result yet/);
     assert.doesNotMatch(label, /run\/4[23]|[a-f0-9]{64}|MCowBQ/);
@@ -79,11 +91,13 @@ export function checkProgress(reverse: boolean) {
       await page.waitForSelector("#choiceIssue", { timeout: 3000 });
       assert.equal(await pending(page).count(), 0);
       assert.equal(await page.locator(".checking").count(), 0);
+      assert.match(await page.innerText("#main .decision"), /run\/41/);
       await running(page, "clean");
       clean.release();
       await page.waitForSelector("#deviceWait", { timeout: 16_000 });
       assert.equal(await pending(page).count(), 0);
       assert.match(await page.innerText("#firstObservation"), /run\/42/);
+      assert.match(await page.innerText("#main .decision"), /run\/41/);
       assert.ok(!started.workaround);
       decision.release();
     },

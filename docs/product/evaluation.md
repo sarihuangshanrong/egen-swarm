@@ -4370,3 +4370,15 @@ client decisions, exactly two launches, no missing checks, no
 additional status read and no model spending. Preserve setup
 failures and interrupted trials separately. This tests two local
 clients with automated signatures, without independent operators.
+
+### Will an active check hide the reason for it?
+
+The Chinese phone capture showed who was checking but hid the draft
+and earlier test during the retest. Repeat the same held cases,
+deadlines and control for both orders. Expect the original author
+and run/41 to survive submission and a failed status read. Require
+the verified first observation and challenge to remain attributed
+during the second launch. Reject a premature run/43, a revision,
+a result panel or a repeated approval. Repeat with the installed
+clients and both clean archives. Capture only synthetic requester
+screens without visible exchange fields or private data.

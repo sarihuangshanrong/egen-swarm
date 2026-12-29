@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- The requester can [follow active browser checks](acceptance.md#following-a-check-between-approvals)
+  on the owner-device relay. The member and test appear only after
+  dispatch. A missing response clears the indicator until a new
+  observation arrives. No further signature is needed to read it.
+
 - Compare [Ren's lookup decisions](evidence/README.md#when-did-ren-need-another-check)
   in four pairs of examples. The repeat recovered three answers and
   lost one. The reader separates failed product checks from missing
@@ -170,7 +175,8 @@ A skipped platform test leaves that configuration unverified.
 
 On failure, use the [diagnostic](evidence/README.md#which-check-failed-during-release-rehearsal)
 to identify the stage and up to five tracked test locations. Inspect the
-tested revision privately. A failed folder transport case can also
+tested revision privately. A single recognized device failure can name
+the scripted exercise and interrupted step. A failed folder transport case can also
 name the interrupted and last completed exchanges. A timeout or an
 unrecognized reporter can leave the case unknown. Keep the failed
 attempt in the record.

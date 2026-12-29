@@ -1246,3 +1246,6 @@ Feature: Finding work and keeping commitments without a lead
     When a member considers testing after setup
     Then the requester sees the first result separately from the pending decision
     And the second check still needs its own owner approval
+    And the initial draft remains visible throughout both checks
+    And the first result and objection stay attributed during the retest
+    And the second result appears only after the room confirms it

@@ -7065,3 +7065,106 @@ Stage 6 promotion. Each retained all 35 indexed continuity cases,
 the previous CLI comparison bytes, five original writing attempts
 and three incomplete room snapshots. These results cover the code
 revision preceding this documentation update.
+
+## What happened between approvals?
+
+**2026-12-29 · One Mac, automated owners.** A [previous timeout](#can-a-clean-archive-reproduce-rens-review)
+identified a click on the second approval. It did not show whether a
+browser was still running or a new decision was pending. The [test
+plan](../product/evaluation.md#what-is-happening-between-two-owner-approvals)
+held the first check after dispatch. Both original requester pages
+kept showing only that the reply had been submitted. In forward and
+reverse order the observations timed out at three seconds. The
+attempts took 10,425 and 9,874 ms through failure, with three
+scripted decisions and one dispatch each. Neither had a confirmed
+result at the observation point. Both checks were unresolved or
+unstarted in each case, with zero verified deliveries. Cost per
+delivery is undefined. Cleanup released the held tasks.
+
+The revised page takes the host's current dispatch from the existing
+authenticated device relay. It checks the pending member and scope.
+A response for an earlier room state cannot restore the indication.
+The two controls used different languages, a fresh signing pair and
+three local origins each time. The checker was Jules in English and
+Mira in Chinese. Chrome checked a synthetic offline app. The actual
+first launch failed without a cache. After online setup a separate
+launch worked offline. Both local deliveries included one owner
+confirmation and one dispute.
+
+| Route and order | First check visible ms | Second check visible ms | Elapsed through review ms | Verified | Missing checks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Scripted Node 22 forward | 188 | 1,016 | 15,172 | 1/1 | 0 |
+| Scripted Node 22 reverse | 189 | 961 | 14,678 | 1/1 | 0 |
+| Scripted Node 26 forward with portrait | 189 | 953 | 15,033 | 1/1 | 0 |
+| Scripted Node 26 reverse with portrait | 191 | 988 | 14,610 | 1/1 | 0 |
+| Installed clients forward | 194 | 985 | 20,229 | 1/1 | 0 |
+| Installed clients reverse | 802 | 803 | 22,273 | 1/1 | 0 |
+
+Visibility times include the test observer. The check was held open
+to measure the transition. Each successful attempt used four choices,
+two launches, no extra requester status reads and USD 0 in model
+charges per delivery under the scripted fixture. The latter two
+runs used [installed OpenClaw and Hermes processes](../product/evaluation.md#do-the-same-indications-survive-two-installed-clients)
+with a local provider. None established two human operators or
+measured real inference cost. A missed update removed the active
+label and a subsequent read restored it. A late update after the
+draft reached review did not reinstate the previous test. No vote,
+approval or launch was repeated. These tests reproduce a visibility
+gap. The cause of the earlier intermittent timeouts remains open.
+
+### Did the archive identify a failed device step safely?
+
+At `c166619` both clean exports contained 457 paths and matched the
+independent archive with SHA-256
+`e2a1436d535ca27964e4589c363805b994ed3b0e439429520040372257acfb50`.
+The first runs on Node 22.19.0 and 26.15.0 took 239,326 and 232,469
+ms for acceptance. Offline installs took 1,591 and 1,778 ms. Rollbacks
+took 421 and 343 ms. Each passed 500 unit and integration, 41 CLI,
+52 browser and four rollback tests. Both exports also reproduced the
+earlier owner, writing, direct Pi and continuity records.
+
+The verifier now checks an allowlist of device exercises and
+checkpoints. A failure can identify the exercise and step, without
+the browser output. Each unpacked archive accepted exact labels
+and withheld duplicate or altered labels across all 19 exercise
+names under TAP and spec, 114 diagnostic checks per archive.
+The test suite separately exercised actual failing child processes
+with private markers. The checkpoint indicates where observation
+stopped. It cannot identify the cause by itself.
+
+### Was the earlier work visible during the retest?
+
+A first separate capture rejected four visible citation elements as
+possible codes at review. The synthetic room reached review with
+both checks after 13,841 ms. The capture stopped before acceptance,
+with zero deliveries and no missing tests. Restricting the exception
+to public run references, while still rejecting exchange fields and
+credentials, gave one verified scripted delivery in 15,146 ms with
+zero missing checks. The phone images showed that the retest hid
+the initial draft and objection until the room responded. The
+[retention test](../product/evaluation.md#will-an-active-check-hide-the-reason-for-it)
+reproduced the missing author in 8,585 ms. At that observation point
+the first check was still held, with three scripted decisions, no
+confirmed check and no delivery. Both stopped attempts had undefined
+cost per delivery. None of these captures used a model.
+
+The requester now keeps the initial text during both checks and
+the verified test and objection during the second. The current
+activity stays above that history. During a pending check the page
+does not render a verdict, a second receipt or a proposed revision.
+Each hold also checked that a lost read preserved the initial text.
+
+| Retest | First visible ms | Second visible ms | Elapsed through review ms |
+| --- | ---: | ---: | ---: |
+| Scripted forward | 202 | 973 | 14,477 |
+| Scripted reverse | 201 | 997 | 14,679 |
+| Installed forward | 805 | 766 | 18,813 |
+| Installed reverse | 83 | 551 | 22,491 |
+| Chinese phone capture, scripted reverse | 805 | 998 | 16,762 |
+
+All five Node 26 trials recorded two launches, four decisions, no
+extra status reads and one verified local delivery each, with zero
+missing checks. The scripted provider incurred USD 0 in model costs
+per delivery. The phone capture used fixed exercise sentences and
+automated owner actions. The images are local and contain no private
+exchange fields. They do not measure reader understanding.
