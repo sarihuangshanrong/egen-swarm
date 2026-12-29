@@ -1397,6 +1397,16 @@ Retest On Node 26.15.0 the next full run passed 528 offline and 41 command tests
 
 Gap The delayed inspection exposes a timing issue in the test. It cannot establish how quickly a person notices the warning.
 
+Observed Of four single-client attempts to recover a lost reply, forward Hermes stopped after run/42. The challenge survived. No one had volunteered for the retest. The verifier expected another approval request and reported an incomplete exercise. With Jules writing and OpenClaw connected, Jules performed the first check after a public invitation and Mira performed the retest.
+
+Decision Show the [twenty recorded outcomes](evidence/README.md#what-survived-the-lost-reply) by writer, scenario and client. Keep costs when no delivery occurred. Identify the unclaimed retest in the verifier without awarding recovery credit. Give the reader a next action without claiming that an arbitrary status read proves a lost reply.
+
+Retest Sixteen new ZCode rooms plus the four direct runs produced seven accepted drafts, twelve deliberate stops and one unfilled retest. All 34 requests matched Magpie estimates totaling USD 0.005266. Only nine of ten comparison cases are shared. Both installed loopback controls preserved the initial result. In two separate offline simulations an invitation led to a fresh approval and one retest without another decision or repeated launch. The interactive replay covered all 20 rooms in both languages at 320 and 1280 px without network requests.
+
+Retest On Node 26.15.0 a single acceptance run passed 530 offline, 41 command and 64 browser tests without skips or cancellations. Node 22.19.0 passed the two focused owner cases and both offline reviewer layouts.
+
+Gap The public invitation after a missing retest has only scripted follow-up evidence here. The live forward Hermes attempt remains incomplete. The measurements use a single Mac, fixed wording and automated signers. Independent operators, first-time readers and a matched Jev comparison remain outstanding.
+
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

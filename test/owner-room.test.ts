@@ -296,6 +296,66 @@ for (const scenario of ["control", "offer", "reverse", "two gaps", "wait again",
   });
 }
 
+for (const reverse of [false, true]) {
+  test("Status after first use with an unclaimed retest / " + (reverse ? "Jules" : "Mira"),
+    { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+      const a = owner("Mira"), b = owner("Jules");
+      const [writer, peer] = reverse ? [b, a] as const : [a, b] as const;
+      const calls: string[] = [], checks: string[] = [];
+      const room = await ownerRoom([a.pin, b.pin], async scope => {
+        checks.push(scope);
+        return scope === "clean" ? "empty-offline" : "cached-offline";
+      }, Date.now, {
+        members: [reverse ? "Mira" : "Jules"],
+        engine: { remoteModel: zcodeModel, usage: deskUsage(async () => ""), async choose(_, input, signal, count) {
+          signal.throwIfAborted();
+          count();
+          calls.push(input.scope);
+          return { turn: input.turn, choice: input.scope === "workaround" ? "wait" : "offer" };
+        } },
+      });
+      t.after(room.close);
+      const { invitations } = room.state();
+      for (const person of [writer, peer]) {
+        const invite = invitations.find(item => item.name === person.name)!;
+        assert.ok(await room.respond(person.enroll(invite.request)));
+      }
+      const initial = peer.allow(room.state().pending!.request);
+      await room.respond(initial); // the reply does not reach the requester
+      const status = room.snapshot()!;
+      assert.equal(status.phase, "idle");
+      assert.equal(status.pending, undefined);
+      assert.equal(status.clarification?.scope, "workaround");
+      const before = room.report()!;
+      assert.equal(before.checks.clean.observed, "run/42");
+      assert.equal(before.checks.missing, 1);
+      assert.equal(before.draft.challenged, true);
+      assert.equal(before.exercise?.otherStatusReads, 1);
+      assert.equal(before.exercise?.statusAfterClean, false);
+      assert.equal(room.accept(1), undefined);
+      const after = status.clarification!.after;
+      const offer = await room.requestEvidence(after);
+      assert.equal(await room.requestEvidence(after), undefined);
+      const notice = offer!.view.events.findLast(event => event.type === "goal.evidence")!;
+      assert.deepEqual(notice.sources, ["run/42"]);
+      assert.equal(notice.mention, undefined);
+      const second = offer!.pending!;
+      assert.equal(second.name, writer.name);
+      assert.equal(await room.respond(initial), undefined);
+      assert.equal(await room.respond(peer.allow(second.request)), undefined);
+      assert.deepEqual(checks, ["clean"]);
+      assert.equal((await room.respond(writer.allow(second.request)))?.phase, "review");
+      assert.deepEqual(calls, ["draft", "clean", "workaround"]);
+      assert.deepEqual(checks, ["clean", "workaround"]);
+      assert.equal(room.report()!.verifiedDeliveries, 0);
+      assert.ok(room.accept(2));
+      const result = ownerField([room.report()!]);
+      assert.equal(result.summary.verified, 1);
+      assert.equal(result.summary.invalid, 1);
+      assert.ok(result.summary.missing.includes((reverse ? "reverse" : "forward") + "/recovered"));
+    });
+}
+
 function barrier() {
   let resolve!: () => void;
   const promise = new Promise<void>(done => { resolve = done; });

@@ -1248,6 +1248,18 @@ Feature: Finding work and keeping commitments without a lead
     And a historical export without a client slot cannot identify either route
     And replay sends no private choices or new requests
 
+  @ES-06 @ES-07 @ES-09 @ES-19 @ES-21
+  Scenario: A first result survives while the retest has no volunteer
+    Given the first browser check disproved a draft and its reply was lost
+    When the requester checks status while the retest is open
+    Then the record preserves the first result and the objection without a revision
+    And the reader can see which check needs a volunteer and separate approval
+    And a single saved status read cannot establish why a reply was missing
+    When the requester invites both members using the first result
+    Then no previous signature can launch the retest
+    And the prior model decision and the first check are never repeated
+    And an idle read cannot satisfy the standard recovery comparison
+
   @ES-09 @ES-21
   Scenario: A dispute arrives after the first export
     Given the requester saved an accepted draft before either owner replied

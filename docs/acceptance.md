@@ -1411,6 +1411,56 @@ the checks. The wording was fixed and local acceptance automated.
 The client choice cannot establish who initiated a check. Use the
 public attribution on the matching step.
 
+#### What survived the lost reply?
+
+Open `/review#en-recovery` or `/review#zh-recovery`. These are
+[recordings of the single-client exercises](evidence/README.md#what-survived-the-lost-reply).
+The buttons replay earlier outcomes offline. They cannot invite a
+member, grant permission or launch a test.
+
+1. Leave Mira as writer. With Jules on ZCode, look for run/42 and
+   the challenge. Only one of the two checks ran. No revision was
+   accepted. In an active room use **Check room status** once after
+   losing a reply. If the first result is present and the retest is
+   open, use **Invite volunteers** where available. A new volunteer
+   still needs separate approval. Never resend the first approval.
+2. Switch to Mira on ZCode. The same initial claim now has two
+   results. Verify that the team launched each check once. Switch
+   writers. With Mira on ZCode, Jules drafted and performed the
+   first check. Mira challenged the claim and ran the retest.
+3. Select **Denied**, **Withdrawn** or **Expired**. Look for zero
+   checks, the reason for stopping, and the estimated cost of the
+   choices before approval. Keep the writer, scenario and client
+   selected across a language change.
+4. Inspect the two route totals. The incomplete retest still costs
+   money and leaves a comparison slot open. Importing the idle
+   record alone must never claim its status read proves a lost reply.
+
+To check the two live packets together, run
+
+```sh
+npm run compare:owners -- docs/evidence/2026-12-29-single-openclaw-live.json docs/evidence/2026-12-29-single-hermes-live.json
+```
+
+Expect a nonzero exit for the missing forward Hermes recovery,
+nine cases in common and no operator reviews. The packets already
+contain the four direct rooms. Keep the earlier direct packet out of
+this comparison.
+
+To reproduce just the open retest with installed clients and a
+scripted local provider, use
+
+```sh
+npm run verify:owner-models -- --review --only=Jules --case=unclaimed
+npm run verify:owner-models -- --review --reverse --only=Mira --case=unclaimed
+```
+
+Expect the first result and challenge, one missing check, three
+scripted submissions and zero verified deliveries. The deliberate
+wait is a negative control available only with the second member
+connected. The same stopping point in a regular recovery still
+returns a nonzero exit.
+
 #### Inspecting the comparison
 
 **Compare ten cases** opens the [scripted comparison](evidence/README.md#same-ten-cases-with-real-deadlines).

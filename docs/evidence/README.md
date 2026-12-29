@@ -38,8 +38,8 @@ signers approved each launch separately on one Mac.
 Magpie matched eight submissions for an estimated USD 0.001325.
 The two OpenClaw deliveries averaged USD 0.0003635 and the two
 Hermes deliveries USD 0.000299. Only the direct acceptance case
-ran in each order. Eight of ten cases per configuration remain
-unmeasured. The recorded estimates exclude infrastructure. Each
+ran in each order. The [follow-up](#what-survived-the-lost-reply) tests the
+other eight cases per configuration. The recorded estimates exclude infrastructure. Each
 combination ran once. Fixed text and automated review cannot show
 a general cost advantage, better writing or independent consent.
 
@@ -102,6 +102,85 @@ ended at 128,378 ms with both checks unstarted and no delivery. Its
 two simulated submissions cost USD 0.002 in the fixture. With zero
 verified deliveries, the unit cost is undefined. This separate repeat
 does not replace the miss or enter the ten-case groups.
+
+## What survived the lost reply?
+
+**Mira drafted, Jules challenged, and nobody claimed the retest.**
+In one live Hermes room, Chrome showed that a fresh installation
+could not launch offline. The harness discarded the reply. Reading
+status once recovered the first result and the objection. The
+requester had no basis to accept a revision. The original verifier
+expected a second request for approval and exited unsuccessfully.
+All three model decisions completed. The estimate for this attempt
+was USD 0.000729. The room clock read 53,230 ms at export.
+
+[Replay the comparison](../acceptance.md#what-survived-the-lost-reply).
+Keep Mira as writer and switch to OpenClaw. That room reached v2
+with two launches and one status read. With Jules writing and
+OpenClaw connected, the first check initially had no volunteer.
+After a public invitation, Jules performed it. Mira challenged the
+draft and performed the retest. Neither the model route nor the
+writer identifies the checker.
+
+The [OpenClaw packet](2026-12-29-single-openclaw-live.json) and
+[Hermes packet](2026-12-29-single-hermes-live.json) each contain two
+direct runs from the original four and eight new attempts. Count
+the direct runs once. In each room only one client used the local
+Magpie gateway with ZCode GLM-5.3-Flash. The other agent followed
+rules. The exercise supplied the draft wording and challenge. Two
+disposable signers and a requester operated automatically on one
+Mac. The first reply was deliberately dropped only in the recovery
+experiment. A status read in an arbitrary export cannot prove loss.
+
+| Client on ZCode | Verified / rooms | Launches | Missing checks | Cumulative room time | Matched requests | Estimated USD | Estimated USD per verified delivery |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mira / OpenClaw | 4/10 | 8 | 12 | 407,296 ms | 17/17 | 0.002486 | 0.0006215 |
+| Jules / Hermes | 3/10 | 7 | 13 | 417,007 ms | 17/17 | 0.002780 | 0.0009267 |
+
+Of eight intended deliveries, seven reached local acceptance with
+fourteen scripted confirmations and zero disputes. All four direct
+rooms and three of four recoveries delivered. The two routes share
+nine of ten comparison cases. Forward Hermes recovery remains open.
+All twelve planned stops left both checks unstarted. Eight denial
+or withdrawal receipts verified in 32 to 55 ms. Each client made
+nine requests before those six stops. Their estimates were USD
+0.001317 for OpenClaw and USD 0.001366 for Hermes.
+
+All 34 requests matched Magpie estimates for USD 0.005266 including
+USD 0.003941 for the 16 new attempts. No decision failed or was
+cancelled. Unfinished rooms count toward the cost of verified
+deliveries. The figures exclude infrastructure. A single observation
+per combination and the different outcomes cannot establish which
+route costs less in general.
+
+| Client | First to join | Lost reply, ms | Denied, ms | Withdrawn, ms | Expired, ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| OpenClaw | Mira | 9,206 | 8,592 | 8,668 | 127,553 |
+| OpenClaw | Jules | 27,516 | 28,562 | 20,069 | 137,190 |
+| Hermes | Mira | 52,945 (open) | 22,086 | 13,887 | 144,357 |
+| Hermes | Jules | 7,798 | 12,284 | 5,511 | 128,416 |
+
+These harness times exclude final usage lookup and include signing.
+The room timer starts later. For a room still open at export it can
+also include the lookup. All 16 exercises met the timing limits.
+None of these results establishes a second independent operator.
+
+### Can the requester invite a volunteer without repeating the first test?
+
+The verifier now identifies an unclaimed retest while preserving
+the unsuccessful recovery exit. The deliberate wait control uses
+installed clients with a scripted loopback provider. With Jules
+connected the harness took 6,641 ms. With Mira it took 8,480 ms.
+Each control retained run/42, three simulated submissions at USD
+0.001 each, one missing check and zero deliveries. Unit cost was
+undefined. Live mode rejected the control before opening a room.
+
+In two separate offline simulations the requester then invited both
+agents with run/42. A volunteer needed fresh approval. Neither the
+first launch nor the three decisions repeated. Both revisions
+reached acceptance. Both remained outside the standard recovery
+comparison because the status read preceded a volunteer's offer.
+This follow-up does not complete the live Hermes attempt.
 
 ## Does a late dispute create another run?
 

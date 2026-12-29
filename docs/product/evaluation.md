@@ -4782,3 +4782,51 @@ expect no running label, no checking portrait and only run/41. After
 release expect the correct checker to return. Keep the 3-second UI
 waits, 65-second case limit and both decisions. These scripted Chrome
 checks need no external calls.
+
+### Can a single live client recover or stop safely?
+
+At 52814ba only direct acceptance ran live with a single client.
+Keep the four existing rooms once each. Extend the two ten-room
+scripted controls to Magpie ZCode GLM-5.3-Flash using the same
+synthetic release, opening prompt and local automation. In each
+enrollment order connect only Mira or only Jules and keep the other
+agent on rules. Once per combination discard the first approval
+reply after execution, deny the first check, withdraw before it, or
+wait for its two-minute approval window to expire. No Jev calls.
+
+Allow 180 seconds for expiry and 120 seconds for other live rooms,
+including confirmations and excluding final price lookup. Report
+every attempt, including incomplete or unfilled work. Never resend
+a decision to fill a missing row. Require a single status read and
+two launches for recovery. Require a verified receipt for withdrawal
+and denial. Any launch on a stop, invented v2 or acceptance without
+evidence fails the experiment. Use matched gateway estimates only.
+Include the stops in each route's cost per verified delivery. Check
+that a row reused from direct acceptance is counted only once.
+
+In the offline replay at 320 and 1280 px, switch the outcome, writer
+and client in both languages within 30 seconds per layout. Fail if
+a stop appears free merely because no browser ran, if a reader cannot
+see what to do next, or if an imported status read alone proves a
+reply was lost. Require no network requests. The ten outcomes per
+route cannot establish independent ownership or a general cost edge.
+
+One recovery stopped before the second approval. In the forward
+Hermes room all three choices completed and run/42 survived, but
+the verifier assumed a second pending request. Check the alternative
+with two scripted single-client rooms, one per order. Within 15
+seconds per room decline the retest, discard the first reply, and
+read status once while idle. Preserve the initial missing check.
+Invite both members using run/42, reject duplicate invitations and
+require separate approval before any retest. Fail on a fourth model
+decision, repeat launch, automatic acceptance or counting this
+different sequence as a standard recovery. Use no live requests.
+
+Reproduce the unclaimed retest with installed clients using loopback
+responses in both orders. Use a 120-second bound per room and
+USD 0.001 per scripted submission. Expect the public challenge and
+run/42, one launch, one missing check, three matched submissions,
+zero deliveries, and no standard recovery credit. Always reject the
+deliberate wait control in live mode before opening a room. A live
+recovery that ends this way must still exit unsuccessfully and name
+the missing retest.

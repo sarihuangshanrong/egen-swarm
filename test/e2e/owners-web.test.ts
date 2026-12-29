@@ -1023,7 +1023,49 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
         assert.ok(await fits());
       }
     }
+    const scenarios = page.locator(".routeCases button");
+    const result = evidence.locator(".routeResult");
+    const rows = ["openclaw", "hermes"].map(name => JSON.parse(readFileSync(
+      "docs/evidence/2026-12-29-single-" + name + "-live.json", "utf8")).trials as ReturnType<typeof ownerField>["trials"]);
+    assert.equal(await scenarios.count(), 5);
+    for (const [caseIndex, scenario] of ["recovered", "denied", "withdrawn", "expired"].entries()) {
+      await scenarios.nth(caseIndex + 1).press("Enter");
+      for (const writer of [0, 1]) {
+        await writers.nth(writer).press("Enter");
+        for (const client of [0, 1]) {
+          await clients.nth(client).press("Enter");
+          const trial = rows[client]!.find(r =>
+            r.contributors?.draft === writer && (scenario === "recovered" ? r.exercise?.statusAfterClean || r.phase === "idle"
+              : scenario === "denied" ? r.deniedCheck : scenario === "expired" ? r.exercise?.expiredCheck : r.exercise?.withdrawnCheck));
+          assert.ok(trial?.contributors);
+          const card = await clients.nth(client).innerText();
+          assert.ok(card.includes("USD " + trial.inference.usd));
+          assert.ok(card.includes((trial.elapsedMs / 1000).toFixed(3) + " s"));
+          assert.ok((await result.innerText()).includes((2 - trial.checks.missing) + "/2"));
+          assert.ok((await evidence.locator(".insight").innerText()).includes(trial.inference.matched + "/" + trial.inference.attempts));
+          for (const step of ["draft", "clean", "challenge", "workaround", "revision"] as const) {
+            const slot: number | null = step === "revision"
+              ? trial.verifiedDeliveries ? writer : null : trial.contributors[step];
+            const item = evidence.locator('[data-step="' + step + '"]');
+            if (slot === null) assert.equal(await item.count(), 0);
+            else assert.equal(await item.getAttribute("data-member"), slot === 0 ? "Mira" : "Jules");
+          }
+          const advice = await result.innerText();
+          if (trial.phase === "idle") {
+            assert.match(advice, /Invite volunteers|公开邀请补位/);
+            assert.match(card, /Retest open|复测待认领/);
+            assert.doesNotMatch(await evidence.innerText(), /run\/43|v2/);
+          } else if (scenario === "recovered") assert.match(advice, /One status read|读取一次房间状态/);
+          else {
+            assert.match(advice, scenario === "denied" ? /denied|拒绝/ : scenario === "expired" ? /expired|失效/ : /withdrew|撤回/);
+            assert.doesNotMatch(await evidence.innerText(), /run\/4[23]|v2/);
+          }
+          assert.ok(await fits());
+        }
+      }
+    }
     await page.locator("#language").press("Enter");
+    assert.equal(await scenarios.last().getAttribute("aria-pressed"), "true");
     assert.equal(await clients.last().getAttribute("aria-pressed"), "true");
     assert.equal(await writers.last().getAttribute("aria-pressed"), "true");
     await page.locator("#language").press("Enter");
@@ -1238,6 +1280,10 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       contributors: { draft: 1, clean: 1, challenge: 0, workaround: 0 },
       verifiedDeliveries: 0, inference: { ...disputed.inference, usdPerVerifiedDelivery: null } };
     const work = first.locator(".savedWork");
+    const paused = rows[1]!.find(trial => trial.phase === "idle")!;
+    await pick(paused);
+    assert.match(await work.innerText(), /run\/42.*(Invite volunteers|公开邀请补位)/s);
+    assert.doesNotMatch(await work.innerText(), /lost reply|回执丢失|run\/43|v2/i);
     const delayed = JSON.parse(readFileSync("docs/evidence/2026-12-29-delayed-draft.json", "utf8"));
     for (const trial of delayed.trials) {
       await pick(trial);

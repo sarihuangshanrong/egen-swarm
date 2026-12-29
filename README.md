@@ -118,6 +118,13 @@ model to Jules. The advice stays the same. The model now considers
 three openings instead of one. [Explore the four recordings](docs/evidence/README.md#which-agent-used-the-model)
 to see what each agent did and what Magpie estimated.
 
+**What survives a lost reply?** Open `/review#en-recovery`. Jules
+found that first use failed offline. The reply went missing. The
+result survived, but nobody picked up the retest. Switch the model
+to Mira and see which evidence let the team finish. You can also
+[inspect the stopped rooms](docs/evidence/README.md#what-survived-the-lost-reply)
+and see why a room with no browser launches still incurred model costs.
+
 ## Five agents, one sentence
 
 The offline prototype starts with five simulated agents running the same policy. Any

@@ -18,9 +18,12 @@ const args = process.argv.slice(2);
 const reverse = args[1] === "--reverse";
 const extra = args.slice(reverse ? 2 : 1);
 const only = extra[0] === "--only=Mira" ? "Mira" : extra[0] === "--only=Jules" ? "Jules" : undefined;
-const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired)$/)?.[1];
+const scenario = extra[only ? 1 : 0]?.match(/^--case=(recovered|withdrawn|denied|expired|unclaimed)$/)?.[1];
+const unclaimed = scenario === "unclaimed";
+if (unclaimed) assert.ok(args[0] === "--review" && only === (reverse ? "Mira" : "Jules"),
+  "The unclaimed retest requires a scripted review with only the second member connected");
 const specific = !only && scenario === "recovered" && extra[1] === "--specific";
-const halt = !!scenario && scenario !== "recovered";
+const halt = !!scenario && scenario !== "recovered" && !unclaimed;
 const review = (args[0] === "--review" || args[0] === "--live-review") && extra.length === Number(!!only) + Number(!!scenario) + Number(specific);
 const live = (args.length === 1 && args[0] === "--live") || (review && args[0] === "--live-review");
 const control = args.length === 1 && args[0] === "--control";
@@ -44,8 +47,8 @@ const gateway = createServer(async (req, res) => {
   assert.equal(messages[0].role, "user");
   const prompt = messages[0].content;
   assert.doesNotMatch(prompt, /run\/4|[a-f0-9-]{36}|Mira|Jules|user|owner|key|session|failed|succeeded/i);
-  const wait = !only && (control || clarify || review) && prompts.length === 2;
-  if (wait) assert.match(prompt, /fresh installation/);
+  const wait = (unclaimed || (!only && (control || clarify || review))) && prompts.length === 2;
+  if (wait) assert.match(prompt, unclaimed ? /after online setup/ : /fresh installation/);
   assert.equal(prompt.includes("separate approval"), specific && prompts.length >= 2);
   prompts.push(prompt);
   if (withdraw) {
@@ -190,10 +193,20 @@ try {
       break;
     }
     await page.click("#allow");
-    if (check === "clean" && scenario === "recovered") {
+    if (check === "clean" && (scenario === "recovered" || unclaimed)) {
       await room.respond(await page.inputValue("#output")); // discard the reply
-      assert.ok(room.snapshot()?.statusAfterClean);
+      const status = room.snapshot();
       assert.deepEqual(checks, ["clean"]);
+      // The read may find a challenge before anyone has claimed the retest.
+      // Preserve this attempt. Another invitation would change the experiment.
+      if (status?.phase === "idle" && status.clarification?.scope === "workaround") {
+        assert.equal(status.history.checks.clean.observed, "run/42");
+        assert.ok(status.history.draft.challenged);
+        assert.equal(status.pending, undefined);
+        console.log("First result preserved. Retest unclaimed. No recovery credit.");
+        break;
+      }
+      assert.ok(status?.statusAfterClean);
     } else assert.ok(await room.respond(await page.inputValue("#output")));
   }
   const { view, phase, models } = room.state();
@@ -283,8 +296,8 @@ try {
       if (review) assert.deepEqual(gaps, ["clean"]);
     }
     assert.equal(models!.failed, 0);
-    assert.equal(reachedReview, !control && !halt);
-    assert.deepEqual(checks, control || halt ? [] : ["clean", "workaround"]);
+    assert.equal(reachedReview, !control && !halt && !unclaimed);
+    assert.deepEqual(checks, control || halt ? [] : unclaimed ? ["clean"] : ["clean", "workaround"]);
   }
 } catch {
   process.exitCode = 1;
@@ -304,7 +317,12 @@ try {
       assert.equal(report.inference.attempts, totals.attempts);
       if (review) {
         ownerField([JSON.parse(JSON.stringify(report))]);
-        assert.equal(caseId(report), (reverse ? "reverse/" : "forward/") + (scenario ?? "accepted"));
+        if (unclaimed) {
+          assert.equal(report.phase, "idle");
+          assert.equal(report.exercise?.otherStatusReads, 1);
+          assert.equal(report.exercise?.statusAfterClean, false);
+          assert.equal(caseId(report), undefined);
+        } else assert.equal(caseId(report), (reverse ? "reverse/" : "forward/") + (scenario ?? "accepted"));
       }
       if (review && reachedReview) {
         assert.ok(report.contributors);
@@ -328,7 +346,7 @@ try {
   console.log({ live, control, clarify, withdraw, review, reverse, reachedReview, checks, firstApprovalMs, wallMs, usage: totals });
   const accounted = withdraw ? totals.attempts === 2 && totals.matched === 0 && totals.usd === null
     : totals.matched === totals.attempts && totals.usd !== null;
-  if (reachedReview !== (!control && !withdraw && !halt) || !accounted) process.exitCode = 1;
+  if (reachedReview !== (!control && !withdraw && !halt && !unclaimed) || !accounted) process.exitCode = 1;
   await room?.close();
   await browser?.close();
   await app.close();

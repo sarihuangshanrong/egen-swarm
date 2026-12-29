@@ -37,7 +37,7 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
 
 const snapshot = document.body.dataset.snapshot;
 const initialView = location.hash || (document.body.dataset.start ? "#" + document.body.dataset.start : "");
-let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
+let chinese = snapshot ? snapshot === "zh" : initialView ? /^#zh(-(interruptions|zcode|routes|recovery|writing|attention|reader))?$/.test(initialView) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -151,6 +151,11 @@ function decisionGaps(parent: HTMLElement, trial: Trial) {
       "决策未完成，无法据此判断智能体是否愿意接手。"));
 }
 
+function retestHelp() {
+  return tr("If Invite volunteers is available in the active room, share run/42 with both agents. A volunteer still needs separate approval.",
+    "如果原房间仍有「公开邀请补位」选项，可向双方分享 run/42，接手后仍需单独批准。");
+}
+
 function explain(parent: HTMLElement, trial: Trial) {
   const hasWork = !!trial.draft.version || !!trial.checks.clean.started;
   if (hasWork) {
@@ -177,6 +182,10 @@ function explain(parent: HTMLElement, trial: Trial) {
     : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
+  if (trial.phase === "idle" && trial.draft.challenged && trial.checks.clean.observed
+    && !trial.checks.workaround.started && !trial.decisions.failed && !trial.decisions.cancelled) {
+    append(blocked, "p", retestHelp());
+  }
   decisionGaps(blocked, trial);
   if (hasWork) return;
   const { clean, workaround } = trial.checks;
@@ -225,29 +234,85 @@ function showStory(rows: Trial[]) {
   buttons[0]?.click();
 }
 
-// This comparison belongs only to the four recorded, automated rooms.
-// An imported file cannot select this narrative or make its claims.
+// Only the bundled comparison can establish that the test harness discarded
+// a reply. An imported status read alone cannot establish its cause.
+const replayCases = ["accepted", "recovered", "denied", "withdrawn", "expired"] as const;
+type ReplayCase = typeof replayCases[number];
 function matchesRouteExample(data: Review) {
   const rows = data.rows.flat();
-  return rows.length === 4 && [0, 1].every(writer => [0, 1].every(slot => rows.some(row =>
-    row.hostedMember === slot && row.contributors?.draft === writer
-    && row.contributors.challenge === 1 - writer && row.contributors.clean === 1 - writer
-    && row.contributors.workaround === 1 - writer && row.origin === "automated-gateway"
-    && row.inference.pricing === "gateway-estimate" && row.inference.usd !== null
-    && row.inference.usageStatus === "checked" && row.inference.attempts === (slot === writer ? 1 : 3)
-    && row.reviews?.confirmed === 2
-    && caseId(row) === (writer ? "reverse/accepted" : "forward/accepted"))));
+  if (rows.length !== 20 || data.groups.length !== 2 || !data.pricesComplete) return false;
+  return [0, 1].every(writer => [0, 1].every(slot => replayCases.every(scenario => {
+    const row = routeRow(rows, writer, slot, scenario);
+    if (!row || row.origin !== "automated-gateway" || row.inference.pricing !== "gateway-estimate"
+      || row.inference.usageStatus !== "checked" || row.inference.usd === null
+      || row.decisions.failed || row.decisions.cancelled || row.contributors?.draft !== writer) return false;
+    const recovery = scenario === "recovered";
+    const stop = !recovery && scenario !== "accepted";
+    if (row.inference.attempts !== (slot === writer ? 1 : stop ? 2 : 3)) return false;
+    if (stop) return row.checks.missing === 2 && !row.exercise?.otherStatusReads;
+    const pause = recovery && writer === 0 && slot === 1;
+    const first = recovery && writer === 1 && slot === 0 ? writer : 1 - writer;
+    return row.contributors.clean === first && row.contributors.challenge === 1 - writer
+      && (pause ? row.phase === "idle" && row.checks.missing === 1 && row.exercise?.otherStatusReads === 1
+        : row.contributors.workaround === 1 - writer && row.reviews?.confirmed === 2 && !row.exercise?.otherStatusReads);
+  })));
 }
 
+function routeRow(rows: Trial[], writer: number, slot: number, scenario: ReplayCase) {
+  const order = orders[writer];
+  return rows.find(row => row.hostedMember === slot && row.exercise?.order === order
+    && (caseId(row) === order + "/" + scenario ||
+      (scenario === "recovered" && row.phase === "idle" && row.draft.challenged)));
+}
+
+function routeAdvice(row: Trial, scenario: ReplayCase) {
+  if (scenario === "denied") return tr(
+    "The owner denied the first check. Keep the receipt and leave this request closed.",
+    "所有者拒绝了首次检查。保留拒绝回执，不要重发这次请求。");
+  if (scenario === "withdrawn") return tr(
+    "The owner withdrew permission. Keep the receipt. Any new work needs a fresh grant.",
+    "所有者已撤回授权。保留撤回回执，后续工作需要重新授权。");
+  if (scenario === "expired") return tr(
+    "The two-minute approval window closed. Discard the expired request. A new check needs fresh approval.",
+    "两分钟授权窗口已关闭。旧请求已失效，重新检查需要另行批准。");
+  if (row.phase === "idle") return tr(
+    "The first result survived the lost reply. No one took the retest. ",
+    "回执丢失后，首次检查结果仍在。复测无人认领。") + retestHelp();
+  if (scenario === "recovered") return tr(
+    "One status read recovered the first result. The team ran only the remaining test after separate approval.",
+    "读取一次房间状态找回了首次结果。单独批准后，团队只执行了剩下的复测。");
+  return tr("Both checks support v2. Publication still needs permission.",
+    "两项检查支持修订稿。正式发布仍需另行授权。");
+}
+
+function routeTitle() {
+  return routeCase === "recovered" ? tr("Does a lost reply mean starting over?", "丢了回执要重测吗？")
+    : tr("Which agent used the model?", "哪位智能体接入了模型？");
+}
 let routeWriter = 0, routeClient = 0;
+let routeCase: ReplayCase = "accepted";
 function showRouteExample(rows: Trial[]) {
   const parent = get("story");
   parent.hidden = false;
-  const top = append(parent, "div", "", "routeWriter");
-  append(top, "strong", tr("Who drafted v1?", "谁写了初稿？"));
+  const top = append(parent, "div", "", "routeBar");
+  const authors = append(top, "div", "", "routeWriter");
+  append(authors, "strong", tr("Who drafted v1?", "谁写了初稿？"));
   const writers = members.map((name, index) => {
-    const button = append(top, "button", name);
+    const button = append(authors, "button", name);
     button.onclick = () => { routeWriter = index; update(); };
+    return button;
+  });
+  const choices = append(top, "div", "", "routeCases");
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-label", tr("What happened?", "发生了什么？"));
+  const labels = {
+    accepted: tr("Direct", "正常验收"), recovered: tr("Lost reply", "丢失回执"),
+    denied: tr("Denied", "拒绝检查"), withdrawn: tr("Withdrawn", "撤回授权"), expired: tr("Expired", "授权过期"),
+  };
+  const cases = replayCases.map(key => {
+    const button = append(choices, "button", labels[key]);
+    button.dataset.scenario = key;
+    button.onclick = () => { routeCase = key; update(); };
     return button;
   });
   const cards = append(parent, "div", "", "routeCards");
@@ -263,30 +328,41 @@ function showRouteExample(rows: Trial[]) {
   const body = append(parent, "div");
   body.setAttribute("aria-live", "polite");
   function update() {
+    document.title = routeTitle() + " · Egen Swarm";
+    document.querySelector("h1")!.textContent = routeTitle();
     writers.forEach((button, i) => button.setAttribute("aria-pressed", String(i === routeWriter)));
+    cases.forEach((button, i) => button.setAttribute("aria-pressed", String(replayCases[i] === routeCase)));
     body.replaceChildren();
     clients.forEach(({ button, role, usage }, i) => {
-      const row = rows.find(r => r.contributors?.draft === routeWriter && r.hostedMember === i)!;
+      const row = routeRow(rows, routeWriter, i, routeCase)!;
       const chosen = routeClient === i;
+      const paused = row.phase === "idle";
+      const state = row.verifiedDeliveries ? tr("Accepted", "已验收")
+        : paused ? tr("Retest open", "复测待认领") : tr("Stopped", "已停止");
       button.setAttribute("aria-pressed", String(chosen));
-      role.textContent = i === routeWriter ? tr("ZCode for the writer", "主笔接入 ZCode")
-        : tr("ZCode for the reviewer", "复核方接入 ZCode");
+      role.textContent = (i === routeWriter ? tr("ZCode for the writer", "主笔接入 ZCode")
+        : tr("ZCode for the peer", "搭档接入 ZCode")) + " · " + state;
+      role.classList.toggle("attention", !row.verifiedDeliveries);
       const n = row.inference.attempts!;
       usage.textContent = tr(n + (n === 1 ? " request" : " requests"), n + " 次请求") + " · " + amount(row.inference.usd)
         + " · " + duration(row.elapsedMs);
       if (!chosen) return;
-      const other = members[1 - i];
-      const question = i === routeWriter
-        ? tr("GLM-5.3-Flash considered only whether " + members[i] + " should volunteer to draft. " + other
-          + " used rules to take both checks.",
-          "GLM-5.3-Flash 只判断 " + members[i] + " 是否认领初稿。" + other + " 按规则接手两次检查。")
-        : tr("GLM-5.3-Flash considered three tasks for " + members[i] + " — drafting, first launch and the retest. "
-          + other + " took the draft using rules.",
-          "GLM-5.3-Flash 分别判断 " + members[i] + " 是否认领初稿、首次检查和复测。" + other + " 按规则接手初稿。");
-      append(body, "p", question + tr(" Both drafts and the objection were scripted.",
-        "两版文稿和质疑均为预设。"), "routeSummary");
-      explain(body, row);
-      append(body, "p", usageLine(usageEvidence(row)) + " · " + ownerFeedback(row), "insight");
+      const signal = append(body, "div", "", "routeResult");
+      signal.classList.toggle("open", !row.verifiedDeliveries);
+      append(signal, "strong", tr("Checks ", "检查 ") + (2 - row.checks.missing) + "/2");
+      append(signal, "p", routeAdvice(row, routeCase));
+      const question = n === 1
+        ? tr("GLM-5.3-Flash considered only whether " + members[i] + " should volunteer to draft.",
+          "GLM-5.3-Flash 只判断 " + members[i] + " 是否认领初稿。")
+        : n === 2 ? tr("GLM-5.3-Flash considered drafting and the first check for " + members[i] + ".",
+          "GLM-5.3-Flash 分别判断 " + members[i] + " 是否认领初稿和首次检查。")
+        : tr("GLM-5.3-Flash considered three tasks for " + members[i] + " — drafting, first launch and the retest.",
+          "GLM-5.3-Flash 分别判断 " + members[i] + " 是否认领初稿、首次检查和复测。");
+      append(body, "p", question + tr(" " + members[1 - i] + " used rules. Wording was scripted.",
+        members[1 - i] + " 按规则行动。文案由演练预设。"), "routeSummary");
+      releaseDecision(body, tr, row, "saved");
+      append(body, "p", usageLine(usageEvidence(row)) + (row.verifiedDeliveries ? " · " + ownerFeedback(row)
+        : tr(" · No delivery to confirm", " · 暂无交付可确认")), "insight");
     });
   }
   update();
@@ -664,12 +740,12 @@ function paint() {
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = routes ? tr("Which agent used the model?", "哪位智能体接入了模型？") : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = routes ? routeTitle() : attention ? tr("When should Ren check again?", "Ren 什么时候该再查一次？") : single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
   get("guide").textContent = routes
-    ? tr("Choose a writer, then compare two recorded runs. Each card shows model requests, estimated cost and time to acceptance.",
-      "先选主笔，再切换模型接入方。对比两次实测的模型请求数、预估费用和验收用时。")
+    ? tr("Choose a writer and a scenario. Compare model requests, Magpie estimates and elapsed room time.",
+      "选主笔和场景，切换接入方。对比请求数、Magpie 预估费用和房间耗时。")
     : attention
     ? tr("Two independent examples ask the same question. On the second run, Ren had to match all conditions in one record.",
       "同一个问题，两组独立的模拟记录。复测时要求 Ren 确认同一条记录满足全部条件。")
@@ -758,10 +834,10 @@ function paint() {
     get("groups").after(get("source").parentElement!, tools, get("privacy"));
   } else if (routes) {
     showRouteExample(data.rows.flat());
-    get("headline").textContent = tr("Four runs, the same revised advice", "四次实测，给出了相同的修订建议");
+    get("headline").textContent = tr("20 rooms · 7 accepted · 12 planned stops · 1 open retest", "20 个房间 · 7 次验收 · 12 次按计划停止 · 1 次复测待认领");
     get("next").textContent = tr(
-      "Chrome checked each condition. Local approvals and acceptance were automated. Each combination ran once on one Mac. Magpie estimates cannot establish which client costs less in general.",
-      "每轮由 Chrome 验证两种启动条件，授权和本机验收均由程序完成。每种组合只在同一台 Mac 上运行一次，Magpie 估算不足以判断哪个客户端长期更省钱。");
+      "One Mac automated signing and acceptance. Chrome ran the checks. The unclaimed retest still counts toward cost. Each combination ran once. Independent owners and actual charges remain unverified.",
+      "签名与验收由同一台 Mac 自动完成，检查由 Chrome 执行。无人认领复测的那轮也计入费用。每种组合只运行一次，独立所有者和实际扣费仍待核实。");
   } else if (recorded) {
     showStory(data.rows[0]!);
     get("headline").textContent = tr("10 attempts · 2 accepted · 6 deliberate stops · 2 without a volunteer",
@@ -778,7 +854,7 @@ function paint() {
   data.groups.forEach((group, i) => showGroup(get("groups"), group, data.rows[i]!, data));
 }
 
-async function openRecords(source: File[] | Example | "snapshot") {
+async function openRecords(source: File[] | Example | "snapshot", startRecovery = false) {
   const request = ++revision;
   walkthrough = undefined;
   current = undefined;
@@ -793,7 +869,9 @@ async function openRecords(source: File[] | Example | "snapshot") {
     if (revision !== request) return;
     if (source === "routes") {
       if (!matchesRouteExample(result)) throw new Error("Incomplete route comparison");
-      routeWriter = routeClient = 0;
+      routeWriter = 0;
+      routeClient = startRecovery ? 1 : 0;
+      routeCase = startRecovery ? "recovered" : "accepted";
     }
     current = result;
     state = "ready";
@@ -879,6 +957,6 @@ if (snapshot) {
   void openRecords("snapshot");
 } else if (/^#(zh|en)-reader$/.test(initialView)) beginReader();
 else if (/^#(zh|en)-interruptions$/.test(initialView)) void openRecords("interruptions");
-else if (/^#(zh|en)-routes$/.test(initialView)) void openRecords("routes");
+else if (/^#(zh|en)-(routes|recovery)$/.test(initialView)) void openRecords("routes", initialView.endsWith("-recovery"));
 else if (/^#(zh|en)-zcode$/.test(initialView)) void openRecords("zcode");
 else openWalkthrough(/^#(zh|en)-attention$/.test(initialView) ? "attention" : "writing");
