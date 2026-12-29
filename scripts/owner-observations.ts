@@ -21,7 +21,7 @@ function fields(required: Shape, optional: Shape = {}): Rule {
 }
 const check = (ref: string) => fields({ started: count(2), observed: one(ref, null), unresolved: flag });
 const scope = one(null, "clean", "workaround");
-const slot = one(0, 1);
+const slot = one(0, 1, null);
 const exported = fields({
   format: one("egen.owner-room.v1"), task: one("synthetic-offline-release"),
   origin: one("local", "scripted", "automated-gateway"), independentOwners: one("unverified"),
@@ -38,7 +38,7 @@ const exported = fields({
     { usageStatus: one("unchecked", "refreshing", "unavailable", "checked") }),
 }, {
   invitation: one("specific"),
-  contributors: fields({ draft: slot, clean: slot, challenge: slot, workaround: slot }),
+  contributors: fields({ draft: one(0, 1), clean: slot, challenge: slot, workaround: slot }),
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
   failure: one("check-expired", "unexpected-observation", "check-interrupted", "member-interrupted", "room-error"),
@@ -61,7 +61,18 @@ function valid(value: unknown): value is Outcome {
     || (r.reviews && (r.reviews.confirmed + r.reviews.disputed > 2 || !r.verifiedDeliveries))) return false;
   const delivered = r.phase === "accepted" && r.enrolled === 2 && !r.withdrawals && !r.deniedCheck && !r.failure
     && !missing && r.draft.version === 2 && r.draft.accepted && r.draft.challenged && r.draft.supported;
-  if (r.contributors && (!delivered || r.contributors.draft === r.contributors.challenge)) return false;
+  if (r.draft.accepted !== delivered || (r.phase === "accepted" && !delivered)) return false;
+  const actors = r.contributors;
+  if (actors) {
+    const v = r.draft;
+    if (r.enrolled !== 2 || !v.version || actors.draft === actors.challenge
+      || (actors.challenge !== null) !== v.challenged || (v.challenged && !clean.observed)
+      || (actors.clean !== null ? 1 : 0) !== clean.started
+      || (actors.workaround !== null ? 1 : 0) !== workaround.started
+      || (workaround.started && !v.challenged)
+      || (v.version === 2) !== v.supported || (v.supported && (missing || !v.challenged))
+      || (r.phase === "review" && !v.supported)) return false;
+  }
   if (r.verifiedDeliveries !== Number(delivered) || i.usdPerVerifiedDelivery !== (delivered ? i.usd : null)
     || d.turns > d.configuredClients * 3
     || d.cancelled + d.failed > d.turns) return false;

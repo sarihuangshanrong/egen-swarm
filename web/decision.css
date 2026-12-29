@@ -28,3 +28,7 @@
  .decision .credit{gap:2px 6px;font-size:12px}
  .decision .credit b,.decision [data-step] p{font-size:14px}
 }
+.decision .reasoning>small{font:600 11px/1.5 ui-monospace,monospace;color:#9fb9da;letter-spacing:.08em}
+.decision.unfinished .resolution{background:linear-gradient(118deg,#292334,#181f31);border-color:#584552}
+.decision.unfinished .resolution>b,.decision.unfinished .resolution>strong{color:#ffd197}
+.decision.unfinished .resolution>strong{border-color:#554050;margin-top:12px;padding-top:10px}

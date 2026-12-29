@@ -4231,3 +4231,48 @@ reconstruct all five writing records with zero verified deliveries,
 keep both recovery configurations separate and reject complete
 coverage. Recheck transfer failures and the two previous CLI comparisons.
 Keep any failed install, missing step, timeout or changed comparison.
+
+### Can requesters recover the actual collaboration before acceptance?
+
+At d6db107 only delivered downloads include the four public actor
+slots. Observe a rule-based two-signer room before each approval,
+after both results and after the writer withdraws. Reverse the order
+and interrupt the second launch. Compare each read-only view with
+the original public events, including a missing draft, an unresolved
+dispatch and a released holder. Fail on invented names, hidden prior
+work, an unsupported result, a repeated action, any mistaken acceptance
+or extra personal data. Require exact actor and version evidence
+without broadening delivery eligibility. Keep historical records
+without attribution readable. Check both languages at 320 and 1280
+pixels with a 30-second offline reader deadline. Test a bad slot,
+self-challenge, missing dispatch and changed delivery status. Count
+attempts, incomplete checks, local time and costs separately from
+real owner evidence.
+
+### Can an owner read the saved result without importing a file?
+
+The requester can currently download JSON and then select it again in
+a separate reader. Test a one-click, self-contained HTML snapshot for
+a missing receipt, a stopped room, an unaccepted revision and a local
+acceptance. Open it in a new disconnected browser context, change
+language, and compare every visible step with the authorized room
+projection. Require one requester read within nine seconds, zero
+network requests after file open, zero new operations, no unrelated
+examples, secrets, owner-entered text, signing controls or editable
+room state. Preserve JSON for comparisons. Reject missing room
+authority and any user-supplied record passed to the download command.
+
+### Will the offline account of a real browser run survive a lost result?
+
+Use the same two rule-driven clients and disposable signing keys.
+Run Chrome for both checks in each order. Save one supported revision
+before withdrawal and one after withdrawal. In reverse order interrupt
+the host after the second browser result but before the public receipt.
+Save that failure. Require both role assignments, no third launch,
+no acceptance, no success citation for an unresolved dispatch and
+no external requests on reopen. Check desktop and phone within 30
+seconds and keep all three snapshots local. Retest the clean source
+archives on Node 22 and 26 with the same five-minute stage deadlines,
+manifest and rollback checks as the previous writing review. Both
+unpacked copies must retain all earlier comparisons and accept the
+new redacted snapshots without promoting an unfinished collaboration.

@@ -21,6 +21,11 @@ test("Owner field review keeps automated observations separate from the human as
     assert.deepEqual(credits, { draft: 0, clean: 1, challenge: 1, workaround: 1 });
     assert.deepEqual(trials[5]!.contributors, { draft: 1, clean: 0, challenge: 0, workaround: 0 });
     assert.throws(() => ownerField([{ ...trials[2], contributors: credits }]));
+    const legacyAccepted = JSON.parse(JSON.stringify(trials[0]));
+    delete legacyAccepted.contributors;
+    assert.equal(ownerField([legacyAccepted]).summary.verified, 1);
+    assert.throws(() => ownerField([{ ...legacyAccepted, withdrawals: 1, verifiedDeliveries: 0,
+      inference: { ...legacyAccepted.inference, usdPerVerifiedDelivery: null } }]));
     for (const change of [{ clean: 2 }, { challenge: 0 }, { extra: "ignored" }, { draft: "name" }]) {
       assert.throws(() => ownerField([{ ...trials[0], contributors: { ...credits, ...change } }]));
     }

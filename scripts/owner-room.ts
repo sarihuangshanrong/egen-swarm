@@ -11,7 +11,7 @@ import { DurableRoom } from "../src/durable-room.ts";
 import { memberAdmission, signedApprovalAdapter } from "../src/local-adapter.ts";
 import { notebook, ownerClient, principal } from "./two-owners.ts";
 import { ownerChoices, type Member, type OwnerModels } from "./owner-choices.ts";
-import { ownerReport, type Exercise, type Failure, type Origin, type Phase } from "./owner-report.ts";
+import { ownerReport, releaseHistory, type Exercise, type Failure, type Origin, type Phase } from "./owner-report.ts";
 import type { BrowserCheck } from "./desk-browser.ts";
 
 const names = ["Mira", "Jules"] as const;
@@ -138,7 +138,7 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       const gap = phase === "idle" ? evidenceGap(view) : undefined;
       const halts = queue && phase === "stopped" ? peers.filter(p => devices?.[p.name] && p.session)
         .map(p => ({ name: p.name, code: sign(null, Buffer.from(stoppedStatement(p.invite)), host.privateKey).toString("hex") })) : [];
-      return { phase, until, view, halts, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
+      return { phase, until, view, history: releaseHistory(view, phase), halts, statusAfterClean, outcomes: structuredClone(outcomes), receipts: structuredClone(receipts), denial: denial && { ...denial },
         clarification: gap && !gap.requested ? gap : undefined, models: decisions.state(), devices: queue?.state(),
         invitations: peers.filter(p => phase === "enroll" && !p.session).map(p => ({ name: p.name, request: p.invite })),
         pending: pending && { name: pending.peer.name, request: pending.request, deadline: pending.deadline } };
@@ -298,7 +298,10 @@ export async function ownerRoom(pins: string[], check: BrowserCheck, now = Date.
       throw error;
     }
     function failure() {
-      if (outcome && now() < until) return { failure: outcome.failure!, until };
+      if (outcome && now() < until) {
+        const { phase, checks, draft, contributors } = outcome;
+        return { failure: outcome.failure!, until, history: structuredClone({ phase, checks, draft, contributors }) };
+      }
     }
     const updating = () => busy && !withdrawal.signal.aborted;
     function progress() {

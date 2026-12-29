@@ -33,7 +33,8 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
     kind: example ?? (rooms ? "rooms" : "packets"), count: values.length };
 }
 
-let chinese = location.hash ? /^#zh(-(interruptions|zcode|writing))?$/.test(location.hash) : navigator.language.startsWith("zh");
+const snapshot = document.body.dataset.snapshot;
+let chinese = snapshot ? snapshot === "zh" : location.hash ? /^#zh(-(interruptions|zcode|writing))?$/.test(location.hash) : navigator.language.startsWith("zh");
 const tr = (en: string, zh: string) => chinese ? zh : en;
 const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
@@ -68,7 +69,7 @@ function usageLine({ turns, requests, matched, status }: ReturnType<typeof usage
   return parts.join(" · ");
 }
 
-function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unclassifiedAttempts"]>) {
+function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unclassifiedAttempts"]>, rows: Trial[]) {
   const panel = append(article, "details", "", "unclassified");
   append(panel, "summary", tr("Outside the comparison", "未纳入对照的尝试") + " · " + attempts.length);
   append(panel, "p", tr("Numbered within this group. Time, cost and verified drafts still count toward its totals.",
@@ -111,25 +112,34 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
     append(item, "p", usageLine(r.usage), "usage");
     append(item, "p", [duration(r.elapsedMs), r.usd === null ? tr("Unknown cost", "未知费用") : amount(r.usd),
       tr("Missing checks ", "缺少检查 ") + r.missingChecks, tr("Disputes ", "争议 ") + r.disputed].join(" · "));
+    const trial = rows[r.position - 1]!;
+    if (rows.length > 1 && (trial.draft.version || trial.checks.clean.started)) {
+      const history = append(item, "details", "", "attemptHistory");
+      append(history, "summary", tr("Who did what?", "查看协作过程"));
+      history.ontoggle = () => {
+        if (history.open && !history.querySelector(".decision")) explain(history, trial);
+      };
+    }
   }
 }
 
 type Trial = Report["trials"][number];
 function explain(parent: HTMLElement, trial: Trial) {
-  if (trial.verifiedDeliveries) {
-    const slots = trial.contributors;
-    const who = (index?: number | null) => index == null ? undefined : members[index];
-    releaseDecision(parent, tr, { draft: who(slots?.draft), clean: who(slots?.clean),
-      challenge: who(slots?.challenge), workaround: who(slots?.workaround) }, true, trial.reviews?.disputed);
-    return;
+  const hasWork = !!trial.draft.version || !!trial.checks.clean.started;
+  if (hasWork) {
+    releaseDecision(parent, tr, trial, true, trial.reviews?.disputed);
+    if (trial.verifiedDeliveries || trial.phase === "review") return;
   }
   const blocked = append(parent, "div", "", "blocked");
   const reason = trial.deniedCheck ? tr("The owner declined the check.", "所有者拒绝了检查。")
     : trial.withdrawals ? tr("An owner withdrew permission.", "所有者撤回了授权。")
     : trial.exercise?.expiredCheck ? tr("The approval window closed.", "授权已过期。")
+    : trial.phase === "check" ? tr("Awaiting separate approval at export.", "保存时仍在等待单次授权。")
+    : trial.phase === "failed" ? tr("The collaboration was interrupted.", "本次协作中断。")
     : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
+  if (hasWork) return;
   const { clean, workaround } = trial.checks;
   append(blocked, "p", clean.unresolved || workaround.unresolved
     ? tr("A check started without a confirmed result. Locate the original receipt before any repeat.",
@@ -179,7 +189,7 @@ function showStory(rows: Trial[]) {
 function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], review: Review) {
   const skip = group.coverage;
   const article = append(parent, "article");
-  const label = append(article, "div", "", "groupTitle");
+  const single = review.kind === "rooms" && review.count === 1;
   const titles: Record<string, string> = {
     rules: tr("Rules", "规则组"), fixture: tr("Scripted choices", "脚本决策"),
     "device-fixture": tr("Scripted devices", "设备脚本演练"),
@@ -187,8 +197,6 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     "owner-unknown": tr("Owner devices", "所有者设备"),
   };
   const coverage = new Set([...skip.missing, ...skip.repeated, ...skip.unknownReads]);
-  append(label, "h3", (review.kind === "rooms" ? "" : "#" + group.packet + "  ") + titles[group.pricing]);
-  append(label, "strong", (10 - coverage.size) + tr("/10 cases", "/10 个场景"));
   const routes = (["Mira", "Jules"] as const).flatMap(name => {
     const route = group.devices?.[name];
     return route ? [name + " / " + (route === "zcode" ? "ZCode" : tr("scripted", "脚本"))] : [];
@@ -196,6 +204,23 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   if (group.invitation) routes.push(tr("Explicit invitation", "说明检查方式后邀请"));
   const origin = group.origin === "scripted" ? tr("Automated", "自动演练")
     : group.origin === "automated-gateway" ? tr("Automated gateway", "自动网关测试") : tr("Local report", "本机记录");
+  if (single) {
+    const trial = rows[0]!;
+    explain(append(article, "section", "", "savedWork"), trial);
+    const facts = append(article, "div", "", "notes");
+    const checks = tr("Confirmed checks ", "已确认检查 ") + (2 - group.missingChecks) + "/2";
+    append(facts, "p", [checks, duration(group.elapsedMs), origin, ...routes].join(" · "));
+    const price = group.pricing === "rules" ? tr("Rules · No model requests", "按规则执行 · 未调用模型")
+      : usageLine(usageEvidence(trial)) + " · " + titles[group.pricing];
+    append(facts, "p", price + " · " + amount(group.usd));
+    if (group.verified) append(facts, "p", tr("Owner confirmations ", "所有者确认 ") + group.confirmed
+      + tr(" · Disputes ", " · 异议 ") + group.disputed);
+    if (group.unclassifiedAttempts && !snapshot) showUnclassified(article, group.unclassifiedAttempts, rows);
+    return;
+  }
+  const label = append(article, "div", "", "groupTitle");
+  append(label, "h3", (review.kind === "rooms" ? "" : "#" + group.packet + "  ") + titles[group.pricing]);
+  append(label, "strong", (10 - coverage.size) + tr("/10 cases", "/10 个场景"));
   append(article, "p", [origin, group.clients + tr(" clients", " 个客户端"), ...routes].join(" · "), "route");
   const metrics = append(article, "div", "", "metrics");
   for (const [name, value] of [
@@ -208,7 +233,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
     metric.append(name);
   }
   if (group.unclassifiedAttempts) {
-    showUnclassified(article, group.unclassifiedAttempts);
+    showUnclassified(article, group.unclassifiedAttempts, rows);
     if (review.kind === "interruptions") article.querySelector("details")!.open = true;
   }
   const table = append(article, "table");
@@ -220,7 +245,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   detail.setAttribute("role", "status");
   detail.hidden = true;
   const explanation = append(article, "div");
-  if (rows.length === 1 && review.kind === "rooms") explain(explanation, rows[0]!);
+  if (rows.length === 1) explain(explanation, rows[0]!);
   const cases = chinese ? ["正常验收", "回执恢复", "超时", "撤回", "拒绝"] : ["Accepted", "Recovery", "Expiry", "Withdrawal", "Denial"];
   conditions.forEach((condition, i) => {
     const row = append(body, "tr");
@@ -393,19 +418,24 @@ function paint() {
   document.documentElement.lang = chinese ? "zh-CN" : "en";
   get("language").textContent = chinese ? "EN" : "中文";
   get("offline").textContent = tr("Local only", "仅本机");
-  const recorded = writing || current?.kind === "zcode";
+  const single = current?.kind === "rooms" && current.count === 1;
+  const recorded = writing || current?.kind === "zcode" || single;
   document.body.classList.toggle("recorded", recorded);
-  get("eyebrow").textContent = writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
+  get("eyebrow").textContent = single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
     ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
   const tools = document.querySelector(".actions")!;
+  get("groups").before(get("source").parentElement!);
   if (recorded) get("story").after(tools, get("privacy"));
   else get("guide").after(tools, get("privacy"));
   get("story").hidden = true;
   get("story").replaceChildren();
-  const title = recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
+  const title = single ? tr("How far did the agents get?", "这次协作进行到了哪一步？") : recorded ? tr("Does the app work offline?", "这款应用真的能离线使用吗？") : tr("Check saved outcomes", "核对协作记录");
   document.title = title + " · Egen Swarm";
   document.querySelector("h1")!.textContent = title;
-  get("guide").textContent = writing
+  get("guide").textContent = single
+    ? tr("Can new users launch the app offline? Follow the contributions recorded when the room was saved.",
+      "新用户能直接离线启动应用吗？这里显示保存时的分工和结果。")
+    : writing
     ? tr("Write a release note for a new user. What must they do before going offline?",
       "请给新用户写一句发布说明，讲清楚断网前要做什么。")
     : recorded
@@ -470,7 +500,13 @@ function paint() {
   if (data.recordedReviews.length < (data.kind === "rooms" ? 1 : data.count)) actions.push(tr("Operator review is missing.", "尚缺人工评审。"));
   actions.push(tr("Verify actual charges and quality separately.", "实际扣费与质量需另行核实。"));
   get("next").textContent = actions.join(chinese ? "" : " ");
-  if (recorded) {
+  if (single) {
+    get("source").textContent = tr("ROOM FILE · SNAPSHOT", "房间记录 · 保存时的状态");
+    get("headline").textContent = tr("Read only · Nothing runs again", "仅回放 · 不会重复执行");
+    get("next").textContent = tr("Verify this unsigned record with the owners. Check the original room for later decisions.",
+      "这份记录未签名，请与所有者核对。后续决定以原房间为准。");
+    get("groups").after(get("source").parentElement!, tools, get("privacy"));
+  } else if (recorded) {
     showStory(data.rows[0]!);
     get("headline").textContent = tr("10 attempts · 2 accepted · 6 deliberate stops · 2 without a volunteer",
       "10 次尝试中，2 次验收，6 次按计划停止，2 次无人接手");
@@ -486,7 +522,7 @@ function paint() {
   data.groups.forEach((group, i) => showGroup(get("groups"), group, data.rows[i]!, data));
 }
 
-async function openRecords(source: File[] | Example) {
+async function openRecords(source: File[] | Example | "snapshot") {
   const request = ++revision;
   writing = false;
   current = undefined;
@@ -497,7 +533,7 @@ async function openRecords(source: File[] | Example) {
       || source.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024)) throw new Error();
     const records = Array.isArray(source) ? await Promise.all(source.map(async f => JSON.parse(await f.text())))
       : JSON.parse(get("fixtures").textContent!)[source];
-    const result = await inspectRecords(records, typeof source === "string" ? source : undefined);
+    const result = await inspectRecords(records, typeof source === "string" && source !== "snapshot" ? source : undefined);
     if (revision !== request) return;
     current = result;
     state = "ready";
@@ -536,6 +572,11 @@ input.onchange = () => {
   input.value = "";
   if (files.length) void openRecords(files);
 };
-if (/^#(zh|en)-interruptions$/.test(location.hash)) void openRecords("interruptions");
+if (snapshot) {
+  document.querySelector<HTMLElement>(".actions")!.hidden = true;
+  input.disabled = true;
+  get("help").hidden = get("privacy").hidden = true;
+  void openRecords("snapshot");
+} else if (/^#(zh|en)-interruptions$/.test(location.hash)) void openRecords("interruptions");
 else if (/^#(zh|en)-zcode$/.test(location.hash)) void openRecords("zcode");
 else openWriting();

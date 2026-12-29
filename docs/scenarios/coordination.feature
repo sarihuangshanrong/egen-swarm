@@ -1212,3 +1212,25 @@ Feature: Finding work and keeping commitments without a lead
     And the next peer opinion concerns that exact revision
     And a refusal, missing result or outstanding objection stays visible
     And neither support nor a new sentence records requester acceptance
+
+  @ES-06 @ES-09 @ES-21
+  Scenario: A requester reviews an unfinished collaboration
+    Given a submitted offline claim and an empty-cache failure
+    When a peer objects and the second check loses its receipt
+    Then the requester can see the author, first result, objection and second dispatch
+    And the unfinished check has no result or invented citation
+    And the saved record repeats no operation and grants no approval
+
+  @ES-06 @ES-09 @ES-19
+  Scenario: Withdrawal releases a role without changing the authorship of earlier work
+    Given both checks supported a second draft before requester acceptance
+    When the writer withdraws
+    Then both versions remain attributed to their original author
+    And the stopped room cannot record a delivery or invite acceptance
+
+  @ES-09 @ES-19 @ES-21
+  Scenario: A saved collaboration opens directly without the original room
+    Given the requester has saved the visible work before a decision
+    When the offline page opens after the original room changes
+    Then only the saved version and its recorded status appear
+    And changing language cannot fetch, submit, accept or publish anything

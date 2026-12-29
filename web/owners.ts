@@ -195,12 +195,14 @@ async function exchangeRoom(action: string, value: unknown) {
     if (action === "state" && lastSeen) { lastSeen = undefined; render(); }
     throw new Error();
   }
-  if (action === "report") {
-    if (data?.format !== "egen.owner-room.v1") throw new Error();
-    const file = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
+  if (action === "report" || action === "playback") {
+    const html = action === "playback";
+    if (html ? typeof data?.html !== "string" : data?.format !== "egen.owner-room.v1") throw new Error();
+    const file = html ? new Blob([data.html], { type: "text/html;charset=utf-8" })
+      : new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
-    link.download = "egen-room-" + data.phase + ".json";
+    link.download = html ? "egen-room.html" : "egen-room-" + data.phase + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
     return;
@@ -890,9 +892,10 @@ window.addEventListener("focus", pollFolders);
 
 function outcomeControls() {
   const record = add(main, "div", "", "record");
+  button(record, "playback", say("Save offline review · HTML", "保存离线回放 · HTML"), () => post("playback", zh), "secondary");
   button(record, "report", say("Save outcome · JSON", "保存协作记录 · JSON"), () => post("report", null), "secondary");
-  add(record, "p", say("Includes enrollment order, public contributions, checks, status reads, usage and reviews. No keys, messages or signed codes.",
-    "含接入顺序、公开分工、检查、状态读取、用量和复核情况，不含密钥、消息正文或签名码。"));
+  add(record, "p", say("Open HTML directly or use JSON for comparison. Both include public roles, checks, usage and reviews. No keys, private messages or signed codes.",
+    "双击 HTML 查看本次协作，JSON 可用于多次对照。两者含公开分工、检查、用量和复核情况，不含密钥、私人消息或签名码。"));
   button(main, "close", say("End and clear room", "结束并清除房间"), () => post("close", null), "remove");
 }
 // A key in a field has not been authenticated or enrolled.
@@ -926,6 +929,7 @@ function requester() {
     }[failure.failure];
     add(main, "h2", say("Collaboration interrupted", "协作已中断"), "interrupted");
     add(main, "p", message + say(" No retry. Save the outcome before ", " 不会重试。请在以下时间之前保存记录 ") + time(failure.until));
+    if (failure.history.draft.version || failure.history.checks.clean.started) releaseDecision(main, say, failure.history, false);
     outcomeControls();
     add(details, "h2", say("No delivery", "未完成交付"));
     add(details, "p", say("Both agents have stopped. A check without a confirmed result remains unresolved. Earlier requests may still be billed.",
@@ -1115,20 +1119,8 @@ function requester() {
     if (manualCheck === pending.request) add(main, "p", say("Automatic pickup paused for this check. If a reply is hidden, privately return the original request above to the same owner.",
       "仅暂停本次检查的自动收取。若签名回复被隐藏，请将上方原请求码私下发回给同一位所有者。"), "manualNotice");
   }
-  if (phase === "review" || phase === "accepted") {
-    const checker = (scope: string) => view.events.find(e => e.type === "sandbox.dispatched" && e.scope === scope)?.actor;
-    releaseDecision(main, say, { draft: view.work.draft.holder, clean: checker("clean"),
-      challenge: view.events.find(e => e.type === "draft.challenged")?.actor, workaround: checker("workaround") },
-      phase === "accepted", state.outcomes.filter(o => o.verdict === "disputed").length);
-  } else if (view.draft?.version === 1) {
-    const note = add(main, "div", "", "firstDraft");
-    add(note, "strong", view.work.draft.holder + say(" · First draft", " · 初稿"));
-    add(note, "p", say(view.draft.text, "这款应用可以离线使用。"));
-    add(note, "p", view.work.clean.phase === "verified"
-      ? say("First launch failed offline. We still need to test what happens after setup.",
-        "首次离线启动失败，初稿的说法太宽泛。还需验证联网设置后能否离线使用。")
-      : say("The earlier test used cached files. First use offline remains unverified.",
-        "之前的测试用了缓存。新用户第一次打开应用能否离线使用，仍未得到验证。"));
+  if (state.history.draft.version || state.history.checks.clean.started) {
+    releaseDecision(main, say, state.history, false, state.outcomes.filter(o => o.verdict === "disputed").length);
   }
   if (phase === "review") {
     button(main, "accept", say("Accept v2 locally", "本地验收 v2"), () => post("accept", view.draft!.version));

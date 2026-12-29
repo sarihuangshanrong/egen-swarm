@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicKey, verify } from "node:crypto";
 import { ownerClient } from "../scripts/two-owners.ts";
+import { ownerField } from "../scripts/owner-field.ts";
 import { ownerReport } from "../scripts/owner-report.ts";
 import { ownerRoom } from "../scripts/owner-room.ts";
 import { deskUsage } from "../scripts/desk-usage.ts";
@@ -21,6 +22,20 @@ test("The private owner room requires a local requester session", async t => {
   assert.equal((await fetch(app.url + "/room", { method: "POST", headers: { origin: app.url,
     "sec-fetch-site": "same-origin", "content-type": "application/json" },
     body: JSON.stringify(["report", null]) })).status, 403);
+  const command = (action: string, value: unknown, token?: string) => fetch(app.url + "/room", {
+    method: "POST", headers: { origin: app.url, "sec-fetch-site": "same-origin", "content-type": "application/json",
+      ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]),
+  });
+  assert.equal((await command("playback", true)).status, 403);
+  if (process.platform === "darwin") {
+    const response = await command("start", [owner("Mira").pin, owner("Jules").pin]);
+    const { token } = await response.json() as { token: string };
+    assert.ok(token);
+    assert.equal((await command("playback", { html: "not a room" }, token)).status, 409);
+    assert.equal((await command("playback", true, token)).status, 200);
+    assert.equal((await command("close", null, token)).status, 200);
+    assert.equal((await command("playback", true, token)).status, 403);
+  }
   const page = await fetch(app.url + "/sign");
   assert.match(page.headers.get("content-security-policy")!, /connect-src 'none'/);
   // Chrome may request a linked favicon after the signing page has loaded.
@@ -853,4 +868,65 @@ for (const first of ["Mira", "Jules"]) {
         t.diagnostic(JSON.stringify({ first, requests, stopMs, reads, checks, roomMs: initial.elapsedMs }));
       });
   }
+}
+
+for (const reverse of [false, true]) {
+  test("ES-09: public contributions survive a missing result or a released writer / " + reverse,
+    { skip: process.platform !== "darwin", timeout: 15000 }, async t => {
+      const people = [owner("Mira"), owner("Jules")];
+      const writer = Number(reverse), peer = 1 - writer;
+      const calls: string[] = [];
+      const room = await ownerRoom(people.map(p => p.pin), async scope => {
+        calls.push(scope);
+        if (reverse && scope === "workaround") throw new Error("Synthetic interruption");
+        return scope === "clean" ? "empty-offline" : "cached-offline";
+      });
+      t.after(room.close);
+      const { invitations } = room.state();
+      for (const i of [writer, peer]) await room.respond(people[i]!.enroll(invitations[i]!.request));
+      const slots = { draft: writer, clean: null, challenge: null, workaround: null };
+      const before = room.report()!;
+      assert.deepEqual(before.contributors, slots);
+      assert.deepEqual(room.state().history.contributors, slots);
+      const json = (record: unknown) => JSON.parse(JSON.stringify(record));
+      assert.equal(ownerField([json(before)]).summary.verified, 0);
+      for (const change of [{ draft: null }, { clean: peer }, { challenge: peer }, { workaround: peer }, { draft: "Mira" }]) {
+        assert.throws(() => ownerField([{ ...json(before), contributors: { ...slots, ...change } }]));
+      }
+      const approve = () => room.respond(people[peer]!.allow(room.state().pending!.request));
+      await approve();
+      const challenged = room.report()!;
+      assert.deepEqual(challenged.contributors, { ...slots, clean: peer, challenge: peer });
+      assert.equal(challenged.draft.challenged, true);
+      assert.equal(challenged.checks.workaround.started, 0);
+      const disputed = json(challenged);
+      for (const change of [{ challenge: writer }, { clean: null }, { challenge: null }, { workaround: 2 }]) {
+        assert.throws(() => ownerField([{ ...disputed, contributors: { ...disputed.contributors, ...change } }]));
+      }
+      if (reverse) await assert.rejects(approve());
+      else {
+        await approve();
+        assert.equal(room.report()!.phase, "review");
+        await room.respond(people[writer]!.stop(invitations[writer]!.request));
+        assert.equal(room.state().view.work.draft.holder, undefined);
+        assert.equal(room.accept(2), undefined);
+      }
+      const last = room.report()!;
+      assert.deepEqual(last.contributors, { draft: writer, clean: peer, challenge: peer, workaround: peer });
+      const history = reverse ? room.failure()!.history : room.state().history;
+      assert.deepEqual(history.contributors, last.contributors);
+      assert.deepEqual(history.checks, last.checks);
+      assert.deepEqual(history.draft, last.draft);
+      assert.equal(ownerField([json(last)]).summary.verified, 0);
+      assert.throws(() => ownerField([{ ...json(last), verifiedDeliveries: 1 }]));
+      assert.throws(() => ownerField([{ ...json(last), draft: { ...last.draft, accepted: true } }]));
+      assert.ok(last.draft.challenged);
+      assert.equal(last.draft.supported, !reverse);
+      assert.equal(last.checks.workaround.unresolved, reverse);
+      assert.equal(last.verifiedDeliveries, 0);
+      assert.equal(last.draft.accepted, false);
+      assert.equal(last.inference.usdPerVerifiedDelivery, null);
+      assert.doesNotMatch(JSON.stringify(last), /Mira|Jules|Synthetic interruption|[0-9a-f]{64}|message|ticket/);
+      assert.deepEqual(calls, ["clean", "workaround"]);
+    });
 }

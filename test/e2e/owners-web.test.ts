@@ -176,6 +176,43 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
   t.diagnostic("Download started at " + Math.round(performance.now()-began));
   await asset.saveAs(path);
   t.diagnostic("Download finished at " + Math.round(performance.now()-began));
+  const snapshot = async (phase: string, expected: RegExp) => {
+    const before = [posts, choices.length, calls.length], start = performance.now();
+    const download = host.waitForEvent("download", { timeout: 9000 });
+    await host.locator("#playback").press("Enter");
+    const file = await download;
+    assert.equal(file.suggestedFilename(), "egen-room.html");
+    const target = join(folder, phase + ".html");
+    await file.saveAs(target);
+    const page = await browser.newPage({ locale: "zh-CN", viewport: { width: 320, height: 800 } });
+    await page.context().setOffline(true);
+    page.setDefaultTimeout(4500);
+    const requests: string[] = [];
+    page.on("pageerror", err => errors.push(err.message));
+    page.on("request", req => requests.push(req.url()));
+    const url = pathToFileURL(target).href;
+    await page.goto(url);
+    const text = await page.innerText(".savedWork");
+    assert.match(text, expected);
+    const payload = JSON.parse(await page.locator("#fixtures").textContent() ?? "");
+    assert.deepEqual(Object.keys(payload), ["snapshot"]);
+    assert.equal(payload.snapshot.length, 1);
+    assert.equal(payload.snapshot[0].phase, phase);
+    assert.doesNotMatch(JSON.stringify(payload), /Mira|Jules|Owner-[AB]\b|[0-9a-f]{64}|message|ticket|signature|receipt|prompt|token|MCowBQ/i);
+    assert.equal(await page.locator("button:visible").count(), 1);
+    assert.equal(await page.locator("form,textarea,a").count(), 0);
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    await page.click("#language");
+    assert.equal(await page.locator("html").getAttribute("lang"), "zh-CN");
+    assert.match(await page.innerText(".savedWork"), /未发布/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(requests, [url]);
+    assert.deepEqual([posts, choices.length, calls.length], [before[0]! + 1, before[1], before[2]]);
+    const ms = Math.ceil(performance.now() - start);
+    assert.ok(ms < 9000);
+    t.diagnostic(JSON.stringify({ snapshot: phase, ms, checks: calls.length, missing: payload.snapshot[0].checks.missing }));
+    return page;
+  };
   const file = pathToFileURL(path).href;
   for (const outcome of ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify",
     "mismatch", "unresolved", "interrupt", "delayed", "delayed-reverse", "resume", "late"] as const) {
@@ -507,6 +544,7 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         await confirmReceipt(a, "second withdrawal");
       }
       const saved = await save("stopped", 2);
+      if (outcome === "revoke") await (await snapshot("stopped", /Mira.*Not accepted.*withdrew/s)).close();
       assert.equal(saved.withdrawals, outcome === "deny" ? 0 : 2);
       assert.equal(saved.deniedCheck, outcome === "deny" ? "clean" : undefined);
       assert.deepEqual(calls, []);
@@ -538,6 +576,10 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.match(await host.innerText("#main"), /unexpected result/);
         assert.equal(await host.locator("textarea:visible,#accept,#submit,#recover,#usage").count(), 0);
         const report = await save("failed", 2);
+        const history = host.locator("#main .decision");
+        assert.match(await history.innerText(), /Mira.*Jules.*No confirmed result/s);
+        assert.doesNotMatch(await history.innerText(), /run\/42|run\/43|v2/);
+        await (await snapshot("failed", /Jules.*No confirmed result/s)).close();
         assert.equal(report.failure, "unexpected-observation");
         assert.equal(report.withdrawals, 0);
         assert.equal(report.checks.clean.unresolved, true);
@@ -576,6 +618,14 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       }
       if (outcome === "clarify") await recover();
       await host.waitForFunction(() => (document.querySelector<HTMLTextAreaElement>("#request")?.value ?? "").includes("workaround"));
+      const progress = host.locator("#main .decision");
+      const author = outcome === "reverse" ? "Jules" : "Mira";
+      assert.equal(await progress.locator('[data-step="draft"] b').innerText(), author);
+      assert.equal(await progress.locator('[data-step="challenge"] b').innerText(), author === "Mira" ? "Jules" : "Mira");
+      assert.equal(await progress.locator('[data-step="clean"] b').innerText(), outcome === "clarify" ? author
+        : author === "Mira" ? "Jules" : "Mira");
+      assert.match(await progress.innerText(), /run\/42.*Challenged v1.*Not accepted/s);
+      assert.doesNotMatch(await progress.innerText(), /run\/43|v2/);
       if (outcome === "reverse") {
         const before = await host.inputValue("#request");
         await host.fill("#reply", "unsent");
@@ -655,9 +705,17 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
       assert.ok(focusMs < 9000);
       t.diagnostic(JSON.stringify({ outcome, focusMs, writer, events: original.length }));
       const draft = await save("review", 0);
+      const savedReview = outcome === "reverse" ? await snapshot("review", /Jules.*Awaiting requester review/s) : undefined;
       assert.equal(draft.draft.supported, true);
+      assert.equal(draft.contributors.draft, Number(outcome === "reverse"));
+      assert.equal(draft.contributors.challenge, Number(outcome !== "reverse"));
       await host.click("#accept");
       await host.getByText("Draft accepted locally").waitFor();
+      if (savedReview) {
+        assert.match(await savedReview.innerText(".savedWork"), /保存时待请求人验收/);
+        await savedReview.close();
+        await (await snapshot("accepted", /Jules.*Accepted locally/s)).close();
+      }
       const accepted = await save("accepted", 0, 1);
       assert.equal(accepted.exercise.order, outcome === "reverse" ? "reverse" : "forward");
       assert.equal(accepted.exercise.statusAfterClean, outcome === "reverse" || outcome === "clarify");
@@ -1012,7 +1070,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.ok(await outside.isVisible());
     assert.match(await page.innerText("#headline"), /3 outside|另有 3/);
     assert.equal(await first.locator(".unclassified").count(), 0);
-    await outside.locator("summary").press("Enter");
+    await outside.locator(":scope > summary").press("Enter");
     const attempts = outside.locator("li");
     assert.equal(await attempts.count(), 3);
     const row = async (i: number) => attempts.nth(i).innerText();
@@ -1027,11 +1085,20 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.match(await row(2), /Extra status reads 2|额外读取状态 2/);
     assert.match(await row(2), /Disputes 1|争议 1/);
     assert.match(await row(2), /Verified draft|文稿已核验/);
+    for (const index of [0, 2]) {
+      const line = attempts.nth(index);
+      await line.locator(".attemptHistory summary").press("Enter");
+      const steps = line.locator(".decision");
+      await steps.waitFor();
+      assert.match(await steps.innerText(), /Unrecorded agent|未记录执行者/);
+      if (index === 0) assert.doesNotMatch(await steps.innerText(), /run\/42|run\/43|v2/);
+      else assert.match(await steps.innerText(), /dispute|异议/);
+    }
     assert.ok(await fits());
     const early = { ...cancelled, enrolled: 1, exercise: { ...cancelled.exercise, order: null },
       devices: unknown.devices, origin: unknown.origin, inference: unknown.inference };
     await pick(early);
-    await first.locator(".unclassified summary").press("Enter");
+    await first.locator(".unclassified > summary").press("Enter");
     assert.match(await content(), /Order unknown|加入顺序未知/);
     assert.match(await first.locator(".unclassified li").innerText(), /Unknown|未知费用/);
     assert.doesNotMatch(await content(), /USD 0|4\.179 s/);
@@ -1044,7 +1111,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
         ...(usageStatus && { usageStatus }) },
     });
     await pick(sample(0, 0), sample(2, 0), sample(2, 1), sample(1, 1));
-    await first.locator(".unclassified summary").press("Enter");
+    await first.locator(".unclassified > summary").press("Enter");
     const costs = await first.locator(".unclassified li").allInnerTexts();
     assert.match(costs[0]!, /2 decisions · 0 model requests|决策 2 次 · 模型请求 0 次/);
     assert.match(costs[1]!, /Match status unknown|匹配状态未知/);
@@ -1054,7 +1121,7 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.doesNotMatch(await content(), /USD 0/);
     assert.ok(await fits());
     await pick(...["unchecked", "unavailable", "refreshing", "checked"].map(s => sample(2, 0, s)));
-    await first.locator(".unclassified summary").press("Enter");
+    await first.locator(".unclassified > summary").press("Enter");
     const statuses = await first.locator(".unclassified li").allInnerTexts();
     assert.match(statuses[0]!, /Usage unchecked|尚未核对用量/);
     assert.match(statuses[1]!, /Usage unavailable|无法核对用量/);
@@ -1062,6 +1129,28 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.match(statuses[3]!, /Usage matched 0\/2|用量匹配 0\/2/);
     assert.doesNotMatch(await content(), /USD 0/);
     assert.ok(await fits());
+    const waiting = { ...disputed, reviews: undefined, phase: "review", draft: { ...disputed.draft, accepted: false },
+      contributors: { draft: 1, clean: 1, challenge: 0, workaround: 0 },
+      verifiedDeliveries: 0, inference: { ...disputed.inference, usdPerVerifiedDelivery: null } };
+    const work = first.locator(".savedWork");
+    await pick(waiting);
+    assert.match(await work.innerText(), /Awaiting requester review at export|保存时待请求人验收/);
+    assert.deepEqual(await work.locator(".credit b").allTextContents(), ["Jules", "Jules", "Mira", "Mira", "Jules"]);
+    await pick({ ...waiting, phase: "stopped", withdrawals: 1 });
+    assert.match(await work.innerText(), /Stopped before acceptance|验收前已停止/);
+    assert.equal(await work.locator("[data-step=revision] b").innerText(), "Jules");
+    assert.equal(await work.locator("button").count(), 0);
+    assert.ok(await fits());
+    const interrupted = { ...failed, checks: { clean: disputed.checks.clean, workaround: failed.checks.clean, missing: 1 },
+      draft: { ...failed.draft, challenged: true }, contributors: { draft: 1, clean: 1, challenge: 0, workaround: 0 } };
+    await pick(interrupted);
+    assert.match(await work.innerText(), /run\/42.*(No confirmed result|尚未确认结果)/s);
+    assert.doesNotMatch(await work.innerText(), /run\/43|v2|Accepted locally|已在本机验收/);
+    assert.deepEqual(await work.locator(".credit b").allTextContents(), ["Jules", "Jules", "Mira", "Mira"]);
+    assert.ok(await fits());
+    await pick({ ...interrupted, contributors: { ...interrupted.contributors, challenge: 1 } });
+    assert.ok(await page.isHidden("#results"));
+    assert.equal(await page.locator(".savedWork").count(), 0);
     await pick(disputed);
     assert.match(await first.locator(".decision").innerText(), /Unrecorded agent|未记录执行者/);
     assert.match(await first.locator(".decision .contested").innerText(), /dispute|异议/);

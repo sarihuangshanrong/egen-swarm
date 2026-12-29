@@ -25,6 +25,42 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
     failure?: Failure; deniedCheck?: Check; reviews?: { confirmed: number; disputed: number }; exercise?: Exercise;
   } = {}) {
   const { failure, deniedCheck, reviews, exercise } = details;
+  const history = releaseHistory(view, phase);
+  const { accepted, supported } = history.draft;
+  const delivered = accepted && supported && view.events.find(e => e.type === "draft.submitted")?.actor === view.work.draft.holder
+    && enrolled === 2 && !withdrawals && !deniedCheck && !failure;
+  const usage = models?.usage;
+  const attempts = usage?.attempts ?? 0;
+  const matched = usage?.matched ?? 0;
+  // Historical reports write zero both before a lookup and after finding
+  // no matches. Preserve the numeric field and distinguish the snapshots.
+  const usageStatus: UsageStatus | undefined = !usage || !attempts ? undefined
+    : usage.refreshing ? "refreshing" : usage.unavailable ? "unavailable"
+    : usage.matched === null ? "unchecked" : "checked";
+  const priced = usage && !usage.refreshing && attempts > 0 && attempts === matched
+    && attempts === models?.turns && usage.usd !== null && Number.isFinite(usage.usd) && usage.usd > 0;
+  const devices = details.devices;
+  const paidDevice = devices && Object.values(devices.routes).includes("zcode");
+  const usd = paidDevice ? null : !models ? 0 : priced ? usage.usd : null;
+  return {
+    format: "egen.owner-room.v1", task: "synthetic-offline-release", origin,
+    independentOwners: "unverified", ...history, ...(failure && { failure }), elapsedMs, enrolled, withdrawals,
+    ...(exercise && { exercise }),
+    ...(reviews && { reviews }),
+    ...(deniedCheck && { deniedCheck }),
+    verifiedDeliveries: Number(delivered),
+    ...(devices && { devices: devices.routes }),
+    decisions: devices ? { configuredClients: Object.keys(devices.routes).length, turns: devices.turns,
+      failed: devices.failed, cancelled: devices.cancelled } : { configuredClients: models?.members.length ?? 0, turns: models?.turns ?? 0,
+      failed: models?.failed ?? 0, cancelled: models?.cancelled ?? 0 },
+    inference: { attempts: paidDevice ? null : attempts, matched, ...(usageStatus && { usageStatus }),
+      pricing: devices ? (paidDevice ? "owner-unknown" : "device-fixture") : !models ? "rules" : origin === "scripted" ? "fixture" : "gateway-estimate",
+      usd, usdPerVerifiedDelivery: delivered ? usd : null },
+  };
+}
+
+// A released claim no longer identifies the writer. Only a public submission does.
+export function releaseHistory(view: View, phase: Phase) {
   const { events, draft } = view;
   function check(scope: Check) {
     const run = runs[scope];
@@ -47,10 +83,10 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
   const observedAt = (scope: Check) => events.findIndex(e => e.type === "sandbox.observed" && e.scope === scope);
   const citesBoth = (sources?: string[]) => sources?.length === 2
     && sources.includes(runs.clean.ref) && sources.includes(runs.workaround.ref);
-  const writer = view.work.draft.holder;
-  const challenged = !!clean.observed && !!first && !!challenge && challenges.length === 1
-    && first.actor === writer && first.message === "v1 — " + broad
-    && first.sources?.length === 1 && first.sources[0] === "run/41"
+  const writer = first?.actor;
+  const submitted = !!first && (writer === "Mira" || writer === "Jules") && first.message === "v1 — " + broad
+    && first.sources?.length === 1 && first.sources[0] === "run/41";
+  const challenged = submitted && !!clean.observed && !!challenge && challenges.length === 1
     && challenge.actor === (writer === "Mira" ? "Jules" : "Mira")
     && challenge.sources?.length === 1 && challenge.sources[0] === runs.clean.ref
     && events.indexOf(first) < observedAt("clean") && observedAt("clean") < events.indexOf(challenge);
@@ -61,41 +97,21 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
   const last = events.at(-1);
   const accepted = phase === "accepted" && view.accepted === 2 && last?.type === "draft.accepted"
     && last.actor === "Ada" && citesBoth(last.sources) && events.filter(e => e.type === "draft.accepted").length === 1;
-  const delivered = accepted && supported && enrolled === 2 && !withdrawals && !deniedCheck;
   // Fixed public fixture slots only. A challenger need not have run either check.
   const slot = (actor?: string) => actor === "Mira" ? 0 as const : actor === "Jules" ? 1 as const : null;
   const checker = (scope: Check) => slot(events.find(e => e.type === "sandbox.dispatched" && e.scope === scope)?.actor);
   const contributors = { draft: slot(writer), clean: checker("clean"),
     challenge: slot(challenge?.actor), workaround: checker("workaround") };
-  const usage = models?.usage;
-  const attempts = usage?.attempts ?? 0;
-  const matched = usage?.matched ?? 0;
-  // Historical reports write zero both before a lookup and after finding
-  // no matches. Preserve the numeric field and distinguish the snapshots.
-  const usageStatus: UsageStatus | undefined = !usage || !attempts ? undefined
-    : usage.refreshing ? "refreshing" : usage.unavailable ? "unavailable"
-    : usage.matched === null ? "unchecked" : "checked";
-  const priced = usage && !usage.refreshing && attempts > 0 && attempts === matched
-    && attempts === models?.turns && usage.usd !== null && Number.isFinite(usage.usd) && usage.usd > 0;
-  const devices = details.devices;
-  const paidDevice = devices && Object.values(devices.routes).includes("zcode");
-  const usd = paidDevice ? null : !models ? 0 : priced ? usage.usd : null;
+
+  const attributed = submitted && draft?.version === drafts.length
+    && (drafts.length === 1 || supported)
+    && (challenges.length === 0 || challenged)
+    && [clean, workaround].every(c => c.started <= 1)
+    && (!clean.started || contributors.clean !== null)
+    && (!workaround.started || (challenged && contributors.workaround !== null));
   return {
-    format: "egen.owner-room.v1", task: "synthetic-offline-release", origin,
-    independentOwners: "unverified", phase, failure, elapsedMs, enrolled, withdrawals,
-    ...(exercise && { exercise }),
-    ...(reviews && { reviews }),
-    ...(deniedCheck && { deniedCheck }),
-    checks: { clean, workaround, missing },
+    phase, checks: { clean, workaround, missing },
     draft: { version: draft?.version ?? null, challenged, supported, accepted },
-    verifiedDeliveries: Number(delivered),
-    ...(delivered && !Object.values(contributors).includes(null) && { contributors }),
-    ...(devices && { devices: devices.routes }),
-    decisions: devices ? { configuredClients: Object.keys(devices.routes).length, turns: devices.turns,
-      failed: devices.failed, cancelled: devices.cancelled } : { configuredClients: models?.members.length ?? 0, turns: models?.turns ?? 0,
-      failed: models?.failed ?? 0, cancelled: models?.cancelled ?? 0 },
-    inference: { attempts: paidDevice ? null : attempts, matched, ...(usageStatus && { usageStatus }),
-      pricing: devices ? (paidDevice ? "owner-unknown" : "device-fixture") : !models ? "rules" : origin === "scripted" ? "fixture" : "gateway-estimate",
-      usd, usdPerVerifiedDelivery: delivered ? usd : null },
+    ...(attributed && { contributors }),
   };
 }

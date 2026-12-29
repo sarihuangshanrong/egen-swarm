@@ -1,18 +1,25 @@
-// Only for the two-member synthetic release exercise, once both observations
-// support v2. The captions explain the fixture. They are not agent messages.
-type Participants = { draft?: string; clean?: string; challenge?: string; workaround?: string };
+import type { releaseHistory } from "../scripts/owner-report.ts";
 
+// Captions describe the fixed exercise. Never infer a contribution from
+// enrollment order, a current holder, a pending request or a signed grant.
+type HistoryStep = "draft" | "clean" | "challenge" | "workaround";
 export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string) => string,
-  people: Participants, accepted: boolean, disputes = 0) {
+  record: ReturnType<typeof releaseHistory>, saved: boolean, disputes = 0) {
+  const { phase, checks, draft: proposal, contributors } = record;
+  const revised = proposal.version === 2 && proposal.supported && proposal.challenged
+    && !!checks.clean.observed && !!checks.workaround.observed;
+  const accepted = phase === "accepted" && proposal.accepted && revised;
   const root = document.createElement("section");
   root.className = "decision";
-  root.setAttribute("aria-label", tr("Why the wording changed", "为什么要改这句话"));
+  root.setAttribute("aria-label", tr("Who did what", "谁做了什么"));
+  root.classList.toggle("unfinished", !accepted && phase !== "review");
   parent.append(root);
   const path = document.createElement("div");
   path.className = "reasoning";
   root.append(path);
-  function step(target: HTMLElement, id: keyof Participants | "revision", label: string, ref = "") {
-    const member = people[id === "revision" ? "draft" : id];
+  function step(target: HTMLElement, id: HistoryStep | "revision", label: string, ref = "") {
+    const slot = contributors?.[id === "revision" ? "draft" : id];
+    const member = slot == null ? undefined : ["Mira", "Jules"][slot];
     const row = document.createElement("div");
     row.dataset.step = id;
     const line = document.createElement("div");
@@ -38,19 +45,51 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
     target.append(row);
     return body;
   }
-  const draft = step(path, "draft", tr("First draft · v1", "提出初稿 · v1"), "run/41");
-  draft.textContent = tr("“The app works offline.” The earlier test used cached files.",
-    "“这款应用可以离线使用。” 之前的测试用过缓存。");
-  step(path, "clean", tr("Tested first use", "验证首次启动"), "run/42").textContent =
+  const heading = document.createElement("small");
+  heading.textContent = tr("OFFLINE RELEASE NOTE · FIXED EXERCISE", "离线使用说明 · 固定文稿演练");
+  path.append(heading);
+  if (proposal.version) {
+    const draft = step(path, "draft", tr("First draft · v1", "提出初稿 · v1"), "run/41");
+    draft.textContent = tr("“The app works offline.” The earlier test used cached files.",
+      "“这款应用可以离线使用。” 之前的测试用过缓存。");
+  }
+  if (checks.clean.observed) step(path, "clean", tr("Tested first use", "验证首次启动"), "run/42").textContent =
     tr("With an empty cache and no network, the app failed to start.", "空缓存、断网时，应用第一次启动就失败了。");
-  step(path, "challenge", tr("Challenged v1", "质疑初稿")).textContent =
+  if (proposal.challenged && checks.clean.observed) step(path, "challenge", tr("Challenged v1", "质疑初稿"), "run/42").textContent =
     tr("The first draft could lead new users to expect it to work before setup.",
       "初稿会让新用户以为，第一次打开应用也能断网使用。");
-  step(path, "workaround", tr("Tested after setup", "换条件复测"), "run/43").textContent =
+  if (checks.workaround.observed) step(path, "workaround", tr("Tested after setup", "换条件复测"), "run/43").textContent =
     tr("After one online setup, the app started offline.", "先联网完成一次设置，再断网启动，成功了。");
   const result = document.createElement("div");
   result.className = "resolution";
   root.append(result);
+  if (!revised) {
+    const missing = checks.clean.unresolved ? "clean" : checks.workaround.unresolved ? "workaround" : undefined;
+    if (missing) {
+      step(path, missing, missing === "clean" ? tr("Started first launch", "发起首次启动检查")
+        : tr("Started the retest", "发起设置后复测")).textContent =
+        tr("No confirmed result. Find the original receipt before repeating the check.",
+          "尚未确认结果。请先核对原回执，避免重复检查。");
+    }
+    const title = document.createElement("b");
+    title.textContent = missing ? tr("Result unresolved", "检查结果未明")
+      : !checks.clean.observed ? tr("First use is untested", "还没验证首次使用")
+      : !checks.workaround.observed ? tr("After setup is still untested", "还没验证设置后能否启动")
+      : tr("Revision unverified", "修订稿尚未核实");
+    const gap = document.createElement("p");
+    gap.textContent = !checks.clean.observed
+      ? tr("A cached launch cannot tell a new user whether the first launch needs a connection.",
+        "之前启动时已有缓存，还不能据此判断新用户第一次打开时是否需要联网。")
+      : !checks.workaround.observed
+      ? tr("The first launch failed offline. We still lack a confirmed result after online setup.",
+        "第一次断网启动失败。联网设置后能否离线启动，仍缺少确认结果。")
+      : tr("Both checks returned. Verify the submitted revision against both results.",
+        "两次检查已有结果，还需核对修订稿是否符合两项结果。");
+    const status = document.createElement("strong");
+    status.textContent = tr("Not accepted · Unpublished", "未验收 · 未发布");
+    result.append(title, gap, status);
+    return;
+  }
   const sentence = step(result, "revision", tr("Revised release note · v2", "修订发布说明 · v2"));
   const condition = document.createElement("mark");
   condition.textContent = tr("After the initial online setup", "首次联网设置后");
@@ -60,6 +99,9 @@ export function releaseDecision(parent: HTMLElement, tr: (en: string, zh: string
     "新用户第一次打开应用时仍要联网。完成设置后，断网也能启动。");
   const status = document.createElement("strong");
   status.textContent = accepted ? tr("Accepted locally · Unpublished", "已在本机验收 · 未发布")
+    : phase === "stopped" ? tr("Stopped before acceptance · Unpublished", "验收前已停止 · 未发布")
+    : phase !== "review" ? tr("Not accepted · Unpublished", "未验收 · 未发布")
+    : saved ? tr("Awaiting requester review at export · Unpublished", "保存时待请求人验收 · 未发布")
     : tr("Review v2 · Accepting won’t publish it", "请核对 v2 · 验收后仍未发布");
   result.append(why, status);
   if (disputes) {

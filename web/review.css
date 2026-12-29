@@ -162,3 +162,13 @@ details p{font-size:14px;margin:10px 0}
  #story .writing .resolution{grid-row:auto}
  #story .writing .experiment{margin-left:15px}
 }
+.savedWork{border-bottom:1px solid var(--line);padding:0 0 18px;margin:0 0 18px}
+.savedWork .decision{margin:0;grid-template-columns:1.2fr 1fr;gap:28px}
+.attemptHistory{margin-top:10px;padding:0}
+.attemptHistory .decision{gap:12px;margin:8px 0}
+.attemptHistory .resolution{padding:12px}
+@media(max-width:860px){
+ .savedWork .decision{grid-template-columns:1fr;gap:14px}
+}
+body[data-snapshot] .actions{display:none}
+.savedWork~.notes{margin-top:12px}

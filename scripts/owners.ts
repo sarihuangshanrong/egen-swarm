@@ -1,5 +1,6 @@
 import { deviceProtocol } from "../src/owner-device.ts";
 import { ownerAgent, type Device } from "./device-runtime.ts";
+import { summarizeOutcomes } from "./owner-observations.ts";
 import { reviewWriting } from "./writing.ts";
 import { portraits } from "../web/portraits.ts";
 import { createHash, randomBytes } from "node:crypto";
@@ -20,11 +21,12 @@ import { checkBrowser, type BrowserCheck } from "./desk-browser.ts";
 const read = (path: string) => readFileSync(resolve(import.meta.dirname, "../" + path));
 const digest = (text: string) => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
 // The requester can inspect downloads in a separate, network-free tab.
-// Only reviewed, redacted examples are bundled. No active room or signer state.
-export function reviewPage() {
+// The authenticated download embeds one validated projection in place of
+// the public examples. Neither form includes the live room or signer state.
+export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
   const decision = read("web/decision.ts").toString();
   const decisionStyle = read("web/decision.css").toString();
-  const examples = {
+  const examples = snapshot ? { snapshot: summarizeOutcomes([snapshot.report]).trials } : {
     writing: ["forward", "reverse", "verdict-stop", "review-stop", "initial"].map((name, i) => {
       const record = reviewWriting(JSON.parse(read("docs/evidence/2026-12-29-writing-" + name + ".json").toString()));
       if (record.inference !== "live" || record.trials.length !== 1) throw new Error("Expected one live exercise");
@@ -55,8 +57,14 @@ export function reviewPage() {
     .replace("/* styles */", () => css)
     .replace("<!-- examples -->", () => JSON.stringify(examples).replaceAll("<", "\\u003c"))
     .replace("/* script */", () => code);
-  return { body, policy: "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
-    + "connect-src 'none'; img-src data:; style-src " + digest(css) + "; script-src " + digest(code) };
+  const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; "
+    + "img-src data:; style-src " + digest(css) + "; script-src " + digest(code);
+  if (snapshot) {
+    const offline = body.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '">')
+      .replace("<body>", '<body data-snapshot="' + (snapshot.zh ? "zh" : "en") + '">');
+    return { body: offline, policy };
+  }
+  return { body, policy: policy + "; frame-ancestors 'none'" };
 }
 
 type Host = { confirm: InstallOptions["confirm"]; engine: () => ReturnType<typeof zcodeEngine> };
@@ -195,6 +203,11 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
       if (action === "questions" || action === "choice") {
         const data = action === "choice" ? room.answer(value) : value === null && room.questions();
         return data ? send(data) : fail(409);
+      }
+      if (action === "playback" && typeof value === "boolean") {
+        const report = room.report();
+        if (!report) return fail(409);
+        return send({ html: reviewPage({ report, zh: value }).body });
       }
       if (action === "state" && value === null) {
         const state = room.failure() ?? room.snapshot();
