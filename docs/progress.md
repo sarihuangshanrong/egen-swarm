@@ -1441,6 +1441,8 @@ Observed The first full run passed 537 offline and 41 command tests. One of 69 b
 
 Retest The full Node 26.15.0 repeat passed 537 offline, 41 command and 69 browser tests in 259,162 ms with no skips or cancellations. The reverse-order button wait took 790 ms, including 99 ms after the second check returned.
 
+Retest Two [clean source exports](evidence/README.md#can-a-clean-installation-replay-the-pause) of 8a35e98 passed seven browser controls each on Node 22.19.0 and 26.15.0. All three reader kit pages were reproducible. Opening a reader without the pause fragment still offered the timed assessment.
+
 Gap A requested pause does not reproduce the earlier spontaneous wait. These rooms use one Mac and automated signers. Independent operators, unaided readers and the priced Jev comparison remain outstanding.
 
 Next Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.

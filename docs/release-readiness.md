@@ -13,6 +13,9 @@ measurement and local continuity scenarios. It establishes no learning advantage
   remain free to wait. The new optional `retestOnRequest` field can
   require an updated reader. The public replay includes a completed
   retest and a room that stopped before the first check.
+  [Two clean installations](evidence/README.md#can-a-clean-installation-replay-the-pause)
+  of `8a35e98` reproduced all three reader kit pages. The checks
+  covered the pause and the offline reader on one Mac.
 
 - The [offline comparison](acceptance.md#seven-deliveries-or-eleven)
   flags observations that recur in a larger packet. Use the earlier

@@ -347,6 +347,29 @@ offline, 41 command and 69 browser tests in 259,162 ms with no
 skips or cancellations. In reverse order the second check took
 485 ms. The acceptance button appeared 99 ms after it returned.
 
+### Can a clean installation replay the pause?
+
+Two exports of `8a35e98` each contained 489 tracked files. On
+one Mac, each used a fresh home and installed 198 packages from
+cache with lifecycle scripts disabled. Both passed all five
+scripted lost-reply paths and both saved layouts. Neither used a
+model. The two English pages, two Chinese pages and two observer
+pages matched byte for byte within each language or role.
+
+| Node.js | Browser checks | Suite ms | English 1280 px | Chinese 320 px | External requests |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 22.19.0 | 7/7 | 14,975 | 438 ms | 286 ms | 0 |
+| 26.15.0 | 7/7 | 13,641 | 389 ms | 276 ms | 0 |
+
+Each language time includes opening the [ordinary reader with the
+pause fragment](../acceptance.md#pausing-before-a-retest) offline,
+replaying the invitation, inspecting the unclaimed first check,
+returning to the objection and opening a new tab without the
+fragment. The last tab offered the timed assessment. Chrome
+reported no page errors or horizontal overflow. The first view
+kept the revision hidden on return. These focused checks do not
+measure human comprehension or cover the full release rehearsal.
+
 ## Who picked up the check?
 
 Open the [invitation review](../acceptance.md#who-picked-up-the-check)
