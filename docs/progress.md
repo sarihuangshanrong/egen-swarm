@@ -1743,7 +1743,15 @@ Retest [Six installed rehearsals](evidence/README.md#what-remains-when-the-write
 
 Gap Two installed processes with scripted decisions and an intentionally missing callback cannot establish human understanding, independent ownership or live model quality.
 
-Next Check whether a late result delivered after withdrawal changes the stopped record or the review an owner already received. Compare the saved copy with a fresh status read and check for a duplicate launch. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The cancellation test discarded a pending callback. It did not cover an already completed browser check whose answer arrived after withdrawal. The requester had to compare two downloads manually.
+
+Decision Compare the displayed public steps with one fresh room report on request. Retain the original review on disagreement or loss. Deliver a completed retest only after the offline copy exists.
+
+Retest [Both installed orders](evidence/README.md#does-a-late-browser-result-change-the-stopped-review) retained the first failure and one unresolved retest after the delayed success. No launch repeated and no delivery was credited. Both offline copies reopened after shutdown.
+
+Gap A matching report cannot authenticate an offline file. In a narrow review the heading alone leaves which check is unresolved ambiguous. These rehearsals used scripted decisions on one Mac.
+
+Next Distinguish an unresolved first launch from a late retest in the heading alone. Check both languages on the requester, owner and offline views. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

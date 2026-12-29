@@ -125,7 +125,8 @@ export async function compareClaim(browser: Browser, host: Page, pages: Map<Memb
 }
 
 export async function compareStoppedCheck(browser: Browser, host: Page, pages: Map<Member, Page>,
-  writer: Member, checker: Member, reverse: boolean, state: "open" | "claimed" | "writer" | "checker", withdrawing: Member) {
+  writer: Member, checker: Member, reverse: boolean, state: "open" | "claimed" | "writer" | "checker", withdrawing: Member,
+  afterSave?: () => Promise<void>) {
   const owner = pages.get(writer)!, peer = pages.get(checker)!;
   const open = state === "open", launched = state === "writer" || state === "checker";
   const start = performance.now();
@@ -146,6 +147,7 @@ export async function compareStoppedCheck(browser: Browser, host: Page, pages: M
     await (await download).saveAs(path);
     await saved.context().setOffline(true);
     await saved.goto(pathToFileURL(path).href);
+    await afterSave?.();
     const expected = await saved.locator(".savedWork .decision").textContent({ timeout: 5000 });
     assert.match(expected!, /run\/42/);
     assert.doesNotMatch(expected!, /run\/43|v2|Awaiting owner approval|等待所有者批准/);

@@ -254,6 +254,18 @@ separately. No model requests, inferred prices or learning claims.
 
 #### Matched history judgments
 
+At d363eeb the runner rejects on cancellation. Keep the 65-second
+room and five-second owner review limits. Allow five seconds for a
+fresh read. Use an isolated local provider with scripted choices. The
+requester can download another report but cannot compare it in place.
+Hold a completed browser retest across the writer's withdrawal and the
+offline save. Release it before reading the room again, in each role
+order. Require one report read, unchanged public steps on four surfaces,
+one launch per check, one unresolved retest and zero verified deliveries.
+Reject any new decision or approval, or a match after a changed or lost
+report. Count every trial, including interruptions. Keep local device
+rehearsals separate from independent owners and priced model runs.
+
 At 6d93807 compare a stopped public claim with a normal second
 check interrupted after dispatch. Give both installed clients a
 scripted local provider and isolated temporary profiles. Repeat

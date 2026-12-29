@@ -972,7 +972,22 @@ test("Two browser signers control an isolated release task", { timeout: 90_000, 
         assert.match(await host.innerText("#withdrawalSummary"), /First launch started.*unknown.*original receipt.*fresh consent/s);
         deliver();
         await releaseReply();
-        assert.equal((await save("stopped", 2)).checks.clean.unresolved, true);
+        const original = await save("stopped", 2);
+        assert.equal(original.checks.clean.unresolved, true);
+        const compare = async (status: string, message: RegExp) => {
+          await host.click("#checkStopped");
+          assert.match(await host.locator('#stoppedResult[data-status="' + status + '"]').innerText(), message);
+        };
+        await compare("same", /First launch still has no confirmed result/);
+        await host.route("**/room", route => {
+          assert.equal(route.request().postDataJSON()[0], "report");
+          return route.fulfill({ json: { ...original, contributors: { ...original.contributors, clean: null } } });
+        }, { times: 1 });
+        await compare("different", /Records differ/);
+        await compare("same", /Records match/);
+        await loseResponse();
+        await compare("unavailable", /Could not read/);
+        assert.deepEqual(await save("stopped", 2), original);
         assert.match(await host.innerText("#unresolved"), /unknown/);
         assert.equal(await host.locator("#request,#accept").count(), 0);
         assert.deepEqual(calls, ["clean"]);

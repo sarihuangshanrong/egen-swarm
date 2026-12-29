@@ -958,7 +958,12 @@ EGEN_TEST_INSTALLED_DEVICES=1 EGEN_SAVE_STOPPED_REVIEW=1 \
 ```
 
 This uses isolated profiles and scripted replies. The challenger
-starts the second check. The writer withdraws while it is underway.
+starts the second check. Hold its browser result until the writer
+withdraws and the requester saves the review. Release the result.
+On the requester page choose **Compare with room record**. This
+reads the public steps from the room once. It does not rerun a check,
+upload a file or certify an offline copy. If a report is missing or
+disagrees, keep the original review and check the private receipt.
 Compare the requester, both owners and the offline copy. Keep
 `run/42`, the challenge and the member who started the retest. Expect
 no `run/43`, revision or delivery. The optional save flag keeps each

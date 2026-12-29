@@ -281,6 +281,15 @@ Feature: Finding work and keeping commitments without a lead
     And they show the first failure and a retest with no confirmed result
     And no revised draft, acceptance or additional dispatch appears
 
+  @ES-07 @ES-09
+  Scenario: A browser returns a retest after the writer withdraws
+    Given the checker started a retest and the room has only the first observation
+    And the writer withdrew and the requester saved the stopped review
+    When the browser returns its result and the requester compares the room record
+    Then both owners, the requester and the saved review still show an unresolved retest
+    And the comparison requests no work or approval and credits no delivery
+    And a changed or missing report cannot confirm a match
+
   @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners

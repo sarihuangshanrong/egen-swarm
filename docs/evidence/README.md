@@ -2659,6 +2659,50 @@ Two earlier lookups belonged to other routes. The rejected answer
 cannot establish a saving. No live providers, external archives or
 new room checks participated. Jev cost per verified result is undefined.
 
+## Does a late browser result change the stopped review?
+
+At d363eeb cancellation rejected the callback. That left open what
+would happen if a browser had finished before cancellation and its
+answer arrived afterwards. The [installed rehearsal](../../test/e2e/owner-device.test.ts)
+now holds the actual cached launch result through withdrawal and the
+offline save. Only its delivery is delayed. Both temporary clients
+run on one Mac with scripted decisions and a fixed browser fixture.
+
+| Writer | Checker | Room ms | Both owners saw the stop in ms | Release to comparison in ms | Offline reopen in ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Mira | Jules | 19,933 | 2,110 | 63 | 449 |
+| Jules | Mira | 21,738 | 2,113 | 59 | 303 |
+
+Both installed attempts finished. In each, four choices and two
+launches preceded a single withdrawal. The late callback returned
+success for the cached launch. The room still had only run/42.
+One read compared the displayed steps with the public report.
+Separate downloads before and after delivery were equal. The
+requester, both owner pages and the earlier offline copy agreed on
+the author, challenge, failed first launch and unresolved retest.
+Each room had one missing check and zero verified deliveries. Neither
+repeated work. No paid inference ran. Cost per verified delivery was
+undefined. After shutdown a new offline browser reopened both files
+at the opposite widths and switched languages with zero network
+requests. Reopen times include screen capture.
+
+The ordinary browser suite repeated both orders with simulated
+clients. Both rooms kept one missing check and zero deliveries in
+11,789 and 11,856 ms respectively. Both comparisons took 58 ms.
+Neither run used paid inference. These are separate from the two
+installed runs above.
+
+One further simulated signer case stopped during first launch.
+The requester saw a match, a discrepancy after a changed contributor,
+a match on a fresh read and an unavailable status on response loss.
+The original report survived all four reads. This took 2,527 ms for
+the case with one launch, two missing checks, no model requests and
+zero deliveries. Cost per verified result was undefined throughout.
+
+The comparison checks the original page against the current room.
+It does not authenticate a saved file. Neither independent ownership
+nor reader understanding was measured.
+
 ## What remains when the writer stops an active retest?
 
 At 6d93807 the installed-device receipt tests stopped before the

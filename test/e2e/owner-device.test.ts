@@ -859,9 +859,21 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     let calls = 0;
     let onDispatch!: () => void;
     const dispatched = new Promise<void>(resolve => { onDispatch = resolve; });
+    let release!: () => void, cancelled = false, returned = false;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    if (active) t.after(release);
     const app = await startOwners(0, async (scope, signal) => {
       launches.push(scope);
-      if ((claim || active) && scope === "workaround") {
+      if (active && scope === "workaround") {
+        // Delay only delivery. A browser that has finished can no longer be stopped.
+        const observed = await checkBrowser(scope, signal).finally(onDispatch);
+        assert.equal(observed, "cached-offline");
+        signal.addEventListener("abort", () => { cancelled = true; }, { once: true });
+        await held;
+        returned = true;
+        return observed;
+      }
+      if (claim && scope === "workaround") {
         onDispatch();
         return new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
       }
@@ -923,7 +935,22 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
     if (active) {
       await tester.click("#allow");
       await dispatched;
-      const reviewMs = await compareStoppedCheck(browser, host, pages, writer, checker, reverse, "checker", writer);
+      let compareMs = 0;
+      const reviewMs = await compareStoppedCheck(browser, host, pages, writer, checker, reverse, "checker", writer, async () => {
+        const original = await outcome(host);
+        assert.ok(cancelled && !returned);
+        const before = actions.length, start = performance.now();
+        release();
+        await new Promise<void>(resolve => setImmediate(resolve));
+        assert.ok(returned);
+        await host.click("#checkStopped");
+        const match = host.locator('#stoppedResult[data-status="same"]');
+        assert.match(await match.innerText(), reverse ? /复测结果仍未确认/ : /retest still has no confirmed result/);
+        compareMs = Math.ceil(performance.now() - start);
+        assert.deepEqual(actions.slice(before), ["report"]);
+        assert.deepEqual(await outcome(host), original);
+        assert.equal(await host.locator("#allow,#accept,#request").count(), 0);
+      });
       const report = await outcome(host);
       assert.equal(report.phase, "stopped");
       assert.deepEqual([report.withdrawals, report.verifiedDeliveries, report.checks.missing], [1, 0, 1]);
@@ -937,7 +964,7 @@ for (const scenario of ["writer", "checker", "deny", "late", "outgoing-writer", 
       assert.deepEqual(launches, ["clean", "workaround"]);
       assert.equal(calls, 4);
       assert.deepEqual(errors, []);
-      t.diagnostic(JSON.stringify({ writer, checker, installed, calls, launches, reviewMs, elapsedMs: Math.ceil(performance.now() - started) }));
+      t.diagnostic(JSON.stringify({ writer, checker, installed, calls, launches, reviewMs, compareMs, returned, elapsedMs: Math.ceil(performance.now() - started) }));
       return;
     }
     if (claim) {

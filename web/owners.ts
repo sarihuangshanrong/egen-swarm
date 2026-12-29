@@ -187,10 +187,41 @@ async function post(action: string, value: unknown) {
     }
   }
 }
+function roomRequest(action: string, value: unknown, signal?: AbortSignal) {
+  return fetch("/room", { method: "POST", signal, headers: { "content-type": "application/json",
+    ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]) }).catch(() => undefined);
+}
+
+// Compare the public steps only. Never replace the original review or request another check.
+function compareStoppedRoom(note: HTMLElement, history: State["history"], withdrawals: number) {
+  const row = add(note, "div", "", "stoppedComparison");
+  const result = add(row, "span", say("Reads the room record without repeating a check.", "只读取房间记录，不会重新检查。"), "stoppedResult");
+  const steps = ({ phase, checks, draft, contributors, checkClaim, evidenceRequests, retestOnRequest }: State["history"]) =>
+    JSON.stringify({ phase, checks, draft, contributors, checkClaim, evidenceRequests, retestOnRequest });
+  button(row, "checkStopped", say("Compare with room record", "核对房间记录"), async () => {
+    result.dataset.status = "checking";
+    result.textContent = say("Reading the room record…", "正在读取房间记录…");
+    const response = await roomRequest("report", null, AbortSignal.timeout(5000));
+    const report = response?.ok && await response.json().catch(() => undefined);
+    if (!result.isConnected) return;
+    if (report?.format !== "egen.owner-room.v1" || !report.checks || !report.draft) {
+      result.dataset.status = "unavailable";
+      result.textContent = say("Could not read the room. This review is unchanged.", "无法读取房间记录，已保留原记录。");
+    } else if (report.withdrawals !== withdrawals || report.verifiedDeliveries !== 0 || steps(report) !== steps(history)) {
+      result.dataset.status = "different";
+      result.textContent = say("Records differ. Keep this review and check the original receipt.", "记录有差异，请保留本页并核对原回执。");
+    } else {
+      result.dataset.status = "same";
+      result.textContent = time(Date.now()) + (history.checks.workaround.unresolved
+        ? say(" · Records match. The retest still has no confirmed result.", " · 记录一致，复测结果仍未确认。")
+        : say(" · Records match. First launch still has no confirmed result.", " · 记录一致，首次启动结果仍未确认。"));
+    }
+  }, "secondary");
+}
+
 async function exchangeRoom(action: string, value: unknown) {
   const before = revision;
-  const result = await fetch("/room", { method: "POST", headers: { "content-type": "application/json",
-    ...(token && { authorization: "Bearer " + token }) }, body: JSON.stringify([action, value]) }).catch(() => undefined);
+  const result = await roomRequest(action, value);
   const data = result?.ok && await result.json().catch(() => undefined);
   const conflict = action === "state" && result?.status === 409
     ? await result.json().catch(() => undefined) : undefined;
@@ -1346,6 +1377,9 @@ function requester() {
     note.setAttribute("role", "status");
     add(note, "strong", say("Permission withdrawn", "授权已撤回"));
     add(note, "p", withdrawalSummary(state.history, say));
+    if (phase === "stopped" && (state.history.checks.clean.unresolved || state.history.checks.workaround.unresolved)) {
+      compareStoppedRoom(note, state.history, state.receipts.length);
+    }
   }
   if (paused) add(main, "p", say("You paused here. Neither agent has been asked to retest.", "已按你的设置暂停。尚未询问两位智能体是否愿意复测。"), "gap");
   else if (phase === "idle" || phase === "failed") {
