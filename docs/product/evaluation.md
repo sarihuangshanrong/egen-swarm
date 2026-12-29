@@ -3761,3 +3761,26 @@ Run both offline archives sequentially from one committed tree with
 the existing 300-second acceptance limit. Compare Git bytes, counts,
 digests, the offline owner comparison and prior-host checks. Reject
 any skip, timeout or missing step. Keep the earlier failure visible.
+
+### Two local usage views of one synthetic charge
+
+At `883f17b` compare two in-memory owner meters reading a shared
+synthetic export. Use one response with one matching row as the
+baseline. Then simulate separate responses, the same response in
+two processes, a duplicate row, a missing reply and an unrelated
+row. Allow five seconds total. Compare only aggregate output.
+Test whether the two meters alone can prove separate charges.
+
+Reuse both orders of the ten public device fixtures, replacing
+only route and inference metadata in memory to represent a paid
+owner-device shape. Compare with the corresponding rules packet.
+Keep price and review unknown across all ten. Reject a manually
+copied price, a claimed match and an unsupported review. Fail if the
+requester counts a cost or confirms separate owners. Make no model
+call and read no account usage. These edits cannot create live data.
+
+Load the two reconstructed packets in the offline requester reader
+at English desktop and Chinese phone widths, with 30 seconds per
+layout. Try the same 20 altered records and a review claim. Check
+that clearing the old result precedes each rejection. Require zero
+post-load network requests. Keep all fixtures in memory.

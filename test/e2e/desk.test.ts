@@ -471,7 +471,7 @@ test("Agent connections show the route, pending owner confirmation and each rema
       await page.locator("#joining").filter({ hasText: /members changed|成员已变化/ }).waitFor();
       await page.locator("#nativePair .joined").waitFor({ state: "detached" });
       assert.equal(await page.locator(".orbit").count(), 0);
-      assert.equal(await other.locator(".join-empty:focus").count(), 1);
+      assert.ok(await other.isVisible("#pairSetup:focus"));
       assert.equal(await page.isChecked("#gate"), false);
       assert.equal(decisions.length, 3);
       assert.equal(classifications, 0);

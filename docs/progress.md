@@ -1085,6 +1085,20 @@ Retest The [visitor checks](evidence/README.md#can-a-visitor-follow-disagreement
 
 Gap Navigation cannot establish human comprehension, independent owners, live quality or verified pricing. The initial Node 22 acceptance failure is still unexplained.
 
+Observed Two owner meters returned the same estimates for two distinct responses and for a single shared response.
+
+Decision Keep device prices unknown to the requester. Test manual price and review substitutions against the existing comparison.
+
+Retest The [two-meter control](evidence/README.md#can-two-local-estimates-prove-two-charges) preserved both enrollment orders and rejected 21 altered inputs on each runtime and in both offline reader layouts.
+
+Observed The first Node 26 archive at `883f17b` identified the browser test whose focus assertion depended on an old styling class.
+
+Decision Require focus on the visible setup button by its specific identity.
+
+Retest After the final disconnect both widths passed the focused test. No classifier ran.
+
+Gap Separate owner provisioning, distinct live charges and the unexplained earlier Node 22 failure remain open.
+
 Next Reproduce the agent viewer and safe failure reporting on both offline runtimes. Check the matched owner comparison again with the retained archives.
 
 ## Stage 7 · Continuity

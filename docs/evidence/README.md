@@ -5896,3 +5896,34 @@ These are interface checks on one Mac. Both timelines use a simulated
 receiver and rules. No independently verified user deliveries or
 inference charges were observed. Cost per delivery and the effect on
 visitor comprehension remain unknown.
+
+The first Node 26 archive at `883f17b` stopped in the browser suite.
+The diagnostic identified `test/e2e/desk.test.ts:352:1`. A focused
+run reproduced the failed assertion in 3557 ms. It still selected
+the old styling class after the final disconnect. Requiring the
+visible setup button itself to hold focus passed at 1280 and 390 px
+in 4989 ms total. The two simulated confirmations at each width
+made zero classifier requests. No candidate came from the failed
+run. The earlier failure at `3a24d59` remains unexplained.
+
+## Can two local estimates prove two charges?
+
+We gave two isolated [usage meters](../../scripts/desk-usage.ts)
+a synthetic ZCode export. A single attempt with one matching row
+priced at USD 0.00023. Both meters saw that same amount with distinct
+responses and with **one shared response and one row**. A duplicate
+row removed the affected estimate. A missing reply or unrelated row
+left the second estimate unknown. Summing two local totals could
+therefore count the same row twice.
+
+We then changed route and inference fields in memory on ten scripted
+device cases, leaving the recorded outcomes, durations and orders
+intact. Both Node runs (26 in 17 ms, 22 in 21 ms) preserved ten
+shared cases against rules, four fixture deliveries and twelve missing
+checks. All ten device prices and the cost per delivery stayed unknown.
+Both rejected ten inserted amounts, ten claimed matches and one
+unsubstantiated review. The offline reader repeated all 21 rejections
+in English at 1280 px (433 ms) and Chinese at 320 px (325 ms). After
+each rejection the previous results were gone. Neither page made
+a post-load request. No owner account, live inference or independent
+delivery was involved.

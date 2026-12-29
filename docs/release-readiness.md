@@ -44,7 +44,7 @@ and continuity evidence before a release decision.
   desk and owner estimates could include them as attempts. A submitted
   request can still incur a charge after cancellation. A matched
   request is insufficient to price a room with additional unsubmitted
-  decisions. The requester has no evidence of distinct device charges. The [installed
+  decisions. The requester has no evidence of distinct device charges. The [two-meter control](evidence/README.md#can-two-local-estimates-prove-two-charges) showed how the same charge could match on both devices. The [installed
   rehearsal](acceptance.md#rehearsing-the-ten-owner-cases) uses automated
   approvals and includes real expiry deadlines. A signer can withdraw
   during a stalled write. A device can switch one reply to a manual
