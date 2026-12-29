@@ -709,9 +709,11 @@ test("Requester partial pricing agrees with the room report in both orders",
     const { outcome } = await import("./fixtures/device-pages.ts");
     const browser = await launchChrome();
     t.after(() => browser.close());
-    for (const failed of ["openclaw", "hermes", "both"] as const) await t.test(failed, async t => {
+    for (const failed of ["openclaw", "hermes", "both", "withdraw"] as const) await t.test(failed, async t => {
       const started = performance.now();
       let launches = 0, reads = 0, turns = 0;
+      let ready!: () => void;
+      const waiting = new Promise<void>(resolve => { ready = resolve; });
       const usage = deskUsage(async () => {
         reads++;
         return "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n"
@@ -719,8 +721,13 @@ test("Requester partial pricing agrees with the room report in both orders",
       });
       const app = await startOwners(0, async () => { launches++; throw new Error("Unexpected check"); }, {
         confirm: async () => true,
-        engine: () => ({ remoteModel: zcodeModel, usage, async choose(runtime, input, _signal, count) {
+        engine: () => ({ remoteModel: zcodeModel, usage, async choose(runtime, input, signal, count) {
           turns++;
+          if (failed === "withdraw") {
+            if (turns === 2) ready();
+            await new Promise<void>(resolve => signal.addEventListener("abort", () => resolve(), { once: true }));
+            signal.throwIfAborted();
+          }
           if (failed === "both" || runtime === failed) throw new Error("No submission");
           count();
           usage.begin()("private-id");
@@ -740,12 +747,20 @@ test("Requester partial pricing agrees with the room report in both orders",
         await page.click("#start");
         for (const member of failed === "openclaw" ? [a, b] : [b, a]) {
           const field = page.locator("#invite" + member.name);
-          await page.fill("#reply", member.enroll(await field.inputValue()));
+          const invite = await field.inputValue();
+          await page.fill("#reply", member.enroll(invite));
           await page.click("#submit");
+          if (failed === "withdraw" && member === a) {
+            await waiting;
+            await page.click("#withdrawLabel");
+            await page.fill("#withdrawCode", member.stop(invite));
+            await page.click("#withdrawNow");
+            await page.getByText("Room stopped", { exact: true }).waitFor();
+          }
           await field.waitFor({ state: "detached" });
         }
-        await page.locator("#gap").waitFor();
-        if (failed === "both") {
+        if (failed !== "withdraw") await page.locator("#gap").waitFor();
+        if (failed === "both" || failed === "withdraw") {
           const report = await outcome(page);
           const en = await page.locator("#cost").allInnerTexts();
           await page.click("#language");
@@ -758,7 +773,8 @@ test("Requester partial pricing agrees with the room report in both orders",
           assert.equal(launches, 0);
           assert.equal(report.inference.attempts, 0);
           assert.equal(report.inference.usd, null);
-          assert.equal(report.decisions.failed, 2);
+          assert.equal(report.decisions.failed, failed === "both" ? 2 : 0);
+          assert.equal(report.decisions.cancelled, failed === "withdraw" ? 2 : 0);
           assert.equal(report.checks.missing, 2);
           assert.equal(report.verifiedDeliveries, 0);
           assert.ok(await page.isHidden("#usage"));
@@ -943,6 +959,32 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.match(await first.locator(".unclassified li").innerText(), /Unknown|未知费用/);
     assert.doesNotMatch(await content(), /USD 0|4\.179 s/);
     assert.ok(await fits());
+    assert.match(await first.locator(".unclassified li").innerText(), /Device usage undisclosed|设备未提供用量/);
+    const gateway = { ...cancelled, origin: "local", decisions: { ...cancelled.decisions, turns: 2 } };
+    delete gateway.devices;
+    const sample = (attempts: number, matched: number, usageStatus?: string) => ({
+      ...gateway, inference: { pricing: "gateway-estimate", attempts, matched, usd: null, usdPerVerifiedDelivery: null,
+        ...(usageStatus && { usageStatus }) },
+    });
+    await pick(sample(0, 0), sample(2, 0), sample(2, 1), sample(1, 1));
+    await first.locator(".unclassified summary").press("Enter");
+    const costs = await first.locator(".unclassified li").allInnerTexts();
+    assert.match(costs[0]!, /2 decisions · 0 model requests|决策 2 次 · 模型请求 0 次/);
+    assert.match(costs[1]!, /Match status unknown|匹配状态未知/);
+    assert.match(costs[2]!, /Usage matched 1\/2|用量匹配 1\/2/);
+    assert.match(costs[3]!, /Usage matched 1\/1|用量匹配 1\/1/);
+    assert.match(costs[3]!, /1 decision without a request|1 次决策未发起请求/);
+    assert.doesNotMatch(await content(), /USD 0/);
+    assert.ok(await fits());
+    await pick(...["unchecked", "unavailable", "refreshing", "checked"].map(s => sample(2, 0, s)));
+    await first.locator(".unclassified summary").press("Enter");
+    const statuses = await first.locator(".unclassified li").allInnerTexts();
+    assert.match(statuses[0]!, /Usage unchecked|尚未核对用量/);
+    assert.match(statuses[1]!, /Usage unavailable|无法核对用量/);
+    assert.match(statuses[2]!, /Lookup in progress at export|导出时正在核对/);
+    assert.match(statuses[3]!, /Usage matched 0\/2|用量匹配 0\/2/);
+    assert.doesNotMatch(await content(), /USD 0/);
+    assert.ok(await fits());
     const partial = { started: devices.started, ...ownerField([unknown]) };
     await pick(partial);
     assert.equal(await page.locator(".unclassified").count(), 0);
@@ -971,6 +1013,8 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.match(await content(), /Gateway estimate|网关估算/);
     assert.match(await content(), /(Priced subtotal|已知小计) USD 0\.004/);
     assert.match(await content(), /cost per delivery are unknown|交付费用未知/);
+    await first.locator('[data-case="forward/accepted"]').click();
+    assert.match(await first.locator(".insight").innerText(), /Usage matched 3\/4|用量匹配 3\/4/);
     const reviewed = { started: rules.started, ...ownerField(local) };
     const review = { basis: reviewed.basis, authenticatedOwners: 2, independentlyProvisioned: true,
       isolatedRuntimes: true, unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,
@@ -980,7 +1024,8 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
     assert.match(await content(), /Operator review recorded|已附人工评审/);
     assert.match(await page.innerText("#headline"), /0\/10/);
     const reordered = { started: rules.started, ...ownerField(local.slice().reverse()), review };
-    for (const records of [[partial, disputed], [{ ...rules, basis: devices.basis }],
+    for (const records of [[sample(2, 1, "unchecked")], [sample(2, 0, "private-value")], [sample(0, 0, "checked")],
+      [partial, disputed], [{ ...rules, basis: devices.basis }],
       [{ ...rules, summary: { ...rules.summary, verified: 10 } }], [{ ...rules, review: {} }],
       [{ ...disputed, secret: "private-value" }], [reordered]]) {
       await pick(...records);

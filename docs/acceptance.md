@@ -679,7 +679,8 @@ a temporary scripted provider. Compare the same initial wait with
 with two outstanding requests to that temporary provider, use
 `npm run verify:owner-models -- --withdraw`. Expect two cancellations,
 no browser checks, a verified withdrawal receipt, and unknown cost
-for both unmatched attempts.
+for both unmatched attempts. The offline reader checks the saved
+room before and after the usage lookup in a 390 px tab.
 Only with separate authorization,
 `npm run verify:owner-models -- --live` uses the host's Magpie account
 for up to six paid completions. This standalone experiment automates
@@ -1008,6 +1009,10 @@ example. Both views use recorded scripted runs.
    It does not assign responsibility for a failure. Check the recorded
    cause, missing and unresolved checks, extra reads, disputes and price.
    An unresolved launch needs reconciliation before anyone repeats it.
+   Compare client decisions with submitted model requests. The usage
+   fraction counts matches among submitted requests. Even a complete
+   fraction can leave decisions uncovered. A cancelled request may
+   still incur a charge. An undisclosed device count stays unknown.
 3. Check prices, disagreements and operator review separately. A
    disputed receipt remains visible even when the draft passed the
    checks. A gateway estimate is provisional. An unknown device
@@ -1071,6 +1076,17 @@ A verified result may appear here if there was a status read outside
 the recovery window. Its cost, time, delivery and disputes still
 contribute to the totals. Even with ten matching cases, an additional
 unclassified attempt leaves complete coverage false.
+
+Each of those attempts includes a `usage` summary with the decision
+count, request count, match count when known and lookup status.
+New host exports with requests record `inference.usageStatus` as
+`unchecked`, `refreshing`, `unavailable` or `checked`. When an older
+export reports requests and zero matches, the lookup status stays
+unknown. The reader also distinguishes zero requests from undisclosed
+device usage. Changing lookup status alone cannot establish another
+trial. Use one snapshot per room. Separate exports with different
+matched amounts still require manual reconciliation. Older readers
+with strict field validation may reject new exports.
 
 Run `npm run verify:device-interruptions` on macOS with Chrome,
 OpenClaw and Hermes installed to repeat the six scripted cases.

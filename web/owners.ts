@@ -1193,6 +1193,9 @@ function requester() {
         : say("Gateway estimate USD ", "网关估算 USD ") + usage.usd;
       add(main, "p", status + " · " + price + (note ? " · " + note : ""), "cost");
       button(main, "usage", say("Check usage", "核对用量"), () => post("usage", null), "secondary");
+    } else if (phase === "stopped" && cancelled > 0) {
+      add(main, "p", say("0 model requests · Cost unknown. The room stopped before submission.",
+        "0 次模型请求 · 费用未知。房间在提交请求前已停止。"), "cost");
     } else if (phase === "failed" && turns > 0 && failed === turns) {
       add(main, "p", say("0 model requests · Cost unknown. Check the local clients and Magpie model list.",
         "0 次模型请求 · 费用未知。请检查本机客户端和 Magpie 模型列表。"), "cost");

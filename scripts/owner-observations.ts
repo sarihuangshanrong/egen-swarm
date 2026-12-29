@@ -33,7 +33,8 @@ const exported = fields({
   verifiedDeliveries: count(1),
   decisions: fields({ configuredClients: count(2), turns: count(6), failed: count(6), cancelled: count(6) }),
   inference: fields({ attempts: v => v === null || count(6)(v), matched: count(6), pricing: one("rules", "fixture", "gateway-estimate", "owner-unknown", "device-fixture"),
-    usd: dollars, usdPerVerifiedDelivery: dollars }),
+    usd: dollars, usdPerVerifiedDelivery: dollars },
+    { usageStatus: one("unchecked", "refreshing", "unavailable", "checked") }),
 }, {
   devices: fields({}, { Mira: one("rehearsal", "zcode"), Jules: one("rehearsal", "zcode") }),
   deniedCheck: one("clean", "workaround"), reviews: fields({ confirmed: count(2), disputed: count(2) }),
@@ -47,6 +48,8 @@ function valid(value: unknown): value is Outcome {
   const r = value as Outcome;
   const { clean, workaround, missing } = r.checks;
   const d = r.decisions, i = r.inference;
+  if (i.usageStatus && (r.devices || !i.attempts
+    || (i.usageStatus !== "checked" && (i.matched !== 0 || i.usd !== null)))) return false;
   if (missing !== Number(!clean.observed) + Number(!workaround.observed)
     || [clean, workaround].some(c => (c.observed && c.started !== 1) || c.unresolved !== (!!c.started && !c.observed))
     || (workaround.started && !clean.observed) || (r.exercise!.order !== null) !== (r.enrolled === 2)
@@ -139,6 +142,13 @@ export function ownerCosts(report: ReturnType<typeof summarizeOutcomes>) {
   return groupOutcomes(report).map(groupCost);
 }
 
+export function usageEvidence({ decisions, inference }: Outcome) {
+  const requests = inference.attempts;
+  const status = requests === null ? "device" : !requests ? "none"
+    : inference.usageStatus ?? (inference.matched ? "checked" : "unknown");
+  return { turns: decisions.turns, requests, matched: status === "checked" ? inference.matched : null, status } as const;
+}
+
 // Positions follow the original order within this configuration. These
 // facts explain unmatched attempts without changing the original review packet.
 function unmatchedAttempt(r: Outcome, index: number) {
@@ -150,7 +160,7 @@ function unmatchedAttempt(r: Outcome, index: number) {
     expiredCheck: exercise.expiredCheck, withdrawnCheck: exercise.withdrawnCheck, deniedCheck: r.deniedCheck,
     missingChecks: r.checks.missing, unresolved: (["clean", "workaround"] as const).filter(key => r.checks[key].unresolved),
     verified: r.verifiedDeliveries, disputed: r.reviews?.disputed ?? 0,
-    elapsedMs: r.elapsedMs, usd: r.inference.usd,
+    elapsedMs: r.elapsedMs, usd: r.inference.usd, usage: usageEvidence(r),
   };
 }
 
@@ -210,7 +220,10 @@ export function preparePacket(value: unknown) {
 // are incidental here. Keep multiplicity, and never use this comparison
 // for the maintainer's review, which covers the exact original order.
 function observationSet(trials: Outcome[]) {
-  const rows = trials.map(trial => JSON.stringify(trial, (_, value) =>
+  // A lookup state alone cannot establish a new trial. Keep it in the
+  // exact review basis, but ignore it for duplicate detection.
+  const rows = trials.map(trial => JSON.stringify(trial, (key, value) =>
+    key === "usageStatus" ? undefined :
     value && typeof value === "object" && !Array.isArray(value)
       ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
       : value));

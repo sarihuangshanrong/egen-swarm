@@ -46,7 +46,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
       interruptions: [JSON.parse(read("docs/evidence/2026-12-29-device-interruptions.json").toString())],
     };
     const review = read("web/review.ts").toString()
-      .replace('import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes } from "../scripts/owner-observations.ts";',
+      .replace('import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";',
         () => read("scripts/owner-observations.ts").toString());
     const code = ts.transpileModule(review, {
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },

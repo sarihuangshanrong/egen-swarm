@@ -760,3 +760,90 @@ test("Abandoned rehearsals release the map at room expiry", {
     assert.ok((await send("close", null, replacement.token)).ok);
   }
 });
+
+for (const first of ["Mira", "Jules"]) {
+  for (const requests of [0, 2]) {
+    test("Cancelled draft usage / " + first + " first / " + requests + " requests",
+      { skip: process.platform !== "darwin", timeout: 15_000 }, async t => {
+        const { ownerCosts, ownerField, compareOwners } = await import("../scripts/owner-field.ts");
+        const agents = [owner("Mira"), owner("Jules")];
+        const ready = barrier(), release = barrier(), lookup = barrier();
+        let decisions = 0, checks = 0, reads = 0, aborted = 0;
+        let csv = "response_id,requested_model,provider,served_model,swapped,status,cost_usd\n";
+        const usage = deskUsage(async () => {
+          if (++reads === 1) {
+            await lookup.promise;
+            throw new Error("unavailable");
+          }
+          return csv;
+        });
+        const room = await ownerRoom(agents.map(a => a.pin), async () => {
+          checks++;
+          throw new Error("Unexpected launch");
+        }, Date.now, {
+          members: ["Mira", "Jules"],
+          engine: { remoteModel: zcodeModel, usage, async choose(_, input, signal, count) {
+            const id = ++decisions;
+            const reply = requests ? usage.begin() : undefined;
+            if (reply) count();
+            if (id === 2) ready.resolve();
+            await release.promise;
+            if (signal.aborted) aborted++;
+            reply?.("private-response-" + id);
+            return { turn: input.turn, choice: "offer" };
+          } },
+        });
+        t.after(async () => { release.resolve(); lookup.resolve(); await room.close(); });
+        const invites = room.state().invitations;
+        const request = (name: string) => invites.find(i => i.name === name)!.request;
+        if (first === "Jules") agents.reverse();
+        const [a, b] = agents;
+        await room.respond(a!.enroll(request(first)));
+        const pending = room.respond(b!.enroll(request(b!.name)));
+        await ready.promise;
+        const start = performance.now();
+        assert.equal((await room.respond(a!.stop(request(first))))?.phase, "stopped");
+        const stopMs = Math.ceil(performance.now() - start);
+        release.resolve();
+        assert.equal((await pending)?.phase, "stopped");
+        const download = () => JSON.parse(JSON.stringify(room.report())) as ReturnType<typeof ownerReport>;
+        const initial = download();
+        assert.equal(aborted, 2);
+        const inspect = (status: string, matched: number | null, usd: number | null = null) => {
+          const report = download();
+          const packet = ownerField([report]);
+          const group = ownerCosts(packet)[0]!;
+          assert.equal(group.verified, 0);
+          assert.equal(group.missingChecks, 2);
+          assert.equal(group.cancelledDecisions, 2);
+          assert.equal(group.usd, usd);
+          assert.equal(group.usdPerVerifiedDelivery, null);
+          assert.deepEqual(group.unclassifiedAttempts?.[0]?.usage, { turns: 2, requests, matched, status });
+          assert.doesNotMatch(JSON.stringify([packet, group]), /private-response|response_id|cost_usd/);
+          return report;
+        };
+        assert.ok(stopMs < 1000);
+        inspect(requests ? "unchecked" : "none", null);
+        const looking = room.usage();
+        if (requests) {
+          inspect("refreshing", null);
+          lookup.resolve();
+          await looking;
+          inspect("unavailable", null);
+          await room.usage();
+          const empty = inspect("checked", 0);
+          const packet = (trial: unknown) => ({ started: new Date().toISOString(), ...ownerField([trial]) });
+          assert.deepEqual(compareOwners([packet(initial), packet(empty)]).repeatedPackets, [2]);
+          for (const n of [1, 2]) {
+            csv += "private-response-" + n + ",zcode/GLM-5.3-Flash,zcode,GLM-5.3-Flash,false,200,0.001\n";
+            await room.usage();
+            inspect("checked", n, n === 2 ? 0.002 : null);
+          }
+        } else await looking;
+        assert.equal(reads, requests ? 4 : 0);
+        assert.equal(decisions, 2);
+        assert.equal(checks, 0);
+        t.diagnostic(JSON.stringify({ first, requests, stopMs, reads, checks, roomMs: initial.elapsedMs }));
+      });
+  }
+}

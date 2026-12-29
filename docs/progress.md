@@ -1171,7 +1171,15 @@ Retest Both [source exports](evidence/README.md#can-both-archives-replay-the-int
 
 Gap Two early Node 26 archive failures remain unexplained. The interruption reader preserves costs but does not show how many model attempts have matching usage records. Live evaluation still requires two independent owners and priced routes.
 
-Next Compare cancelled rooms with zero, partially matched and unavailable inference records. Check that the requester can distinguish these cases without attributing a charge to a device or exposing account data.
+Observed The active page omitted zero submissions on withdrawal. Saved outcomes conflated an unchecked lookup with zero matches, and the comparison hid usage details.
+
+Decision Preserve lookup state and distinguish decisions, requests and matches. Leave old zero matches ambiguous. Keep device usage private and check duplicate observations independently of lookup state.
+
+Retest The [withdrawal checks](evidence/README.md#what-does-a-cancelled-model-request-cost) passed in both orders. Two installed rehearsals disconnected both pending requests. The mobile reader showed zero matches and an unknown price.
+
+Gap Lookup coverage cannot establish a bill or independent decisions. The two-owner trial, live access to Jev, prices and authorized comparison remain outstanding.
+
+Next Verify both archives, the original comparison and the installed withdrawal reader on the minimum supported runtime.
 
 ## Stage 7 · Continuity
 

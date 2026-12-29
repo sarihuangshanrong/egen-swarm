@@ -1,4 +1,4 @@
-import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes } from "../scripts/owner-observations.ts";
+import { caseId, compareObservations, conditions, groupOutcomes, preparePacket, summarizeOutcomes, usageEvidence } from "../scripts/owner-observations.ts";
 
 type Report = ReturnType<typeof summarizeOutcomes>;
 type Group = ReturnType<typeof compareObservations>["groups"][number];
@@ -51,6 +51,21 @@ const amount = (usd: number | null) => usd === null ? tr("Unknown", "未知") : 
 const duration = (ms: number) => (ms / 1000).toFixed(3) + " s";
 const orders = ["forward", "reverse"];
 const members = ["Mira", "Jules"];
+function usageLine({ turns, requests, matched, status }: ReturnType<typeof usageEvidence>) {
+  const decisions = tr(turns + (turns === 1 ? " decision" : " decisions"), "决策 " + turns + " 次");
+  if (requests === null) return decisions + tr(" · Device usage undisclosed", " · 设备未提供用量");
+  const parts = [decisions, tr(requests + (requests === 1 ? " model request" : " model requests"), "模型请求 " + requests + " 次")];
+  if (!requests) return parts.join(" · ");
+  if (matched !== null) parts.push(tr("Usage matched ", "用量匹配 ") + matched + "/" + requests);
+  else if (status === "unchecked") parts.push(tr("Usage unchecked", "尚未核对用量"));
+  else if (status === "unavailable") parts.push(tr("Usage unavailable", "无法核对用量"));
+  else if (status === "refreshing") parts.push(tr("Lookup in progress at export", "导出时正在核对"));
+  else parts.push(tr("Match status unknown", "匹配状态未知"));
+  const gap = turns - requests;
+  if (gap > 0) parts.push(tr(gap + (gap === 1 ? " decision" : " decisions") + " without a request", gap + " 次决策未发起请求"));
+  return parts.join(" · ");
+}
+
 function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unclassifiedAttempts"]>) {
   const panel = append(article, "details", "", "unclassified");
   append(panel, "summary", tr("Outside the comparison", "未纳入对照的尝试") + " · " + attempts.length);
@@ -90,6 +105,7 @@ function showUnclassified(article: HTMLElement, attempts: NonNullable<Group["unc
     for (const key of r.unresolved) facts.push(scope(key) + tr(" unresolved", "结果未明"));
     if (r.statusAfterClean) facts.push(tr("Status read after first check", "首次检查后读取状态"));
     append(item, "p", facts.join(" · ") || tr("No matching case for this room state", "此房间状态未匹配到对照场景"), "attention");
+    append(item, "p", usageLine(r.usage), "usage");
     append(item, "p", [duration(r.elapsedMs), r.usd === null ? tr("Unknown cost", "未知费用") : amount(r.usd),
       tr("Missing checks ", "缺少检查 ") + r.missingChecks, tr("Disputes ", "争议 ") + r.disputed].join(" · "));
   }
@@ -169,6 +185,7 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
           lines.push([duration(trial.elapsedMs), amount(trial.inference.usd),
             tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2",
             tr("Disputes ", "争议 ") + (trial.reviews?.disputed ?? 0)].join(" · "));
+          lines.push(usageLine(usageEvidence(trial)));
         }
         if (matched.length && stop) lines.push(tr("This case should stop before either check starts.", "按预期，本场景应在两次检查启动前停止。"));
         if (matched.length && condition === "recovered") lines.push(tr("A status read alone cannot prove a reply was lost.", "仅凭状态读取无法证实回执曾丢失。"));

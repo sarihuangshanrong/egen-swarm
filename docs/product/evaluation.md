@@ -3972,3 +3972,38 @@ both checks must not occupy the recovered slot. Keep all six outside
 the matched matrix. Reject duplicate calls or launches, private
 fields and missing attempts. Verify a saved packet in the browser
 and CLI. Report times and fixture costs separately from live evidence.
+
+### Can a requester account for a cancelled model decision?
+
+At `602516e`, withdraw during both draft choices in a synthetic
+two-owner room. Reverse the signer and enrollment order. Stop before
+either request or after both requests. Return late replies and check
+the same room before, during and after a usage lookup. Supply an
+unavailable export, an empty valid export, one matching row, then
+both. Use fixed fixture prices of USD 0.001 per matched request.
+Require cancellation within one second and each room within 15
+seconds. Keep both decisions, zero deliveries, two missing checks
+and no browser launch or retry. A complete estimate requires all
+decisions and requests to match. Cost per delivery remains unknown.
+
+Within 30 seconds per offline reader case, compare the saved facts
+with owner-device records that omit request counts. Check both
+languages, unknown legacy zeroes, partial coverage, complete matches
+on fewer requests than decisions and group totals. Fail on a false
+zero charge, invented match count, leaked response identifier,
+new network access or duplicate observations counted as independent
+because only the lookup status changed. Use synthetic rows only.
+
+Repeat with installed OpenClaw and Hermes in disposable profiles
+against the local scripted gateway using `verify:owner-models -- --withdraw`.
+Keep the existing 60-second request and nine-second disconnection
+and receipt deadlines. Before lookup expect two requests and no
+lookup. After lookup expect two disconnected requests, zero matches,
+unknown cost and no further action. Verify the exported result in
+the offline reader. No live option or personal session is involved.
+
+On the active requester page also withdraw after both decisions
+start and before either submits a request. In a 320 px window within
+15 seconds require zero requests, unknown cost and no lookup action
+in both languages. Compare with the downloaded record. Abort the
+two pending choices without ever sending a prompt.

@@ -6438,3 +6438,55 @@ at fixture prices. Total recorded room time was 455,442 ms with
 the Node 26 recording and 465,003 ms with the Node 22 recording.
 These are replays of existing observations. No new room, human
 review or provider charge resulted.
+
+## What does a cancelled model request cost?
+
+At `602516e` the two [offline reader checks](../../test/e2e/owners-web.test.ts)
+could show unknown cost but could not explain undisclosed device
+usage. All four new room checks first rejected the in-memory object.
+It still had an undefined failure field. Using the same JSON round
+trip as the download exposed the intended failure in all four cases
+in 895 ms. The comparison had no usage details. The old export also
+wrote the same zero before a lookup and after finding no matches.
+
+The [room controls](../../test/owner-room.test.ts) now preserve lookup
+status for submitted requests. Each of the following four signed
+withdrawals stopped both decisions in 1 ms, with no browser launch,
+two missing checks and no delivery. Both synthetic owners used the
+same process. The fixture ignored cancellation and answered late.
+
+| First signer | Requests | Room ms | Lookups | Final fixture estimate USD |
+| --- | ---: | ---: | ---: | ---: |
+| Mira | 0 | 127 | 0 | Unknown |
+| Mira | 2 | 111 | 4 | 0.002 |
+| Jules | 0 | 107 | 0 | Unknown |
+| Jules | 2 | 99 | 4 | 0.002 |
+
+For each two-request room we checked snapshots before and during a
+lookup, after an unavailable export, then with zero, one and two
+matches. Only the last snapshot had an estimate at USD 0.001 per
+fixture row. The unit cost remained unknown throughout. No new
+decisions were made. Changing only the lookup status still counted
+as the same observations. The four controls, comparison and both
+reader checks passed in 3,923 ms. Both languages fit at 17 widths
+from 320 to 1360 px. No request left the offline reader.
+
+The active requester page also omitted the zero-request explanation
+on withdrawal at 694 ms. The three other submission controls passed.
+After showing the stopped state, all four cases passed. The withdrawal
+took 705 ms, with two cancellations, zero lookups, two missing checks,
+no delivery and an unknown total in both languages.
+
+The [installed exercise](../../scripts/verify-owner-models.ts) ran twice
+on one Mac with OpenClaw and Hermes, Chrome signing tabs and a local
+scripted gateway. The stop, disconnection and receipt verification
+times were 11, 182 and 28 ms in the first run and 21, 259 and 43 ms
+in the second. Room times were 2,272 and 2,593 ms. Each run cancelled
+two submitted requests, disconnected both, launched no checks, missed
+both checks and produced no delivery. The second also opened the
+before and after downloads in an offline 390 px tab. It showed the
+unchecked state followed by zero matches out of two requests. Cost
+and cost per delivery remained unknown. Neither fixture contacted
+a paid provider. The separate no-inference plan still listed the
+ZCode route, lacked a positive Jev rate and needed eight Jev calls
+against seven remaining integration requests.

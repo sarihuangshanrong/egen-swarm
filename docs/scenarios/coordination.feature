@@ -1164,3 +1164,12 @@ Feature: Finding work and keeping commitments without a lead
     Then the draft remains verified with the owners' separate opinions
     And the extra read does not count as recovery between checks
     And the offline reader can explain the recorded outcome without retrying
+
+  @ES-07 @ES-09 @ES-21
+  Scenario: Both choices are cancelled before model usage is known
+    Given two agents have begun decisions and the owner withdraws
+    When the requester compares the saved result before and after checking usage
+    Then a missing lookup remains distinct from a completed lookup with zero matches
+    And the counts distinguish decisions, submitted requests and matching usage records
+    And a partial match or undisclosed device usage leaves total cost unknown
+    And checking usage cannot restart a decision or expose private request identifiers

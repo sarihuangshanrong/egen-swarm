@@ -15,6 +15,7 @@ export type Exercise = {
   withdrawnCheck: Check | null;
 };
 type Choices = ReturnType<ReturnType<typeof ownerChoices>["state"]>;
+type UsageStatus = "unchecked" | "refreshing" | "unavailable" | "checked";
 
 // This is an allowlist projection of the synthetic release exercise. Do
 // not serialize the room, event messages, signer material or model records.
@@ -64,6 +65,11 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
   const usage = models?.usage;
   const attempts = usage?.attempts ?? 0;
   const matched = usage?.matched ?? 0;
+  // Historical reports write zero both before a lookup and after finding
+  // no matches. Preserve the numeric field and distinguish the snapshots.
+  const usageStatus: UsageStatus | undefined = !usage || !attempts ? undefined
+    : usage.refreshing ? "refreshing" : usage.unavailable ? "unavailable"
+    : usage.matched === null ? "unchecked" : "checked";
   const priced = usage && !usage.refreshing && attempts > 0 && attempts === matched
     && attempts === models?.turns && usage.usd !== null && Number.isFinite(usage.usd) && usage.usd > 0;
   const devices = details.devices;
@@ -82,7 +88,7 @@ export function ownerReport(view: View, phase: Phase, models: Choices, origin: O
     decisions: devices ? { configuredClients: Object.keys(devices.routes).length, turns: devices.turns,
       failed: devices.failed, cancelled: devices.cancelled } : { configuredClients: models?.members.length ?? 0, turns: models?.turns ?? 0,
       failed: models?.failed ?? 0, cancelled: models?.cancelled ?? 0 },
-    inference: { attempts: paidDevice ? null : attempts, matched,
+    inference: { attempts: paidDevice ? null : attempts, matched, ...(usageStatus && { usageStatus }),
       pricing: devices ? (paidDevice ? "owner-unknown" : "device-fixture") : !models ? "rules" : origin === "scripted" ? "fixture" : "gateway-estimate",
       usd, usdPerVerifiedDelivery: delivered ? usd : null },
   };

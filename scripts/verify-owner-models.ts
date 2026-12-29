@@ -8,6 +8,7 @@ import { clientsAvailable } from "./desk-mlx.ts";
 import { zcodeEngine } from "./desk-model.ts";
 import { deskUsage } from "./desk-usage.ts";
 import { ownerRoom } from "./owner-room.ts";
+import { ownerCosts, ownerField } from "./owner-field.ts";
 import { startOwners } from "./owners.ts";
 
 // Standalone synthetic experiment. The only live option requires explicit
@@ -154,6 +155,40 @@ try {
     assert.equal(models!.cancelled, 2);
     assert.equal(models!.failed, 0);
     assert.equal(view.events.length, 1);
+    assert.deepEqual(checks, []);
+    const before = room.report()!;
+    assert.equal(before.inference.usageStatus, "unchecked");
+    assert.equal(before.inference.usd, null);
+    const lookup = await room.usage();
+    assert.equal(lookup?.phase, "stopped");
+    const saved = JSON.parse(JSON.stringify(room.report()));
+    const [group] = ownerCosts(ownerField([saved]));
+    assert.deepEqual(group!.unclassifiedAttempts?.[0]?.usage,
+      { turns: 2, requests: 2, matched: 0, status: "checked" });
+    assert.equal(group!.cancelledDecisions, 2);
+    assert.equal(group!.missingChecks, 2);
+    assert.equal(group!.usd, null);
+    const reader = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    reader.setDefaultTimeout(5000);
+    await reader.goto(app.url + "/review#zh");
+    await reader.context().setOffline(true);
+    const requests: string[] = [];
+    reader.on("request", r => requests.push(r.method()));
+    for (const [record, expected] of [[before, "尚未核对用量"], [saved, "用量匹配 0/2"]] as const) {
+      await reader.setInputFiles("#files", { name: "room.json", mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(record)) });
+      await reader.locator(".unclassified summary").press("Enter");
+      const item = reader.locator(".unclassified li");
+      await item.getByText(expected).waitFor();
+      const text = await item.innerText();
+      assert.match(text, /决策取消 2/);
+      assert.match(text, /模型请求 2 次/);
+      assert.match(text, /未知费用/);
+      assert.doesNotMatch(text, /USD 0|fixture-/);
+    }
+    assert.deepEqual(requests, []);
+    await reader.close();
+    assert.equal(prompts.length, 2);
     assert.deepEqual(checks, []);
   } else if (!live) {
     assert.equal(prompts.length, control ? 3 : clarify ? 5 : 4);
