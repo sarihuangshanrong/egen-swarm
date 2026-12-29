@@ -103,6 +103,49 @@ two simulated submissions cost USD 0.002 in the fixture. With zero
 verified deliveries, the unit cost is undefined. This separate repeat
 does not replace the miss or enter the ten-case groups.
 
+## Can both owners check the same reviewed copy?
+
+**2026-12-29 · Offline review controls.** At `4465bf9`, opening
+one eligible schema fixture on the [field page](../acceptance.md#recording-a-maintainer-review-offline)
+showed a dispute but no way to record a review. Editing the packet
+by hand could change the original rows. The browser now identifies
+each disputed row in the original order, even when the configuration
+tables regroup the attempts. Both owners can compare the full digest.
+
+The [planned controls](../product/evaluation.md#can-a-maintainer-review-a-saved-set-without-editing-json)
+used a temporary ten-row schema fixture. It had four simulated
+deliveries, twelve missing checks from planned stops and one
+simulated four-request charge of USD 0.004. Its two groups shared
+zero cases. The combined set covered ten. After reversing the rows,
+the disputed observations appeared at positions 4 and 10. Clearing
+any of the nine answers disabled the save action. Switching language
+kept the answers. Changing the source discarded them.
+
+One intermediate test selected both the heading and footer and failed
+in both languages. Checking the coverage value directly fixed the
+test. On Node 26.15.0 the English and Chinese exercises completed
+in 2,266 and 1,934 ms. Node 22.19.0 took 2,136 and 2,046 ms.
+Each produced two temporary downloads, one for each dispute state.
+For each download the CLI accepted the original and its matching
+copy. It rejected a changed timestamp, a reordered set, two original
+inputs and reversed file roles. No file name or source body appeared
+in the comparison output. No simulated attestation was retained.
+
+**What can a reader try?** Open either example alone on the field
+page. The [ten OpenClaw controls](2026-12-29-single-openclaw-control.json)
+show four deliveries and eight confirmations. Their USD 0.00425
+per delivery is a fixture estimate. The [six interrupted device
+attempts](2026-12-29-device-interruptions.json) retain two disputes
+at positions 3 and 6 and six missing checks. Their scripted device
+cost was zero. Neither example can produce a reviewed copy. After
+a ZIP round trip, opening both examples in sequence and expanding
+the second objection took 436 ms at 1,280 px in English and 475 ms
+at 320 px in Chinese. Each browser loaded only one local HTML file.
+
+These were automated checks with zero provider calls. A consistent
+review records a maintainer's assessment. It cannot establish identity,
+prove that a dispute was resolved or replace direct observation.
+
 ## Can ten files still miss a case?
 
 **Both copies of the expiry had Jules joining first. The denial

@@ -1,4 +1,5 @@
 import { owner } from "../fixtures/owner-field.ts";
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -2146,5 +2147,152 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.equal(downloads, 0);
     assert.deepEqual(unexpected, []);
     t.diagnostic(JSON.stringify({ lang, width, packets: 7, ms: Math.ceil(performance.now() - start), unexpected }));
+  });
+}
+
+for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
+  test("Maintainer checks one original set offline / " + lang, { timeout: 30_000 }, async t => {
+    const dir = mkdtempSync(join(tmpdir(), "egen-assessment-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "reader.html");
+    writeFileSync(file, readerKit()[lang === "zh" ? "reader-zh.html" : "reader-en.html"]);
+    const browser = await testBrowser(t);
+    const page = await browser.newPage({ viewport: { width, height: 860 } });
+    await page.context().setOffline(true);
+    page.setDefaultTimeout(4000);
+    const unexpected: string[] = [];
+    let downloads = 0;
+    page.on("request", r => { if (r.url() !== pathToFileURL(file).href) unexpected.push(r.method()); });
+    page.on("pageerror", e => unexpected.push(e.name));
+    page.on("download", () => downloads++);
+    const start = performance.now();
+    await page.goto(pathToFileURL(file).href + "#" + lang + "-field");
+    const panel = page.locator("#operatorReview");
+    const save = panel.locator("#saveReview");
+    const checks = panel.getByRole("checkbox");
+    async function open(...packets: unknown[]) {
+      await page.setInputFiles("#files", packets.map((packet, i) => ({ name: "private-name-" + i + ".json",
+        mimeType: "application/json", buffer: Buffer.from(JSON.stringify(packet)) })));
+      await page.waitForFunction(() => !document.getElementById("results")!.hidden
+        || /Could not verify|未通过/.test(document.getElementById("message")!.textContent!));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.doesNotMatch(await page.innerText("main"), /private-name-/);
+    }
+    // Temporary schema controls only. The browser context owns all downloads.
+    const rules = JSON.parse(readFileSync(join(import.meta.dirname, "../../docs/evidence/2026-12-28-coverage-rules.json"), "utf8"));
+    const packet = (rows: unknown[]) => ({ started: rules.started, ...ownerField(rows) });
+    const local = rules.trials.map((row: object) => ({ ...row, origin: "local" }));
+    const rows = structuredClone(local);
+    rows[0].decisions = { configuredClients: 2, turns: 4, failed: 0, cancelled: 0 };
+    rows[0].inference = { attempts: 4, matched: 4, pricing: "gateway-estimate", usd: 0.004, usdPerVerifiedDelivery: 0.004 };
+    const priced = packet(rows);
+    const unknown = structuredClone(rows);
+    delete unknown[0].exercise.otherStatusReads;
+    const unpriced = structuredClone(rows);
+    Object.assign(unpriced[0].inference, { usd: null, matched: 3, usdPerVerifiedDelivery: null });
+    for (const blocked of [rules, packet(local), packet(unknown), packet(unpriced), packet(rows.slice(1))]) {
+      await open(blocked);
+      assert.match(await panel.innerText(), /Review unavailable|暂不能记录评审/);
+      assert.equal(await checks.count(), 0);
+      assert.equal(await save.count(), 0);
+    }
+    await open(priced, rules);
+    assert.ok(await panel.isHidden());
+    const disputed = structuredClone(rows);
+    for (const i of [0, 6]) disputed[i].reviews = { confirmed: 1, disputed: 1 };
+    // Interleave a separately priced group. Show row numbers in the original packet.
+    const swapped = disputed.toReversed();
+    const source = packet(swapped);
+    await open(source);
+    await panel.locator(".reviewBasis summary").press("Enter");
+    assert.equal(await panel.locator("code").innerText(), source.basis);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.match(await panel.locator(".batchHead strong").innerText(), /10\/10/);
+    assert.match(await page.innerText("#headline"), /^0\/10/);
+    assert.equal(await checks.count(), 9);
+    assert.equal(await panel.locator("input:checked").count(), 0);
+    const details = panel.locator(".disputeRow");
+    assert.equal(await details.count(), 2);
+    assert.match(await details.first().innerText(), /4.*Jules/);
+    assert.match(await details.last().innerText(), /10.*Mira/);
+    await details.first().locator("summary").press("Enter");
+    await details.first().locator(".decision .contested").waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const download = async (original: typeof priced, disputes: string) => {
+      const pending = page.waitForEvent("download");
+      await save.press("Enter");
+      const file = await pending;
+      assert.match(file.suggestedFilename(), /^owner-reviewed-.*\.json$/);
+      const text = readFileSync(await file.path(), "utf8");
+      assert.doesNotMatch(text, /private-name-|signature|MCow|file:|https?:/i);
+      const copy = JSON.parse(text);
+      const { review, ...untouched } = copy;
+      assert.deepEqual(untouched, original);
+      assert.equal(review.basis, original.basis);
+      assert.equal(review.disputes, disputes);
+      assert.ok(reviewedField(copy).reviewed);
+      assert.equal(reviewedField(original).reviewed, false);
+      const before = join(dir, "private-original.json"), after = join(dir, "private-copy.json");
+      const check = (source: unknown, target: unknown, match: boolean) => {
+        writeFileSync(before, JSON.stringify(source));
+        writeFileSync(after, JSON.stringify(target));
+        const run = spawnSync(process.execPath, [join(import.meta.dirname, "../../scripts/review-owners.ts"),
+          "--check", before, after], { cwd: dir, encoding: "utf8", timeout: 5000 });
+        assert.equal(run.status, match ? 0 : 1);
+        assert.doesNotMatch(run.stdout + run.stderr, /private-|[0-9a-f]{64}|authenticatedOwners|trials/);
+        if (match) assert.deepEqual(JSON.parse(run.stdout), { originalMatched: true, reviewRecorded: true,
+          disputedReceipts: original.summary.disputed, disputes });
+        else assert.equal(run.stdout, "");
+        rmSync(before);
+        rmSync(after);
+      };
+      check(original, copy, true);
+      check({ ...original, started: new Date(Date.parse(original.started) + 1).toISOString() }, copy, false);
+      check(packet(original.trials.toReversed()), copy, false);
+      check(original, original, false);
+      check(copy, original, false);
+      await file.delete();
+      return copy;
+    };
+    for (let i = 0; i < 8; i++) {
+      await checks.nth(i).press("Space");
+      assert.ok(await save.isDisabled());
+    }
+    await page.click("#language");
+    assert.equal(await panel.locator("input:checked").count(), 8);
+    assert.ok(await save.isDisabled());
+    await checks.last().press("Space");
+    assert.ok(await save.isEnabled());
+    for (let i = 0; i < 9; i++) {
+      await checks.nth(i).uncheck();
+      assert.ok(await save.isDisabled());
+      await checks.nth(i).check();
+    }
+    const copy = await download(source, "resolved");
+    assert.equal(copy.summary.disputed, 2);
+    const stale = await save.elementHandle();
+    assert.ok(stale);
+    await open(copy);
+    assert.match(await panel.innerText(), /recorded all disputes as resolved|所有异议均已解决/);
+    assert.equal(await details.count(), 2);
+    assert.equal(await save.count(), 0);
+    await open(priced);
+    await stale.evaluate(el => (el as HTMLButtonElement).click());
+    assert.equal(await checks.count(), 8);
+    assert.equal(await panel.locator("input:checked").count(), 0);
+    for (const box of await checks.all()) await box.check();
+    await download(priced, "none");
+    await page.click("#clear");
+    assert.ok(await panel.isHidden());
+    assert.equal(await save.count(), 0);
+    for (const malformed of [{ ...packet(disputed), review: copy.review }, { ...priced, review: copy.review },
+      { ...source, review: { ...copy.review, disputes: "none" } }, { ...source, extra: true }]) {
+      await open(malformed);
+      assert.ok(await page.isHidden("#results"));
+      assert.equal(await save.count(), 0);
+    }
+    assert.equal(downloads, 2);
+    assert.deepEqual(unexpected, []);
+    t.diagnostic(JSON.stringify({ lang, width, downloads, ms: Math.ceil(performance.now() - start), unexpected }));
   });
 }

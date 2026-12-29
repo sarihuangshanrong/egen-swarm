@@ -5142,3 +5142,33 @@ Keep the first snapshot and every blind reader case separate. At
 launch counts, actor attribution, usage, distinct-room label and
 keyboard return without a network request. Allow 30 seconds per
 layout. Do not combine the two reports into one delivered task.
+
+### Can a maintainer review a saved set without editing JSON?
+
+At `4465bf9`, open one valid owner packet from the field page.
+Use the ten scripted rules cases and an in-memory schema fixture
+with the same case order, explicit status reads, one priced dual
+client delivery and a disputed receipt. These inputs represent no
+human observation. The earlier procedure requires hand editing.
+Check whether the page can identify the disputed row in the
+original file and save an explicitly assessed copy offline.
+
+Allow 30 seconds per language at 1,280 and 320 px. Keep the source
+timestamp, order, digest, signed response counts and prices unchanged.
+Require a separate affirmative decision for each maintainer check,
+including actual dispute resolution. Review no automated or incomplete
+packet. Test unknown status reads, missing prices, rules alone, multiple
+packets, previously assessed inputs, a stale control, changes of
+language, malformed files and a review attached to a different order.
+Validate both possible dispute answers with the ordinary packet
+reader. Keep all positive schema exercises in disposable browser
+contexts and out of the evidence directory. No live requests.
+
+Compare the original and the assessed browser download using
+`npm run review:owners -- --check <original.json> <copy.json>`.
+Read just those two files. Expect a match only when both pass the
+existing validation, the source is unreviewed, the copy records a
+review, and removing its review reproduces the entire source,
+including its timestamp. Reject a different timestamp with identical
+rows, a changed row order and two unreviewed inputs. Never echo a
+filename or a file body. Allow five seconds per local comparison.

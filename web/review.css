@@ -338,3 +338,25 @@ body[data-snapshot] .actions{display:none}
 .batchWork svg{display:block;width:100%}
 #batch .batchWork div p{color:#e4e9fa;font-size:13px}
 @media(max-width:780px){.batchWork{grid-template-columns:1fr}}
+#operatorReview{margin-top:16px;padding:18px 22px;border-radius:16px;border:1px solid #354761;background:linear-gradient(125deg,#14263a,#0d1626 65%)}
+#operatorReview code{color:var(--muted);font-size:13px}
+#operatorReview p,#operatorReview li{font-size:14px}
+#operatorReview ul{margin:4px 0 0;padding-left:18px;color:#ccd9ee}
+#operatorReview .reviewWarning{display:block;color:var(--amber);margin-top:10px}
+.disputeRow{margin:12px 0;padding:12px 14px;border-radius:10px;background:#251e2a}
+.disputeRow summary{color:#ffd2a8}
+.operatorChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.operatorChecks label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;padding:12px;background:#0a1321;border:1px solid #2d405a;border-radius:10px}
+.operatorChecks input{flex:none;width:18px;height:18px;accent-color:var(--mint);margin:2px 0}
+.operatorChecks label:has(:checked){background:#112c32;color:var(--mint);border-color:#2b615e}
+.operatorChecks label:focus-within{outline:2px solid var(--mint);outline-offset:1px}
+#saveReview:disabled{color:#a4b1c4;border-color:#344353;cursor:not-allowed}
+#saveReview:enabled{color:#041f22;background:var(--mint)}
+@media(max-width:740px){
+ #operatorReview{padding:14px}
+ .operatorChecks{grid-template-columns:1fr}
+}
+#operatorReview .reviewRecorded{color:var(--mint);margin-top:10px}
+#operatorReview .batchHead strong{margin:0;font-size:14px}
+.reviewBasis{margin:10px 0;padding:0;border:0}
+.reviewBasis code{display:block;overflow-wrap:anywhere;user-select:all;margin-top:6px}

@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Maintainers can [record a review offline](acceptance.md#recording-a-maintainer-review-offline)
+  on a separate copy of one eligible owner packet. Each disputed row
+  needs its own resolution check. Owners can compare both files with
+  `review:owners -- --check`. The review format is unchanged. Human
+  verification and private handling of original records remain necessary.
+
 - Requesters using both hosted clients can [explain who runs each
   check](acceptance.md#explaining-who-runs-the-check) before the agents
   volunteer. Older signers reject the new optional invitation. Update

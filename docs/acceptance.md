@@ -1132,6 +1132,54 @@ review, the redacted copy can be evaluated in `docs/evidence` by
 `npm run progress`. The digest detects mismatched records. It
 does not authenticate authors or certify their statements.
 
+### Recording a maintainer review offline
+
+After [preparing the set](#preparing-an-owner-packet-in-the-browser),
+give both owners access to the same redacted original through an
+agreed private channel. Each can open the packet alone in the
+local reader. Under **Review with both owners**, expand **Compare
+record digest**. Check the full value with both owners and compare
+the rows with their original observations. The digest covers the
+ordered records. It cannot establish who operated a client.
+
+The combined set must cover the ten cases exactly once. The number
+shared by every configuration can be lower. The panel lists barriers
+to recording a review, including automation, missing prices, unknown
+status reads and no local delivery with both installed clients.
+A ready checklist means the records passed these checks. Identity,
+independent setup and the other observations still need human review.
+
+1. Open each disputed row by its original position. Verify the
+   receipt against the corresponding observation with both owners.
+   The page cannot attribute an anonymous objection to a particular
+   person. Leave the item unchecked while a disagreement is open.
+2. The maintainer checks each condition only after the private
+   [owner exercise review](#reviewing-the-owner-exercise). Check each
+   disputed row separately. If no objections were recorded, ask both
+   owners whether any remain unreported. A language change preserves
+   answers for the current set. Clearing or opening another file
+   discards them.
+3. Choose **Save reviewed copy**. Keep the original. Opening the
+   copy displays the recorded assessment alongside the original
+   objections. To independently compare both files, run the following
+   command locally with the original first.
+
+```sh
+npm run review:owners -- --check original.json reviewed.json
+```
+
+The command reads the two selected files. It verifies each packet
+and checks that removing the review reproduces the original JSON
+data, including the timestamp and original row order. A match confirms
+record consistency only. Nothing is uploaded or published. An
+individual file, a set of room exports, multiple packets and an
+already reviewed copy cannot substitute for the two ordered inputs.
+
+To exercise the [offline controls](evidence/README.md#can-both-owners-check-the-same-reviewed-copy)
+without operator observations, use
+`node --test --test-name-pattern='Maintainer checks' test/e2e/owners-web.test.ts`.
+The schema examples are temporary and must stay out of live evidence.
+
 ### Preparing an owner packet in the browser
 
 1. In the requester tab choose **Save outcome · JSON** before clearing
@@ -1158,8 +1206,9 @@ does not authenticate authors or certify their statements.
    them with the original files for private review. The download
    retains every outcome in the order the browser supplied it and adds
    a review timestamp, totals and a digest. File names and an operator
-   attestation are excluded. Opening an existing packet for comparison
-   never repackages it. Clearing the page removes the selection.
+   attestation are excluded. Opening a packet never changes it. To
+   [review a copy](#recording-a-maintainer-review-offline), open
+   one saved packet alone. Clearing the page removes the selection.
 
 **What do the counts mean?** The top panel checks the ten scenarios
 across all selected files using the same rule as `review:owners`.

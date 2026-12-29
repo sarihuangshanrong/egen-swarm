@@ -1499,6 +1499,16 @@ Retest Node 26.15.0 completed 541 offline, 41 command and 76 browser checks in 2
 
 Gap No evidence establishes why a member waited. These runs use one Mac, two installed clients and automated signers. Independent owners, first-time readers, a spontaneous retest gap and matched Jev comparisons remain open.
 
+Observed At `4465bf9`, a maintainer could open a single set but had to edit JSON to add a review. The combined ten cases in a mixed example appeared as zero cases shared by both configurations. A grouped row number could point to a different original observation.
+
+Decision Support [offline review of one saved packet](acceptance.md#recording-a-maintainer-review-offline). Preserve the original record order, dispute counts and prices. Require a separate assessment for every disputed row. Check the reviewed copy against the whole original packet through the CLI.
+
+Retest The first coverage assertion matched two elements. Checking the coverage value directly passed in both languages. [Offline controls](evidence/README.md#can-both-owners-check-the-same-reviewed-copy) preserved disputes at rows 4 and 10 and rejected changes to the timestamp and order. Both archived examples remained ineligible. Node 22.19.0 passed seven focused checks. No real operator observations were created.
+
+Retest Node 26.15.0 completed 541 offline, 41 command and 78 browser checks in 285,078 ms with no skips or cancellations. The archived examples were checked again from a local ZIP without a network connection.
+
+Gap An offline review cannot authenticate operators. Independent owners and first-time readers are unavailable. The spontaneous retest gap and priced Jev comparisons remain outstanding.
+
 Next Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity

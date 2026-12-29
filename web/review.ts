@@ -9,7 +9,8 @@ type Group = ReturnType<typeof compareObservations>["groups"][number];
 type Example = "example" | "interruptions" | "zcode" | "routes" | "overlap";
 type Input = Example | "packets" | "rooms";
 type ExportSet = Report & { experiment: "owner-field"; basis: string };
-type Review = ReturnType<typeof compareObservations> & { batch?: ExportSet; rows: Report["trials"][]; kind: Input; count: number };
+type Assessment = { packet: ExportSet & { started: string }; reviewed: boolean; confirmed: Set<string>; saved?: boolean };
+type Review = ReturnType<typeof compareObservations> & { batch?: ExportSet; assessment?: Assessment; rows: Report["trials"][]; kind: Input; count: number };
 
 // Parsed JSON only. Compare every own field, including unexpected ones,
 // without trusting object key order or coercing a string to a number.
@@ -40,7 +41,10 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
   // silently rearrange interleaved clients and change the review basis.
   const batch: ExportSet | undefined = result && !snapshot && !example
     ? { experiment: "owner-field", basis: await packetBasis(result.trials), ...result } : undefined;
-  return { ...compareObservations(entries), batch, rows: entries.flatMap(entry => groupOutcomes(entry.result)),
+  // Preserve the verified original order, including cases split across client configurations.
+  const assessment = !snapshot && !example && !result && values.length === 1
+    ? { packet: values[0] as Assessment["packet"], reviewed: entries[0]!.reviewed, confirmed: new Set<string>() } : undefined;
+  return { ...compareObservations(entries), batch, assessment, rows: entries.flatMap(entry => groupOutcomes(entry.result)),
     kind: example ?? (rooms ? "rooms" : "packets"), count: values.length };
 }
 
@@ -176,17 +180,133 @@ function showBatch(batch: ExportSet, groups: Group[], single: boolean) {
       append(list, "p", [first, caseLabels()[conditions.indexOf(kind!)], positions].join(" · "));
     }
   }
-  append(panel, "p", tr("Includes every selected outcome in file order. No file names or operator review. Keep this copy private.",
-    "按选择顺序保存全部记录，不含文件名或人工评审。请妥善保管。"));
+  append(panel, "p", tr("Includes every selected outcome in file order. No file names or operator review. Open the saved set alone to review it with both owners. Keep this copy private.",
+    "按选择顺序保存全部记录，不含文件名或人工评审。请单独打开保存的汇总与双方复核，并妥善保管。"));
   save.onclick = () => {
     if (current?.batch !== batch || !save.isConnected || state !== "ready") return;
     const started = new Date().toISOString();
-    const text = JSON.stringify({ started, ...batch }, null, 2) + "\n";
-    const link = document.createElement("a");
-    link.download = "owner-field-" + started.replaceAll(":", "-") + ".json";
-    link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    downloadPacket("owner-field", { started, ...batch });
+  };
+}
+
+function downloadPacket(prefix: string, packet: ExportSet & { started: string }) {
+  const text = JSON.stringify(packet, null, 2) + "\n";
+  const link = document.createElement("a");
+  link.download = prefix + "-" + packet.started.replaceAll(":", "-") + ".json";
+  link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function showAssessment(assessment: Assessment, multipleGroups: boolean) {
+  const { packet, confirmed } = assessment;
+  const panel = get("operatorReview");
+  panel.hidden = false;
+  const checks = operatorChecks(packet);
+  const blockers: Record<keyof typeof checks, string> = {
+    allCases: tr("Check all ten cases and use one invitation setting.", "核对十个场景，确保邀请设置一致。"),
+    localOnly: tr("Automated exercises cannot establish independent operation.", "自动演练无法证明两位所有者独立操作。"),
+    priced: tr("Check missing prices with the owners.", "请与所有者核对缺失费用。"),
+    twoClients: tr("A local delivery with both clients is missing.", "缺少两个客户端共同完成的本机交付。"),
+    readsKnown: tr("Additional status reads are unknown for a delivery.", "有交付记录缺少额外状态读取次数。"),
+  };
+  const issues = (Object.keys(checks) as (keyof typeof checks)[]).filter(key => !checks[key]);
+  const head = append(panel, "div", "", "batchHead");
+  append(head, "h2", tr("Review with both owners", "与两位所有者复核"));
+  const basis = append(panel, "details", "", "reviewBasis");
+  append(basis, "summary", tr("Compare record digest", "核对记录摘要"));
+  append(basis, "code", packet.basis);
+  append(basis, "p", tr("Compare the full value with both owners. It identifies the ordered records. It cannot prove who used a key.",
+    "请与双方比对完整摘要。它对应同一批、同一顺序的记录，无法证明谁使用了密钥。"));
+  const s = packet.summary;
+  const unique = orders.length * conditions.length - s.missing.length - s.repeated.length;
+  append(head, "strong", tr(unique + "/10 cases occur once in this set", "整份汇总有 " + unique + "/10 个场景各出现一次"),
+    checks.allCases ? "reviewRecorded" : "reviewWarning");
+  append(panel, "p", tr("Rooms " + s.attempts + " · Confirmations " + s.confirmed + " · Disputes " + s.disputed,
+    s.attempts + " 个房间 · " + s.confirmed + " 次确认 · " + s.disputed + " 条异议"));
+  if (checks.allCases && multipleGroups) append(panel, "p",
+    tr("The table compares shared cases across configurations. This review covers the combined set.",
+      "上方的对照数只计算各配置共有的场景。这里复核的是整份汇总。"));
+  panel.append(basis);
+  const disputes = packet.trials.flatMap((row, index) => row.reviews?.disputed ? [{ row, index }] : []);
+  for (const { row, index } of disputes) {
+    const detail = append(panel, "details", "", "disputeRow");
+    const [order, kind] = caseId(row)?.split("/") ?? [];
+    const label = kind ? members[orders.indexOf(order!)] + tr(" first", " 先加入") + " · "
+      + caseLabels()[conditions.indexOf(kind)] : tr("Outside comparison", "未纳入对照");
+    append(detail, "summary", tr("Row ", "原始行号 ") + (index + 1) + " · " + label
+      + tr(" · Disputed receipts ", " · 异议回执 ") + row.reviews!.disputed);
+    detail.ontoggle = () => {
+      if (detail.open && !detail.querySelector(".decision")) explain(detail, row);
+    };
+  }
+  if (assessment.reviewed) {
+    append(panel, "p", s.disputed
+      ? tr("The maintainer recorded all disputes as resolved. The original objections remain in the records.",
+        "维护者已记录所有异议均已解决。原始异议仍保留在记录中。")
+      : tr("The maintainer recorded a review with no disputes.", "维护者已完成评审，未记录异议。"), "reviewRecorded");
+    return;
+  }
+  if (issues.length) {
+    append(panel, "strong", tr("Review unavailable", "暂不能记录评审"), "reviewWarning");
+    const list = append(panel, "ul");
+    for (const key of issues) append(list, "li", blockers[key]);
+    return;
+  }
+  append(panel, "p", tr("Maintainer only. Compare the original records privately with both owners. Leave any unknown item unchecked. The page cannot verify people or resolve disputes.",
+    "仅供维护者使用。请先与两位所有者私下核对原始记录。未核实的项目留空。页面无法验证身份或解决异议。"), "reviewWarning");
+  const form = append(panel, "div", "", "operatorChecks");
+  const boxes: HTMLInputElement[] = [];
+  function item(key: string, label: string) {
+    const line = append(form, "label");
+    const box = append(line, "input");
+    box.type = "checkbox";
+    box.autocomplete = "off";
+    box.checked = confirmed.has(key);
+    box.dataset.check = key;
+    boxes.push(box);
+    append(line, "span", label);
+    box.onchange = () => {
+      if (!line.isConnected || current?.assessment !== assessment) return;
+      if (box.checked) confirmed.add(key);
+      else confirmed.delete(key);
+      assessment.saved = false;
+      update();
+    };
+  }
+  item("authenticatedOwners", tr("I verified two distinct owners and their access.", "我已核实两位不同所有者的身份与访问权限。"));
+  item("independentlyProvisioned", tr("Each owner set up their own client independently.", "双方分别独立配置了自己的客户端。"));
+  item("isolatedRuntimes", tr("The clients ran in isolated environments.", "两个客户端在隔离环境中运行。"));
+  item("unscriptedChoices", tr("Both installed clients made unscripted decisions.", "两个已安装的客户端均自主决策，无脚本代答。"));
+  item("unrelatedSignerRefused", tr("An unrelated signer rejected the request without acting.", "无关签署端拒绝了请求，没有触发操作。"));
+  item("lostReplyChecked", tr("I checked the lost reply and recovery against the original records.", "我已根据原始记录核实回执丢失及恢复过程。"));
+  item("noDisclosure", tr("I checked that the exercise disclosed no private data.", "我已确认演练未泄露私人数据。"));
+  if (!disputes.length) item("none", tr("I checked with both owners that there were no disputes.", "我已与双方确认没有异议。"));
+  for (const { row, index } of disputes) item("resolved-" + index, tr("Row " + (index + 1) + " · Both owners confirmed resolution of all disputes (" + row.reviews!.disputed + ").",
+    "第 " + (index + 1) + " 行 · 双方已确认 " + row.reviews!.disputed + " 条异议全部解决。"));
+  const foot = append(panel, "div", "", "batchHead");
+  const status = append(foot, "p");
+  status.setAttribute("role", "status");
+  const save = append(foot, "button", tr("Save reviewed copy", "另存评审副本"));
+  save.id = "saveReview";
+  function update() {
+    save.disabled = boxes.some(b => !b.checked) || confirmed.size !== boxes.length;
+    status.textContent = assessment.saved ? tr("Copy prepared. Original unchanged.", "已生成副本，原始汇总未改动。")
+      : confirmed.size + "/" + boxes.length + tr(" checks confirmed", " 项已核实");
+  }
+  update();
+  save.onclick = () => {
+    if (current?.assessment !== assessment || !save.isConnected || state !== "ready") return;
+    update();
+    if (save.disabled) return;
+    const copy = { ...packet, review: { basis: packet.basis, authenticatedOwners: 2, independentlyProvisioned: true,
+      isolatedRuntimes: true, unscriptedChoices: true, unrelatedSignerRefused: true, lostReplyChecked: true,
+      noDisclosure: true, disputes: s.disputed ? "resolved" : "none" } };
+    // The input digest was verified on open. Validate the copy against the same packet contract.
+    if (!preparePacket(copy).verify(packet.basis, sameJSON).reviewed) return;
+    downloadPacket("owner-reviewed", copy);
+    assessment.saved = true;
+    update();
   };
 }
 
@@ -1053,7 +1173,7 @@ function paint() {
   get("eyebrow").textContent = invites ? tr("PUBLIC INVITATIONS · FIXED EXERCISE", "公开邀请补位 · 固定文稿演练") : single ? tr("SAVED ROOM · READ ONLY", "已保存的协作 · 只读回放") : attention ? tr("REN · ZCODE DECISIONS · SYNTHETIC TASKS", "REN · ZCODE 实测判断 · 模拟任务") : writing ? tr("ZCODE · ORIGINAL REPLIES · SAMPLE TASK · UNPUBLISHED", "ZCODE 实测 · 智能体原文 · 示例任务 · 未发布") : recorded
     ? tr("ZCODE · RECORDED EXERCISE · AUTOMATED REVIEW", "ZCODE 实测回放 · 示例任务 · 自动验收") : "EGEN / MIRA + JULES";
   const tools = document.querySelector(".actions")!;
-  get("groups").before(get("source").parentElement!);
+  get("groups").before(get("source").parentElement!, get("operatorReview"));
   if (overlap) get("groups").after(tools, get("privacy"));
   else if (recorded) get("story").after(tools, get("privacy"));
   else get("guide").after(tools, get("privacy"));
@@ -1126,6 +1246,8 @@ function paint() {
   get("results").hidden = !current && !walkthrough;
   get("source").parentElement!.hidden = !!walkthrough;
   get("groups").replaceChildren();
+  get("operatorReview").replaceChildren();
+  get("operatorReview").hidden = true;
   get("batch").replaceChildren();
   get("batch").hidden = true;
   get("headline").textContent = get("next").textContent = get("source").textContent = "";
@@ -1142,6 +1264,7 @@ function paint() {
   get("source").parentElement!.dataset.example = String(sample);
   get("source").textContent = recorded ? tr("ZCODE / RECORDED ON ONE MAC", "ZCODE · 单机实测记录")
     : sample ? tr("EXAMPLE / SCRIPTED ON ONE MAC", "示例 · 单机脚本演练")
+    : data.assessment ? tr("ONE REVIEW PACKET", "一份汇总记录")
     : data.count + (data.kind === "rooms" ? tr(" ROOM FILES / ONE SET", " 份房间记录 · 合并为一组") : tr(" REVIEW PACKETS", " 份汇总记录"));
   const count = data.sharedOnce.length;
   const repeatedGroup = data.groups.some(g => g.sameTrialsAsPacket);
@@ -1159,13 +1282,16 @@ function paint() {
   if (unknownRoute) actions.push(tr("Check the original client settings before attributing costs.", "请先核对原始客户端配置，再判断费用归属。"));
   if (overlaps) actions.push(tr("Open the marked cases before adding deliveries or costs.", "合计交付和费用前请展开标记的场景。"));
   if (repeatedGroup) actions.push(tr("Check repeated exports before counting runs.", "先核对重复导出，避免重复计数。"));
-  if (data.groups.some(g => g.disputed)) actions.push(tr("Check disputed receipts with both owners.", "请双方核对有争议的回执。"));
+  if (!data.assessment?.reviewed && data.groups.some(g => g.disputed)) actions.push(tr("Check disputed receipts with both owners.", "请双方核对有争议的回执。"));
   if (extra) actions.push(tr("Review the attempts outside the comparison in each group.", "请逐组核对未纳入对照的尝试。"));
-  if (count < 10) actions.push(tr("Check missing or ambiguous records by enrollment order before repeating a case.", "按加入顺序核对缺失或无法归类的记录，再考虑是否需要补测。"));
+  if (count < 10 && !data.assessment?.packet.complete) actions.push(tr("Check missing or ambiguous records by enrollment order before repeating a case.", "按加入顺序核对缺失或无法归类的记录，再考虑是否需要补测。"));
   if (!data.pricesComplete) actions.push(tr("Ask each owner to check missing charges locally.", "请各所有者在本机核对缺失的费用。"));
   if (data.groups.some(g => g.origin !== "local")) actions.push(tr("Automated runs cannot verify independent operators.", "自动演练无法证明两位所有者独立操作。"));
   if (data.groups.some(g => g.missingChecks)) actions.push(tr("Expiry, withdrawal and denial leave checks unfinished by design.", "超时、撤回和拒绝会按预期留下未完成的检查。"));
   if (!unknownRoute && data.distinctConfigurations < 2) actions.push(tr("Only one configuration is present.", "仅有一种配置。"));
+  if (data.kind === "packets" && data.count > 1 && data.recordedReviews.length < data.count) {
+    actions.push(tr("Open one packet alone to review it with both owners.", "请单独打开一份汇总与双方复核。"));
+  }
   if (data.recordedReviews.length < (data.kind === "rooms" ? 1 : data.count)) actions.push(tr("Operator review is missing.", "尚缺人工评审。"));
   actions.push(tr("Verify actual charges and quality separately.", "实际扣费与质量需另行核实。"));
   get("next").textContent = actions.join(chinese ? "" : " ");
@@ -1200,6 +1326,7 @@ function paint() {
       "两种加入顺序下，都出现过决策取消、检查结果丢失，以及额外读取状态后通过验收。两份已验收文稿仍有异议。");
   }
   if (data.batch) showBatch(data.batch, data.groups, single);
+  if (data.assessment) showAssessment(data.assessment, data.groups.length > 1);
   const order = overlap ? [2, 3, 0, 1] : data.groups.map((_, i) => i);
   for (const i of order) showGroup(get("groups"), data.groups[i]!, data.rows[i]!, data);
 }

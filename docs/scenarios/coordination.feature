@@ -1502,3 +1502,17 @@ Feature: Finding work and keeping commitments without a lead
     And no operator review is created
     When the requester opens the resulting packet or clears the selection
     Then the earlier export action is unavailable
+
+  @ES-06 @ES-09 @ES-21
+  Scenario: A maintainer checks one saved set with two independent owners
+    Given both owners retain the original evidence and a redacted set of ten cases
+    And two disputed receipts belong to different rows in that set
+    When the maintainer opens that set offline
+    Then the original row numbers and objections remain available across configuration groups
+    And the combined case count is distinct from coverage shared by all groups
+    And a missing check or an unresolved dispute prevents a reviewed copy
+    When the maintainer privately verifies each condition and records both resolutions
+    Then the reviewed copy preserves the original votes, prices, position of every row and timestamp
+    And each owner can compare the original and the copy without contacting a server
+    And selecting a different set discards every previous answer
+    And an automated exercise cannot earn an independent operator review

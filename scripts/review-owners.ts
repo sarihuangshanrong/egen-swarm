@@ -1,12 +1,11 @@
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ownerCosts, ownerField } from "./owner-field.ts";
+import { isDeepStrictEqual } from "node:util";
+import { ownerCosts, ownerField, reviewedField } from "./owner-field.ts";
 
 // Only process a dedicated directory of redacted outcome downloads.
 // No participant credentials, approval codes or manual attestations belong here.
-try {
-  const [dir, ...extra] = process.argv.slice(2);
-  if (!dir || extra.length) throw new Error();
+function collect(dir: string) {
   const started = new Date().toISOString();
   const entries = readdirSync(dir, { withFileTypes: true }).filter(entry => entry.name !== ".DS_Store");
   const records = entries.map(entry => {
@@ -28,7 +27,31 @@ try {
   }
   console.log("Independent operation unverified. Review the original observations separately.");
   if (!report.complete) process.exitCode = 1;
+}
+
+// A packet digest binds the ordered trials. Also check the original timestamp
+// and every other field before treating a download as a copy of this file.
+function checkReview(paths: string[]) {
+  if (paths.length !== 2) throw new Error();
+  const [original, copy] = paths.map(path => {
+    if (!path.endsWith(".json") || !lstatSync(path).isFile()) throw new Error();
+    return JSON.parse(readFileSync(path, "utf8"));
+  });
+  if (reviewedField(original).reviewed || !reviewedField(copy).reviewed) throw new Error();
+  const { review, ...source } = copy;
+  if (!isDeepStrictEqual(source, original)) throw new Error();
+  console.log(JSON.stringify({ originalMatched: true, reviewRecorded: true,
+    disputedReceipts: source.summary.disputed, disputes: review.disputes }));
+  console.error("Record consistency only. Verify independent operation and dispute resolution with both owners.");
+}
+
+const [dir, ...extra] = process.argv.slice(2);
+try {
+  if (dir === "--check") checkReview(extra);
+  else if (dir && !extra.length) collect(dir);
+  else throw new Error();
 } catch {
-  console.error("Use npm run review:owners -- <folder> with only current owner outcome JSON files.");
+  console.error(dir === "--check" ? "Expected an original packet and its reviewed copy. Check both records and their order."
+    : "Use npm run review:owners -- <folder> with only current owner outcome JSON files.");
   process.exitCode = 1;
 }
