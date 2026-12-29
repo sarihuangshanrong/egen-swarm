@@ -1835,7 +1835,15 @@ Retest The [deliberate cancellation](evidence/README.md#what-if-the-reply-expire
 
 Gap These records cannot authenticate the source or establish which person operated each device. The intermittent delay has no confirmed cause. Independent operators and a priced, authorized Jev comparison remain outstanding.
 
-Next Check whether an offline comparison can count successive saves of one unfinished room as separate attempts. Preserve distinct rooms with similar work and avoid assigning identity from names or timings. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Two saves of a single room and two independent withdrawals both produced two launches and eight decisions in the file totals. Neither raised the repeated case warning.
+
+Decision Name the unit in the totals. Let the requester inspect two numbered records, keep every outcome in the download and replace the selection explicitly.
+
+Retest [Eight offline comparisons](evidence/README.md#do-two-files-mean-two-rooms) showed both explanations and the file warning. Choosing rows nine and ten survived a language change without changing the exported order.
+
+Gap Anonymous files cannot establish which checks belong to distinct rooms. The reader must still reconcile saved copies against the original attempts.
+
+Next Check whether the repeated work is still apparent to a second reader who gets only the saved set. Preserve the original order, unsigned status and any recorded operator review. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

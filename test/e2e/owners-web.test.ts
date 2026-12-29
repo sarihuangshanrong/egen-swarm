@@ -2333,6 +2333,9 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     const paused = rows("29-retest-live"), interrupted = rows("29-device-interruptions");
     const exportSet = async (trials: unknown[]) => {
       await set(trials);
+      return downloadSet(trials);
+    };
+    const downloadSet = async (trials: unknown[]) => {
       const pending = page.waitForEvent("download");
       await save.press("Enter");
       const file = await pending;
@@ -2345,6 +2348,30 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       assert.match(await page.innerText("#batch"), /Unverified|尚未核实/);
       return packet;
     };
+    const expiry = devices.find(r => r.exercise?.expiredCheck)!;
+    const stopped = devices.find(r => r.withdrawals)!;
+    const pair = [expiry, stopped];
+    assert.deepEqual(ownerField(pair).summary.repeated, []);
+    await set(pair);
+    const source = page.locator(".fileBasis");
+    assert.equal(await source.count(), 1);
+    assert.match(await source.innerText(), /2 files|2 份文件/);
+    assert.match(await source.innerText(), /repeat checks and costs|重复计算检查和费用/);
+    assert.match(await page.locator(".metrics").first().innerText(), /Verified \/ records|核验交付 \/ 记录/);
+    const compare = source.locator("summary");
+    await compare.press("Enter");
+    const sides = source.locator(".filePair>div");
+    await sides.first().locator(".blocked").waitFor();
+    assert.match(await sides.first().innerText(), /approval expired|授权已过期/);
+    assert.match(await sides.last().innerText(), /withdrew permission|撤回了授权/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const choosing = page.waitForEvent("filechooser");
+    await source.locator("button").press("Enter");
+    await (await choosing).setFiles([{ name: "private-final.json", mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(stopped)) }]);
+    await source.waitFor({ state: "detached" });
+    await save.waitFor();
+    assert.equal(await source.count(), 0);
     const a = await exportSet(rules);
     assert.match(await page.innerText("#batch"), /All ten cases|十个场景齐全/);
     assert.equal(await page.locator(".batchWork b").count(), 0);
@@ -2362,7 +2389,22 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.match(await page.innerText("#headline"), /10\/10/);
     // The two archived orders differ in the last two rows. Keep the
     // positional mix as a counterexample, then match by public case.
-    const positional = await exportSet(rules.map((r, i) => i % 2 ? devices[i] : r));
+    const interleaved = rules.map((r, i) => i % 2 ? devices[i] : r);
+    await set(interleaved);
+    await compare.press("Enter");
+    const selectors = source.locator("select");
+    await selectors.first().selectOption("8");
+    await selectors.last().selectOption("9");
+    assert.ok(await selectors.last().locator('option[value="8"]').isDisabled());
+    assert.ok(await selectors.first().locator('option[value="9"]').isDisabled());
+    for (let i = 0; i < 2; i++) {
+      await page.click("#language");
+      assert.ok(await selectors.first().isVisible());
+      assert.equal(await selectors.first().inputValue(), "8");
+      assert.equal(await selectors.last().inputValue(), "9");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    const positional = await downloadSet(interleaved);
     assert.deepEqual(positional.summary.repeated, ["reverse/expired"]);
     assert.deepEqual(positional.summary.missing, ["reverse/denied"]);
     const issues = await page.innerText(".batchIssues");

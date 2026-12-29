@@ -1106,6 +1106,13 @@ identity from timing, member names or shared results. Reject
 silently collapsing separate attempts. Allow five seconds per
 comparison and no model calls.
 
+In the offline viewer try all four selections at 1,280 pixels in
+Chinese and 320 in English. Check run/42, the writer and the reason
+on each side. Include two separate withdrawals. Switch the language
+and verify that the saved packet still includes all selected files in
+order. Selecting a new single file must clear the previous pair.
+Fail on any network request or filename in the shared view.
+
 ## Two local owners and a lost reply
 
 ### Departure during a disputed draft

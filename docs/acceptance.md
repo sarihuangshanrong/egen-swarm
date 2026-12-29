@@ -1526,8 +1526,15 @@ The schema examples are temporary and must stay out of live evidence.
    Only public contributor slots count. A launch can still lack a
    result. The names describe the roles recorded in the exercise.
    They cannot tell which person operated a client or paid a bill.
-   Repeated inputs count repeatedly. Open the missing and repeated
-   cases to see the enrollment order and original row numbers.
+   Totals count files. Saving a room before and after withdrawal
+   can repeat one launch even when no repeated case is flagged.
+   Open **Compare two files** to check who challenged the draft,
+   which check ran and why work stopped. For more than two files,
+   choose the original row numbers. The two views do not filter
+   the download. Use **Choose files again** to replace the whole
+   selection with one final outcome per room. Keep separate attempts
+   even when the work looks the same. Open the missing and repeated
+   cases to check enrollment order and original row numbers.
 5. Select **Save set · JSON**. Incomplete sets can be saved. Keep
    them with the original files for private review. The download
    retains every outcome in the order the browser supplied it and adds

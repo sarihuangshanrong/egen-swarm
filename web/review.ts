@@ -13,7 +13,9 @@ type ExportSet = Report & { experiment: "owner-field"; basis: string };
 type Assessment = { packet: ExportSet & { started: string }; reviewed: boolean; confirmed: Set<string>; saved?: boolean };
 type CopyStatus = { kind: "matched" } | { kind: "timestamp"; original: string; copy: string }
   | { kind: "records"; row: number };
-type Review = ReturnType<typeof compareObservations> & { copyStatus?: CopyStatus; batch?: ExportSet; assessment?: Assessment; rows: Report["trials"][]; kind: Input; count: number };
+type Review = ReturnType<typeof compareObservations> & {
+  comparison?: { open: boolean; positions: number[] };
+  copyStatus?: CopyStatus; batch?: ExportSet; assessment?: Assessment; rows: Report["trials"][]; kind: Input; count: number };
 
 // Parsed JSON only. Compare every own field, including unexpected ones,
 // without trusting object key order or coercing a string to a number.
@@ -116,7 +118,64 @@ function caseLabels() {
   return chinese ? ["正常验收", "回执恢复", "超时", "撤回", "拒绝"] : ["Accepted", "Recovery", "Expiry", "Withdrawal", "Denial"];
 }
 
-function showBatch(batch: ExportSet, groups: Group[], single: boolean) {
+function compareFiles(panel: HTMLElement, review: Review, trials: Trial[]) {
+  const basis = append(panel, "div", "", "fileBasis");
+  const heading = append(basis, "div", "", "batchHead");
+  append(heading, "strong", tr("Totals across " + trials.length + " files", "按 " + trials.length + " 份文件合计"));
+  append(heading, "button", tr("Choose files again", "重新选择文件")).onclick = () => input.click();
+  append(basis, "p", tr("Multiple saves of one room repeat checks and costs. Keep one final file per room, including stopped attempts.",
+    "同一房间的多次保存会重复计算检查和费用。每个房间只选一份最终记录，也要保留中止的尝试。"));
+
+  // Positions are local to this selection. They never identify a room or change the saved set.
+  const comparison = review.comparison ??= { open: false, positions: [0, 1] };
+  const details = append(basis, "details");
+  append(details, "summary", tr("Compare two files", "对照两份记录"));
+  const pair = append(details, "div", "", "filePair");
+  const label = (i: number) => tr("File " + (i + 1), "第 " + (i + 1) + " 份");
+  const selectors: HTMLSelectElement[] = [];
+  const sides = comparison.positions.map((position, side) => {
+    const card = append(pair, "div");
+    if (trials.length === 2) append(card, "b", label(position));
+    else {
+      const select = append(card, "select");
+      select.setAttribute("aria-label", tr("Comparison file ", "对照记录 ") + (side + 1));
+      trials.forEach((_, i) => append(select, "option", label(i)).value = String(i));
+      select.selectedIndex = position;
+      selectors.push(select);
+      select.onchange = () => {
+        comparison.positions[side] = select.selectedIndex;
+        render(side);
+      };
+    }
+    const content = append(card, "div");
+    content.setAttribute("aria-live", "polite");
+    return content;
+  });
+  function render(side: number) {
+    const index = comparison.positions[side]!;
+    const other = selectors[1 - side];
+    if (other) Array.from(other.options).forEach((option, i) => option.disabled = i === index);
+    const content = sides[side]!;
+    const trial = trials[index]!;
+    content.replaceChildren();
+    append(content, "p", usageLine(usageEvidence(trial)) + " · " + amount(trial.inference.usd));
+    explain(content, trial);
+    const stop = content.querySelector(".blocked");
+    if (stop) content.prepend(stop);
+  }
+  details.open = comparison.open;
+  details.ontoggle = () => {
+    if (!details.isConnected) return;
+    comparison.open = details.open;
+    if (details.open && !sides[0]!.childElementCount) {
+      render(0);
+      render(1);
+    }
+  };
+}
+
+function showBatch(batch: ExportSet, review: Review, single: boolean) {
+  const groups = review.groups;
   const panel = get("batch");
   if (single) get("groups").after(panel);
   else get("source").parentElement!.before(panel);
@@ -131,6 +190,7 @@ function showBatch(batch: ExportSet, groups: Group[], single: boolean) {
   const save = append(heading, "button", tr("Save set · JSON", "保存汇总 · JSON"));
   save.id = "saveBatch";
   if (!single) {
+    compareFiles(panel, review, batch.trials);
     const named = batch.trials.flatMap(row => row.contributors ? [row.contributors] : []);
     const work = append(panel, "div", "", "batchWork");
     append(work, "p", tr("Verified deliveries " + s.verified + " · Checks started " + s.launches + " · "
@@ -753,9 +813,9 @@ function showGroup(parent: HTMLElement, group: Group, rows: Report["trials"], re
   showRoutes(article, group);
   const metrics = append(article, "div", "", "metrics");
   for (const [name, value] of [
-    [tr("Verified / rooms", "核验交付 / 房间"), group.verified + " / " + group.rooms],
+    [tr("Verified / records", "核验交付 / 记录"), group.verified + " / " + group.rooms],
     [tr("Missing checks", "缺少检查"), group.missingChecks],
-    [tr("Total room time", "房间总耗时"), duration(group.elapsedMs)],
+    [tr("Sum of durations", "各记录耗时之和"), duration(group.elapsedMs)],
   ] as const) {
     const metric = append(metrics, "span");
     append(metric, "b", String(value));
@@ -1624,7 +1684,7 @@ function paint() {
         + data.copyStatus.row + tr("", " 行"), "copyDetail");
     }
   }
-  if (data.batch) showBatch(data.batch, data.groups, single);
+  if (data.batch) showBatch(data.batch, data, single);
   if (data.assessment) showAssessment(data.assessment, data.groups.length > 1);
   const order = overlap ? [2, 3, 0, 1] : data.groups.map((_, i) => i);
   for (const i of order) showGroup(get("groups"), data.groups[i]!, data.rows[i]!, data);

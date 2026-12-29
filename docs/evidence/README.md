@@ -2679,6 +2679,54 @@ read took 39 and 59 ms. There was no paid inference or verified live
 delivery. The 133,323 ms reduction is a difference between two runs,
 not a bound on future installations.
 
+## Do two files mean two rooms?
+
+[Protocol](../product/evaluation.md#can-the-same-room-be-counted-twice-after-a-stop) ·
+[Offline comparison](../acceptance.md#compare-expiry-with-withdrawal)
+
+We extracted the public outcomes from four saved HTML copies of
+the two installed, scripted rooms below. The known room count comes
+from watching those saves. No room identity is present in the files.
+Each offline calculation took 1 ms. There were no repeated classified
+cases because all four outcomes fell outside the comparison.
+
+| Selection | Files counted as attempts | Known rooms | Launches summed | Decisions summed | Missing checks summed |
+| --- | --- | --- | --- | --- | --- |
+| Jules at expiry and withdrawal | 2 | 1 | 2 | 8 | 2 |
+| Mira at expiry and withdrawal | 2 | 1 | 2 | 8 | 2 |
+| Final withdrawal from each room | 2 | 2 | 2 | 8 | 2 |
+| All four files | 4 | 2 | 4 | 16 | 4 |
+
+At 6cf0439 all eight browser selections showed the file sums without
+a warning about repeated saves. Both new browser assertions failed.
+The viewer now labels the sums and offers an ordered comparison
+before saving. It retains every input. Only the operator knows
+whether to replace an earlier save or keep two independent stops.
+
+| Offline check | Jules pair ms | Mira pair ms | Two withdrawals ms | All four ms |
+| --- | --- | --- | --- | --- |
+| Chinese 1,280 px, before | 74 | 20 | 11 | 12 |
+| English 320 px, before | 49 | 9 | 8 | 9 |
+| Chinese 1,280 px, with both stories open | 87 | 52 | 44 | 25 |
+| English 320 px, with both stories open | 87 | 46 | 45 | 51 |
+
+All eight corrected views warned about the sums and showed the
+expected author, run/42 and reason on each side. With four files
+we selected the third and fourth. No horizontal overflow, external
+requests or page errors. Separate English and Chinese export tests
+took 581 and 466 ms. Choosing one file removed the pair. Switching
+language with rows nine and ten selected preserved both choices
+and all ten downloaded rows in order. These are browser timings.
+We did not measure whether a new reader recognized the overlap.
+Zero new launches, model requests, model spend or verified
+deliveries. Cost per verified delivery is undefined.
+
+The subsequent development acceptance took 307,810 ms. All 562
+offline, 41 CLI and 118 browser cases passed without a skip or
+cancellation. The Jules folder write failure case completed both
+checks in 5,681 ms. All three earlier browser stalls also passed
+in this suite. This run does not establish their cause.
+
 ## Can an expired check count as a delivery?
 
 [Protocol](../product/evaluation.md#can-two-exports-explain-why-a-retest-did-not-start) ·

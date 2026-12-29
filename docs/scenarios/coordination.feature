@@ -1301,6 +1301,17 @@ Feature: Finding work and keeping commitments without a lead
     And the rule cost and every missing check remain visible
 
   @ES-07 @ES-09 @ES-20 @ES-21
+  Scenario: Two saves of a room can repeat the same work
+    Given the requester saved an expired reply and a later withdrawal from one room
+    And another room has similar work
+    When the requester opens several outcomes together
+    Then the review counts files and warns that multiple saves repeat checks and charges
+    And the requester can compare two numbered outcomes in their original order
+    And changing the comparison or language leaves every outcome in the saved set
+    When the requester chooses only the final file from each room
+    Then the review keeps both outcomes even if the work looks alike
+
+  @ES-07 @ES-09 @ES-20 @ES-21
   Scenario: Equal delivery totals come from different owner exercises
     Given two configurations each delivered two verified drafts
     And only one group recovered after a missing reply
