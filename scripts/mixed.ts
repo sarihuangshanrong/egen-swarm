@@ -80,6 +80,28 @@ export interface AttentionRow extends Judgment, ReturnType<typeof usage> {
   wallMs: number;
 }
 
+type DecisionAttempt = Pick<AttentionRow, "mode" | "actual" | "incomplete" | "piCalls" | "jevCalls" | "jevFailureStatuses">;
+
+// The live loop stops when its provider never starts or fails to finish.
+// A completed "uncertain" answer can still precede the next case.
+export function answered(row: DecisionAttempt) {
+  if (row.incomplete !== 0 || row.jevFailureStatuses !== undefined) return false;
+  if (row.mode === "jev") return row.jevCalls === 1 && (row.piCalls === 0 || row.piCalls === 1);
+  return row.jevCalls === 0 && row.piCalls === (row.mode === "magpie" ? 1 : 0);
+}
+
+export function verifyDecisionStop(row: DecisionAttempt, last: boolean) {
+  if (answered(row)) return;
+  assert.ok(last && row.actual === "uncertain", "Unanswered decision must end the trial");
+  assert.ok(row.mode === "jev" || row.mode === "magpie");
+  assert.ok(row.piCalls === 0 || row.piCalls === 1);
+  assert.ok(row.jevCalls === 0 || (row.mode === "jev" && row.jevCalls === 1));
+  if (row.mode === "jev" && (!row.jevCalls || row.jevFailureStatuses !== undefined)) {
+    assert.equal(row.piCalls, 0, "Failed classification cannot trigger escalation");
+  }
+  assert.equal(row.incomplete, row.piCalls + row.jevCalls ? 1 : 0);
+}
+
 // Recompute deterministic decisions from the public input, independently
 // of the answer key. A stopped run may contain only a prefix of the plan.
 export function verifyAttentionRows(rows: AttentionRow[], kind: AttentionPlan) {
@@ -90,6 +112,7 @@ export function verifyAttentionRows(rows: AttentionRow[], kind: AttentionPlan) {
     assert.deepEqual([r.caseId, r.mode, r.expected], [caseId, mode, expected]);
     assert.ok(["wake", "wait", "uncertain"].includes(r.actual));
     assert.ok(Number.isSafeInteger(r.wallMs) && r.wallMs >= 0);
+    verifyDecisionStop(r, i === rows.length - 1);
     if (mode === "magpie" || mode === "jev") continue;
     assert.deepEqual([r.piCalls, r.jevCalls, r.incomplete, r.estimatedModelUsd], [0, 0, 0, 0]);
     assert.equal(r.actual, controlDecision(excerpt, mode), "Control decision mismatch for " + mode + "/" + caseId);
@@ -115,9 +138,7 @@ export function completeAttention(rows: AttentionRow[], kind: AttentionPlan) {
   const expected = plan(kind);
   return rows.length === expected.length && rows.every((r, i) => {
     const target = expected[i]!;
-    if (target.mode !== r.mode || target.caseId !== r.caseId || target.expected !== r.expected || r.incomplete !== 0) return false;
-    if (r.mode === "jev") return r.jevCalls === 1 && (r.piCalls === 0 || r.piCalls === 1);
-    return r.jevCalls === 0 && r.piCalls === (r.mode === "magpie" ? 1 : 0);
+    return target.mode === r.mode && target.caseId === r.caseId && target.expected === r.expected && answered(r);
   });
 }
 

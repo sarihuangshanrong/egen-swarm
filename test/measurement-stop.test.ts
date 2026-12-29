@@ -94,6 +94,7 @@ for (const [experiment, fault, length, expected] of cases) {
       assert.throws(() => replay({ estimatedModelUsd: undefined }), assert.AssertionError);
       assert.throws(() => replay({ estimatedModelUsd: 0.001 }), /no confirmed estimate/);
       assert.throws(() => replay({ incomplete: 0 }), /Incomplete calls/);
+      if (experiment !== "paired") assert.throws(() => replay({ actual: "wait" }), /Unanswered decision/);
     }
     if (experiment === "paired") {
       assert.equal(last.verified, false);

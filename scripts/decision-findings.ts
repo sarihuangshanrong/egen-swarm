@@ -5,7 +5,7 @@ import { finding, prepareInspection, type CheckResult } from "../src/check-evide
 import { findingDeadlineMs, findingKey, type FindingPlan } from "./finding-metrics.ts";
 import { packet, queryArchive } from "./finding-trial.ts";
 import { compare, modelPriceMatches, sum } from "./metrics.ts";
-import { attentionDeadlineMs, completeAttention, plan, type AttentionPlan, type AttentionRow } from "./mixed.ts";
+import { answered, attentionDeadlineMs, completeAttention, plan, verifyDecisionStop, type AttentionPlan, type AttentionRow } from "./mixed.ts";
 
 type Delivery = { caseId: string; mode: AttentionRow["mode"]; result: CheckResult | null;
   launches: number; error: boolean; wallUs: number };
@@ -18,7 +18,7 @@ export function deliverDecision(row: AttentionRow, lookup = queryArchive): Deliv
   const initial = packet(caseId as FindingPlan["caseId"]).parsed;
   let launches = 0, error = false;
   let result: CheckResult | null = null;
-  if (actual !== "uncertain" && row.wallMs <= attentionDeadlineMs) {
+  if (answered(row) && actual !== "uncertain" && row.wallMs <= attentionDeadlineMs) {
     const extra = prepareInspection({ decision: actual, initial, read: () => initial, allowed: () => true,
       inspect(scope) {
         const remaining = Math.floor(findingDeadlineMs - (performance.now() - start));
@@ -42,7 +42,9 @@ export function decisionFindings(rows: AttentionRow[], outcomes: Delivery[], kin
     const outcome = outcomes[i]!;
     assert.deepEqual([caseId, mode, row.expected], [expected[i]!.caseId, expected[i]!.mode, expected[i]!.expected]);
     assert.deepEqual([outcome.caseId, outcome.mode], [caseId, mode]);
+    verifyDecisionStop(row, i === rows.length - 1);
     const { result, error, launches, wallUs } = outcome;
+    if (!answered(row)) assert.equal(result, null, "Unanswered decision cannot supply a finding");
     assert.ok(Number.isSafeInteger(wallUs) && wallUs >= 0 && typeof error === "boolean");
     assert.ok(Number.isSafeInteger(wallMs) && wallMs >= 0 && ["wake", "wait", "uncertain"].includes(actual));
     const late = wallMs > attentionDeadlineMs || wallUs > findingDeadlineMs * 1000;

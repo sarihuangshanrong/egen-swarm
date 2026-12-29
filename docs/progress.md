@@ -1671,7 +1671,23 @@ Retest [Six replay variants per comparison](evidence/README.md#can-an-incomplete
 
 Gap Consistency checks cannot authenticate a provider response. No live Jev comparison, independent owner review or first-time reader score is available.
 
-Next Check whether a stopped mixed comparison can include work recorded after its first incomplete decision. Distinguish a prefix from a complete matrix and retain any actual attempts without awarding extra credit. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed A forced wake on a rejected mixed decision earned one citation, and the checker accepted another row after the rejection.
+
+Decision Require an incomplete decision to be uncertain and terminal. Check the attempted route before reading the archive or accepting a finding.
+
+Retest [Four offline variants](evidence/README.md#can-an-interrupted-decision-still-earn-a-citation) preserved the actual interruption and an earlier prefix. The extra row and changed decision failed. The incomplete wake caused no lookup.
+
+Gap The controls cannot establish benefit at equal quality or replace a permitted live comparison. Independent owners and readers remain unavailable.
+
+Observed A fallback uncertain label after a failed or absent history request matched the key for a disputed case and increased the correct count.
+
+Decision Require response coverage before scoring the decision, including disputed cases. Preserve attempted calls and reads.
+
+Retest The [first disputed history case](evidence/README.md#did-an-absent-answer-earn-dispute-credit) only credited a completed on-time answer. No variant earned an additional citation or a saving.
+
+Gap A simulated interruption cannot replace live paired and mixed prices or observations by independent owners.
+
+Next Compare the disagreement cases across the local history control, Pi and the escalation route. Check if an incomplete or late response can appear as a valid conflict decision in the user-facing report. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

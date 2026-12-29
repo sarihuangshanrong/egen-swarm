@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { compareHistory, runHistory } from "../scripts/history-comparison.ts";
+import { comparisonPlan, compareHistory, runHistory } from "../scripts/history-comparison.ts";
 import { usage } from "../scripts/metrics.ts";
 import type { CheckTarget } from "../src/check-evidence.ts";
 import { offlineEngine } from "../src/simulation.ts";
@@ -77,6 +77,35 @@ test("ES-03: a cheaper route cannot lose conflict detection or exchange misses a
   assert.equal(changed.summary.jev!.verified, changed.summary.magpie!.verified);
   assert.equal(changed.comparison.estimatedModelSavingsPct, null);
   assert.ok(changed.comparison.reasons.includes("Lost quality or extra work on a paired case"));
+});
+
+test("ES-03: a failed or absent decision cannot resolve a dispute by matching uncertain", async () => {
+  const end = comparisonPlan.findIndex(row => row.scenario === "dispute" && row.mode === "jev");
+  const stop = comparisonPlan.slice(0, end + 1).filter(row => row.mode === "jev").length;
+  let sent = 0;
+  const rows = await runHistory({ ...offlineEngine("wait"), location: "remote" }, async (_text, _signal, receipt) => {
+    if (++sent === stop) throw new Error("Interrupted");
+    receipt!.completed = true;
+    return "wait";
+  }, lookup);
+  assert.equal(rows.length, end + 1);
+  const attempts = rows.map(({ receipts, ...row }) => ({ ...row, ...usage(receipts, new Map(), 0.001) }));
+  const before = compareHistory(attempts.slice(0, -1), 0.001).summary.jev!;
+  const last = attempts.at(-1)!;
+  assert.equal(last.actual, "uncertain");
+  assert.equal(last.incomplete, 1);
+  const complete = usage([{ backend: "jev", completed: true }, { backend: "remote", completed: true }], new Map(), 0.001);
+  for (const [credit, patch] of [[false, {}], [false, { ...usage([], new Map()), jevFailureStatuses: undefined }],
+    [true, { ...complete, jevFailureStatuses: undefined }],
+    [false, { ...complete, jevFailureStatuses: undefined, assessmentMs: 15_001 }]] as const) {
+    const result = compareHistory([...attempts.slice(0, -1), { ...last, ...patch }], 0.001);
+    const group = result.summary.jev!;
+    assert.equal(group.correct, before.correct + Number(credit));
+    assert.equal(group.lostConflicts, before.lostConflicts + Number(!credit));
+    assert.equal(group.verified, before.verified);
+    assert.equal(group.reads, before.reads);
+    assert.equal(result.comparison.estimatedModelSavingsPct, null);
+  }
 });
 
 test("ES-03: incomplete classification stops the matrix and missing pricing stops before discovery", async () => {

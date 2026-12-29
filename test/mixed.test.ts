@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { attentionDeadlineMs, attentionSummary, cases, completeAttention, mixed, type AttentionRow } from "../scripts/mixed.ts";
+import { attentionDeadlineMs, attentionSummary, cases, completeAttention, mixed, verifyAttentionRows, type AttentionRow } from "../scripts/mixed.ts";
+import { decisionFindings, deliverDecision } from "../scripts/decision-findings.ts";
 import { usage, type Judgment } from "../scripts/metrics.ts";
 import { offlineEngine } from "../src/simulation.ts";
 
@@ -77,6 +78,44 @@ test("An unavailable classifier ends the live matrix and preserves failed attemp
   assert.equal(rows.at(-1)!.incomplete, 1);
   assert.equal(rows.at(-1)!.estimatedModelUsd, null);
   assert.ok(!completeAttention(rows, "paired"));
+});
+
+test("An incomplete mixed decision cannot wake a lookup, earn a citation or precede another trial", async () => {
+  const rows = summarizeAttempts(await mixed({
+    pi: { ...offlineEngine(), location: "remote" },
+    jev: async () => { throw new Error("unavailable"); },
+  }));
+  const last = rows.at(-1)!;
+  const prior = rows.slice(0, -1);
+  const outcomes = rows.map(row => deliverDecision(row));
+  verifyAttentionRows(rows, "paired");
+  const stopped = decisionFindings(rows, outcomes, "paired");
+  assert.equal(stopped.summary.jev!.verified, 0);
+  assert.equal(stopped.summary.jev!.usdPerVerified, null);
+  assert.equal(outcomes.at(-1)!.launches, 0);
+  assert.equal(outcomes.at(-1)!.result, null);
+  let reads = 0;
+  const lookup = () => { reads++; throw new Error("Unexpected read"); };
+  for (const actual of ["wake", "wait"] as const) {
+    const changed = { ...last, actual };
+    const bad = [...prior, changed];
+    const outcome = deliverDecision(changed, lookup);
+    assert.equal(outcome.result, null);
+    assert.equal(reads, 0);
+    assert.throws(() => verifyAttentionRows(bad, "paired"), /Unanswered decision/);
+    assert.throws(() => decisionFindings(bad, outcomes, "paired"), /Unanswered decision/);
+  }
+  const appended = { ...last, caseId: "A2", expected: "wake" as const, actual: "wake" as const,
+    incomplete: 0, jevFailureStatuses: undefined };
+  assert.throws(() => verifyAttentionRows([...rows, appended], "paired"), /Unanswered decision/);
+  assert.throws(() => decisionFindings([...rows, appended], [...outcomes, { ...outcomes.at(-1)!, caseId: "A2" }], "paired"),
+    /Unanswered decision/);
+  assert.throws(() => verifyAttentionRows([...prior, { ...last, piCalls: 1 }], "paired"), /cannot trigger escalation/);
+  const completed = { ...last, incomplete: 0, jevFailureStatuses: undefined };
+  verifyAttentionRows([...prior, completed, appended], "paired");
+  verifyAttentionRows([...prior, { ...completed, piCalls: 1, incomplete: 1 }], "paired");
+  assert.ok(!completeAttention(prior, "paired"));
+  assert.ok(!completeAttention([...prior, completed, appended], "paired"));
 });
 
 test("An explicit live run checks Jev credentials before contacting Magpie", () => {

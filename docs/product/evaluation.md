@@ -88,6 +88,24 @@ response can still contain an unusable decision. Check the same
 conditions on history trials and allow a truncated Pi stream to
 retain a separately observed charge.
 
+### Can a stopped comparison manufacture a finding?
+
+Use a rejected fifth row in the mixed plan. Test the unchanged
+record, a sixth decision, a forced wake on the failed row and a cut
+immediately before it. Compare the lookup count and credited Jev
+findings with a stub archive. Allow 30 seconds per offline command.
+A missing decision must not authorize an inspection, supply an answer
+or allow the matrix to continue. A completed uncertain answer can
+precede a new case. A shorter prefix cannot establish complete coverage.
+
+### Does an outage look like a correct dispute decision?
+
+Interrupt the first Jev decision on a disputed history. Keep the
+same prefix for an absent request, a late response and a completed
+uncertain answer. Use the 15-second decision deadline. Require a
+completed on-time assessment for credit, preserve actual reads and
+withhold savings on every partial cohort.
+
 ### Can a verified delivery hide missed interventions?
 
 Before comparing model savings, run the release protocol under four local

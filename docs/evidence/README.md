@@ -2639,6 +2639,44 @@ verified result, with zero provider requests. Human relay time,
 independent ownership, infrastructure cost and model quality remain
 unmeasured. No private decision material is included here.
 
+## Can an interrupted decision still earn a citation?
+
+At `062ba9e`, the [mixed replay](../product/evaluation.md#can-a-stopped-comparison-manufacture-a-finding)
+accepted a sixth row after the fifth had stopped on a rejected
+classifier call. Replacing the failed response with a wake made the
+scorer attempt one extra lookup and credit one Jev finding from the
+initial evidence even though the lookup returned nothing.
+
+The same synthetic five-row report now keeps the interruption with
+zero Jev findings. The modified wake produces no extra lookup and
+fails review. A sixth decision after the interruption also fails.
+A four-row prefix ending before the rejection remains partial. A
+separate test kept a completed uncertain choice followed by a new
+case and a failed escalation following a completed classification.
+
+The four local variants took 2 ms before and 3 ms after the change.
+Two earlier lookups belonged to other routes. The rejected answer
+cannot establish a saving. No live providers, external archives or
+new room checks participated. Jev cost per verified result is undefined.
+
+## Did an absent answer earn dispute credit?
+
+A [history control](../product/evaluation.md#does-an-outage-look-like-a-correct-dispute-decision)
+stopped on row 14, the fifth Jev case and its first dispute. The
+answer key expected uncertainty. A simulated outage returned the
+same fallback label. Both the failed call and a variant with no
+request raised the correct count from two to three. Neither
+produced a new citation.
+
+After checking response coverage first, only the completed
+uncertain escalation earned a third correct judgment. The failed
+call, the absent request and the 15,001 ms response all left two
+correct judgments and one missed conflict. Two earlier findings
+remained verified with zero archive reads on this route. The
+five variants took 18 ms before and 15 ms after in local simulation.
+The incomplete cohort supplies no unit price or savings estimate.
+No live service was contacted.
+
 ## Can an incomplete comparison lose its failure evidence?
 
 **Offline controls only.** At `855d3f8` the [replay checks](../product/evaluation.md#what-survives-a-rejected-classifier-call)

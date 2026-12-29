@@ -12,7 +12,7 @@ import { queryArchive } from "./finding-trial.ts";
 import { citationRule, historyPlan } from "./history-metrics.ts";
 import { historyFixture } from "./history-trial.ts";
 import { modelPriceMatches, sum, type usage } from "./metrics.ts";
-import { attentionDeadlineMs } from "./mixed.ts";
+import { answered, attentionDeadlineMs } from "./mixed.ts";
 
 const routes = ["rules", "magpie", "jev"] as const;
 export const comparisonPlan = historyPlan.filter(r => r.policy === "selective").flatMap(
@@ -85,18 +85,17 @@ export function compareHistory(rows: PricedHistory[], rate?: JevRate | null) {
     assert.ok(typeof error === "boolean" && (!error || launches === 1));
     const decisionLate = assessmentMs > attentionDeadlineMs;
     const late = decisionLate || deliveryMs > findingDeadlineMs;
-    const woke = !decisionLate && actual === "wake";
-    assert.ok(launches === 0 || (woke && launches === 1));
+    const covered = answered(r);
+    const woke = covered && !decisionLate && actual === "wake";
+    assert.ok(launches === 0 || (!decisionLate && actual === "wake" && launches === 1));
     const { gap, matches } = citationRule(snapshot, scenario);
     const need = gap || scenario === "recycled";
     const expected = need ? "wake" : scenario === "dispute" ? "uncertain" : "wait";
     const missed = need && !woke, falseWake = !need && woke;
-    const wrongConflict = scenario === "dispute" && (decisionLate || actual !== "uncertain");
-    const covered = r.incomplete === 0 && (mode === "rules" ? !r.piCalls && !r.jevCalls
-      : mode === "magpie" ? r.piCalls === 1 && !r.jevCalls : r.jevCalls === 1 && r.piCalls <= 1);
-    const supported = actual !== "uncertain" && (!woke || launches === 1) && matches(result, launches, error);
-    return { r, covered, priced: modelPriceMatches(r, rate), verified: !late && covered && supported,
-      unsupported: result !== null && !supported, correct: !decisionLate && actual === expected,
+    const wrongConflict = scenario === "dispute" && (!covered || decisionLate || actual !== "uncertain");
+    const supported = covered && actual !== "uncertain" && (!woke || launches === 1) && matches(result, launches, error);
+    return { r, covered, priced: modelPriceMatches(r, rate), verified: !late && supported,
+      unsupported: result !== null && !supported, correct: covered && !decisionLate && actual === expected,
       missed, falseWake, wrongConflict, late, error };
   });
   const complete = rows.length === comparisonPlan.length && checked.every(r => r.covered);

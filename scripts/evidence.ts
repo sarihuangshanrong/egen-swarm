@@ -45,7 +45,7 @@ import { ownerResults as continuityResults } from "./owner-continuity-metrics.ts
 import { reviewWriting } from "./writing.ts";
 import { reviewedField } from "./owner-field.ts";
 import { limitMs, ownerExperiments, ownerResults } from "./two-owners.ts";
-import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, directPrices, verifyAttentionRows, type AttentionRow } from "./mixed.ts";
+import { attentionDeadlineMs, attentionPrices, attentionSummary, completeAttention, directPrices, verifyAttentionRows, verifyDecisionStop, type AttentionRow } from "./mixed.ts";
 
 import { evidencePolicy } from "../src/inner-world.ts";
 import { routes } from "../src/magpie-routes.ts";
@@ -362,7 +362,13 @@ export function evidence(root: string, roadmap: string) {
       assert.equal(data.deadlineMs, live ? attentionDeadlineMs : findingDeadlineMs);
       if (live) assert.ok(metered || data.inference === "simulated", "Unrecognized live history model");
       else assert.equal(data.model, null);
-      if (live) assert.equal(data.lookupDeadlineMs, findingDeadlineMs);
+      if (live) {
+        assert.equal(data.lookupDeadlineMs, findingDeadlineMs);
+        for (const [i, row] of data.trials.entries()) {
+          verifyDecisionStop(row, i === data.trials.length - 1);
+          if (row.incomplete || row.actual === "uncertain") assert.equal(row.result, null);
+        }
+      }
       const scores = live ? compareHistory(data.trials, rate) : historyResults(data.trials);
       assert.deepEqual(data.summary, scores.summary);
       assert.equal(data.complete, scores.complete);

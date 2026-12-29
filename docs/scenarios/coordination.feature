@@ -203,6 +203,22 @@ Feature: Finding work and keeping commitments without a lead
     And the failure cannot establish a saving
 
   @ES-03 @ES-09
+  Scenario: An interrupted mixed comparison cannot manufacture a finding
+    Given the first classifier request stopped without a decision
+    When a saved row replaces that failure with a wake or wait
+    Then no archive lookup or finding can follow from that answer
+    And a report continuing after the interruption fails review
+    And a completed uncertain decision remains distinct from an interruption
+
+  @ES-03 @ES-09
+  Scenario: A disputed observation requires an affirmative assessment of uncertainty
+    Given the expected history response is uncertain
+    When a provider outage leaves the same fallback label
+    Then the missing assessment adds one lost conflict and no correct judgment
+    And an explicit on-time uncertain answer still earns credit
+    And the partial comparison supports no cost saving
+
+  @ES-03 @ES-09
   Scenario: A cheaper attention route misses an important check
     Given both routes receive the same cases with the same deadlines and owners
     When a Jev decision leaves one material gap unanswered
