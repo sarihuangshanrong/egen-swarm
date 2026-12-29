@@ -67,7 +67,9 @@ and continuity evidence before a release decision.
   [case comparison](acceptance.md#comparing-owner-cases) identifies missing
   and repeated cases by configuration and enrollment order. It flags
   [equivalent sets](evidence/README.md#can-reordered-records-count-as-another-exercise)
-  even when an export changes file or field order. Verify the
+  even when an export changes file or field order. It also flags
+  [a repeated configuration](evidence/README.md#can-a-repeated-configuration-hide-inside-a-different-packet)
+  inside a mixed packet. Verify the
   clocks and pricing sources before comparing latency or costs.
   Operator independence requires
   separate review even when every recorded opinion is positive.
@@ -98,8 +100,8 @@ and continuity evidence before a release decision.
 
 ## Reproduction matrix
 
-This table covers the [public reply viewer](evidence/README.md#can-the-public-reply-viewer-be-reproduced-offline)
-at `c4a7ec8` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [delayed receipt and comparison changes](evidence/README.md#do-the-delayed-receipt-and-comparison-archives-match)
+at `33522bd` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
 dependencies. The archives contained 433 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
@@ -108,8 +110,8 @@ and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 487/487 | 41/41 | 47/47 | 4/4 |
-| 26.15.0 | 11.21.3 | 487/487 | 41/41 | 47/47 | 4/4 |
+| 22.19.0 | 10.9.3 | 487/487 | 41/41 | 51/51 | 4/4 |
+| 26.15.0 | 11.21.3 | 487/487 | 41/41 | 51/51 | 4/4 |
 
 At `3a24d59` the first Node 22 archive failed during acceptance without identifying
 the failing case. A separate clean acceptance run and a fresh archive
@@ -140,7 +142,7 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to two isolated test files at once.
-The successful minimum runtime check finished with 81,970 ms to spare.
+The successful minimum runtime check finished with 67,456 ms to spare.
 A working-tree run with concurrent rehearsals exceeded 300 seconds.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

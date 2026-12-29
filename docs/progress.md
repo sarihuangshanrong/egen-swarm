@@ -1155,7 +1155,11 @@ Retest The [mixed export](evidence/README.md#can-a-repeated-configuration-hide-i
 
 Gap Identical observations do not establish who ran the trials. Changed or partially overlapping records require separate review. Distinct charges, independent operators and live quality remain unverified.
 
-Next Rehearse the delayed receipt and mixed export changes from source on both supported runtimes. Check the retained comparisons and test counts.
+Retest The [source comparison](evidence/README.md#do-the-delayed-receipt-and-comparison-archives-match) matched Git and preserved the clean results on both runtimes. The [cross-version rehearsal](evidence/README.md#can-installed-devices-return-delayed-receipts-across-node-versions) returned all eight receipts with no missing checks.
+
+Gap All installed choices were scripted on one Mac. The live comparison needs independent owners, upstream access and distinct matched prices. The Jev integration allowance remains insufficient for a full trial. The browser reports unclassified attempts only as a count.
+
+Next Supply a failed, cancelled and extra-read room alongside a matched set. Check whether the requester can inspect each unclassified attempt's order, cause, time, missing checks and known or unknown cost without adding it to a matched case or disclosing private data.
 
 ## Stage 7 · Continuity
 
@@ -1318,5 +1322,7 @@ Retest The discovery revision passed the offline matrix on both versions. The re
 Retest The [agent viewer revision](evidence/README.md#can-the-agent-viewer-be-reproduced-offline) passed 572 acceptance and four rollback checks on each runtime after an unexplained Node 26 folder failure. This is a development checkpoint on one Mac.
 
 Retest The [public reply viewer](evidence/README.md#can-the-public-reply-viewer-be-reproduced-offline) at `c4a7ec8` passed 575 acceptance and four previous-host checks per runtime. The smaller acceptance margin was 81,970 ms. This revision remains a local development checkpoint.
+
+Retest The [delayed receipt archives](evidence/README.md#do-the-delayed-receipt-and-comparison-archives-match) at `33522bd` matched all 433 paths. Both runtimes passed 579 acceptance tests and four previous-host checks. The smaller margin was 67,456 ms. The live reviews and verified private contact remain outstanding.
 
 Next Verify a maintainer-approved private contact or enable and recheck GitHub private reporting with authorization. After the live reviews, repeat both archive rehearsals on the selected release revision and review the notes and deployment limits.

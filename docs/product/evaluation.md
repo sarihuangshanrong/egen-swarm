@@ -3928,3 +3928,17 @@ warning. Changing one elapsed time or the number of occurrences
 must distinguish the sets. Preserve clean comparisons byte for byte.
 These are synthetic records. No inference, billing or new verified
 delivery is expected. Record attempts, failures and elapsed time.
+
+### Can installed devices return delayed receipts across Node versions?
+
+Use the two retained `33522bd` archives. Compare the single-runtime
+installed rehearsal with a Node 26 requester and Node 22 signers,
+then swap the runtime assignment. Use the four delayed receipt cases
+on each pairing. Each process must run the intended executable and
+load the exported application. Keep the existing 60-second room
+limit and three-second input and verification limits. Fail on any
+missing check, extra decision, lost peer verdict, wrong recipient,
+unintended signature or unexpected network request. Record all runs.
+The separate installations on one Mac use temporary profiles,
+scripted choices and device fixture pricing. No user accounts, live
+inference or claim of operator independence are involved.

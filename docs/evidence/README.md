@@ -6279,3 +6279,50 @@ Both languages identified the repeated device group in either order
 without a request after loading the viewer. The ordinary rules and
 device comparison remained byte-identical on both runtimes. No
 pricing, identity or partial-overlap conclusion follows from this test.
+
+## Do the delayed receipt and comparison archives match?
+
+Both offline installations of `33522bd` passed on the first attempt
+on the same Mac. Git and both extracted manifests agreed on 433 paths.
+The compressed bytes matched a fresh export with SHA-256
+`7655bf61b7060840ce7693f664ec7f835958b9429f8177d569a30e7be4f55f89`.
+
+| Node | Install ms | Acceptance ms | Rollback ms | Unit + CLI + browser | Prior host |
+| --- | ---: | ---: | ---: | --- | --- |
+| 26.15.0 | 1770 | 228419 | 380 | 487 + 41 + 51 | 4 |
+| 22.19.0 | 1728 | 232544 | 444 | 487 + 41 + 51 | 4 |
+
+Both extracted CLI comparisons reproduced the prior ten-case result
+`64dbd7fccab6890f58dd787b90369d950cdeb11e372a64f2b963b304407adaba`.
+Each group retained four verified deliveries, twelve missing checks
+and USD 0 per delivery at rules or fixture prices. Both rejected the
+mixed packet containing an earlier rules group, identified packet
+one and kept the original three groups. Neither charged a provider.
+The three earlier unexplained timeouts or failures remain open.
+
+## Can installed devices return delayed receipts across Node versions?
+
+We extracted both retained archives of `33522bd` again, checked their
+digest and verified the versions of both Node executables. A temporary
+copy of the [installation fixture](../../test/e2e/fixtures/installed-device.ts)
+selected the other export for the device application and the other
+Node executable for its service. The applications remained unchanged.
+The two exports reused the same local dependency installation.
+Chrome used three browser profiles. The installed OpenClaw and Hermes
+clients answered scripted questions in disposable profiles on this Mac.
+
+| Delayed receipt | Node 26 host / 22 devices, room ms | Open / verify ms | Node 22 host / 26 devices, room ms | Open / verify ms |
+| --- | ---: | ---: | ---: | ---: |
+| Mira drafting | 22276 | 23 / 8 | 22778 | 15 / 11 |
+| Jules checking | 20745 | 37 / 8 | 19842 | 36 / 12 |
+| Jules drafting | 24401 | 16 / 9 | 21193 | 29 / 40 |
+| Mira checking | 24413 | 34 / 34 | 21846 | 32 / 10 |
+
+All eight rooms passed on the first attempt. Each retained one
+confirmation and one unresolved dispute after one manual return and
+one automatic return. Each ran four scripted decisions and two
+browser checks, with one verified draft and zero missing checks.
+Device fixture inference was USD 0 per verified draft. Timings include
+automated browser interaction and exclude cleanup. This tests service
+interoperability between Node versions on one Mac. Independent
+provisioning, network folder delivery and live prices remain untested.
