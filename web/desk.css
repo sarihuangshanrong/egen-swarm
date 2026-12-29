@@ -485,6 +485,10 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 .link-art .denied~small{color:#ffad9e}
 .owners #returnDenial textarea,.owners #returnReceipt textarea{display:block}
 .owners #awaitReceipt{color:#ffd598}
+.owners #missingStopReceipt{margin:12px 0;border-left:2px solid var(--aqua);padding:12px 14px;background:linear-gradient(105deg,#70f3d110,transparent)}
+.owners #missingStopReceipt summary{cursor:pointer;color:var(--aqua);font-weight:600}
+.owners #missingStopReceipt p{line-height:1.6;color:#dce6f6}
+.owners [id^=showReceipt]{display:block;margin-top:12px;white-space:normal}
 
 .owners #record{margin-top:18px;border-top:1px solid var(--line)}
 .owners #record p{font-size:13px}
@@ -530,7 +534,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #revisionPath small{margin-left:auto;font-size:13px}
 #revisionPath .avatar{width:34px;height:34px}
 #revisionPath p{margin-top:7px;font-size:14px}
-.owners #deviceLabel{display:block;margin:16px 0 10px;color:var(--aqua);font-weight:550;overflow-wrap:anywhere}
+.owners #deviceLabel{display:block;text-wrap:balance;margin:16px 0 10px;color:var(--aqua);font-weight:550;overflow-wrap:anywhere}
 .owners #deviceStopped{border-left:2px solid var(--aqua);padding:10px 14px;background:#173042;color:var(--text)}
 .owners #deviceStopped{border-color:#ffb887}
 .owners #pair label:has(:disabled){opacity:.55;cursor:default}

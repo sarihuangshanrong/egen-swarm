@@ -1595,3 +1595,15 @@ Feature: Finding work and keeping commitments without a lead
     Then the requester can still collect the second signed withdrawal
     And each original signing tab verifies its own receipt
     And neither signature starts a decision or a browser check
+
+  @ES-03 @ES-19 @ES-20 @ES-21
+  Scenario: An owner recovers a missing receipt without disconnecting
+    Given the first check contradicted the draft and the host committed a withdrawal or denial receipt
+    And only the other device received a stop notice
+    When the owner asks for the missing receipt before the room closes
+    Then the requester can reveal and hide only that owner's receipt
+    And the signing tab can reject a wrong code and verify the original offline
+    And the stop notice cannot stand in for the owner's own receipt
+    And a late file can finish verification even while a code is being typed
+    And no new signature, decision or browser check is required
+    And the map points to the original signing tab without showing a receipt or opening another tab

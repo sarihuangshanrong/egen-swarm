@@ -1877,6 +1877,92 @@ trials yielded no unit price. All figures here concern the synthetic
 offline exercise. Downloaded JSON can be edited. Neither independent
 human operation nor a gateway charge follows from this evidence.
 
+## Can a signer recover one missing receipt?
+
+**The folder can stay connected.** At `b9a6b8c` a host had a
+signed withdrawal receipt that had yet to arrive at the owner.
+Switching both pages to manual delivery verified it but also
+displayed the outgoing withdrawal signature again to its signer.
+The [new path](../acceptance.md#recovering-a-missing-withdrawal-or-denial-receipt)
+keeps that signature hidden. No second approval or signature was
+needed. A peer could verify the room stop without receiving the
+other owner's receipt.
+
+We used separate source ZIPs installed offline on Node 22.19, two
+installed clients in fresh processes, three Chrome profiles and a
+scripted local offer on one Mac. Chrome ran the first check. We
+held the private receipt after the host's local write. Both baseline
+rooms used Mira in different roles. The changed exercise also used
+Jules. Times are milliseconds from startup and from the beginning
+of recovery to verification. The new exercise includes hiding the
+code, entering a wrong code and, for the reverse order, changing
+languages. It cannot establish a speed gain.
+
+| Signer and decision | Delivery | Total ms | Recovery ms |
+| --- | --- | ---: | ---: |
+| Mira wrote and withdrew | Manual switch | 20,978 | 101 |
+| Mira checked and withdrew | Manual switch | 22,996 | 88 |
+| Mira wrote and withdrew | Connected | 23,756 | 145 |
+| Mira checked and withdrew | Connected | 24,266 | 244 |
+| Jules checked and denied the retest | Connected | 20,900 | 152 |
+| Jules checked and withdrew | File arrived during entry | 25,899 | 403 |
+
+Each room made four scripted choices, launched the first check
+once, missed the retest and had zero verified deliveries. The same
+counts held in three preliminary simulated rooms (11,980, 10,616
+and 11,124 ms) and two narrow-screen inspection runs (12,265 and
+12,211 ms). The host and both device services received no requests
+from the new verification step. No paid calls. Cost per delivery
+is undefined. This did not test two independent operators, human
+understanding or real cloud folder timing.
+
+The four simulated receipt cases also passed on each full run
+and on a fresh Node 22.19 source install. Each row covers one
+attempt per case. Each attempt had four choices, one missing
+check, zero deliveries and no paid calls.
+
+| Run | Room duration range in ms | Recovery range in ms |
+| --- | ---: | ---: |
+| First suite | 9,940–10,464 | 142–287 |
+| Second suite | 11,504–17,078 | 140–999 |
+| Fresh install | 10,153–12,452 | 147–194 |
+| Final suite | 9,421–11,650 | 142–302 |
+
+Two other browser tests missed their deadlines. The first suite
+cancelled the desktop public replay at its 30 second limit.
+Desktop and mobile replay then passed separately in 3,173 and
+3,046 ms. The second suite timed out after nine seconds awaiting
+acceptance in a two-signer room. The first observation had
+returned in 1,005 ms. The retest had not returned. Repeating that
+case alone yielded both observations in 442 and 384 ms. Running
+the full suite without a separate rehearsal in parallel passed
+all 91 browser tests under the same limits. The cause of the
+earlier timeouts remains unknown.
+
+### Can the map point back to the signing tab?
+
+At `b9a6b8c` the narrow guide directed the operator to the
+requester after a denial (8,699 ms for the exercise). The revised
+guide named the owner's existing tab and described recovery
+(9,183 ms). Neither run opened a second tab. The map never handled
+a receipt code.
+
+Two installed-client rehearsals on the same Mac then reversed
+the order for each new room. All decisions were scripted. Each
+room made four choices without an unexpected request.
+
+| First agent | Action | Elapsed ms | Missing checks | Verified deliveries |
+| --- | --- | ---: | ---: | ---: |
+| Jules | Withdraw after first check | 33,158 | 1 | 0 |
+| Mira | Finish in a new room | 42,064 | 0 | 1 |
+| Mira | Withdraw after first check | 24,847 | 1 | 0 |
+| Jules | Finish in a new room | 26,313 | 0 | 1 |
+
+No paid provider participated. Scripted model cost was USD 0
+per verified delivery in the completed rooms. The stopped rooms
+had no delivery denominator. These runs do not measure live
+agent quality or whether a new reader would find the right tab.
+
 ## Can owners still withdraw after a decision failure?
 
 **Both signatures can now be confirmed.** At `dffeaac` the host

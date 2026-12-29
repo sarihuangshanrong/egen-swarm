@@ -518,6 +518,9 @@ that agent's original tab to approve or decline. The map cannot restore
 a signing key, approve a request or confirm receipt. If a tab is lost,
 check the requester's current state before ending the exercise.
 Never recreate a key to answer an outstanding invitation.
+After a denial or withdrawal, follow the member name on the map.
+Verify that owner's receipt in their original tab before clearing
+the room. If it is missing, use the [private receipt procedure](#recovering-a-missing-withdrawal-or-denial-receipt).
 
 A [saved reply](evidence/README.md#can-a-saved-reply-be-mistaken-for-a-running-check)
 can take time to reach the requester. The clock describes the
@@ -989,6 +992,43 @@ without a model account, run the following on a test Mac.
 
 ```sh
 node --test --test-name-pattern='withdrawal after a failed|Requester invites.*double|Owner devices / lost-' test/owner-room.test.ts test/e2e/owners-web.test.ts test/e2e/owner-device.test.ts
+```
+
+### Recovering a missing withdrawal or denial receipt
+
+Check which message the original signing tab shows.
+
+| On the owner's screen | What it proves | Next step |
+| --- | --- | --- |
+| Room stopped | The device verified a host stop notice. It says nothing about your own withdrawal. | No further checks can start in this room. |
+| Awaiting withdrawal receipt or Awaiting denial receipt | You signed. Delivery is still unconfirmed. | Keep this tab open. Ask the requester to check the room. |
+| Withdrawal verified or Denial verified | The receipt matches your invitation and signed decision. | Tell the requester privately. Check any local usage before closing. |
+
+If the requester already has the matching withdrawal or denial,
+leave the folders connected. Recover the receipt before clearing
+the room.
+
+1. On the requester page choose **Show receipt for Mira** or the
+   corresponding control for Jules. Send that code privately to
+   that owner. With two folders connected, revealing a second code
+   hides the first. Hide the code again after copying it.
+2. In the original signing tab open **Withdrawal receipt missing?**
+   or **Denial receipt missing?**. Paste the code and choose
+   **Verify offline**. A wrong code clears the field. Check the
+   member and room before trying another receipt.
+3. Wait for the verified result. The folder can still deliver the
+   receipt while you are typing. No new decision or signature is
+   required. A device stop notice alone cannot be used as a receipt.
+
+If the requester has no matching record, check room status before
+using the [manual handoff](#optional-private-folder-exchange) for a
+stalled outgoing signature. Keep all codes out of saved reports.
+
+Run the [delayed receipt exercise](evidence/README.md#can-a-signer-recover-one-missing-receipt)
+on a test Mac with both clients installed.
+
+```sh
+EGEN_TEST_INSTALLED_DEVICES=1 node --test --test-name-pattern='Private stop receipt' test/e2e/owner-device.test.ts
 ```
 
 ### Optional private folder exchange

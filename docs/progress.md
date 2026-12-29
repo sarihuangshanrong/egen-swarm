@@ -1577,7 +1577,19 @@ Retest Both synthetic device pairs verified both receipts in under two seconds w
 
 Gap These controls used one Mac. Independent first-time readers, two independent operators, permitted Jev access and matched priced paired and mixed comparisons are outstanding. No replay explains the earlier live model failure.
 
-Next Rehearse the independent owner handoff from a fresh archive. Check whether each owner can tell a device stop notice from proof of their own withdrawal and recover a missing receipt before the host clears the room. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed With a delayed receipt at `b9a6b8c`, each signer switched to manual delivery and saw the outgoing signature again. The peer received a host stop notice. The map directed both operators to the requester.
+
+Decision Keep folders connected for [private recovery](acceptance.md#recovering-a-missing-withdrawal-or-denial-receipt). Identify which member signed, what the host confirmed and where the owner can check that proof. Keep codes off the map.
+
+Retest [Four installed-client rooms](evidence/README.md#can-a-signer-recover-one-missing-receipt) verified the correct withdrawal or denial in the original tab, including a late file. Each stopped after the first check. No repeat signature or paid request.
+
+Observed The narrow guide also needed the signer's name and a reminder to verify before clearing the room.
+
+Retest The guide led back to the existing tab. In both orders, withdrawal left the retest unstarted. The next room completed both checks and delivered once.
+
+Gap Scripted decisions on one Mac cannot demonstrate comprehension, independent operation or real cloud sync. The Stage 6 comparison still needs working Jev access and verified rates.
+
+Next Hold the outgoing withdrawal before the requester receives it. Check whether the signer can distinguish pending delivery from a missing host receipt and use the original signature once even if the file arrives late. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

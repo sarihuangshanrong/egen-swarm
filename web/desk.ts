@@ -238,8 +238,12 @@ function describeCue(cue: Cue): [string, string] {
       "First launch failed offline. After online setup it worked. The draft now includes that condition. ",
       "首次离线启动失败，联网设置后复测成功。修订稿已加上这个前提。") + requesterTab];
     case "accepted": return [tr("Draft v2 accepted", "修订稿已验收"), tr("Check both agent tabs for signed receipts.", "请到两位智能体的原标签页核验回执。")];
-    case "denied": return [tr("Check denied", "检查已拒绝"), requesterTab];
-    case "withdrawn": return [tr("Owner withdrew", "所有者已撤回"), requesterTab];
+    case "denied":
+    case "withdrawn": return [
+      cue.phase === "denied" ? tr("Check denied", "检查已拒绝") : tr("Owner withdrew", "所有者已撤回"),
+      tr("Verify the receipt in the original " + cue.member + " tab before clearing the room. If missing, ask the requester to show it privately.",
+        "清除房间前，请在 " + cue.member + " 的原标签页核验回执。如未收到，请让请求人私下发回回执。"),
+    ];
     case "expired": return [tr("Time expired", "已超时"), tr(
       "Save the report and end the room in the requester tab. If that tab is gone, wait for the room to expire.",
       "请在请求人页面保存记录并结束房间。若已关闭该页，请等待房间自动到期。")];

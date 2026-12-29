@@ -5301,3 +5301,30 @@ orders. Within five seconds of signing, each original tab should
 verify its own receipt. A generic stop notice alone cannot confirm
 the other owner's signature. Keep the two choices, two missing
 checks and zero launches unchanged. No installed model or provider.
+
+### Can a signer recover one private stop receipt?
+
+Start from an offline source ZIP of b9a6b8c. Use a requester and
+two owner services in separate Chrome profiles. After both agents
+offer and the first result challenges the draft, pause at retest
+approval. In each signing order withhold the withdrawing owner's
+receipt after the host commits it. Deliver the other device's
+stop notice. Measure the existing manual path and repeat with
+the folders connected. Count decisions, launches, missing checks,
+deliveries, elapsed time and the steps to verify. Allow 60 seconds
+per choice, 30 seconds per check and five seconds for each local
+receipt transfer. Fail on a false confirmation, a second signature,
+extra work, a disclosed code, or a generic stop notice represented
+as proof of a personal withdrawal. Test invalid input and a late
+file. Vary the signer and control for denial. Rehearsal decisions
+are scripted even when the installed clients run. No paid route.
+
+After the receipt exercise, check the map at a denial and withdrawal
+using the same two identities. Baseline b9a6b8c sends the operator
+to the requester. Require both the map and the narrow guide to name
+the original owner's tab for verification and tell the operator how
+to recover a missing receipt before clearing. Fail if this implies
+that the map verified the receipt or creates another signing tab.
+Use the existing 20 second read-only scenario and four-second state
+deadline, then the installed rehearsal with 65 seconds per room.
+Record every attempt and keep the one-Mac simulation separate.

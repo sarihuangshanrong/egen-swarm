@@ -205,7 +205,9 @@ test("A rehearsal loses contact, recovers and expires without a second signing t
   assert.doesNotMatch(await page.innerText("#roomGuide"), /Mira|Offline after setup/);
   status = { phase: "denied", member: "Mira" };
   await state("denied");
-  assert.match(await page.innerText("#roomGuide"), /Check denied/);
+  assert.match(await page.innerText("#roomGuide"), /Check denied.*Verify the receipt in the original Mira tab.*requester/s);
+  assert.match(await page.innerText("#rehearsalInfo"), /original Mira tab/);
+  assert.equal(await page.locator("#dual a:visible").count(), 0);
   await page.keyboard.press("Escape");
   status = { phase: "check", member: "Jules", scope: "clean", remainingMs: 600 };
   await state("check");
@@ -457,6 +459,10 @@ if (process.env.EGEN_TEST_INSTALLED_DEVICES === "1") for (const reverse of [true
           await b.waitForSelector("#deviceStopped");
           await deliver!();
           await inspect("withdrawn");
+          const receiptGuide = reverse ? /Jules 的原标签页核验回执.*私下发回/ : /original Mira tab.*show it privately/;
+          for (const selector of ["#roomGuide", "#rehearsalInfo"]) {
+            assert.match(await desk.innerText(selector), receiptGuide);
+          }
           release();
         } else {
           if (round === 1) {

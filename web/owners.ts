@@ -1030,6 +1030,42 @@ function pollFolders() {
 window.setInterval(pollFolders, 500);
 window.addEventListener("focus", pollFolders);
 
+// A committed folder write does not prove delivery to the other Mac.
+// Reveal only the selected receipt, leaving both automatic routes intact.
+function privateReceipt(box: HTMLElement, member: string, code: string, kind: "receipt" | "denial") {
+  const label = say("Return privately to ", "私下发回给 ") + member + say("’s owner", " 的所有者");
+  const id = kind + member;
+  if (!links.has(member)) {
+    field(box, id, label, code);
+    return;
+  }
+  const show = say("Show receipt for ", "显示回执 · ") + member;
+  const hide = say("Hide receipt for ", "隐藏回执 · ") + member;
+  const control = add(box, "button", show, "showReceipt" + member);
+  control.className = "secondary";
+  const panel = add(box, "div", "", "privateReceipt" + member);
+  control.setAttribute("aria-controls", panel.id);
+  control.setAttribute("aria-expanded", "false");
+  control.dataset.showLabel = show;
+  control.onclick = () => {
+    const reveal = !panel.childElementCount;
+    for (const open of box.querySelectorAll<HTMLButtonElement>("button[data-show-label][aria-expanded=true]")) {
+      byId(open.getAttribute("aria-controls")!).replaceChildren();
+      open.setAttribute("aria-expanded", "false");
+      open.textContent = open.dataset.showLabel!;
+    }
+    if (reveal) {
+      control.setAttribute("aria-expanded", "true");
+      control.textContent = hide;
+      const input = field(panel, id, label, code);
+      add(panel, "p", say("Use the original signing tab to verify this receipt. No new signature is needed.",
+        "请在原签署标签页核验这份回执，无需再次签名。"));
+      input.focus();
+      input.select();
+    }
+  };
+}
+
 function outcomeControls() {
   const record = add(main, "div", "", "record");
   button(record, "playback", say("Save offline review · HTML", "保存离线回放 · HTML"), () => post("playback", zh), "secondary");
@@ -1373,16 +1409,13 @@ function requester() {
     const box = add(main, "section", "", "returnDenial");
     add(box, "strong", name + say(" · Owner denied this check", " · 所有者已拒绝本次检查"));
     add(box, "p", describe(scope) + say(" · Never started", " · 未启动"));
-    if (!links.has(name)) field(box, "denial" + name, say("Return privately to ", "私下发回给 ") + name + say("’s owner", " 的所有者"), code);
+    privateReceipt(box, name, code, "denial");
     add(box, "p", say("Keep the room open until the owner verifies the receipt.", "请等待所有者核验回执后再清除房间。"));
   }
   if (state.receipts.length) {
     const box = add(main, "section", "", "returnReceipt");
     add(box, "strong", say("Withdrawal received", "已收到撤回签名"));
-    for (const { name, code } of state.receipts) {
-      if (links.has(name)) continue;
-      field(box, "receipt" + name, say("Return privately to ", "私下发回给 ") + name + say("’s owner", " 的所有者"), code);
-    }
+    for (const { name, code } of state.receipts) privateReceipt(box, name, code, "receipt");
     add(box, "p", links.size ? say("Keep the room open until each owner verifies their receipt. Send any visible code privately.", "请等待所有者核验回执再清除房间。若显示回执码，请私下转交。") : say("Send this receipt before clearing the room. The owner can verify the stop in the original signing tab.",
       "请在清除房间前发回此回执。所有者可在原签署页离线验证房间已停止。"));
   }
@@ -1686,7 +1719,13 @@ async function verifyReceipt(code: string) {
   replyWindow = undefined;
   output = "";
   verified = true;
+  error.hidden = true;
+  const reading = document.activeElement?.closest("#missingStopReceipt");
   render();
+  if (reading) {
+    byId("verified").tabIndex = -1;
+    byId("verified").focus();
+  }
 }
 function verdictLabel(verdict?: Verdict) {
   return verdict === "disputed" ? say("Discrepancy flagged", "有异议")
@@ -1802,6 +1841,11 @@ function showOutcome(result: NonNullable<typeof accepted>, linked: boolean) {
 }
 const keyAction = (member: string) => say("Create " + member + "’s public key", "为 " + member + " 生成公钥");
 
+function stopCostNote() {
+  add(main, "p", deviceMode === "rehearsal" ? say("Scripted rehearsal. No paid calls.", "本次为脚本演练，没有付费调用。")
+    : say("Earlier requests may still be billed.", "此前已发出的请求仍可能收费。"), "stopCost");
+}
+
 function owner() {
   const start = byId("deviceStart");
   const welcome = !!deviceMode && !name;
@@ -1836,17 +1880,20 @@ function owner() {
     versionIssue(main, name);
     return;
   }
-  if (linked && !verified) {
+  if (linked && !verified && !halted && !ended) {
     folderStatus();
-    if (!admission && !ended) {
+    if (!admission) {
       const compare = add(main, "details", "");
       add(compare, "summary", say("Verify my public key", "核对我的公钥"));
       field(compare, "folderKey", name, pin);
     }
   }
   if (halted) {
-    add(main, "p", say("Verified · The requester stopped this room. Earlier calls may still be billed.",
-      "已核验主机的停止通知。此前的请求仍可能收费。"), "deviceStopped");
+    byId("title").textContent = say("Room stopped", "房间已停止");
+    byId("intro").textContent = say("Your device verified the host’s stop notice.", "你的设备已核验主机的停止通知。");
+    add(main, "p", say("This notice confirms the room stopped. It does not confirm a withdrawal by you.",
+      "这份通知只确认房间已停止，不能证明你已撤回授权。"), "deviceStopped");
+    stopCostNote();
     return;
   }
   if (accepted) return showOutcome(accepted, linked);
@@ -1871,25 +1918,40 @@ function owner() {
     add(main, "p", denied ? describe(denied.scope) + say(" · Denial verified. The host stopped the room before this check started.",
       " · 拒绝已核验。主机已停止协作，本次检查未启动。") : say("Verified · The room host confirmed your withdrawal and stopped this exercise.",
       "验证通过 · 房间主机已确认你的撤回，本次协作已停止。"), "verified");
-    add(main, "p", say("Earlier requests may still be billed.", "此前已发出的请求仍可能收费。"));
+    byId("title").textContent = denied ? say("Denial verified", "拒绝回执已核验") : say("Withdrawal verified", "撤回回执已核验");
+    stopCostNote();
   } else if (ended) {
+    byId("title").textContent = denied ? say("Awaiting denial receipt", "等待拒绝回执") : say("Awaiting withdrawal receipt", "等待撤回回执");
+    byId("intro").textContent = say("Keep this tab open. Your signature alone cannot confirm delivery.",
+      "请保留这个标签页。仅凭本机签名还无法确认主机已收到。");
     add(main, "p", linked ? say("Waiting for the host receipt. Keep this tab open.", "等待主机回执，请保留此标签页。")
       : denied ? say("Awaiting confirmation. Keep this tab open to verify the host’s reply to your denial.",
         "等待主机确认拒绝。请保留此页面以核验回执。")
       : say("Awaiting confirmation. Return the signed withdrawal privately and keep this tab open.",
       "等待确认。请私下发回撤回码，并保留此标签页。"), "awaitReceipt");
-    if (!linked) {
-      const input = field(main, "receiptCode", say("Receipt from the requester", "请求人发回的回执"));
-      input.maxLength = 600;
-      button(main, "verifyReceipt", say("Verify offline", "离线验证"), async () => {
-        try { await verifyReceipt(input.value.trim()); }
-        catch {
-          error.hidden = false;
-          error.textContent = say("Receipt did not verify. Check the member, room and complete code.",
-            "回执验证失败。请核对成员、房间和完整回执码。");
-        }
-      });
+    const help = linked ? add(main, "details", "", "missingStopReceipt") : undefined;
+    if (help) {
+      add(help, "summary", denied ? say("Denial receipt missing?", "未收到拒绝回执？")
+        : say("Withdrawal receipt missing?", "未收到撤回回执？"));
+      add(help, "p", say("Ask the requester to show the receipt for ", "请让请求人选择“显示回执 · ") + name
+        + say(" and send it privately. The folder stays connected. No need to sign again.",
+          "”，私下发给你。文件夹保持连接，无需再次签名。"));
     }
+    const input = field(help ?? main, "receiptCode", say("Receipt from the requester", "请求人发回的回执"));
+    input.maxLength = 600;
+    button(help ?? main, "verifyReceipt", say("Verify offline", "离线验证"), async () => {
+      const code = input.value.trim();
+      input.value = "";
+      try { await verifyReceipt(code); }
+      catch {
+        if (!input.isConnected || verified) return;
+        error.hidden = false;
+        error.textContent = say("Receipt did not verify. Check the member, room and complete code.",
+          "回执验证失败。请核对成员、房间和完整回执码。");
+        input.focus();
+      }
+    });
+    if (linked) folderStatus();
   } else if (linked && !proposal && !ended && !replyWindow) {
     add(main, "p", admission ? say("Waiting for a check or the final draft.", "等待检查请求或最终文稿。") : say("Waiting for a private invitation.", "等待私密邀请。"));
   } else if (!linked && !ended && !proposal) {
@@ -2156,9 +2218,12 @@ function render() {
 }
 byId("language").onclick = () => {
   if (busy) return;
+  const recovering = (byId("missingStopReceipt") as HTMLDetailsElement | null)?.open;
   const fields = [...main.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea:not([readonly])")];
   zh = !zh;
   render();
+  const recovery = byId("missingStopReceipt") as HTMLDetailsElement | null;
+  if (recovery && recovering) recovery.open = true;
   for (const field of fields) {
     const dest = byId(field.id) as HTMLInputElement;
     if (field instanceof HTMLInputElement) {

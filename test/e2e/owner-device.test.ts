@@ -324,6 +324,15 @@ for (const trial of deviceCases) {
         assert.equal(calls.length, 2);
         assert.deepEqual(launches, []);
         assert.ok(await requester.isHidden("#interrupt"));
+        assert.equal(await requester.locator("#returnReceipt textarea").count(), 0);
+        await requester.click("#showReceiptMira");
+        assert.ok(await requester.isVisible("#receiptMira"));
+        await requester.click("#showReceiptJules");
+        assert.ok(await requester.isVisible("#receiptJules"));
+        assert.equal(await requester.locator("#receiptMira").count(), 0);
+        assert.equal(await requester.getAttribute("#showReceiptMira", "aria-expanded"), "false");
+        await requester.click("#showReceiptJules");
+        assert.equal(await requester.locator("#returnReceipt textarea").count(), 0);
         for (const remote of [requester, second]) {
           assert.ok(await remote.isHidden("#clientLoss"));
           assert.doesNotMatch(await remote.innerText("body"), /private-installation-error|launcher/i);
@@ -817,4 +826,132 @@ if (!installed) for (const name of ["Mira", "Jules"] as const) {
       checked = true;
     });
   }
+}
+
+for (const scenario of ["writer", "checker", "deny", "late"] as const) {
+  test("Private stop receipt / " + scenario, { skip: process.platform !== "darwin", timeout: 65_000 }, async t => {
+    const started = performance.now();
+    const reverse = scenario === "checker", deny = scenario === "deny";
+    const arrivesWhileTyping = scenario === "late";
+    const writer = reverse ? "Jules" : "Mira", checker = reverse ? "Mira" : "Jules";
+    const member = scenario === "writer" ? writer : checker;
+    const launches: string[] = [], actions: string[] = [], errors: string[] = [];
+    const localActions: string[] = [];
+    let calls = 0;
+    const app = await startOwners(0, async (scope, signal) => {
+      launches.push(scope);
+      return checkBrowser(scope, signal);
+    }, undefined, "scripted");
+    t.after(app.close);
+    const browser = await testBrowser(t);
+    const open = async (url: string) => {
+      const page = await browser.newPage({ locale: "en-US", viewport: { width: reverse ? 320 : 1280, height: 840 } });
+      page.setDefaultTimeout(installed ? 22_000 : 8000);
+      page.on("pageerror", error => errors.push(error.name));
+      page.on("request", r => {
+        if (new URL(r.url()).origin !== url) errors.push("unexpected request");
+        if (r.method() !== "POST") return;
+        const action = r.postDataJSON()[0];
+        if (url === app.url) actions.push(action);
+        else {
+          localActions.push(action);
+          if (action === "choose") calls++;
+        }
+      });
+      await page.goto(url);
+      return page;
+    };
+    const host = await open(app.url);
+    const pages = new Map<Member, Page>();
+    let saved = "", late: (() => Promise<void>) | undefined;
+    for (const name of [writer, checker] as const) {
+      const service = installed ? await (await import("./fixtures/installed-device.ts")).installedDevice(name)
+        : await startOwners(0, undefined, undefined, "scripted", {
+          name, mode: "rehearsal", confirm: async () => false,
+          async choose(_, input, _signal, count) { count(); return { turn: input.turn, choice: "offer" }; },
+        });
+      t.after(service.close);
+      const page = await open(service.url);
+      pages.set(name, page);
+      if (installed) await page.locator('#clientStatus[data-state="found"]').waitFor();
+      await page.click("#" + name);
+      await select(page, name, host);
+      await page.locator("#folderKey").waitFor({ state: "attached" });
+      await select(host, name, page, name === member ? { stopReceipt(proof, deliver) { saved = proof; late = deliver; } } : {});
+      await host.locator("#unlink" + name).waitFor();
+    }
+    const signer = pages.get(member)!, other = pages.get(member === writer ? checker : writer)!;
+    const tester = pages.get(checker)!;
+    await host.click("#start");
+    await pages.get(writer)!.click("#join");
+    await host.getByText(/joined. Waiting/).waitFor();
+    await tester.click("#join");
+    await tester.click("#allow");
+    await tester.locator("#allow").waitFor({ state: "detached" });
+    await tester.locator("#allow").waitFor();
+    await signer.click(deny ? "#deny" : "#stop");
+    await other.locator("#deviceStopped").waitFor({ timeout: 5000 });
+    await signer.locator("#awaitReceipt").waitFor();
+    assert.ok(late && saved);
+    const counts = [...actions], localCounts = [...localActions];
+    const begin = performance.now();
+    const receipt = "#" + (deny ? "denial" : "receipt") + member;
+    assert.match(await other.innerText("#deviceStopped"), /does not confirm a withdrawal by you/);
+    assert.match(await other.innerText("#stopCost"), /No paid calls/);
+    assert.match(await signer.innerText("#title"), deny ? /Awaiting denial receipt/ : /Awaiting withdrawal receipt/);
+    assert.equal(await other.locator("#verified,#verifyReceipt,#stop").count(), 0);
+    assert.equal(await host.locator(receipt).count(), 0);
+    assert.equal(await signer.locator("#output").count(), 0);
+    await host.click("#showReceipt" + member);
+    const proof = await host.inputValue(receipt);
+    assert.ok(proof === saved);
+    await host.click("#showReceipt" + member);
+    assert.equal(await host.locator(receipt).count(), 0);
+    assert.equal(await host.locator("[id^=showReceipt]").count(), 1);
+    await signer.click("#missingStopReceipt summary");
+    const verify = async (text: string) => {
+      await signer.fill("#receiptCode", text);
+      await signer.click("#verifyReceipt");
+    };
+    await verify((proof[0] === "0" ? "1" : "0") + proof.slice(1));
+    await signer.locator("#error").waitFor();
+    assert.equal(await signer.inputValue("#receiptCode"), "");
+    assert.ok(await signer.isHidden("#verified"));
+    await signer.fill("#receiptCode", arrivesWhileTyping ? proof.slice(0, 10) : proof);
+    if (reverse) {
+      await signer.click("#language");
+      await other.click("#language");
+      assert.match(await other.innerText("#deviceStopped"), /不能证明你已撤回授权/);
+      assert.ok(await signer.isVisible("#verifyReceipt"));
+      assert.ok(await signer.inputValue("#receiptCode") === proof);
+    }
+    assert.ok(await signer.isVisible("#folderStatus"));
+    assert.ok(await host.isVisible("#unlink" + member));
+    assert.ok(await signer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (arrivesWhileTyping) await late();
+    else await signer.click("#verifyReceipt");
+    await signer.locator("#verified").waitFor({ timeout: 5000 });
+    const verifyMs = Math.ceil(performance.now() - begin);
+    if (!arrivesWhileTyping) await late();
+    await sleep(600);
+    assert.ok(await signer.isVisible("#verified"));
+    assert.match(await signer.innerText("#stopCost"), /No paid calls|没有付费调用/);
+    assert.equal(await signer.locator("#output,#receiptCode,#missingStopReceipt,#stop").count(), 0);
+    assert.ok(await signer.isHidden("#error"));
+    assert.ok(verifyMs < 5000);
+    assert.deepEqual(actions, counts);
+    assert.deepEqual(localActions, localCounts);
+    assert.equal(calls, 4);
+    const report = await outcome(host);
+    assert.equal(report.phase, "stopped");
+    assert.equal(report.withdrawals, Number(!deny));
+    assert.equal(report.checks.clean.observed, "run/42");
+    assert.equal(report.checks.missing, 1);
+    assert.equal(report.verifiedDeliveries, 0);
+    assert.doesNotMatch(JSON.stringify(report), /receipt|[a-f0-9]{64}/i);
+    assert.equal(report.decisions.turns, calls);
+    assert.deepEqual(launches, ["clean"]);
+    assert.deepEqual(errors, []);
+    t.diagnostic(JSON.stringify({ scenario, member, installed, calls, verifyMs, elapsedMs: Math.ceil(performance.now() - started) }));
+  });
 }

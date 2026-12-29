@@ -8,6 +8,7 @@ import type { Member } from "../../../scripts/owner-choices.ts";
 type Delivery = {
   directory?: string;
   holdDraftVote?: () => void;
+  stopReceipt?: (proof: string, deliver: () => Promise<void>) => void;
   beforeClean?: (request: string) => Promise<void>;
   outcome?: (receipt: string, deliver: () => Promise<void>) => Promise<void>;
   holdAnswer?: (resume: () => Promise<void>) => void;
@@ -28,6 +29,7 @@ export async function select(page: Page, member: Member, target: Page, options: 
       await writable.close();
     }, { id: directory, key, text });
     // A committed local file may still be absent at the other end.
+    if (options.stopReceipt && ["receipt", "denial"].includes(envelope[3])) return options.stopReceipt(envelope[4], copy);
     if (options.holdDraftVote && envelope[3] === "vote-draft") return options.holdDraftVote();
     if (options.outcome && envelope[3] === "outcome") return options.outcome(envelope[4], copy);
     if (holdAnswer && envelope[3] === "workaround-answer") return holdAnswer(copy);
