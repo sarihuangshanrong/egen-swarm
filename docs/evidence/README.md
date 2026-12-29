@@ -7293,3 +7293,28 @@ missing checks, zero deliveries, zero model requests, USD 0 in
 additional inference cost and no unit price. These were local
 Chrome tests with synthetic keys and no external account. Each
 case used a separate profile and a fixture service on the same Mac.
+
+### Can the requester and two owner pages share a compilation?
+
+At `6e3e0f4` both clean archives exceeded the original 300 seconds
+during browser acceptance. Neither identified a failing case. The
+[owner service](../../scripts/owners.ts) compiled the same public
+script each time a separate endpoint started. We measured four
+groups of three endpoints in each fresh process, then repeated
+with one prior compilation reused only for identical source.
+
+| Node | Separate compilation ms | Reuse ms |
+| --- | --- | --- |
+| 22.19.0 | 329, 185, 154, 138 | 153, 4, 3, 3 |
+| 26.15.0 | 221, 123, 123, 106 | 126, 8, 3, 3 |
+
+All 16 groups ran on distinct origins within each group. The three
+role pages remained distinct. For each role, HTML, script, style,
+offline signing page, content type, cache and CSP headers reproduced
+the same bytes across versions and conditions. Four further probes
+changed a public source string in a disposable checkout and restored
+it. The new services changed the script and signing page hash, then
+returned to the original. The running service retained its own copy.
+No room, key, device decision or model request was needed. No task
+was delivered and no per-delivery cost applies. The measurement does
+not determine the cause of either timeout.

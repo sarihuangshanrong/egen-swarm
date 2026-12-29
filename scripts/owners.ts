@@ -73,6 +73,19 @@ export function reviewPage(snapshot?: { report: unknown; zh: boolean }) {
 
 type Host = { confirm: InstallOptions["confirm"]; engine: () => ReturnType<typeof zcodeEngine> };
 
+// The requester and both local owner services ship the same public
+// script. Only reuse it for identical input. Role markup, sessions,
+// runtime bindings and server capabilities are always per service.
+let previousScript: { source: string; code: string } | undefined;
+function ownerScript(source: string) {
+  if (previousScript?.source === source) return previousScript.code;
+  const code = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+  previousScript = { source, code };
+  return code;
+}
+
 export async function startOwners(port = 4318, check: BrowserCheck = checkBrowser, native?: Host,
   origin: Origin = "scripted", device?: Device) {
   const agent = device && ownerAgent(device);
@@ -90,9 +103,7 @@ export async function startOwners(port = 4318, check: BrowserCheck = checkBrowse
     () => read("src/owner-outcome.ts").toString()).replace(
     'import { answerStatement, deviceProtocol, DeviceVersionError, parseInvitation, stoppedStatement, type DeviceMode } from "../src/owner-device.ts";',
     () => read("src/owner-device.ts").toString());
-  const script = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-  }).outputText;
+  const script = ownerScript(source);
   let review: ReturnType<typeof reviewPage> | undefined;
   const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src "
     + digest(style) + "; script-src " + digest(script);

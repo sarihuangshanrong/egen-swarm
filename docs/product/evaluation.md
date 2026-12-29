@@ -4430,3 +4430,21 @@ interrupted exercise must end before checks and delivery, with zero
 model spending and no per-delivery estimate. Preserve both original
 compatibility tests and record only fixed diagnostic labels in the
 archive if a test fails.
+
+### Does each owner process need to compile the same page three times?
+
+At `6e3e0f4` the Node 22 acceptance command exceeded 300 seconds
+in the browser suite. Compare the unchanged launch path with reuse
+of the last compiled script for exactly matching source. In each
+process start four separate sets of requester, scripted Mira and
+scripted Jules services. Allow 15 seconds per set. Compare the
+served script, stylesheet, offline signing page, headers and each
+role's HTML byte for byte. Keep separate origins and no shared
+sessions. Edit one public source string in an isolated checkout and
+restore it. Reject stale script text, a stale script hash, changes to
+a running service or reused role markup. Run the full acceptance
+with both Node versions, two browser files at a time and the original
+300-second deadline. Keep individual test timeouts and isolation.
+No client choice, model submission, demo check or delivery belongs
+to this startup test. Report no price per delivery. Startup time
+alone cannot establish why the release rehearsal timed out.
