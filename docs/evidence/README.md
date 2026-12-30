@@ -969,6 +969,119 @@ English and Chinese packet exercises including these checks
 took 881 and 726 ms. All twelve focused cases passed in 22.22 s.
 The user still has to establish which files share a room.
 
+### Where did the browser time go?
+
+[Timing plan](../product/evaluation.md#which-browser-files-determine-the-release-deadline) ·
+[Desk control](../product/evaluation.md#can-the-ui-reuse-chrome-between-tests)
+
+The seven Node 22.19.0 test files ran under the usual three-worker
+limit. A local preload recorded the filename and process start and
+exit times in ms. The browser-only profiles could finish after
+300 s for diagnosis. The archive retains its 300 s deadline for
+the entire acceptance step. Durations below include process teardown.
+
+| Test file | Baseline 9b47ae3 | With folder notifications | With context reuse |
+| --- | ---: | ---: | ---: |
+| browser | 9,242 | 7,346 | 9,877 |
+| desk | 40,861 | 101,353 | 39,253 |
+| owner-device | 302,982 | 152,909 | 160,278 |
+| owner-folder | 136,084 | 72,778 | 107,958 |
+| owner-stopped | 299,014 | 148,815 | 155,409 |
+| owners-web | 222,302 | 148,559 | 129,382 |
+| replay | 52,809 | 56,582 | 22,372 |
+| Browser command wall | 368,755 | 250,908 | 248,061 |
+
+The baseline accumulated 1,063,294 worker ms over a 367,793 ms
+span. Dividing by three gives 354,432 ms even with perfect balance
+at those durations. Reordering alone would miss the deadline.
+While profiling, three detached headless Chrome processes were
+closed after checking their deleted Egen export directories and
+Playwright launch arguments. Load varied between runs. The timings
+cannot isolate the effect of cleanup, notification or machine load.
+
+The baseline passed 120 of 126 tests. The occupied Mira file and
+failed Jules write stopped at local acceptance. Two stopped rooms
+missed the second approval. The two-signer test exceeded 90 s
+during pairing in its interruption case. The desk failed to show
+run/42 within 15 s. The next profile kept these cases and added
+the [folder notification control](#how-soon-can-a-signer-see-an-invitation).
+It passed 125 of 127 tests. The Chinese desk case exceeded 30 s
+and ended after 60,149 ms. The desk cache check waited 15 s for
+run/43. Neither profile reached a release decision.
+
+After reuse of the scripted UI browser with fresh contexts, both
+affected tests and the context isolation control passed in 14,777 ms
+including its two subtests. The empty and configured cache launches
+closed independently after 604 and 583 ms. No paid inference or
+independent owner trial was part of these measurements.
+
+The third profile kept all 126 original names plus the notification
+control. It passed 126 of 127, including both desk cases. The earlier
+check command took 87,671 ms for 571 offline and 41 CLI passes.
+Even without the failure, the two commands together exceeded 300 s.
+
+In the Jules write failure, both browser callbacks started. The
+requester did not see the local acceptance button within six seconds.
+There was no acceptance command. Completion of the second launch
+was unknown. With [per-check timings](../product/evaluation.md#did-the-second-browser-finish-after-a-failed-write)
+both write failures passed in isolation in 8,285 ms. The Mira room
+took 4,165 ms with browser closes at 495 and 419 ms from each start.
+The Jules room took 3,148 ms with closes at 516 and 452 ms. Each
+accepted one draft locally with no missing check and no inference.
+The isolated results do not explain the earlier interruption.
+
+### How soon can a signer see an invitation?
+
+[Protocol](../product/evaluation.md#can-a-folder-change-shorten-the-wait-for-a-signed-reply) ·
+[Using two folders](../acceptance.md#optional-private-folder-exchange)
+
+On 2026-12-30 UTC, Chrome 159.0.8154.113 on macOS 15.2 arm64
+reported an empty file at 1 ms and a modification at 3 ms in
+a temporary browser directory. The first signal preceded commit.
+The reader therefore opens the expected file through the existing
+validation path and ignores empty contents.
+
+The first notification test had an invalid timer override type.
+Its next version reused an open room across independent controls.
+After isolating the rooms, the polling-only reader passed the two
+fallback controls but never registered the notification callback.
+With the revised reader, repeated signals for an empty placeholder
+caused a single extra read. A completed invitation then reached the
+join control. Notifications for unrelated names, a consumed invitation
+or a disconnected folder caused no additional reads. No signer posted.
+
+A separate test used native Chrome directory notifications. It timed
+from starting the file close to insertion of the join control just
+after an empty read. Each run used a new context, one owner and
+a separate requester tab. The control disabled notifications.
+The order reversed for the second owner.
+
+| Signer | Polling only ms | Change notification ms |
+| --- | ---: | ---: |
+| Mira | 264 | 34 |
+| Jules | 264 | 33 |
+
+These are four individual waits in local browser storage. They do
+not measure cross-device synchronization or average user latency.
+There were no launches, votes or deliveries in the invitation probe.
+
+In separate scripted device rooms under Node 22.19.0, each writer
+order used four decisions and both Chrome launches, with zero
+missing checks and one local acceptance. Times include browser
+startup and teardown. Each row represents a new pair of attempts.
+
+| Behavior | Mira first ms | Jules first ms | Whole command ms |
+| --- | ---: | ---: | ---: |
+| Periodic reads at 9b47ae3 | 8,657 | 7,398 | 17,042 |
+| Wake only the linked reader | 9,720 | 10,025 | 20,849 |
+| Also offer new room messages promptly and check for device votes | 7,048 | 5,285 | 13,501 |
+
+The first change alone took longer overall. One Chrome check in
+the second order took 3,151 ms in that run. Machine load varied.
+All six rooms used scripted choices with no paid requests. They
+provide no comparison of actual inference prices or independent
+operators.
+
 ### Can both clean archives show the cost of a withdrawal?
 
 [Protocol](../product/evaluation.md#do-clean-archives-reproduce-the-cost-comparison) ·

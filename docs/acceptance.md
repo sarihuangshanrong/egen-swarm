@@ -382,12 +382,15 @@ no model account or external service.
 | `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence offline. Run the [local desk](#connecting-an-agent-from-the-local-desk) with loopback connections on desktop and mobile layouts. Check the [cache and public replays](../test/e2e/replay.test.ts) in a separate worker. |
 | `npm run accept` | Entire offline suite | All of the above exit successfully. A missing browser is a failure. |
 
-After a linked view changes, the page checks for new folder messages
-every 250 ms for up to four seconds. Idle views return to 500 ms.
-A poll does not grant approval or ask an agent to reconsider a choice.
+A fresh room response can make new messages available immediately.
+A browser change notification for an expected file can prompt a
+read. The fallback checks every 250 ms for up to four seconds
+after a linked view changes. Idle views return to 500 ms.
+Neither signal authorizes a check or repeats a member decision.
 
-The browser suite runs up to three files at once. Each simulated
-device room uses a fresh browser and separate clients. Run
+The browser suite runs up to three files at once. Scripted rooms use
+fresh browser contexts and separate clients. Each offline launch
+check starts a fresh browser. Run
 `npm run verify:devices` to check installed clients sequentially,
 including [stops and withdrawals](../test/e2e/owner-stopped.test.ts).
 Allow two additional two-minute waits for the retest replies to expire.
@@ -1257,6 +1260,13 @@ exactly two authorized participants, the requester and **one** owner.
 Use a fresh empty folder per member per exercise. Egen Swarm provides
 no sync service or access controls on those folders. A local test
 can use two folders on one trusted Mac.
+
+When supported, a [folder change](evidence/README.md#how-soon-can-a-signer-see-an-invitation)
+can bring up the invitation sooner. Empty files are ignored. The
+signer still checks the file contents and waits for your decision.
+If the browser cannot observe changes, periodic reads continue.
+**Switch to manual** disconnects the folder observer for that member.
+Entering a single signed reply by hand keeps the folder connected.
 
 If a key exchange stalls, check which member and step are shown.
 Dismiss an open Chrome picker first. **Stop waiting** releases the

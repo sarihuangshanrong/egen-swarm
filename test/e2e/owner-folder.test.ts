@@ -7,7 +7,7 @@ import { recordRoomCommand } from "./fixtures/check-progress.ts";
 import type { Page } from "playwright-core";
 import { scriptedBrowser } from "./fixtures/test-browser.ts";
 import { startOwners } from "../../scripts/owners.ts";
-import { checkBrowser } from "../../scripts/desk-browser.ts";
+import { checkBrowser, type BrowserMilestones } from "../../scripts/desk-browser.ts";
 
 test("Private folder transport keeps decisions with the two signers",
   { skip: process.platform !== "darwin", timeout: 90_000 }, async t => {
@@ -340,9 +340,12 @@ for (const name of ["Mira", "Jules"] as const) {
         let step: PendingStep | undefined = "setup";
         t.after(() => { if (step) t.diagnostic(pendingInterruption(name, action, step)); });
         const checks: string[] = [], actions: string[] = [], problems: string[] = [];
+        const timings: { scope: string; browserMs: BrowserMilestones }[] = [];
         const app = await startOwners(0, async (scope, signal) => {
           checks.push(scope);
-          return checkBrowser(scope, signal);
+          const browserMs: BrowserMilestones = {};
+          timings.push({ scope, browserMs });
+          return checkBrowser(scope, signal, browserMs);
         });
         // A timeout can leave newPage pending and skip the body's finally block.
         t.after(app.close);
@@ -350,7 +353,7 @@ for (const name of ["Mira", "Jules"] as const) {
         let actionMs = 0;
         t.after(() => {
           const wallMs = Math.ceil(performance.now() - start);
-          t.diagnostic(JSON.stringify({ name, action, wallMs, actionMs, checks, actions, problems }));
+          t.diagnostic(JSON.stringify({ name, action, wallMs, actionMs, checks, actions, problems, timings }));
           if (!step && wallMs >= 30_000) t.diagnostic(pendingInterruption(name, action, "deadline"));
           assert.ok(wallMs < 30_000);
         });
@@ -456,6 +459,8 @@ for (const name of ["Mira", "Jules"] as const) {
           await host.getByText("Draft accepted locally").waitFor();
           assert.equal(await second.getAttribute("body", "data-signatures"), "2");
           assert.deepEqual(checks, ["clean", "workaround"]);
+          assert.ok(timings.every(({ browserMs }) =>
+            browserMs.launched !== undefined && browserMs.recovered !== undefined && browserMs.closed !== undefined));
           assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "accept"]);
         }
         step = "report";
@@ -471,6 +476,104 @@ for (const name of ["Mira", "Jules"] as const) {
       });
   }
 }
+
+test("A folder notification only wakes the reader of an outstanding invitation",
+  { skip: process.platform !== "darwin", timeout: 20_000 }, async t => {
+    const { owner } = await import("../fixtures/owner-field.ts");
+    const browser = await scriptedBrowser(t);
+    for (const mode of ["missing", "rejected", "notified"] as const) {
+      const app = await startOwners(0);
+      t.after(app.close);
+      const context = await browser.newContext({ locale: "en-US" });
+      const actions: string[] = [], errors: string[] = [];
+      context.setDefaultTimeout(3000);
+      const host = await context.newPage(), signer = await context.newPage();
+      context.on("weberror", () => errors.push("page error"));
+      context.on("request", request => {
+        if (request.method() === "POST") actions.push(request.postDataJSON()[0]);
+        if (new URL(request.url()).origin !== app.url) errors.push("offsite");
+      });
+      await signer.addInitScript(mode => {
+        // Hold periodic reads only for the controlled notification.
+        if (mode === "notified") {
+          const timer = window.setTimeout.bind(window);
+          Reflect.set(window, "setTimeout", (fn: TimerHandler, ms?: number, ...args: unknown[]) =>
+            ms === 250 || ms === 500 ? 0 : timer(fn, ms, ...args));
+        }
+        Reflect.set(window, "FileSystemObserver", mode === "missing" ? undefined : class {
+          constructor(callback: (changes: unknown[]) => void) {
+            Reflect.set(window, "notify", (name: string) => callback([{ type: "modified", relativePathComponents: [name] }]));
+          }
+          async observe() {
+            if (mode === "rejected") throw new DOMException("Unavailable");
+          }
+          disconnect() { document.body.dataset.disconnected = "yes"; }
+        });
+      }, mode);
+      await host.goto(app.url);
+      await signer.goto(app.url + "/sign");
+      await signer.click("#Mira");
+      const pin = await signer.inputValue("#pin");
+      await host.fill("#a", pin);
+      await host.fill("#b", owner("Jules").pin);
+      await host.click("#start");
+      const invite = await host.inputValue("#inviteMira");
+      await signer.evaluate(async () => {
+        const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Mira", { create: true });
+        const get = dir.getFileHandle.bind(dir);
+        let reads = 0;
+        dir.getFileHandle = async (key, options) => {
+          if (key === "egen-invitation.json") document.body.dataset.reads = String(++reads);
+          return get(key, options);
+        };
+        Reflect.set(window, "showDirectoryPicker", () => dir);
+      });
+      await signer.click("#folderMira");
+      await signer.locator("#unlinkMira").waitFor();
+      await signer.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await signer.locator("body[data-reads]").waitFor();
+      const notify = async (key: string) => signer.evaluate(key => {
+        const fire = Reflect.get(window, "notify");
+        fire(key);
+        fire(key);
+        return new Promise<void>(resolve => setTimeout(resolve, 100));
+      }, key);
+      const file = "egen-invitation.json";
+      if (mode === "notified") {
+        await notify("unrelated");
+        assert.equal(await signer.getAttribute("body", "data-reads"), "1");
+        await signer.evaluate(async key => {
+          const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle("Mira");
+          await folder.getFileHandle(key, { create: true });
+        }, file);
+        await notify(file);
+        assert.equal(await signer.getAttribute("body", "data-reads"), "2");
+        assert.equal(await signer.locator("#join").count(), 0);
+      }
+      await signer.evaluate(async ({ file, invite, pin }) => {
+        const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("Mira");
+        const stream = await (await dir.getFileHandle(file, { create: true })).createWritable();
+        await stream.write(JSON.stringify(["egen.relay.v1", "Mira", pin, "invitation", invite]));
+        await stream.close();
+      }, { file, invite, pin });
+      const start = performance.now();
+      if (mode === "notified") await notify(file);
+      await signer.locator("#join").waitFor({ timeout: 2000 });
+      const elapsed = Math.ceil(performance.now() - start);
+      assert.ok(elapsed < 2000);
+      if (mode === "notified") {
+        await notify(file);
+        await signer.click("#unlinkMira");
+        await notify(file);
+        assert.equal(await signer.getAttribute("body", "data-disconnected"), "yes");
+        assert.equal(await signer.getAttribute("body", "data-reads"), "3");
+      }
+      assert.deepEqual(actions, ["start"]);
+      assert.deepEqual(errors, []);
+      t.diagnostic(JSON.stringify({ mode, elapsed }));
+      await context.close();
+    }
+  });
 
 test("Stopping a folder operation preserves manual keys and ignores late reads and staged writes",
   { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {

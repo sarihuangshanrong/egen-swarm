@@ -1971,6 +1971,14 @@ Retest [The withdrawal controls](evidence/README.md#does-withdrawal-change-the-c
 
 Gap The measurements use synthetic prices. Independent operators, unaided readers and a matched live comparison are outstanding.
 
+Observed A Chrome directory notification arrived while the invitation file was still empty. Waking only the reader also took longer overall in the first paired room run.
+
+Decision Coalesce notifications for expected files and validate the saved contents. Offer new envelopes on fresh room responses and retain periodic reads.
+
+Retest [Both signer orders](evidence/README.md#how-soon-can-a-signer-see-an-invitation) saw the invitation in 34 and 33 ms in the notification probe. All six scripted rooms completed exactly two checks each.
+
+Gap These temporary directories do not measure external synchronization, independent consent or actual charges.
+
 Next Check how a requester traces more than one changed row without pooling attempts across exports. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
@@ -2323,4 +2331,18 @@ Retest [Six isolated rooms and three controlled interruptions](evidence/README.m
 
 Gap The full suite still misses its deadline. The focused checks do not identify the bottleneck.
 
-Next Measure the time spent in each browser test file under the existing three-worker schedule before changing the split. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed Even a perfectly balanced schedule at the [measured worker durations](evidence/README.md#where-did-the-browser-time-go) exceeded 300 seconds. The faster folder run still had one desk failure and one cancellation.
+
+Decision Reuse the scripted UI process for desk and replay pages with isolated contexts. Preserve the separate browser launches for both offline tests and keep all deadlines.
+
+Retest The Chinese sample, cache test and context isolation checks passed in 14.78 s. Both launches returned and closed.
+
+Observed The full rerun preserved all previous tests and passed 126 of 127 browser cases. Both checks started after a failed Jules write, but no acceptance was recorded.
+
+Decision Record each launch through recovery and close on pending approvals, retaining the six-second action deadline.
+
+Retest Both isolated write failures reached one local acceptance each in [the timed rerun](evidence/README.md#where-did-the-browser-time-go). All four launches recovered and closed.
+
+Gap The initial interruption remains unexplained. Combined check and browser time exceeded 300 s.
+
+Next Verify the full three-worker schedule and both clean archives. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

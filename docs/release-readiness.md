@@ -8,6 +8,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- [Private folder exchange](acceptance.md#optional-private-folder-exchange)
+  can pick up a newly arrived invitation or signed reply on a browser
+  notification. Both ends still check the file and its intended owner.
+  Keep the pages open for periodic reads if notifications are unavailable.
+
 - Open `collaboration-en.html` or `collaboration-zh.html` from
   [the offline kit](acceptance.md#who-picked-up-the-check) to follow
   a public invitation and a retest. Each check identifies the
@@ -402,8 +407,9 @@ attempt in the record.
 Run `npm run verify:archive` once under each Node.js version above.
 Run these checks sequentially without competing browser rehearsals.
 The browser command runs up to three isolated test files at once.
-Scripted owner pages share a Chrome process within a file, with fresh
-contexts per test. Offline launch checks use their own browsers.
+Scripted owner, desk and replay pages can share a Chrome process
+within a file, with [fresh contexts](evidence/README.md#where-did-the-browser-time-go)
+per test. Offline launch checks use their own browsers.
 Installed-client tests still run sequentially. The minimum runtime
 finished with 24,010 ms to spare on `4db8059`.
 Check the five-minute acceptance limit on each new revision.

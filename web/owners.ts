@@ -309,6 +309,11 @@ async function exchangeRoom(action: string, value: unknown) {
   if (state?.pending?.request !== manualCheck) manualCheck = undefined;
   if (state?.pending?.request !== closedRequest) closedRequest = undefined;
   render();
+  // Offer newly available envelopes after the submitting control releases
+  // its lock. A replaced snapshot must not trigger a stale transfer.
+  if (links.size && state) window.setTimeout(() => {
+    if (state === data && !uncertain) pollFolders();
+  }, 0);
 }
 // A separate control stays usable during a request or a lost response.
 // It only accepts a withdrawal, never a second approval or enrollment.
@@ -524,6 +529,11 @@ function connectFolder(parent: HTMLElement, member: string, input?: HTMLTextArea
         if ([...links.values()].some(other => other.pin === linked.pin)) throw new Error();
         incompatible.delete(member);
         links.set(member, linked);
+        linked.watch(() => {
+          if (links.get(member) !== linked) return;
+          if (linked.mode && !signer) void relayChoices();
+          pollLink(linked);
+        });
         if (signer) render(); else show();
       } catch (cause) {
         if (cause instanceof DOMException && cause.name === "AbortError") return;
@@ -1141,20 +1151,21 @@ async function exchange(link: Link) {
   const raw = await link.take(scope ? `${scope}-answer` : "join", automatic);
   if (raw && automatic()) deliver(link, raw, scope ? "check" : "join");
 }
+function pollLink(link: Link) {
+  if (deviceMode) void checkDeviceStop(link);
+  if (reading.has(link)) return;
+  reading.add(link);
+  void exchange(link).catch(cause => {
+    if (links.get(link.member) !== link) return;
+    if (deviceMode && !admission && (proposal || cause instanceof DeviceVersionError)) {
+      return cancelEnrollment(link, cause);
+    }
+    manual(link.member);
+  }).finally(() => reading.delete(link));
+}
 function pollFolders() {
   void relayChoices();
-  for (const link of links.values()) {
-    if (deviceMode) void checkDeviceStop(link);
-    if (reading.has(link)) continue;
-    reading.add(link);
-    void exchange(link).catch(cause => {
-      if (links.get(link.member) !== link) return;
-      if (deviceMode && !admission && (proposal || cause instanceof DeviceVersionError)) {
-        return cancelEnrollment(link, cause);
-      }
-      manual(link.member);
-    }).finally(() => reading.delete(link));
-  }
+  for (const link of links.values()) pollLink(link);
 }
 // After a linked view changes a signed reply may already be on its way.
 // Leave idle rooms and manual exchanges on the normal cadence.

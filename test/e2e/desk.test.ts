@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { launchChrome } from "../../scripts/chrome.ts";
-import { testBrowser } from "./fixtures/test-browser.ts";
+import { scriptedBrowser, testBrowser } from "./fixtures/test-browser.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { startDesk } from "../../scripts/desk.ts";
@@ -10,12 +9,11 @@ for (const width of [1280, 390]) {
   test("Local desk / " + width + "px / " + (width === 390 ? "Chinese sample" : "two MCP processes"),
     { timeout: 30_000 }, async t => {
       const desk = await startDesk(0, true);
-      const browser = await launchChrome();
+      const browser = await scriptedBrowser(t);
       const clients: Client[] = [];
       t.after(async () => {
         await Promise.allSettled(clients.map(c => c.close()));
         desk.close();
-        await browser.close();
       });
       const page = await browser.newPage({ viewport: { width, height: 844 }, locale: width === 390 ? "zh-CN" : "en-US" });
       page.setDefaultTimeout(6000);
@@ -187,11 +185,10 @@ test("Local desk installs one confirmed MCP entry, pairs once, and removes it wi
     const prompts: string[] = [];
     const desk = await startDesk(0, false, { home, confirm: async message => { prompts.push(message); return true; } });
     const clients: Client[] = [];
-    const browser = await launchChrome();
+    const browser = await scriptedBrowser(t);
     t.after(async () => {
       await Promise.allSettled(clients.map(c => c.close()));
       desk.close();
-      await browser.close();
       rmSync(home, { recursive: true, force: true });
     });
     const page = await browser.newPage({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
@@ -323,7 +320,7 @@ test("Agent connections show the route, pending owner confirmation and each rema
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
     const { zcodeModel } = await import("../../src/magpie.ts");
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     for (const width of [1280, 390]) {
       const start = performance.now();
       const home = mkdtempSync(join(tmpdir(), "egen-pair-"));
@@ -464,7 +461,7 @@ test("Desk distinguishes an unread ledger, no matches and an unavailable export"
     native: { usage, remoteModel: zcodeModel, async choose() { calls++; } },
   });
   t.after(() => desk.close());
-  const browser = await testBrowser(t);
+  const browser = await scriptedBrowser(t);
   const page = await browser.newPage({ locale: "en-US" });
   page.setDefaultTimeout(5000);
   await page.goto(desk.url);
@@ -495,7 +492,7 @@ test("The desk distinguishes a Jev timeout, a voluntary wait and a missed decisi
     const { mkdtempSync, rmSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     for (const zh of [false, true]) {
       const home = mkdtempSync(join(tmpdir(), "egen-timeout-"));
       let release!: () => void, ready!: () => void;

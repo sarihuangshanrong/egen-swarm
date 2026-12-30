@@ -5896,6 +5896,78 @@ Include the two file orders and the saved and guided views.
 Allow 30 seconds for each scripted lost reply. Use no model
 calls. Rehearse both archives on the same corrected revision.
 
+### Did the second browser finish after a failed write?
+
+In the first three-worker run with UI context reuse, the Jules
+interruption reached both check callbacks but the local acceptance
+button did not appear within six seconds. Keep the six-second
+action deadline and 30-second room budget. Capture the existing
+browser milestones for each pending approval control, including
+incomplete launches. In both owner orders, require an independent
+launch and close for each check, no checks on withdrawal and one
+local acceptance per restored room. Repeat both write failures
+in isolation and keep every case in the full browser suite.
+Use scripted signers without inference or customer records.
+
+### Can the UI reuse Chrome between tests?
+
+After the first notified run, the Chinese desk case reported a 30 s
+cancellation and the cache test waited 15 s for run/43. Preserve
+both deadlines. Use the established scripted browser helper for
+desk and replay controls with fresh contexts. Keep the explicit
+10 s startup case, independent public file replay, and both real
+offline checks on fresh browsers. Compare the desk and replay
+test names, ensure the two observed receipts came from separate
+launches and keep the context isolation probe. Record the browser
+milestones for each real launch without retaining content. Rerun
+the original three-worker schedule with 127 cases. A missing
+receipt, skipped case, cross-context leak or continued overrun
+prevents a passing archive claim.
+
+### Can a folder change shorten the wait for a signed reply?
+
+At 9b47ae3 measure both ordinary device orders with periodic reads.
+Compare the same rooms after allowing an optional folder notification
+to wake a waiting reader. If waiting for the sender still delays
+the next check, offer pending envelopes on a fresh room snapshot.
+Retain both writer orders and measure the handoff separately
+using a normal Chrome directory and the polling-only control.
+Test the first invitation after one empty
+read with periodic reads paused in a disposable profile. The notification
+must prompt a fresh read within two seconds. The owner must still
+decide whether to join. Check that unrelated entries, empty placeholders,
+duplicate events, and events after unlink cannot submit a decision.
+Repeat with no observer or a refused subscription and normal timers.
+Require polling recovery in both cases. Keep observing only the selected
+folder until disconnection. Never forward notification data to the room.
+
+Keep all existing test deadlines. Each normal order must report
+four decisions, two Chrome checks, no missing checks and one local
+acceptance. Include stopped cases, changed manifests and contested
+writes in the full browser run. Preserve the original 126 browser
+checks and add a notification control. Require both clean archives
+to pass 571 offline, 41 CLI, 127 browser and four rollback checks.
+Reject a change that loses delivery or duplicates a launch. Compare
+durations against periodic reads with both writer orders. No model
+requests, real folders or claims about independent owners.
+
+### Which browser files determine the release deadline?
+
+Start from 9b47ae3 and the four failed archive attempts at
+68f3699. Time all seven browser workers' files under the ordinary
+three-worker schedule on Node 22.19.0. Record process start and exit
+without retaining titles, page data or message bodies in the timing
+record. Compare observed elapsed time and worker idle time with the
+sum of individual file durations divided by three. Allow a profiling
+run to finish for diagnosis. Acceptance still requires 300 seconds
+including all offline and CLI tests. A shorter schedule must preserve
+all test bodies, deadlines, both writer orders, context isolation
+and separate browser launches for actual offline checks. Check for
+a slower run or a moved failure. Require both clean archive runs
+at one revision with 571 offline, 41 CLI, 126 browser and four
+rollback passes each and matching exported bytes and reader pages.
+Record every failure. No live inference or operator data.
+
 ### Which approval or progress update stopped?
 
 The first minimum-runtime archive of 68f3699 identified a

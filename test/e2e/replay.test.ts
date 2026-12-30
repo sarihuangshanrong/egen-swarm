@@ -1,23 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { launchChrome } from "../../scripts/chrome.ts";
+import type { BrowserMilestones } from "../../scripts/desk-browser.ts";
 import { replayInterruption, replayWidths, type ReplayStep } from "./fixtures/replay-checkpoints.ts";
-import { testBrowser } from "./fixtures/test-browser.ts";
+import { scriptedBrowser } from "./fixtures/test-browser.ts";
 import { startDesk } from "../../scripts/desk.ts";
 
 test("Desk checks a real empty and configured browser cache before requester review",
   { timeout: 60_000 }, async t => {
     const { checkBrowser } = await import("../../scripts/desk-browser.ts");
     let resume!: () => void;
+    const checks: BrowserMilestones[] = [];
+    t.after(() => t.diagnostic(JSON.stringify({ checks })));
     const desk = await startDesk(0, false, undefined, {
       native: { async choose(_, input, _signal, count) { count(); return { turn: input.turn, choice: "offer" }; } },
       async check(scope, signal) {
         await new Promise<void>(resolve => { resume = resolve; });
-        return checkBrowser(scope, signal);
+        const timing: BrowserMilestones = {};
+        checks.push(timing);
+        return checkBrowser(scope, signal, timing);
       },
     });
-    const browser = await launchChrome();
-    t.after(async () => { desk.close(); resume?.(); await browser.close(); });
+    t.after(() => { desk.close(); resume?.(); });
+    const browser = await scriptedBrowser(t);
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-CN" });
     page.setDefaultTimeout(15_000);
     await page.goto(desk.url);
@@ -44,6 +48,8 @@ test("Desk checks a real empty and configured browser cache before requester rev
       await receipt.locator("code").waitFor();
       assert.ok((await receipt.locator("span").innerText()).startsWith(member + " · "));
     }
+    assert.equal(checks.length, 2);
+    assert.ok(checks.every(item => item.launched !== undefined && item.closed !== undefined));
     await page.locator(".accept").waitFor();
     assert.match(await page.innerText("#draft"), /After the initial online setup/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -65,7 +71,7 @@ for (const width of replayWidths) {
     const desk = await startDesk(0, true, undefined, { native: { async choose() { calls++; } } });
     t.after(() => desk.close());
     completed = "desk";
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     completed = "browser";
     const phone = width === 320;
     const page = await browser.newPage({ viewport: { width, height: phone ? 680 : 844 },
@@ -183,7 +189,7 @@ for (const width of [1280, 320]) {
     let calls = 0;
     const desk = await startDesk(0, true, undefined, { native: { async choose() { calls++; } } });
     t.after(() => desk.close());
-    const browser = await testBrowser(t);
+    const browser = await scriptedBrowser(t);
     const zh = width === 320;
     const context = await browser.newContext({ viewport: { width, height: 800 },
       locale: zh ? "zh-CN" : "en-US", reducedMotion: zh ? "reduce" : "no-preference" });

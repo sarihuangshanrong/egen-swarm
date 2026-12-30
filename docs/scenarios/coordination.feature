@@ -795,6 +795,16 @@ Feature: Finding work and keeping commitments without a lead
     And only the requester can accept the resulting draft
 
   @ES-07 @ES-19 @ES-20
+  Scenario: A private folder change can reveal an invitation
+    Given an owner selected a private folder and the first read found no invitation
+    When the browser reports the same new file twice before its contents arrive
+    Then the empty file cannot join the room or authorize a check
+    When the complete invitation arrives
+    Then the owner can review it and still decides whether to join
+    And periodic reads can deliver it if notifications are unavailable
+    And an event after disconnect cannot restore the old link
+
+  @ES-07 @ES-19 @ES-20
   Scenario: A folder cannot replace consent
     Given a folder belongs to the wrong member or contains conflicting data
     When the participant tries to exchange a request

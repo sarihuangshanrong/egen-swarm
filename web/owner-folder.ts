@@ -9,6 +9,37 @@ export function folderPicker() {
   return (window as Window & { showDirectoryPicker?: Picker }).showDirectoryPicker;
 }
 
+// A change is only a hint. The reader still opens the expected file and
+// checks the envelope, owner and current room before using its contents.
+type FolderNotice = { relativePathComponents: string[] };
+type FolderObserver = {
+  observe(folder: FileSystemDirectoryHandle): Promise<void>;
+  disconnect(): void;
+};
+type ObserveFolder = new (dispatch: (notices: FolderNotice[]) => void) => FolderObserver;
+
+function watchFolder(dir: FileSystemDirectoryHandle, waiting: ReadonlySet<string>, wake: () => void) {
+  let observer: FolderObserver | undefined, timer: number | undefined;
+  const stop = () => {
+    clearTimeout(timer);
+    observer?.disconnect();
+    observer = undefined;
+  };
+  try {
+    const Observer = (window as Window & { FileSystemObserver?: ObserveFolder }).FileSystemObserver;
+    if (Observer) {
+      observer = new Observer(changes => {
+        if (!observer || timer !== undefined || !changes.some(({ relativePathComponents: parts }) =>
+          parts.length === 1 && waiting.has(parts[0]!))) return;
+        // A placeholder and the committed write may arrive as separate events.
+        timer = window.setTimeout(() => { timer = undefined; wake(); }, 25);
+      });
+      void observer.observe(dir).catch(stop);
+    }
+  } catch { stop(); }
+  return stop;
+}
+
 export async function chooseFolder(member: string, ownerPin: string | undefined, device: "rehearsal" | "zcode" | undefined,
   signal: AbortSignal, progress: (stage: "check" | "write" | "read") => void) {
   const pick = folderPicker();
@@ -84,6 +115,8 @@ export async function chooseFolder(member: string, ownerPin: string | undefined,
   if (typeof pin !== "string" || !/^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(pin)
     || data !== manifest(pin, mode) || (ownerPin && pin !== ownerPin)) throw new Error("Wrong owner");
   const used = new Set<Topic>();
+  const waiting = new Set<string>();
+  let unwatch: (() => void) | undefined;
   const path = (topic: Topic) => "egen-" + topic + ".json";
   const wrap = (topic: Topic, text: string) => JSON.stringify(["egen.relay.v1", member, pin, topic, text]);
   let open = true;
@@ -102,7 +135,10 @@ export async function chooseFolder(member: string, ownerPin: string | undefined,
       }
       lastCheck = performance.now();
     },
-    close() { open = false; },
+    watch(wake: () => void) {
+      if (open) unwatch ??= watchFolder(dir, waiting, wake);
+    },
+    close() { open = false; unwatch?.(); },
     async send(topic: Topic, text: string, current: () => boolean) {
       if (!open || used.has(topic)) return;
       if (await read(keyFile) !== data) throw new Error("Folder changed");
@@ -111,6 +147,7 @@ export async function chooseFolder(member: string, ownerPin: string | undefined,
     },
     async take(topic: Topic, current: () => boolean) {
       if (!open || used.has(topic)) return;
+      waiting.add(path(topic));
       const raw = await read(path(topic));
       // A newly created file can be empty until its first write commits.
       if (!raw || !open || !current()) return;
@@ -118,6 +155,7 @@ export async function chooseFolder(member: string, ownerPin: string | undefined,
       if (typeof value !== "string" || !value || raw !== wrap(topic, value)
         || await read(keyFile) !== data) throw new Error("Unrelated reply");
       if (!open || !current()) return;
+      waiting.delete(path(topic));
       used.add(topic);
       return value;
     },

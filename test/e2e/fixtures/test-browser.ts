@@ -21,8 +21,9 @@ export function testBrowser(t: TestContext, timeout?: number) {
   return trackBrowser(t, launchChrome(timeout));
 }
 
-// Reuse only the process displaying scripted owner controls. Browser
-// checks for the offline claim and installed-client runs launch separately.
+// Reuse the process displaying scripted owner, desk or replay controls.
+// Each page or context remains isolated. Checks for the offline claim
+// and installed-client runs launch separately.
 let controls: ReturnType<typeof launchChrome> | undefined;
 after(async () => {
   if (controls) await (await controls).close();
