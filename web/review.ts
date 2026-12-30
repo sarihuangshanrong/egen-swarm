@@ -573,28 +573,35 @@ function explain(parent: HTMLElement, trial: Trial) {
     : trial.phase === "idle" && trial.retestOnRequest && trial.draft.challenged
       && trial.evidenceRequests !== "both" && trial.evidenceRequests !== "workaround"
       ? tr("Paused by the requester. Neither agent has been asked to retest.", "请求人选择了暂停。尚未询问双方是否愿意复测。")
-    : trial.phase === "idle" && trial.evidenceRequests === "clean" && !trial.checks.clean.started
-      && !trial.draft.version && !trial.decisions.failed && !trial.decisions.cancelled
-      ? tr("No one volunteered after both agents were invited. The browser never ran and no draft was submitted.",
-        "已邀请双方，首次检查仍无人认领。浏览器未启动，也没有提交初稿。")
-    : trial.phase === "idle" ? tr("No one volunteered for the next step.", "下一步暂时无人认领。")
+    : trial.phase === "idle" && !trial.checks.clean.started && !trial.draft.version
+      ? tr("No browser check started and no draft was submitted.", "浏览器检查未启动，也没有提交初稿。")
+    : trial.phase === "idle" ? tr("The room was idle at export.", "保存时协作处于停顿状态。")
     : tr("The record contains no verified delivery.", "这份记录中没有核验通过的交付。");
   append(blocked, "strong", reason);
   if (trial.exercise?.expiredCheck || trial.failure === "check-expired") {
     append(blocked, "p", tr("Discard the old code. A new check needs fresh approval.",
       "请丢弃旧码。重新检查需要另行授权。"));
   }
-  if (trial.phase === "check" && !trial.exercise?.expiredCheck && trial.checkClaim?.member != null) {
-    const member = members[trial.checkClaim.member]!;
-    append(blocked, "p", tr(member + "’s owner may already have signed locally. Check delivery before asking again.",
-      member + " 的所有者可能已在本机签名。再次请求前请先核对回复是否送达。"));
+  // Older files may record the invitation without the later public claim.
+  // Only an explicit null member establishes that nobody took the check.
+  const invited = trial.evidenceRequests;
+  const retestInvited = invited === "workaround" || invited === "both";
+  if (trial.phase === "check" && !trial.exercise?.expiredCheck) {
+    const slot = trial.checkClaim?.member;
+    append(blocked, "p", slot == null
+      ? tr("The volunteer is not identified. The owner may already have signed locally. Check delivery before asking again.",
+        "记录未注明认领人。所有者可能已在本机签名。再次请求前请先核对回复是否送达。")
+      : tr(members[slot] + "’s owner may already have signed locally. Check delivery before asking again.",
+        members[slot] + " 的所有者可能已在本机签名。再次请求前请先核对回复是否送达。"));
+  } else if (!trial.checkClaim && invited && !trial.checks[retestInvited ? "workaround" : "clean"].started) {
+    append(blocked, "p", tr("The claim status was not recorded. Check the original room before sending another invitation.",
+      "记录保留了邀请，未记录认领情况。请查看原房间。"));
   }
   if (trial.phase === "stopped" && trial.withdrawals) append(blocked, "p", withdrawalSummary(trial, tr));
   if (trial.phase === "idle" && trial.draft.challenged && trial.checks.clean.observed
     && !trial.checks.workaround.started && !trial.decisions.failed && !trial.decisions.cancelled) {
-    append(blocked, "p", trial.evidenceRequests === "workaround" || trial.evidenceRequests === "both"
-      ? tr("Both agents were already invited. The retest is still open. Keep the draft on hold.",
-        "已邀请双方，复测仍无人认领。请暂缓验收。") : retestHelp());
+    append(blocked, "p", retestInvited
+      ? tr("The retest has not started. Keep the draft on hold.", "复测未启动。请暂缓验收。") : retestHelp());
   }
   decisionGaps(blocked, trial);
   if (hasWork) return;
@@ -630,8 +637,8 @@ function showStory(rows: Trial[]) {
       buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
       body.replaceChildren();
       if (trial === idle) {
-        append(body, "p", tr("A draft was claimed. A public invitation asked for an empty-cache test, but neither agent took it. The requester still needs a volunteer to check first use.",
-          "有人认领了起草任务。请求人又公开邀请两位智能体清空缓存做首次启动测试，仍无人接手。下一步需要有人自愿验证首次启动。"));
+        append(body, "p", tr("An agent claimed the draft. The requester asked both agents to check first use with an empty cache. No one volunteered for the check.",
+          "有人认领了起草任务。请求人又公开邀请两位智能体清空缓存做首次启动测试，仍无人认领这项检查。"));
       }
       explain(body, trial);
       const metrics = append(body, "p", [duration(trial.elapsedMs), usageLine(usageEvidence(trial)),

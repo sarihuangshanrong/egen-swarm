@@ -1794,6 +1794,15 @@ Feature: Finding work and keeping commitments without a lead
     And no review is submitted by the language change
     And a later automatic delivery cannot replace the owner's explicit dispute
 
+  @ES-05 @ES-09 @ES-14 @ES-20
+  Scenario: An older room file omits claim history
+    Given both agents were invited and the saved file does not say who volunteered
+    When a requester inspects the unfinished check
+    Then the invitation remains visible and the claim status is unknown
+    And neither the author nor the enrollment order supplies a volunteer
+    When the room explicitly recorded an empty claim
+    Then the requester sees that nobody claimed that check
+
   @ES-07 @ES-09 @ES-20
   Scenario: Opening a saved claim after a guided exercise
     Given the requester saw two automatically approved checks in a guided example

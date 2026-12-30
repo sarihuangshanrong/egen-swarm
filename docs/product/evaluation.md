@@ -5956,6 +5956,20 @@ details. Preserve the previous failure as unresolved. Require two
 actual checks per recovered room and zero after withdrawal. Use
 synthetic rooms with no model calls or private client state.
 
+### Can an older file identify who volunteered?
+
+At 0b52d63 compare a saved invitation with no claim history and
+an explicit empty claim. Use the recorded unanswered first test
+and an idle retest derived from the scripted pending snapshot.
+Remove the claim from pending, stopped and expired examples.
+Reverse enrollment, remove contributor credits, then keep only
+the public claim. In English and Chinese at 1,280 and 320 pixels,
+reject inferred names, an absent claim described as no volunteer,
+a hidden invitation or an instruction to resend an expired code.
+Preserve observed results and a known pause. Allow five seconds
+per file and no transfers or model calls. Count these reader
+tests separately from the original deliveries.
+
 ### Can a requester tell whether to ask the owner again?
 
 Open the guided recording, then replace it with a pending

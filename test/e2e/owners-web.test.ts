@@ -1930,7 +1930,10 @@ for (const [width, lang] of [[1280, "en"], [320, "zh"]] as const) {
       if (count) {
         assert.ok(note.includes("Failed " + count) || note.includes("失败 " + count));
         assert.doesNotMatch(note, /No one volunteered|无人认领|Mira|Jules/);
-      } else assert.match(note, /No one volunteered|无人认领/);
+      } else {
+        assert.match(note, /No browser check started|浏览器检查未启动/);
+        assert.doesNotMatch(note, /No one volunteered|无人认领/);
+      }
     }
     await pick(waiting);
     assert.match(await work.innerText(), /Awaiting requester review at export|保存时待请求人验收/);
@@ -2535,6 +2538,42 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       assert.doesNotMatch(await saved.innerText(), delivery);
       assert.match(await saved.innerText(), advice);
     }
+    const legacy = { ...pending };
+    delete legacy.checkClaim;
+    const unknown = /claim status was not recorded|未记录认领情况/i;
+    const unclaimed = /No one (claimed|volunteered)|无人认领/i;
+    const firstOpen = outcomes("docs/evidence/2026-12-29-retest-live.json").trials[0];
+    const openRetest = { ...legacy, phase: "idle" };
+    for (const row of [firstOpen, openRetest]) {
+      await replace(row);
+      const content = await saved.innerText();
+      assert.doesNotMatch(content, unclaimed);
+      assert.match(content, unknown);
+      assert.equal(await saved.locator("[data-step=claim],[data-unclaimed]").count(), 0);
+      assert.equal(await saved.locator("[data-invitation]").count(), 1);
+      assert.equal(content.includes("run/42"), row === openRetest);
+      await replace({ ...row, checkClaim: { scope: row.evidenceRequests, member: null } });
+      assert.match(await saved.innerText(), unclaimed);
+      assert.doesNotMatch(await saved.innerText(), unknown);
+    }
+    for (const row of [legacy, { ...legacy, contributors: undefined, exercise: { ...legacy.exercise, order: "reverse" } }]) {
+      await replace(row);
+      const block = await saved.locator(".blocked").innerText();
+      assert.match(block, /volunteer is not identified|未注明认领人/);
+      assert.match(block, delivery);
+      assert.doesNotMatch(block, /Mira|Jules|无人认领/);
+      assert.equal(await saved.locator("[data-step=claim],[data-unclaimed]").count(), 0);
+      assert.equal(await saved.locator("[data-member]").count(), row.contributors ? 3 : 0);
+    }
+    await replace({ ...stopped, checkClaim: undefined });
+    assert.match(await saved.innerText(), unknown);
+    assert.doesNotMatch(await saved.innerText(), delivery);
+    await replace({ ...expired, checkClaim: undefined });
+    assert.match(await saved.innerText(), /Discard the old code|丢弃旧码/);
+    assert.doesNotMatch(await saved.innerText(), delivery);
+    await replace({ ...pending, contributors: undefined });
+    assert.equal(await saved.locator("[data-member]").count(), 1);
+    assert.match(await saved.locator(".blocked").innerText(), /Mira/);
     await replace(pending);
     assert.match(await saved.innerText(), delivery);
     await replace({});

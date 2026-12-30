@@ -1923,7 +1923,15 @@ Retest [Both clean exports](evidence/README.md#did-the-two-clean-exports-preserv
 
 Gap Browser automation cannot establish which advice a new reader acts on or whether two owners operate independently.
 
-Next Check a claim with missing member attribution in an older file. Keep unattributed attempts visible without inventing an owner. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed On both pages the saved view called a test unclaimed when the file only established a public invitation with no launch.
+
+Decision Preserve explicit empty claims. With absent history, keep the check visible and leave the volunteer unknown. An unnamed pending signature still needs a delivery check.
+
+Retest [All ten offline cases](evidence/README.md#does-a-missing-claim-mean-nobody-volunteered) passed, including both enrollment orders and a known claim without contributor credits.
+
+Gap The original room may contain more evidence than a download. The saved view cannot establish who signed or how a new reader interpreted the missing name.
+
+Next Verify the same distinction when a requester compares two files from one room and changes their order. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

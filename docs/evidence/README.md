@@ -954,6 +954,32 @@ includes automated signing and excludes final usage lookup.
 The disposable signers and requester do not establish independent
 ownership or a first-time reader's understanding.
 
+### Does a missing claim mean nobody volunteered?
+
+[Protocol](../product/evaluation.md#can-an-older-file-identify-who-volunteered) ·
+[Saved room guide](../acceptance.md#saving-one-collaboration)
+
+At 0b52d63 the browser called the first check unclaimed when
+opening a single [recorded invitation](2026-12-29-retest-live.json).
+The recorded experiment documented the outcome. The room file
+alone did not. The first test draft had a duplicate variable name.
+After correcting the harness both direct-open tests failed and
+eight controls passed in 20.58 s.
+
+All ten passed in 20.32 s with the distinction in place. On both
+pages the original invitation stayed visible. Adding an explicit
+empty claim showed that nobody volunteered. An idle retest kept
+run/42 without inventing a second receipt. A pending [scripted
+claim](../../web/claim-boundary.json) without its name showed
+delivery advice without attributing it to the writer, first
+tester or either owner. Restoring the claim alone credited only
+Mira's commitment. Withdrawal and expiry superseded that advice.
+
+Both guided files opened in under 50 ms. The tests used the
+recorded first invitation and edited synthetic controls offline.
+No new model requests, fees or deliveries occurred. This measures
+the displayed evidence, with no independent reader assessment.
+
 ### Did the two clean exports preserve the guided and saved views?
 
 At ba7c84e two fresh Git exports on the same Mac used separate
