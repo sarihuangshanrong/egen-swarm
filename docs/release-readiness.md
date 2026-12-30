@@ -25,6 +25,10 @@ measurement and local continuity scenarios. It establishes no learning advantage
   started, the result appears in the requested language without
   a second submission.
 
+- When a reviewed copy differs from its original, the offline
+  reader can [compare usage on the first changed row](acceptance.md#recording-a-maintainer-review-offline).
+  A corrected estimate needs a new review.
+
 - The offline reviewer [identifies missing prices](evidence/README.md#which-rows-are-missing-a-price)
   by the original row number. Open the row to inspect usage and
   any disputed receipt. A missing price keeps the total unknown

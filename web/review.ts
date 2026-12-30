@@ -12,7 +12,7 @@ type Input = Example | "packets" | "rooms";
 type ExportSet = Report & { experiment: "owner-field"; basis: string };
 type Assessment = { packet: ExportSet & { started: string }; reviewed: boolean; confirmed: Set<string>; saved?: boolean };
 type CopyStatus = { kind: "matched" } | { kind: "timestamp"; original: string; copy: string }
-  | { kind: "records"; row: number };
+  | { kind: "records"; row: number; usage?: { original: Trial; copy: Trial } };
 type Review = ReturnType<typeof compareObservations> & {
   comparison?: { open: boolean; positions: number[] };
   openIssues?: Set<number>;
@@ -58,9 +58,19 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
     } else {
       let row = 0;
       while (row < original.trials.length && sameJSON(original.trials[row], source.trials[row])) row++;
-      copyStatus = row === original.trials.length && row === source.trials.length
-        ? { kind: "timestamp", original: original.started, copy: source.started }
-        : { kind: "records", row: row + 1 };
+      if (row === original.trials.length && row === source.trials.length) {
+        copyStatus = { kind: "timestamp", original: original.started, copy: source.started };
+      } else {
+        copyStatus = { kind: "records", row: row + 1 };
+        const left = original.trials[row], right = source.trials[row];
+        // Compare amounts only for the same recorded work and pricing source.
+        // Even a price-only difference keeps the two reviews separate.
+        if (left && right && left.inference.pricing === right.inference.pricing
+          && left.inference.attempts === right.inference.attempts
+          && sameJSON({ ...left, inference: right.inference }, right)) {
+          copyStatus.usage = { original: left, copy: right };
+        }
+      }
     }
   }
   // Preserve selection order. Flattening the displayed groups here would
@@ -185,12 +195,16 @@ function compareRecords(panel: HTMLElement, review: Review, trials: Trial[]) {
   };
 }
 
-function showRecord(content: HTMLElement, trial: Trial) {
+function usageAndPrice(trial: Trial) {
   const { pricing, usd } = trial.inference;
   const price = pricing === "fixture" || pricing === "device-fixture" ? tr("Simulated ", "模拟 ")
     : pricing === "gateway-estimate" ? tr("Estimate ", "预估 ")
     : pricing === "rules" ? tr("Rules ", "规则 ") : tr("Owner cost ", "所有者费用 ");
-  append(content, "p", usageLine(usageEvidence(trial)) + " · " + price + amount(usd), "usage");
+  return usageLine(usageEvidence(trial)) + " · " + price + amount(usd);
+}
+
+function showRecord(content: HTMLElement, trial: Trial) {
+  append(content, "p", usageAndPrice(trial), "usage");
   explain(content, trial);
   const stop = content.querySelector(".blocked");
   if (stop) content.prepend(stop);
@@ -1976,6 +1990,13 @@ function paint() {
     } else if (data.copyStatus.kind === "records") {
       append(get("next"), "span", tr("First difference in the saved order · Row ", "按原文件顺序，首处差异在第 ")
         + data.copyStatus.row + tr("", " 行"), "copyDetail");
+      const usage = data.copyStatus.usage;
+      if (usage) {
+        append(get("next"), "span", tr("Original · ", "原始汇总 · ") + usageAndPrice(usage.original), "copyUsage");
+        append(get("next"), "span", tr("Reviewed copy · ", "评审副本 · ") + usageAndPrice(usage.copy), "copyUsage");
+        append(get("next"), "span", tr("Verify the usage with both owners. Open the corrected set alone for a new review.",
+          "请与双方核对用量。单独打开更正后的汇总，重新评审。"), "copyAdvice");
+      }
     }
   }
   if (data.batch) showBatch(data.batch, data, single);

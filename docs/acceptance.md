@@ -1515,7 +1515,11 @@ rows and check the observations with both owners. A timestamp mismatch
 or a change to the records or their order keeps both sets separate.
 Compare the two UTC timestamps or start at the first differing row
 in saved order, before the page groups records by configuration.
-A repeated set warning by itself cannot establish a match. Two
+If only usage or price differs on that row, compare the two match
+counts and amounts. Both labels follow the original and reviewed
+files in either selection order. Check the usage with both owners
+and open the corrected set alone for another review. Keep a missing
+price unknown. A repeated set warning by itself cannot establish a match. Two
 originals, two reviewed copies and larger selections stay in the
 ordinary comparison view.
 

@@ -6002,6 +6002,19 @@ alongside the separate estimate. Reject any zero-call claim,
 invented match rate or active review control. Check both
 languages offline under the four-second interaction limit.
 
+### Does a corrected price inherit the previous review?
+
+At 0137f9b use a synthetic reviewed packet with a disputed delivery
+in row ten. Compare its four matched requests and USD 0.004 estimate
+with three matches and no estimate, then four matches at USD 0.006.
+An incomplete price cannot qualify for the original review. Keep
+both alternatives separate, reject a copied review on a changed
+basis, and require the complete correction to start with an empty
+checklist. Show original and reviewed usage for the differing row
+in either file order at 320 and 1,280 pixels in both languages.
+Do not describe changed feedback or a different row as a price-only
+change. Allow four seconds per comparison. No network or paid calls.
+
 ### Which rows prevent a price comparison?
 
 At 6f0c116 import a packet with no original files. Interleave

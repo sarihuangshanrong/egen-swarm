@@ -1955,7 +1955,15 @@ Retest [The mixed packet](evidence/README.md#which-rows-are-missing-a-price) sho
 
 Gap The fixture measures displayed usage only. The priced Jev and Pi comparison still needs account access and verified rates.
 
-Next Check that a corrected packet identifying more matched requests cannot carry forward a review from an earlier set. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The old review failed correctly when transplanted to a changed packet. A recipient still had to find and compare two groups to understand the pricing difference.
+
+Decision Show the original and reviewed usage at the first differing row when its work and price source match. Leave other differences generic and keep the two sets separate.
+
+Retest [Both file orders](evidence/README.md#can-the-reviewer-see-what-changed-after-a-usage-lookup) showed three versus four matches and a changed estimate. The CLI rejected both mismatches.
+
+Gap These synthetic controls establish review consistency only. An actual comparison needs verified rates and two independent operators.
+
+Next Check the effect of changed usage on a stopped attempt and a later accepted delivery in the same priced group. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

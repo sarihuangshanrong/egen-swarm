@@ -3020,6 +3020,13 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       check(original, copy, true);
       check({ ...original, started: new Date(Date.parse(original.started) + 1).toISOString() }, copy, false);
       check(packet(original.trials.toReversed()), copy, false);
+      if (disputes === "resolved") {
+        const changed = structuredClone(original.trials);
+        changed[9]!.inference = { ...changed[9]!.inference, usd: 0.006, usdPerVerifiedDelivery: 0.006 };
+        check(packet(changed), copy, false);
+        changed[9]!.inference = unpriced[0].inference;
+        check(packet(changed), copy, false);
+      }
       check(original, original, false);
       check(copy, original, false);
       await file.delete();
@@ -3076,6 +3083,51 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     await open(copy, packet(disputed));
     assert.equal(await copyStatus(), "records");
     assert.match(await differences.innerText(), /Row 1|第 1 行/);
+    // A review follows the exact original rows. A new usage lookup or
+    // estimate must not be silently folded into the reviewed result.
+    const revisedRows = structuredClone(swapped);
+    Object.assign(revisedRows[9].inference, { usd: 0.006, usdPerVerifiedDelivery: 0.006 });
+    const corrected = packet(revisedRows);
+    const incomplete = packet(swapped.with(9, { ...swapped[9], inference: unpriced[0].inference }));
+    for (const other of [incomplete, corrected]) {
+      assert.throws(() => reviewedField({ ...other, review: copy.review }), /Unsubstantiated/);
+      await open({ ...other, review: copy.review });
+      assert.ok(await page.isHidden("#results"));
+      assert.match(await page.innerText("#message"), /owner review|人工评审/);
+      assert.equal(await panel.locator(".operatorChecks").count(), 0);
+    }
+    await open(corrected);
+    assert.equal(await panel.locator("input:checked").count(), 0);
+    assert.ok(await save.isDisabled());
+    const usageRows = page.locator("#next .copyUsage");
+    for (const other of [incomplete, corrected]) {
+      for (const pair of [[other, copy], [copy, other]]) {
+        const began = performance.now();
+        await open(...pair);
+        assert.equal(await copyStatus(), "records");
+        assert.ok(await panel.isHidden());
+        assert.match(await differences.innerText(), /Row 10|第 10 行/);
+        for (let i = 0; i < 2; i++) {
+          assert.equal(await usageRows.count(), 2);
+          const original = await usageRows.first().innerText();
+          assert.match(original, /Original|原始汇总/);
+          assert.match(original, other === incomplete ? /3\/4.*(Unknown|未知)/ : /4\/4.*USD 0\.006/);
+          assert.match(await usageRows.last().innerText(), /(Reviewed copy|评审副本).*4\/4.*USD 0\.004/);
+          assert.equal(await save.count(), 0);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          if (!i) await page.click("#language");
+        }
+        assert.ok(performance.now() - began < 4000);
+      }
+    }
+    const alsoChanged = structuredClone(revisedRows);
+    alsoChanged[9].reviews = { confirmed: 2, disputed: 0 };
+    await open(packet(alsoChanged), copy);
+    assert.equal(await copyStatus(), "records");
+    assert.equal(await usageRows.count(), 0);
+    await open(source, copy);
+    assert.equal(await copyStatus(), "matched");
+    assert.equal(await usageRows.count(), 0);
     const changed = structuredClone(swapped);
     changed[3].reviews = { confirmed: 2, disputed: 0 };
     await open(packet(changed), copy);

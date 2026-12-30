@@ -1803,6 +1803,14 @@ Feature: Finding work and keeping commitments without a lead
     And a later automatic delivery cannot replace the owner's explicit dispute
 
   @ES-09 @ES-20
+  Scenario: A different usage match cannot inherit an earlier review
+    Given the reviewer has a copy with an estimate for four matched requests
+    When the original packet has only three matches or a corrected price
+    Then the first differing row shows separate usage and prices in either file order
+    And the previous review cannot attest to a changed packet
+    And the corrected original requires a new review
+
+  @ES-09 @ES-20
   Scenario: A reviewer has only a packet with missing prices
     Given a delivered draft and a stopped check have no recorded price
     And the delivery also has a disputed receipt

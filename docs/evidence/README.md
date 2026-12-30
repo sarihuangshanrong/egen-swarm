@@ -998,6 +998,27 @@ They do not establish independent operation or the reliability
 of every future archive. The failed b3d8a18 attempt did not
 reach rollback. The corrected revision supersedes that test.
 
+### Can the reviewer see what changed after a usage lookup?
+
+[Protocol](../product/evaluation.md#does-a-corrected-price-inherit-the-previous-review) ·
+[Offline check](../acceptance.md#recording-a-maintainer-review-offline)
+
+At 0137f9b both browser tests already rejected the previous review
+on a packet with changed usage. Two preparation controls passed.
+Both review tests failed to find the two sets of usage and pricing
+beside row ten. In these synthetic files the reviewed copy had
+four of four requests matched and an estimate of USD 0.004. The
+other file had three matches with no price or four at USD 0.006.
+
+After the change the four focused browser cases passed on Node 26
+in 11.49 s. An additional Node 22 repeat including both CLI
+mismatches passed in 11.91 s. The original and reviewed labels
+stayed with their files in either order. A change to feedback as
+well as pricing kept the generic row warning. The corrected
+packet alone had no selections, and missing prices precluded
+review. No live usage, bill or verified delivery was added.
+The examples cannot establish operator identity or actual cost.
+
 ### Which rows are missing a price?
 
 [Protocol](../product/evaluation.md#which-rows-prevent-a-price-comparison) ·
