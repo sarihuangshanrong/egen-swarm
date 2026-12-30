@@ -1786,6 +1786,14 @@ Feature: Finding work and keeping commitments without a lead
     And duplicate exports do not add attempts
     And neither record counts as a completed delivery
 
+  @ES-09 @ES-20
+  Scenario: An owner requests a language change during manual receipt verification
+    Given the owner has a delayed final receipt and the requester has accepted the draft
+    When the owner switches languages before verification finishes
+    Then a rejected receipt leaves a translated warning and an empty field
+    And a matching receipt opens the accepted draft in the requested language
+    And the requester sees no new review until the owner explicitly responds
+
   @ES-07 @ES-09 @ES-20
   Scenario: An owner changes language while a final receipt is delayed
     Given a requester can accept a draft and one owner is entering a receipt

@@ -1904,12 +1904,17 @@ async function verifyOutcome(raw: string, manualInput?: HTMLTextAreaElement) {
   if (readingReceipt) byId("acceptedOutcome").focus();
 }
 
+function invalidReceipt(help: HTMLElement) {
+  add(help, "p", say("Receipt not verified. Check the member, original signing tab and complete receipt.",
+    "回执未通过核验。请核对成员、原签署标签页和完整回执。"), "invalidFinal").setAttribute("role", "alert");
+}
 function delayedReceipt(parent: HTMLElement) {
   const help = add(parent, "details", "", "receiptRecovery");
   add(help, "summary", say("Final receipt missing?", "未收到最终回执？"), "receiptHelp");
   add(help, "p", say("Ask the requester for your private receipt. A valid receipt switches this review to manual delivery. You decide whether to sign.",
     "请向请求人索取你的私密回执。核验成功后，本次复核改为手动传码。是否签署由你决定。"));
   const input = field(help, "finalCode", say("Final receipt for ", "最终回执 · ") + name);
+  input.oninput = () => help.querySelector("#invalidFinal")?.remove();
   const verify = add(help, "button", say("Verify receipt", "核验回执"), "verifyFinal");
   verify.className = "secondary";
   // A bad paste must never interrupt a local decision or act as a check
@@ -1923,10 +1928,12 @@ function delayedReceipt(parent: HTMLElement) {
     try { await verifyOutcome(raw, input); }
     catch {
       if (!input.isConnected) return;
-      add(help, "p", say("Receipt not verified. Check the member, original signing tab and complete receipt.",
-        "回执未通过核验。请核对成员、原签署标签页和完整回执。"), "invalidFinal").setAttribute("role", "alert");
+      invalidReceipt(help);
       input.focus();
-    } finally { verify.disabled = false; }
+    } finally {
+      verify.disabled = false;
+      if (verify.hasAttribute("data-switch-language") && (input.isConnected || accepted)) changeLanguage();
+    }
   };
 }
 async function reviewOutcome(verdict: Verdict) {
@@ -2415,8 +2422,17 @@ function render() {
   else if (signer) signedCheckHeader();
   validWindow();
 }
-byId("language").onclick = () => {
+function changeLanguage() {
   if (busy) return;
+  // Replacing the input during verification would invalidate its result.
+  // Keep only the requested toggle on this particular verification button.
+  const verifying = main.querySelector("#verifyFinal:disabled");
+  if (verifying) {
+    verifying.toggleAttribute("data-switch-language");
+    return;
+  }
+  const rejected = !!byId("invalidFinal");
+  const focus = document.activeElement?.id;
   const recovering = main.querySelector("#missingStopReceipt[open], #receiptRecovery[open]")?.id;
   const fields = [...main.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea:not([readonly])")];
   zh = !zh;
@@ -2431,7 +2447,10 @@ byId("language").onclick = () => {
       dest.dispatchEvent(new Event("change"));
     } else if (dest instanceof HTMLTextAreaElement) restoreEdit(field, dest);
   }
+  if (rejected && recovery instanceof HTMLDetailsElement && recovery.id === "receiptRecovery") invalidReceipt(recovery);
+  if (focus === "acceptedOutcome" || focus === "finalCode") byId(focus)?.focus();
   if (document.body.classList.contains("pairing")) updateKeys();
-};
+}
+byId("language").onclick = changeLanguage;
 render();
 if (checkClient) void checkInstallation().then(render);

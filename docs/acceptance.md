@@ -879,7 +879,9 @@ decisions per room. Retain every result, including refusals and stops.
    final receipt for that member and select **Verify receipt**.
    If you switch languages while entering it, the panel stays open
    and keeps the text and selection in that tab. Switching languages
-   cannot verify the receipt or sign a review.
+   cannot verify the receipt or sign a review. A language change
+   requested during verification takes effect when the result arrives.
+   A rejected code leaves a translated warning until the next edit.
    Check the host signature status and read v2 before deciding whether
    to sign. A verified manual receipt disconnects that member's folder.
    Return the signed review privately to **Verify review**. A rejected

@@ -2635,6 +2635,30 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     };
     const expiry = devices.find(r => r.exercise?.expiredCheck)!;
     const stopped = devices.find(r => r.withdrawals)!;
+    const [earlier, later] = JSON.parse(readFileSync("web/claim-boundary.json", "utf8"));
+    delete earlier.checkClaim;
+    for (const ordered of [[earlier, later], [later, earlier]]) {
+      await set(ordered);
+      await page.locator(".fileBasis summary").press("Enter");
+      const files = page.locator(".fileBasis .filePair>div");
+      for (let i = 0; i < 2; i++) {
+        for (const [index, record] of ordered.entries()) {
+          const side = files.nth(index);
+          await side.locator(".blocked").waitFor({ timeout: 5000 });
+          const prior = record === earlier;
+          const claim = side.locator('[data-step="claim"]');
+          assert.equal(await claim.count(), prior ? 0 : 1);
+          if (!prior) assert.equal(await claim.getAttribute("data-member"), "Mira");
+          const text = await side.innerText();
+          assert.match(text, /run\/42/);
+          assert.doesNotMatch(text, /run\/43|无人认领|No one claimed/);
+          assert.equal(/volunteer is not identified|未注明认领人/.test(text), prior);
+          assert.equal(/Check delivery|核对回复是否送达/.test(text), prior);
+          assert.equal(/fresh consent|重新授权/.test(text), !prior);
+        }
+        await page.click("#language");
+      }
+    }
     const pair = [expiry, stopped];
     assert.deepEqual(ownerField(pair).summary.repeated, []);
     await set(pair);

@@ -142,22 +142,38 @@ export function delayedOutcome(delayWriter: boolean, reverse: boolean) {
     const openMs = Math.ceil(performance.now() - start);
     assert.ok(openMs <= 3000);
     assert.ok(await signer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const verify = async (value: string) => {
+    const verify = async (value: string, changeLanguage = false) => {
       await signer.fill("#finalCode", value);
-      await signer.locator("#verifyFinal").press("Enter");
+      assert.equal(await signer.locator("#invalidFinal").count(), 0);
+      if (!changeLanguage) return signer.locator("#verifyFinal").press("Enter");
+      // Request the change in the same task as the click, before the browser
+      // can report the result. Use the real verifier for both outcomes.
+      const prior = await signer.evaluate(() => {
+        const language = document.documentElement.lang;
+        document.getElementById("verifyFinal")!.click();
+        document.getElementById("language")!.click();
+        return language;
+      });
+      await signer.waitForFunction(old => document.documentElement.lang !== old, prior, { timeout: 3000 });
     };
     for (const invalid of [receipts.get(other)!, code.slice(0, -1), check]) {
-      await verify(invalid);
+      await verify(invalid, delayWriter && invalid === receipts.get(other));
       await signer.waitForSelector("#invalidFinal", { timeout: 3000 });
+      const zh = await signer.getAttribute("html", "lang") === "zh";
+      assert.match(await signer.innerText("#invalidFinal"), zh ? /回执未通过核验/ : /Receipt not verified/);
+      assert.equal(reviews(), 1);
       assert.ok(await signer.isVisible("#folderStatus"));
       assert.ok(await signer.isHidden("#acceptedOutcome") && await signer.isHidden("#allow"));
       assert.ok(!await signer.inputValue("#finalCode"));
       if (signed) assert.ok(await signer.inputValue("#output") === signed);
     }
     const at = performance.now();
-    await verify(code);
+    await verify(code, true);
     await signer.waitForSelector("#acceptedOutcome:focus", { timeout: 3000 });
     const verifyMs = Math.ceil(performance.now() - at);
+    assert.equal(await signer.locator("#invalidFinal,#finalCode").count(), 0);
+    assert.match(await signer.innerText("#acceptedOutcome"), await signer.getAttribute("html", "lang") === "zh"
+      ? /已核验主机签名/ : /Host signature verified/);
     assert.ok(verifyMs <= 3000);
     await signer.keyboard.press("Enter");
     assert.ok(await signer.isHidden("#signedReview") && await signer.isHidden("#folderStatus"));

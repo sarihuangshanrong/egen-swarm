@@ -21,7 +21,9 @@ measurement and local continuity scenarios. It establishes no learning advantage
   in a saved file now prompts you to check delivery before requesting
   another signature. If a [final receipt is delayed](evidence/README.md#can-a-waiting-owner-change-language-while-entering-a-receipt),
   changing language while typing keeps the panel open and preserves
-  the selection in the original signing tab.
+  the selection in the original signing tab. If verification has
+  started, the result appears in the requested language without
+  a second submission.
 
 - When a [saved set fails verification](evidence/README.md#which-row-in-the-set-failed-verification),
   the offline reader can point to the original row or flag the totals,

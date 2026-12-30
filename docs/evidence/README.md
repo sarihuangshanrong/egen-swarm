@@ -954,6 +954,21 @@ includes automated signing and excludes final usage lookup.
 The disposable signers and requester do not establish independent
 ownership or a first-time reader's understanding.
 
+### Can a second file change who gets credit?
+
+[Protocol](../product/evaluation.md#can-one-file-supply-a-volunteer-for-another) ·
+[Scripted snapshots](../../web/claim-boundary.json)
+
+Both comparison tests passed with each file first and in both
+languages. The pending file with omitted history kept delivery
+advice without a name. Only the stopped file named Mira as
+the volunteer and required fresh consent. Each side retained
+run/42. There was one original check, no retest and no verified
+delivery. These synthetic comparisons used no inference. The
+English and Chinese packet exercises including these checks
+took 881 and 726 ms. All twelve focused cases passed in 22.22 s.
+The user still has to establish which files share a room.
+
 ### Does a missing claim mean nobody volunteered?
 
 [Protocol](../product/evaluation.md#can-an-older-file-identify-who-volunteered) ·
@@ -10526,6 +10541,33 @@ known scenario and step for the signing file. All six checks passed
 on each runtime. On Node 22 the sixteen signing outcomes passed
 together in an isolated run lasting 36,554 ms. The earlier failure
 still has no known cause.
+
+### Does a receipt result survive a language change?
+
+[Protocol](../product/evaluation.md#can-a-language-change-swallow-a-receipt-result) ·
+[Device checks](../../test/e2e/fixtures/device-pages.ts)
+
+At 070eebb all four scripted rooms failed the same-task language
+change in 49.21 s. In both orders the writer lost the error for
+the other owner's receipt and the checker failed to open the
+accepted draft. Each room had already launched both browser
+checks. The view change detached the input while verification
+was still running. No completed two-owner review was observed.
+
+The tab now defers the requested language change until that
+particular verification finishes. It keeps a toggle on the
+button and retains no copy of the submitted code. All four
+repeats passed in 34.71 s. The matching receipts opened the
+draft in 8–27 ms, with rejection messages in the selected
+language. Four locally verified outcomes kept one confirmation
+and one dispute each, with eight launches, no missing checks
+and sixteen scripted choices. Fixture cost was USD 0 per
+verified delivery. These runs used one Mac and no paid models.
+
+A repeat on Node 22.19.0 also checked that editing a replacement
+code clears the previous warning. All four rooms passed in 35.81 s.
+The matching receipt took 11–18 ms. All four deliveries retained
+both checks and both reviews at the same zero fixture price.
 
 ### Can a waiting owner change language while entering a receipt?
 

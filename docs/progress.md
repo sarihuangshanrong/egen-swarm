@@ -1931,7 +1931,11 @@ Retest [All ten offline cases](evidence/README.md#does-a-missing-claim-mean-nobo
 
 Gap The original room may contain more evidence than a download. The saved view cannot establish who signed or how a new reader interpreted the missing name.
 
-Next Verify the same distinction when a requester compares two files from one room and changes their order. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Retest [Both file orders](evidence/README.md#can-a-second-file-change-who-gets-credit) in both languages kept the later volunteer separate from an earlier unnamed claim.
+
+Gap A reviewer may not know that two files repeat the same launch. Record order and timestamps alone cannot establish room identity.
+
+Next Verify that cost and launch totals remain interpretable when the first and last saves of a room appear together. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -2229,4 +2233,12 @@ Retest [Four scripted rooms](evidence/README.md#can-a-waiting-owner-change-langu
 
 Gap These isolated profiles still share one machine. Neither a human decision nor independent operation was measured.
 
-Next Check whether switching languages during manual receipt verification can leave the requester or waiting owner with stale feedback. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed Changing language while a receipt was being checked detached its input. In both orders the waiting writer lost the warning and the checker lost the verified draft.
+
+Decision Defer the language switch until the current verification finishes. Keep the warning in the selected language until the owner edits the field.
+
+Retest [All four delayed receipts](evidence/README.md#does-a-receipt-result-survive-a-language-change) opened the correct draft after an explicit submission and retained both owners' reviews.
+
+Gap The scripted profiles cannot establish independent operator behavior. No full archive rehearsal covers this change yet.
+
+Next Rehearse the revised owner and offline reader views from clean archives on both supported runtimes. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

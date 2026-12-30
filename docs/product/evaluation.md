@@ -5886,6 +5886,32 @@ must not cross over. Keep the existing five-second reporter,
 90-second signing and five-minute archive limits. Repeat the
 isolated test and both archive runs, including rollback on success.
 
+### Can both clean archives recover delayed reviews?
+
+Compare the previous matrix at 17221dd with the revision that
+adds translated verdicts and missing-claim handling. From one
+committed source run sequential offline rehearsals on Node
+22.19.0 and 26.15.0 on this Mac. Retain every failed attempt.
+Require identical archives, eleven matching reader pages, 570
+offline, 41 CLI and 126 browser passes plus four prior-host
+rollback passes on each runtime. Keep the 300 s limit per
+stage and the earlier three browser workers. Stop on a missed
+review, lost dispute or repeated launch. No live model calls
+or external publishing.
+
+### Can a language change swallow a receipt result?
+
+At 070eebb start manual verification and request another language
+in the same browser task, before the asynchronous result can
+arrive. In the four scripted delayed-receipt rooms, use the wrong
+owner's receipt first for writers and the usual invalid controls
+for checkers. Race the matching receipt for both. Require translated
+feedback, a cleared input after rejection, a focused accepted
+draft on success, exactly two explicit reviews and no repeat
+launch. Keep the original three-second recovery and 65-second room
+limits. Use both orders, without intercepting verification or
+sending data outside the scripted browser profiles.
+
 ### Does changing language close an unfinished receipt?
 
 Use the four delayed final receipts at ba7c84e. Once the requester
@@ -5955,6 +5981,18 @@ Reject unknown, conflicting or extended labels and suppress private
 details. Preserve the previous failure as unresolved. Require two
 actual checks per recovered room and zero after withdrawal. Use
 synthetic rooms with no model calls or private client state.
+
+### Can one file supply a volunteer for another?
+
+Compare two scripted saves from the same room at 070eebb.
+Remove claim history only from the earlier pending file.
+Keep Mira's recorded volunteer credit in the stopped copy.
+Inspect both file orders and languages with the comparison open.
+At 320 and 1,280 pixels allow five seconds per transition.
+Fail on a lost result, transferred credit, stale delivery advice
+or a claim that nobody volunteered. Each save must retain the
+first check and no retest. Do not count two deliveries or
+estimate owner costs from these synthetic files.
 
 ### Can an older file identify who volunteered?
 
