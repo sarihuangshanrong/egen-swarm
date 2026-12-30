@@ -5917,6 +5917,19 @@ homes, offline dependencies and previous host rollback. Require all
 acceptance tests, including the two new direct opens. Compare each
 successful export with Git. Record failures and all retries.
 
+### Do all browser checks fit the existing time budget?
+
+At f699b47 Node 22 exceeded 300 seconds during browser acceptance.
+The previous working tree finished in 282,253 ms on Node 26. In that
+run the desk and stopped-device tests took about 224 seconds together.
+Separate the five requester review and replay cases from the remaining
+desk tests to let another worker start the stopped rooms sooner.
+Compare all test bodies with the previous revision, keep three browser
+workers and retain all per-case deadlines. Require all 126 browser
+cases, the offline and CLI suites and rollback checks in both clean
+exports. Keep the original five-minute limit per phase. Record each
+failure and do not infer a unique cause from a change in wall time.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

@@ -379,7 +379,7 @@ no model account or external service.
 | --- | --- | --- |
 | `npm run check` | TypeScript, unit and integration tests, documentation and CLI | Types and examples agree with the repository structure. Protocol, permission, memory and process assertions pass. |
 | `npm run test:e2e` | [CLI subprocesses](../test/e2e/cli.test.ts), [recovery](../test/e2e/recovery.test.ts) and [member channels](../test/e2e/channel.test.ts) | Each of six cases runs with two delivery orders and two decision paths. Approval, malformed commands, process interruptions and separate local clients run independently. |
-| `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence offline. Run the [local desk](#connecting-an-agent-from-the-local-desk) with loopback connections on desktop and mobile layouts. |
+| `npm run test:browser` | [Offline browser](../test/e2e/browser.test.ts) | Build twelve public timelines. Test both orders, navigation and evidence offline. Run the [local desk](#connecting-an-agent-from-the-local-desk) with loopback connections on desktop and mobile layouts. Check the [cache and public replays](../test/e2e/replay.test.ts) in a separate worker. |
 | `npm run accept` | Entire offline suite | All of the above exit successfully. A missing browser is a failure. |
 
 After a linked view changes, the page checks for new folder messages

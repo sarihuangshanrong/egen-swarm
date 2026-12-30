@@ -10467,6 +10467,33 @@ Mira respectively, without including the error text. These injected
 failures did not measure delivery or inference. They cannot identify
 the cause of the earlier archive failure.
 
+### Can a clean export open the guided collaboration?
+
+[Archive protocol](../product/evaluation.md#do-both-exports-include-the-direct-collaboration-pages) ·
+[Browser scheduling](../product/evaluation.md#do-all-browser-checks-fit-the-existing-time-budget)
+
+At `f699b47ab77ba58a429ae39392094d5e1995beb2` Node 22.19.0 exceeded
+the 300-second acceptance limit during the browser suite. The
+verifier reported the stopped-device file without identifying a
+single scenario. Rollback did not run. Node 26.15.0 passed on its
+first attempt. Offline installation took 1,703 ms, acceptance
+288,654 ms and rollback 400 ms. It passed 570 offline, 41 CLI,
+126 browser and four previous-host checks.
+
+The 505-file archive matched an independent Git export with SHA-256
+`0e143e78778deee342c09c0460a78b49a056c088697bb02a891f7dfcbbff20d2`.
+A second offline installation from that archive generated all eleven
+pages byte for byte, including the two direct collaboration pages.
+
+In the earlier 282,253 ms working-tree run the desk tests took
+50.2 seconds and stopped-device cases took 173.5 seconds. The latter
+started after the desk tests. Moving the offline cache review and
+four public replay cases to their own file kept the same three-worker
+limit. All 38 top-level non-import statements across the browser suite
+matched the earlier revision exactly after sorting. The five moved
+cases passed separately in 17,351 ms. Their duration alone cannot
+establish the effect on the full suite.
+
 ### Did both runtimes finish the signing rehearsal?
 
 On 2026-12-29 UTC we ran `npm run verify:archive` sequentially on

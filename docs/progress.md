@@ -2169,4 +2169,12 @@ Retest [Three injected failures](evidence/README.md#which-device-was-waiting-whe
 
 Gap The original interruption remains unexplained. The archive matrix covers 073b05f. The narrower checkpoints were exercised separately.
 
+Observed The first Node 22 archive at f699b47 timed out during browser acceptance. The stopped-device test entry point was visible but the individual interruption was unknown.
+
+Decision Separate the five independent cache and replay cases from the other desk tests. Keep all statements, time limits and three browser workers.
+
+Retest [The five moved checks](evidence/README.md#can-a-clean-export-open-the-guided-collaboration) passed alone. Node 26 on the earlier layout reproduced all eleven reader files and passed 737 acceptance and four rollback checks.
+
+Gap The cause of the interrupted stopped room remains unknown. Test the revised schedule from both clean exports.
+
 Next Check for a delayed receipt while the requester already sees the acceptance control. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
