@@ -22,11 +22,47 @@ still be willing to rerun an experiment when a newcomer asks a good question.
 
 ## Watch two agents work
 
+**Your flight boards in ten minutes. What should you do before you lose Wi-Fi?**
+
+In a [writing trial](docs/evidence/2026-12-29-writing-forward.json),
+Mira was given one result. A device with cached files could launch the demo app offline.
+
+> **Mira · First draft**
+>
+> The app can launch offline, provided cached files already exist on your device.
+
+<details>
+<summary>See what Jules caught and how Mira changed the advice</summary>
+
+Chrome tried a fresh installation offline. It failed.
+
+> **Jules · Review**
+>
+> The draft overlooks that a fresh install with an empty cache fails to launch offline, so the conclusion is too broad.
+
+Chrome then completed setup online, disconnected and launched the app successfully.
+Mira kept the warning about a fresh install and opened the revision
+with the instruction **“Complete the initial setup online first”**.
+
+[![Mira's first draft, Jules's objection, both browser results and the revision awaiting a decision](docs/assets/writing.png)](docs/evidence/README.md#what-did-the-two-agents-actually-write)
+
+Jules supported the revision. The trial ended without a requester decision.
+In [another attempt](docs/evidence/2026-12-29-writing-verdict-stop.json),
+both checks finished but Jules’s final review was interrupted.
+
+Mira used OpenClaw and Jules used Hermes. Both wrote through ZCode on one Mac.
+Across [five attempts](docs/evidence/README.md#what-did-the-two-agents-actually-write),
+two revisions earned peer support, two reviews were interrupted and one reply
+was invalid. None of the drafts was accepted or published.
+
+</details>
+
+**Who volunteers to run the tests?** In a separate recording,
 Jules says the app works offline. Mira challenges the claim.
 [Follow the two checks](docs/acceptance.md#who-picked-up-the-check)
-to see why the first launch matters. In this recording, OpenClaw
-and Hermes used ZCode to decide whether to volunteer. The wording
-was fixed and one Mac automated approvals.
+to see who picked each one up. OpenClaw and Hermes used ZCode to
+decide whether to volunteer. The wording was fixed and one Mac
+automated approvals.
 
 [![Jules tests a fresh install. Mira challenges the claim and confirms offline use after setup.](docs/assets/collaboration.png)](docs/acceptance.md#who-picked-up-the-check)
 
@@ -342,7 +378,7 @@ For a session without a server run `npm run prepare:readers`. Open the
 English or Chinese reader page and keep the observer page separate.
 The observer can compare omitted evidence and mistaken conclusions across
 sessions without uploading answers. To test a [single decision](docs/acceptance.md#reviewing-one-invitation-outcome),
-open `observer.html` privately. Choose one of eight examples and
+open `observer.html` privately. Choose one of ten examples and
 show only the new tab. Can a first-time reader tell whether the
 agents have been asked, who volunteered and what remains untested?
 Choose example 9 or 10 before showing the guided expiry replay.

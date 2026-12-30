@@ -11,6 +11,7 @@ do not encode authority, role or reputation.
 | [README banner](banner.png) | A wide introduction with the project name and tagline. Use the square mark for narrow crops. |
 | [Platform diagram](architecture.svg) | Editable SVG showing the public and private sides of coordination. Keep it aligned with the [implementation](../architecture/platform.md). |
 | [Requester activity](check-activity.png) | Browser capture of the requester panel during the scripted after-setup check. Capture `#main` during the forward manual activity test at a 1280 × 844 viewport. |
+| [Original replies](writing.png) | Open `collaboration-en.html` offline at 1280 × 960 and select **What they wrote**. Capture `#story` with Mira as the first writer. |
 | [Collaboration replay](collaboration.png) | Run `npm run prepare:readers` and open `collaboration-en.html` offline at 1280 × 1024. Capture `#story` on the initial two-client recording. |
 | [Replay preview](replay.png) | Browser capture of the latest baseline event, using the offline build at a 1250 × 876 viewport. |
 
