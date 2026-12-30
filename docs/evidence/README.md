@@ -998,6 +998,47 @@ They do not establish independent operation or the reliability
 of every future archive. The failed b3d8a18 attempt did not
 reach rollback. The corrected revision supersedes that test.
 
+### Which rows are missing a price?
+
+[Protocol](../product/evaluation.md#which-rows-prevent-a-price-comparison) ·
+[Review instructions](../acceptance.md#recording-a-maintainer-review-offline)
+
+At 6f0c116 two packet preparation tests passed. Both offline
+review tests failed because the panel listed missing prices
+without showing the unknown total and affected rows. The first
+implementation failed type checking after moving the dispute
+list. Restoring the separate confirmation checklist fixed that
+error. All four browser cases passed in 10.55 s on Node 26.
+
+Two synthetic rows had only three of four requests matched.
+One was a disputed delivery and one was a stopped attempt.
+The viewer identified positions 1 and 8 in the original set,
+then 3 and 10 in reverse order. It showed each record once,
+kept the open details on a language change and cleared them
+on replacement. The panel offered no attestation or download
+while a price was missing. The wider tests each explicitly
+downloaded two eligible control reviews. There were no network
+requests. The ten-row controls were synthetic, with no new
+deliveries or charges. Neither total cost nor cost per delivery
+could be established for the incomplete set.
+
+In a [device control](../product/evaluation.md#does-an-undisclosed-device-count-look-like-zero-requests)
+the eighth row withheld request counts and prices. Both pages
+showed undisclosed usage without a zero or fabricated match rate.
+The USD 0.004 simulated estimate remained in its separate group.
+All four focused cases passed again in 10.57 s. The combined
+total remained unknown and the review stayed unavailable.
+
+On Node 26 the first full working-copy acceptance run took
+316.92 s. It passed 736 cases and cancelled the 320-pixel
+public replay at its 30 s test limit. No narrower step was
+reported. The isolated desktop and phone tests passed in
+5.31 and 1.36 s with zero model calls. Without a code or
+deadline change, the second full run passed 737 tests in
+271.82 s, including the phone replay in 1.67 s. The cause
+remains unknown. The two-runtime archive matrix covers the
+preceding reader at 4db8059.
+
 ### Can two snapshots look like two launches?
 
 [Protocol](../product/evaluation.md#can-two-saves-double-the-apparent-cost-of-one-check)

@@ -5992,6 +5992,29 @@ details. Preserve the previous failure as unresolved. Require two
 actual checks per recovered room and zero after withdrawal. Use
 synthetic rooms with no model calls or private client state.
 
+### Does an undisclosed device count look like zero requests?
+
+Use the ten-row control with one USD 0.004 simulated gateway
+estimate plus an unpriced device row in the stopped group.
+The device withholds its request count. Require its original
+position, unknown total and an explicit undisclosed count
+alongside the separate estimate. Reject any zero-call claim,
+invented match rate or active review control. Check both
+languages offline under the four-second interaction limit.
+
+### Which rows prevent a price comparison?
+
+At 6f0c116 import a packet with no original files. Interleave
+unpriced delivered and stopped attempts with priced rows. Give
+the delivery an unresolved dispute and match only three of four
+synthetic requests. Reverse the order. At 320 and 1,280 pixels
+in Chinese and English require the missing total and original
+row positions directly in the review. Inspect each attempt,
+switch language, then replace the packet. Fail on a guessed
+charge, lost dispute, repeated issue, stale row, editable review,
+network transfer or automatic download. Allow four seconds per
+interaction. These are simulated price records.
+
 ### Can two saves double the apparent cost of one check?
 
 Use the [two claim saves](../../web/claim-boundary.json) at

@@ -25,6 +25,11 @@ measurement and local continuity scenarios. It establishes no learning advantage
   started, the result appears in the requested language without
   a second submission.
 
+- The offline reviewer [identifies missing prices](evidence/README.md#which-rows-are-missing-a-price)
+  by the original row number. Open the row to inspect usage and
+  any disputed receipt. A missing price keeps the total unknown
+  and prevents recording a review.
+
 - When a [saved set fails verification](evidence/README.md#which-row-in-the-set-failed-verification),
   the offline reader can point to the original row or flag the totals,
   record order or owner review. Check the original downloads before
@@ -297,7 +302,9 @@ Each row used a fresh source export, temporary home and locked offline
 dependencies. The archives contained 507 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
-and the tested revision.
+and the tested revision. The [later packet review](evidence/README.md#which-rows-are-missing-a-price)
+passed local acceptance on attempt two. Its earlier phone replay
+timeout remains unexplained.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |

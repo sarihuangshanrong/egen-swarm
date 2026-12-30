@@ -15,6 +15,7 @@ type CopyStatus = { kind: "matched" } | { kind: "timestamp"; original: string; c
   | { kind: "records"; row: number };
 type Review = ReturnType<typeof compareObservations> & {
   comparison?: { open: boolean; positions: number[] };
+  openIssues?: Set<number>;
   copyStatus?: CopyStatus; batch?: ExportSet; assessment?: Assessment; rows: Report["trials"][]; kind: Input; count: number };
 
 // Parsed JSON only. Compare every own field, including unexpected ones,
@@ -189,7 +190,7 @@ function showRecord(content: HTMLElement, trial: Trial) {
   const price = pricing === "fixture" || pricing === "device-fixture" ? tr("Simulated ", "模拟 ")
     : pricing === "gateway-estimate" ? tr("Estimate ", "预估 ")
     : pricing === "rules" ? tr("Rules ", "规则 ") : tr("Owner cost ", "所有者费用 ");
-  append(content, "p", usageLine(usageEvidence(trial)) + " · " + price + amount(usd));
+  append(content, "p", usageLine(usageEvidence(trial)) + " · " + price + amount(usd), "usage");
   explain(content, trial);
   const stop = content.querySelector(".blocked");
   if (stop) content.prepend(stop);
@@ -360,17 +361,33 @@ function showAssessment(assessment: Assessment, review: Review) {
       "上方的对照数只计算各配置共有的场景。这里复核的是整份汇总。"));
   panel.append(basis);
   if (packet.trials.length > 1) compareRecords(panel, review, packet.trials);
-  const disputes = packet.trials.flatMap((row, index) => row.reviews?.disputed ? [{ row, index }] : []);
-  for (const { row, index } of disputes) {
-    const detail = append(panel, "details", "", "disputeRow");
+  if (!checks.priced) append(panel, "strong", tr(
+    "Total unknown. Check each missing price privately with the owners.",
+    "总费用未知。请与所有者私下核对以下记录的费用。"), "reviewWarning");
+  const opened = review.openIssues ??= new Set<number>();
+  for (const [index, row] of packet.trials.entries()) {
+    const missing = row.inference.usd === null;
+    const disputed = row.reviews?.disputed ?? 0;
+    if (!missing && !disputed) continue;
+    const detail = append(panel, "details", "", "reviewIssue");
+    detail.classList.toggle("priceGap", missing);
+    detail.classList.toggle("disputeRow", !!disputed);
     const [order, kind] = caseId(row)?.split("/") ?? [];
     const label = kind ? members[orders.indexOf(order!)] + tr(" first", " 先加入") + " · "
       + caseLabels()[conditions.indexOf(kind)] : tr("Outside comparison", "未纳入对照");
     append(detail, "summary", tr("Row ", "原始行号 ") + (index + 1) + " · " + label
-      + tr(" · Disputed receipts ", " · 异议回执 ") + row.reviews!.disputed);
-    detail.ontoggle = () => {
-      if (detail.open && !detail.querySelector(".decision")) explain(detail, row);
+      + (missing ? tr(" · Price missing", " · 费用缺失") : "")
+      + (disputed ? tr(" · Disputed receipts " + disputed, " · 异议回执 " + disputed) : ""));
+    const content = append(detail, "div");
+    detail.open = opened.has(index);
+    const update = () => {
+      if (!detail.isConnected) return;
+      if (!detail.open) return opened.delete(index);
+      opened.add(index);
+      if (!content.childElementCount) showRecord(content, row);
     };
+    detail.ontoggle = update;
+    if (detail.open) update();
   }
   if (assessment.reviewed) {
     append(panel, "p", s.disputed
@@ -413,6 +430,7 @@ function showAssessment(assessment: Assessment, review: Review) {
   item("unrelatedSignerRefused", tr("An unrelated signer rejected the request without acting.", "无关签署端拒绝了请求，没有触发操作。"));
   item("lostReplyChecked", tr("I checked the lost reply and recovery against the original records.", "我已根据原始记录核实回执丢失及恢复过程。"));
   item("noDisclosure", tr("I checked that the exercise disclosed no private data.", "我已确认演练未泄露私人数据。"));
+  const disputes = packet.trials.flatMap((row, index) => row.reviews?.disputed ? [{ row, index }] : []);
   if (!disputes.length) item("none", tr("I checked with both owners that there were no disputes.", "我已与双方确认没有异议。"));
   for (const { row, index } of disputes) item("resolved-" + index, tr("Row " + (index + 1) + " · Both owners confirmed resolution of all disputes (" + row.reviews!.disputed + ").",
     "第 " + (index + 1) + " 行 · 双方已确认 " + row.reviews!.disputed + " 条异议全部解决。"));

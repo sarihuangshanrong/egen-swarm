@@ -390,8 +390,9 @@ body[data-snapshot] .actions{display:none}
 #operatorReview p,#operatorReview li{font-size:14px}
 #operatorReview ul{margin:4px 0 0;padding-left:18px;color:#ccd9ee}
 #operatorReview .reviewWarning{display:block;color:var(--amber);margin-top:10px}
-.disputeRow{margin:12px 0;padding:12px 14px;border-radius:10px;background:#251e2a}
-.disputeRow summary{color:#ffd2a8}
+.reviewIssue{margin:12px 0;padding:12px 14px;border-radius:10px;background:#251e2a}
+.reviewIssue summary{color:#ffd2a8}
+.reviewIssue .usage{margin:12px 0 0;color:#c5dbe6;font-variant-numeric:tabular-nums}
 .operatorChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
 .operatorChecks label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;padding:12px;background:#0a1321;border:1px solid #2d405a;border-radius:10px}
 .operatorChecks input{flex:none;width:18px;height:18px;accent-color:var(--mint);margin:2px 0}

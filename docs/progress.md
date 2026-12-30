@@ -1943,7 +1943,19 @@ Retest [Eight selections](evidence/README.md#can-two-snapshots-look-like-two-lau
 
 Gap A warning cannot establish whether an independent operator will count the original attempt correctly.
 
-Next Check the same totals when a reviewer has only a saved packet with missing prices, without the original room files. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed A recipient working from a packet alone could see the price warning without knowing which original records required checking.
+
+Decision Keep the total unknown. Group each missing price and any disputed receipt under its original row with usage evidence. Require complete prices before recording a review.
+
+Retest [Both orders](evidence/README.md#which-rows-are-missing-a-price) showed both gaps and one dispute. The English and Chinese controls retained open rows on language change.
+
+Gap A missing match establishes neither a bill nor the identity of the payer. The comparison still requires confirmed prices and independent owners.
+
+Retest [The mixed packet](evidence/README.md#which-rows-are-missing-a-price) showed undisclosed device usage on row 8 and a separate simulated estimate. No review was enabled.
+
+Gap The fixture measures displayed usage only. The priced Jev and Pi comparison still needs account access and verified rates.
+
+Next Check that a corrected packet identifying more matched requests cannot carry forward a review from an earlier set. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -2261,4 +2273,14 @@ Retest [Both corrected source exports](evidence/README.md#did-both-clean-archive
 
 Gap The measured revision is 4db8059. These local checks cannot satisfy the independent owner review or the matched live comparison.
 
-Next Check the operator's review path with an incomplete priced packet before using it for a matched comparison. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Retest [The packet-only review](evidence/README.md#which-rows-are-missing-a-price) withheld attestation and identified the missing records in both orders.
+
+Observed The first Node 26 working-copy acceptance run on the updated reader cancelled the phone replay at its 30 s test limit.
+
+Decision Preserve the test deadline. Separate isolated replay checks from the full run and retain the interrupted attempt.
+
+Retest [Both isolated layouts and the unchanged complete suite](evidence/README.md#which-rows-are-missing-a-price) passed. The second full run took 271.82 s.
+
+Gap The timeout remains unexplained. The latest reader postdates the 4db8059 archive matrix. The live owner review is outstanding.
+
+Next Identify the last completed step on a delayed phone replay without retaining page contents. Recheck archive reproducibility after the owner-device pricing controls. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

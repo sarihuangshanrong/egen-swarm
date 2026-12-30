@@ -1802,6 +1802,15 @@ Feature: Finding work and keeping commitments without a lead
     And no review is submitted by the language change
     And a later automatic delivery cannot replace the owner's explicit dispute
 
+  @ES-09 @ES-20
+  Scenario: A reviewer has only a packet with missing prices
+    Given a delivered draft and a stopped check have no recorded price
+    And the delivery also has a disputed receipt
+    When the maintainer opens the packet offline
+    Then the original row positions identify both price gaps
+    And the dispute and its price gap share one record
+    And the total remains unknown and review is unavailable
+
   @ES-05 @ES-09 @ES-14 @ES-20
   Scenario: An older room file omits claim history
     Given both agents were invited and the saved file does not say who volunteered

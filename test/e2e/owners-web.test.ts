@@ -2906,12 +2906,56 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     delete unknown[0].exercise.otherStatusReads;
     const unpriced = structuredClone(rows);
     Object.assign(unpriced[0].inference, { usd: null, matched: 3, usdPerVerifiedDelivery: null });
+    const gaps = panel.locator(".priceGap");
+    const partial = structuredClone(unpriced);
+    partial[0].reviews = { confirmed: 1, disputed: 1 };
+    partial[7].decisions = { ...partial[0].decisions };
+    partial[7].inference = { ...partial[0].inference };
+    for (const [ordered, positions] of [[partial, [1, 8]], [partial.toReversed(), [3, 10]]] as const) {
+      await open(packet(ordered));
+      assert.match(await panel.innerText(), /Total unknown|总费用未知/);
+      assert.equal(await gaps.count(), 2);
+      assert.equal(await panel.locator(".priceGap.disputeRow").count(), 1);
+      assert.equal(await panel.locator(".disputeRow").count(), 1);
+      for (const [i, position] of positions.entries()) {
+        const gap = gaps.nth(i);
+        assert.match(await gap.locator("summary").innerText(), new RegExp("(Row |原始行号 )" + position + " ·"));
+        assert.match(await gap.innerText(), /Price missing|费用缺失/);
+        await gap.locator("summary").press("Enter");
+        await gap.locator(".usage").waitFor();
+        assert.match(await gap.locator(".usage").innerText(), /3\/4/);
+        assert.equal((await gap.innerText()).includes("run/43"), !!ordered[position - 1].verifiedDeliveries);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
+      await page.click("#language");
+      assert.equal(await gaps.locator(".usage").count(), 2);
+      assert.equal(await save.count(), 0);
+      assert.equal(await checks.count(), 0);
+      await page.click("#language");
+    }
+    const device = structuredClone(rows);
+    device[7].devices = { Mira: "zcode", Jules: "zcode" };
+    device[7].decisions = { ...partial[7].decisions };
+    device[7].inference = { attempts: null, matched: 0, pricing: "owner-unknown", usd: null, usdPerVerifiedDelivery: null };
+    await open(packet(device));
+    assert.equal(await gaps.count(), 1);
+    assert.match(await panel.innerText(), /Total unknown|总费用未知/);
+    assert.match(await gaps.innerText(), /Row 8|原始行号 8/);
+    await gaps.locator("summary").press("Enter");
+    const usage = await gaps.locator(".usage").innerText();
+    assert.match(usage, /Device usage undisclosed|设备未提供用量/);
+    assert.doesNotMatch(usage, /0 model requests|模型请求 0|0\/4|USD 0/);
+    assert.match(await page.innerText("#groups"), /USD 0\.004/);
+    assert.equal(await save.count(), 0);
+    assert.equal(await checks.count(), 0);
+    assert.equal(downloads, 0);
     for (const blocked of [rules, packet(local), packet(unknown), packet(unpriced), packet(rows.slice(1))]) {
       await open(blocked);
       assert.match(await panel.innerText(), /Review unavailable|暂不能记录评审/);
       assert.equal(await checks.count(), 0);
       assert.equal(await save.count(), 0);
     }
+    assert.equal(await gaps.count(), 0);
     const comparison = panel.locator(".fileBasis");
     assert.equal(await comparison.count(), 1);
     assert.match(await comparison.innerText(), /9 records|9 条记录/);

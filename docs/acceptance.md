@@ -1483,6 +1483,12 @@ The combined set must cover the ten cases exactly once. The number
 shared by every configuration can be lower. The panel lists barriers
 to recording a review, including automation, missing prices, unknown
 status reads and no local delivery with both installed clients.
+For **Price missing**, open the indicated original row. Compare
+the recorded usage and any matched requests privately with the
+owners. A row may also have a disputed receipt. The packet total
+remains unknown even if a group has a priced subtotal. Keep
+billing exports on the owner's device.
+
 A ready checklist means the records passed these checks. Identity,
 independent setup and the other observations still need human review.
 
