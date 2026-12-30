@@ -1621,6 +1621,7 @@ Compare the following checkpoints with the original public history.
 | Saved point | What a reader should see |
 | --- | --- |
 | Before an initial result | Show a draft only if submitted. A granted or pending check is insufficient evidence of execution. |
+| While awaiting a claimed check | The named agent volunteered. A signature may still be on the owner's device. Check delivery before asking again. If the file records expiry, discard the old code. |
 | After first use fails | The original wording, the initiating agent, the failed launch and any actual peer objection. |
 | During a missing receipt | The dispatch and who started it. Leave the result open. Check the original receipt before repeating an operation. |
 | After a revision | Both observations and the updated sentence. An unaccepted draft stays pending in that file even if later accepted. |

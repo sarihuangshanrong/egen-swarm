@@ -163,6 +163,8 @@ export async function compareExpiredCheck(browser: Pick<Browser, "newPage">, hos
     assert.doesNotMatch(text, /run\/43|v2|An owner withdrew|所有者撤回了授权/);
     assert.match(text, realTime ? /Discard the old code|丢弃旧码/ : /waiting for a signed reply|等待签名回复/);
     if (realTime) assert.match(text, /Retest approval expired.*still open|复测授权已过期.*仍开放/);
+    // A virtual clock changes the host view alone. An actual expiry reaches the export.
+    assert.equal(/Check delivery before asking again|再次请求前请先核对回复是否送达/.test(text), !realTime);
     assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (realTime && process.env.EGEN_SAVE_STOPPED_REVIEW === "1") return readFileSync(path);
   } finally {

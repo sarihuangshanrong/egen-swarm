@@ -2507,6 +2507,39 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await nav.locator("#invites").press("Enter");
     assert.equal(await cases.first().getAttribute("aria-pressed"), "true");
+    const outcomes = (file: string) => JSON.parse(readFileSync(join(import.meta.dirname, "../../", file), "utf8"));
+    const [pending, stopped] = outcomes("web/claim-boundary.json");
+    const [expired] = outcomes("web/expiry-boundary.json");
+    const dispatched = outcomes("docs/evidence/2026-12-29-check-claims.json").trials[3];
+    const saved = page.locator(".savedWork");
+    const delivery = /check delivery before asking again|再次请求前请先核对回复是否送达/i;
+    const replace = async (row: unknown) => {
+      await page.setInputFiles("#files", { name: "private-example.json", mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(row)) });
+      await page.waitForFunction(() => document.querySelector(".savedWork")
+        || /Could not verify|未通过/.test(document.getElementById("message")!.textContent!));
+      assert.equal(await page.locator(".checkTrail").count(), 0);
+      assert.doesNotMatch(await page.innerText("main"), /private-example|approved once|单次授权|run\/43/);
+      assert.ok(await fits());
+    };
+    await replace(pending);
+    for (let i = 0; i < 2; i++) {
+      assert.equal(await saved.locator('[data-step="claim"]').getAttribute("data-member"), "Mira");
+      assert.match(await saved.innerText(), /may already have signed locally|可能已在本机签名/);
+      assert.match(await saved.innerText(), delivery);
+      if (!i) await page.click("#language");
+    }
+    for (const [row, advice] of [[stopped, /fresh consent|重新授权/], [expired, /Discard the old code|丢弃旧码/],
+      [dispatched, /original receipt|原回执/]] as const) {
+      await replace(row);
+      assert.doesNotMatch(await saved.innerText(), delivery);
+      assert.match(await saved.innerText(), advice);
+    }
+    await replace(pending);
+    assert.match(await saved.innerText(), delivery);
+    await replace({});
+    assert.equal(await saved.count(), 0);
+    assert.doesNotMatch(await page.innerText("main"), delivery);
     await open(`reader-${lang}.html`);
     await page.locator(".reader>.primary").waitFor();
     assert.equal(await page.locator("#collaboration:visible,.inviteTabs:visible").count(), 0);

@@ -1911,7 +1911,15 @@ Retest [Ten offline browser cases](evidence/README.md#who-approved-each-recorded
 
 Gap The built-in exercises have a known signing policy. A saved room may have less evidence. No independent owner or first-time reader has assessed the change.
 
-Next Check whether opening a saved room after a guided recording preserves the boundary between a pending claim and proof of launch. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Opening a pending room correctly cleared the guided permissions, but the saved view gave no warning that a signature might already exist.
+
+Decision Name the owner through the public claim and recommend checking delivery before asking again. Use the recorded expiry state.
+
+Retest [Ten offline cases and four scripted approval cases](evidence/README.md#should-the-requester-ask-the-owner-again) passed. Expiry, withdrawal and an unresolved dispatch each showed different next steps.
+
+Gap A saved file cannot confirm delivery after export. Actual operator actions and reader comprehension remain unmeasured.
+
+Next Verify that a fresh export on both supported Node versions reproduces the guided and pending views. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

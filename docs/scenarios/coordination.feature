@@ -1786,6 +1786,15 @@ Feature: Finding work and keeping commitments without a lead
     And duplicate exports do not add attempts
     And neither record counts as a completed delivery
 
+  @ES-07 @ES-09 @ES-20
+  Scenario: Opening a saved claim after a guided exercise
+    Given the requester saw two automatically approved checks in a guided example
+    When the requester opens an unsigned room file awaiting a response
+    Then the reader recommends checking delivery before requesting another signature
+    And the guided example supplies no permission or result for this room
+    When a later file records withdrawal, expiry or dispatch
+    Then the advice reflects only the later file
+
   @ES-05 @ES-07 @ES-09 @ES-20
   Scenario: The requester distinguishes volunteering from approval and dispatch
     Given a guided replay with one confirmed first check

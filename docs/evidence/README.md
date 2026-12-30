@@ -954,6 +954,30 @@ includes automated signing and excludes final usage lookup.
 The disposable signers and requester do not establish independent
 ownership or a first-time reader's understanding.
 
+### Should the requester ask the owner again?
+
+[Protocol](../product/evaluation.md#can-a-requester-tell-whether-to-ask-the-owner-again) ·
+[Saved files](../acceptance.md#saving-one-collaboration)
+
+At 50c861c two offline pages correctly dropped the example's
+permissions on import. Neither showed that the owner might already
+have signed locally. Both focused tests failed on that missing
+advice. The pending snapshot now names the volunteer's owner
+and recommends checking delivery. Switching languages preserves
+the warning. Withdrawal, recorded expiry, an unresolved launch
+and a rejected file removed it.
+
+Ten focused browser cases passed in 20.01 s. Twelve file changes
+across the two standalone pages took 3–21 ms each after the fix,
+compared with 3–22 ms before it. Neither run contacted a server
+or downloaded a file. Four scripted browser cases passed in
+36.74 s in both enrollment orders. Each started first use once,
+left one retest missing and produced zero verified deliveries.
+Advancing only the host tab's clock left the export pending.
+The separate expired file recorded actual expiry. No new model
+requests, owner sessions or charges were needed. Cost per new
+delivery is undefined.
+
 ### Who approved each recorded check?
 
 [Protocol](../product/evaluation.md#who-volunteered-who-allowed-a-check-and-did-the-host-start-it) ·

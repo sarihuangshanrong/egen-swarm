@@ -5942,6 +5942,21 @@ details. Preserve the previous failure as unresolved. Require two
 actual checks per recovered room and zero after withdrawal. Use
 synthetic rooms with no model calls or private client state.
 
+### Can a requester tell whether to ask the owner again?
+
+Open the guided recording, then replace it with a pending
+[claim](../../web/claim-boundary.json) saved in the same room
+before and after withdrawal. Compare an [expired reply](../../web/expiry-boundary.json)
+and a scripted launch with a missing receipt. Test both
+languages at 320 and 1,280 pixels. Before changing the reader,
+check whether the pending file warns that a local signature
+may already exist and directs the requester to verify delivery
+before another request. Do not carry over example permissions,
+a later launch or a second receipt. Fail on stale advice after
+withdrawal, expiry, dispatch or a rejected file. Require no
+outbound requests or downloads and at most five seconds per
+transition. Use only existing synthetic records.
+
 ### Who volunteered, who allowed a check and did the host start it?
 
 Compare the guided invitation, pause and stopped-room views at

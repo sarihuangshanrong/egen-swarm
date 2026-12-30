@@ -584,6 +584,11 @@ function explain(parent: HTMLElement, trial: Trial) {
     append(blocked, "p", tr("Discard the old code. A new check needs fresh approval.",
       "请丢弃旧码。重新检查需要另行授权。"));
   }
+  if (trial.phase === "check" && !trial.exercise?.expiredCheck && trial.checkClaim?.member != null) {
+    const member = members[trial.checkClaim.member]!;
+    append(blocked, "p", tr(member + "’s owner may already have signed locally. Check delivery before asking again.",
+      member + " 的所有者可能已在本机签名。再次请求前请先核对回复是否送达。"));
+  }
   if (trial.phase === "stopped" && trial.withdrawals) append(blocked, "p", withdrawalSummary(trial, tr));
   if (trial.phase === "idle" && trial.draft.challenged && trial.checks.clean.observed
     && !trial.checks.workaround.started && !trial.decisions.failed && !trial.decisions.cancelled) {
