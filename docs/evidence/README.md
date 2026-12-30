@@ -969,6 +969,37 @@ English and Chinese packet exercises including these checks
 took 881 and 726 ms. All twelve focused cases passed in 22.22 s.
 The user still has to establish which files share a room.
 
+### Which browser files were still running at the deadline?
+
+On 2026-12-30 UTC, clean exports of 0cf9d4a exceeded the same
+300 s acceptance limit on macOS 15.2 arm64 with Chrome 159.0.8154.113.
+Whole commands took 307,896 ms on Node 22.19.0 and 308,777 ms on
+Node 26.15.0. Both stopped in the browser suite before rollback.
+Neither reported a specific failed test. No model calls were used.
+
+The first process filter excluded workers that inherited the test
+concurrency flag. Discard its samples. During the Node 26 run,
+sampling the browser runner's direct children every two seconds
+gave the following last observations. Collection began after
+the browser file had exited. Times are elapsed lower bounds for
+the file process. An exit alone cannot establish a passing test.
+
+| File | Last elapsed seconds | Still present in final sample |
+| --- | ---: | --- |
+| desk | 42 | No |
+| owner-folder | 126 | No |
+| owner-device | 221 | No |
+| owner-stopped | 187 | Yes |
+| owners-web | 91 | Yes |
+| replay | 8 | Yes |
+
+The last sample was at 03:29:56 UTC, two seconds before the
+command ended. One detached headless Chrome remained in a
+deleted test export after timeout. It was closed after checking
+its parent, working directory and Playwright launch arguments.
+The profile cannot tell which individual checks finished.
+The [offline comparison](#which-two-rows-changed) ran separately.
+
 ### Which two rows changed?
 
 [Comparison plan](../product/evaluation.md#can-a-requester-find-the-second-change) ·

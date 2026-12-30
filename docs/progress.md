@@ -2357,4 +2357,12 @@ Retest Both clean exports at 3e0831e reached the browser suite and timed out. Th
 
 Gap Neither archive reached rollback. The last passing matrix remains at 4db8059.
 
-Next Identify the longest pending worker and which checks finished before the archive deadline. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed [Both exports at 0cf9d4a](evidence/README.md#which-browser-files-were-still-running-at-the-deadline) timed out in the browser suite. The first filter missed workers carrying the concurrency flag.
+
+Decision Identify the active files by their browser test runner parent.
+
+Retest The final Node 26 sample showed stopped rooms, owner pages and replay still running. Replay had eight seconds of elapsed time. The device file had already occupied a worker for at least 221 seconds.
+
+Gap File timings do not establish which cases passed or whether an unfinished process was closing.
+
+Next Capture completed cases and the last active step per file at the 300-second limit without storing test output or changing deadlines. Check for leftover browsers after timeout. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

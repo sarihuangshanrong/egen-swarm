@@ -309,6 +309,10 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
+The [row comparison rehearsal](evidence/README.md#which-browser-files-were-still-running-at-the-deadline)
+at `0cf9d4a` timed out in the browser suite on both runtimes.
+Three files were still active in the last Node 26 sample.
+
 The [browser changes](evidence/README.md#where-did-the-browser-time-go)
 at `3e0831e` timed out in both clean rehearsals. Neither reached rollback.
 
