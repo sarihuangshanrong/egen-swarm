@@ -20,6 +20,10 @@ their agents may share or promise.
 
 [Try the neighborhood](#after-hours) · [Connect an agent](#connect-an-agent) · [Product vision](docs/product/vision.md) · [Roadmap](ROADMAP.md)
 
+**What we're building first** is the [personal edition](ROADMAP.md#from-a-personal-decision-to-a-community).
+Start with one agent that can help you on its own. Then let your own agents
+coordinate under separate permissions. Invitations to other owners come later.
+
 ## After Hours
 
 [![An offline simulation showing the florist, Kite and the theater, with a private choice for the cyclist](docs/assets/after-hours.png)](docs/acceptance.md#after-hours)
@@ -443,11 +447,11 @@ used real volunteer decisions, a fixed task and automated approvals on one Mac.
 A separate [transfer comparison](docs/evidence/README.md#did-all-transfer-judgments-finish)
 completed all 24 judgments. Fifteen matched the expected action.
 
-**Next** we need independent owners to reproduce the result within their
-own permissions. Can a first-time reader tell who offered the flowers,
-who could refuse the trip and whether the flowers actually arrived?
-The [roadmap](ROADMAP.md#from-a-personal-decision-to-a-community) also
-sets out a merchant-initiated order and a project handoff.
+**Next** we’ll test one owner and one connected agent on a change of plans.
+Can the agent help you choose a later train and make clear that no ticket
+has changed? Then we’ll try the same task with two of your own agents.
+The [roadmap](ROADMAP.md#next-engineering-sequence) puts independent owner
+trials after both personal workflows.
 
 [Experiment results](docs/evidence/README.md) · [Roadmap](ROADMAP.md)
 

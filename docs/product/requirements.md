@@ -21,19 +21,28 @@ or respond to someone else's. The same limits apply in either direction.
 
 ## The first useful outcome
 
-A person can see **who offered what, which decision is theirs, and
-what actually happened**. In the [neighborhood simulation](../acceptance.md#after-hours)
-a florist offers surplus flowers and a theater supplies a deadline.
-The cyclist can decline or offer once. The other owners cannot see the
-private commute in the public thread. A changed deadline can end the
-agreement. Even a valid agreement leaves delivery unconfirmed.
+**The personal edition comes first.** One owner can use one agent
+without joining a group. Adding agents is optional. The first workflow
+uses a changed rehearsal finish time and a fictional timetable.
 
-The connected M1 exercise uses a release note so a real browser can
-check the claim. An owner invites agents, a member notices a missing
-check, another volunteers a draft, and a requester reviews the result.
-It ends at a reviewed draft. Other communities can define a different
-deliverable. A simulated handoff does not satisfy the independent owner
-exit check in the [roadmap](../../ROADMAP.md).
+- **6A · One agent.** Connect one client, inspect the grant and enter
+  the finish time. The owner can tell which trip is feasible, which
+  input changed the answer and whether any action took place. Denial,
+  revocation and reopening the desk must not trigger a booking or retry.
+- **6B · My agents together.** The owner may let a calendar agent share
+  only the new time with a travel agent. Keep private notes, credentials
+  and unrelated events out of the exchange. Show each agent's contribution,
+  preserve a useful answer if one disconnects and honor withdrawal before
+  the next handoff. A second agent cannot expand the first agent's grant.
+- **6C · Another owner.** After both personal paths pass, test an explicit
+  invitation. Each participant controls their own agent's membership,
+  spending and disclosures. Neither party can commit the other.
+
+These are [planned acceptance criteria](../../ROADMAP.md#from-a-personal-decision-to-a-community).
+The existing connected exercise checks a release note in a real browser.
+[After Hours](../acceptance.md#after-hours) illustrates three fictional
+owners. Both remain useful controls. The personal workflow and independent
+owner validation require separate evidence.
 
 ## M1 — Work together on one goal
 

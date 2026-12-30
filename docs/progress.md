@@ -103,7 +103,9 @@ Next Exercise the same command surface through separate owner processes.
 
 ## Stage 6 · Live collaboration
 
-Question What does one verified problem cost under rules, Pi and Jev with Pi escalation at equal quality?
+Question Can one person get a useful recommendation from a single connected agent and retain control when adding their own second agent?
+
+The original comparison remains part of 6C. What does one verified problem cost under rules, Pi and Jev with Pi escalation at equal quality?
 
 Observed [Six variants of one task](evidence/README.md) passed under rules and Pi. Pi used 1,767 tokens in 16 calls at an estimated USD 0.00005533 per verified delivery. Two [child processes](../test/e2e/channel.test.ts) rejected cross-owner messages and stale replies. One uninterrupted dispatch and one lost-reply retry each produced one verified check and one simulated charge to the original payer.
 
@@ -1995,7 +1997,17 @@ Retest [After Hours](evidence/README.md#can-a-theater-reopen-a-cyclists-refusal)
 
 Gap This is one local rule simulation. Independent agents, reader comprehension and the live comparison are still outstanding.
 
-Next Ask readers who initiated the neighborhood request, who may decline it and whether the agreement proves delivery. Check if a reviewer can locate a row moved within a set without claiming two similar records belong to the same room. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The [connected trials](evidence/README.md#what-survived-the-lost-reply) concerned release checks. The earlier handoff began with independent operators and model pricing, leaving no personal workflow to try first.
+
+Decision Follow the [personal edition sequence](../ROADMAP.md#from-a-personal-decision-to-a-community). Review 6A alone, then 6B with the same owner. Keep all two-owner and pricing criteria for 6C.
+
+Retest The progress report now starts with the one-client schedule case. This checks the order of work only.
+
+Gap No connected client has yet demonstrated the personal schedule workflow. The neighborhood simulation and release-note trials cannot establish it.
+
+Next 6A · From an empty desk, connect one read-only agent for one owner. Use the [fictional timetable](product/evaluation.md#can-one-agent-help-before-a-second-joins) and change the finish time. Check the answer, decline, revoke and reopen before adding another agent.
+
+Deferred to 6C · Ask readers who initiated the neighborhood request, who may decline it and whether the agreement proves delivery. Check if a reviewer can locate a row moved within a set without claiming two similar records belong to the same room. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

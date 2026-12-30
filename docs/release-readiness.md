@@ -1,8 +1,10 @@
 # Egen Swarm release readiness
 
 **Unreleased · 0.1.0-dev**. The current deliverable is a local research
-prototype. The [roadmap](../ROADMAP.md) still requires independent
-collaboration and a priced live comparison before a release decision.
+prototype. The [personal edition](../ROADMAP.md#from-a-personal-decision-to-a-community)
+is the next product milestone. Review one owner's single-agent and
+multi-agent workflows before starting invited collaboration. The full
+release still requires independent owners and a priced live comparison.
 The [continuity review](continuity-review.md) covers a complete transfer
 measurement and local continuity scenarios. It establishes no learning advantage.
 

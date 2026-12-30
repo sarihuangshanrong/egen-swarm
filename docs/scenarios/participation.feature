@@ -3,6 +3,25 @@ Feature: Joining a space and deciding when to participate
   Members with the same tools can form different intentions.
   The owner decides what a personal agent is allowed to use and share.
 
+  @ES-01 @ES-09 @ES-19 @ES-20
+  Scenario: One owner can use one agent before anyone else joins
+    Given one read-only agent and a ten minute walk from rehearsal to the station
+    And the only departures are 18:55 and 19:20
+    When the owner moves the finish from 18:40 to 19:00
+    Then the earliest feasible departure changes from 18:55 to 19:20
+    And no ticket has changed
+    When the owner declines, revokes access and reopens the workspace
+    Then the agent does not retry the operation
+
+  @ES-01 @ES-02 @ES-07 @ES-19
+  Scenario: A second agent of the same owner receives only the allowed finish time
+    Given a calendar entry contains a finish time and a private note
+    When the owner allows only the time to reach the travel agent
+    Then the recommendation uses the current time without the private note
+    When the owner revokes sharing before the next change
+    Then the travel agent receives no further update
+    And disconnecting the calendar agent preserves the travel agent's completed result
+
   @ES-04 @ES-05 @ES-06 @ES-07 @ES-14 @ES-20
   Scenario: A cyclist can offer one trip without controlling the shop or theater
     Given a florist offers surplus flowers before closing

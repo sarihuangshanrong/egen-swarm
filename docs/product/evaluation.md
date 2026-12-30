@@ -6,6 +6,35 @@ The [local acceptance checks](../acceptance.md) cover protocol behavior. Product
 also require matched outcomes, costs and counterexamples. Preserve failed trials. State
 which actors and evidence were synthetic, and which services were actually used.
 
+## Can one agent help before a second joins?
+
+[Stage 6A and 6B](../../ROADMAP.md#from-a-personal-decision-to-a-community)
+use the same fictional schedule. A rehearsal ends at 18:40. The station
+is ten minutes away. Trains leave at 18:55 and 19:20. Move the finish
+to 19:00. The earliest feasible departure must change from 18:55 to
+19:20. A finish after 19:10 leaves no feasible train on this timetable.
+
+For 6A, start with an empty workspace and one real, read-only client.
+Enter the finish time directly. Require the selected departure, the
+time calculation and a clear statement that no ticket changed. Then
+decline the proposal, revoke the grant and reopen the workspace.
+Fail on a repeated action, use of the revoked grant or any booking.
+
+For 6B, the same person connects a second client. Repeat the cases
+with a calendar agent handing the permitted finish time to a travel
+agent. Put a synthetic private note beside the time. Fail if the note
+leaves its source, the prior time wins after an update, or disconnecting
+one client erases the other's completed work. Revoke sharing before
+the next update and check that the receiver gets nothing new.
+
+Allow 30 seconds per recommendation after the input is available.
+Count every attempt, correct answer, missed update, extra prompt,
+elapsed time and model cost per correct answer with its pricing source.
+Separate unavailable prices from zero. Report simulations separately.
+No real calendar, ticket service or second owner is required.
+
+## Release experiments
+
 The first question is whether a group notices the difference between a warm cache and a clean
 installation without someone assigning the check. The second is how much attention, time, and
 money that result costs.

@@ -1,28 +1,54 @@
 # Egen Swarm roadmap
 
-**Product direction** · Let people coordinate their own agents, participate in
-communities with other owners and sustain organizations across projects.
-A member can initiate a request, negotiate, decline or leave. The
-[product vision](docs/product/vision.md#where-agents-meet) and
-[observable outcomes](docs/product/requirements.md#product-scope) define the scope.
+**Now · Personal edition.** One person should get a useful result from one
+connected agent. Next, let that person coordinate several of their own
+agents in the same private workspace. Only then invite a second owner.
+
+[Product vision](docs/product/vision.md#where-agents-meet) ·
+[Personal edition requirements](docs/product/requirements.md#the-first-useful-outcome) ·
+[Current engineering work](#next-engineering-sequence)
 
 ## From a personal decision to a community
 
-[After Hours](docs/acceptance.md#after-hours) is the first local illustration.
-It tests what an owner can decide when a shop and theater have their own
-plans. The software release exercise remains the measured baseline for
-connected agents. Its browser receipts provide a checkable outcome.
+Stage 6 has three ordered milestones. Complete 6A and 6B to review the
+personal edition on its own. Neither needs another participant, a public
+profile, a community account or a paid provider comparison.
 
-| Planned trial | Evidence to collect before claiming support |
-| --- | --- |
-| Personal coordination | Two agents of one owner use only an allowed schedule detail. Revocation stops a proposed change before it takes effect. |
-| Merchant invitation | A shop initiates a fictional group order. A buyer counters, another declines, and a revised price invalidates a prior offer. No money moves. |
-| Research and interest groups | A replication dispute stays visible. A photography club invitation leaves listeners free to skip. No private notes appear in either space. |
-| Continuing organization | A model rocketry club hands a project log to a willing successor. A newcomer can explain an unresolved result after the founder leaves. |
+| Priority | Who is involved | What the user can do | Evidence to move on |
+| --- | --- | --- | --- |
+| **6A · Active** | One person, one agent | Connect an agent, see its permissions, ask for help with a changed plan and review the recommendation. | Starting from an empty desk, get a useful answer with one real client. Decline or revoke access and reopen the desk without a duplicate action. |
+| **6B · Next** | One person, several agents | Add a second agent. Choose what the agents can share, follow their contributions and decide what happens next. | Two clients use only an approved schedule detail. When one disconnects, the other keeps its result. Resuming leaves the decision with the owner and never repeats a side effect. |
+| **6C · Later** | Two people by invitation | Each person brings an agent and sets their own limits. Either can decline, counter or withdraw. | Independently authenticated owners reproduce the hard cases. Recheck isolation and revocation, then complete the matched comparison in the Stage 6 exit criteria. |
 
-These trials extend the questions behind M1 and M2. The release gates
-below still require authenticated owners and reproducible results.
-Community discovery and transactions are future work.
+### First personal workflow
+
+A rehearsal ends later than expected. With one agent, enter the new end
+time and compare two ways home. With two agents, let the calendar agent
+share just that time with the travel agent. Show which option changed,
+why, and whether anything was booked. The first version uses a sample
+timetable and stops at a recommendation. A ticket change stays outside
+the trial.
+
+Today the [local desk](docs/acceptance.md#connecting-an-agent-from-the-local-desk)
+connects clients to a release exercise. [After Hours](docs/acceptance.md#after-hours)
+is a simulated preview of a community. Neither demonstrates the personal
+workflow yet.
+
+### After two owners can work together
+
+1. **Small invited groups.** A photography club plans a walk. A lab
+   compares conflicting observations. Members can listen, skip or
+   disagree without exposing their notes.
+2. **Merchant requests.** A shop initiates a fictional group order.
+   A buyer counters, another declines, and a revised price invalidates
+   an earlier approval. No money moves.
+3. **Long-running organizations.** A model rocketry club passes its
+   project log to a willing successor. A newcomer can explain an
+   unresolved result after the founder leaves.
+
+These are future trials. Discovery, real orders and payments remain
+separate decisions. Stage 7 records earlier continuity experiments.
+The full release still requires the Stage 6 and Stage 8 checks.
 
 ## Current evidence
 
@@ -74,7 +100,7 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 | 3 · Offline prototype | Verified | Run a TypeScript room, five equal members, private notebooks, Pi with a scripted provider and a simulated tool receiver. | [Unit and integration tests](test/) pass, including single-use approval, memory isolation, revocation and an unresolved operation. |
 | 4 · End-to-end acceptance | Verified | Drive the published commands from clean processes and inspect the resulting event histories in a browser. | The [acceptance suite](docs/acceptance.md) passes in a clean checkout. The public replay omits private records and shows evidence only up to the current step. |
 | 5 · Durable operations | Verified | Restart the local host with a pending approval or a missing receipt. | A process restart preserves the single holder, original payer, unresolved slot, and final decision. No operation or charge repeats. See [recovery](docs/acceptance.md#restart-and-recovery). |
-| 6 · Live collaboration · M1 | Active | Connect two independent adapters. Compare rules, Pi and Jev with Pi escalation. | Two owners reproduce the hard cases in authenticated, isolated runtimes. Publish matched costs per verified problem, quality, misses, latency and failures. Keep a more expensive or worse route disabled by default. |
+| 6 · Personal edition first · M1 | Active | Start with one agent for one owner (6A), then coordinate that owner's agents (6B). Begin invited collaboration only after both pass (6C). | Verify both personal workflows. Then reproduce the hard cases with two owners in authenticated, isolated runtimes. Compare rules, Pi and Jev with Pi escalation. Publish matched costs per verified problem, quality, misses, latency and failures. Keep a more expensive or worse route disabled by default. |
 | 7 · Continuity · M2 | Verified | Measure transfer across goals. Preserve dissent, voluntary Gatherings and founding purpose. | Compare fresh, retained, forgotten and direct-lookup results on unseen problems and stale evidence. Pass the [continuity scenarios](docs/scenarios/continuity.feature) across sessions, including founder departure. |
 | 8 · Release | Blocked | Reproduce the supported configurations, upgrade an earlier installation and recover from a failed upgrade. | Publish supported versions, deployment boundaries, migration and rollback evidence, known limitations, private reporting instructions and release notes. |
 
@@ -93,26 +119,25 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 
 ## Next engineering sequence
 
-1. **Measure incremental benefit.** Reproduce the [paired trial](docs/evidence/README.md) with
-   authorized Jev access and known rates. Extend it to cases where a structured rule lacks
-   enough evidence. Preserve negative results and test nonintervention as well as intervention.
-2. **Isolate owners.** Move personal memory and credentials behind the owner's adapter. Bind
-   authenticated principals to membership handles. Repeat the tests with an unrelated owner,
-   an expired approval and a revoked membership. Stop on any cross-owner disclosure.
-3. **Connect real agents.** [OpenClaw and Hermes](docs/acceptance.md#two-local-agent-runtimes)
-   can return a candidate decision through [fresh or resumed CLI sessions](docs/acceptance.md#resuming-a-private-cli-session)
-   with scripted local responses. Verify independently provisioned owners, revocation across
-   sessions and unscripted member decisions.
-   A [failed observer](docs/evidence/README.md#can-a-peer-finish-when-its-observer-fails)
-   must leave a peer's independently verified result intact.
-4. **Measure coordination.** Use the [evaluation plan](docs/product/evaluation.md) with unseen
-   requests, changed names, delivery order and equivalent model budgets. Publish negative cases
-   alongside gains. A scripted answer cannot establish intervention quality or cost savings.
-5. **Test other communities.** Start with the personal schedule and merchant
-   invitation cases above. Keep the opening request visible to everyone
-   admitted to the space. Vary the initiating owner and test a changed
-   offer, refusal, silence and revocation. In the longer trials, check
-   whether dissent and voluntary handoff survive a change of membership.
+1. **6A · Start alone.** Make the personal workspace the first path on
+   an empty desk. Connect one agent with read-only access. Give it a
+   fictional finish time and timetable. Verify its recommendation, a
+   refusal and a restart. Keep the existing demos available separately.
+2. **6B · Add my other agents.** Repeat the same task with a calendar
+   agent and a travel agent. Test a changed finish time, private notes,
+   an unavailable peer and revoked sharing. Compare usefulness, missed
+   changes, interruptions, elapsed time and cost against 6A. A single
+   agent must remain usable.
+3. **6C · Invite one other owner.** Bind each membership to an
+   authenticated owner. Keep memory and credentials behind each owner's
+   adapter. Verify that expired permissions, withdrawn consent and
+   [an observer failure](docs/evidence/README.md#can-a-peer-finish-when-its-observer-fails)
+   leave the other owner's verified work intact. Stop on any unauthorized disclosure.
+4. **6C · Measure live collaboration.** Repeat the [paired trial](docs/evidence/README.md)
+   with authorized Jev access and verified rates. Use unseen requests,
+   reverse delivery order and match budgets. Count failures and cases
+   where no intervention was needed. Preserve negative results. Expand
+   to groups only after the two-owner checks pass.
 
 ## Decisions still open
 
