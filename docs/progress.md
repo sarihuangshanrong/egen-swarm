@@ -1979,7 +1979,15 @@ Retest [Both signer orders](evidence/README.md#how-soon-can-a-signer-see-an-invi
 
 Gap These temporary directories do not measure external synchronization, independent consent or actual charges.
 
-Next Check how a requester traces more than one changed row without pooling attempts across exports. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed A withdrawal in row three left a second price correction in row ten unlocated.
+
+Decision Let the requester choose a changed position in saved order. Show the two outcomes instead of comparing prices when the work or feedback differs.
+
+Retest [Both file orders](evidence/README.md#which-two-rows-changed) kept row ten selected across language changes. The reader separated the two estimates and withheld both when feedback changed.
+
+Gap The controls are synthetic. First-time reader comprehension remains untested.
+
+Next Check if a reviewer can locate a row moved within a set without claiming two similar records belong to the same room. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -2345,4 +2353,8 @@ Retest Both isolated write failures reached one local acceptance each in [the ti
 
 Gap The initial interruption remains unexplained. Combined check and browser time exceeded 300 s.
 
-Next Verify the full three-worker schedule and both clean archives. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Retest Both clean exports at 3e0831e reached the browser suite and timed out. The reverse device run waited for acceptance on Node 22. The Node 26 report identified no individual case.
+
+Gap Neither archive reached rollback. The last passing matrix remains at 4db8059.
+
+Next Identify the longest pending worker and which checks finished before the archive deadline. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

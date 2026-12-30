@@ -969,6 +969,33 @@ English and Chinese packet exercises including these checks
 took 881 and 726 ms. All twelve focused cases passed in 22.22 s.
 The user still has to establish which files share a room.
 
+### Which two rows changed?
+
+[Comparison plan](../product/evaluation.md#can-a-requester-find-the-second-change) ·
+[Offline review](../acceptance.md#recording-a-maintainer-review-offline)
+
+At 3e0831e the reader stopped at the first difference. In a
+ten-row synthetic set the withdrawal in row three hid a second
+price correction in row ten. A warning gave no way to find it.
+
+The revised offline reader listed only rows three and ten. In
+both file orders, row three showed Jules first and a withdrawal.
+Row ten showed Mira first, one disputed receipt and four matched
+requests on both sides. Switching language kept row ten selected.
+The original showed USD 0.006 and the reviewed copy USD 0.004.
+These are synthetic estimates, with no inference or real charges.
+Neither selection attributed a per-delivery change to one row.
+
+When the original instead had two confirmations and the copy had
+one objection, both counts appeared without prices. The shorter
+set identified the absent row. The reordered set stayed separate.
+The matching pair had no price comparison. At 1,280 and 320 px
+all four two-price comparisons finished within four seconds each
+without horizontal overflow or network requests. The two offline
+review tests took 12,594 ms together on Node 26.15.0. A separate
+screenshot run passed both again in 11,846 ms. These are browser
+checks. No independent reader or operator participated.
+
 ### Where did the browser time go?
 
 [Timing plan](../product/evaluation.md#which-browser-files-determine-the-release-deadline) ·
@@ -1029,6 +1056,14 @@ took 4,165 ms with browser closes at 495 and 419 ms from each start.
 The Jules room took 3,148 ms with closes at 516 and 452 ms. Each
 accepted one draft locally with no missing check and no inference.
 The isolated results do not explain the earlier interruption.
+
+On 2026-12-30 UTC both clean exports of 3e0831e exceeded the
+300-second acceptance limit in the browser suite. The whole
+command lasted 305,804 ms on Node 22.19.0 and 305,662 ms on
+26.15.0. The first reported the reverse device exercise waiting
+for acceptance. The second gave no failing case. Neither produced
+a verified archive or reached rollback. Keep the last passing
+matrix at 4db8059. No new evidence of independent use was collected.
 
 ### How soon can a signer see an invitation?
 

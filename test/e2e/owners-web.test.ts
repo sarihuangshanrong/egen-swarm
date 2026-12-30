@@ -3171,10 +3171,43 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
         }
         if (deliveries === 1 && !partial) {
           newer[9].inference = revisedRows[9].inference;
-          await open(review, packet(newer));
+          const changed = packet(newer);
+          const jump = page.locator("#next select");
+          for (const pair of [[review, changed], [changed, review]]) {
+            const began = performance.now();
+            await open(...pair);
+            assert.equal(await usageRows.count(), 2);
+            assert.equal(await impact.count(), 0);
+            assert.match(await page.innerText("#next"), /Other rows also differ|其他行也有变化/);
+            assert.deepEqual(await jump.locator("option").evaluateAll(items => items.map(item => item.getAttribute("value"))),
+              ["3", "10"]);
+            assert.equal(await jump.inputValue(), "3");
+            assert.match(await page.innerText("#next"), /Jules.*(?:Withdrawal|撤回)/);
+            await jump.selectOption("10");
+            for (let i = 0; i < 2; i++) {
+              assert.equal(await jump.inputValue(), "10");
+              assert.match(await page.innerText("#next"), /Mira.*(?:Disputed receipts|异议回执) 1/);
+              assert.match(await usageRows.first().innerText(), /^(Original|原始汇总).*USD 0\.006$/);
+              assert.match(await usageRows.last().innerText(), /^(Reviewed copy|评审副本).*USD 0\.004$/);
+              assert.equal(await impact.count(), 0);
+              assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+              if (!i) await page.click("#language");
+            }
+            await jump.selectOption("3");
+            assert.match(await usageRows.last().innerText(), /USD 0\.002$/);
+            assert.ok(performance.now() - began < 4000);
+          }
+          const mixed = structuredClone(newer);
+          mixed[9].reviews = { confirmed: 2, disputed: 0 };
+          await open(packet(mixed), review);
           assert.equal(await usageRows.count(), 2);
+          await jump.selectOption("10");
+          assert.equal(await usageRows.count(), 0);
+          const feedback = page.locator("#next .copyRecord");
+          assert.match(await feedback.first().innerText(), /(?:Disputes|争议) 0/);
+          assert.match(await feedback.last().innerText(), /(?:Disputes|争议) 1/);
+          assert.doesNotMatch(await page.innerText("#next"), /USD/);
           assert.equal(await impact.count(), 0);
-          assert.match(await page.innerText("#next"), /Other rows also differ|其他行也有变化/);
         }
       }
     }
@@ -3193,6 +3226,8 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
     assert.match(await differences.innerText(), /Row 4|第 4 行/);
     await open(packet(swapped.slice(0, -1)), copy);
     assert.match(await differences.innerText(), /Row 10|第 10 行/);
+    assert.match(await page.innerText("#next"), /Missing from the original|原始汇总缺少这一行/);
+    assert.equal(await page.locator("#next select, #next .copyUsage").count(), 0);
     await open(copy, packet([...swapped, swapped[0]]));
     assert.match(await differences.innerText(), /Row 11|第 11 行/);
     for (const pair of [[source, source], [copy, copy], [source, copy, copy]]) {

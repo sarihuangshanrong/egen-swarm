@@ -12,7 +12,7 @@ type Input = Example | "packets" | "rooms";
 type ExportSet = Report & { experiment: "owner-field"; basis: string };
 type Assessment = { packet: ExportSet & { started: string }; reviewed: boolean; confirmed: Set<string>; saved?: boolean };
 type CopyStatus = { kind: "matched" } | { kind: "timestamp"; original: string; copy: string }
-  | { kind: "records"; row: number; usage?: { original: Trial; copy: Trial; onlyChange: boolean } };
+  | { kind: "records"; changes: { row: number; original?: Trial; copy?: Trial }[]; selected: number };
 type Review = ReturnType<typeof compareObservations> & {
   comparison?: { open: boolean; positions: number[] };
   openIssues?: Set<number>;
@@ -56,22 +56,14 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
       entries = [entries[index]!];
       values = [copy];
     } else {
-      let row = 0;
-      while (row < original.trials.length && sameJSON(original.trials[row], source.trials[row])) row++;
-      if (row === original.trials.length && row === source.trials.length) {
-        copyStatus = { kind: "timestamp", original: original.started, copy: source.started };
-      } else {
-        copyStatus = { kind: "records", row: row + 1 };
-        const left = original.trials[row], right = source.trials[row];
-        // Compare amounts only for the same recorded work and pricing source.
-        // Even a price-only difference keeps the two reviews separate.
-        if (left && right && left.inference.pricing === right.inference.pricing
-          && left.inference.attempts === right.inference.attempts
-          && sameJSON({ ...left, inference: right.inference }, right)) {
-          copyStatus.usage = { original: left, copy: right,
-            onlyChange: sameJSON(original.trials.slice(row + 1), source.trials.slice(row + 1)) };
-        }
+      const changes = [];
+      const count = Math.max(original.trials.length, source.trials.length);
+      for (let i = 0; i < count; i++) {
+        const left = original.trials[i], right = source.trials[i];
+        if (!sameJSON(left, right)) changes.push({ row: i + 1, original: left, copy: right });
       }
+      copyStatus = changes.length ? { kind: "records", changes, selected: 0 }
+        : { kind: "timestamp", original: original.started, copy: source.started };
     }
   }
   // Preserve selection order. Flattening the displayed groups here would
@@ -204,8 +196,67 @@ function usageAndPrice(trial: Trial) {
   return usageLine(usageEvidence(trial)) + " · " + price + amount(usd);
 }
 
-function showUsageChange(data: Review, label: string, trial: Trial, onlyChange: boolean) {
-  const card = append(get("next"), "span", label + usageAndPrice(trial), "copyUsage");
+function caseLabel(row: Trial) {
+  const [order, kind] = caseId(row)?.split("/") ?? [];
+  return kind ? members[orders.indexOf(order!)] + tr(" first", " 先加入") + " · "
+    + caseLabels()[conditions.indexOf(kind)] : tr("Outside comparison", "未纳入对照");
+}
+
+function showDifferences(data: Review, status: Extract<CopyStatus, { kind: "records" }>) {
+  const { changes } = status;
+  const single = changes.length === 1;
+  const panel = get("next");
+  const rowLabel = (row: number) => tr("Row " + row, "第 " + row + " 行");
+  if (!single) {
+    const picker = append(panel, "label", tr(changes.length + " differing rows", changes.length + " 行存在差异"), "copyPicker");
+    const select = append(picker, "select");
+    for (const { row } of changes) append(select, "option", rowLabel(row)).value = String(row);
+    select.selectedIndex = status.selected;
+    select.onchange = () => {
+      status.selected = select.selectedIndex;
+      render();
+    };
+  }
+  const result = append(panel, "span");
+  result.setAttribute("aria-live", "polite");
+  function render() {
+    const { row, original, copy } = changes[status.selected]!;
+    result.replaceChildren();
+    append(result, "span", (status.selected === 0 ? tr("First difference in the saved order · ", "按原文件顺序，首处差异在")
+      : tr("Saved order · ", "按原文件顺序 · ")) + rowLabel(row), "copyDetail");
+    if (!original || !copy) {
+      append(result, "span", !original ? tr("Missing from the original", "原始汇总缺少这一行")
+        : tr("Missing from the reviewed copy", "评审副本缺少这一行"), "copyAdvice");
+      return;
+    }
+    // Positions identify a place in each file. They do not establish that
+    // the same work was done or priced on the same basis.
+    if (original.inference.pricing !== copy.inference.pricing || original.inference.attempts !== copy.inference.attempts
+      || !sameJSON({ ...original, inference: copy.inference }, copy)) {
+      const line = (trial: Trial) => caseLabel(trial) + (trial.reviews ? " · " + ownerFeedback(trial) : "");
+      append(result, "span", tr("Original · ", "原始汇总 · ") + line(original), "copyRecord");
+      append(result, "span", tr("Reviewed copy · ", "评审副本 · ") + line(copy), "copyRecord");
+      append(result, "span", tr("Check the work, order and pricing source before comparing amounts.",
+        "请先核对协作内容、记录顺序和定价来源，再比较金额。"), "copyAdvice");
+      return;
+    }
+    if (!single) {
+      const disputes = original.reviews?.disputed ?? 0;
+      append(result, "span", caseLabel(original)
+        + (disputes ? tr(" · Disputed receipts " + disputes, " · 异议回执 " + disputes) : ""), "copyAdvice");
+    }
+    showUsageChange(result, data, tr("Original · ", "原始汇总 · "), original, single);
+    showUsageChange(result, data, tr("Reviewed copy · ", "评审副本 · "), copy, single);
+    if (!single) append(result, "span", tr("Other rows also differ. Check both sets before attributing a change in cost to this attempt.",
+      "其他行也有变化。请核对两份汇总，再判断这次尝试对费用的影响。"), "copyAdvice");
+    append(result, "span", tr("Verify the usage with both owners. Open the corrected set alone for a new review.",
+      "请与双方核对用量。单独打开更正后的汇总，重新评审。"), "copyAdvice");
+  }
+  render();
+}
+
+function showUsageChange(parent: HTMLElement, data: Review, label: string, trial: Trial, onlyChange: boolean) {
+  const card = append(parent, "span", label + usageAndPrice(trial), "copyUsage");
   if (!onlyChange) return;
   // Each file has its own validated groups. Use the exact row object to
   // avoid pooling matching work across files or unrelated configurations.
@@ -409,9 +460,7 @@ function showAssessment(assessment: Assessment, review: Review) {
     const detail = append(panel, "details", "", "reviewIssue");
     detail.classList.toggle("priceGap", missing);
     detail.classList.toggle("disputeRow", !!disputed);
-    const [order, kind] = caseId(row)?.split("/") ?? [];
-    const label = kind ? members[orders.indexOf(order!)] + tr(" first", " 先加入") + " · "
-      + caseLabels()[conditions.indexOf(kind)] : tr("Outside comparison", "未纳入对照");
+    const label = caseLabel(row);
     append(detail, "summary", tr("Row ", "原始行号 ") + (index + 1) + " · " + label
       + (missing ? tr(" · Price missing", " · 费用缺失") : "")
       + (disputed ? tr(" · Disputed receipts " + disputed, " · 异议回执 " + disputed) : ""));
@@ -2011,18 +2060,7 @@ function paint() {
       append(get("next"), "span", tr("Original · ", "原始汇总 · ") + data.copyStatus.original, "copyDetail");
       append(get("next"), "span", tr("Reviewed copy · ", "评审副本 · ") + data.copyStatus.copy, "copyDetail");
     } else if (data.copyStatus.kind === "records") {
-      append(get("next"), "span", tr("First difference in the saved order · Row ", "按原文件顺序，首处差异在第 ")
-        + data.copyStatus.row + tr("", " 行"), "copyDetail");
-      const usage = data.copyStatus.usage;
-      if (usage) {
-        showUsageChange(data, tr("Original · ", "原始汇总 · "), usage.original, usage.onlyChange);
-        showUsageChange(data, tr("Reviewed copy · ", "评审副本 · "), usage.copy, usage.onlyChange);
-        if (!usage.onlyChange) append(get("next"), "span", tr(
-          "Other rows also differ. Check both sets before attributing a change in cost to this attempt.",
-          "其他行也有变化。请核对两份汇总，再判断这次尝试对费用的影响。"), "copyDetail");
-        append(get("next"), "span", tr("Verify the usage with both owners. Open the corrected set alone for a new review.",
-          "请与双方核对用量。单独打开更正后的汇总，重新评审。"), "copyAdvice");
-      }
+      showDifferences(data, data.copyStatus);
     }
   }
   if (data.batch) showBatch(data.batch, data, single);

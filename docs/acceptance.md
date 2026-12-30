@@ -1530,8 +1530,13 @@ counts and amounts. Both labels follow the original and reviewed
 files in either selection order. For a single changed row, check
 the outcome, attempts and verified deliveries under each price.
 Only that configuration contributes to its cost per delivery.
-A withdrawn check adds expense but no delivery. If another row
-also differs, inspect both sets before assigning a cause.
+A withdrawn check adds expense but no delivery. If several rows
+differ, use the **differing rows** menu to move between them in
+saved order. The selection survives a language change. Check who
+joined first, what happened and whether anyone disputed a receipt.
+Changed feedback, different work or a missing row rules out a
+direct price comparison. With several differences, the reader
+withholds the cost per delivery for the selected row.
 Check the usage with both owners
 and open the corrected set alone for another review. Keep a missing
 price unknown. A repeated set warning by itself cannot establish a match. Two

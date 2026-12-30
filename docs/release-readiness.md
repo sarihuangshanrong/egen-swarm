@@ -31,7 +31,9 @@ measurement and local continuity scenarios. It establishes no learning advantage
   a second submission.
 
 - When a reviewed copy differs from its original, the offline
-  reader can [compare usage on the first changed row](acceptance.md#recording-a-maintainer-review-offline).
+  reader can [select each differing row](acceptance.md#recording-a-maintainer-review-offline).
+  Switching languages keeps the same selection. Compare amounts
+  only when the work, feedback and pricing source agree.
   If only one row changed, check the [cost per verified delivery](evidence/README.md#does-withdrawal-change-the-cost-of-a-later-delivery)
   for that configuration. A withdrawal adds no delivery but may
   still carry a charge. A corrected estimate needs a new review.
@@ -306,6 +308,9 @@ measurement and local continuity scenarios. It establishes no learning advantage
   separate installation and model configuration.
 
 ## Reproduction matrix
+
+The [browser changes](evidence/README.md#where-did-the-browser-time-go)
+at `3e0831e` timed out in both clean rehearsals. Neither reached rollback.
 
 The [pricing rehearsal](evidence/README.md#can-both-clean-archives-show-the-cost-of-a-withdrawal)
 at `68f3699` did not pass on both runtimes. Both initial runs

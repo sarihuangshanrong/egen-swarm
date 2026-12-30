@@ -1832,6 +1832,14 @@ Feature: Finding work and keeping commitments without a lead
     But a second changed row prevents attributing the difference to one attempt
 
   @ES-09 @ES-20
+  Scenario: A requester follows two changes across a reviewed copy
+    Given the withdrawal and disputed delivery have different estimates in two saved sets
+    When the requester selects the second difference in either file order
+    Then the reader keeps the saved row and both file labels when switching languages
+    And it never combines the attempts or attributes a group cost to one change
+    But a difference in feedback or a missing row does not qualify for a price comparison
+
+  @ES-09 @ES-20
   Scenario: A reviewer has only a packet with missing prices
     Given a delivered draft and a stopped check have no recorded price
     And the delivery also has a disputed receipt

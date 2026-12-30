@@ -6132,6 +6132,21 @@ attributes other changed rows to the first difference. Reverse
 file selection, switch language, and allow four seconds per
 comparison offline at 320 and 1,280 pixels. No paid requests.
 
+### Can a requester find the second change?
+
+At 3e0831e the offline comparison stops at row three and warns
+about other differences without locating row ten. Use the same
+synthetic withdrawal and disputed delivery, change both estimates,
+then vary feedback instead of one price. Keep each file intact
+and try both file orders. At 320 and 1,280 px, allow four seconds
+per pair. Require navigation in saved order, the same position
+after switching languages and both prices attributed to the
+correct file. Reject a pooled amount, an estimate per delivery
+for a single changed row when several differ, a price comparison
+for changed work or a stale choice after opening a new pair.
+Check a shorter set, a reordered set and a matching pair. No
+network, paid requests, independent operators or reader claims.
+
 ### Does a corrected price inherit the previous review?
 
 At 0137f9b use a synthetic reviewed packet with a disputed delivery
