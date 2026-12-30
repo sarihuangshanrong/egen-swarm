@@ -27,7 +27,9 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 - When a reviewed copy differs from its original, the offline
   reader can [compare usage on the first changed row](acceptance.md#recording-a-maintainer-review-offline).
-  A corrected estimate needs a new review.
+  If only one row changed, check the [cost per verified delivery](evidence/README.md#does-withdrawal-change-the-cost-of-a-later-delivery)
+  for that configuration. A withdrawal adds no delivery but may
+  still carry a charge. A corrected estimate needs a new review.
 
 - The offline reviewer [identifies missing prices](evidence/README.md#which-rows-are-missing-a-price)
   by the original row number. Open the row to inspect usage and
@@ -300,6 +302,13 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
+The [pricing rehearsal](evidence/README.md#can-both-clean-archives-show-the-cost-of-a-withdrawal)
+at `68f3699` did not pass on both runtimes. Both initial runs
+failed in the browser suite. Both repeats exceeded the same
+300-second limit. The [focused cases](evidence/README.md#which-step-of-the-second-approval-was-reached)
+passed in isolation. Keep the last passing matrix below until
+a single revision clears both runtimes.
+
 This table covers the [receipt and invitation checks](evidence/README.md#did-both-clean-archives-preserve-the-retest-reminder)
 at `4db8059` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
@@ -379,6 +388,10 @@ to identify the stage and up to five tracked test locations. Inspect the
 tested revision privately. A single recognized device failure can name
 the scripted exercise and interrupted step. A stopped room or signing exercise can
 identify one interrupted scenario and step from a fixed list.
+Manual activity can name the writer order and progress update.
+For withdrawal during a retest, distinguish waiting for permission
+to appear from clicking the control. For an occupied file, check
+whether signing, submission or local acceptance was interrupted.
 For the public replay a [single recognized checkpoint](evidence/README.md#which-step-did-the-public-replay-finish)
 identifies the viewport and last completed step. Check the next
 operation in that revision. A failed folder transport case can also

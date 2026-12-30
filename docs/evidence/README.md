@@ -969,6 +969,63 @@ English and Chinese packet exercises including these checks
 took 881 and 726 ms. All twelve focused cases passed in 22.22 s.
 The user still has to establish which files share a room.
 
+### Can both clean archives show the cost of a withdrawal?
+
+[Protocol](../product/evaluation.md#do-clean-archives-reproduce-the-cost-comparison) ·
+[Withdrawal estimates](#does-withdrawal-change-the-cost-of-a-later-delivery) ·
+[Previous matrix](#did-both-clean-archives-preserve-the-retest-reminder)
+
+On 2026-12-30 UTC the first two clean archive runs at
+`68f369999c3e90043670176626a8799f77ab7a1e` failed. Both used
+macOS 15.2 arm64 and Chrome 159.0.8154.113, with three browser
+workers. Neither reached prior-host rollback. The wall times
+include export and installation.
+
+| Node and npm | Attempt | Wall ms | Last report |
+| --- | ---: | ---: | --- |
+| 22.19.0 and 10.9.3 | 1 | 291,589 | Active withdrawal at second approval and manual check activity |
+| 26.15.0 and 11.21.3 | 1 | 303,838 | Acceptance exceeded 300 seconds in the browser suite |
+| 22.19.0 and 10.9.3 | 2 | 304,703 | Browser timeout with the Jules occupied-file case interrupted during the retest |
+| 26.15.0 and 11.21.3 | 2 | 304,550 | Browser timeout with no specific test identified |
+
+The first diagnostic did not distinguish waiting for the control
+from clicking it. The manual activity location covered both writer
+orders. All four focused cases then passed in 30,165 ms on Node 22
+with one file at a time. The second approval appeared after 1,790
+and 2,292 ms within the 8,000 ms window. Each withdrawal kept the
+late retest result unconfirmed. The two manual rooms displayed the
+first check and retest after 815 and 821 ms, then 28 and 808 ms in
+reverse order. Each completed both checks and accepted locally.
+The four scripted rooms made no paid requests. These two local
+deliveries establish no live model cost or independent operation.
+
+Neither repeat passed the acceptance deadline or reached rollback.
+No matched pair of successful exports exists for this revision.
+Keep 4db8059 as the last two-runtime reproduction. The cancellation
+points alone cannot establish the cause of the failures.
+
+### Which step of the second approval was reached?
+
+[Protocol](../product/evaluation.md#which-approval-or-progress-update-stopped)
+
+Before the diagnostic changes the verifier discarded a synthetic
+click label and a folder approval label in separate runs. The
+updated reporter controls passed on Node 26 in 1,148 ms and Node
+22 in 639 ms. Both TAP and spec excluded private text. In an
+isolated copy three intentional interruptions of the Chrome tests
+reported the approval click, forward first progress and reverse
+retest progress. The waits and assertions in the ordinary runs
+kept their original limits.
+
+Six ordinary Node 22 cases passed in 39,769 ms. Across both writer
+orders each manual room delivered once, and each active withdrawal
+left one result unconfirmed. In the two occupied-file cases the
+competing write survived. Recovery took 140 and 116 ms respectively
+for Mira and Jules. Each room ran two checks and accepted once.
+These six scripted cases produced four local acceptances with
+two missing observations and no paid calls. They do not establish
+archive reliability, independent operation or live delivery cost.
+
 ### Did both clean archives preserve the retest reminder?
 
 [Protocol](../product/evaluation.md#can-both-clean-archives-recover-delayed-reviews) ·

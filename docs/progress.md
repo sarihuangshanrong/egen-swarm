@@ -2307,4 +2307,20 @@ Retest [Two delayed Chrome runs](evidence/README.md#which-step-did-the-public-re
 
 Gap The original timeout has no checkpoint. Forced delays cannot identify its cause.
 
-Next Recheck archive reproducibility after the owner-device pricing controls. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed The first [pricing rehearsals](evidence/README.md#can-both-clean-archives-show-the-cost-of-a-withdrawal) reported two browser failures on Node 22 and a browser-stage timeout on Node 26. Neither reached rollback.
+
+Decision Keep all deadlines fixed and repeat both exports from the same revision after isolating the two reported cases.
+
+Retest Both writer orders passed for active withdrawal and manual progress in the focused minimum-runtime run.
+
+Gap The failed run did not identify the manual order or distinguish visibility from clicking the second approval.
+
+Observed Both repeats exceeded 300 seconds. The second minimum-runtime run reported the occupied Jules approval during retest. Neither repeat reached rollback.
+
+Decision Separate the approval click, manual progress by writer order and pending-file submission in the diagnostic. Keep 4db8059 as the last matching archive pair.
+
+Retest [Six isolated rooms and three controlled interruptions](evidence/README.md#which-step-of-the-second-approval-was-reached) preserved the expected results and identified distinct interruptions.
+
+Gap The full suite still misses its deadline. The focused checks do not identify the bottleneck.
+
+Next Measure the time spent in each browser test file under the existing three-worker schedule before changing the split. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Page } from "playwright-core";
 import { launchChrome } from "../../scripts/chrome.ts";
-import { signerCases, signerInterruption, type SignerStep } from "./fixtures/device-exchanges.ts";
+import { activityInterruption, type ActivityStep, signerCases, signerInterruption, type SignerStep } from "./fixtures/device-exchanges.ts";
 import { checkProgress } from "./fixtures/check-progress.ts";
 import { outcome as savedOutcome } from "./fixtures/device-pages.ts";
 import { scriptedBrowser } from "./fixtures/test-browser.ts";
@@ -3336,6 +3336,8 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
 for (const reverse of [false, true]) {
   test("Manual check activity / " + (reverse ? "reverse" : "forward"),
     { skip: process.platform !== "darwin", timeout: 30_000 }, async t => {
+      let step: ActivityStep | undefined = "setup";
+      t.after(() => { if (step) t.diagnostic(activityInterruption(reverse, step)); });
       const start = performance.now(), launches: string[] = [], actions: string[] = [];
       const progress = checkProgress(reverse, "activity");
       const app = await startOwners(0, async (scope, signal) => {
@@ -3354,6 +3356,7 @@ for (const reverse of [false, true]) {
       t.after(() => t.diagnostic(JSON.stringify({ reverse, elapsedMs: Math.ceil(performance.now() - start),
         launches, shown: progress.shown, activity: actions.filter(action => action === "activity").length })));
       await page.goto(app.url);
+      step = "enrollment";
       const a = owner("Mira"), b = owner("Jules");
       const [writer, checker] = reverse ? [b, a] : [a, b];
       await page.fill("#a", a.pin);
@@ -3368,6 +3371,7 @@ for (const reverse of [false, true]) {
         await reply(person.enroll(await field.inputValue()));
         await field.waitFor({ state: "detached" });
       }
+      step = "first approval";
       const first = await page.inputValue("#request");
       const unauthenticated = await page.evaluate(async () => {
         const r = await fetch("/room", { method: "POST", headers: { "content-type": "application/json" },
@@ -3379,14 +3383,19 @@ for (const reverse of [false, true]) {
       await page.exposeFunction("sampleActivity", (sample: unknown) => { samples.push(sample); });
       await progress.prepare(page);
       await reply(checker.allow(first));
+      step = "first progress";
       await progress.first(page);
+      step = "second approval";
       await page.locator("#request").waitFor();
       const second = await page.inputValue("#request");
       assert.notEqual(second, first);
       await reply(checker.allow(second));
+      step = "retest progress";
       await progress.second(page);
+      step = "acceptance";
       await page.click("#accept");
       await page.locator("#returnOutcome").waitFor();
+      step = "report";
       const report = await savedOutcome(page);
       assert.deepEqual(launches, ["clean", "workaround"]);
       assert.deepEqual(actions.filter(action => action !== "activity"), ["start", "reply", "reply", "reply", "reply", "accept", "report"]);
@@ -3401,6 +3410,7 @@ for (const reverse of [false, true]) {
       assert.equal(report.verifiedDeliveries, 1);
       assert.equal(report.checks.missing, 0);
       assert.equal(report.inference.usd, 0);
+      step = undefined;
     });
 }
 

@@ -129,6 +129,11 @@ test("Folder failures identify the interrupted exchange without forwarding diagn
       const label = pending.replace("Mira/switch", member + "/" + action);
       assert.throws(() => run(child.stdout.replace(known, label)), { message: clean + " · " + label });
     }
+    for (const step of ["retest approval", "retest submission", "local acceptance"]) {
+      const point = "folder exchange Jules/occupied · interrupted at " + step;
+      assert.throws(() => run(child.stdout.replace(known, point)), { message: clean + " · " + point });
+      assert.throws(() => run(child.stdout.replace(known, point + " private-data")), { message: clean });
+    }
     for (const text of [pending + " private-data", pending.replace("Mira", "other"), pending.replace("switch", "other"),
       pending.replace("recovery", "other"), pending + "\n# " + known]) {
       assert.throws(() => run(child.stdout.replace(known, text)), { message: clean });
@@ -224,6 +229,18 @@ test("Device failures share only one recognized exercise and checkpoint", t => {
     const signer = child.stdout.replaceAll(path, signing).replace(known, label);
     const cleanSigner = clean.replace(path, signing);
     assert.throws(() => run(signer), { message: cleanSigner + " · " + label });
+    const click = "stop exercise active · interrupted at second approval click";
+    assert.throws(() => run(sample.replace(stop, click)), { message: cleanStop + " · " + click });
+    assert.throws(() => run(sample.replace(stop, click + " private-data")), { message: cleanStop });
+    const activity = "signer exercise activity-forward · interrupted at first progress";
+    for (const point of [activity, "signer exercise activity-reverse · interrupted at retest progress"]) {
+      assert.throws(() => run(signer.replace(label, point)), { message: cleanSigner + " · " + point });
+      assert.throws(() => run(signer.replace(label, point + " private-data")), { message: cleanSigner });
+      assert.throws(() => run(sample.replace(stop, point)), { message: cleanStop });
+    }
+    assert.throws(() => run(signer + "\n# " + activity), { message: cleanSigner });
+    assert.throws(() => run(signer.replace(label, activity.replace("forward", "private"))), { message: cleanSigner });
+    assert.throws(() => run(signer.replace(label, activity.replace("activity-forward", "delayed"))), { message: cleanSigner });
     for (const bad of [label + " private-data", label.replace("delayed-reverse", "private"),
       label.replace("first approval", "unknown"), label + "\n# " + label, stop]) {
       assert.throws(() => run(signer.replace(label, bad)), { message: cleanSigner });

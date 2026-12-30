@@ -20,11 +20,15 @@ export const stopCases = ["writer", "checker", "deny", "late", "outgoing-writer"
 export const claimCases = ["unclaimed", "claimed", "claimed-reverse", "interrupted"] as const;
 const stopSteps = ["setup", ...setupSteps, "enrollment", "first approval", "second approval", "retest", "claim", "expiry",
   "receipt", "review", "report"] as const;
-export type StopStep = typeof stopSteps[number];
+export type StopStep = typeof stopSteps[number] | "second approval click";
 export const stopInterruption = (trial: typeof stopCases[number] | typeof claimCases[number], step: StopStep) =>
   "stop exercise " + trial + " · interrupted at " + step;
 export const stopInterruptions = new Set([...stopCases, ...claimCases].flatMap(trial =>
   stopSteps.map(step => stopInterruption(trial, step))));
+
+for (const trial of ["active", "active-reverse"] as const) {
+  stopInterruptions.add(stopInterruption(trial, "second approval click"));
+}
 
 export const signerCases = ["allow", "portable", "reverse", "deny", "revoke", "prejoin", "signed", "idle", "clarify",
   "mismatch", "unresolved", "interrupt", "delayed", "delayed-reverse", "resume", "late"] as const;
@@ -33,6 +37,15 @@ export type SignerStep = typeof signerSteps[number];
 export const signerInterruption = (trial: typeof signerCases[number], step: SignerStep) =>
   "signer exercise " + trial + " · interrupted at " + step;
 export const signerInterruptions = new Set(signerCases.flatMap(trial => signerSteps.map(step => signerInterruption(trial, step))));
+
+const activitySteps = ["setup", "enrollment", "first approval", "first progress",
+  "second approval", "retest progress", "acceptance", "report"] as const;
+export type ActivityStep = typeof activitySteps[number];
+export const activityInterruption = (reverse: boolean, step: ActivityStep) =>
+  "signer exercise activity-" + (reverse ? "reverse" : "forward") + " · interrupted at " + step;
+for (const reverse of [false, true]) {
+  for (const step of activitySteps) signerInterruptions.add(activityInterruption(reverse, step));
+}
 
 export const consentChanges = ["before", "installation", "signing", "confirmation"] as const;
 const versionSteps = ["setup", "legacy requester", "folder warning", "language switch",

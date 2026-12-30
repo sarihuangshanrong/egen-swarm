@@ -446,9 +446,12 @@ for (const name of ["Mira", "Jules"] as const) {
           step = "retest";
           await second.fill("#code", await host.inputValue("#request"));
           await second.click("#inspect");
+          step = "retest approval";
           await second.click("#allow");
+          step = "retest submission";
           await host.fill("#reply", await second.inputValue("#output"));
           await host.click("#submit");
+          step = "local acceptance";
           await host.click("#accept");
           await host.getByText("Draft accepted locally").waitFor();
           assert.equal(await second.getAttribute("body", "data-signatures"), "2");

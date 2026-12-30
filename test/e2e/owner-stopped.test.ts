@@ -271,6 +271,7 @@ for (const scenario of [...stopCases, ...(installed ? [] : claimCases)]) {
       const allow = tester.locator("#allow");
       await allow.waitFor({ state: "visible" });
       approval.visibleMs = elapsed();
+      step = "second approval click";
       const remaining = approvalLimit - (approval.visibleMs - approval.waitMs);
       assert.ok(remaining > 0);
       await allow.click({ timeout: remaining });

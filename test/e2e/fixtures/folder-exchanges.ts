@@ -4,7 +4,8 @@ export const folderExchanges = ["forward", "reverse", "deny", "withdraw", "overl
   "disconnect", "cutover", "second-loss", "clear"] as const;
 
 export const pendingActions = ["switch", "failure", "withdraw", "occupied"] as const;
-const pendingSteps = ["setup", "staging", "recovery", "first check", "retest", "report", "deadline"] as const;
+const pendingSteps = ["setup", "staging", "recovery", "first check", "retest",
+  "retest approval", "retest submission", "local acceptance", "report", "deadline"] as const;
 export type PendingStep = typeof pendingSteps[number];
 export const pendingInterruption = (member: "Mira" | "Jules", action: typeof pendingActions[number], step: PendingStep) =>
   "folder exchange " + member + "/" + action + " · interrupted at " + step;

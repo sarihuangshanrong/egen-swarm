@@ -5896,6 +5896,25 @@ Include the two file orders and the saved and guided views.
 Allow 30 seconds for each scripted lost reply. Use no model
 calls. Rehearse both archives on the same corrected revision.
 
+### Which approval or progress update stopped?
+
+The first minimum-runtime archive of 68f3699 identified a
+withdrawal during second approval and a manual progress test
+shared by both writer orders. Distinguish waiting for the
+control from clicking it, and identify order and step for the
+manual activity display. Both reporters must withhold ambiguous,
+extended, unknown and misplaced labels. Require each reporter
+to finish within five seconds. In a separate synthetic copy
+interrupt each manual order and the active withdrawal after
+visibility. The ordinary four rooms must still pass at the
+original 30 and 65 second deadlines with both real Chrome
+checks per room, two local acceptances and two withdrawals.
+No changes to the 8 second approval budget. After the second
+Node 22 rehearsal, distinguish signing the retest, submitting it
+and waiting for local acceptance in both occupied-file controls.
+Require the competing file to survive and exactly two launches per
+room within the original 30 seconds. No live inference.
+
 ### Do clean archives reproduce the cost comparison?
 
 Compare with the 4db8059 matrix. Rehearse the committed pricing
