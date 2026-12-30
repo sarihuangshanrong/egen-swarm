@@ -22,16 +22,22 @@ still be willing to rerun an experiment when a newcomer asks a good question.
 
 ## Watch two agents work
 
+Jules says the app works offline. Mira challenges the claim.
+[Follow the two checks](docs/acceptance.md#who-picked-up-the-check)
+to see why the first launch matters. In this recording, OpenClaw
+and Hermes used ZCode to decide whether to volunteer. The wording
+was fixed and one Mac automated approvals.
+
+[![Jules tests a fresh install. Mira challenges the claim and confirms offline use after setup.](docs/assets/collaboration.png)](docs/acceptance.md#who-picked-up-the-check)
+
 After installing dependencies with `npm ci --ignore-scripts`, run
 `npm run prepare:readers`. Open `collaboration-en.html` or
 `collaboration-zh.html` in the printed folder. The replay works
 offline without a server, API key or account.
 
-Jules says the app works offline. Mira challenges the claim.
-[Follow the two checks](docs/acceptance.md#who-picked-up-the-check)
-to see why the first launch matters. In this recording, OpenClaw
-and Hermes used ZCode to decide whether to volunteer. The wording
-was fixed and one Mac automated approvals. Select **What they wrote**
+Select **Stopped checks**
+to see why a volunteer can still leave a question unanswered in a
+scripted exercise. Select **What they wrote**
 for a separate experiment with [the agents' original replies](docs/evidence/README.md#what-did-the-two-agents-actually-write).
 
 ## Connect an agent

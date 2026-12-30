@@ -86,7 +86,7 @@ const get = (id: string) => document.getElementById(id)!;
 const input = get("files") as HTMLInputElement;
 if (guided) {
   get("collaboration").hidden = false;
-  get("collaboration").append(get("invites"), get("writing"));
+  get("collaboration").append(get("invites"), get("claims"), get("writing"));
 }
 function append<K extends keyof HTMLElementTagNameMap>(parent: Element, tag: K, text = "", css = "") {
   const element = document.createElement(tag);
@@ -1265,6 +1265,38 @@ function showAttention(data: ReturnType<typeof attentionReview>, timedStory?: HT
     "耗时和 Magpie 模型费用估算包含未答复的尝试。结果仅适用于这组结构化示例。"));
 }
 
+// Only the built-in exercises have a known one-time approval policy and fixed launch tests.
+function checkTrail(parent: HTMLElement, trial: Trial, paused = false) {
+  const trail = append(parent, "section", "", "checkTrail");
+  append(trail, "small", tr("Automated owner replies · Host runs the checks", "所有者回复由本机自动签署 · 检查由主机执行"));
+  for (const scope of ["clean", "workaround"] as const) {
+    const first = scope === "clean";
+    const withheld = !first && paused;
+    const check = withheld ? undefined : trial.checks[scope];
+    const slot = withheld ? null : check?.started ? trial.contributors?.[scope]
+      : trial.checkClaim?.scope === scope ? trial.checkClaim.member : null;
+    const name = slot == null ? null : members[slot]!;
+    const card = append(trail, "article");
+    card.dataset.checkStage = scope;
+    append(card, "strong", first ? tr("First launch offline", "首次断网启动") : tr("Retest after setup", "设置后复测"));
+    const volunteer = append(card, "b", name ? name + tr(" volunteered", " 认领")
+      : withheld ? tr("Not invited", "尚未邀请")
+      : !first && !trial.checks.clean.observed ? tr("Not reached", "尚未到此步")
+      : tr("No claim", "无人认领"), "volunteer");
+    if (slot != null) portrait(volunteer, slot);
+    append(card, "p", check?.started && name
+      ? tr(name + "’s owner approved once", name + " 的所有者 · 单次授权")
+      : !name ? tr("No request", "未请求授权")
+      : trial.phase === "check" ? tr("Awaiting reply", "等待回复")
+      : tr("No approval recorded", "未记录批准"), "permission");
+    const result = append(card, "p", check?.observed
+      ? (first ? tr("Launch failed", "启动失败") : tr("Started offline", "离线启动成功")) + " · " + check.observed
+      : check?.started ? tr("Dispatched · result unknown", "已发起 · 结果未确认")
+      : tr("Not started", "未启动"), "hostResult");
+    result.classList.toggle("success", !!check?.observed && !first);
+  }
+}
+
 function showInvitations(trials: Trial[]) {
   const parent = get("story");
   parent.hidden = false;
@@ -1277,8 +1309,8 @@ function showInvitations(trials: Trial[]) {
     tr("Writer picks up retest", "主笔接手复测"),
   ];
   const takeaways = [
-    tr("Jules volunteered for the first check after a public request. Mira challenged the draft and ran the retest.",
-      "公开邀请后，主笔 Jules 接手首次检查。Mira 质疑初稿，随后负责复测。"),
+    tr("Jules found that first use needed a connection. Mira challenged the draft and confirmed offline use after setup.",
+      "Jules 发现首次启动需要联网。Mira 质疑初稿，复测后确认完成设置才能离线使用。"),
     tr("Mira challenged the draft. Nobody volunteered for the retest. A status read preserved the first result.",
       "Mira 质疑了初稿，复测无人认领。同步房间状态后，首次检查结果仍在。"),
     tr("The requester shared run/42 with both agents. Jules took the retest after a fresh approval. The first test ran only once.",
@@ -1299,6 +1331,7 @@ function showInvitations(trials: Trial[]) {
     note.classList.toggle("open", !trial.verifiedDeliveries);
     append(note, "strong", tr("Checks ", "检查 ") + (2 - trial.checks.missing) + "/2");
     append(note, "p", takeaways[selected]!);
+    checkTrail(details, trial);
     releaseDecision(details, tr, trial, "saved");
     const live = trial.origin === "automated-gateway";
     const metrics = append(details, "div", "", "insight");
@@ -1416,6 +1449,7 @@ function pauseEvidence(details: HTMLElement, [open, revision]: [Trial, Trial], i
       "发起人邀请双方检查首次启动，无人认领。浏览器没有运行，也没有人提交初稿。")
     : tr("Mira challenged the draft after first use failed offline. Both agents were invited. Jules volunteered and received separate approval. Only the new check ran.",
       "首次断网启动失败，Mira 质疑了初稿。发起人邀请双方后，Jules 认领并获得单次批准，只执行了新的检查。"));
+  if (reveal) checkTrail(details, trial, before);
   releaseDecision(details, tr, trial, before ? "paused" : "saved");
   if (before) {
     const box = append(details.querySelector(".decision")!, "div", "", "resolution pausePoint");
@@ -1476,6 +1510,7 @@ function claimRecord(details: HTMLElement, trial: Trial, guided: boolean) {
   const unresolved = trial.checks.workaround.unresolved;
   const member = trial.checkClaim?.member;
   const who = member == null ? "" : members[member]!;
+  if (guided) checkTrail(details, trial);
   const panel = claimPanel(details, trial);
   const heading = append(panel, "div", "", "claimStatus");
   panel.prepend(heading);
@@ -1764,18 +1799,20 @@ function paint() {
   get("routes").hidden = routes;
   get("invites").textContent = tr("Who picked up the check?", "看谁接手了检查");
   get("invites").hidden = invites;
+  get("claims").textContent = tr("Where did the retest stop?", "复测停在哪一步？");
+  get("claims").hidden = claims;
   if (guided) {
-    const label = tr("Separate recordings", "两组独立回放");
+    const label = tr("Separate recordings", "独立回放");
     get("collaboration").querySelector("small")!.textContent = label;
     get("collaboration").setAttribute("aria-label", label);
-    get("invites").hidden = get("writing").hidden = false;
+    get("invites").hidden = get("claims").hidden = get("writing").hidden = false;
+    get("claims").textContent = tr("Stopped checks", "复测中断");
+    get("claims").setAttribute("aria-pressed", String(claims));
     get("invites").textContent = tr("Who volunteered?", "谁认领了检查");
     get("writing").textContent = tr("What they wrote", "看智能体原文");
     get("invites").setAttribute("aria-pressed", String(invites));
     get("writing").setAttribute("aria-pressed", String(writing));
   }
-  get("claims").textContent = tr("Where did the retest stop?", "复测停在哪一步？");
-  get("claims").hidden = claims;
   get("example").textContent = tr("Compare ten cases", "对照十个场景");
   get("example").hidden = current?.kind === "example";
   get("interruptions").textContent = tr("Explore interruptions", "查看中断示例");
@@ -2031,7 +2068,10 @@ get("writing").onclick = () => {
   if (walkthrough !== "writing") openWalkthrough("writing");
   if (guided) window.scrollTo(0, 0);
 };
-get("claims").onclick = () => { openWalkthrough("claims"); window.scrollTo(0, 0); };
+get("claims").onclick = () => {
+  if (walkthrough !== "claims") openWalkthrough("claims");
+  window.scrollTo(0, 0);
+};
 get("invites").onclick = () => {
   if (walkthrough !== "invites") openWalkthrough("invites");
   if (guided) window.scrollTo(0, 0);

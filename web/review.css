@@ -294,6 +294,18 @@ body[data-snapshot] .actions{display:none}
  .routeCards b{grid-column:1/-1;font-size:12px}
  .routeCards svg{grid-row:span 2}
 }
+.checkTrail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.checkTrail small{grid-column:1/-1;letter-spacing:.045em;color:#b9cce3}
+.checkTrail article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px;padding:14px 18px;border:1px solid #284360;border-radius:13px;background:linear-gradient(120deg,#16263e,#0d1929)}
+.checkTrail .volunteer{display:flex;align-items:center;gap:7px;color:#c5dcff;font-size:14px}
+.checkTrail svg{width:28px;height:28px}
+.checkTrail .permission,.checkTrail .hostResult{font-size:14px;grid-column:1/-1;color:#bfcee4}
+.checkTrail .hostResult{padding-top:8px;border-top:1px solid #30425b;color:var(--amber);font-variant-numeric:tabular-nums}
+.checkTrail .success{color:var(--mint)}
+@media(max-width:840px){
+ .checkTrail article{grid-template-columns:1fr;padding:12px}
+}
+@media(max-width:660px){.checkTrail{grid-template-columns:1fr}}
 .inviteTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .inviteTabs button{text-align:left;padding:13px 18px;background:linear-gradient(115deg,#222442,#111d32)}
 .inviteTabs button:first-child{background:linear-gradient(115deg,#14343e,#13253f)}

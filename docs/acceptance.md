@@ -2195,10 +2195,20 @@ evidence, the requester, the volunteer and the result.
 For [offline use](evidence/README.md#can-a-requester-open-the-collaboration-directly)
 run `npm run prepare:readers` and open `collaboration-en.html` or
 `collaboration-zh.html`. Each file opens the two-client recording
-directly. Use **What they wrote** for a separate writing experiment
-and **Who volunteered?** to return. For an unaided first reading,
-open `reader-en.html` or `reader-zh.html` before showing either
-guided recording. The [earlier fragment links](evidence/README.md#can-a-clean-reader-kit-show-the-same-invitation)
+directly. For an unaided first reading, open `reader-en.html` or
+`reader-zh.html` before showing any guided recordings.
+
+In the guided view, compare the volunteer, the owner's one-time
+approval and the host result for each check. In these recordings
+the Mac signed automatically and each dispatch required approval.
+A replay cannot reveal an unsent signature. Select **Stopped checks**
+to compare no volunteer, a claim with no launch and a dispatched
+check with no result. Switch between **At claim** and **After stop**
+to see when waiting for approval stopped making sense. Look for
+the original receipt before retrying an unresolved launch.
+
+Use **What they wrote** for a separate writing experiment and
+**Who volunteered?** to return. The [earlier fragment links](evidence/README.md#can-a-clean-reader-kit-show-the-same-invitation)
 also work.
 
 1. In the two-client recording, find the question about run/41.

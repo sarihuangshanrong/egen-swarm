@@ -1786,6 +1786,16 @@ Feature: Finding work and keeping commitments without a lead
     And duplicate exports do not add attempts
     And neither record counts as a completed delivery
 
+  @ES-05 @ES-07 @ES-09 @ES-20
+  Scenario: The requester distinguishes volunteering from approval and dispatch
+    Given a guided replay with one confirmed first check
+    When a volunteer claims the retest without a confirmed reply
+    Then the replay identifies the volunteer and leaves owner approval unconfirmed
+    And an earlier pause cannot disclose who eventually volunteered
+    When the host dispatched a retest but its result is missing
+    Then the replay shows the one-time approval and leaves the outcome unresolved
+    And the timed reader has no additional explanation
+
   @ES-05 @ES-09 @ES-14
   Scenario: A requester opens the two-client recording without an assessment
     Given a requester has only the exported collaboration page

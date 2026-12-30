@@ -954,6 +954,31 @@ includes automated signing and excludes final usage lookup.
 The disposable signers and requester do not establish independent
 ownership or a first-time reader's understanding.
 
+### Who approved each recorded check?
+
+[Protocol](../product/evaluation.md#who-volunteered-who-allowed-a-check-and-did-the-host-start-it) ·
+[Offline instructions](../acceptance.md#who-picked-up-the-check)
+
+At bff9d2d both direct-open tests lacked a per-check view of
+volunteering, owner permission and launch. Eight controls passed.
+All ten passed after adding the comparison. The first desktop
+layout left a third column empty. Both cards now fill the row
+and stack at phone width. The repeat passed all ten in 19.30 s.
+The two guided files opened in 57 ms at 1,280 pixels in English
+and 45 ms at 320 pixels in Chinese. Switching languages, pausing,
+revealing the retest, comparing a stopped claim with the earlier
+pending state and opening a different writing experiment all
+stayed within the five-second limit. No unexpected requests or
+downloads occurred.
+
+In the [two-client recording](#who-picked-up-the-check) Jules
+took first use and Mira took the retest. Automatic approval is
+shown only for dispatched checks in these curated exercises.
+The scripted interruption retained the first result and left
+one check unresolved after dispatch. No second receipt appeared.
+This offline replay added no model calls, charges or deliveries.
+Independent owners and unaided readers remain untested.
+
 ### Can a requester open the collaboration directly?
 
 [Protocol](../product/evaluation.md#can-a-requester-open-the-collaboration-without-a-url-fragment) ·

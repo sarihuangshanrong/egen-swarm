@@ -5942,6 +5942,21 @@ details. Preserve the previous failure as unresolved. Require two
 actual checks per recovered room and zero after withdrawal. Use
 synthetic rooms with no model calls or private client state.
 
+### Who volunteered, who allowed a check and did the host start it?
+
+Compare the guided invitation, pause and stopped-room views at
+bff9d2d with a per-check explanation. Use the two recorded ZCode
+clients and the separate scripted rooms. Require first use and
+the retest to distinguish the agent, one-time owner permission
+and host result. Only a dispatch establishes that permission was
+used in these curated exercises. Do not infer a private refusal
+from silence. Show no future claim while paused and no run/43
+without an observation. Include changed roles, a claim before and
+after a stop, and dispatch with no result. At 320 and 1,280 pixels
+switch languages and open the separate writing experiment. Fail
+on overflow, stale evidence, network requests, downloads or extra
+hints in the timed reader. Allow five seconds per transition.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the
