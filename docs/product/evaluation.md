@@ -5896,6 +5896,19 @@ Include the two file orders and the saved and guided views.
 Allow 30 seconds for each scripted lost reply. Use no model
 calls. Rehearse both archives on the same corrected revision.
 
+### Where did the public replay stop?
+
+The 320-pixel replay timed out during acceptance for 0137f9b.
+Reproduce a timeout in both Node test reporters and check what
+the archive verifier can retain. Only a single recognized width
+and last completed step for the exported replay test are allowed.
+Reject arbitrary text, extended labels, wrong tests and ambiguous
+signals. Delay the recording or challenge in an isolated copy of
+the real browser test. Run both ordinary widths without delays.
+Keep the real replay at 30 seconds and diagnostics under five
+seconds per reporter. Do not record pages, input values or errors.
+No paid model requests or owner sessions.
+
 ### Can both clean archives recover delayed reviews?
 
 Compare the previous matrix at 17221dd with the revision that

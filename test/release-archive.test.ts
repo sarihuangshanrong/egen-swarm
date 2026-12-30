@@ -148,6 +148,43 @@ test("Folder failures identify the interrupted exchange without forwarding diagn
   }
 });
 
+test("A timed out replay reports only a recognized width and last completed step", t => {
+  const tree = realpathSync(mkdtempSync(join(tmpdir(), "egen-replay-diagnostic-")));
+  t.after(() => rmSync(tree, { recursive: true, force: true }));
+  mkdirSync(join(tree, "test/e2e"), { recursive: true });
+  const path = "test/e2e/replay.test.ts";
+  const other = "test/e2e/browser.test.ts";
+  const files = new Set([path, other]);
+  const known = "public replay 320 · last completed recording";
+  writeFileSync(join(tree, path), [
+    'import test from "node:test";',
+    'test("private-title", { timeout: 50 }, async t => {',
+    '  t.after(() => t.diagnostic("' + known + '"));',
+    '  t.diagnostic("private-data");',
+    '  await new Promise(resolve => setTimeout(resolve, 120));',
+    '});',
+  ].join("\n"));
+  const run = (stdout: string) => checkReleaseStep("Acceptance", {
+    status: 1, stdout: header("test:browser") + header("replay") + stdout,
+  }, tree, files);
+  for (const reporter of ["tap", "spec"]) {
+    const child = spawnSync(process.execPath, ["--test", "--test-reporter=" + reporter, path], {
+      cwd: tree, encoding: "utf8", timeout: 5000, env: { HOME: tree, PATH: process.env.PATH, LC_ALL: "C" },
+    });
+    assert.equal(child.status, 1);
+    assert.ok(child.stdout.includes(known) && child.stdout.includes("private-data"));
+    const clean = "Acceptance failed · nonzero exit · browser · " + path + ":2:1";
+    assert.throws(() => run(child.stdout), { message: clean + " · " + known });
+    const desktop = "public replay 1280 · last completed challenge";
+    assert.throws(() => run(child.stdout.replace(known, desktop)), { message: clean + " · " + desktop });
+    for (const bad of [known + " private-data", known.replace("320", "321"), known.replace("recording", "private-step"),
+      known + "\n# " + desktop]) {
+      assert.throws(() => run(child.stdout.replace(known, bad)), { message: clean });
+    }
+    assert.throws(() => run(child.stdout.replaceAll(path, other)), { message: clean.replace(path, other) });
+  }
+});
+
 test("Device failures share only one recognized exercise and checkpoint", t => {
   const tree = realpathSync(mkdtempSync(join(tmpdir(), "egen-device-diagnostic-")));
   t.after(() => rmSync(tree, { recursive: true, force: true }));

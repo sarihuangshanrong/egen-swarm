@@ -379,7 +379,9 @@ to identify the stage and up to five tracked test locations. Inspect the
 tested revision privately. A single recognized device failure can name
 the scripted exercise and interrupted step. A stopped room or signing exercise can
 identify one interrupted scenario and step from a fixed list.
-A failed folder transport case can also
+For the public replay a [single recognized checkpoint](evidence/README.md#which-step-did-the-public-replay-finish)
+identifies the viewport and last completed step. Check the next
+operation in that revision. A failed folder transport case can also
 name the interrupted and last completed exchanges. A timeout or an
 unrecognized reporter can leave the case unknown. Keep the failed
 attempt in the record.

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launchChrome } from "../../scripts/chrome.ts";
+import { replayInterruption, replayWidths, type ReplayStep } from "./fixtures/replay-checkpoints.ts";
 import { testBrowser } from "./fixtures/test-browser.ts";
 import { startDesk } from "../../scripts/desk.ts";
 
@@ -53,17 +54,24 @@ test("Desk checks a real empty and configured browser cache before requester rev
     assert.equal(await page.locator("#draft .accept").count(), 0);
   });
 
-for (const width of [1280, 320]) {
+for (const width of replayWidths) {
   test("Follow an agent in the isolated public replay / " + width, { timeout: 30_000 }, async t => {
+    let completed: ReplayStep | undefined = "start";
+    t.after(() => {
+      if (completed) t.diagnostic(replayInterruption(width, completed));
+    });
     const begin = performance.now();
     let calls = 0;
     const desk = await startDesk(0, true, undefined, { native: { async choose() { calls++; } } });
     t.after(() => desk.close());
+    completed = "desk";
     const browser = await testBrowser(t);
+    completed = "browser";
     const phone = width === 320;
     const page = await browser.newPage({ viewport: { width, height: phone ? 680 : 844 },
       reducedMotion: phone ? "reduce" : "no-preference", locale: phone ? "zh-CN" : "en-US" });
     page.setDefaultTimeout(5000);
+    completed = "tab";
     const errors: string[] = [];
     page.on("pageerror", e => errors.push(e.message));
     page.on("request", r => {
@@ -71,13 +79,16 @@ for (const width of [1280, 320]) {
       if (r.method() === "POST" && r.postDataJSON().action !== "state") errors.push("mutation");
     });
     await page.goto(desk.url);
+    completed = "home";
     const opened = page.waitForEvent("popup");
     await page.locator("#recordedRoom").press("Enter");
     const recording = await opened;
+    completed = "popup";
     await recording.waitForSelector("#story .decision", { timeout: 5000 });
     assert.match(await recording.innerText("h1"), phone ? /离线/ : /offline/);
     assert.equal(await recording.evaluate(() => window.opener === null), true);
     await recording.close();
+    completed = "recording";
     await page.locator("#watch").press("Enter");
     const stage = page.locator("#theater");
     const step = page.locator("#storyStep");
@@ -100,6 +111,7 @@ for (const width of [1280, 320]) {
     assert.ok(await link.isVisible());
     assert.match(await quote.textContent() ?? "", /Kai.*v1/);
     await fits();
+    completed = "challenge";
     const inspect = (name: string) => page.locator("#cast button").filter({ hasText: name }).press("Enter");
     await inspect("Kai");
     assert.match(await page.innerText("#line"), /^v1/);
@@ -108,6 +120,7 @@ for (const width of [1280, 320]) {
     assert.ok(await quote.isHidden() && await link.isHidden());
     assert.match(await page.innerText("#line"), /No public action|暂无公开动作/);
     assert.equal(await page.locator("#cast .speaking").count(), 0);
+    completed = "agent focus";
     await step.press("End");
     assert.match(await page.innerText("#verdict"), /Accepted|已接受/);
     await page.click("#backBeat");
@@ -122,6 +135,7 @@ for (const width of [1280, 320]) {
     assert.doesNotMatch(await stage.innerText(), /v2|Challenged|初稿被质疑/);
     await inspect("Jules");
     assert.match(await page.innerText("#line"), /No public action|暂无公开动作/);
+    completed = "rewind";
     await step.press("End");
     await page.click("#alternate");
     assert.equal(await page.innerText("#elapsed"), "1 / 9");
@@ -138,6 +152,7 @@ for (const width of [1280, 320]) {
     await fits();
     await page.keyboard.press("Escape");
     assert.ok(await page.isVisible("#watch:focus"));
+    completed = "alternate";
     await page.click("#missing");
     assert.equal(await page.innerText("#elapsed"), "1 / 9");
     await page.click("#exitStory");
@@ -151,12 +166,14 @@ for (const width of [1280, 320]) {
     assert.ok(await quote.isHidden() && await link.isHidden());
     assert.doesNotMatch(await stage.innerText(), /v2|Challenged|初稿被质疑/);
     await page.click("#theater .close");
+    completed = "return";
     assert.equal(await page.innerText("#count"), "0");
     assert.deepEqual(await page.locator("#recent strong").allTextContents(), ["Ada"]);
     await page.click("#connect");
     assert.ok(await page.isVisible("#joinPanel"));
     assert.equal(calls, 0);
     assert.deepEqual(errors, []);
+    completed = undefined;
     t.diagnostic(JSON.stringify({ width, ms: Math.ceil(performance.now() - begin), calls }));
   });
 }

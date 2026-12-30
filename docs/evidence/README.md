@@ -998,6 +998,34 @@ They do not establish independent operation or the reliability
 of every future archive. The failed b3d8a18 attempt did not
 reach rollback. The corrected revision supersedes that test.
 
+### Which step did the public replay finish?
+
+[Protocol](../product/evaluation.md#where-did-the-public-replay-stop) ·
+[Earlier cancellation](#which-rows-are-missing-a-price)
+
+On 3a3871a both ordinary replay widths passed. The new timeout
+control failed because the release summary kept the file and line
+but lost the last completed step. Both widths and the reporter
+control then passed in 9.25 s on Node 26 and 8.05 s on Node 22.
+The control used a 50 ms timeout in a temporary test under both
+TAP and spec. Neither arbitrary text nor an extended, ambiguous,
+unknown or misplaced checkpoint appeared in the release summary.
+
+In an isolated source copy, two intentional waits for cancellation
+interrupted real Chrome at the unchanged 30 s deadline. Both runs
+ended with one cancellation. With browser command headers the
+archive verifier reported the tracked location and one checkpoint.
+
+| Runtime and reporter | Width | Last completed | Cancelled at |
+| --- | --- | --- | --- |
+| Node 26.15.0 spec | 320 | recording | 30.11 s |
+| Node 22.19.0 TAP | 1280 | challenge | 30.16 s |
+
+The waits existed only in the isolated copy. They demonstrate
+diagnostic coverage, not the cause of the earlier phone timeout.
+A process killed before cleanup can still leave no checkpoint.
+No owner sessions, paid requests or verified deliveries were involved.
+
 ### Can the reviewer see what changed after a usage lookup?
 
 [Protocol](../product/evaluation.md#does-a-corrected-price-inherit-the-previous-review) ·

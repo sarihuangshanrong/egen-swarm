@@ -5,6 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { deviceInterruptions, signerInterruptions, stopInterruptions } from "../test/e2e/fixtures/device-exchanges.ts";
+import { replayInterruptions } from "../test/e2e/fixtures/replay-checkpoints.ts";
 import { folderInterruptions } from "../test/e2e/fixtures/folder-exchanges.ts";
 
 const required = ["README.md", "LICENSE", "ROADMAP.md", "SECURITY.md", "docs/release-readiness.md",
@@ -65,6 +66,7 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
   const devices: string[] = [];
   const stops: string[] = [];
   const signers: string[] = [];
+  const replays: string[] = [];
   for (const line of output.split(/\r?\n/)) {
     const command = /^> egen-swarm@\S+ (\S+)$/.exec(line);
     if (command && stage === "Acceptance") {
@@ -73,6 +75,9 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
       continue;
     }
     if (suite === "browser replay" && /^(TAP version 13|[✔✖﹣] )/.test(line)) suite = "browser";
+    if (suite === "browser" && /^(?:ℹ|#) public replay /.test(line) && replayInterruptions.has(line.slice(2))) {
+      replays.push(line.slice(2));
+    }
     if (suite === "browser" && /^(?:ℹ|#) device exercise /.test(line) && deviceInterruptions.has(line.slice(2))) {
       devices.push(line.slice(2));
     }
@@ -110,6 +115,8 @@ function identifyFailure(stage: Stage, output: string, tree: string, files: Read
     && [...places].some(place => place.startsWith("test/e2e/owner-stopped.test.ts:"))) hints.push(stops[0]!);
   if (hints[0] === "browser" && signers.length === 1
     && [...places].some(place => place.startsWith("test/e2e/owners-web.test.ts:"))) hints.push(signers[0]!);
+  if (hints[0] === "browser" && replays.length === 1
+    && [...places].some(place => place.startsWith("test/e2e/replay.test.ts:"))) hints.push(replays[0]!);
   return " · " + hints.join(" · ");
 }
 

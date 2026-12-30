@@ -2291,4 +2291,12 @@ Retest [Both isolated layouts and the unchanged complete suite](evidence/README.
 
 Gap The timeout remains unexplained. The latest reader postdates the 4db8059 archive matrix. The live owner review is outstanding.
 
-Next Identify the last completed step on a delayed phone replay without retaining page contents. Recheck archive reproducibility after the owner-device pricing controls. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed A controlled timeout left only the replay file and line in the release summary. The layouts shared that location.
+
+Decision Report the last completed step and width only for one recognized checkpoint in a failed browser replay.
+
+Retest [Two delayed Chrome runs](evidence/README.md#which-step-did-the-public-replay-finish) identified different steps. Both ordinary widths passed on both runtimes.
+
+Gap The original timeout has no checkpoint. Forced delays cannot identify its cause.
+
+Next Recheck archive reproducibility after the owner-device pricing controls. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
