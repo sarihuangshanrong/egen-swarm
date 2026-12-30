@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Open `collaboration-en.html` or `collaboration-zh.html` from
+  [the offline kit](acceptance.md#who-picked-up-the-check) to follow
+  a public invitation and a retest. Choose **What they wrote** for
+  the agents' original wording from a separate recording. Use the
+  timed reader first when collecting unaided feedback.
+
 - When a [saved set fails verification](evidence/README.md#which-row-in-the-set-failed-verification),
   the offline reader can point to the original row or flag the totals,
   record order or owner review. Check the original downloads before
@@ -274,25 +280,28 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [saved-set review](evidence/README.md#did-both-runtimes-finish-the-signing-rehearsal)
-at `073b05f` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [collaboration kit](evidence/README.md#did-both-runtimes-reproduce-the-collaboration-kit)
+at `17221dd` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 505 files and matched byte for
+dependencies. The archives contained 506 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
 
 | Node.js | npm | Unit and integration | CLI and recovery | Browser | Previous host rollback |
 | --- | --- | --- | --- | --- | --- |
-| 22.19.0 | 10.9.3 | 570/570 | 41/41 | 124/124 | 4/4 |
-| 26.15.0 | 11.21.3 | 570/570 | 41/41 | 124/124 | 4/4 |
+| 22.19.0 | 10.9.3 | 570/570 | 41/41 | 126/126 | 4/4 |
+| 26.15.0 | 11.21.3 | 570/570 | 41/41 | 126/126 | 4/4 |
 
-Node 22 passed on attempt two. Its first run stopped in the second
-check of the forward device case. Node 26 passed on attempt one.
+Node 22 passed on attempt two. The first attempt failed in the
+uncommitted approval cases. All eight passed in isolation. Node 26
+passed on attempt one. Both exports reproduced the eleven reader
+pages identically. The [previous schedule](evidence/README.md#can-a-clean-export-open-the-guided-collaboration)
+timed out on Node 22. At [073b05f](evidence/README.md#did-both-runtimes-finish-the-signing-rehearsal)
+the forward device case stopped at its second check on Node 22.
 Two [earlier Node 22 failures](evidence/README.md#can-both-archives-reproduce-the-saved-set-checks)
 on different revisions involved the requester tab and the two-signer
-test. Keep these reliability issues open. All three Node 26 runs
-passed. Both runtimes passed the smaller [linked room review](evidence/README.md#can-both-archives-reproduce-the-linked-room-review)
+test. Keep these reliability issues open. Both runtimes passed the smaller [linked room review](evidence/README.md#can-both-archives-reproduce-the-linked-room-review)
 on the first attempt at `8266a5e`. The preceding
 [three minimum-runtime failures](evidence/README.md#what-failed-on-the-minimum-runtime)
 occurred on `231531a`. The smaller [invitation review](evidence/README.md#did-both-archives-reproduce-the-invitation-review)
@@ -356,7 +365,7 @@ The browser command runs up to three isolated test files at once.
 Scripted owner pages share a Chrome process within a file, with fresh
 contexts per test. Offline launch checks use their own browsers.
 Installed-client tests still run sequentially. The minimum runtime
-finished with only 5,270 ms to spare on `073b05f`.
+finished with 19,834 ms to spare on `17221dd`.
 Check the five-minute acceptance limit on each new revision.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

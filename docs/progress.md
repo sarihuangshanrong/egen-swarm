@@ -2177,4 +2177,12 @@ Retest [The five moved checks](evidence/README.md#can-a-clean-export-open-the-gu
 
 Gap The cause of the interrupted stopped room remains unknown. Test the revised schedule from both clean exports.
 
-Next Check for a delayed receipt while the requester already sees the acceptance control. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed The stopped-device file began about 17 seconds earlier on Node 22. The first archive at 17221dd failed within the deadline in the test shared by eight pending approval cases.
+
+Decision Exercise switches, write failures, withdrawals and occupied destinations for both signers before repeating the same export.
+
+Retest [All eight targeted cases](evidence/README.md#did-both-runtimes-reproduce-the-collaboration-kit) passed. The unchanged Node 22 export passed on attempt two with 19,834 ms left. Node 26 passed on attempt one. Both archives passed 737 acceptance and four rollback checks and regenerated eleven identical pages.
+
+Gap The failure gives no member or action. A successful repeat does not establish stability. Independent operators and priced comparison are still outstanding.
+
+Next Distinguish the signer and action if a pending write fails. Check for a delayed receipt while the requester already sees the acceptance control. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

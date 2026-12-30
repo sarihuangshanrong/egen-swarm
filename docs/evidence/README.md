@@ -10494,6 +10494,43 @@ matched the earlier revision exactly after sorting. The five moved
 cases passed separately in 17,351 ms. Their duration alone cannot
 establish the effect on the full suite.
 
+### Did both runtimes reproduce the collaboration kit?
+
+On 2026-12-30 UTC we ran `npm run verify:archive` sequentially on
+`17221dda1f6accb93264230fdf91027ee4bf5427` with fresh temporary
+homes, offline installation and Chrome 159.0.8154.113 on macOS 15.2
+arm64. The [previous layout](#can-a-clean-export-open-the-guided-collaboration)
+had timed out on Node 22. With the same three browser workers,
+the stopped-device file started about 36 seconds after the first
+browser file, previously about 53 seconds. Times below are in ms.
+
+| Runtime | Attempt | Install | Acceptance | Remaining of 300,000 | Previous host rollback |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Node 22.19.0 and npm 10.9.3 | 1 | Passed | Failed in uncommitted approval | Unknown | Did not run |
+| Node 26.15.0 and npm 11.21.3 | 1 | 1,624 | 270,994 | 29,006 | 386 |
+| Node 22.19.0 and npm 10.9.3 | 2 | 1,585 | 280,166 | 19,834 | 425 |
+
+The first run reported the shared test location for pending folder
+writes. It did not distinguish the member or action. We ran the
+eight cases separately on Node 22 in 34,869 ms. For each signer,
+manual switching, failed writes and occupied destinations produced
+three verified deliveries with all six checks. Withdrawal produced
+zero launches and left two checks missing for each signer. These
+rules-only rooms made zero inference requests. Model cost per verified
+delivery was zero, with no delivery denominator for the withdrawals.
+
+Both successful exports passed all 570 offline, 41 CLI, 126 browser
+and four rollback checks. The 506-file archives matched one another
+and a fresh Git export byte for byte. SHA-256 was
+`55c0f187cc14b3f2d6715ab5b6f449e69f181ba2711a83c7969b7031b13f30b3`.
+A separate offline installation from each archive regenerated all
+eleven HTML files identically. GitHub still reported private
+vulnerability reporting enabled. No notification was tested.
+
+The first failure remains unexplained. The measured headroom is
+specific to these runs. It does not establish a reliability rate or
+give evidence of two independent operators.
+
 ### Did both runtimes finish the signing rehearsal?
 
 On 2026-12-29 UTC we ran `npm run verify:archive` sequentially on
