@@ -5930,6 +5930,18 @@ cases, the offline and CLI suites and rollback checks in both clean
 exports. Keep the original five-minute limit per phase. Record each
 failure and do not infer a unique cause from a change in wall time.
 
+### Which pending approval failed during the archive run?
+
+At 17221dd eight pending-write cases shared one test location.
+Keep the 30-second room and 35-second test limits. Run all four
+actions with each signer, then test a controlled interruption for
+each signer before recovery completes. Both TAP and spec must
+report one fixed member, action and stage with the matching file.
+Reject unknown, conflicting or extended labels and suppress private
+details. Preserve the previous failure as unresolved. Require two
+actual checks per recovered room and zero after withdrawal. Use
+synthetic rooms with no model calls or private client state.
+
 ### Can a first-time reader judge a single retest?
 
 The guided comparison names the alternatives. Before changing the

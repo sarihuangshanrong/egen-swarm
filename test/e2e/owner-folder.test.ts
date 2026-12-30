@@ -1,5 +1,5 @@
 import { holdApproval, resumeWrite, withdrawManually } from "./fixtures/held-approval.ts";
-import { folderExchanges, folderInterruptions } from "./fixtures/folder-exchanges.ts";
+import { folderExchanges, folderInterruptions, pendingActions, pendingInterruption, type PendingStep } from "./fixtures/folder-exchanges.ts";
 import { outcome, select } from "./fixtures/device-pages.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -333,10 +333,12 @@ test("Private folder transport keeps decisions with the two signers",
   });
 
 for (const name of ["Mira", "Jules"] as const) {
-  for (const action of ["switch", "failure", "withdraw", "occupied"] as const) {
+  for (const action of pendingActions) {
     test("Uncommitted approval / " + name + " / " + action,
       { skip: process.platform !== "darwin", timeout: 35_000 }, async t => {
         const start = performance.now();
+        let step: PendingStep | undefined = "setup";
+        t.after(() => { if (step) t.diagnostic(pendingInterruption(name, action, step)); });
         const checks: string[] = [], actions: string[] = [], problems: string[] = [];
         const app = await startOwners(0, async (scope, signal) => {
           checks.push(scope);
@@ -349,6 +351,7 @@ for (const name of ["Mira", "Jules"] as const) {
         t.after(() => {
           const wallMs = Math.ceil(performance.now() - start);
           t.diagnostic(JSON.stringify({ name, action, wallMs, actionMs, checks, actions, problems }));
+          if (!step && wallMs >= 30_000) t.diagnostic(pendingInterruption(name, action, "deadline"));
           assert.ok(wallMs < 30_000);
         });
         const open = async (path: string) => {
@@ -383,9 +386,11 @@ for (const name of ["Mira", "Jules"] as const) {
         await host.getByText(/joined. Waiting/).waitFor();
         await second.click("#join");
         await second.locator("#allow").waitFor();
+        step = "staging";
         const deadline = await holdApproval(second, name, action === "failure");
         assert.deepEqual(actions, ["start", "reply", "reply"]);
         assert.deepEqual(checks, []);
+        step = "recovery";
         if (action === "withdraw") {
           actionMs = await withdrawManually(second, host, name);
           assert.deepEqual(actions, ["start", "reply", "reply", "withdraw"]);
@@ -432,11 +437,13 @@ for (const name of ["Mira", "Jules"] as const) {
           } else await resumeWrite(second, name, false);
           assert.ok(await second.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
           assert.deepEqual(checks, []);
+          step = "first check";
           await host.fill("#reply", await second.inputValue("#output"));
           assert.ok(Date.now() < deadline);
           await host.click("#submit");
           await host.waitForFunction(() => document.querySelector<HTMLTextAreaElement>("#request")?.value.includes("workaround"));
           assert.deepEqual(checks, ["clean"]);
+          step = "retest";
           await second.fill("#code", await host.inputValue("#request"));
           await second.click("#inspect");
           await second.click("#allow");
@@ -448,6 +455,7 @@ for (const name of ["Mira", "Jules"] as const) {
           assert.deepEqual(checks, ["clean", "workaround"]);
           assert.deepEqual(actions, ["start", "reply", "reply", "reply", "reply", "accept"]);
         }
+        step = "report";
         const report = await outcome(host);
         assert.equal(report.origin, "scripted");
         assert.equal(report.verifiedDeliveries, Number(action !== "withdraw"));
@@ -456,6 +464,7 @@ for (const name of ["Mira", "Jules"] as const) {
         assert.equal(report.inference.pricing, "rules");
         assert.equal(report.inference.attempts, 0);
         assert.deepEqual(problems, []);
+        step = undefined;
       });
   }
 }

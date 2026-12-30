@@ -10494,6 +10494,31 @@ matched the earlier revision exactly after sorting. The five moved
 cases passed separately in 17,351 ms. Their duration alone cannot
 establish the effect on the full suite.
 
+### Can the verifier name a pending write without showing its contents?
+
+[Protocol](../product/evaluation.md#which-pending-approval-failed-during-the-archive-run) ·
+[Earlier failure](#did-both-runtimes-reproduce-the-collaboration-kit)
+
+At eb5f5fa the new folder diagnostic test failed. The device
+diagnostic and all eight Node 22 pending-write cases passed. The
+verifier now recognizes one fixed signer, action and stage at a
+matching file location. We also moved two negative receipt checks
+to the device fixture. Previously the folder file alone was enough
+to disqualify those device labels.
+
+All ten tests passed after the change. The eight rooms took 33,739
+and 32,361 ms in total before and after. Each pass had six verified
+deliveries with twelve real Chrome launches. Both withdrawals had
+zero launches and four missing checks in total. Rules made zero
+inference calls, so model cost was zero per delivery.
+
+In separate controlled interruptions we stopped Mira's manual
+switch and Jules's withdrawal at the recovery step. The TAP and
+spec reports respectively identified the correct signer, action
+and step. Neither exposed the synthetic exception text. These
+interrupted probes were diagnostic only. The cause of the previous
+archive failure is still unknown.
+
 ### Did both runtimes reproduce the collaboration kit?
 
 On 2026-12-30 UTC we ran `npm run verify:archive` sequentially on

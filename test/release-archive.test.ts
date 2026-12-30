@@ -124,9 +124,15 @@ test("Folder failures identify the interrupted exchange without forwarding diagn
     assert.ok(child.stdout.includes(known));
     const clean = "Acceptance failed · nonzero exit · browser · " + path + ":2:1";
     assert.throws(() => run(child.stdout), { message: clean + " · " + known });
-    const receipt = "device exercise forward · interrupted at Mira receipt controls";
-    assert.throws(() => run(child.stdout.replace(known, receipt.replace("Mira", "private"))), { message: clean });
-    assert.throws(() => run(child.stdout.replace(known, receipt) + "\n# " + receipt.replace("Mira", "Jules")), { message: clean });
+    const pending = "folder exchange Mira/switch · interrupted at recovery";
+    for (const member of ["Mira", "Jules"]) for (const action of ["switch", "failure", "withdraw", "occupied"]) {
+      const label = pending.replace("Mira/switch", member + "/" + action);
+      assert.throws(() => run(child.stdout.replace(known, label)), { message: clean + " · " + label });
+    }
+    for (const text of [pending + " private-data", pending.replace("Mira", "other"), pending.replace("switch", "other"),
+      pending.replace("recovery", "other"), pending + "\n# " + known]) {
+      assert.throws(() => run(child.stdout.replace(known, text)), { message: clean });
+    }
     for (const altered of [known + " private-data", known.replace("withdraw", "forward"), known + "\x1b[2J",
       "folder exchange private-data · last completed withdraw"]) {
       assert.throws(() => run(child.stdout.replace(known, altered)), { message: clean });
@@ -170,6 +176,9 @@ test("Device failures share only one recognized exercise and checkpoint", t => {
     assert.equal(child.status, 1);
     const clean = "Acceptance failed · nonzero exit · browser · " + path + ":2:1";
     assert.throws(() => run(child.stdout), { message: clean + " · " + known });
+    const receipt = "device exercise forward · interrupted at Mira receipt controls";
+    assert.throws(() => run(child.stdout.replace(known, receipt.replace("Mira", "private"))), { message: clean });
+    assert.throws(() => run(child.stdout.replace(known, receipt) + "\n# " + receipt.replace("Mira", "Jules")), { message: clean });
     const stop = "stop exercise active-reverse · interrupted at second approval";
     const sample = child.stdout.replaceAll(path, stopped).replace(known, stop);
     const cleanStop = clean.replace(path, stopped);

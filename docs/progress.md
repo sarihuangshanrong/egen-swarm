@@ -2185,4 +2185,12 @@ Retest [All eight targeted cases](evidence/README.md#did-both-runtimes-reproduce
 
 Gap The failure gives no member or action. A successful repeat does not establish stability. Independent operators and priced comparison are still outstanding.
 
-Next Distinguish the signer and action if a pending write fails. Check for a delayed receipt while the requester already sees the acceptance control. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed The pending-write failure could have occurred in any of eight cases. A synthetic failure with a fixed signer and action still yielded only a file location.
+
+Decision Retain a single matching signer, action and stage from a fixed list. Continue suppressing raw errors, unknown labels and ambiguous failures.
+
+Retest [Both injected interruptions](evidence/README.md#can-the-verifier-name-a-pending-write-without-showing-its-contents) identified the intended recovery steps. Both signers passed all four ordinary cases.
+
+Gap This instrumentation cannot recover the earlier missing detail. The verified archive matrix still covers 17221dd.
+
+Next Check for a delayed receipt while the requester already sees the acceptance control. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
