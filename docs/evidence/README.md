@@ -969,6 +969,34 @@ English and Chinese packet exercises including these checks
 took 881 and 726 ms. All twelve focused cases passed in 22.22 s.
 The user still has to establish which files share a room.
 
+### Can a theater reopen a cyclist's refusal?
+
+[Trial plan](../product/evaluation.md#can-three-owners-meet-without-a-task-assignment) ·
+[After Hours](../acceptance.md#after-hours)
+
+On 2026-12-30 UTC a local simulation used six spare flowers, an
+18:55 shop closing time and a 19:05 theater deadline. The proposed
+trip would pick up at 18:48 and arrive at 19:00. Moving the show
+forward ten minutes made the trip five minutes late.
+
+Two of the first three rule tests passed. Restoring the original
+show time erased an explicit refusal. After the change, a schedule
+update invalidates an outstanding offer but keeps a refusal or
+withdrawal. All three rule tests passed on the next run. Neither
+an old revision nor a repeated click can authorize a new offer.
+
+All 22 desk, rehearsal and replay browser tests passed in 79,291 ms
+on Node 26.15.0. The new offline case took 988 ms across Chinese
+at 320 px and English at 1,280 px. Each interaction finished within
+four seconds. The thread omitted travel overhead and the arrival
+time at home. No external request was observed from the offline
+page. Additional screenshots covered Chinese at 390 and 1,280 px.
+
+These are rule and display checks with synthetic owners in the same
+process. No model calls, orders or verified physical deliveries occurred.
+Cost per delivery is undefined. Independent control of the three agents
+and first-time reader comprehension remain untested.
+
 ### Which browser files were still running at the deadline?
 
 On 2026-12-30 UTC, clean exports of 0cf9d4a exceeded the same

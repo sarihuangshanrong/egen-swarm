@@ -1,3 +1,5 @@
+import { nightMarket } from "../web/evening-art.ts";
+import { eveningPage } from "./evening.ts";
 import { reviewPage } from "./owners.ts";
 import { simulate } from "../src/simulation.ts";
 import { portraits } from "../web/portraits.ts";
@@ -23,7 +25,8 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
   options: Parameters<typeof deskRoom>[0] = {}, rehearsal?: {
     requester: string; Mira: string; Jules: string; status: () => RehearsalStatus;
   }) {
-  let page = portraits(read("web/desk.html").toString());
+  let page = portraits(read("web/desk.html").toString())
+    .replace("<!-- evening preview -->", () => nightMarket().replace('id="show">', 'id="show">19:10'));
   // Isolated rules fixtures only. Publish a small projection of the
   // public thread, never a member view or the operator's room.
   async function story(scenario: "open" | "unknown") {
@@ -42,6 +45,7 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
   }
   let room: ReturnType<typeof deskRoom>;
   let review: ReturnType<typeof reviewPage> | undefined;
+  let evening: ReturnType<typeof eveningPage> | undefined;
   let confirming = false;
   const assets = new Map<string, [string, string | Buffer]>([
     ["/", ["text/html", page]],
@@ -68,6 +72,12 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
     res.setHeader("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'");
     const fail = (code = 403) => res.writeHead(code).end();
     if (req.headers.host !== host) return fail();
+    if (req.method === "GET" && req.url === "/evening") {
+      try { evening ??= eveningPage(); } catch { return fail(500); }
+      res.setHeader("Content-Security-Policy", evening.policy);
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(evening.body);
+      return;
+    }
     if (req.method === "GET" && req.url === "/review") {
       try { review ??= reviewPage(); } catch { return fail(500); }
       res.setHeader("Content-Security-Policy", review.policy);

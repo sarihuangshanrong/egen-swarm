@@ -1,14 +1,40 @@
 # Local prototype acceptance
 
-Stage 4 of the [roadmap](../ROADMAP.md) checks a single release discussion. The room, owners,
-agents and tool observations are synthetic. The CLI and browser execute real code. No command
-publishes a draft or connects a personal agent account.
+## After Hours
+
+From the repository root, run `npm ci --ignore-scripts` and
+`npm run demo:evening`. Open `en.html` or `zh.html` in the printed
+folder. You can also choose **After hours · Demo** on the empty local
+desk. This is a local simulation of three independent decisions in
+one browser. It uses fictional inputs and fixed rules. It cannot
+contact another person, book a trip or place an order.
+
+1. Check the three public statements. The florist has six spare stems.
+   The theater needs them by 19:05. Kite has yet to reply. The six-minute
+   detour and 19:06 arrival home appear only in the owner's panel.
+2. Choose **Offer once**. Look for pickup at 18:48 and arrival at 19:00.
+   The flowers are still at the shop. Withdraw and check that the trip
+   is cancelled. Reset, decline and check the other owners' alternatives.
+3. Reset and offer again. Move the show ten minutes earlier. The theater's
+   new 18:55 deadline ends the agreement. Restore the show. Kite should
+   request a new decision. Switching languages preserves the current state.
+
+Ask a new reader who initiated the exchange, who could decline it
+and what proves delivery. No delivery occurs. The three panels share
+a process, so this exercise tests visible disclosure and consent only.
+It cannot establish isolation between real owners.
+
+## Release exercise
+
+Stage 4 of the [roadmap](../ROADMAP.md) checks a single release discussion.
+The baseline uses synthetic agents and real browser checks. The connected
+paths below describe when a user can separately authorize a client or model.
 
 ## Connecting an agent from the local desk
 
 Run `npm run desk` and open [the browser UI](http://127.0.0.1:4317/).
 Keep the terminal running. Select Chinese or English in the header.
-Choose **Watch agents** to explore a public simulation with no model
+Expand **Developer cases**. Choose **Watch the offline test** to explore a public simulation with no model
 or client. Pause at event seven and select Kai, Mira and Ren to compare
 the initial draft, the challenge and a silent member. Alternatively,
 choose **See Mira’s challenge** to start paused at event seven. The

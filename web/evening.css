@@ -1,0 +1,79 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#78f7d5;--dim:#a8b4d1;--line:#31415c}
+body{background:radial-gradient(ellipse at 56% 29%,#1b1e41,transparent 67%),#080d1a;color:#f2f6ff;min-height:100vh;margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif}
+header,main{width:min(1140px,92%);margin:auto}
+header,header strong,.heading,.choice,footer,#actions,h2{display:flex;align-items:center;gap:12px}
+header{padding:21px 0;border-bottom:1px solid #ffffff1c}
+header strong{font-size:19px;gap:6px;letter-spacing:-.6px;margin-right:auto}
+header b{color:#a2b1ce;font-weight:500}
+button{font:inherit;font-size:14px;color:#d6def6;background:#131e32;border:1px solid #394766;border-radius:11px;cursor:pointer;padding:10px 16px;min-height:44px;transition:background .15s}
+button:hover{background:#273653;border-color:#98c4ff}
+button:focus-visible{outline:3px solid #fdb4e8;outline-offset:3px}
+#language,#reset{padding:5px 13px;background:transparent}
+#reset span:first-child{font-size:20px;vertical-align:middle}
+.badge,footer{font-size:13px;color:var(--dim)}
+.heading,.choice,footer{justify-content:space-between}
+.heading{margin:25px 0 20px}
+small{display:block;font-size:12px;font-weight:650;color:var(--mint);letter-spacing:1.6px}
+h1,h2,p{margin:0}
+h1{text-wrap:balance;font-size:clamp(26px,3.3vw,42px);letter-spacing:-.03em;line-height:1.19;margin-top:7px}
+#city{border:1px solid #364363;border-radius:24px;overflow:hidden;background:#10182c}
+.scene{width:100%;height:auto;display:block}
+#thread{display:grid;grid-template-columns:repeat(3,1fr);padding:17px 0 23px}
+article{padding:0 26px;--color:#ffabbf}
+.nova{--color:#d4b7ff;grid-column:3;grid-row:1}
+.pip{--color:var(--mint);grid-column:2;grid-row:1;border-inline:1px solid #ffffff21}
+h2{color:var(--color);gap:9px;font-size:18px;line-height:1.35}
+h2 i{display:grid;place-content:center;border-radius:10px;background:color-mix(in srgb,var(--color) 11%,transparent);width:30px;height:30px;font:normal 21px system-ui}
+h2 span{font-size:13px;color:var(--dim);font-weight:500}
+p{margin-top:8px;color:#dce3f4;font-size:15px;line-height:1.6}
+.choice{margin-top:16px;padding:22px 28px;border:1px solid #337571;border-radius:21px;background:linear-gradient(112deg,#113639a8,#121f34 73%)}
+.choice h2:focus{outline:none}
+.choice h2{margin-top:5px;font-size:clamp(20px,2vw,26px);letter-spacing:-.02em}
+.choice p{color:#b5c6d9;margin-top:5px;font-size:14px}
+#actions{flex-shrink:0;gap:9px}
+#actions button{font-size:15px;padding:12px 19px}
+#actions .go{background:var(--mint);color:#081926;border-color:transparent;font-weight:700}
+#actions .go:hover{background:#c0ffec}
+footer{padding:15px 2px 28px}
+#change{border:0;padding:6px 0;color:#ccb9ff;background:none;font-weight:550;text-align:left}
+#change:hover{text-decoration:underline}
+#note{text-align:right}
+#path{stroke-dasharray:5 9}
+[data-status=offer] #path{stroke-dasharray:none;filter:url(#light)}
+[data-status=offer] #pulse{animation:send 3s linear infinite}
+@keyframes send{to{stroke-dashoffset:-1100}}
+body:not([data-status=offer]) #pulse{display:none}
+body:is([data-status=late],[data-status=withdrawn],[data-status=pass]) #tripRoute{opacity:.16}
+@media(prefers-reduced-motion:reduce){[data-status=offer] #pulse{animation:none}}
+@media(max-width:900px){
+  .choice{align-items:flex-start;flex-direction:column}
+  article{padding:0 15px}
+  h2{gap:6px}
+  #actions{flex-wrap:wrap}
+}
+@media(max-width:720px){
+  header{padding:9px 0;gap:8px}
+  header strong{font-size:15px;gap:3px}
+  header svg{width:22px}
+  .badge{font-size:11px;text-align:right}
+  #language,#reset{font-size:12px;padding:5px 9px;flex-shrink:0}
+  .heading{margin:15px 0 13px}
+  h1{font-size:23px}
+  #city,.choice{border-radius:16px}
+  .scene{width:115%;margin-left:-7.5%}
+  #thread{display:flex;flex-direction:column;padding:0 14px 8px}
+  article{padding:9px 0}
+  article+article{border-top:1px solid #ffffff14}
+  .pip{border-inline:none}
+  h2{font-size:15px}
+  h2 i{font-size:16px;width:23px;height:23px;border-radius:7px}
+  p{font-size:14px;margin:3px 0 0}
+  .choice{margin-top:10px;padding:14px;gap:12px}
+  #actions{width:100%}
+  #actions:empty{display:none}
+  #actions button{flex:auto;padding:9px 11px;font-size:14px}
+  footer{padding:5px 0 18px;align-items:start;flex-direction:column;gap:2px}
+  #note{text-align:left;font-size:12px}
+  small{font-size:11px}
+}

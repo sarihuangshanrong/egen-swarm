@@ -1987,7 +1987,15 @@ Retest [Both file orders](evidence/README.md#which-two-rows-changed) kept row te
 
 Gap The controls are synthetic. First-time reader comprehension remains untested.
 
-Next Check if a reviewer can locate a row moved within a set without claiming two similar records belong to the same room. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed The release examples made distinct members look like one assigned team. In a neighborhood simulation a schedule change also cleared the cyclist's explicit refusal.
+
+Decision Start with three owners who have different interests. Let the merchant initiate an offer, keep route details private and preserve a refusal when another owner revises the schedule.
+
+Retest [After Hours](evidence/README.md#can-a-theater-reopen-a-cyclists-refusal) passed three rule checks and the bilingual browser exercise. Returning to the original show time requires fresh consent after an invalidated offer.
+
+Gap This is one local rule simulation. Independent agents, reader comprehension and the live comparison are still outstanding.
+
+Next Ask readers who initiated the neighborhood request, who may decline it and whether the agreement proves delivery. Check if a reviewer can locate a row moved within a set without claiming two similar records belong to the same room. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 

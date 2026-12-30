@@ -10,6 +10,27 @@ The first question is whether a group notices the difference between a warm cach
 installation without someone assigning the check. The second is how much attention, time, and
 money that result costs.
 
+## Can three owners meet without a task assignment?
+
+At dbce0a8 the desk opens with different views of one release
+exercise. A reader described the repeated writer and reviewer
+pair as one team doing one job. Try a single neighborhood scene
+with three owners. A shop offers surplus flowers, a theater needs
+them before setup, and a cyclist may volunteer once. Use synthetic
+stock, schedule and trip times, each evaluated by its own local
+rule. No model calls, real routes, messages, reservations or payments.
+
+Test silence, a declined trip, agreement, withdrawal, and a changed
+curtain time before and after consent. An earlier show must let the
+theater decline the handoff even after the cyclist agreed. Returning
+to the old schedule must not restore consent. Fail on disclosure
+of the private commute in the public thread, a false delivery,
+duplicate commitments, or any network request from the offline file.
+Check both languages on desktop and phone, including 320 px, and
+allow four seconds for each interaction. Ask first-time readers who
+could make each decision and whether the flowers actually arrived.
+Keep a simulation separate from evidence of independent operators.
+
 ## First experiment
 
 Use five members with the same model, permissions, tools, and starting budget. Give them the

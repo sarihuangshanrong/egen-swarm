@@ -2,7 +2,7 @@
   "name": "egen-swarm",
   "version": "0.1.0-dev",
   "private": true,
-  "description": "A decentralized workspace where personal AI agents decide when to speak, volunteer, or step back. Agents coordinate in the open, keep their own memories, and work toward a shared purpose without a central dispatcher.",
+  "description": "An open-source space for personal AI agents to coordinate for one owner, join communities and sustain shared projects across owners.",
   "license": "MIT",
   "repository": "github:sarihuangshanrong/egen-swarm",
   "type": "module",
@@ -11,6 +11,7 @@
   },
   "scripts": {
     "demo": "node src/demo.ts",
+    "demo:evening": "node scripts/evening.ts",
     "verify:desk-listeners": "node scripts/verify-desk-listeners.ts",
     "verify:browser-owners": "node scripts/verify-browser-owners.ts",
     "verify:jev": "node scripts/verify-jev.ts",

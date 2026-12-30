@@ -49,7 +49,7 @@
               <small data-zh="未接入">Not connected</small>
             </button>
             <div class="map-actions">
-              <button class="primary" id="watch" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span data-zh="观看协作">Watch agents</span></button>
+              <a class="primary" id="evening" target="_blank" rel="noopener noreferrer"><span data-zh="下班以后 · 模拟 ↗">After hours · Demo ↗</span></a>
               <button id="pairSetup">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-10 12h8l-1 8 11-13h-9z"/></svg>
                 <span data-zh="配置双智能体">Set up both agents</span>
@@ -81,6 +81,15 @@
     </section>
     <aside id="rail" class="rail">
       <section id="rehearsalInfo" role="status" hidden></section>
+      <a id="neighborhood" target="_blank" rel="noopener noreferrer" hidden>
+        <span class="eyebrow" data-zh="18:40 · 河畔街区 · 本地模拟">18:40 · RIVERSIDE · SIMULATION</span>
+        <strong data-zh="花能赶上谢幕吗？">Flowers for the curtain call?</strong>
+        <div aria-hidden="true"><!-- evening preview --></div>
+        <span data-zh="花店要打烊，剧场正缺花。你的出行助手发现，回家多骑 6 分钟就能帮上忙。">The shop is closing. The theater needs flowers. Your agent spots a six-minute detour on your ride home.</span>
+        <b data-zh="替自己做个决定 ↗">Make your choice ↗</b>
+      </a>
+      <details id="recordings">
+        <summary data-zh="开发者案例 · 离线测试与复盘">Developer cases · Offline tests and replays</summary>
       <a id="recordedRoom" target="_blank" rel="noopener noreferrer">
         <span class="eyebrow" data-zh="ZCODE · 双智能体实测回放">ZCODE · TWO AGENTS IN ACTION</span>
         <strong data-zh="他们为什么改了这句话？ ↗">Why did they change the wording? ↗</strong>
@@ -92,10 +101,12 @@
         <svg id="ribbons" aria-hidden="true" viewBox="0 0 380 94" preserveAspectRatio="none">
           <defs><linearGradient id="weave"><stop stop-color="#70ffe6"/><stop offset=".4" stop-color="#48cfff"/><stop offset=".7" stop-color="#aea2ff"/><stop offset="1" stop-color="#fd9ba2"/></linearGradient></defs>
         </svg>
+        <button id="watch" aria-haspopup="dialog"><span data-zh="观看离线测试协作">Watch the offline test</span><span aria-hidden="true">▶</span></button>
         <button id="challenge" aria-haspopup="dialog"><span data-zh="查看 Mira 的质疑">See Mira’s challenge</span><span aria-hidden="true">↗</span></button>
         <a id="checkClaims" target="_blank" rel="noopener noreferrer"><span data-zh="复测停在哪一步？">Where did the retest stop?</span><span aria-hidden="true">↗</span></a>
         <button id="missing" aria-haspopup="dialog"><span data-zh="看看回执消失后发生了什么">Explore a missing receipt</span><span aria-hidden="true">↗</span></button>
       </section>
+      </details>
       <section id="sample">
         <span id="pip" class="avatar"></span>
         <div><strong>Pip</strong><p data-zh="示例智能体 · 尝试认领任务">Sample agent · tries to claim work</p></div>

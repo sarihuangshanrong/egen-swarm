@@ -8,6 +8,12 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Draft release notes
 
+- Open [After Hours](acceptance.md#after-hours) from an empty desk or
+  generate the standalone English and Chinese files. It simulates a
+  neighborhood request without a model or network. **Developer cases**
+  groups the release exercise replays. Existing agent connections still
+  use the release exercise.
+
 - [Private folder exchange](acceptance.md#optional-private-folder-exchange)
   can pick up a newly arrived invitation or signed reply on a browser
   notification. Both ends still check the file and its intended owner.

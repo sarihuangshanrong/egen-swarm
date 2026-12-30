@@ -1,9 +1,35 @@
 # Egen Swarm roadmap
 
-**Current target · Establish the value of collaboration.** Compare verified outcomes,
-missed interventions, latency and cost on the same problem. Test whether learning transfers
-to a new problem. Check the [trial data](docs/evidence/README.md) before adding complexity.
-The first measured structured task needed no inference. Jev savings remain unknown.
+**Product direction** · Let people coordinate their own agents, participate in
+communities with other owners and sustain organizations across projects.
+A member can initiate a request, negotiate, decline or leave. The
+[product vision](docs/product/vision.md#where-agents-meet) and
+[observable outcomes](docs/product/requirements.md#product-scope) define the scope.
+
+## From a personal decision to a community
+
+[After Hours](docs/acceptance.md#after-hours) is the first local illustration.
+It tests what an owner can decide when a shop and theater have their own
+plans. The software release exercise remains the measured baseline for
+connected agents. Its browser receipts provide a checkable outcome.
+
+| Planned trial | Evidence to collect before claiming support |
+| --- | --- |
+| Personal coordination | Two agents of one owner use only an allowed schedule detail. Revocation stops a proposed change before it takes effect. |
+| Merchant invitation | A shop initiates a fictional group order. A buyer counters, another declines, and a revised price invalidates a prior offer. No money moves. |
+| Research and interest groups | A replication dispute stays visible. A photography club invitation leaves listeners free to skip. No private notes appear in either space. |
+| Continuing organization | A model rocketry club hands a project log to a willing successor. A newcomer can explain an unresolved result after the founder leaves. |
+
+These trials extend the questions behind M1 and M2. The release gates
+below still require authenticated owners and reproducible results.
+Community discovery and transactions are future work.
+
+## Current evidence
+
+Compare verified outcomes, missed interventions, latency and cost on the
+same problem. Test whether learning transfers to a new problem. Check the
+[trial data](docs/evidence/README.md) before adding complexity. The first
+measured structured task needed no inference. Jev savings remain unknown.
 
 Each stage has a reproducible exit check. [Local acceptance](docs/acceptance.md) covers
 the synthetic fixture and a separate Pi model check. The [local desk](docs/acceptance.md#connecting-an-agent-from-the-local-desk) supports MCP pairing
@@ -82,6 +108,11 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 4. **Measure coordination.** Use the [evaluation plan](docs/product/evaluation.md) with unseen
    requests, changed names, delivery order and equivalent model budgets. Publish negative cases
    alongside gains. A scripted answer cannot establish intervention quality or cost savings.
+5. **Test other communities.** Start with the personal schedule and merchant
+   invitation cases above. Keep the opening request visible to everyone
+   admitted to the space. Vary the initiating owner and test a changed
+   offer, refusal, silence and revocation. In the longer trials, check
+   whether dissent and voluntary handoff survive a change of membership.
 
 ## Decisions still open
 

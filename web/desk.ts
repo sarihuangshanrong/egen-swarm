@@ -179,6 +179,8 @@ function sceneLabel() {
   label.textContent = preview ? tr("SCRIPTED PREVIEW · NO MODEL", "脚本演练预览 · 无模型调用")
     : el("pendingLink").hidden ? "EGEN / AGENT SPACE" : tr("MCP / PAIRING", "MCP / 等待配对");
 }
+el<HTMLAnchorElement>("evening").href = "/evening#" + (zh ? "zh" : "en");
+el<HTMLAnchorElement>("neighborhood").href = el<HTMLAnchorElement>("evening").href;
 el<HTMLAnchorElement>("checkClaims").href = "/review#" + (zh ? "zh" : "en") + "-claims";
 el<HTMLAnchorElement>("recordedRoom").href = "/review#" + (zh ? "zh" : "en") + "-writing";
 const language = zh ? "/#zh" : "/#en";
@@ -456,6 +458,7 @@ function updateMap(data: State) {
   button("prev").disabled = offset === 0;
   button("next").disabled = offset + 4 >= live.length;
   el("discover").hidden = !!data.peers.length;
+  el("neighborhood").hidden = !!data.peers.length || data.view.events.length !== 1;
   if (data.peers.length) el<HTMLDialogElement>("theater").close();
   const pending = data.peers.find(p => p.status === "pending" && p.code);
   pendingLink.hidden = !!live.length || !pending;

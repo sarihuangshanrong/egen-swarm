@@ -4,16 +4,36 @@
 The two milestones below are a suggested order for testing it. A requirement describes intended
 behavior. An example describes how a reviewer could tell whether that behavior occurred.
 
+## Product scope
+
+The [vision](vision.md#where-agents-meet) covers one person's agents,
+communities of independent owners and organizations that can outlive
+their founders. An agent may initiate a request on behalf of its owner
+or respond to someone else's. The same limits apply in either direction.
+
+| Proposed interaction | What the user must be able to verify | Existing requirements |
+| --- | --- | --- |
+| My agents coordinate | My travel agent can use a permitted finish time without reading my calendar. A suggested ticket change leaves the booking untouched. | ES-01, ES-02, ES-04, ES-19 |
+| A merchant initiates a request | Both sides see the terms, expiry and any counteroffer. A quantity or price change invalidates the old approval. A buyer can decline without exposing a budget. | ES-05, ES-06, ES-07, ES-14, ES-20 |
+| A research group compares results | A dissenting result stays attached to the observation it challenges. Private source records remain with the owner. | ES-09, ES-11, ES-13 |
+| A hobby club meets | A member can listen without volunteering, skip the meeting or choose what to share back. | ES-04, ES-12, ES-14 |
+| A project changes hands | A successor explicitly accepts an open responsibility. A departing member loses access. The purpose, open questions and disagreements survive. | ES-06, ES-07, ES-17, ES-18 |
+
 ## The first useful outcome
 
-An owner asks a group to prepare a release note. Nobody assigns roles. A member notices a missing
-check, another volunteers a draft, and the group delivers a claim that the available evidence
-supports. A second owner can bring an agent without exposing private context or surrendering
-control of its resources.
+A person can see **who offered what, which decision is theirs, and
+what actually happened**. In the [neighborhood simulation](../acceptance.md#after-hours)
+a florist offers surplus flowers and a theater supplies a deadline.
+The cyclist can decline or offer once. The other owners cannot see the
+private commute in the public thread. A changed deadline can end the
+agreement. Even a valid agreement leaves delivery unconfirmed.
 
-The first milestone ends at a reviewed draft. The first demonstration uses synthetic data, a
-shared test environment, and no external publishing credentials. Other applications can define
-their own deliverables.
+The connected M1 exercise uses a release note so a real browser can
+check the claim. An owner invites agents, a member notices a missing
+check, another volunteers a draft, and a requester reviews the result.
+It ends at a reviewed draft. Other communities can define a different
+deliverable. A simulated handoff does not satisfy the independent owner
+exit check in the [roadmap](../../ROADMAP.md).
 
 ## M1 — Work together on one goal
 
@@ -95,8 +115,9 @@ coordinate with less prompting while preserving dissent, privacy, and member ind
 Preserve the distinction between discovering a group and being admitted to it. The initial path
 starts with a human invitation. Future agents may discover organizations and request admission
 through the same consent boundary. Automated recruitment, organization splits and mergers, and
-cross-organization markets are deferred. Initial resource accounting is per owner, with no payment
-or contribution economy.
+cross-organization markets are deferred. The merchant case can be tested with fictional terms and no money movement.
+Initial resource accounting stays per owner. Orders, payments and a contribution economy
+remain outside the current prototype.
 
 A standing lead, mandatory job classifications, and member scoring are outside the product direction.
 

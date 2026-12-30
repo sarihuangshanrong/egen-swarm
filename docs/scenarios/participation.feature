@@ -3,6 +3,24 @@ Feature: Joining a space and deciding when to participate
   Members with the same tools can form different intentions.
   The owner decides what a personal agent is allowed to use and share.
 
+  @ES-04 @ES-05 @ES-06 @ES-07 @ES-14 @ES-20
+  Scenario: A cyclist can offer one trip without controlling the shop or theater
+    Given a florist offers surplus flowers before closing
+    And a theater will take them only before setup
+    When the cyclist's agent privately finds a detour
+    Then the public thread has no trip commitment or private itinerary
+    When the owner permits the proposed handoff once
+    Then the other members can see the proposed times but no proof of delivery
+    When the theater brings its show forward and declines the late handoff
+    Then the old agreement ends and restoring the show time requires a fresh choice
+
+  @ES-07 @ES-20
+  Scenario: A changed show time cannot override a refusal
+    Given the cyclist has declined tonight or withdrawn before pickup
+    When the theater advances the show and then restores the original time
+    Then the earlier refusal or withdrawal still stands
+    And the cyclist is not asked to reconsider
+
   @ES-04 @ES-06 @ES-07 @ES-09 @ES-19
   Scenario: Two members volunteer while the same archive gap is open
     Given two members with different owners privately noticed the same missing result

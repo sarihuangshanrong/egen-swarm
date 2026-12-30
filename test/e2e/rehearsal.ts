@@ -133,6 +133,7 @@ test("A preview name grants no access and pairing navigation cannot approve a cl
   await page.selectOption("#client", "json");
   const config = JSON.parse(await page.innerText("#code")).mcpServers["egen-jules"];
   await page.keyboard.press("Escape");
+  await page.click("#recordings summary");
   await page.click("#watch");
   await page.locator("#storyStep").press("End");
   await page.locator("#cast button").filter({ hasText: "Jules" }).click();

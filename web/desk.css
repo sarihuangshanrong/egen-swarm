@@ -785,9 +785,22 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 
 /* The desk remains behind the replay. No playback control operates a client. */
 .map-actions{display:flex;justify-content:center;gap:12px;position:absolute;bottom:max(12%,52px);width:100%;pointer-events:none}
-.map-actions button{pointer-events:auto;border-radius:24px;white-space:nowrap;padding:10px 19px}
-#watch{box-shadow:0 0 26px #52dff12b}
-#watch .ico{width:16px}
+.map-actions :is(button,a){pointer-events:auto;border-radius:24px;white-space:nowrap;padding:10px 19px}
+#evening{box-shadow:0 0 26px #52dff12b}
+#recordings{flex:none}
+#recordings summary{color:#b7ceea;min-height:44px;padding:15px 20px}
+#recordings summary:hover{color:var(--aqua)}
+#recordings #recordedRoom{margin-top:0}
+.rehearsing :is(#recordings,#evening,#neighborhood){display:none}
+body:not(.rehearsing) #neighborhood:not([hidden])~:is(.mission,.stream){display:none}
+#neighborhood{display:grid;gap:14px;margin:24px 20px 6px;flex:none;border:1px solid #474b74;background:#141d33;border-radius:20px;padding:21px;color:#cfdbf4;font-size:15px;line-height:1.6;text-decoration:none}
+#neighborhood strong{color:white;font-size:23px;line-height:1.22}
+#neighborhood div{margin:0 -21px;overflow:hidden}
+#neighborhood svg{width:116%;margin-left:-8%;display:block}
+#neighborhood #path{stroke-dasharray:5 9}
+#neighborhood #pulse{display:none}
+#neighborhood b{color:var(--aqua);font-size:14px}
+#neighborhood:is(:hover,:focus-visible){border-color:var(--aqua)}
 #pairSetup{background:#0b1b2bed;border-color:#83d4ed73;color:#adede9}
 #pairSetup:hover{background:#19384b}
 .rehearsing :is(#watch,#stories){display:none}
@@ -831,7 +844,7 @@ dialog #error{position:static;transform:none;margin:5px 0 10px}
 #alternate{color:var(--aqua);padding-inline:0}
 @container(max-width:500px){
  .map-actions{gap:6px}
- .map-actions button{font-size:12px;padding:8px 12px;gap:4px}
+ .map-actions :is(button,a){font-size:12px;padding:8px 12px;gap:4px}
  .map-actions .ico{width:14px}
 }
 @container(max-width:360px){#pairSetup .ico{display:none}}

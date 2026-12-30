@@ -4,6 +4,60 @@ import type { BrowserMilestones } from "../../scripts/desk-browser.ts";
 import { replayInterruption, replayWidths, type ReplayStep } from "./fixtures/replay-checkpoints.ts";
 import { scriptedBrowser } from "./fixtures/test-browser.ts";
 import { startDesk } from "../../scripts/desk.ts";
+import { eveningPage } from "../../scripts/evening.ts";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+test("After Hours keeps a private detour out of the shared thread", { timeout: 30_000 }, async t => {
+  const dir = mkdtempSync(join(tmpdir(), "egen-evening-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "demo.html");
+  writeFileSync(file, eveningPage().body);
+  const browser = await scriptedBrowser(t);
+  for (const [lang, width] of [["zh", 320], ["en", 1280]] as const) {
+    const page = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: "reduce" });
+    page.setDefaultTimeout(4000);
+    const errors: string[] = [];
+    page.on("pageerror", e => errors.push(e.name));
+    page.on("request", r => { if (!r.url().startsWith("file:")) errors.push("network request"); });
+    await page.context().setOffline(true);
+    await page.goto(pathToFileURL(file).href + "#" + lang);
+    const view = async (expected: string) => {
+      assert.equal(await page.getAttribute("body", "data-status"), expected);
+      assert.doesNotMatch(await page.innerText("#thread"), /19:06|detour|多骑/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    };
+    const click = async (id: string, expected: string) => {
+      const start = performance.now();
+      await page.locator("#" + id).press("Enter");
+      await view(expected);
+      assert.ok(performance.now() - start < 4000);
+    };
+    await view("pending");
+    assert.match(await page.innerText("#reason"), /19:06/);
+    assert.doesNotMatch(await page.innerText("#thread"), /18:48/);
+    await click("change", "late");
+    assert.equal(await page.locator("#offer").count(), 0);
+    await click("change", "pending");
+    await click("offer", "offer");
+    assert.match(await page.innerText("#reply"), /18:48.*19:00/);
+    assert.match(await page.innerText("#question"), /still at the shop|还在店里/);
+    await click("language", "offer");
+    await click("change", "late");
+    assert.match(await page.innerText("#curtain"), /18:55/);
+    await click("change", "pending");
+    await click("offer", "offer");
+    await click("withdraw", "withdrawn");
+    await click("reset", "pending");
+    await click("pass", "pass");
+    await click("change", "pass");
+    await click("change", "pass");
+    assert.equal(await page.locator("#offer").count(), 0);
+    assert.deepEqual(errors, []);
+  }
+});
 
 test("Desk checks a real empty and configured browser cache before requester review",
   { timeout: 60_000 }, async t => {
@@ -86,6 +140,15 @@ for (const width of replayWidths) {
     });
     await page.goto(desk.url);
     completed = "home";
+    assert.equal(await page.getAttribute("#evening", "href"), "/evening#" + (phone ? "zh" : "en"));
+    assert.ok(await page.isHidden("#recordedRoom"));
+    assert.ok(await page.isVisible("#neighborhood"));
+    const [scene] = await Promise.all([page.waitForEvent("popup"), page.locator("#evening").press("Enter")]);
+    await scene.locator("#offer").waitFor({ timeout: 4000 });
+    assert.equal(await scene.evaluate(() => window.opener === null), true);
+    assert.equal(await scene.getAttribute("html", "lang"), phone ? "zh-CN" : "en");
+    await scene.close();
+    await page.locator("#recordings summary").press("Enter");
     const opened = page.waitForEvent("popup");
     await page.locator("#recordedRoom").press("Enter");
     const recording = await opened;
@@ -199,6 +262,7 @@ for (const width of [1280, 320]) {
     page.context().on("weberror", e => errors.push(e.error().message));
     await page.goto(desk.url);
     const opened = page.waitForEvent("popup");
+    await page.locator("#recordings summary").press("Enter");
     await page.locator("#checkClaims").press("Enter");
     const replay = await opened;
     replay.setDefaultTimeout(5000);
