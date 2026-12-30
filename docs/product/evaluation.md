@@ -5886,6 +5886,16 @@ must not cross over. Keep the existing five-second reporter,
 90-second signing and five-minute archive limits. Repeat the
 isolated test and both archive runs, including rollback on success.
 
+### Does the retest reminder preserve the invitation?
+
+At b3d8a18 run all fifteen lost-reply cases on Node 22. Retain
+the original wait assertion. With missing claim history, require
+the same reminder about the invitation and no inference about
+who volunteered. A new invitation prompt would be a failure.
+Include the two file orders and the saved and guided views.
+Allow 30 seconds for each scripted lost reply. Use no model
+calls. Rehearse both archives on the same corrected revision.
+
 ### Can both clean archives recover delayed reviews?
 
 Compare the previous matrix at 17221dd with the revision that

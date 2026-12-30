@@ -1807,6 +1807,7 @@ Feature: Finding work and keeping commitments without a lead
     Given both agents were invited and the saved file does not say who volunteered
     When a requester inspects the unfinished check
     Then the invitation remains visible and the claim status is unknown
+    And the retest reminder confirms that both agents were already invited
     And neither the author nor the enrollment order supplies a volunteer
     When the room explicitly recorded an empty claim
     Then the requester sees that nobody claimed that check

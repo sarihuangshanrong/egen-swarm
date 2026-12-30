@@ -601,7 +601,8 @@ function explain(parent: HTMLElement, trial: Trial) {
   if (trial.phase === "idle" && trial.draft.challenged && trial.checks.clean.observed
     && !trial.checks.workaround.started && !trial.decisions.failed && !trial.decisions.cancelled) {
     append(blocked, "p", retestInvited
-      ? tr("The retest has not started. Keep the draft on hold.", "复测未启动。请暂缓验收。") : retestHelp());
+      ? tr("Both agents were already invited. The retest has not started. Keep the draft on hold.",
+        "已邀请双方，复测未启动。请暂缓验收。") : retestHelp());
   }
   decisionGaps(blocked, trial);
   if (hasWork) return;

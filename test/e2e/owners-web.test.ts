@@ -2552,6 +2552,10 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
       assert.equal(await saved.locator("[data-step=claim],[data-unclaimed]").count(), 0);
       assert.equal(await saved.locator("[data-invitation]").count(), 1);
       assert.equal(content.includes("run/42"), row === openRetest);
+      if (row === openRetest) {
+        assert.match(content, /already invited|已邀请双方/);
+        assert.doesNotMatch(content, /If Invite volunteers|如果原房间仍有/);
+      }
       await replace({ ...row, checkClaim: { scope: row.evidenceRequests, member: null } });
       assert.match(await saved.innerText(), unclaimed);
       assert.doesNotMatch(await saved.innerText(), unknown);

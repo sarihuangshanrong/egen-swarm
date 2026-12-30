@@ -1626,7 +1626,7 @@ Compare the following checkpoints with the original public history.
 | Saved point | What a reader should see |
 | --- | --- |
 | Before an initial result | Show a draft only if submitted. A granted or pending check is insufficient evidence of execution. |
-| After an invitation | Distinguish an explicit empty claim from missing history. If the file omits claim status, check the original room before inviting again. |
+| After an invitation | Distinguish an explicit empty claim from missing history. If the file omits claim status, retain the reminder that both agents were invited. Check the original room before inviting again. |
 | While awaiting a claimed check | Identify the volunteer only when the claim names them. A signature may still be on the owner's device. Check delivery before asking again. If the file records expiry, discard the old code. |
 | After first use fails | The original wording, the initiating agent, the failed launch and any actual peer objection. |
 | During a missing receipt | The dispatch and who started it. Leave the result open. Check the original receipt before repeating an operation. |

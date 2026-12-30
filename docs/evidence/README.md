@@ -969,6 +969,28 @@ English and Chinese packet exercises including these checks
 took 881 and 726 ms. All twelve focused cases passed in 22.22 s.
 The user still has to establish which files share a room.
 
+### Was the retest already requested?
+
+[Protocol](../product/evaluation.md#does-the-retest-reminder-preserve-the-invitation) ·
+[Requester cases](../../test/e2e/owners-web.test.ts)
+
+The first Node 22.19.0 clean export of b3d8a18 failed at the
+lost-reply browser test location after 279.68 s wall time. Rollback
+did not run. The narrower earlier checks had missed a regression.
+In isolation 14 of 15 lost-reply cases passed in 18.59 s. The
+wait case still showed the invitation in the timeline, but the
+next step no longer reminded the requester that both agents had
+already been invited.
+
+Restoring that reminder leaves the retest unstarted without
+assuming who volunteered. The original wait assertion and the
+new incomplete-history controls passed. All 21 focused checks
+passed in 27.28 s on Node 22. The wait case took 985 ms and
+kept one first result, one missing check and no verified delivery.
+No live calls or charges occurred. A cost per delivery for that
+room is undefined. Repeat both full exports on the corrected
+revision before changing the supported matrix.
+
 ### Does a missing claim mean nobody volunteered?
 
 [Protocol](../product/evaluation.md#can-an-older-file-identify-who-volunteered) ·

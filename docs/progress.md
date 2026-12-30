@@ -2241,4 +2241,12 @@ Retest [All four delayed receipts](evidence/README.md#does-a-receipt-result-surv
 
 Gap The scripted profiles cannot establish independent operator behavior. No full archive rehearsal covers this change yet.
 
+Observed The Node 22 archive at b3d8a18 failed in the lost-reply group. The isolated wait case found a missing reminder about the earlier invitation. Rollback did not run.
+
+Decision Retain the invitation in the next step regardless of missing volunteer attribution. Keep the original assertion and exercise the older file too.
+
+Retest [21 focused checks](evidence/README.md#was-the-retest-already-requested) passed on the minimum runtime.
+
+Gap The full archive still needs verification on both runtimes.
+
 Next Rehearse the revised owner and offline reader views from clean archives on both supported runtimes. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
