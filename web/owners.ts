@@ -2417,12 +2417,12 @@ function render() {
 }
 byId("language").onclick = () => {
   if (busy) return;
-  const recovering = (byId("missingStopReceipt") as HTMLDetailsElement | null)?.open;
+  const recovering = main.querySelector("#missingStopReceipt[open], #receiptRecovery[open]")?.id;
   const fields = [...main.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea:not([readonly])")];
   zh = !zh;
   render();
-  const recovery = byId("missingStopReceipt") as HTMLDetailsElement | null;
-  if (recovery && recovering) recovery.open = true;
+  const recovery = recovering && byId(recovering);
+  if (recovery instanceof HTMLDetailsElement) recovery.open = true;
   for (const field of fields) {
     const dest = byId(field.id);
     if (field instanceof HTMLInputElement) {

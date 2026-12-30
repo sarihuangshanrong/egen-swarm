@@ -877,6 +877,9 @@ decisions per room. Retain every result, including refusals and stops.
    tab. If that device still shows a connected folder, open **Final
    receipt missing?** under the connection status. Paste only the
    final receipt for that member and select **Verify receipt**.
+   If you switch languages while entering it, the panel stays open
+   and keeps the text and selection in that tab. Switching languages
+   cannot verify the receipt or sign a review.
    Check the host signature status and read v2 before deciding whether
    to sign. A verified manual receipt disconnects that member's folder.
    Return the signed review privately to **Verify review**. A rejected

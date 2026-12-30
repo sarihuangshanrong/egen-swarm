@@ -954,6 +954,19 @@ includes automated signing and excludes final usage lookup.
 The disposable signers and requester do not establish independent
 ownership or a first-time reader's understanding.
 
+### Did the two clean exports preserve the guided and saved views?
+
+At ba7c84e two fresh Git exports on the same Mac used separate
+home directories and offline installs with scripts disabled.
+Node 22.19.0 and 26.15.0 each generated eleven HTML files
+identical byte for byte to the local kit. The ten focused
+browser cases passed on both in 20.54 and 19.05 seconds.
+Opening the guided page took 48 ms in English on both versions
+and 43 and 41 ms in Chinese. The pending file replaced the
+example's approvals on both runtimes. No model calls, charges
+or deliveries were added. This comparison covers the reader
+kit only. The full release matrix still requires rollback.
+
 ### Should the requester ask the owner again?
 
 [Protocol](../product/evaluation.md#can-a-requester-tell-whether-to-ask-the-owner-again) ·
@@ -10487,6 +10500,35 @@ known scenario and step for the signing file. All six checks passed
 on each runtime. On Node 22 the sixteen signing outcomes passed
 together in an isolated run lasting 36,554 ms. The earlier failure
 still has no known cause.
+
+### Can a waiting owner change language while entering a receipt?
+
+[Protocol](../product/evaluation.md#does-changing-language-close-an-unfinished-receipt) ·
+[Device test](../../test/e2e/fixtures/device-pages.ts)
+
+At ba7c84e all four delayed-receipt tests failed on the first
+language switch. Both browser checks had run in each room.
+The requester had accepted the draft and the other owner had
+confirmed. The waiting device hid the receipt field before
+manual review could finish. The interrupted tests ended in
+34.51 s without verifying the full review sequence.
+
+The signing tab now restores whichever recovery panel was open.
+The four repeats completed in 35.45 s. The unfinished text and
+selection survived six switches. Neither the requester nor the
+other owner's fields contained the placeholder. Each review
+rejected the wrong receipt, incomplete receipt and original
+check request. Opening the manual panel again took 26–39 ms.
+Verifying the matching receipt took 8–11 ms. Late delivery
+left one confirmation and one dispute intact in each room.
+
+Four scripted rooms produced four locally verified deliveries,
+eight launches, zero missing checks and 16 scripted choices.
+Fixture cost was USD 0 per delivery. These were isolated Chrome
+profiles on one Mac. Full local acceptance passed all 737 tests
+in 268.08 s, including the same four cases in 8.05–12.37 s
+each. No live operators, model fees or external publications
+were involved.
 
 ### Which device was waiting when the second check stopped?
 

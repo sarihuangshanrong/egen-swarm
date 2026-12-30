@@ -5886,6 +5886,20 @@ must not cross over. Keep the existing five-second reporter,
 90-second signing and five-minute archive limits. Repeat the
 isolated test and both archive runs, including rollback on success.
 
+### Does changing language close an unfinished receipt?
+
+Use the four delayed final receipts at ba7c84e. Once the requester
+can accept, open the delayed owner's receipt panel and type a
+synthetic placeholder. Accept locally, confirm on the other device
+and switch languages on the waiting device. Fail on a collapsed
+panel, lost text, premature approval, a copied field on another
+device or any extra review. Keep the controls for a wrong owner,
+a truncated receipt, a check request and late delivery after a
+dispute. Require one local delivery, two launches, one confirmation
+and one dispute per room within 65 s. Use scripted choices on
+isolated browser profiles with both enrollment orders and both
+writer and checker waiting. No external services.
+
 ### Which device is waiting after the second check?
 
 The first minimum-runtime archive at 073b05f could not distinguish

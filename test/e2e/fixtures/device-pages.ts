@@ -99,6 +99,14 @@ export function delayedOutcome(delayWriter: boolean, reverse: boolean) {
       },
     };
   }
+  const unfinished = "unfinished-local-receipt";
+  async function prepare(owners: Map<Member, Page>) {
+    const signer = owners.get(delayedMember)!;
+    await signer.click("#receiptHelp");
+    await signer.fill("#finalCode", unfinished);
+    await signer.locator("#finalCode").evaluate(field => (field as HTMLTextAreaElement).setSelectionRange(3, 7));
+    assert.equal(receipts.size, 0);
+  }
   async function review(requester: Page, owners: Map<Member, Page>, reviews: () => number) {
     const signer = owners.get(delayedMember)!;
     const peer = owners.get(other)!;
@@ -107,11 +115,25 @@ export function delayedOutcome(delayWriter: boolean, reverse: boolean) {
     assert.ok(deliverLate && check && receipts.size === 2);
     assert.ok(await signer.isHidden("#acceptedOutcome"));
     assert.ok(await signer.isVisible("#folderStatus"));
+    assert.ok(await signer.isVisible("#finalCode"));
+    for (let i = 0; i < (reverse ? 1 : 2); i++) {
+      await signer.click("#language");
+      assert.ok(await signer.isVisible("#finalCode"), "Waiting owner lost the open receipt panel");
+      assert.ok(await signer.inputValue("#finalCode") === unfinished);
+      assert.ok(await signer.locator("#finalCode").evaluate(field => field instanceof HTMLTextAreaElement
+        && field.selectionStart === 3 && field.selectionEnd === 7));
+      assert.ok(await signer.isHidden("#acceptedOutcome"));
+      assert.equal(reviews(), 1);
+      for (const page of [peer, requester]) {
+        assert.ok(await page.evaluate(value => !Array.from(document.querySelectorAll("textarea,input"))
+          .some(field => (field as HTMLTextAreaElement).value.includes(value)), unfinished));
+      }
+    }
+    await signer.click("#receiptHelp");
     await requester.click("#unlink" + delayedMember);
     const code = await requester.inputValue("#outcome" + delayedMember);
     assert.ok(code === receipts.get(delayedMember));
     assert.ok(await requester.isHidden("#outcome" + other));
-    if (reverse) await signer.click("#language");
     if (delayedMember === checker) await signer.click("#showReply");
     const signed = delayedMember === checker ? await signer.inputValue("#output") : undefined;
     const start = performance.now();
@@ -152,5 +174,5 @@ export function delayedOutcome(delayWriter: boolean, reverse: boolean) {
     assert.equal(reviews(), 2);
     return { delayedMember, openMs, verifyMs };
   }
-  return { delivery, review };
+  return { delayedMember, prepare, delivery, review };
 }

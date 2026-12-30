@@ -10,9 +10,18 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 - Open `collaboration-en.html` or `collaboration-zh.html` from
   [the offline kit](acceptance.md#who-picked-up-the-check) to follow
-  a public invitation and a retest. Choose **What they wrote** for
+  a public invitation and a retest. Each check identifies the
+  volunteer, the automated approval used for dispatch and the
+  host result. Select **Stopped checks** to explore cases with
+  missing evidence. Choose **What they wrote** for
   the agents' original wording from a separate recording. Use the
   timed reader first when collecting unaided feedback.
+
+- A [pending claim](evidence/README.md#should-the-requester-ask-the-owner-again)
+  in a saved file now prompts you to check delivery before requesting
+  another signature. If a [final receipt is delayed](evidence/README.md#can-a-waiting-owner-change-language-while-entering-a-receipt),
+  changing language while typing keeps the panel open and preserves
+  the selection in the original signing tab.
 
 - When a [saved set fails verification](evidence/README.md#which-row-in-the-set-failed-verification),
   the offline reader can point to the original row or flag the totals,

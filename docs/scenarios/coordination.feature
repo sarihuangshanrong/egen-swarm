@@ -1787,6 +1787,14 @@ Feature: Finding work and keeping commitments without a lead
     And neither record counts as a completed delivery
 
   @ES-07 @ES-09 @ES-20
+  Scenario: An owner changes language while a final receipt is delayed
+    Given a requester can accept a draft and one owner is entering a receipt
+    When the other owner confirms the accepted draft and the waiting owner changes language
+    Then the open receipt panel and its unfinished entry stay on that device
+    And no review is submitted by the language change
+    And a later automatic delivery cannot replace the owner's explicit dispute
+
+  @ES-07 @ES-09 @ES-20
   Scenario: Opening a saved claim after a guided exercise
     Given the requester saw two automatically approved checks in a guided example
     When the requester opens an unsigned room file awaiting a response

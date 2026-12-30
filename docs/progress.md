@@ -1919,7 +1919,11 @@ Retest [Ten offline cases and four scripted approval cases](evidence/README.md#s
 
 Gap A saved file cannot confirm delivery after export. Actual operator actions and reader comprehension remain unmeasured.
 
-Next Verify that a fresh export on both supported Node versions reproduces the guided and pending views. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Retest [Both clean exports](evidence/README.md#did-the-two-clean-exports-preserve-the-guided-and-saved-views) of ba7c84e reproduced every page and passed ten browser checks each.
+
+Gap Browser automation cannot establish which advice a new reader acts on or whether two owners operate independently.
+
+Next Check a claim with missing member attribution in an older file. Keep unattributed attempts visible without inventing an owner. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -2209,4 +2213,12 @@ Retest [Both injected interruptions](evidence/README.md#can-the-verifier-name-a-
 
 Gap This instrumentation cannot recover the earlier missing detail. The verified archive matrix still covers 17221dd.
 
-Next Check for a delayed receipt while the requester already sees the acceptance control. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Observed After requester acceptance and peer confirmation, changing language hid the waiting owner's final receipt field in all four delayed-receipt cases.
+
+Decision Restore the open recovery panel in the same signing tab. Retain the current selection without storing the text or submitting a review.
+
+Retest [Four scripted rooms](evidence/README.md#can-a-waiting-owner-change-language-while-entering-a-receipt) preserved text and selection across six language changes. The delayed copies left one dispute and one confirmation in each room.
+
+Gap These isolated profiles still share one machine. Neither a human decision nor independent operation was measured.
+
+Next Check whether switching languages during manual receipt verification can leave the requester or waiting owner with stale feedback. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
