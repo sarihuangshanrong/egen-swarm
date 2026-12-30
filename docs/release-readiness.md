@@ -291,10 +291,10 @@ measurement and local continuity scenarios. It establishes no learning advantage
 
 ## Reproduction matrix
 
-This table covers the [collaboration kit](evidence/README.md#did-both-runtimes-reproduce-the-collaboration-kit)
-at `17221dd` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
+This table covers the [receipt and invitation checks](evidence/README.md#did-both-clean-archives-preserve-the-retest-reminder)
+at `4db8059` on macOS 15.2 arm64 with Google Chrome 159.0.8154.113.
 Each row used a fresh source export, temporary home and locked offline
-dependencies. The archives contained 506 files and matched byte for
+dependencies. The archives contained 507 files and matched byte for
 byte. The separate [installed-client failure controls](acceptance.md#running-a-client-on-the-owners-mac)
 used a scripted peer and a temporary gateway on this Mac. These results cover only the stated versions
 and the tested revision.
@@ -304,10 +304,13 @@ and the tested revision.
 | 22.19.0 | 10.9.3 | 570/570 | 41/41 | 126/126 | 4/4 |
 | 26.15.0 | 11.21.3 | 570/570 | 41/41 | 126/126 | 4/4 |
 
-Node 22 passed on attempt two. The first attempt failed in the
-uncommitted approval cases. All eight passed in isolation. Node 26
-passed on attempt one. Both exports reproduced the eleven reader
-pages identically. The [previous schedule](evidence/README.md#can-a-clean-export-open-the-guided-collaboration)
+Both runtimes passed on the first attempt at this revision.
+The eleven reader pages matched byte for byte. The previous
+[Node 22 run at b3d8a18](evidence/README.md#was-the-retest-already-requested)
+exposed a missing invitation reminder. The earlier
+[collaboration kit](evidence/README.md#did-both-runtimes-reproduce-the-collaboration-kit)
+at 17221dd needed a second Node 22 attempt after a pending
+approval interruption. The [previous schedule](evidence/README.md#can-a-clean-export-open-the-guided-collaboration)
 timed out on Node 22. At [073b05f](evidence/README.md#did-both-runtimes-finish-the-signing-rehearsal)
 the forward device case stopped at its second check on Node 22.
 Two [earlier Node 22 failures](evidence/README.md#can-both-archives-reproduce-the-saved-set-checks)
@@ -376,7 +379,7 @@ The browser command runs up to three isolated test files at once.
 Scripted owner pages share a Chrome process within a file, with fresh
 contexts per test. Offline launch checks use their own browsers.
 Installed-client tests still run sequentially. The minimum runtime
-finished with 19,834 ms to spare on `17221dd`.
+finished with 24,010 ms to spare on `4db8059`.
 Check the five-minute acceptance limit on each new revision.
 Use a full Git checkout containing the prior host and populate the local
 npm cache with `npm ci --ignore-scripts` first. The command checks committed

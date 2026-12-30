@@ -5992,6 +5992,20 @@ details. Preserve the previous failure as unresolved. Require two
 actual checks per recovered room and zero after withdrawal. Use
 synthetic rooms with no model calls or private client state.
 
+### Can two saves double the apparent cost of one check?
+
+Use the [two claim saves](../../web/claim-boundary.json) at
+4db8059. As a positive-price control replace the device pricing
+with scripted fixture pricing of USD 0.01 per file for the same
+five decisions. Compare each order, the final file alone and a
+pair with one price withheld. In a fresh browser with no network,
+require totals to identify the file basis, preserve the duplicate
+warning and the simulated price source, and show no cost per
+delivery. The two-file totals must count both copies of the one
+launch. Withholding one price must leave total cost unknown.
+Allow five seconds per selection. Do not infer distinct rooms
+from different timestamps or turn fixture amounts into charges.
+
 ### Can one file supply a volunteer for another?
 
 Compare two scripted saves from the same room at 070eebb.

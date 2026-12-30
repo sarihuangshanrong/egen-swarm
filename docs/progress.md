@@ -1935,7 +1935,15 @@ Retest [Both file orders](evidence/README.md#can-a-second-file-change-who-gets-c
 
 Gap A reviewer may not know that two files repeat the same launch. Record order and timestamps alone cannot establish room identity.
 
-Next Verify that cost and launch totals remain interpretable when the first and last saves of a room appear together. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
+Observed Two snapshots of one room can count the same launch and simulated price twice.
+
+Decision Keep the file count and duplicate warning visible. Select only the final record once the room identity is known.
+
+Retest [Eight selections](evidence/README.md#can-two-snapshots-look-like-two-launches) retained the warning in both orders, showed one launch for the last file and left a missing price unknown.
+
+Gap A warning cannot establish whether an independent operator will count the original attempt correctly.
+
+Next Check the same totals when a reviewer has only a saved packet with missing prices, without the original room files. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
 ## Stage 7 · Continuity
 
@@ -2249,4 +2257,8 @@ Retest [21 focused checks](evidence/README.md#was-the-retest-already-requested) 
 
 Gap The full archive still needs verification on both runtimes.
 
-Next Rehearse the revised owner and offline reader views from clean archives on both supported runtimes. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
+Retest [Both corrected source exports](evidence/README.md#did-both-clean-archives-preserve-the-retest-reminder) passed 737 acceptance and four rollback checks each on the first attempt. Both reproduced all eleven reader pages.
+
+Gap The measured revision is 4db8059. These local checks cannot satisfy the independent owner review or the matched live comparison.
+
+Next Check the operator's review path with an incomplete priced packet before using it for a matched comparison. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.

@@ -969,6 +969,54 @@ English and Chinese packet exercises including these checks
 took 881 and 726 ms. All twelve focused cases passed in 22.22 s.
 The user still has to establish which files share a room.
 
+### Did both clean archives preserve the retest reminder?
+
+[Protocol](../product/evaluation.md#can-both-clean-archives-recover-delayed-reviews) ·
+[Earlier failure](#was-the-retest-already-requested)
+
+On 2026-12-30 UTC, both sequential `npm run verify:archive`
+attempts passed at `4db8059d2e3c7f30be3938c5d42855e5067c4f74`.
+Each used a fresh home and offline dependencies on macOS 15.2
+arm64 with Chrome 159.0.8154.113. All times below are in ms.
+
+| Node and npm | Install | Acceptance | Remaining of 300,000 | Prior-host rollback |
+| --- | ---: | ---: | ---: | ---: |
+| 22.19.0 and 10.9.3 | 1,486 | 275,990 | 24,010 | 399 |
+| 26.15.0 and 11.21.3 | 1,592 | 264,590 | 35,410 | 368 |
+
+Each passed 570 unit and integration, 41 CLI and recovery, 126
+browser and four prior-host rollback tests. Both included the
+original lost-reply assertion, missing claim history and the
+manual receipt language change. The two 507-file source archives
+matched byte for byte. Their SHA-256 was
+`9681dcfc3c54f39f456ed5460235eede823f1d82d6a01d65553c36c4046c22ff`.
+After a separate extraction and offline installation, both
+runtimes reproduced all eleven HTML files in the local kit.
+
+These were automated checks on one Mac without paid inference.
+They do not establish independent operation or the reliability
+of every future archive. The failed b3d8a18 attempt did not
+reach rollback. The corrected revision supersedes that test.
+
+### Can two snapshots look like two launches?
+
+[Protocol](../product/evaluation.md#can-two-saves-double-the-apparent-cost-of-one-check)
+
+The 4db8059 reader showed two file entries, two launches and
+USD 0.02 simulated when given two moments from one scripted
+room. The original room had one launch and five decisions.
+Each synthetic record assigned the same USD 0.01 to those
+decisions. Both selection orders showed the warning about
+multiple saves. Opening just the last file gave one launch
+and USD 0.01. Withholding a price left the total unknown.
+In each case one original retest was missing, zero deliveries
+were verified and cost per delivery was undefined.
+
+The eight selections took 8–108 ms in offline Chrome at 1,280
+pixels in English and 320 in Chinese. They caused no external
+requests, downloads or charges. The totals count records. A
+reviewer must still determine which saves describe one room.
+
 ### Was the retest already requested?
 
 [Protocol](../product/evaluation.md#does-the-retest-reminder-preserve-the-invitation) ·
@@ -988,8 +1036,8 @@ new incomplete-history controls passed. All 21 focused checks
 passed in 27.28 s on Node 22. The wait case took 985 ms and
 kept one first result, one missing check and no verified delivery.
 No live calls or charges occurred. A cost per delivery for that
-room is undefined. Repeat both full exports on the corrected
-revision before changing the supported matrix.
+room is undefined. [Both corrected exports](#did-both-clean-archives-preserve-the-retest-reminder)
+subsequently passed.
 
 ### Does a missing claim mean nobody volunteered?
 
