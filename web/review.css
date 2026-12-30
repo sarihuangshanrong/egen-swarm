@@ -43,6 +43,7 @@ h2{font-size:21px;margin:3px 0}
 #headline[data-copy=matched]{color:var(--mint)}
 .copyUsage,.copyAdvice{display:block;font-size:13px;overflow-wrap:anywhere;margin-top:6px}
 .copyUsage{padding:8px 12px;background:#132438;color:#d2e5fa;border-left:2px solid #76c8f5;font-variant-numeric:tabular-nums}
+.copyImpact{display:block;margin-top:5px;line-height:1.5;font-weight:600;color:#f0f7ff}
 .copyUsage+.copyUsage{border-color:#bea5f9}
 .copyDetail{display:block;overflow-wrap:anywhere;font-size:13px;font-variant-numeric:tabular-nums;margin-top:5px;color:var(--amber)}
 #groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px;margin-top:18px;align-items:start}

@@ -3120,6 +3120,64 @@ for (const [lang, width] of [["en", 1280], ["zh", 320]] as const) {
         assert.ok(performance.now() - began < 4000);
       }
     }
+    // A withdrawn check costs money but cannot count as a delivery.
+    // These synthetic review objects stay inside the offline browser test.
+    const impact = page.locator("#next .copyImpact");
+    for (const [deliveries, before, after] of [[1, "0.006", "0.01"], [2, "0.005", "0.007"], [0, "", ""]] as const) {
+      const group = structuredClone(swapped);
+      group[2].decisions = { ...rows[0].decisions };
+      group[2].inference = { ...rows[0].inference, usd: 0.002, usdPerVerifiedDelivery: null };
+      if (deliveries === 2) {
+        group[4].decisions = { ...rows[0].decisions };
+        group[4].inference = { ...rows[0].inference };
+      }
+      if (!deliveries) {
+        group[2].hostedMember = 0;
+        Object.assign(group[2].decisions, { configuredClients: 1, turns: 2 });
+        Object.assign(group[2].inference, { attempts: 2, matched: 2 });
+      }
+      const previous = packet(group);
+      const review = { ...previous, review: { ...copy.review, basis: previous.basis } };
+      assert.ok(reviewedField(review).reviewed);
+      for (const partial of deliveries ? [false, true] : [false]) {
+        const newer = structuredClone(group);
+        if (partial) newer[2].inference = unpriced[0].inference;
+        else newer[2].inference.usd = 0.006;
+        const original = packet(newer);
+        for (const pair of [[original, review], [review, original]]) {
+          const began = performance.now();
+          await open(...pair);
+          assert.equal(await copyStatus(), "records");
+          assert.match(await differences.innerText(), /Row 3|第 3 行/);
+          assert.equal(await usageRows.count(), 2);
+          for (let i = 0; i < 2; i++) {
+            assert.equal(await impact.count(), 2);
+            for (const [index, price] of [after, before].entries()) {
+              const line = await impact.nth(index).innerText();
+              assert.match(line, /Withdrawal.*No delivery from this attempt|撤回授权，本次未交付/);
+              assert.match(line, new RegExp((deliveries + 1) + " (attempt|次尝试)"));
+              if (!deliveries) assert.match(line, /No verified delivery|无核验交付/);
+              else {
+                assert.ok(line.includes(deliveries + " verified") || line.includes(deliveries + " 次核验交付"));
+                if (partial && !index) assert.match(line, /Unknown|未知/);
+                else assert.ok(line.endsWith("USD " + price));
+              }
+            }
+            assert.equal(await save.count(), 0);
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+            if (!i) await page.click("#language");
+          }
+          assert.ok(performance.now() - began < 4000);
+        }
+        if (deliveries === 1 && !partial) {
+          newer[9].inference = revisedRows[9].inference;
+          await open(review, packet(newer));
+          assert.equal(await usageRows.count(), 2);
+          assert.equal(await impact.count(), 0);
+          assert.match(await page.innerText("#next"), /Other rows also differ|其他行也有变化/);
+        }
+      }
+    }
     const alsoChanged = structuredClone(revisedRows);
     alsoChanged[9].reviews = { confirmed: 2, disputed: 0 };
     await open(packet(alsoChanged), copy);

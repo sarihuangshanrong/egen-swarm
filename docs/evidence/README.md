@@ -1026,6 +1026,37 @@ diagnostic coverage, not the cause of the earlier phone timeout.
 A process killed before cleanup can still leave no checkpoint.
 No owner sessions, paid requests or verified deliveries were involved.
 
+### Does withdrawal change the cost of a later delivery?
+
+[Protocol](../product/evaluation.md#how-much-did-a-stopped-attempt-add-to-the-cost-of-delivery) ·
+[Review instructions](../acceptance.md#recording-a-maintainer-review-offline)
+
+At e498ec8 both preparation cases passed. Both browser comparisons
+showed the two row prices but failed to show their effect on the
+cost of verified work beside the difference. The existing totals
+lower on the page already counted the withdrawal.
+
+Row three was a withdrawal before dispatch. Each later delivery
+in the same configuration cost USD 0.004 in this synthetic control.
+Other rows used rules. The figures below are fixture estimates in
+USD per verified delivery, excluding those unrelated rows.
+
+| Attempts | Verified | Withdrawal at 0.002 | Withdrawal at 0.006 | Incomplete usage |
+| --- | --- | --- | --- | --- |
+| 2 | 1 | 0.006 | 0.010 | Unknown |
+| 3 | 2 | 0.005 | 0.007 | Unknown |
+| 1 | 0 | No delivery | No delivery | Untested |
+
+The four focused cases passed on Node 26 in 13.41 s and Node 22
+in 13.73 s. Two subsequent layout passes on Node 26 checked the
+Chinese rendering at 320 and 1,280 pixels. The four cases passed
+again on Node 22 in 13.33 s after clarifying that the withdrawn
+attempt delivered nothing. Every comparison finished within four
+seconds in both selection orders. A second changed price suppressed
+the single-row attribution. No extra download or network request
+occurred. The temporary review objects establish no owner identity,
+actual spending or live verified delivery.
+
 ### Can the reviewer see what changed after a usage lookup?
 
 [Protocol](../product/evaluation.md#does-a-corrected-price-inherit-the-previous-review) ·

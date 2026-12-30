@@ -5896,6 +5896,18 @@ Include the two file orders and the saved and guided views.
 Allow 30 seconds for each scripted lost reply. Use no model
 calls. Rehearse both archives on the same corrected revision.
 
+### Do clean archives reproduce the cost comparison?
+
+Compare with the 4db8059 matrix. Rehearse the committed pricing
+and replay changes on Node 22.19.0 and 26.15.0 in sequence. Keep
+three browser workers and the 300 s stage deadline. Require
+571 offline, 41 CLI and 126 browser passes, four prior-host
+rollback checks, identical source archives and byte-identical
+copies of all eleven regenerated reader pages. Count cancellations
+and retain the last recognized checkpoint when available. Missing
+prices, changed usage and stopped work must remain distinct on
+both runtimes. No live inference or release publication.
+
 ### Where did the public replay stop?
 
 The 320-pixel replay timed out during acceptance for 0137f9b.
@@ -6014,6 +6026,20 @@ position, unknown total and an explicit undisclosed count
 alongside the separate estimate. Reject any zero-call claim,
 invented match rate or active review control. Check both
 languages offline under the four-second interaction limit.
+
+### How much did a stopped attempt add to the cost of delivery?
+
+At e498ec8 change a withdrawn check in row three of a synthetic
+reviewed set. Interleave unrelated rules rows. The check costs
+USD 0.002 before correction, USD 0.006 after, or an unknown
+amount with three of four matches. Keep a later USD 0.004 delivery
+in that configuration. Repeat with two deliveries at USD 0.004
+each, then without any delivery in the changed configuration.
+The stopped attempt adds cost but no delivery. Reject a pooled
+denominator, missing prices treated as zero, or advice that
+attributes other changed rows to the first difference. Reverse
+file selection, switch language, and allow four seconds per
+comparison offline at 320 and 1,280 pixels. No paid requests.
 
 ### Does a corrected price inherit the previous review?
 

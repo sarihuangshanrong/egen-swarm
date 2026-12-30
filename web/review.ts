@@ -12,7 +12,7 @@ type Input = Example | "packets" | "rooms";
 type ExportSet = Report & { experiment: "owner-field"; basis: string };
 type Assessment = { packet: ExportSet & { started: string }; reviewed: boolean; confirmed: Set<string>; saved?: boolean };
 type CopyStatus = { kind: "matched" } | { kind: "timestamp"; original: string; copy: string }
-  | { kind: "records"; row: number; usage?: { original: Trial; copy: Trial } };
+  | { kind: "records"; row: number; usage?: { original: Trial; copy: Trial; onlyChange: boolean } };
 type Review = ReturnType<typeof compareObservations> & {
   comparison?: { open: boolean; positions: number[] };
   openIssues?: Set<number>;
@@ -68,7 +68,8 @@ async function inspectRecords(values: unknown[], example?: Example): Promise<Rev
         if (left && right && left.inference.pricing === right.inference.pricing
           && left.inference.attempts === right.inference.attempts
           && sameJSON({ ...left, inference: right.inference }, right)) {
-          copyStatus.usage = { original: left, copy: right };
+          copyStatus.usage = { original: left, copy: right,
+            onlyChange: sameJSON(original.trials.slice(row + 1), source.trials.slice(row + 1)) };
         }
       }
     }
@@ -201,6 +202,28 @@ function usageAndPrice(trial: Trial) {
     : pricing === "gateway-estimate" ? tr("Estimate ", "预估 ")
     : pricing === "rules" ? tr("Rules ", "规则 ") : tr("Owner cost ", "所有者费用 ");
   return usageLine(usageEvidence(trial)) + " · " + price + amount(usd);
+}
+
+function showUsageChange(data: Review, label: string, trial: Trial, onlyChange: boolean) {
+  const card = append(get("next"), "span", label + usageAndPrice(trial), "copyUsage");
+  if (!onlyChange) return;
+  // Each file has its own validated groups. Use the exact row object to
+  // avoid pooling matching work across files or unrelated configurations.
+  const group = data.groups[data.rows.findIndex(rows => rows.includes(trial))];
+  if (!group) return;
+  const { rooms, verified, usdPerVerifiedDelivery } = group;
+  const kind = caseId(trial)?.split("/")[1];
+  const outcome = kind === "withdrawn"
+    ? tr("Withdrawal before check · No delivery from this attempt", "检查前撤回授权，本次未交付")
+    : kind ? caseLabels()[conditions.indexOf(kind)] : tr("Outside comparison", "未纳入对照");
+  const attempts = tr("Same configuration · " + rooms + (rooms === 1 ? " attempt" : " attempts"),
+    "同一配置 · " + rooms + " 次尝试");
+  const perDelivery = group.pricing === "gateway-estimate" ? tr("Estimate per delivery ", "每次交付预估 ")
+    : tr("Cost per delivery ", "单次交付费用 ");
+  const cost = verified ? tr(verified + (verified === 1 ? " verified delivery" : " verified deliveries"),
+    verified + " 次核验交付") + " · " + perDelivery + amount(usdPerVerifiedDelivery)
+    : tr("No verified delivery", "无核验交付");
+  append(card, "span", [outcome, attempts, cost].join(" · "), "copyImpact");
 }
 
 function showRecord(content: HTMLElement, trial: Trial) {
@@ -1992,8 +2015,11 @@ function paint() {
         + data.copyStatus.row + tr("", " 行"), "copyDetail");
       const usage = data.copyStatus.usage;
       if (usage) {
-        append(get("next"), "span", tr("Original · ", "原始汇总 · ") + usageAndPrice(usage.original), "copyUsage");
-        append(get("next"), "span", tr("Reviewed copy · ", "评审副本 · ") + usageAndPrice(usage.copy), "copyUsage");
+        showUsageChange(data, tr("Original · ", "原始汇总 · "), usage.original, usage.onlyChange);
+        showUsageChange(data, tr("Reviewed copy · ", "评审副本 · "), usage.copy, usage.onlyChange);
+        if (!usage.onlyChange) append(get("next"), "span", tr(
+          "Other rows also differ. Check both sets before attributing a change in cost to this attempt.",
+          "其他行也有变化。请核对两份汇总，再判断这次尝试对费用的影响。"), "copyDetail");
         append(get("next"), "span", tr("Verify the usage with both owners. Open the corrected set alone for a new review.",
           "请与双方核对用量。单独打开更正后的汇总，重新评审。"), "copyAdvice");
       }

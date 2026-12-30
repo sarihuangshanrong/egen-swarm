@@ -1811,6 +1811,17 @@ Feature: Finding work and keeping commitments without a lead
     And the corrected original requires a new review
 
   @ES-09 @ES-20
+  Scenario: A withdrawn check still contributes to the delivery estimate
+    Given a withdrawn check and an accepted draft share the same priced configuration
+    And a different configuration has its own deliveries
+    When only the withdrawn check has a corrected estimate
+    Then each copy shows the attempts and verified deliveries for that configuration
+    And the withdrawn check adds cost without adding a delivery
+    And a missing price leaves the estimate per delivery unknown
+    And zero verified deliveries give no estimate per delivery
+    But a second changed row prevents attributing the difference to one attempt
+
+  @ES-09 @ES-20
   Scenario: A reviewer has only a packet with missing prices
     Given a delivered draft and a stopped check have no recorded price
     And the delivery also has a disputed receipt
