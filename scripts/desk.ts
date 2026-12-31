@@ -1,3 +1,4 @@
+import { personalWorkspace, type PersonalOptions } from "./personal.ts";
 import { nightMarket } from "../web/evening-art.ts";
 import { eveningPage } from "./evening.ts";
 import { reviewPage } from "./owners.ts";
@@ -24,7 +25,8 @@ const read = (file: string) => readFileSync(resolve(root, file));
 export async function startDesk(port = 4317, configured = !!jevConfig().key, settings?: InstallOptions,
   options: Parameters<typeof deskRoom>[0] = {}, rehearsal?: {
     requester: string; Mira: string; Jules: string; status: () => RehearsalStatus;
-  }) {
+  }, personalOptions?: PersonalOptions) {
+  let personal: ReturnType<typeof personalWorkspace> | undefined;
   let page = portraits(read("web/desk.html").toString())
     .replace("<!-- evening preview -->", () => nightMarket().replace('id="show">', 'id="show">19:10'));
   // Isolated rules fixtures only. Publish a small projection of the
@@ -49,6 +51,11 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
   let confirming = false;
   const assets = new Map<string, [string, string | Buffer]>([
     ["/", ["text/html", page]],
+    ["/personal", ["text/html", portraits(read("web/personal.html").toString())]],
+    ["/personal.css", ["text/css", read("web/personal.css")]],
+    ["/personal.js", ["text/javascript", ts.transpileModule(read("web/personal.ts").toString(), {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+    }).outputText]],
     ["/brand.png", ["image/png", read("docs/assets/egen-swarm.png")]],
     ["/desk.css", ["text/css", read("web/desk.css")]],
     ["/constellation.ts", ["text/javascript", ts.transpileModule(read("web/constellation.ts").toString(), {
@@ -90,7 +97,7 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
       return;
     }
     // The owner surface is for this browser on a trusted local machine only.
-    if (req.method !== "POST" || req.url !== "/desk" || req.headers.origin !== "http://" + host
+    if (req.method !== "POST" || (req.url !== "/desk" && req.url !== "/personal") || req.headers.origin !== "http://" + host
       || req.headers["content-type"] !== "application/json" || req.headers["sec-fetch-site"] !== "same-origin") return fail();
     try {
       let body = "";
@@ -99,6 +106,13 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
         if (body.length > 512) return fail(413);
       }
       const payload = JSON.parse(body);
+      if (req.url === "/personal") {
+        if (rehearsal) return fail();
+        personal ??= personalWorkspace(personalOptions);
+        if (!personal.apply(payload)) return fail(409);
+        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(personal.state()));
+        return;
+      }
       const { action, id, mode } = payload;
       let result;
       if (action === "install" || action === "undo") {
@@ -196,6 +210,7 @@ export async function startDesk(port = 4317, configured = !!jevConfig().key, set
   catch (error) { app.close(); throw error; }
   if (settings) installer = deskInstaller(settings, bridge, room.remove);
   return { url: "http://" + host, close() {
+    personal?.close();
     room.close();
     for (const client of members.clients) client.terminate();
     members.close();

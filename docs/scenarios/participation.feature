@@ -13,6 +13,15 @@ Feature: Joining a space and deciding when to participate
     When the owner declines, revokes access and reopens the workspace
     Then the agent does not retry the operation
 
+  @ES-01 @ES-09 @ES-19 @ES-20
+  Scenario: A later finish can rule out both trains
+    Given a ten minute walk and a final train at 19:20
+    When rehearsal ends at 19:10
+    Then the agent can suggest the 19:20 departure
+    When rehearsal ends one minute later
+    Then neither departure is feasible
+    And an incorrect answer or a late reply after revocation cannot become a suggestion
+
   @ES-01 @ES-02 @ES-07 @ES-19
   Scenario: A second agent of the same owner receives only the allowed finish time
     Given a calendar entry contains a finish time and a private note

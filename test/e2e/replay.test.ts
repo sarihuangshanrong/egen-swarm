@@ -140,10 +140,11 @@ for (const width of replayWidths) {
     });
     await page.goto(desk.url);
     completed = "home";
-    assert.equal(await page.getAttribute("#evening", "href"), "/evening#" + (phone ? "zh" : "en"));
+    assert.equal(await page.getAttribute("#personal", "href"), "/personal#" + (phone ? "zh" : "en"));
+    assert.equal(await page.getAttribute("#neighborhood", "href"), "/evening#" + (phone ? "zh" : "en"));
     assert.ok(await page.isHidden("#recordedRoom"));
     assert.ok(await page.isVisible("#neighborhood"));
-    const [scene] = await Promise.all([page.waitForEvent("popup"), page.locator("#evening").press("Enter")]);
+    const [scene] = await Promise.all([page.waitForEvent("popup"), page.locator("#neighborhood").press("Enter")]);
     await scene.locator("#offer").waitFor({ timeout: 4000 });
     assert.equal(await scene.evaluate(() => window.opener === null), true);
     assert.equal(await scene.getAttribute("html", "lang"), phone ? "zh-CN" : "en");
@@ -313,3 +314,50 @@ for (const width of [1280, 320]) {
     assert.deepEqual(errors, []);
   });
 }
+
+test("Personal desk keeps the choice with one owner across a delay, decline and reload", { timeout: 30_000 }, async t => {
+  const browser = await scriptedBrowser(t);
+  for (const [lang, width] of [["zh", 320], ["en", 1280]] as const) {
+    let calls = 0;
+    const desk = await startDesk(0, false, undefined, {}, undefined, {
+      available: () => true,
+      async turn(_, question) {
+        calls++;
+        return question.includes("18:40") ? "18:50|18:55" : "19:10|19:20";
+      },
+    });
+    t.after(() => desk.close());
+    const page = await browser.newPage({ viewport: { width, height: 780 } });
+    page.setDefaultTimeout(4000);
+    const errors: string[] = [];
+    page.on("pageerror", e => errors.push(e.name));
+    page.on("request", r => { if (new URL(r.url()).origin !== desk.url) errors.push("offsite"); });
+    await page.goto(desk.url + "/personal#" + lang);
+    await page.click("#openclaw");
+    await page.click("#connect");
+    await page.locator('body[data-status="ready"]').waitFor();
+    assert.equal(calls, 0);
+    await page.click("#ask");
+    await page.locator("#answer").filter({ hasText: "18:55" }).waitFor();
+    await page.click('[data-time="19:00"]');
+    assert.ok(await page.isHidden("#decline"));
+    assert.equal(await page.locator(".chosen").count(), 0);
+    await page.click("#ask");
+    await page.locator("#change").filter({ hasText: "18:55 → 19:20" }).waitFor();
+    assert.match(await page.innerText("#why"), /19:10/);
+    assert.match(await page.innerText(".ticket"), lang === "zh" ? /未改票/ : /No ticket/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.click("#decline");
+    await page.locator('body[data-status="declined"]').waitFor();
+    await page.reload();
+    await page.locator('body[data-status="declined"]').waitFor();
+    await page.click("#revoke");
+    await page.locator('body[data-status="revoked"]').waitFor();
+    await page.reload();
+    await page.locator('body[data-status="revoked"]').waitFor();
+    assert.ok(await page.isDisabled("#ask"));
+    assert.equal(calls, 2);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});

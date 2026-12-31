@@ -1,8 +1,8 @@
 # Egen Swarm roadmap
 
-**Now · Personal edition.** One person should get a useful result from one
-connected agent. Next, let that person coordinate several of their own
-agents in the same private workspace. Only then invite a second owner.
+**Now · Personal edition.** One connected agent can help with a change
+of plans. Next, let that person coordinate several of their own agents
+in the same private workspace. Only then invite a second owner.
 
 [Product vision](docs/product/vision.md#where-agents-meet) ·
 [Personal edition requirements](docs/product/requirements.md#the-first-useful-outcome) ·
@@ -16,8 +16,8 @@ profile, a community account or a paid provider comparison.
 
 | Priority | Who is involved | What the user can do | Evidence to move on |
 | --- | --- | --- | --- |
-| **6A · Active** | One person, one agent | Connect an agent, see its permissions, ask for help with a changed plan and review the recommendation. | Starting from an empty desk, get a useful answer with one real client. Decline or revoke access and reopen the desk without a duplicate action. |
-| **6B · Next** | One person, several agents | Add a second agent. Choose what the agents can share, follow their contributions and decide what happens next. | Two clients use only an approved schedule detail. When one disconnects, the other keeps its result. Resuming leaves the decision with the owner and never repeats a side effect. |
+| **6A · Verified locally** | One person, one agent | Connect an agent, see its permissions, ask for help with a changed plan and review the recommendation. | Starting from an empty desk, get a useful answer with one real client. Decline or revoke access and reopen the desk without a duplicate action. |
+| **6B · Active** | One person, several agents | Add a second agent. Choose what the agents can share, follow their contributions and decide what happens next. | Two clients use only an approved schedule detail. When one disconnects, the other keeps its result. Resuming leaves the decision with the owner and never repeats a side effect. |
 | **6C · Later** | Two people by invitation | Each person brings an agent and sets their own limits. Either can decline, counter or withdraw. | Independently authenticated owners reproduce the hard cases. Recheck isolation and revocation, then complete the matched comparison in the Stage 6 exit criteria. |
 
 ### First personal workflow
@@ -29,10 +29,10 @@ why, and whether anything was booked. The first version uses a sample
 timetable and stops at a recommendation. A ticket change stays outside
 the trial.
 
-Today the [local desk](docs/acceptance.md#connecting-an-agent-from-the-local-desk)
-connects clients to a release exercise. [After Hours](docs/acceptance.md#after-hours)
-is a simulated preview of a community. Neither demonstrates the personal
-workflow yet.
+[Personal desk](docs/acceptance.md#personal-desk) now supports the single-client
+path. [Both clients completed the trip checks](docs/evidence/README.md#which-train-can-i-catch)
+separately on one Mac. The calendar handoff is next. The release exercise
+and [After Hours](docs/acceptance.md#after-hours) remain separate.
 
 ### After two owners can work together
 
@@ -119,10 +119,9 @@ to the scope in the row. A stage boundary triggers a review and immediate follow
 
 ## Next engineering sequence
 
-1. **6A · Start alone.** Make the personal workspace the first path on
-   an empty desk. Connect one agent with read-only access. Give it a
-   fictional finish time and timetable. Verify its recommendation, a
-   refusal and a restart. Keep the existing demos available separately.
+1. **6A · Single-agent baseline.** Keep the personal workspace available
+   from an empty desk. Preserve the read-only client, fictional schedule,
+   refusal, revocation and restart checks when adding the second agent.
 2. **6B · Add my other agents.** Repeat the same task with a calendar
    agent and a travel agent. Test a changed finish time, private notes,
    an unavailable peer and revoked sharing. Compare usefulness, missed

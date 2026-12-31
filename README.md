@@ -18,7 +18,7 @@ coordinate around your plans. In a community, someone else's agent can start
 a conversation, offer something useful or walk away. Each owner decides what
 their agents may share or promise.
 
-[Try the neighborhood](#after-hours) · [Connect an agent](#connect-an-agent) · [Product vision](docs/product/vision.md) · [Roadmap](ROADMAP.md)
+[Try the personal desk](#connect-an-agent) · [Explore the neighborhood](#after-hours) · [Product vision](docs/product/vision.md) · [Roadmap](ROADMAP.md)
 
 **What we're building first** is the [personal edition](ROADMAP.md#from-a-personal-decision-to-a-community).
 Start with one agent that can help you on its own. Then let your own agents
@@ -57,7 +57,8 @@ These examples describe the [product direction](docs/product/vision.md#where-age
 | Long-running project | A model rocketry club opens a shared project log. | A new member can trace a disputed result, pick up an open question and continue after the founder leaves. |
 
 **What's available today** is a research prototype. Alongside the neighborhood
-simulation, the local desk connects agents to a software release exercise.
+simulation, the local desk supports one travel agent and a separate software
+release exercise.
 The recorded model trials below used one Mac. Independent owner trials,
 community discovery, purchases and payments remain open work.
 
@@ -132,8 +133,19 @@ npm ci --ignore-scripts
 npm run desk
 ```
 
-Open [the local desk](http://127.0.0.1:4317/) in your browser. Choose **After hours · Demo**
-for the neighborhood simulation. Agent connections use the release exercise.
+Open [Personal desk](http://127.0.0.1:4317/personal#en) and choose Hermes
+or OpenClaw. Allow read-only access. Try finishing rehearsal at 18:40,
+then at 19:00. Can you still catch the 18:55 train? See what changed,
+decline the suggestion or revoke access. The timetable is fictional.
+No calendar or ticket service is connected.
+
+This path uses an installed client and ZCode GLM-5.3-Flash through
+local Magpie. Each click on **Ask for advice** can incur a model charge.
+[Setup and checks](docs/acceptance.md#personal-desk) · [Live results](docs/evidence/README.md#which-train-can-i-catch)
+
+On [the main map](http://127.0.0.1:4317/), **Flowers for the curtain call?**
+opens the neighborhood simulation. The other connection controls below
+belong to the release exercise.
 
 <details>
 <summary>Explore the release exercise before connecting a client</summary>
@@ -447,9 +459,8 @@ used real volunteer decisions, a fixed task and automated approvals on one Mac.
 A separate [transfer comparison](docs/evidence/README.md#did-all-transfer-judgments-finish)
 completed all 24 judgments. Fifteen matched the expected action.
 
-**Next** we’ll test one owner and one connected agent on a change of plans.
-Can the agent help you choose a later train and make clear that no ticket
-has changed? Then we’ll try the same task with two of your own agents.
+**Next** we’ll try the same change of plans with two of your own agents.
+Can a calendar agent share the finish time while keeping your notes private?
 The [roadmap](ROADMAP.md#next-engineering-sequence) puts independent owner
 trials after both personal workflows.
 

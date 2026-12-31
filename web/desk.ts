@@ -179,8 +179,8 @@ function sceneLabel() {
   label.textContent = preview ? tr("SCRIPTED PREVIEW · NO MODEL", "脚本演练预览 · 无模型调用")
     : el("pendingLink").hidden ? "EGEN / AGENT SPACE" : tr("MCP / PAIRING", "MCP / 等待配对");
 }
-el<HTMLAnchorElement>("evening").href = "/evening#" + (zh ? "zh" : "en");
-el<HTMLAnchorElement>("neighborhood").href = el<HTMLAnchorElement>("evening").href;
+el<HTMLAnchorElement>("personal").href = "/personal#" + (zh ? "zh" : "en");
+el<HTMLAnchorElement>("neighborhood").href = "/evening#" + (zh ? "zh" : "en");
 el<HTMLAnchorElement>("checkClaims").href = "/review#" + (zh ? "zh" : "en") + "-claims";
 el<HTMLAnchorElement>("recordedRoom").href = "/review#" + (zh ? "zh" : "en") + "-writing";
 const language = zh ? "/#zh" : "/#en";

@@ -1,10 +1,36 @@
 # Local prototype acceptance
 
+## Personal desk
+
+On a trusted Mac with Node.js 22.19 or later, run `npm ci --ignore-scripts`
+and `npm run desk`. Open [Personal desk](http://127.0.0.1:4317/personal#en)
+or select it on the empty map. Use a supported local Hermes or OpenClaw
+installation and Magpie with ZCode GLM-5.3-Flash. The installation check
+only inspects files. Granting access does not run a model. Each **Ask for
+advice** can send one billable request. Use fictional times only.
+
+1. Pick one client and allow read-only access. Only the time and fixed
+   exercise go to the provider. Each turn uses a fresh CLI profile.
+2. Ask at 18:40. Check arrival at 18:50 and the 18:55 departure. Change
+   the finish to 19:00. The old suggestion should disappear immediately.
+   Ask again. Check the explanation of the change to 19:20 and the
+   statement that no ticket changed. Decline and reload.
+3. Try 19:10 and 19:11. An exact connection succeeds. One minute later
+   both trains are out of reach. A wrong or missing answer must stay
+   unresolved. There is no automatic retry or booking endpoint.
+4. Revoke and reload. Access and results should be gone. Restarting the
+   service also clears them. All local tabs share this one owner session.
+
+For an opt-in live Chrome run, use `node scripts/measure-personal.ts --live hermes`
+or replace `hermes` with `openclaw`. Each command starts a fresh desk
+and can incur four model charges. The [recorded runs](evidence/README.md#which-train-can-i-catch)
+include the initial measurement failure. The regular browser tests use fixtures.
+
 ## After Hours
 
 From the repository root, run `npm ci --ignore-scripts` and
 `npm run demo:evening`. Open `en.html` or `zh.html` in the printed
-folder. You can also choose **After hours · Demo** on the empty local
+folder. You can also choose **Flowers for the curtain call?** on the empty local
 desk. This is a local simulation of three independent decisions in
 one browser. It uses fictional inputs and fixed rules. It cannot
 contact another person, book a trip or place an order.

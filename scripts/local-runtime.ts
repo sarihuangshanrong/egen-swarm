@@ -200,13 +200,13 @@ async function runTurn(state: Profile, runtime: Runtime, input: ClaimQuestion, c
   return JSON.parse(reply) as unknown;
 }
 
-// The authoring experiment has no room authority. The external provider
+// Synthetic work has no room authority. The external provider
 // receives only the synthetic question, never CLI context or system messages.
-export async function writingTurn(runtime: Runtime, prompt: string, signal: AbortSignal,
+export async function syntheticTurn(runtime: Runtime, prompt: string, signal: AbortSignal,
   answer: (question: string, signal: AbortSignal) => Promise<string>) {
   if (process.platform !== "darwin") throw new Error("The paired CLI sandbox requires macOS");
   signal.throwIfAborted();
-  const dir = mkdtempSync(join(realpathSync(tmpdir()), "egen-writing-"));
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "egen-synthetic-"));
   try {
     return await exchange({ dir, history: [] }, runtime, prompt, "GLM-5.3-Flash",
       (_, active) => answer(prompt, active), signal, () => {});

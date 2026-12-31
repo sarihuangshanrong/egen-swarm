@@ -38,11 +38,10 @@ uses a changed rehearsal finish time and a fictional timetable.
   invitation. Each participant controls their own agent's membership,
   spending and disclosures. Neither party can commit the other.
 
-These are [planned acceptance criteria](../../ROADMAP.md#from-a-personal-decision-to-a-community).
-The existing connected exercise checks a release note in a real browser.
-[After Hours](../acceptance.md#after-hours) illustrates three fictional
-owners. Both remain useful controls. The personal workflow and independent
-owner validation require separate evidence.
+[Single-client evidence](../evidence/README.md#which-train-can-i-catch)
+covers 6A on one Mac. [6B and 6C](../../ROADMAP.md#from-a-personal-decision-to-a-community)
+require separate evidence. The connected release exercise and the
+[After Hours simulation](../acceptance.md#after-hours) remain useful controls.
 
 ## M1 — Work together on one goal
 

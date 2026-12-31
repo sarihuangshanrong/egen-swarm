@@ -11,6 +11,46 @@ Start with the [requester view](#can-a-requester-explain-the-revision),
 [ten ZCode attempts](#did-the-installed-agents-change-the-sentence)
 and [transfer results](#did-all-transfer-judgments-finish).
 
+## Which train can I catch?
+
+On 2026-12-31, one Mac ran the [personal desk](../acceptance.md#personal-desk)
+with one installed client at a time. Chrome entered a fictional rehearsal
+finish. The baseline was a ten-minute walk and the first departure at
+or after arrival. A matching client response, visible explanation and
+unchanged ticket were required within 30 seconds. The last two cases
+differ by one minute.
+
+| Finish | Arrival | Earliest | Hermes retest | OpenClaw |
+| --- | --- | --- | ---: | ---: |
+| 18:40 | 18:50 | 18:55 | 5,989 ms | 7,646 ms |
+| 19:00 | 19:10 | 19:20 | 2,853 ms | 6,115 ms |
+| 19:10 | 19:20 | 19:20 | 4,448 ms | 7,178 ms |
+| 19:11 | 19:21 | None | 6,418 ms | 6,745 ms |
+
+Both complete runs verified 4/4 from click to visible result, with no
+missed updates, extra prompts or retries. Decline survived reload.
+Revocation cleared the session. Reopening and starting a fresh server
+issued no new requests. Magpie usage CSV matched each ZCode GLM-5.3-Flash
+response once. Estimated model cost per verified result was USD 0.00007975
+for Hermes and USD 0.0000665 for OpenClaw. Infrastructure is excluded.
+
+**First run retained.** The first Hermes driver accepted an earlier
+page status before the current request had even started. It verified
+only 18:40 in 3,852 ms. The three other checks were inconclusive and
+the restart check failed when the driver lost its popup. Four attempted
+cases produced three matched submissions costing an estimated USD
+0.000056. The correction waits for the pending state and uses a fresh
+page for restart. Across all runs, 9 of 12 case checks were verified,
+with 11 model submissions and USD 0.000641 total, about USD 0.0000712
+per verified result. No model error can be inferred from a missing check.
+
+The [offline tests](../../test/personal.test.ts) independently reject a
+wrong or late reply, a stale grant and an entire calendar entry containing
+a private note. Two manual finish times reached a simulated receiver
+without that note or the preceding finish time. This single-owner exercise demonstrates installed-client
+access with a fixed prompt. It establishes neither an advantage over
+simple arithmetic nor collaboration between those clients.
+
 ## Which agent used the model?
 
 In [four recorded rooms](2026-12-29-single-client.json), one agent

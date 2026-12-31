@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { zcodeCompletion, zcodeModel } from "../src/magpie.ts";
-import { writingTurn } from "./local-runtime.ts";
+import { syntheticTurn } from "./local-runtime.ts";
 import { deskUsage } from "./desk-usage.ts";
 import { clientsAvailable } from "./desk-mlx.ts";
 import { checkBrowser } from "./desk-browser.ts";
@@ -23,7 +23,7 @@ const answers = [
 ];
 let simulated = 0;
 const run = await authorRelease(direction ? "Jules" : "Mira", checkBrowser, (member, question, signal) =>
-  writingTurn(runtimes[member], question, signal, async (prompt, active) => {
+  syntheticTurn(runtimes[member], question, signal, async (prompt, active) => {
     if (!live) return answers[simulated++]!;
     return zcodeCompletion(prompt, active, undefined, undefined, usage, "none");
   }));

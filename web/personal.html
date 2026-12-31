@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Personal desk · Egen Swarm</title>
+  <link rel="icon" href="/brand.png">
+  <link rel="stylesheet" href="/personal.css">
+  <script type="module" src="/personal.js"></script>
+</head>
+<body>
+  <!-- portraits -->
+  <header>
+    <a href="/" id="home"><svg viewBox="0 0 42 42" width="30" height="30" aria-hidden="true"><path fill="#70f3d1" d="M3 18 19 2l10 1-6 7L11 21zM1 28l6-7 10 3L35 5l5 6L21 32z"/><path fill="#69b1ff" d="m11 34 10 2 17-18-1 10-13 13-10-2z"/></svg>Egen Swarm</a>
+    <span data-zh="个人工作台">Personal desk</span>
+    <button id="lang">中文</button>
+  </header>
+  <main>
+    <div class="scene">
+      <svg viewBox="0 0 720 232" aria-hidden="true">
+        <defs>
+          <radialGradient id="sky" cx=".64" cy=".78" r=".67">
+            <stop stop-color="#ffba8b"/><stop offset=".34" stop-color="#af6499"/><stop offset=".66" stop-color="#454381"/><stop offset="1" stop-color="#151e3a"/>
+          </radialGradient>
+          <pattern id="lights" width="16" height="16" patternUnits="userSpaceOnUse">
+            <path stroke="#ffe49a" d="M1 3h3m4 8h4"/><path stroke="#97dcff" d="M2 11h2m6-8h3"/>
+          </pattern>
+          <pattern id="windows" width="96" height="24" patternUnits="userSpaceOnUse">
+            <path fill="#19204a" d="M0 0h96v24H0z"/><path fill="#ffe7ae" d="M5 4h12v9H5zm17 0h12v9H22zm17 0h12v9H39zm17 0h12v9H56zm23 0h8v20h-8z"/>
+          </pattern>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h720v232H0z"/>
+        <g fill="none" stroke="#cdc6ff" opacity=".4">
+          <ellipse cx="453" cy="127" rx="255" ry="50" transform="rotate(-19 453 127)"/>
+          <circle cx="460" cy="126" r="100" stroke-dasharray="2 7"/>
+        </g>
+        <circle cx="460" cy="126" r="58" fill="#ffe4bf"/>
+        <path fill="#563f71" d="M0 150l310-39 70 21 28-7 59 23 83-43 73 23 97-38v142H0z"/>
+        <g fill="#282953"><path id="towers" d="M0 190V88h50v44h80v-19h105v29h77v-34h23v33h11V85h20v50h17v-16h25v40h83v-24h26v-24h18v46h36V89h25v31h14V64h33v53h28V88h49v102z"/>
+        </g><use href="#towers" fill="url(#lights)" opacity=".4"/>
+        <path stroke="#252442" d="M356 88V51m268 15V23M0 154h720M339 140v78m228-78v78m-248-73h40m187 0h41"/>
+        <path fill="#bacdfe" d="M145 162h424q27 0 51 26l-2 6H145z"/>
+        <path fill="url(#windows)" d="M145 168h423q19 0 38 15H145z"/>
+        <path stroke="#fc785f" stroke-width="3" d="M145 189h463"/>
+        <path fill="#111932" d="M0 194h720v14H618v24h-19v-24H465v24h-19v-24H300v24H0z"/>
+        <path stroke="#83fff1" d="M0 198h720"/>
+        <g fill="#fff"><circle cx="610" cy="187" r="2"/><circle cx="313" cy="47" r="1"/><circle cx="553" cy="36" r="2"/><circle cx="392" cy="25" r="1"/></g>
+      </svg>
+      <div>
+        <small data-zh="河畔剧场　/　虚构时刻表">RIVERSIDE　/　SAMPLE TIMETABLE</small>
+        <h1 data-zh="排练后，赶哪班车？">Which train <br>after rehearsal?</h1>
+        <p data-zh="步行 10 分钟到车站 · 今晚仅有两班车">10 min on foot · Two departures tonight</p>
+      </div>
+    </div>
+    <div class="workspace">
+      <aside>
+        <h2 data-zh="我的出行助手">My travel agent</h2>
+        <div id="agents">
+          <button id="hermes" aria-pressed="true">Hermes</button>
+          <button id="openclaw" aria-pressed="false">OpenClaw</button>
+        </div>
+        <p id="scope" data-zh="只读 · 仅发送示例结束时间、步行时长和班次。无法读取日历、历史对话或改票。">Read only · Shares the sample finish, walk and train times. No calendar, chat history or ticket access.</p>
+        <small>Magpie　/　ZCode GLM-5.3-Flash</small>
+        <p id="billing" data-zh="接入免费。每次点「获取建议」会向外部模型发送一次请求，可能计费。">Connecting is free. Each request for advice can incur one external model charge.</p>
+        <button class="primary" id="connect" disabled data-zh="授权只读接入">Allow read-only access</button>
+        <button id="revoke" hidden data-zh="撤销授权并清空">Revoke and clear</button>
+        <p id="missing" hidden data-zh="需要在 Mac 上安装支持的 Hermes 或 OpenClaw 客户端。">Install a supported Hermes or OpenClaw client on this Mac.</p>
+      </aside>
+      <section>
+        <form>
+          <label for="finish" data-zh="排练结束时间 · 18:00 – 19:59">Rehearsal ends · 18:00 – 19:59</label>
+          <div class="controls">
+            <input type="time" id="finish" min="18:00" max="19:59" value="18:40" required>
+            <button type="button" data-time="18:40" data-zh="原定 18:40">Original 18:40</button>
+            <button type="button" data-time="19:00" data-zh="推迟到 19:00">Delayed 19:00</button>
+          </div>
+          <button class="primary" id="ask" disabled data-zh="获取建议 ↗">Ask for advice ↗</button>
+        </form>
+        <div class="trains">
+          <div><strong>18:55</strong><span id="first"></span></div>
+          <div><strong>19:20</strong><span id="last"></span></div>
+        </div>
+        <article aria-live="polite">
+          <small id="by"></small>
+          <h2 id="answer"></h2>
+          <p id="why"></p>
+          <p id="change"></p>
+          <button id="decline" hidden data-zh="不采纳这条建议">Decline suggestion</button>
+        </article>
+        <p class="ticket" data-zh="✓　未购票，也未改票。最终决定由你来做。">✓　No ticket purchased or changed. You decide.</p>
+      </section>
+    </div>
+    <footer data-zh="仅限本机 · 授权和结果在同一服务的标签页间共享，撤权或重启服务后清空。">Local desk · Tabs share this session. Revoking access or restarting the service clears it.</footer>
+    <div role="alert" id="error" hidden></div>
+  </main>
+</body>
+</html>

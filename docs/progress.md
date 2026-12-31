@@ -2005,7 +2005,17 @@ Retest The progress report now starts with the one-client schedule case. This ch
 
 Gap No connected client has yet demonstrated the personal schedule workflow. The neighborhood simulation and release-note trials cannot establish it.
 
-Next 6A · From an empty desk, connect one read-only agent for one owner. Use the [fictional timetable](product/evaluation.md#can-one-agent-help-before-a-second-joins) and change the finish time. Check the answer, decline, revoke and reopen before adding another agent.
+Observed The [first personal run](evidence/README.md#which-train-can-i-catch) verified one of four cases. The driver mistook an old answer for the current result and lost its popup before restart.
+
+Decision Wait for the new request, compare both times with the timetable and reopen on a fresh page. Reject a wrong or late reply. Keep access in memory and bind revocation to the current grant.
+
+Retest Hermes and OpenClaw each verified four of four live cases independently, including the last possible connection and a one-minute miss. Decline, revocation and restart triggered no extra submission. Including the interrupted run, nine of twelve checks were verified.
+
+Observed For the 6B receiving side, the [offline control](../test/personal.test.ts) supplied a sample calendar entry with a private note. The desk rejected the whole entry before calling the model. Two manual time updates passed. The later prompt contained neither the earlier finish nor the note, and the earlier revision could not be reused.
+
+Gap A manual finish time bypasses the calendar agent. Separate client runs cannot establish that sharing is limited, current or revocable. Independent owners remain deferred.
+
+Next 6B · Keep the single-client path. Pass only an approved finish time from a calendar agent to the same owner's travel agent. Test a changed time, private note, withdrawal and disconnect against the [single-agent baseline](evidence/README.md#which-train-can-i-catch).
 
 Deferred to 6C · Ask readers who initiated the neighborhood request, who may decline it and whether the agreement proves delivery. Check if a reviewer can locate a row moved within a set without claiming two similar records belong to the same room. Test [one invitation outcome](acceptance.md#reviewing-one-invitation-outcome) per new reader before showing a walkthrough. Check whether they attribute a pause to a refusal or an unclaimed test to a failed launch. Use the [anonymous observer screen](acceptance.md#running-the-30-second-review). Apply the [reader standard](acceptance.md#what-to-show-in-a-collaboration-review). Test the [30-second protocol](acceptance.md#what-a-first-time-requester-should-be-able-to-explain) with independent readers in both languages. Ask why one initial draft drew an objection, what changed in the other, and why the interrupted revision remains open. Compare the pending and stopped copies of the same room. Include the [Atlas and Flora questions](acceptance.md#when-does-the-requester-need-another-check). Record the first incorrect inference and repeat after correcting the display.
 
@@ -2384,5 +2394,13 @@ Decision Identify the active files by their browser test runner parent.
 Retest The final Node 26 sample showed stopped rooms, owner pages and replay still running. Replay had eight seconds of elapsed time. The device file had already occupied a worker for at least 221 seconds.
 
 Gap File timings do not establish which cases passed or whether an unfinished process was closing.
+
+Observed During the personal desk change, the working tree browser suite on Node 26 finished in 349 seconds. Of 129 cases, 123 passed, including both languages of the personal workflow. Six existing cases timed out waiting for actions or state.
+
+Decision Keep the deadlines and repeat just those cases with one test worker.
+
+Retest All six passed individually in the serial run. They covered Jules's device confirmation, the writer stop receipt, both expired reply orders, the unclaimed check and the two browser signers.
+
+Gap The concurrent run still failed. The serial retest does not demonstrate an archive within the release budget.
 
 Next Capture completed cases and the last active step per file at the 300-second limit without storing test output or changing deadlines. Check for leftover browsers after timeout. After the live owner review, repeat both archives on the selected release revision, recheck the private reporting route and review release notes, deployment limits and publication with the maintainer.
